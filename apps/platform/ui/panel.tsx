@@ -122,55 +122,55 @@ function Dashboard({ sites, refresh }: { sites: Site[]; refresh: () => void }) {
 // MISSING_TITLE, asi que se le dice lo que tiene que cambiar.
 function findingLabel(code: string): string {
   const map: Record<string, string> = {
-    MISSING_TITLE: "Falta el titulo de la pagina",
-    MISSING_META_DESCRIPTION: "Falta la descripcion de la pagina",
-    UNSAFE_URL: "Un enlace no es seguro: usa #seccion o una direccion completa",
-    EMPTY_PAGE: "La pagina no tiene ninguna seccion",
-    TESTIMONIAL_UNVERIFIED: "Un testimonio no esta verificado",
+    MISSING_TITLE: "Falta el título de la página",
+    MISSING_META_DESCRIPTION: "Falta la descripción de la página",
+    UNSAFE_URL: "Un enlace no es seguro: usa #sección o una dirección completa",
+    EMPTY_PAGE: "La página no tiene ninguna sección",
+    TESTIMONIAL_UNVERIFIED: "Un testimonio no está verificado",
     IMAGE_LICENSE_MISSING: "Una imagen no tiene licencia registrada",
     MISSING_ASSET: "El bloque Imagen apunta a una imagen que ya no existe: elige otra",
     THEME_CONTRAST: "El contraste del tema es bajo",
-    FONT_NOT_HOSTED: "La tipografia no esta alojada en el sitio",
+    FONT_NOT_HOSTED: "La tipografía no está alojada en el sitio",
     SCHEMA_INVALID: "El contenido no tiene el formato esperado",
     RAW_HTML: "Hay HTML crudo en el contenido",
     MISSING_ALT: "Una imagen no tiene texto alternativo",
-    CTA_MISSING: "La pagina no invita a hacer nada",
-    BROKEN_INTERNAL_LINK: "Un enlace apunta a una pagina que no existe",
+    CTA_MISSING: "La página no invita a hacer nada",
+    BROKEN_INTERNAL_LINK: "Un enlace apunta a una página que no existe",
     LONG_TEXT: "Un texto es demasiado largo",
-    DUPLICATE_SLUG: "Dos paginas usan la misma ruta",
-    PAGE_TOO_HEAVY: "La pagina pesa demasiado",
-    TOO_MANY_IMAGES: "Hay demasiadas imagenes en una seccion",
+    DUPLICATE_SLUG: "Dos páginas usan la misma ruta",
+    PAGE_TOO_HEAVY: "La página pesa demasiado",
+    TOO_MANY_IMAGES: "Hay demasiadas imágenes en una sección",
     // Linter visual (6.5). Se nombra el efecto que ve el visitante, nunca la
     // regla: el dueno no tiene por que saber que es un "slop" ni un a11y.
-    SLOP_FONT_MONOCULTURE: "Todo el sitio usa la misma tipografia: los titulos deberian verse distintos",
+    SLOP_FONT_MONOCULTURE: "Todo el sitio usa la misma tipografía: los títulos deberían verse distintos",
     SLOP_GENERIC_GRADIENT: "Los degradados son de plantilla: usa los colores de tu marca",
     SLOP_NESTED_CARDS: "Hay tarjetas dentro de otras tarjetas: sobra un recuadro",
-    SLOP_ICON_TILE_ABOVE_EVERY_HEADING: "Cada titulo lleva el mismo icono encima: no hace falta repetirlo",
+    SLOP_ICON_TILE_ABOVE_EVERY_HEADING: "Cada título lleva el mismo icono encima: no hace falta repetirlo",
     SLOP_LOW_CONTRAST_TEXT_ON_COLOR: "Un texto se lee mal sobre su color de fondo",
-    SLOP_HEADING_SKIP: "Los titulos se saltan un nivel: no bajes de h1 a h3",
-    SLOP_PADDING_CRAMPED: "Los bloques estan demasiado apretados: falta aire entre ellos",
-    SLOP_CENTERED_EVERYTHING: "Todo esta centrado: alineado a la izquierda se lee mejor",
-    SLOP_SAME_CARD_RADIUS: "Todas las tarjetas tienen el mismo redondeo: varia unas y otras",
-    SLOP_SHADOW_ON_EVERYTHING: "Todo lleva sombra: dejala solo en lo que debe destacar",
-    SLOP_NO_VISUAL_HIERARCHY: "Nada destaca sobre lo demas: el titulo deberia ser lo mas grande",
-    SLOP_UNRESPONSIVE_GRID: "Una rejilla no se adapta al movil",
-    SLOP_FIXED_WIDTH_OVERFLOW: "Algo es mas ancho que la pantalla: se sale por el lado",
-    SLOP_TOUCH_TARGET_SMALL: "Algun boton es demasiado pequeno para el dedo",
-    SLOP_PLACEHOLDER_TEXT: "Queda texto de relleno en la pagina",
-    A11Y_NO_VISIBLE_FOCUS: "Al navegar con el teclado no se ve donde estas",
-    MOTION_LAYOUT_ANIMATION: "Una animacion mueve el contenido y descoloca la pagina",
+    SLOP_HEADING_SKIP: "Los títulos se saltan un nivel: no bajes de h1 a h3",
+    SLOP_PADDING_CRAMPED: "Los bloques están demasiado apretados: falta aire entre ellos",
+    SLOP_CENTERED_EVERYTHING: "Todo está centrado: alineado a la izquierda se lee mejor",
+    SLOP_SAME_CARD_RADIUS: "Todas las tarjetas tienen el mismo redondeo: varía unas y otras",
+    SLOP_SHADOW_ON_EVERYTHING: "Todo lleva sombra: déjala solo en lo que debe destacar",
+    SLOP_NO_VISUAL_HIERARCHY: "Nada destaca sobre lo demás: el título debería ser lo más grande",
+    SLOP_UNRESPONSIVE_GRID: "Una rejilla no se adapta al móvil",
+    SLOP_FIXED_WIDTH_OVERFLOW: "Algo es más ancho que la pantalla: se sale por el lado",
+    SLOP_TOUCH_TARGET_SMALL: "Algún botón es demasiado pequeño para el dedo",
+    SLOP_PLACEHOLDER_TEXT: "Queda texto de relleno en la página",
+    A11Y_NO_VISIBLE_FOCUS: "Al navegar con el teclado no se ve dónde estás",
+    MOTION_LAYOUT_ANIMATION: "Una animación mueve el contenido y descoloca la página",
     MOTION_NO_REDUCED_MOTION: "Las animaciones no se apagan si el visitante lo pide",
-    MOTION_DURATION_OUT_OF_RANGE: "Una animacion es tan lenta o tan rapida que molesta",
-    A11Y_CONTROL_NO_ACCESSIBLE_NAME: "Un boton no dice que hace si no se ve la pantalla",
+    MOTION_DURATION_OUT_OF_RANGE: "Una animación es tan lenta o tan rápida que molesta",
+    A11Y_CONTROL_NO_ACCESSIBLE_NAME: "Un botón no dice qué hace si no se ve la pantalla",
     A11Y_FIELD_UNLABELED: "Un campo del formulario no tiene etiqueta",
-    A11Y_LINK_VAGUE_TEXT: "Un enlace dice solo «aqui»: mejor el nombre del destino",
-    A11Y_LIST_NOT_SEMANTIC: "Una lista esta hecha a mano: el lector de pantalla no la anuncia",
+    A11Y_LINK_VAGUE_TEXT: "Un enlace dice solo «aquí»: mejor el nombre del destino",
+    A11Y_LIST_NOT_SEMANTIC: "Una lista está hecha a mano: el lector de pantalla no la anuncia",
     SLOP_Z_INDEX_ARBITRARY: "Hay capas colocadas a ojo: algo puede quedar tapado",
     SLOP_MULTIPLE_ACCENTS: "Hay varios colores de acento: deja uno solo",
   };
   // Ningun codigo nuevo llega crudo al dueno: lo que no este en el mapa se dice
   // como lo que es, algo a revisar, sin gritarle un SLOP_ALGO en ingles.
-  return map[code] ?? "Hay algo que revisar en esta pagina: revisa los bloques antes de publicar";
+  return map[code] ?? "Hay algo que revisar en esta página: revisa los bloques antes de publicar";
 }
 
 // Puck monta el lienzo en un iframe (iframe.enabled por defecto es true:
@@ -786,7 +786,7 @@ function Editor({ siteId }: { siteId: string }) {
     setVisualNotice([]);
     const d = await r.json() as { version: number; hostname?: string };
     if (d.hostname) { setPublishedUrl(`https://${d.hostname}`); setStatus("Publicado correctamente"); }
-    else setStatus("Publicado, pero sin direccion: no queda sitio en el pool de dominios");
+    else setStatus("Publicado, pero sin dirección: no queda sitio en el pool de dominios");
   }
   // Despublica el sitio que ocupaba el turno y reintenta publicar este. Dos
   // pasos en un boton: el dueno ya ha dicho que quiere publicar este sitio.

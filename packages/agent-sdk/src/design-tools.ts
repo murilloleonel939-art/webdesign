@@ -70,7 +70,7 @@ export function tokens(text: string): string[] {
 const recommendDesignSystem: ToolDef<z.infer<typeof RecommendInput>, RecommendOutput> = {
   name: "recommend_design_system",
   description:
-    "Elige 2-3 presets del catalogo para el tipo de negocio del dueno y devuelve el motivo. " +
+    "Elige 2-3 presets del catálogo para el tipo de negocio del dueño y devuelve el motivo. " +
     "Solo se pueden aplicar presets devueltos por esta herramienta.",
   inputSchema: RecommendInput,
   scopes: ["design:read"],
@@ -168,12 +168,12 @@ export function makeLintTools(deps: { lintHtml: Linter; lintVisual: Linter }): [
   return [
     lintTool(
       "run_lint",
-      "Reglas de contenido de 6.4 sobre el HTML de una pagina. Devuelve como mucho 20 hallazgos, los de mayor severidad primero.",
+      "Reglas de contenido de 6.4 sobre el HTML de una página. Devuelve como mucho 20 hallazgos, los de mayor severidad primero.",
       deps.lintHtml,
     ),
     lintTool(
       "run_visual_lint",
-      "Reglas de calidad visual de 6.5 sobre el HTML ya renderizado. No bloquea: un error pide confirmacion al dueno.",
+      "Reglas de calidad visual de 6.5 sobre el HTML ya renderizado. No bloquea: un error pide confirmación al dueño.",
       deps.lintVisual,
     ),
   ];
@@ -263,8 +263,8 @@ export function makeCritiqueTool(deps: { lintVisual: (html: string, pageId?: str
   return {
     name: "critique_draft",
     description:
-      "Los 3 problemas mas graves del borrador, elegidos de forma determinista. Usa la prosa para " +
-      "explicarlos al dueno, no para anadir problemas que no esten en la lista.",
+      "Los 3 problemas más graves del borrador, elegidos de forma determinista. Usa la prosa para " +
+      "explicarlos al dueño, no para añadir problemas que no estén en la lista.",
     inputSchema: CritiqueInput,
     scopes: ["site:read"],
     mutates: false,

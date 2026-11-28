@@ -42,6 +42,8 @@ export { classifyShape, type SiteShape } from "./classify.js";
 
 export { SECTORS, sectorForBrief, type Sector } from "./sector.js";
 
+export { presetByKeywords, presetBySite, type FallbackReason } from "./preset-choice.js";
+
 export { productForBrief } from "./product.js";
 
 export { themeForProduct, themeTrace, themeSummary, type SiteTheme, type ThemeTrace } from "./theme.js";

@@ -127,7 +127,9 @@ test("copy: el esquema acepta un ejemplo válido y rechaza lo que se sale", () =
 test("copy: el encargo pide JSON y prohíbe los datos inventados", () => {
   const p = copyPrompt(normalizeBrief(BRIEF));
   assert.match(p, /SOLO con un objeto JSON/i);
-  assert.match(p, /No inventes cifras, anos, porcentajes/i);
+  // CONTRATO NUEVO: el encargo va escrito con tildes («años»), porque el modelo
+  // copia el registro del prompt y con «anos» devolvía el texto sin acentos.
+  assert.match(p, /No inventes cifras, años, porcentajes/i);
   assert.match(p, /premios/i);
   assert.match(p, /precios/i);
   // El texto libre del dueño viaja como contexto, no como dato a copiar.
@@ -357,9 +359,11 @@ test("copy: el reintento por empty_services dice que se podaron datos, no que no
   const line = retryLine("empty_services");
   assert.match(line, /cifras/i);
   assert.doesNotMatch(line, /no se pudo leer/i);
-  // Sigue pidiendo solo el JSON y mas corto.
+  // Sigue pidiendo solo el JSON y más corto. CONTRATO NUEVO: la línea va con
+  // tildes, igual que el encargo («más corto»); con «mas corto» el modelo
+  // copiaba el registro sin acentos.
   assert.match(line, /SOLO el objeto JSON/);
-  assert.match(line, /mas corto/i);
+  assert.match(line, /más corto/i);
 });
 
 test("copy: el reintento por schema conserva el texto de lectura", () => {

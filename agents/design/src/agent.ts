@@ -7,6 +7,7 @@ import { renderPage } from "@webdesign/renderer";
 import { validateSiteDocument, type SiteDocument } from "@webdesign/site-schema";
 import { FIELD_LABEL, PENDING_MARKER, briefDescriptionContext, containsMarker, hasBriefData, normalizeBrief, quickBriefSchema, type BriefField, type QuickBrief } from "./brief.js";
 import { copyPrompt, guardCopy, readCopy, retryLine, type SiteCopy } from "./copy.js";
+import { presetByKeywords, presetBySite, type FallbackReason } from "./preset-choice.js";
 import { draftSite, type PhotoRef, type Preset, type SitePhotos } from "./draft.js";
 import { genericCopy } from "./generic-copy.js";
 import { inventory, planSections, type Inventory, type Plan } from "./plan.js";
@@ -135,14 +136,14 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
   const parsed = quickBriefSchema.safeParse(deps.brief);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
-    throw new Error(`brief invalido: ${first?.path.join(".") ?? ""} ${first?.message ?? ""}`.trim());
+    throw new Error(`brief inválido: ${first?.path.join(".") ?? ""} ${first?.message ?? ""}`.trim());
   }
   const brief = normalizeBrief(parsed.data);
   // Un brief con solo `description` cuenta como "al menos un dato": el dueño
   // escribió algo. Lo que se rechaza es un brief sin nada, que no da ni para
   // rellenar un titular sin inventar.
-  if (!hasBriefData(brief)) throw new Error("brief vacio: no hay ningun dato del negocio");
-  if (presets.length === 0) throw new Error("no hay presets en el catalogo");
+  if (!hasBriefData(brief)) throw new Error("brief vacío: no hay ningún dato del negocio");
+  if (presets.length === 0) throw new Error("no hay presets en el catálogo");
 
   const warnings: string[] = [];
 
@@ -168,18 +169,57 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
     businessType: brief.businessType !== PENDING_MARKER ? brief.businessType : copy?.businessType ?? "negocio",
     candidates: presets.map((p) => ({ id: p.id, name: p.name, summary: p.summary, keywords: p.keywords ?? [] })),
   });
-  const first = presets[0]!;
-  let preset = first;
+  // RESPALDO DEL PRESET, determinista y por sitio.
+  //
+  // ANTES: `presets[0]` cuando el modelo fallaba o decía `noConfidentMatch`. Con
+  // el mismo desenlace para todos, dos clientes distintos recibían el mismo
+  // diseño. Ahora, por este orden:
+  //   1. el preset que elige el modelo, si responde con confianza;
+  //   2. `noConfidentMatch` NO es un fallo: se elige el mejor candidato por sus
+  //      `keywords` comparadas con el tipo de negocio (palabra completa);
+  //   3. si nada casa, reparto estable por `siteId` sobre los presets ordenados.
+  // El motivo queda en `design_preset_fallback`, que antes no se registraba: un
+  // sitio que salía siempre igual no dejaba rastro de por qué.
+  let preset: Preset | undefined;
+  let fallbackReason: FallbackReason | undefined;
   if (recommended.ok) {
     const out = z
       .object({ recommendations: z.array(z.object({ id: z.string() })), noConfidentMatch: z.boolean() })
       .safeParse(recommended.data);
     if (out.success) {
-      const match = out.data.noConfidentMatch ? undefined : presets.find((p) => p.id === out.data.recommendations[0]?.id);
-      if (match) preset = match;
-      else warnings.push("ningun preset encaja con el negocio: se aplica el mas cercano sin inventar una familia nueva");
+      if (out.data.noConfidentMatch) {
+        fallbackReason = "no_confident_match";
+      } else {
+        preset = presets.find((p) => p.id === out.data.recommendations[0]?.id);
+        // Un id que no está en el catálogo es tan poco fiable como no tener
+        // respuesta: el modelo se lo ha inventado.
+        if (preset === undefined) fallbackReason = "unknown_preset";
+      }
+    } else {
+      fallbackReason = "model_unavailable";
+    }
+  } else {
+    fallbackReason = "model_unavailable";
+  }
+
+  if (preset === undefined) {
+    const tipo = brief.businessType !== PENDING_MARKER ? brief.businessType : copy?.businessType ?? "";
+    preset = presetByKeywords(tipo, presets);
+    if (preset === undefined) {
+      preset = presetBySite(ctx.siteId, presets);
+      if (preset === undefined) {
+        // Sin sitio (o sin presets) no hay reparto posible: queda el primero,
+        // que es lo único que se puede hacer sin inventar. Se registra igual.
+        fallbackReason = fallbackReason === "no_confident_match" ? "no_site" : fallbackReason ?? "no_site";
+      }
+    }
+    if (preset !== undefined && fallbackReason !== undefined) {
+      console.warn("design_preset_fallback", { reason: fallbackReason, presetId: preset.id, siteId: ctx.siteId ?? "" });
+      warnings.push("preset elegido sin el modelo: " + fallbackReason);
     }
   }
+  // Garantía de que hay preset: `presets` no vacío ya se comprobó al entrar.
+  preset = preset ?? presets[0]!;
 
   // 3. Borrador definitivo: `draftSite` ya valida contra `site-schema`.
   const doc = draftSite(brief, preset, copy, photos);
@@ -221,7 +261,7 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
     const codes = visualErrors.map((f) => f.code).join(", ");
     warnings.push(
       ownerRequested
-        ? `6.5 aplicado a peticion del dueno: ${codes}`
+        ? `6.5 aplicado a petición del dueño: ${codes}`
         : `6.5 avisa en el borrador: ${codes}`,
     );
   }
@@ -253,8 +293,8 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
           `Hallazgos de 6.5: ${findings6_5.length}. ` +
           (contextText === undefined
             ? ""
-            : `El dueno describio su negocio asi: ${contextText} `) +
-          "Usa esa descripcion solo como contexto para el resumen: no la copies " +
+            : `El dueño describió su negocio así: ${contextText} `) +
+          "Usa esa descripción solo como contexto para el resumen: no la copies " +
           "al sitio, no la presentes como un dato confirmado y no inventes nada a partir de ella. " +
           "Resume en dos frases lo que se ha hecho.",
       },

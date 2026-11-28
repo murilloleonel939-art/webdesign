@@ -159,12 +159,47 @@ const cacheDir = (id) => join(LIB, "unsplash-cache", id);
 
 test.beforeEach(() => { process.env.UNSPLASH_API_KEY = CLAVE; });
 
-test("el banco cubre el count: NO se llama a Unsplash", async () => {
-  const llamadas = espiaFetch();
-  const { res, json } = await pedir({ body: { query: "clinica", orientation: "landscape", count: 1, sector: "salud" } });
+// CONTRATO NUEVO (T-005): con clave configurada, la BÚSQUEDA va primero aunque
+// el banco tenga fotos de sobra. Antes el banco iba delante y, como siempre
+// llegaba al `count`, la consulta del negocio no se usaba nunca: un negocio de
+// macetas recibía fotos genéricas de tienda. El banco pasa a ser el respaldo.
+test("con clave, se busca aunque el banco cubra el count", async () => {
+  // Ids propios: la caché de este fichero es compartida entre pruebas, y usar
+  // los mismos dejaría descargas ya pagadas que otras pruebas cuentan.
+  const llamadas = espiaFetch({ ids: ["u-planta"] });
+  const { res, json } = await pedir({ body: { query: "terracotta plant pots shelf", orientation: "landscape", count: 1, sector: "salud" } });
   assert.equal(res.status, 200, res.body);
   assert.equal(json.photos.length, 1);
-  assert.equal(llamadas.total, 0, `fetch inesperado: ${JSON.stringify(llamadas.urls)}`);
+  assert.equal(llamadas.search, 1, "la consulta del negocio llega a Unsplash");
+  const busqueda = llamadas.urls.find((u) => u.includes("/search/photos"));
+  assert.match(busqueda, /query=terracotta\+plant\+pots\+shelf|query=terracotta%20plant%20pots%20shelf/);
+});
+
+test("sin clave de Unsplash, el banco es la fuente", async () => {
+  // El banco sigue haciendo su trabajo cuando no hay con qué buscar: es el
+  // respaldo de siempre, no una pieza que se haya quitado.
+  const previa = process.env.UNSPLASH_API_KEY;
+  delete process.env.UNSPLASH_API_KEY;
+  const llamadas = espiaFetch();
+  try {
+    const { res, json } = await pedir({ body: { query: "clinica", orientation: "landscape", count: 1, sector: "salud" } });
+    assert.equal(res.status, 200, res.body);
+    assert.equal(json.photos.length, 1, "el banco cubre la petición");
+    assert.equal(llamadas.search, 0, "sin clave no hay búsqueda");
+    assert.equal(llamadas.total, 0, `fetch inesperado: ${JSON.stringify(llamadas.urls)}`);
+  } finally {
+    process.env.UNSPLASH_API_KEY = previa;
+  }
+});
+
+test("si la búsqueda vuelve vacía, cae al banco", async () => {
+  // La red puede no tener nada que ofrecer para esa consulta: el banco evita
+  // que la página salga sin fotos.
+  const llamadas = espiaFetch({ ids: [] });
+  const { res, json } = await pedir({ body: { query: "consulta sin resultados", orientation: "landscape", count: 1, sector: "salud" } });
+  assert.equal(res.status, 200, res.body);
+  assert.equal(llamadas.search, 1, "se intentó la búsqueda");
+  assert.equal(json.photos.length, 1, "y el banco cubrió el hueco");
 });
 
 test("el banco no cubre: una búsqueda, descarga y queda en unsplash-cache/<id>/", async () => {

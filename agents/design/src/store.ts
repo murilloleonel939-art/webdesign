@@ -58,6 +58,6 @@ export function applyMutation(store: DesignStore, mutate: (draft: SiteDocument) 
 
 export function findPage(doc: SiteDocument, pageId: string) {
   const page = doc.pages.find((p) => p.id === pageId);
-  if (!page) throw new Error(`pagina no encontrada: ${pageId}`);
+  if (!page) throw new Error(`página no encontrada: ${pageId}`);
   return page;
 }

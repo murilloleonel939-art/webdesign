@@ -93,7 +93,7 @@ function briefLines(brief: QuickBrief): string {
     `Ciudad: ${brief.city}`,
     `Servicio principal: ${brief.service}`,
   ];
-  if (brief.description !== undefined) lines.push(`Lo que cuenta el dueno: ${brief.description}`);
+  if (brief.description !== undefined) lines.push(`Lo que cuenta el dueño: ${brief.description}`);
   return lines.join("\n");
 }
 
@@ -104,17 +104,19 @@ function briefLines(brief: QuickBrief): string {
  * rellenar con "más de 10 años de experiencia" cuando el hueco se queda vacío.
  */
 export function copyPrompt(brief: QuickBrief): string {
+  // ORTOGRAFÍA CORRECTA AQUÍ, NO SOLO EN LA SALIDA: el modelo copia el registro
+  // del encargo. Con el prompt escrito sin tildes («pagina», «dueno»,
+  // «espanol»), en producción salían «Que ofrecemos», «Cuentanos» y «segun».
+  // Por eso las tildes van puestas en el propio encargo y hay una regla que lo
+  // exige explícitamente.
   return [
-    "Escribe los textos de la pagina web de este negocio.",
-    "",
-    "Datos que el dueno ha dado:",
+    "Escribe los textos de la página web de este negocio.",
+    "Datos que el dueño ha dado:",
     briefLines(brief),
-    "",
     brief.businessType === PENDING_MARKER
-      ? "El tipo de negocio no esta confirmado: describelo de la forma mas general posible, sin afirmar nada que no se sepa."
+      ? "El tipo de negocio no está confirmado: descríbelo de la forma más general posible, sin afirmar nada que no se sepa."
       : "",
-    "",
-    "Responde SOLO con un objeto JSON, sin explicacion y sin texto alrededor, con",
+    "Responde SOLO con un objeto JSON, sin explicación y sin texto alrededor, con",
     "exactamente estas claves: businessName, businessType, heroHeadline,",
     "heroSubline, heroCta, servicesHeading, services, processHeading, process,",
     "aboutHeading, aboutBody, faq, closingHeadline, closingCta, seoDescription,",
@@ -122,19 +124,27 @@ export function copyPrompt(brief: QuickBrief): string {
     "services es una lista de 3 a 6 objetos {title, body} (si no das tres datos,",
     "los que sepas, al menos uno); process una lista de 3 a 4 objetos {title, body};",
     "faq una lista de 0 a 5 objetos {q, a}.",
-    "photoQueries es {hero, gallery}: dos busquedas EN INGLES de 2 a 4 palabras para",
-    "fotos genericas del sector (una escena, por ejemplo 'coffee shop interior').",
-    "Sin marcas, sin nombres de personas y sin texto en la imagen.",
-    "",
+    // LAS FOTOS TIENEN QUE SER DEL NEGOCIO, no del sector: pedir «una escena
+    // genérica, por ejemplo 'coffee shop interior'» llenaba la página de fotos
+    // que no tienen nada que ver con lo que se vende. La consulta describe el
+    // producto o el servicio concreto, en inglés, que es el idioma en el que
+    // busca la biblioteca de fotos.
+    "photoQueries es {hero, gallery}: dos búsquedas EN INGLÉS de 2 a 4 palabras",
+    "que describan el PRODUCTO O SERVICIO CONCRETO de este negocio, no el sector",
+    "en general: lo que el cliente vería en una foto útil de su local o de su",
+    "trabajo (para un negocio de macetas de barro: 'terracotta plant pots shelf',",
+    "'plants in ceramic pots'). Sin marcas, sin nombres de personas y sin texto",
+    "en la imagen.",
     "Tono profesional y concreto, escrito para el cliente final del negocio: quien",
-    "va a leer la pagina quiere saber que le ofreceis y como empezar. Frases cortas.",
-    "Escribe en espanol de Espana, en segunda persona del plural o impersonal.",
-    "",
+    "va a leer la página quiere saber qué le ofrecéis y cómo empezar. Frases cortas.",
+    "Escribe en español de España, en segunda persona del plural o impersonal.",
     "Reglas obligatorias:",
-    "- No inventes cifras, anos, porcentajes, numero de clientes, premios,",
-    "  certificaciones, precios, testimonios, direcciones ni telefonos.",
+    "- Escribe con ortografía correcta del español, con tildes y ñ. No omitas",
+    "  acentos: «página», «dueño», «español», «años».",
+    "- No inventes cifras, años, porcentajes, número de clientes, premios,",
+    "  certificaciones, precios, testimonios, direcciones ni teléfonos.",
     "- Si algo no se sabe, escribe sin ello: no lo rellenes con un dato plausible.",
-    "- Las preguntas frecuentes, solo sobre como trabajar con el negocio; sin",
+    "- Las preguntas frecuentes, solo sobre cómo trabajar con el negocio; sin",
     "  plazos ni precios concretos.",
     "- No menciones marcas, personas ni entidades que no aparezcan en los datos.",
     "- No uses la palabra 'pendiente' ni dejes huecos: escribe frases completas.",
@@ -269,9 +279,9 @@ export function readCopy(text: string, finishReason: string): CopyReadResult {
  */
 export function retryLine(reason: string): string {
   if (reason === "empty_services") {
-    return "Los servicios anteriores se descartaron porque llevaban datos que el dueno no dio (cifras, anos, porcentajes, premios, certificaciones, precios o testimonios). Escribe servicios nuevos sin nada de eso. Responde SOLO el objeto JSON, mas corto: frases breves y listas de 3 a 4 elementos como mucho.";
+    return "Los servicios anteriores se descartaron porque llevaban datos que el dueño no dio (cifras, años, porcentajes, premios, certificaciones, precios o testimonios). Escribe servicios nuevos sin nada de eso. Responde SOLO el objeto JSON, más corto: frases breves y listas de 3 a 4 elementos como mucho.";
   }
-  return `Tu respuesta anterior no se pudo leer (${reason}). Responde SOLO el objeto JSON, mas corto: frases breves y listas de 3 a 4 elementos como mucho.`;
+  return `Tu respuesta anterior no se pudo leer (${reason}). Responde SOLO el objeto JSON, más corto: frases breves y listas de 3 a 4 elementos como mucho.`;
 }
 
 // --- Guardia determinista ---------------------------------------------------

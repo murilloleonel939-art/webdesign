@@ -104,7 +104,7 @@ export interface DesignDeps {
 }
 
 /** Etiqueta del checkpoint previo: el dueno la ve en el historial del editor. */
-export const PRE_RUN_CHECKPOINT_LABEL = "Antes del diseno con IA";
+export const PRE_RUN_CHECKPOINT_LABEL = "Antes del diseño con IA";
 
 /**
  * Presupuesto del modo rapido con todos los limites que exige 8.2.
@@ -124,22 +124,22 @@ function budgetReason(limit: string, saved: DesignSaveResult): string {
   // esta.
   if (!saved.ok) {
     return saved.reason === "conflict"
-      ? "Se agoto el presupuesto y ademas cambio el borrador mientras se generaba: no se ha sobrescrito nada"
-      : "Se agoto el presupuesto y el diseno no se pudo guardar: contenido no valido";
+      ? "Se agotó el presupuesto y además cambió el borrador mientras se generaba: no se ha sobrescrito nada"
+      : "Se agotó el presupuesto y el diseño no se pudo guardar: contenido no válido";
   }
   switch (limit) {
     case "tokens":
-      return "Se agoto el presupuesto de tokens de esta ejecucion";
+      return "Se agotó el presupuesto de tokens de esta ejecución";
     case "cost":
-      return "Se agoto el presupuesto de coste de esta ejecucion";
+      return "Se agotó el presupuesto de coste de esta ejecución";
     case "time":
-      return "La ejecucion supero el tiempo maximo";
+      return "La ejecución superó el tiempo máximo";
     case "tool_calls":
-      return "La ejecucion hizo demasiadas llamadas a herramientas";
+      return "La ejecución hizo demasiadas llamadas a herramientas";
     case "context":
       return "El contexto era demasiado grande para el modelo";
     default:
-      return "Se agoto el presupuesto de la ejecucion";
+      return "Se agotó el presupuesto de la ejecución";
   }
 }
 
@@ -165,7 +165,7 @@ export async function processDesignJob(deps: DesignDeps, job: DesignJob): Promis
     const current = await deps.loadDraft(job.userId, job.siteId);
     if (!current) {
       // Sin borrador no hay donde aplicar el diseño, y no es un fallo del dueno.
-      return await finish(deps, job, "error", "El sitio no tiene borrador sobre el que disenar");
+      return await finish(deps, job, "error", "El sitio no tiene borrador sobre el que diseñar");
     }
 
     let made: DesignClient | undefined;
@@ -175,13 +175,13 @@ export async function processDesignJob(deps: DesignDeps, job: DesignJob): Promis
       return await finish(deps, job, "error", `No se pudo preparar el modelo: ${message(e)}`);
     }
     if (!made) {
-      return await finish(deps, job, "error", "El servicio de diseno no esta disponible ahora mismo");
+      return await finish(deps, job, "error", "El servicio de diseño no está disponible ahora mismo");
     }
 
     const presets = await deps.loadPresets();
     if (presets.length === 0) {
       // Sin catalogo el diseño saldria inventado. Se cierra antes de gastar.
-      return await finish(deps, job, "error", "El catalogo de estilos no esta disponible ahora mismo");
+      return await finish(deps, job, "error", "El catálogo de estilos no está disponible ahora mismo");
     }
 
     // Checkpoint PREVIO (9.1): el borrador tal como estaba, antes de que el
@@ -232,7 +232,7 @@ export async function processDesignJob(deps: DesignDeps, job: DesignJob): Promis
       // Quedarse sin textos del modelo NO pasa por aqui: no aborta el diseño
       // (P0-copy-no-aborta). El sitio se entrega con `genericCopy` y el motivo
       // llega en `warnings` como `copy_fallback`, que es lo que se registra abajo.
-      return await finish(deps, job, "error", `No se pudo completar el diseno: ${message(e)}`);
+      return await finish(deps, job, "error", `No se pudo completar el diseño: ${message(e)}`);
     }
 
     const copyFallback = result.warnings.find((w) => w.startsWith("copy_fallback: "));
@@ -274,10 +274,10 @@ export async function processDesignJob(deps: DesignDeps, job: DesignJob): Promis
       // trabajo, asi que el job se cierra sin reintento.
       return await finish(
         deps, job, "error",
-        "Mientras se generaba el diseno cambio el borrador: no se ha sobrescrito nada",
+        "Mientras se generaba el diseño cambió el borrador: no se ha sobrescrito nada",
       );
     }
-    return await finish(deps, job, "error", `El diseno no se pudo guardar: ${saved.errors?.join(", ") ?? "contenido no valido"}`);
+    return await finish(deps, job, "error", `El diseño no se pudo guardar: ${saved.errors?.join(", ") ?? "contenido no válido"}`);
   } finally {
     // El token vive minutos, pero no debe sobrevivir a la ejecucion ni cuando
     // todo ha ido mal. Un fallo al revocar no cambia el resultado del job.

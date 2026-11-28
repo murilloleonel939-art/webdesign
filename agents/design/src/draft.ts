@@ -437,7 +437,7 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
   };
 
   const check = validateSiteDocument(doc);
-  if (!check.ok) throw new Error(`borrador invalido: ${check.errors.join("; ")}`);
-  if (containsMarker(JSON.stringify(check.doc))) throw new Error("borrador invalido: contiene el marcador pendiente");
+  if (!check.ok) throw new Error(`borrador inválido: ${check.errors.join("; ")}`);
+  if (containsMarker(JSON.stringify(check.doc))) throw new Error("borrador inválido: contiene el marcador pendiente");
   return check.doc;
 }

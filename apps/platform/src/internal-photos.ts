@@ -224,12 +224,23 @@ export async function handleInternalPhotos(
     _unsplashPhoto?: UnsplashPhoto; // presente solo para candidatos de Unsplash
   };
 
-  // 1. Banco local. Construimos candidatos en el mismo formato que Pexels para
-  // que el bucle de abajo sea idéntico para ambas fuentes.
-  // El `siteId` va como semilla (T-032a): así dos sitios del mismo sector no
-  // reciben las mismas fotos en el mismo orden, y cada sitio conserva el suyo.
+  // ORDEN DE LAS FUENTES: primero la búsqueda, el banco como respaldo.
+  //
+  // POR QUÉ SE INVIERTE (antes el banco iba primero y Unsplash solo si el banco
+  // no llegaba): el banco tiene 6 portadas y 8 galerías por sector, así que
+  // SIEMPRE llegaba a lo pedido y la búsqueda no se ejecutaba nunca. La
+  // consecuencia se veía en producción: un negocio de macetas recibía fotos
+  // genéricas de tienda, porque su consulta concreta no llegaba a pedirse.
+  //
+  // QUÉ SE PIERDE: más peticiones a Unsplash que antes (una búsqueda por
+  // petición de fotos cuando hay clave configurada). La cuota no se dispara
+  // porque la caché en disco ya evita bajar dos veces la misma foto, y el
+  // resultado solo se paga en la primera consulta de cada negocio.
+  //
+  // Lo que NO cambia: la semilla por `siteId`, el dedupe por sitio, la caché de
+  // Unsplash, `registerAsset` y los límites de `count`.
   const bankPhotos = await listBankPhotos(bankOrientation, sector, siteId);
-  let candidates: Candidate[] = bankPhotos.map((bp) => ({
+  const bankCandidates: Candidate[] = bankPhotos.map((bp) => ({
     id: bp.id,
     url: bp.sourceUrl,
     photographer: bp.author,
@@ -241,17 +252,18 @@ export async function handleInternalPhotos(
     _bankPhoto: bp,
   }));
 
-  // 2. Unsplash, solo si el banco no llegó a lo pedido. UNA petición de búsqueda
-  // por petición de fotos: `perPage` deja margen para el dedupe por sitio sin
-  // pagar una segunda llamada.
-  if (candidates.length < body.count && isUnsplashConfigured()) {
+  // 1. Unsplash con la consulta del negocio, si hay clave. UNA petición de
+  // búsqueda por petición de fotos: `perPage` deja margen para el dedupe por
+  // sitio sin pagar una segunda llamada.
+  let candidates: Candidate[] = [];
+  if (isUnsplashConfigured()) {
     const unsplashPhotos = await searchUnsplash(body.query, {
       orientation: unsplashOrientation,
       perPage: Math.min(30, body.count * 3),
     });
     // Un id que no sirve para nombrar una carpeta (`/`, `..`) se deja fuera:
     // es una foto descartable, no un error que deba tumbar la petición.
-    candidates = candidates.concat(unsplashPhotos.filter((p) => isSafeUnsplashId(p.id)).map((p) => ({
+    candidates = unsplashPhotos.filter((p) => isSafeUnsplashId(p.id)).map((p) => ({
       id: p.id,
       url: p.sourceUrl,
       photographer: p.photographer,
@@ -261,7 +273,14 @@ export async function handleInternalPhotos(
       src: { original: "", large2x: "", large: "", medium: "", tiny: "" },
       _source: "unsplash",
       _unsplashPhoto: p,
-    })));
+    }));
+  }
+
+  // 2. El banco, detrás: cubre lo que falte cuando no hay clave, cuando la
+  // búsqueda falla (devuelve []) o cuando trae menos de lo pedido. Va después a
+  // propósito: es el respaldo, no la primera opción.
+  if (candidates.length < body.count) {
+    candidates = candidates.concat(bankCandidates);
   }
 
   // 3. Pexels, si sigue faltando y está configurado. Un banco completo NO paga

@@ -243,10 +243,10 @@ export function buildEditorConfig(opts: EditorConfigOptions): Config {
         // root.seo, sin depender de como interprete Puck los nombres con punto.
         seo: {
           type: "object",
-          label: "Titulo y descripcion",
+          label: "Título y descripción",
           objectFields: {
-            title: { type: "text", label: "Titulo de la pagina" },
-            description: { type: "textarea", label: "Descripcion para buscadores" },
+            title: { type: "text", label: "Título de la página" },
+            description: { type: "textarea", label: "Descripción para buscadores" },
           },
         },
       },

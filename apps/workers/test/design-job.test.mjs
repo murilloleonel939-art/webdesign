@@ -128,7 +128,8 @@ test("exito: guarda con la revision leida, cierra en ok y revoca el token", asyn
   assert.equal(calls.checked[0].rev, 7);
   assert.equal(calls.checked[0].siteId, SITE);
   assert.equal(calls.checked[0].userId, USER);
-  assert.match(calls.checked[0].label, /antes del diseno con ia/i);
+  // CONTRATO NUEVO: la etiqueta del checkpoint la ve el dueño y va con tildes.
+  assert.match(calls.checked[0].label, /antes del diseño con ia/i);
   assert.equal(calls.finished.length, 1);
   assert.equal(calls.finished[0].status, "ok");
   // El motivo es legible, no un codigo, y NUNCA nombra el preset.
@@ -179,7 +180,8 @@ test("sin cliente (gateway caido o token ya revocado) cierra en error", async ()
   assert.equal(r.status, "error");
   assert.equal(calls.saved.length, 0);
   assert.equal(calls.finished[0].status, "error");
-  assert.match(calls.finished[0].stopReason, /no esta disponible|diseno/i);
+  // Y el motivo del cierre también se muestra en el panel.
+  assert.match(calls.finished[0].stopReason, /no está disponible|diseño/i);
   assert.equal(calls.revoked.length, 1);
 });
 

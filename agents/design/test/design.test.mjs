@@ -308,7 +308,9 @@ test("runFastDesign: plan y documento coinciden cuando el about se poda", async 
 
 test("runFastDesign: un brief sin ningún dato se rechaza en vez de inventarlo", async () => {
   const { client, tracker } = fakeClient("x");
-  await assert.rejects(runFastDesign({ brief: {}, presets: [PRESET], client, tracker, ctx: CTX("r3") }), /brief vacio/);
+  // CONTRATO NUEVO: el mensaje va con tildes («vacío»), como el resto de textos
+  // que puede acabar viendo el dueño.
+  await assert.rejects(runFastDesign({ brief: {}, presets: [PRESET], client, tracker, ctx: CTX("r3") }), /brief vacío/);
 });
 
 test("runFastDesign: sin presets no se inventa una familia nueva", async () => {
