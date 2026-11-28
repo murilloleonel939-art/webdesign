@@ -32,6 +32,10 @@ Security (GPT 6.2 Sol) → aprobación del Arquitecto → GitHub (Haiku 5.5).
 5. **Si una ruta de modelo no responde, no se cambia por cuenta propia.** Se avisa con el
    formato de `WORK_STATE.md` y el usuario decide. En la sesión del 27-nov respondieron
    `claude-haiku-5-5`, `claude-sonnet-5`, `claude-opus-5-5` y `model-baize`.
+6. **Cada tarea se delega en un subagente NUEVO, con la orden completa dentro.** Nunca se
+   reutiliza una conversación de agente para una orden nueva: al mandarle otro mensaje se le
+   reenvía todo su historial y eso quema tokens sin aportar nada. Orden nueva = subagente
+   nuevo, con contexto suficiente para no tener que leer nada del pasado.
 
 ## Infraestructura
 
