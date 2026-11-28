@@ -26,18 +26,44 @@ function Cta(props: { cta?: { label?: unknown; href?: unknown } | undefined; edi
   );
 }
 
+/**
+ * Variantes de portada que COMPONEN de verdad.
+ *
+ * POR QUÉ ES UNA LISTA CERRADA: antes el hero recibía la variante del preset y,
+ * además, `hero--image` cuando había foto, así que el HTML salía
+ * `class="hero hero--graphic hero--image"`: dos composiciones a la vez, círculo
+ * decorativo cortado por el borde y foto diminuta al lado del titular. Ahora la
+ * variante es UNA, y decide dónde va la foto (dentro o fuera del hero):
+ *
+ *   default → texto; si hay foto, dos columnas (texto + foto)
+ *   image   → dos columnas, la foto pesa más que el texto
+ *   band    → titular arriba y la foto a sangre 16:9 debajo (nueva)
+ *   offset  → foto primero y bloque de texto desplazado (nueva)
+ *   full    → foto a sangre de fondo, texto sobre panel sólido (contraste)
+ *   graphic → sin foto: titular grande y retícula deliberada
+ *   center  → sin foto: titular centrado
+ */
+const HERO_VARIANTS = new Set(["default", "image", "band", "offset", "full", "graphic", "center"]);
+
+/** ¿Esta variante pinta la foto dentro del hero? */
+function heroEmbedsPhoto(variant: string): boolean {
+  return variant === "default" || variant === "image" || variant === "band" || variant === "offset" || variant === "full";
+}
+
 export function HeroSection({ section, editing, resolveAsset }: SectionProps & { resolveAsset?: (id: string) => { src: string; alt: string } | undefined }) {
   const p = section.props as { headline?: unknown; subline?: unknown; cta?: { label?: string; href?: string }; image?: unknown };
   const headline = typeof p.headline === "string" ? p.headline : "";
   const subline = typeof p.subline === "string" ? p.subline : undefined;
-  // B3: con imagen, el hero pasa a dos columnas (texto + foto); sin imagen,
-  // el tema dibuja una composicion grafica con el acento del cliente. `image`
-  // guarda un id de asset, igual que `ImageSection`: sin resolver no hay URL que
-  // inventar, y un id huerfano cuenta como hero sin foto, no como foto rota.
+  // `image` guarda un id de asset, igual que `ImageSection`: sin resolver no hay
+  // URL que inventar, y un id huérfano cuenta como hero sin foto.
   const assetId = typeof p.image === "string" ? p.image : undefined;
   const resolved = assetId ? resolveAsset?.(assetId) : undefined;
-  const variant = section.variant ?? "default";
-  const className = resolved ? `hero hero--${variant} hero--image` : `hero hero--${variant} hero--graphic`;
+  const pedida = section.variant ?? "default";
+  const variant = HERO_VARIANTS.has(pedida) ? pedida : "default";
+  // UNA sola variante en la clase. `hero--photo` no es otra composición: solo
+  // dice si hay foto dentro, para que el CSS no dependa de la variante.
+  const conFoto = resolved !== undefined && heroEmbedsPhoto(variant);
+  const className = `hero hero--${variant}${conFoto ? " hero--photo" : ""}`;
   return (
     <section className={className} data-section-id={section.id}>
       <div>
@@ -45,7 +71,7 @@ export function HeroSection({ section, editing, resolveAsset }: SectionProps & {
         {subline ? <p>{subline}</p> : null}
         <Cta cta={p.cta} editing={editing} />
       </div>
-      {resolved ? <img src={resolved.src} alt={resolved.alt} loading="lazy" decoding="async" /> : null}
+      {conFoto ? <img src={resolved.src} alt={resolved.alt} loading="lazy" decoding="async" /> : null}
     </section>
   );
 }
@@ -54,8 +80,13 @@ export function TextSection({ section }: SectionProps) {
   const p = section.props as { heading?: unknown; body?: unknown };
   const heading = typeof p.heading === "string" && p.heading.trim() ? p.heading : undefined;
   const body = typeof p.body === "string" ? p.body : "";
+  // T-033: el párrafo también compone. `text--wide` lo lleva a ancho completo
+  // con tipografía grande; `text--narrow` lo encierra en una columna estrecha.
+  // Sin variante se queda como estaba (ancho de lectura del tema).
+  const variante = section.variant;
+  const clase = variante === undefined ? "text" : `text text--${variante}`;
   return (
-    <section className="text" data-section-id={section.id}>
+    <section className={clase} data-section-id={section.id}>
       {heading ? <h2>{heading}</h2> : null}
       {body.split(/\n{2,}/).map((para, i) => (
         <p key={i}>{para}</p>
@@ -103,7 +134,10 @@ export function FeaturesSection({ section }: SectionProps) {
   // preset y los ocho presets pintaban la misma rejilla.
   const isProcess = section.id.startsWith("s_process");
   const steps = isProcess || section.variant === "steps";
-  const className = steps ? "features features--steps" : "features";
+  // T-033: una tercera composición, la rejilla de tarjetas. El mosaico (sin
+  // sufijo) deja la primera pieza 2×2; `--cards` reparte tarjetas iguales.
+  const cards = !steps && section.variant === "cards";
+  const className = steps ? "features features--steps" : cards ? "features features--cards" : "features";
   return (
     <section className={className} data-section-id={section.id}>
       {heading ? <h2>{heading}</h2> : null}
@@ -222,8 +256,11 @@ export function ContactSection({ section, editing }: SectionProps) {
   const p = section.props as { email?: unknown; phone?: unknown; cta?: { label?: string; href?: string } };
   const email = typeof p.email === "string" ? p.email : undefined;
   const phone = typeof p.phone === "string" ? p.phone : undefined;
+  // T-033: `contact--split` pone los datos a un lado y el formulario al otro;
+  // sin variante, van apilados como hasta ahora.
+  const claseContacto = section.variant === "split" ? "contact contact--split" : "contact";
   return (
-    <section className="contact" data-section-id={section.id}>
+    <section className={claseContacto} data-section-id={section.id}>
       {email ? <a href={`mailto:${encodeURIComponent(email)}`}>{email}</a> : null}
       {phone ? <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a> : null}
       {/* T-023: en la pagina publicada el formulario ES la accion de contacto.
@@ -273,8 +310,12 @@ function LeadForm() {
 export function CtaSection({ section, editing }: SectionProps) {
   const p = section.props as { headline?: unknown; cta?: { label?: string; href?: string } };
   const headline = typeof p.headline === "string" ? p.headline : "";
+  // T-033: `cta--block` es la banda a sangre con el color de acento. El nombre
+  // `cta-block` se conserva porque es la clase que ya llevaba el cierre (y las
+  // pruebas y la hoja la usan); la variante va al lado.
+  const claseCierre = section.variant === "block" ? "cta-block cta--block" : "cta-block";
   return (
-    <section className="cta-block" data-section-id={section.id}>
+    <section className={claseCierre} data-section-id={section.id}>
       <h2>{headline}</h2>
       <Cta cta={p.cta} editing={editing} />
     </section>

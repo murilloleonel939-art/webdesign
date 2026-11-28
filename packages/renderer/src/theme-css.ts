@@ -250,55 +250,58 @@ section[data-section-id]>h2::before{content:"";display:block;width:clamp(28px,4v
 // ---------------------------------------------------------------------------
 function themeLayoutCss(theme: Theme): string {
   const s = scaleValue(theme.typography.scale);
-  return `/* Hero: se compone con los tokens del tema, sin imagenes. Con foto manda la
-   foto; sin foto manda la tipografia y el acento dibuja el resto (ver
-   \`.hero--graphic\`). */
-.hero{position:relative;min-height:78vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:0;padding-top:calc(var(--gap) * 1.6);padding-bottom:calc(var(--gap) * 1.2);background-color:var(--ground)}
+  return `/* Hero: UNA composición por variante (T-032).
+   Antes el marcado podía llevar dos variantes a la vez (\`hero--graphic\` +
+   \`hero--image\`): la decoración del gráfico se peleaba con la foto y el
+   círculo salía cortado por el borde. Ahora la variante decide la ESTRUCTURA
+   —columnas, dónde va la foto, alineación y escala del titular— y
+   \`hero--photo\` solo dice si hay foto dentro. */
+.hero{position:relative;min-height:74vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:0;padding-top:calc(var(--gap) * 1.6);padding-bottom:calc(var(--gap) * 1.2);background-color:var(--ground)}
 .hero > *{position:relative;z-index:10}
-.hero h1{font-size:calc(clamp(2.6rem,4.4vw,4rem) * ${s});letter-spacing:-.03em;line-height:1.02;font-weight:800;max-width:24ch;margin-bottom:.3em}
-.hero p{font-size:calc(1.25rem * ${s});opacity:.75;max-width:52ch;margin-bottom:0}
+/* Contraste tipográfico de verdad: titular de cartel contra texto pequeño. */
+.hero h1{font-size:calc(clamp(2.8rem,5.6vw,4.6rem) * ${s});letter-spacing:-.03em;line-height:.98;font-weight:800;max-width:22ch;margin-bottom:.3em}
+.hero p{font-size:calc(1.15rem * ${s});opacity:.75;max-width:46ch;margin-bottom:0}
 .hero .cta,.cta-block .cta{margin-top:2.2rem}
+.hero img{width:100%;height:auto;border-radius:min(12px,var(--radius));object-fit:cover}
+
+/* IMAGEN DE PORTADA: grande de verdad. Regla del dueño: ≥45 % del ancho en
+   escritorio y 420 px de alto mínimo; nunca una miniatura al lado del titular. */
+.hero--photo img{aspect-ratio:16/9;min-height:420px}
+
+/* Dos columnas, la foto pesa menos que el titular (image) o más (offset). */
+.hero--image.hero--photo{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:calc(var(--gap) * .6)}
+.hero--offset.hero--photo{display:grid;grid-template-columns:.85fr 1.15fr;align-items:start;gap:calc(var(--gap) * .6)}
+/* La foto va primero en el marcado visual: el titular arranca desplazado hacia
+   abajo, así el bloque de texto queda a distinta altura que la imagen. */
+.hero--offset.hero--photo img{order:-1;align-self:center}
+.hero--offset.hero--photo > div{padding-top:calc(var(--gap) * 1.2)}
+
+/* Banda: titular arriba y la foto a sangre debajo, 16:9. Es la composición que
+   evita la miniatura al lado del texto sin renunciar a la foto grande. */
+.hero--band.hero--photo{display:grid;grid-template-columns:1fr;gap:calc(var(--gap) * .8);justify-items:stretch}
+.hero--band.hero--photo img{aspect-ratio:21/9;min-height:420px}
+
+/* Fondo a sangre con panel sólido detrás del texto: el contraste no depende de
+   lo que haya en la foto. */
+.hero--full.hero--photo{padding-bottom:0;min-height:86vh}
+.hero--full.hero--photo img{position:absolute;inset:0;z-index:0;width:100%;height:100%;border-radius:0;object-fit:cover;min-height:420px}
+.hero--full.hero--photo > div{z-index:10;margin:calc(var(--gap) * 1.2) 0 calc(var(--gap) * 1.2) max(0px,calc((100% - 62rem) / 2));padding:calc(var(--gap) * .8) calc(var(--gap) * .9);border-radius:min(14px,var(--radius));background:var(--ground)}
+
+/* Centrada: sin foto, titular al centro. */
 .hero--center{text-align:center;align-items:center}
 .hero--center h1,.hero--center p{margin-inline:auto}
-/* Si el hero lleva imagen, el texto manda y la foto acompana: 1.4 contra .6.
-   Con \`1.1fr .9fr\` el titular se quedaba en 548 px y un titular de 54
-   caracteres rompia en cinco lineas de dos palabras. La foto baja de 448 a
-   ~300 px y el titular baja a tres lineas. */
-.hero--image{display:grid;grid-template-columns:1.4fr .6fr;align-items:center;gap:calc(var(--gap) * .5)}
-/* Portada a ancho completo y proporción fija (pedido del dueño: "solo fotos
-   pequeñas" venía de una imagen de hero que no ocupaba su columna ni tenía un
-   tamaño mínimo garantizado). 16:9, cubriendo el hueco entero: nunca una
-   miniatura suelta dentro de la columna. */
-.hero--image img{width:100%;aspect-ratio:16/9;object-fit:cover;min-height:320px}
-/* El radio del preset es para botones y tarjetas, no para la fotografia: con
-   \`pill\` el hero medía border-radius:1009px y la foto salia como un huevo. */
-.hero img{width:100%;height:auto;border-radius:min(12px,var(--radius));box-shadow:0 30px 60px -30px color-mix(in srgb,var(--ink) 45%,transparent);object-fit:cover}
-.hero--full{min-height:92vh}
 
-/* Hero SIN foto. El defecto no era el fondo liso: era que un titular suelto
-   sobre un lienzo vacio se lee como pagina a medias. La respuesta es una
-   composicion de pliego, no un adorno: reticula de filetes que ordena, barra
-   de acento que abre el texto y un circulo grande recortado por el borde.
-   Todo sale de --accent, --ink y --ground: ni un color nuevo, ni una imagen,
-   ni un SVG. Los filetes de la reticula van al 12 % de tinta y el velo del
-   circulo al 12 % de acento, sobre el fondo del tema: el par titular/fondo no
-   cambia y el contraste AA que ya cumple el preset se mantiene intacto. */
-.hero--graphic{min-height:82vh;overflow:hidden}
-.hero--graphic::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 12%,transparent) 0 1px,transparent 1px 25%)}
-/* El circulo es el unico gesto grande: media luna hundida en la esquina
-   inferior derecha, comida por el borde. Su arco pasa por el aire que queda
-   bajo el titular; cuando un titular muy largo llega hasta ahi, el velo del
-   12 % lo deja legible y la superposicion se lee como portada, no como error. */
-.hero--graphic::after{content:"";position:absolute;z-index:0;pointer-events:none;bottom:-22%;right:calc(var(--margin) * -.45);width:min(62vw,560px);aspect-ratio:1;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
-/* La barra de acento abre el bloque de texto: un gesto de portada impresa que
-   no depende de ninguna foto y que respeta el radio del preset. */
+/* Gráfica: sin foto. La retícula NO es un fondo rayado que cruza la portada (se
+   leía como guía de maqueta): es un marco de dos filetes que enmarca el titular
+   y una barra de acento que lo abre. Todo sale de --ink y --accent al 12 %, así
+   que el par titular/fondo y su contraste AA no cambian. */
+.hero--graphic{min-height:78vh;overflow:hidden}
+.hero--graphic:not(.hero--center) > div{position:relative;z-index:10;border-left:2px solid color-mix(in srgb,var(--accent) 70%,transparent);padding-left:calc(var(--gap) * .55)}
+.hero--graphic::after{content:"";position:absolute;z-index:0;pointer-events:none;top:50%;right:0;width:min(46vw,420px);aspect-ratio:1;border-radius:50%;transform:translate(38%,-50%);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .hero--graphic > div::before{content:"";display:block;width:clamp(56px,8vw,112px);height:.55rem;margin-bottom:1.4rem;border-radius:min(var(--radius),3px);background:var(--accent)}
-.hero--graphic h1{font-size:calc(clamp(2.7rem,6.6vw,5.6rem) * ${s});max-width:17ch}
+.hero--graphic h1{font-size:calc(clamp(3rem,7.4vw,6rem) * ${s});max-width:15ch}
+.hero--graphic.hero--center > div{position:relative;z-index:10}
 .hero--graphic.hero--center > div::before{margin-inline:auto}
-/* Centrado: el circulo se sube al borde superior, detras del aire, y el texto
-   respira debajo. Nunca queda debajo del titular, que es lo que bajaria el
-   contraste. */
-.hero--graphic.hero--center::after{top:-40%;bottom:auto;right:auto;left:50%;transform:translateX(-50%);width:min(72vw,460px)}
 
 /* Ventajas en bento: seis columnas, la primera pieza ocupa cuatro y el resto
    dos. No es una rejilla uniforme de tarjetas iguales, que es el tic que hace
@@ -375,6 +378,19 @@ function themeLayoutCss(theme: Theme): string {
    móvil estrecho: en anchos de lectura salen 2-3 columnas. */
 .gallery{display:grid;gap:calc(var(--gap) * .22);grid-auto-rows:1fr;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
 .gallery img{width:100%;height:100%;object-fit:cover;border-radius:min(12px,var(--radius));display:block;aspect-ratio:1}
+/* Ritmo en la galería: la primera foto ocupa dos columnas. Una rejilla
+   uniforme de cuadradas iguales es justo lo que hace que todas las webs
+   parezcan la misma; la pieza grande da entrada y las demás acompañan. */
+@media (min-width:720px){
+.gallery img:first-child{grid-column:span 2;aspect-ratio:2/1}
+}
+/* Las secciones de contenido no llevan foto: numeración y tipografía. */
+.features img,.process img{display:none}
+/* T-033: gallery--mosaic da la vuelta al patrón: la primera foto ocupa 2x2 y
+   el resto se apila en una torre a su lado. Frente a la rejilla uniforme, el
+   ojo entra por la pieza grande. */
+.gallery--mosaic{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));grid-auto-rows:minmax(140px,auto)}
+.gallery--mosaic img:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:1}
 .gallery--masonry img{aspect-ratio:3/4}
 .gallery--wide{grid-template-columns:1fr}
 .gallery--wide img{aspect-ratio:21/9}
@@ -461,15 +477,19 @@ function themeLayoutCss(theme: Theme): string {
 .features ul,.features>ul{grid-template-columns:1fr}
 .features li,.features:not(.features--steps) li:first-child{grid-column:span 1;grid-row:span 1}
 .features--steps ul{grid-template-columns:1fr}
-.hero--image{grid-template-columns:1fr}
+.hero--image.hero--photo,.hero--offset.hero--photo{grid-template-columns:1fr}
+.hero--offset.hero--photo > div{padding-top:0}
+.hero--offset.hero--photo img{order:0}
+.hero--photo img{min-height:0;aspect-ratio:16/9}
 /* Hero grafico en movil: el titular mantiene el tamano de cartel y la reticula
    de cuartos se conserva, que en 390 px son cuatro lineas y no una trama. */
-.hero--graphic{min-height:76vh;padding-top:calc(var(--gap) * 1.2);padding-bottom:calc(var(--gap) * 1.9)}
+.hero--graphic{min-height:70vh;padding-top:calc(var(--gap) * 1.2);padding-bottom:calc(var(--gap) * 1.6)}
+.hero--graphic:not(.hero--center) > div{padding-left:calc(var(--gap) * .35)}
 /* En un movil no hay hueco al lado del titular: el circulo baja y se convierte
    en el arco que cierra la portada por abajo, donde solo hay aire. */
-.hero--graphic::after{width:min(88vw,380px);top:auto;bottom:-44%;right:calc(var(--margin) * -.5)}
-.hero--graphic h1{font-size:calc(clamp(2.2rem,9.4vw,3.4rem) * ${s})}
-.hero--graphic.hero--center::after{width:min(88vw,380px);top:auto;bottom:-44%;left:50%}
+.hero--graphic::after{width:min(64vw,260px);top:auto;bottom:-30%;right:calc(var(--margin) * -.3);transform:none}
+.hero--graphic h1{font-size:calc(clamp(2.4rem,10vw,3.6rem) * ${s})}
+.hero--graphic.hero--center::after{width:min(64vw,260px);top:auto;bottom:-30%;left:50%;right:auto}
 .text:has(h2){grid-template-columns:1fr}
 .text:has(h2) h2{position:static}
 .lead-form{grid-template-columns:1fr}

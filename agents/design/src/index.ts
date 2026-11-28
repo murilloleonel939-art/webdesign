@@ -24,6 +24,11 @@ export { copyPrompt, guardCopy, readCopy, retryLine, siteCopySchema, type SiteCo
 export { genericCopy } from "./generic-copy.js";
 
 export {
+  SECTION_ORDER,
+  anchoDe,
+  ajustarAnchos,
+  ordenarSecciones,
+  type Ancho,
   completeCopy,
   inventory,
   planSections,

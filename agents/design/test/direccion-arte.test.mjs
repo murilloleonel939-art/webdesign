@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderPage } from "@webdesign/renderer";
-import { draftSite, normalizeBrief, planSections } from "../dist/index.js";
+import { anchoDe, draftSite, normalizeBrief, planSections } from "../dist/index.js";
 
 // T-031: la variedad visual existe en el CSS y se usa.
 //
@@ -67,11 +67,21 @@ test("el HTML renderizado lleva la clase de la variante", () => {
   assert.match(html, /features--steps/);
 });
 
-test("sin variante en el preset, la sección queda como estaba", () => {
+test("sin variante en el preset, la sección queda como estaba (salvo el ritmo de anchos)", () => {
   // Compatibilidad: los presets sin `variant` siguen funcionando y no inventan
-  // una variante que nadie pidió.
+  // una variante que nadie pidió. Única excepción, desde T-033: el cierre puede
+  // recibir `block` para romper una racha de tres anchos iguales. Se comprueba
+  // que es la ÚNICA sección tocada y que cambia de ancho de verdad.
   const doc = draftSite(BRIEF, preset("vacio", [{ type: "hero" }, { type: "features" }]));
-  for (const s of home(doc).sections) assert.equal(s.variant, undefined);
+  const secciones = home(doc).sections;
+  for (const s of secciones.filter((x) => x.type !== "cta")) {
+    assert.equal(s.variant, undefined, `${s.type} no debería llevar variante`);
+  }
+  const cta = secciones.find((s) => s.type === "cta");
+  if (cta?.variant !== undefined) {
+    assert.equal(cta.variant, "block", "la única variante que añade el ritmo es cta--block");
+    assert.notEqual(anchoDe("cta", "block"), anchoDe("cta", undefined), "y cambia de ancho");
+  }
   assert.match(renderPage(doc, "p_home"), /hero--default/);
 });
 

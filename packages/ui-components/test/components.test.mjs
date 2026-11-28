@@ -106,26 +106,37 @@ test("el formulario no se pinta dentro del editor", () => {
   assert.equal(out.includes("/_f/lead"), false);
 });
 
-test("un hero sin foto se marca con hero--graphic", () => {
-  // Sin imagen no hay nada que ensenar a la derecha: el tema dibuja una
-  // composicion propia y necesita un selector que no afecte al hero con foto.
+test("un hero sin foto lleva UNA variante: la del preset, nunca hero--graphic de más", () => {
+  // T-032: antes el marcado añadía `hero--graphic` cuando no había foto, así que
+  // un hero con la variante del preset acababa con DOS composiciones
+  // (`hero hero--graphic hero--image` con foto, y aquí `--default --graphic`).
   const sin = html({ id: "s1", type: "hero", props: { headline: "h" } });
-  assert.match(sin, /class="hero hero--default hero--graphic"/);
-  assert.equal(sin.includes("hero--image"), false);
+  assert.match(sin, /class="hero hero--default"/);
+  assert.equal(sin.includes("hero--graphic"), false, "sin variante no se finge la gráfica");
+  assert.equal(sin.includes("hero--photo"), false, "sin foto no se marca la foto");
 
-  // Un id de asset que no resuelve tampoco es una foto: mismo tratamiento.
+  // Con variante explícita y sin foto: se respeta la pedida.
+  const grafico = html({ id: "s1", type: "hero", variant: "graphic", props: { headline: "h" } });
+  assert.match(grafico, /class="hero hero--graphic"/);
+
+  // Un id de asset que no resuelve tampoco es una foto.
   const huerfano = html({ id: "s1", type: "hero", props: { headline: "h", image: "a1" } });
-  assert.match(huerfano, /hero--graphic/);
   assert.equal(huerfano.includes("<img"), false);
+  assert.equal(huerfano.includes("hero--photo"), false);
 });
 
-test("un hero con foto lleva hero--image y no el grafico", () => {
-  const out = html(
-    { id: "s1", type: "hero", props: { headline: "h", image: "a1" } },
-    { resolveAsset: (id) => (id === "a1" ? { src: "/a/1.webp", alt: "Foto" } : undefined) },
-  );
-  assert.match(out, /hero--image/);
+test("un hero con foto lleva su variante y hero--photo, sin clases de otra composición", () => {
+  const resolver = { resolveAsset: (id) => (id === "a1" ? { src: "/a/1.webp", alt: "Foto" } : undefined) };
+  const out = html({ id: "s1", type: "hero", variant: "image", props: { headline: "h", image: "a1" } }, resolver);
+  assert.match(out, /class="hero hero--image hero--photo"/);
   assert.equal(out.includes("hero--graphic"), false);
+
+  // `graphic` no embebe la foto: es una composición sin imagen y una sola
+  // variante en la clase.
+  const grafico = html({ id: "s1", type: "hero", variant: "graphic", props: { headline: "h", image: "a1" } }, resolver);
+  assert.match(grafico, /class="hero hero--graphic"/);
+  assert.equal(grafico.includes("<img"), false);
+  assert.equal(grafico.includes("hero--photo"), false);
 });
 
 test("el hero grafico se estila por clase, nunca por style en linea (CSP)", () => {

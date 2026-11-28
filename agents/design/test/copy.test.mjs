@@ -1041,8 +1041,10 @@ test("T-002.6: preset con solo hero y contact -> la página lleva todo el conten
   assert.equal(secciones[0].type, "hero");
   assert.equal(secciones.at(-2).type, "contact");
   assert.equal(secciones.at(-1).type, "cta");
-  // Y el contenido que el preset no pedía, en el orden canónico.
-  assert.deepEqual(ids(doc), ["s_hero", "s_features", "s_text", "s_process", "s_faq", "s_contact", "s_cta"]);
+  // Y el contenido que el preset no pedía, en el orden canónico. ORDEN NUEVO
+  // (T-032): la presentación va antes de «qué ofrecemos»; antes los servicios
+  // iban primero y «Quiénes somos» podía acabar detrás del FAQ.
+  assert.deepEqual(ids(doc), ["s_hero", "s_text", "s_features", "s_process", "s_faq", "s_contact", "s_cta"]);
   assert.ok(tipos.includes("features"));
   assert.ok(tipos.includes("text"));
   assert.ok(tipos.includes("faq"));
@@ -1083,12 +1085,13 @@ test("T-002.6: sin copy (rama genérica) la completitud es la misma", () => {
   const brief = normalizeBrief(BRIEF_LANDING);
   const soloHeroLanding = { ...SOLO_HERO };
   const doc = draftSite(brief, soloHeroLanding);
-  assert.deepEqual(ids(doc), ["s_hero", "s_features", "s_text", "s_process", "s_faq", "s_contact", "s_cta"]);
+  // ORDEN NUEVO (T-032): presentación antes de servicios, también en el plan.
+  assert.deepEqual(ids(doc), ["s_hero", "s_text", "s_features", "s_process", "s_faq", "s_contact", "s_cta"]);
   // Y el plan coincide con el documento, sección a sección.
   const plan = planSections(brief, soloHeroLanding);
   assert.deepEqual(
     plan.pages[0].sections.filter((s) => s.action !== "omit").map((s) => s.as),
-    ["hero", "features", "text", "process", "faq", "contact", "cta"],
+    ["hero", "text", "features", "process", "faq", "contact", "cta"],
   );
   assert.ok(plan.pages[0].sections.filter((s) => s.reason.startsWith("completitud_")).every((s) => s.reason === "completitud_copy_generico"));
 });

@@ -284,11 +284,13 @@ test("el hero con foto va a ancho completo 16:9 con alto mínimo, y la galería 
   // las cambia, la página vuelve a verse como una maqueta.
   const css = themeCss(doc().theme);
 
-  // Hero: la foto ocupa su columna entera, 16:9 y 320px de alto mínimo (móvil).
-  assert.match(css, /\.hero--image img\{[^}]*aspect-ratio:16\/9/);
-  assert.match(css, /\.hero--image img\{[^}]*min-height:320px/);
-  assert.match(css, /\.hero--image img\{[^}]*object-fit:cover/);
-  assert.match(css, /\.hero--image img\{[^}]*width:100%/);
+  // Hero: la foto ocupa su columna entera, 16:9 y al menos 420 px de alto.
+  // T-032 subió el suelo de 320 a 420 px: en una pantalla de 1440 la foto se
+  // pintaba a 300 px y el dueño lo llamó «miniatura al lado del titular».
+  assert.match(css, /\.hero--photo img\{[^}]*aspect-ratio:16\/9/);
+  assert.match(css, /\.hero--photo img\{[^}]*min-height:420px/);
+  assert.match(css, /\.hero img\{[^}]*object-fit:cover/);
+  assert.match(css, /\.hero img\{[^}]*width:100%/);
 
   // Galería: rejilla con suelo de 200px y fotos cuadradas.
   assert.match(css, /\.gallery\{[^}]*grid-template-columns:repeat\(auto-fit,minmax\(min\(200px,100%\),1fr\)\)/);
@@ -297,5 +299,5 @@ test("el hero con foto va a ancho completo 16:9 con alto mínimo, y la galería 
 
   // Y el hero sigue manteniendo su variante con imagen (la clase que decide el
   // componente cuando hay foto resuelta).
-  assert.match(css, /\.hero--image\{display:grid/);
+  assert.match(css, /\.hero--image\.hero--photo\{display:grid/);
 });

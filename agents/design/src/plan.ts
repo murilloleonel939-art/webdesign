@@ -14,6 +14,154 @@ export const GALLERY_MIN = 3;
  */
 const CANONICAL = ["features", "text", "process", "faq"] as const;
 
+/**
+ * ORDEN DE LECTURA de una página (T-032).
+ *
+ * POR QUÉ ES UN CONTRATO Y NO UN EFECTO DEL PRESET: en la web publicada,
+ * «Quiénes somos» aparecía DESPUÉS del FAQ, así que la página preguntaba y
+ * respondía antes de presentarse. El orden de las secciones lo decide el
+ * producto, no el capricho de cada preset:
+ *
+ *   hero → presentación → qué ofrecemos → cómo funciona → galería
+ *        → prueba (cifras y testimonios) → preguntas → contacto → cierre
+ *
+ * Lo que no exista en un preset se salta; el orden relativo nunca cambia.
+ */
+export const SECTION_ORDER: readonly string[] = [
+  "hero",
+  "text",
+  "features",
+  "process",
+  "gallery",
+  "metrics",
+  "testimonials",
+  "faq",
+  "contact",
+  "cta",
+];
+
+/** Posición de una sección en el orden de lectura; lo desconocido va al final. */
+function ordenDe(type: string): number {
+  const i = SECTION_ORDER.indexOf(type);
+  return i === -1 ? SECTION_ORDER.length : i;
+}
+
+/**
+ * ANCHO de una sección (T-033): la mitad del criterio visual que faltaba.
+ *
+ * POR QUÉ: con todas las secciones al mismo ancho, la página se lee como una
+ * plantilla aunque cambien colores y fuentes. El ritmo sale de alternar anchos:
+ * una banda a sangre, una columna estrecha, una rejilla.
+ *
+ * `full`   → ocupa el ancho entero del contenedor sin respiro (banda)
+ * `wide`   → ancho de lectura amplio
+ * `narrow` → columna estrecha (se limita con `max-width` en el CSS)
+ * `grid`   → rejilla de piezas
+ */
+export type Ancho = "full" | "wide" | "narrow" | "grid";
+
+/** Ancho declarado por tipo y variante. Es la única fuente de verdad. */
+export function anchoDe(type: string, variant?: string): Ancho {
+  switch (type) {
+    case "hero":
+      return "full";
+    case "text":
+      // Párrafo a ancho completo con tipografía grande, o columna estrecha.
+      return variant === "wide" ? "wide" : "narrow";
+    case "features":
+      // Los pasos van como columna de texto; el mosaico y las tarjetas ocupan
+      // el ancho de lectura amplio.
+      return variant === "steps" ? "narrow" : "wide";
+    case "gallery":
+      return "grid";
+    case "process":
+      // «Cómo funciona» es una lista numerada: columna estrecha. Sin esto, va
+      // pegado a «qué ofrecemos» (ancho de lectura) y al párrafo siguiente, y
+      // salen tres anchos iguales seguidos.
+      return "narrow";
+    case "metrics":
+      return "wide";
+    case "testimonials":
+      return "grid";
+    case "faq":
+      return "narrow";
+    case "contact":
+      return variant === "split" ? "wide" : "narrow";
+    case "cta":
+      return variant === "block" ? "full" : "narrow";
+    default:
+      return "wide";
+  }
+}
+
+/**
+ * Variantes alternativas de una sección que SÍ cambian el ancho.
+ *
+ * Solo se ofrecen las que existen y se pintan distinto: si se cambiara a una
+ * variante del mismo ancho, la racha seguiría igual y el ajuste sería un
+ * cambio de clase sin efecto visual.
+ */
+function alternativaDe(type: string, variant: string | undefined, ancho: Ancho): string | undefined {
+  // `features` NO está: su variante es DIRECCIÓN DE ARTE del preset (mosaico
+  // frente a tarjetas frente a pasos), no un ajuste de ancho. Cambiarla para
+  // cuadrar el ritmo borraría la decisión del preset, que es justo lo que este
+  // cambio venía a proteger.
+  const opciones: Record<string, string[]> = {
+    text: ["wide", "narrow"],
+    contact: ["split", "default"],
+    cta: ["block", "default"],
+  };
+  const disponibles = opciones[type];
+  if (disponibles === undefined) return undefined;
+  return disponibles.find((v) => v !== (variant ?? "default") && anchoDe(type, v) !== ancho);
+}
+
+/**
+ * ROMpe las rachas de tres secciones seguidas con el mismo ancho (T-033).
+ *
+ * Regla: se camina la página y, cuando tres seguidas comparten ancho, se cambia
+ * la TERCERA a su variante alternativa (la que cambia de ancho de verdad). Es
+ * determinista y no reordena nada: el orden de lectura es otro contrato y no se
+ * toca por un problema de ritmo.
+ *
+ * Si la tercera no tiene alternativa (por ejemplo tres secciones de rejilla), no
+ * se inventa una variante: se deja como está y se apunta el aviso, porque
+ * mentir en el `variant` para pasar una prueba sería peor que el defecto.
+ */
+export function ajustarAnchos(
+  secciones: readonly PlannedSection[],
+): { secciones: PlannedSection[]; warnings: string[] } {
+  const out = secciones.map((s) => ({ ...s }));
+  const warnings: string[] = [];
+  for (let i = 2; i < out.length; i += 1) {
+    const a = anchoDe(out[i - 2]!.type, out[i - 2]!.variant);
+    const b = anchoDe(out[i - 1]!.type, out[i - 1]!.variant);
+    const c = anchoDe(out[i]!.type, out[i]!.variant);
+    if (a !== c || b !== c) continue;
+    // Se prueba la tercera y, si no tiene alternativa, la segunda y la primera:
+    // una racha de tres anchos iguales se rompe por donde se pueda, sin mover
+    // el orden de lectura.
+    let cambiada = false;
+    for (const j of [i, i - 1, i - 2]) {
+      const alt = alternativaDe(out[j]!.type, out[j]!.variant, c);
+      if (alt === undefined) continue;
+      out[j] = { ...out[j]!, variant: alt };
+      cambiada = true;
+      break;
+    }
+    if (!cambiada) warnings.push(`ritmo: tres secciones seguidas en ancho ${c} (${out[i]!.type})`);
+  }
+  return { secciones: out, warnings };
+}
+
+/**
+ * Ordena por el contrato de lectura. `sort` de JS es estable, así que dos
+ * secciones del mismo tipo conservan el orden en que se planificaron.
+ */
+export function ordenarSecciones<T extends { type: string }>(secciones: readonly T[]): T[] {
+  return [...secciones].sort((a, b) => ordenDe(a.type) - ordenDe(b.type));
+}
+
 /** Mínimos de una sección publicable (criterio B2). */
 export const MIN_SERVICES = 3;
 export const MIN_PROCESS = 3;
@@ -24,7 +172,10 @@ export const MIN_FAQ = 2;
  */
 export const MIN_TESTIMONIALS = 1;
 export const MIN_PLANS = 1;
-export const MIN_METRICS = 3;
+// Una sola cifra del dueño ya es prueba y se publica (T-032): pedir tres para
+// enseñar «12 años dando clase» tiraba el dato más valioso del brief. La banda
+// se compone igual con una, dos o cuatro.
+export const MIN_METRICS = 1;
 
 // Inventario y plan (spec 9.1: brief → inventario → recomendación → plan →
 // checkpoint → construcción → validación).
@@ -244,10 +395,20 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
           break;
         case "features":
           sections.push(text.services.length >= MIN_SERVICES ? write(s.type, "features", "preset", variant) : omit(s.type, "sin_servicios_del_dueno"));
-          sections.push(text.process.length >= MIN_PROCESS ? write("process", "process", "preset") : omit("process", "sin_pasos_del_dueno"));
+          // «Cómo funciona» es una lista numerada: su variante es `steps` por
+          // naturaleza, no una decisión del preset. Así hereda también el ancho
+          // estrecho, que es lo que rompe la racha con «qué ofrecemos».
+          sections.push(text.process.length >= MIN_PROCESS ? write("process", "process", "preset", "steps") : omit("process", "sin_pasos_del_dueno"));
           break;
         case "testimonial":
-          sections.push(omit(s.type, "testimonio_requiere_cliente_real"));
+          // Con testimonios ESCRITOS POR EL DUEÑO se publican (T-032). Antes se
+          // tiraban siempre, aunque el brief los trajera. Sin ellos, nada:
+          // ni sección vacía ni marcador.
+          sections.push(
+            sectionSupported("testimonials", text, galleryPhotos, brief)
+              ? write("testimonials", "testimonials", "datos_del_dueno")
+              : omit(s.type, "testimonio_requiere_cliente_real"),
+          );
           break;
         case "pricing":
           sections.push(omit(s.type, "precio_requiere_dato_del_dueno"));
@@ -272,7 +433,7 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
       });
       sections.splice(at, 0, write("gallery", "gallery", "fotos_de_la_busqueda"));
     }
-    return closePlan(sections, text, write);
+    return closePlan(sections, text, write, brief, galleryPhotos);
   }
 
   if (shape === "landing") {
@@ -296,7 +457,8 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
       // No se añade omit: en el plan de sitio las páginas ya están definidas,
       // no hay que justificar cada hueco al panel.
     }
-    return result;
+    // Mismos contratos que en la landing: orden de lectura y ritmo de anchos.
+    return ajustarAnchos(ordenarSecciones(result)).secciones;
   };
 
   // T-025: la portada sale del patrón del producto, no de una tabla fija. Las
@@ -308,7 +470,7 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
     composition: home.composition,
     warnings: home.warnings,
     pages: [
-      { slug: "/",              title: preset.id, sections: home.sections },
+      { slug: "/",              title: preset.id, sections: ajustarAnchos(ordenarSecciones(home.sections)).secciones },
       { slug: "/servicios",     title: "Servicios",       sections: makeSections("hero", "features", "process", "gallery", "cta") },
       { slug: "/sobre-nosotros",title: "Sobre nosotros",  sections: makeSections("hero", "text", "faq") },
       { slug: "/contacto",      title: "Contacto",        sections: makeSections("hero", "contact") },
@@ -408,7 +570,7 @@ function composeHome(
  * Se pregunta al copy YA completado (`completeCopy`), que es el mismo que verá
  * el borrador: si dice que hay 3 servicios, hay sección de servicios.
  */
-function supports(type: string, text: SiteCopy): boolean {
+function supports(type: string, text: SiteCopy, brief?: QuickBrief, galleryPhotos = 0): boolean {
   switch (type) {
     case "features":
       return text.services.length >= MIN_SERVICES;
@@ -418,6 +580,14 @@ function supports(type: string, text: SiteCopy): boolean {
       return text.process.length >= MIN_PROCESS;
     case "faq":
       return text.faq.length >= MIN_FAQ;
+    case "gallery":
+      return galleryPhotos >= GALLERY_MIN;
+    // Cifras y testimonios: SOLO los que escribió el dueño (T-032). Sin `brief`
+    // no hay dato que publicar, así que se responde que no.
+    case "metrics":
+      return (brief?.proof?.metrics?.length ?? 0) >= MIN_METRICS;
+    case "testimonials":
+      return (brief?.proof?.testimonials?.length ?? 0) >= MIN_TESTIMONIALS;
     default:
       return false;
   }
@@ -500,6 +670,8 @@ function closePlan(
   sections: PlannedSection[],
   text: SiteCopy,
   write: (type: string, as: string, reason: string) => PlannedSection,
+  brief: QuickBrief,
+  galleryPhotos: number,
 ): PlannedSection[] {
   const hero = sections.find((s) => s.type === "hero" && s.action === "write") ?? write("hero", "hero", "h1_obligatorio");
   const content = sections.filter((s) => s !== hero && s.type !== "hero" && s.type !== "contact" && s.type !== "cta");
@@ -512,9 +684,19 @@ function closePlan(
     const added = write(type, type, "completitud");
     content.push({ ...added, reason: `completitud_${added.origin === "copy_del_dueno" ? "copy_del_dueno" : "copy_generico"}` });
   }
+  // Cifras y testimonios del dueño: si los dio y el preset no los pidió, se
+  // añaden igual. Son su mejor argumento y no son inventados (T-032); sin datos
+  // no se añade nada, y `supports` ya lo comprueba.
+  for (const tipo of ["metrics", "testimonials"] as const) {
+    if (has(tipo) || !supports(tipo, text, brief, galleryPhotos)) continue;
+    content.push({ ...write(tipo, tipo, "datos_del_dueno"), reason: "completitud_datos_del_dueno" });
+  }
   const contact = closing.find((s) => s.type === "contact") ?? write("contact", "contact", "cierre_obligatorio");
   const cta = closing.find((s) => s.type === "cta") ?? write("cta", "cta", "cierre_obligatorio");
-  return [hero, ...content, contact, cta];
+  // El orden de lectura se aplica al final, con todo ya dentro: el hero primero
+  // y el cierre al final son el mismo contrato, no casos aparte. Después, el
+  // ritmo de anchos: ninguna racha de tres iguales.
+  return ajustarAnchos(ordenarSecciones([hero, ...content, contact, cta])).secciones;
 }
 
 /** Los tipos que el borrador debe escribir, en orden y ya resueltos. */
