@@ -140,16 +140,19 @@ test("c) campos faltantes quedan en pending y el documento no lleva el marcador"
   assert.equal(doc.meta.name, "Café Aurora");
 });
 
-test("c) testimonial y pricing no inventan cifras ni nombres", () => {
+test("c) testimonial no se escribe y pricing solo como ejemplo marcado", () => {
   const doc = draftSite(normalizeBrief(BRIEFS.vacio), { ...PRESET, sections: [{ type: "testimonial" }, { type: "pricing" }] });
   const json = JSON.stringify(doc);
   const tipos = doc.pages[0].sections.map((s) => s.type);
-  // Cambiado en T-002.3: antes se comprobaba que el precio quedaba con el
-  // marcador. Ahora la seccion se omite entera, que es la regla del encargo: un
-  // precio inventado es peor que no tener seccion, y el marcador tampoco vale.
+  // El testimonio sigue sin escribirse: inventar un cliente no es un ejemplo.
   assert.equal(tipos.includes("testimonial"), false, "sin testimonio: no hay cliente real");
-  assert.equal(tipos.includes("pricing"), false, "sin precios: no hay dato del dueño");
-  assert.doesNotMatch(json, /\d+\s?€|€\s?\d+|\$\s?\d+/, "ninguna cifra de precio");
+  // Criterio del 28-nov: la carta de precios SÍ se emite aunque el dueño no
+  // diera precios, pero con la tabla de ejemplo del sector y marcada en el
+  // documento con `sample: true`. Lo que no puede pasar es que se presente como
+  // dato suyo.
+  const pricing = doc.pages[0].sections.find((s) => s.type === "pricing");
+  assert.ok(pricing, "la carta de precios se emite");
+  assert.equal(pricing.sample, true, "y va marcada como ejemplo");
   assert.doesNotMatch(json, new RegExp(PENDING_MARKER), "y tampoco el marcador");
 });
 

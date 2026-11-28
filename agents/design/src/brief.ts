@@ -79,8 +79,30 @@ export const quickBriefSchema = z.object({
    * sin esto, el agente las omite. Nunca se rellenan con una suposición.
    */
   testimonials: z.array(z.object({ quote: text(600), name: text(80), role: text(80).optional() })).max(6).optional(),
-  plans: z.array(z.object({ name: text(40), price: text(20), features: z.array(text(120)).max(12), highlighted: z.boolean().optional() })).max(3).optional(),
+  plans: z
+    .array(
+      z.object({
+        name: text(40),
+        price: text(20),
+        features: z.array(text(120)).max(12),
+        highlighted: z.boolean().optional(),
+        // Descripción y duración de la fila (criterio del 28-nov): la carta de
+        // precios las pinta bajo el nombre y bajo el importe. Las escribe el
+        // dueño; el agente no las inventa.
+        description: text(160).optional(),
+        duration: text(40).optional(),
+      }),
+    )
+    .max(6)
+    .optional(),
   metrics: z.array(z.object({ value: text(20), label: text(80) })).max(4).optional(),
+  /**
+   * Equipo y horario del dueño (criterio del 28-nov). Mismas reglas que el
+   * resto de `proof`: solo se publica lo que él escribe; si no da nada, la
+   * sección sale con la tabla de ejemplo del sector y marcada `sample: true`.
+   */
+  team: z.array(z.object({ name: text(80), role: text(80), bio: text(200).optional() })).max(8).optional(),
+  hours: z.array(z.object({ label: text(40), value: text(120) })).max(8).optional(),
 });
 
 export type QuickBriefInput = z.infer<typeof quickBriefSchema>;
@@ -112,14 +134,18 @@ export interface QuickBrief {
 }
 
 export interface OwnerTestimonial { quote: string; name: string; role?: string }
-export interface OwnerPlan { name: string; price: string; features: string[]; highlighted?: boolean }
+export interface OwnerPlan { name: string; price: string; features: string[]; highlighted?: boolean; description?: string; duration?: string }
 export interface OwnerMetric { value: string; label: string }
+export interface OwnerPerson { name: string; role: string; bio?: string }
+export interface OwnerHoursRow { label: string; value: string }
 
-/** Lo único de lo que pueden salir testimonios, precios y cifras. */
+/** Lo único de lo que pueden salir testimonios, precios, cifras, equipo y horario. */
 export interface OwnerProof {
   testimonials?: OwnerTestimonial[];
   plans?: OwnerPlan[];
   metrics?: OwnerMetric[];
+  team?: OwnerPerson[];
+  hours?: OwnerHoursRow[];
 }
 
 /**
@@ -130,11 +156,22 @@ function ownerProof(data: QuickBriefInput): OwnerProof | undefined {
   const clean = (v: unknown) => !containsMarker(JSON.stringify(v));
   const out: OwnerProof = {};
   const testimonials = (data.testimonials ?? []).filter(clean).map((t) => (t.role ? { quote: t.quote, name: t.name, role: t.role } : { quote: t.quote, name: t.name }));
-  const plans = (data.plans ?? []).filter(clean).map((p) => (p.highlighted === true ? { name: p.name, price: p.price, features: p.features, highlighted: true } : { name: p.name, price: p.price, features: p.features }));
+  const plans = (data.plans ?? []).filter(clean).map((p) => ({
+    name: p.name,
+    price: p.price,
+    features: p.features,
+    ...(p.highlighted === true ? { highlighted: true } : {}),
+    ...(p.description !== undefined ? { description: p.description } : {}),
+    ...(p.duration !== undefined ? { duration: p.duration } : {}),
+  }));
   const metrics = (data.metrics ?? []).filter(clean).map((m) => ({ value: m.value, label: m.label }));
+  const team = (data.team ?? []).filter(clean).map((t) => (t.bio !== undefined ? { name: t.name, role: t.role, bio: t.bio } : { name: t.name, role: t.role }));
+  const hours = (data.hours ?? []).filter(clean).map((h) => ({ label: h.label, value: h.value }));
   if (testimonials.length > 0) out.testimonials = testimonials;
   if (plans.length > 0) out.plans = plans;
   if (metrics.length > 0) out.metrics = metrics;
+  if (team.length > 0) out.team = team;
+  if (hours.length > 0) out.hours = hours;
   return Object.keys(out).length > 0 ? out : undefined;
 }
 

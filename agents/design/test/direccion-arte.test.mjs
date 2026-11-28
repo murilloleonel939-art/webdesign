@@ -74,7 +74,17 @@ test("sin variante en el preset, la sección queda como estaba (salvo el ritmo d
   // que es la ÚNICA sección tocada y que cambia de ancho de verdad.
   const doc = draftSite(BRIEF, preset("vacio", [{ type: "hero" }, { type: "features" }]));
   const secciones = home(doc).sections;
-  for (const s of secciones.filter((x) => x.type !== "cta")) {
+  // Criterio del 28-nov: con las tres secciones de negocio en la página, el FAQ,
+  // el horario y el contacto quedan tres columnas estrechas seguidas, así que el
+  // ritmo cambia el contacto a `split` (existe y cambia de ancho). Sigue sin
+  // inventarse ninguna variante: solo esas dos están permitidas.
+  const POR_EL_RITMO = { cta: ["block"], contact: ["split"] };
+  for (const s of secciones) {
+    const permitidas = POR_EL_RITMO[s.type];
+    if (permitidas !== undefined) {
+      if (s.variant !== undefined) assert.ok(permitidas.includes(s.variant), `${s.type}: ${s.variant} no es del ritmo`);
+      continue;
+    }
     assert.equal(s.variant, undefined, `${s.type} no debería llevar variante`);
   }
   const cta = secciones.find((s) => s.type === "cta");

@@ -87,14 +87,25 @@ test("2) clínica con testimonios del dueño: la portada los lleva, verificados 
   assert.deepEqual(lintSite(doc).filter((f) => f.code === "TESTIMONIAL_UNVERIFIED"), []);
 });
 
-test("3) sin datos del dueño no hay testimonios, precios ni cifras, y se avisa", () => {
+test("3) sin datos del dueño: ni testimonios ni cifras; precios, equipo y horario, de ejemplo", () => {
   for (const b of [DENTAL, RESTAURANTE, RARO, { businessType: "abogado", name: "Despacho Romero" }]) {
     const brief = normalizeBrief(b);
     const doc = draftSite(brief, PRESET);
-    const all = doc.pages.flatMap((p) => p.sections.map((s) => s.type));
-    for (const t of ["testimonials", "testimonial", "pricing", "metrics"]) assert.equal(all.includes(t), false, `${b.businessType}: ${t}`);
+    const all = doc.pages.flatMap((p) => p.sections);
+    // Prueba social: solo con datos del dueño. Un testimonio o una cifra de
+    // ejemplo afirman un hecho sobre el negocio, y eso no se inventa nunca.
+    for (const t of ["testimonials", "testimonial", "metrics"]) {
+      assert.equal(all.some((s) => s.type === t), false, `${b.businessType}: ${t}`);
+    }
+    // Criterio del 28-nov: las tres secciones de negocio SÍ van, y las tres
+    // marcadas `sample: true` para que el panel avise «ejemplo, revísalo».
+    for (const t of ["pricing", "team", "hours"]) {
+      const section = all.find((s) => s.type === t);
+      assert.ok(section, `${b.businessType}: falta ${t}`);
+      assert.equal(section.sample, true, `${b.businessType}: ${t} debe ir marcada como ejemplo`);
+    }
     const json = JSON.stringify(doc);
-    assert.doesNotMatch(json, /\d+\s?€|€\s?\d+|\d+ años|de 5\b/, "ninguna cifra ni precio inventado");
+    assert.doesNotMatch(json, /\d+ años|de 5\b|premiad|certificad|clientes satisfechos|garantizad/i, "ninguna cifra ni reclamo");
   }
   // El patrón dental pide testimonios: el plan lo dice en `warnings`.
   const plan = planSections(normalizeBrief(DENTAL), PRESET);
@@ -117,8 +128,10 @@ test("4) las tres secciones nuevas validan contra siteSchema y salen en el HTML"
   assert.match(html, /class="testimonials"/);
   assert.match(html, /class="metrics"/);
   assert.match(html, /4,9 de 5/);
-  assert.match(html, /class="pricing"/);
-  assert.match(html, /pricing__plan pricing__plan--featured/);
+  // La carta (T-037): filas separadas, precio a la derecha y el plan destacado
+  // marcado con su clase.
+  assert.match(html, /class="pricing pricing--carta"/);
+  assert.match(html, /pricing__row pricing__row--destacado/);
   assert.match(html, /90 €/);
   // plan y documento cuadran página a página.
   const plan = planSections(brief, PRESET);
@@ -126,6 +139,12 @@ test("4) las tres secciones nuevas validan contra siteSchema y salen en el HTML"
   // Origen honesto en el plan.
   for (const n of ["testimonials", "metrics", "pricing"]) {
     assert.equal(plan.pages[0].sections.find((s) => s.type === n).origin, "datos_del_dueno");
+  }
+  // Y al revés: lo que el dueño NO dio en este brief (equipo y horario) sale
+  // marcado como ejemplo, sin mezclarse con lo que sí dio.
+  for (const n of ["team", "hours"]) {
+    assert.equal(home(doc).sections.find((s) => s.type === n).sample, true, `${n} es de ejemplo`);
+    assert.equal(plan.pages[0].sections.find((s) => s.type === n).origin, "ejemplo_del_sector");
   }
 });
 
@@ -152,8 +171,8 @@ test("páginas interiores conservan su estructura y plan/doc cuadran en todas", 
     const doc = draftSite(brief, PRESET, undefined, photos);
     assert.deepEqual(doc.pages.map((p) => p.slug), ["/", "/servicios", "/sobre-nosotros", "/contacto"]);
     plan.pages.forEach((p, i) => assert.equal(p.sections.length, doc.pages[i].sections.length, `${b.businessType} ${p.slug}`));
-    assert.deepEqual(types(doc.pages[1]), ["hero", "features", "features", "gallery", "cta"]);
-    assert.deepEqual(types(doc.pages[3]), ["hero", "contact"]);
+    assert.deepEqual(types(doc.pages[1]), ["hero", "features", "pricing", "features", "team", "gallery", "cta"]);
+    assert.deepEqual(types(doc.pages[3]), ["hero", "hours", "contact"]);
     // La galería sigue en /servicios, no en la portada (T-022).
     assert.equal(types(home(doc)).includes("gallery"), false);
   }

@@ -3,7 +3,8 @@ import { PENDING_MARKER, containsMarker, isPlaceholderName, siteName, type Quick
 import type { SiteCopy } from "./copy.js";
 import { briefValueOk } from "./copy.js";
 import { genericCopy, sentenceCase } from "./generic-copy.js";
-import { GALLERY_MIN, MIN_METRICS, MIN_PLANS, MIN_TESTIMONIALS, completeCopy, ownerContact, plannedSections, plannedTypes, planSections } from "./plan.js";
+import { GALLERY_MIN, MIN_HOURS, MIN_METRICS, MIN_PLANS, MIN_TEAM, MIN_TESTIMONIALS, completeCopy, ownerContact, plannedSections, plannedTypes, planSections } from "./plan.js";
+import { sampleSectionsFor } from "./sample-sections.js";
 import { classifyShape } from "./classify.js";
 import { productForBrief } from "./product.js";
 import { sectorForBrief } from "./sector.js";
@@ -157,11 +158,42 @@ function buildSection(type: string, id: string, brief: QuickBrief, copy: SiteCop
       return { id, type: "testimonials", props: { heading: "Opiniones", items: items.slice(0, 3), ownerProvided: true } };
     }
     case "pricing": {
-      // T-025: precios del dueño, nunca de ejemplo. El preset de landing sigue
-      // omitiendo `pricing` en el plan, así que esto solo lo pide la portada.
+      // Carta de precios (criterio del 28-nov). Dos caminos, sin mezcla:
+      //   - el dueño dio precios: los suyos, tal cual, y `sample: false`;
+      //   - no los dio: la tabla de ejemplo de su sector, marcada `sample: true`
+      //     para que el panel avise «ejemplo, revísalo». Nunca filas a medias.
       const plans = brief.proof?.plans ?? [];
-      if (plans.length < MIN_PLANS) return undefined;
-      return { id, type: "pricing", props: { heading: "Precios", plans: plans.slice(0, 3) } };
+      if (plans.length >= MIN_PLANS) {
+        const items = plans.slice(0, 8).map((p) => ({
+          name: p.name,
+          price: p.price,
+          ...(p.description !== undefined ? { description: p.description } : {}),
+          ...(p.duration !== undefined ? { duration: p.duration } : {}),
+          ...(p.highlighted === true ? { highlighted: true } : {}),
+        }));
+        return { id, type: "pricing", props: { heading: "Precios", items }, sample: false };
+      }
+      const ejemplo = sampleSectionsFor(sectorForBrief(brief)).pricing;
+      return { id, type: "pricing", props: { heading: ejemplo.heading, items: ejemplo.items }, sample: true };
+    }
+    case "team": {
+      // Equipo: nombres y roles del dueño si los escribió; si no, ejemplo del
+      // sector. Una ficha de ejemplo NUNCA se mezcla con personas reales.
+      const people = brief.proof?.team ?? [];
+      if (people.length >= MIN_TEAM) {
+        return { id, type: "team", props: { heading: "Quién te atiende", people: people.slice(0, 8) }, sample: false };
+      }
+      const ejemplo = sampleSectionsFor(sectorForBrief(brief)).team;
+      return { id, type: "team", props: { heading: ejemplo.heading, people: ejemplo.people }, sample: true };
+    }
+    case "hours": {
+      // Horario e información práctica: filas del dueño o ejemplo del sector.
+      const filas = brief.proof?.hours ?? [];
+      if (filas.length >= MIN_HOURS) {
+        return { id, type: "hours", props: { heading: "Horario y citas", items: filas.slice(0, 8) }, sample: false };
+      }
+      const ejemplo = sampleSectionsFor(sectorForBrief(brief)).hours;
+      return { id, type: "hours", props: { heading: ejemplo.heading, items: ejemplo.items }, sample: true };
     }
     case "metrics": {
       const items = brief.proof?.metrics ?? [];
@@ -389,9 +421,9 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
         seo: { title: cut(name, 70), description: cut(safeText(text.seoDescription, genericCopy(brief).seoDescription), 160), noindex: false },
         sections: homeSections,
       },
-      buildPage("p_servicios", "/servicios", `Servicios — ${name}`, safeText(text.servicesHeading, "Servicios"), ["hero", "features", "process", "gallery", "cta"]),
+      buildPage("p_servicios", "/servicios", `Servicios — ${name}`, safeText(text.servicesHeading, "Servicios"), ["hero", "features", "pricing", "process", "team", "gallery", "cta"]),
       buildPage("p_sobre", "/sobre-nosotros", `Sobre nosotros — ${name}`, safeText(text.aboutHeading, "Sobre nosotros"), ["hero", "text", "faq"]),
-      buildPage("p_contacto", "/contacto", `Contacto — ${name}`, "", ["hero", "contact"]),
+      buildPage("p_contacto", "/contacto", `Contacto — ${name}`, "", ["hero", "hours", "contact"]),
     ];
     if (!homeSections.some((s) => s.type === "gallery") && pages[1]?.sections.some((s) => s.type === "gallery")) {
       usedPhotos.push(...(photos?.gallery ?? []));

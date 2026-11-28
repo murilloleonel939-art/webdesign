@@ -458,6 +458,56 @@ function themeLayoutCss(theme: Theme): string {
 .pricing__plan--featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--ground))}
 .pricing__plan--featured h3{opacity:1;color:var(--accent)}
 
+/* Carta de precios (T-037): filas separadas por filetes, nombre grande, precio a
+   la derecha y duración debajo. No es la rejilla de tarjetas: una carta se lee de
+   arriba abajo, así que la sección deja de repartir columnas. Todo sale de
+   --ink, --accent y --ground: ningún color propio. */
+.pricing--carta{display:block;grid-template-columns:none;padding-block:calc(var(--gap) * 1.3)}
+.pricing--carta dl{margin:0;display:grid;gap:0;max-width:64ch}
+.pricing__row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nombre precio" "descripcion precio";column-gap:calc(var(--gap) * .5);align-items:baseline;padding-block:1.05rem;border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.pricing--carta dl>div:last-child{border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.pricing__name{grid-area:nombre;font-size:calc(1.15rem * ${s});font-weight:700;letter-spacing:-.01em}
+.pricing__desc{grid-area:descripcion;margin:0;font-size:.95em;opacity:.75;max-width:52ch}
+.pricing__amount{grid-area:precio;margin:0;display:grid;gap:.15rem;justify-items:end;text-align:right}
+.pricing__amount .pricing__price{font-size:calc(1.45rem * ${s});font-weight:700;line-height:1;color:var(--accent)}
+.pricing__duration{font-size:.85em;opacity:.65}
+.pricing__row--destacado{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.pricing__row--destacado .pricing__name{color:var(--accent)}
+
+/* Equipo (T-037): fichas de persona con filete de acento arriba. La foto es
+   opcional; sin retrato real la ficha se pinta sin hueco ni avatar de banco. */
+.team{padding-block:calc(var(--gap) * 1.1)}
+.team ul{list-style:none;margin:0;padding:0;display:grid;gap:calc(var(--gap) * .34);grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.team li{display:grid;gap:.45rem;align-content:start;padding-top:1rem;border-top:2px solid var(--accent)}
+.team img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:min(12px,var(--radius));display:block;margin-bottom:.35rem}
+.team h3{font-size:calc(1.1rem * ${s});margin:0}
+.team__role{margin:0;font-size:.85em;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.team__bio{margin:0;font-size:.95em;opacity:.78;max-width:46ch}
+
+/* Horario e información práctica (T-037): pares etiqueta/valor con filetes. La
+   etiqueta en versalitas y el dato en el tamaño del cuerpo. */
+.hours{padding-block:calc(var(--gap) * .9)}
+.hours dl{margin:0;display:grid;max-width:64ch}
+.hours__row{display:grid;grid-template-columns:minmax(0,.45fr) minmax(0,1fr);gap:calc(var(--gap) * .35);align-items:baseline;padding-block:.85rem;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.hours dl>div:last-child{border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.hours dt{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.hours dd{margin:0}
+
+/* Visor de fotos (T-037): lo crea site.js al pulsar una foto de la galería, y
+   solo existe si hay JavaScript. Aquí va su estilo; sin JS no hay elemento y la
+   galería se ve tal cual. */
+html.vista-abierta{overflow:hidden}
+.vista{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:max(var(--margin),4vw);background:color-mix(in srgb,var(--ink) 94%,var(--ground))}
+.vista img{max-width:100%;max-height:80vh;width:auto;height:auto;object-fit:contain;border-radius:min(10px,var(--radius))}
+.vista button{background:var(--ground);color:var(--ink);border:0;border-radius:var(--radius);padding:.6em 1.1em;font:inherit;font-weight:650;cursor:pointer}
+.vista__cerrar{position:absolute;top:max(var(--margin),2vw);right:max(var(--margin),2vw)}
+.vista__prev,.vista__next{position:absolute;top:50%;transform:translateY(-50%)}
+.vista__prev{left:max(var(--margin),2vw)}
+.vista__next{right:max(var(--margin),2vw)}
+.vista__contador{position:absolute;bottom:max(var(--margin),2vw);left:50%;transform:translateX(-50%);margin:0;color:var(--ground);font-size:.9em}
+.gallery img[role=button]{cursor:zoom-in}
+.gallery img[role=button]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
 /* Testimonios (T-025): tarjetas de cita con nombre y rol, sin foto. Todo sale
    de --ink, --accent y --ground: ningun color propio. */
 .testimonials{padding-block:calc(var(--gap) * 1.2)}
@@ -665,6 +715,11 @@ function themeLayoutCss(theme: Theme): string {
    texto quedaba a cuatro palabras por línea. Una columna hasta 719 px. */
 .pricing{grid-template-columns:1fr}
 .pricing > *{grid-column:span 1}
+/* Carta, equipo y horario: una columna a partir de 719 px, como el resto. */
+.pricing__row{grid-template-columns:minmax(0,1fr) auto}
+.team ul{grid-template-columns:1fr}
+.hours__row{grid-template-columns:1fr}
+.vista{padding:calc(var(--margin) * .5)}
 .testimonials ul{grid-template-columns:1fr}
 .metrics dl{grid-template-columns:1fr}
 .gallery--mosaic{grid-template-columns:1fr}

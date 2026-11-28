@@ -9,7 +9,7 @@ const html = (section, opts) => renderToStaticMarkup(renderSection(section, opts
 
 test("every section type has a component", () => {
   assert.deepEqual(Object.keys(SECTION_COMPONENTS).sort(), [
-    "contact", "cta", "faq", "features", "gallery", "hero", "image", "metrics", "pricing", "testimonial", "testimonials", "text",
+    "contact", "cta", "faq", "features", "gallery", "hero", "hours", "image", "metrics", "pricing", "team", "testimonial", "testimonials", "text",
   ]);
 });
 
@@ -182,4 +182,63 @@ test("metrics: cifra y etiqueta como lista de definición", () => {
 test("pricing: el plan destacado lleva su clase", () => {
   const out = html({ id: "s_p", type: "pricing", props: { plans: [{ name: "A", price: "1", features: [] }, { name: "B", price: "2", features: [], highlighted: true }] } });
   assert.equal((out.match(/pricing__plan--featured/g) ?? []).length, 1);
+});
+
+// --- T-037: carta de precios, equipo y horario -------------------------------
+
+test("pricing: la carta pinta filas con nombre, descripción, precio y duración", () => {
+  const out = html({
+    id: "s_p",
+    type: "pricing",
+    props: {
+      heading: "Precios",
+      items: [
+        { name: "Revisión", description: "Exploración y limpieza.", price: "40 €", duration: "30 min" },
+        { name: "Familia", price: "90 €", highlighted: true },
+      ],
+    },
+  });
+  assert.match(out, /class="pricing pricing--carta"/);
+  assert.match(out, /<h2>Precios<\/h2>/);
+  assert.match(out, /<dl>/);
+  assert.match(out, /<dt class="pricing__name">Revisión<\/dt>/);
+  assert.match(out, /<dd class="pricing__desc">Exploración y limpieza\.<\/dd>/);
+  assert.match(out, /pricing__price">40 €/);
+  assert.match(out, /pricing__duration">30 min/);
+  assert.match(out, /pricing__row pricing__row--destacado/);
+  // La ficha sin descripción ni duración no deja huecos vacíos.
+  assert.equal((out.match(/pricing__desc/g) ?? []).length, 1);
+  assert.equal((out.match(/pricing__duration/g) ?? []).length, 1);
+  assert.ok(!out.includes("style="), "sin estilos inline: la CSP no los necesita");
+});
+
+test("pricing: sin `items` sigue pintando las tarjetas de plan de antes", () => {
+  const out = html({ id: "s_p", type: "pricing", props: { plans: [{ name: "Básico", price: "9 €", features: ["Un café"], highlighted: true }] } });
+  assert.match(out, /class="pricing"/);
+  assert.equal(out.includes("pricing--carta"), false);
+  assert.match(out, /pricing__plan pricing__plan--featured/);
+  assert.match(out, /Un café/);
+});
+
+test("team: nombre, rol y descripción; la foto solo si el asset resuelve", () => {
+  const sinFoto = html({ id: "s_eq", type: "team", props: { heading: "Equipo", people: [{ name: "Marta", role: "Dirección", bio: "Lleva la agenda." }] } });
+  assert.match(sinFoto, /class="team"/);
+  assert.match(sinFoto, /<h3>Marta<\/h3>/);
+  assert.match(sinFoto, /team__role">Dirección/);
+  assert.match(sinFoto, /team__bio">Lleva la agenda\./);
+  assert.equal(sinFoto.includes("<img"), false, "sin retrato no hay hueco ni avatar de banco");
+
+  const conFoto = html(
+    { id: "s_eq", type: "team", props: { people: [{ name: "Marta", role: "Dirección", photo: "a1" }] } },
+    { resolveAsset: (id) => (id === "a1" ? { src: "/a/1.webp", alt: "Marta en el despacho" } : undefined) },
+  );
+  assert.match(conFoto, /src="\/a\/1\.webp"/);
+  assert.match(conFoto, /alt="Marta en el despacho"/);
+});
+
+test("hours: pares etiqueta/valor como lista de definición", () => {
+  const out = html({ id: "s_h", type: "hours", props: { heading: "Antes de venir", items: [{ label: "Cuándo", value: "Lunes a viernes, de 9:00 a 19:00" }] } });
+  assert.match(out, /class="hours"/);
+  assert.match(out, /<h2>Antes de venir<\/h2>/);
+  assert.match(out, /<dt>Cuándo<\/dt><dd>Lunes a viernes, de 9:00 a 19:00<\/dd>/);
 });

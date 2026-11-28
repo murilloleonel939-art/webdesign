@@ -6,7 +6,7 @@ import { withUser, type Tx } from "@webdesign/db";
 import { lintSite, blocksPublication, type LintFinding } from "@webdesign/linter";
 import { lintRelease, needsOwnerConfirmation } from "@webdesign/lint-visual";
 import { publishRelease, switchRelease, listVersions } from "@webdesign/releases";
-import { renderPage, fontsForTheme, FONTS_DIR } from "@webdesign/renderer";
+import { renderPage, fontsForTheme, FONTS_DIR, needsSiteScript, SITE_JS } from "@webdesign/renderer";
 import { validateSiteDocument, type SiteDocument } from "@webdesign/site-schema";
 
 // Flujo de publicacion (spec 4.3): validar -> lint -> renderizar -> escribir release
@@ -101,6 +101,17 @@ export function slugToFile(slug: string): string {
  * Un archivo que falte en el paquete se omite en vez de tumbar la publicacion:
  * el CSS ya trae la pila del sistema detras y el sitio sigue siendo usable.
  */
+/**
+ * `site.js` de la release (T-037): el unico JavaScript del sitio.
+ *
+ * Se escribe en la raiz del release (`/site.js`) SOLO si alguna pagina lo carga
+ * (galeria o cifras). Una release sin esas secciones no sirve un fichero que
+ * nadie pide, y su HTML sigue sin `<script>` y con `script-src 'none'`.
+ */
+export function scriptFiles(doc: SiteDocument): Record<string, string> {
+  return doc.pages.some((page) => needsSiteScript(page)) ? { "site.js": SITE_JS } : {};
+}
+
 export function fontFiles(theme: SiteDocument["theme"]): Record<string, string> {
   const files: Record<string, string> = {};
   for (const name of fontsForTheme(theme)) {
@@ -162,6 +173,10 @@ export async function publish(pool: Pool, opts: PublishOptions): Promise<Publish
   }
   const files: Record<string, string> = {};
   for (const page of doc.pages) files[slugToFile(page.slug)] = rendered.get(page.id)!;
+  // El unico JavaScript del sitio (T-037). Se escribe en la release como
+  // `/site.js` SOLO si alguna pagina lo carga: una release sin galeria ni cifras
+  // no sirve un fichero que nadie pide, y su HTML sigue sin `<script>`.
+  Object.assign(files, scriptFiles(doc));
 
   // Lint visual (spec 6.5): sobre el HTML ya renderizado, despues de renderizar
   // y antes del swap atomico. Ningun hallazgo de aqui bloquea: como mucho el

@@ -91,6 +91,22 @@ function OwnerProvidedNote() {
   );
 }
 
+/**
+ * Aviso de datos de EJEMPLO (criterio del 28-nov).
+ *
+ * Precios, equipo y horario se emiten siempre: si el dueño no los dio, salen de
+ * la tabla de ejemplo de su sector y el documento lo marca `sample: true`. El
+ * panel es quien sabe si ESTA sección es de ejemplo; aquí se avisa de la regla
+ * para que nadie publique un precio de ejemplo creyéndolo del dueño.
+ */
+function SampleNote() {
+  return (
+    <p style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: "#6b7590" }}>
+      Si estos datos no los diste tú, son un ejemplo del sector y el panel los marca como «ejemplo, revísalo».
+    </p>
+  );
+}
+
 function makeRender(type: Section["type"], assets: readonly { id: string; path?: string }[]) {  const Component = SECTION_COMPONENTS[type] as unknown as (p: { section: Section; editing?: boolean; resolveAsset?: (id: string) => { src: string; alt: string } | undefined }) => ReactElement;
   return function Render(props: Props) {
     const resolveAsset = (id: string) => { const asset = assets.find(a => a.id === id); return asset?.path ? { src: resolveEditorAssetPath(asset.path), alt: "" } : undefined; };
@@ -165,6 +181,17 @@ export function buildEditorConfig(opts: EditorConfigOptions): Config {
           // faltaban aqui: el dueno podia poner nombre y precio pero nunca lo
           // que incluye el plan, y no habia forma de marcar el destacado desde
           // el sidebar (T-026, hallazgo 1).
+          items: {
+            type: "array", label: "Carta de precios",
+            arrayFields: {
+              name: text("Nombre"),
+              description: text("Descripción"),
+              price: text("Precio"),
+              duration: text("Duración"),
+            },
+            getItemSummary: (item: any) => (typeof item?.name === "string" && item.name) || "Servicio",
+          },
+          sampleNote: { type: "custom", label: "Datos del dueño", render: () => <SampleNote /> },
           plans: {
             type: "array", label: "Planes",
             arrayFields: {
@@ -232,6 +259,34 @@ export function buildEditorConfig(opts: EditorConfigOptions): Config {
         fields: { headline: text("Titular") },
         defaultProps: { headline: "" },
         render: makeRender("cta", opts.assets ?? []),
+      },
+      team: {
+        label: "Equipo",
+        fields: {
+          heading: text("Título"),
+          sampleNote: { type: "custom", label: "Datos del dueño", render: () => <SampleNote /> },
+          people: {
+            type: "array", label: "Personas",
+            arrayFields: { name: text("Nombre"), role: text("Rol"), bio: text("Descripción") },
+            getItemSummary: (item: any) => (typeof item?.name === "string" && item.name) || "Persona",
+          },
+        },
+        defaultProps: { heading: "", people: [] },
+        render: makeRender("team", opts.assets ?? []),
+      },
+      hours: {
+        label: "Horario",
+        fields: {
+          heading: text("Título"),
+          sampleNote: { type: "custom", label: "Datos del dueño", render: () => <SampleNote /> },
+          items: {
+            type: "array", label: "Filas",
+            arrayFields: { label: text("Etiqueta"), value: text("Valor") },
+            getItemSummary: (item: any) => (typeof item?.label === "string" && item.label) || "Fila",
+          },
+        },
+        defaultProps: { heading: "", items: [] },
+        render: makeRender("hours", opts.assets ?? []),
       },
     },
     root: {

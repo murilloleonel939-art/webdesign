@@ -124,8 +124,10 @@ test("la galería da ritmo: la primera foto ocupa dos columnas", () => {
 
 test("el orden de lectura es hero → presentación → ofrecemos → proceso → galería → prueba → faq → contacto → cierre", () => {
   // El contrato, en una línea, para que no se cambie sin querer.
+  // Criterio del 28-nov: la carta de precios detrás de las ventajas, el equipo
+  // antes de la galería y el horario junto al contacto.
   assert.deepEqual(SECTION_ORDER, [
-    "hero", "text", "features", "process", "gallery", "metrics", "testimonials", "faq", "contact", "cta",
+    "hero", "text", "features", "process", "pricing", "team", "gallery", "metrics", "testimonials", "faq", "hours", "contact", "cta",
   ]);
 
   const doc = draftSite(
@@ -160,7 +162,7 @@ test("el orden se cumple aunque el preset las declare al revés", () => {
   // «Cómo funciona» se planifica junto a «qué ofrecemos» (id `s_process`), así
   // que en el documento aparece como una segunda sección de tipo `features`; la
   // galería entra por completitud al haber fotos.
-  assert.deepEqual(doc.pages[0].sections.map((s) => s.type), ["hero", "text", "features", "features", "gallery", "faq", "contact", "cta"]);
+  assert.deepEqual(doc.pages[0].sections.map((s) => s.type), ["hero", "text", "features", "features", "pricing", "team", "gallery", "faq", "hours", "contact", "cta"]);
 });
 
 // ---------------------------------------------------------------------------

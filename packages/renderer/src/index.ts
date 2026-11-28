@@ -3,11 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { validateSiteDocument, type Page, type SiteDocument } from "@webdesign/site-schema";
 import { renderSection } from "@webdesign/ui-components";
 import { themeCss } from "./theme-css.js";
+import { needsSiteScript } from "./site-js.js";
 
 // Renderiza HTML estatico a partir de los mismos componentes que usa el editor
 // (spec 6.3): una sola implementacion de cada seccion, sin hidratacion.
 
 export { themeCss, fontsForTheme, FONTS_DIR } from "./theme-css.js";
+export { SITE_JS, needsSiteScript } from "./site-js.js";
 
 // React 19 emite algunos atributos en camelCase (`maxLength`, `autoComplete`,
 // `readOnly`...) y los booleanos como `required=""`. El navegador los acepta,
@@ -45,8 +47,26 @@ export function escapeHtml(s: string): string {
 type AssetResolver = (assetId: string) => { src: string; alt: string } | undefined;
 
 // La CSP no se escapa: es texto fijo del sistema, y escapar sus comillas la rompe.
+//
+// `script-src 'none'` es el valor por defecto y el que se queda en toda pagina
+// que no lleve `site.js`. La unica pagina que lo cambia es la que tiene galeria
+// o cifras, y para esa hay `cspFor(true)`: pasa a `script-src 'self'`, que solo
+// admite ficheros del propio dominio y sigue prohibiendo inline, `eval` y
+// terceros. `default-src`, `object-src` (via default-src), `base-uri` y
+// `frame-ancestors` no se tocan, ni el `style-src`.
 export const CSP =
   "default-src 'self'; img-src 'self' https:; style-src 'self' 'unsafe-inline'; script-src 'none'; frame-src https://www.youtube-nocookie.com";
+
+/**
+ * CSP de la pagina, segun lleve o no `site.js`.
+ *
+ * El HTML promete lo minimo que necesita: una pagina sin JavaScript NO anuncia
+ * `script-src 'self'` «por si acaso», porque eso seria abrir la puerta sin
+ * necesidad. El unico cambio es esa directiva; el resto es identico.
+ */
+export function cspFor(withScript: boolean): string {
+  return withScript ? CSP.replace("script-src 'none'", "script-src 'self'") : CSP;
+}
 
 /**
  * Convierte un slug en etiqueta de navegación (T-003.1).
@@ -131,16 +151,22 @@ export function renderPage(input: unknown, pageId: string, resolveAsset: AssetRe
       ? `\n${bandaDeMarquesina(doc.meta.name)}`
       : "";
   const bodyContent = (nav ? `${nav}\n${body}` : body) + marquesina;
+  // `site.js` solo se carga donde hace algo (visor de la galeria o contadores de
+  // las cifras) y siempre desde el propio sitio, con `defer`: no bloquea el
+  // pintado y no lleva ni un byte escrito en el HTML.
+  const conScript = needsSiteScript(page);
   return (
     `<!DOCTYPE html><html lang="${escapeHtml(doc.meta.lang)}"><head>` +
     `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<title>${title}</title>` +
     (page.seo.description ? `<meta name="description" content="${escapeHtml(page.seo.description)}">` : "") +
     (page.seo.noindex ? '<meta name="robots" content="noindex">' : "") +
-    `<meta http-equiv="Content-Security-Policy" content="${CSP}">` +
+    `<meta http-equiv="Content-Security-Policy" content="${cspFor(conScript)}">` +
     // El CSS se genera del tema del documento: sin esto el sitio sale sin
     // estilos, porque no hay hoja compartida que servir.
     `<style>${themeCss(doc.theme, doc.design.dials.motion)}</style>` +
-    `</head><body>\n${bodyContent}\n${footer}\n</body></html>`
+    `</head><body>\n${bodyContent}\n${footer}\n` +
+    (conScript ? `<script defer src="/site.js"></script>\n` : "") +
+    `</body></html>`
   );
 }

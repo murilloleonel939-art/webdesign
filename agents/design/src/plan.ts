@@ -32,10 +32,13 @@ export const SECTION_ORDER: readonly string[] = [
   "text",
   "features",
   "process",
+  "pricing",
+  "team",
   "gallery",
   "metrics",
   "testimonials",
   "faq",
+  "hours",
   "contact",
   "cta",
 ];
@@ -78,6 +81,15 @@ export function anchoDe(type: string, variant?: string): Ancho {
       // «Cómo funciona» es una lista numerada: columna estrecha. Sin esto, va
       // pegado a «qué ofrecemos» (ancho de lectura) y al párrafo siguiente, y
       // salen tres anchos iguales seguidos.
+      return "narrow";
+    case "pricing":
+      // La carta de precios es una lista de filas: ancho de lectura, no rejilla.
+      return "wide";
+    case "team":
+      // Fichas de personas en rejilla, como los testimonios.
+      return "wide";
+    case "hours":
+      // Pares etiqueta/valor: columna estrecha, como el FAQ.
       return "narrow";
     case "metrics":
       return "wide";
@@ -176,6 +188,12 @@ export const MIN_PLANS = 1;
 // enseñar «12 años dando clase» tiraba el dato más valioso del brief. La banda
 // se compone igual con una, dos o cuatro.
 export const MIN_METRICS = 1;
+/**
+ * Mínimos de equipo y horario (criterio del 28-nov). Por debajo de esto el
+ * dueño no ha dado nada y la sección sale con datos de ejemplo.
+ */
+export const MIN_TEAM = 1;
+export const MIN_HOURS = 1;
 
 // Inventario y plan (spec 9.1: brief → inventario → recomendación → plan →
 // checkpoint → construcción → validación).
@@ -287,7 +305,15 @@ export type PlanAction = "write" | "degrade" | "omit";
  * De dónde sale el TEXTO de una sección (T-002.8). Solo depende del contenido,
  * nunca del preset: el mismo texto da el mismo origen con cualquier preset.
  */
-export type SectionOrigin = "copy_del_dueno" | "copy_generico" | "contacto_del_dueno" | "contacto_generico" | "datos_del_dueno";
+export type SectionOrigin =
+  | "copy_del_dueno"
+  | "copy_generico"
+  | "contacto_del_dueno"
+  | "contacto_generico"
+  | "datos_del_dueno"
+  // La sección se emite igual, pero con filas de ejemplo del sector: el panel
+  // lo enseña como «ejemplo, revísalo» y el documento lo marca `sample: true`.
+  | "ejemplo_del_sector";
 
 export interface PlannedSection {
   type: string;
@@ -411,7 +437,13 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
           );
           break;
         case "pricing":
-          sections.push(omit(s.type, "precio_requiere_dato_del_dueno"));
+          // Antes se omitia siempre. Ahora la seccion va: con los precios del
+          // dueno si los dio y con la tabla de ejemplo del sector si no.
+          sections.push(write(s.type, "pricing", ownerDataFor("pricing", brief) ? "datos_del_dueno" : "ejemplo_del_sector", variant));
+          break;
+        case "team":
+        case "hours":
+          sections.push(write(s.type, s.type, ownerDataFor(s.type, brief) ? "datos_del_dueno" : "ejemplo_del_sector", variant));
           break;
         case "faq":
           sections.push(text.faq.length >= MIN_FAQ ? write(s.type, "faq", "preset") : omit(s.type, "sin_preguntas_del_dueno"));
@@ -471,9 +503,9 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
     warnings: home.warnings,
     pages: [
       { slug: "/",              title: preset.id, sections: ajustarAnchos(ordenarSecciones(home.sections)).secciones },
-      { slug: "/servicios",     title: "Servicios",       sections: makeSections("hero", "features", "process", "gallery", "cta") },
+      { slug: "/servicios",     title: "Servicios",       sections: makeSections("hero", "features", "pricing", "process", "team", "gallery", "cta") },
       { slug: "/sobre-nosotros",title: "Sobre nosotros",  sections: makeSections("hero", "text", "faq") },
-      { slug: "/contacto",      title: "Contacto",        sections: makeSections("hero", "contact") },
+      { slug: "/contacto",      title: "Contacto",        sections: makeSections("hero", "hours", "contact") },
     ],
   };
 }
@@ -532,8 +564,15 @@ function composeHome(
   }
   // Lo que el dueño aportó de verdad (cifras, planes, testimonios) se enseña
   // aunque el patrón no lo pida: es su mejor argumento y no es inventado.
-  for (const type of ["metrics", "testimonials", "pricing"] as const) {
+  for (const type of ["metrics", "testimonials"] as const) {
     if (sectionSupported(type, text, galleryPhotos, brief)) add(type, "datos_del_dueno");
+  }
+  // Precios, equipo y horario van SIEMPRE en la portada: con lo que dio el dueno
+  // o con la tabla de ejemplo del sector. La seccion no se inventa aqui; las
+  // filas y la marca `sample` las pone `draft.ts`.
+
+  for (const type of ["pricing", "team", "hours"] as const) {
+    add(type, ownerDataFor(type, brief) ? "datos_del_dueno" : "ejemplo_del_sector");
   }
 
   const sections: PlannedSection[] = [];
@@ -541,7 +580,7 @@ function composeHome(
     if (type === "gallery") continue; // Las fotos de galería van en /servicios (T-022).
     if (sectionSupported(type, text, galleryPhotos, brief)) {
       sections.push(write(type, type, reason));
-    } else if (type === "testimonials" || type === "pricing" || type === "metrics") {
+    } else if (type === "testimonials" || type === "metrics") {
       warnings.push(`portada: "${type}" requiere datos del dueno y no los dio; se omite sin inventar`);
     }
   }
@@ -562,6 +601,26 @@ function composeHome(
       ? { patternId: resolved.pattern.id, match: resolved.match }
       : { productId: product.id, patternId: resolved.pattern.id, match: resolved.match };
   return { sections: [hero, ...content, ...contact, cta], warnings, composition };
+}
+
+/**
+ * ¿El dueño dio datos para esta sección?
+ *
+ * Es la bisagra del criterio del 28-nov: `pricing`, `team` y `hours` se emiten
+ * siempre, pero con el texto del dueño solo cuando lo escribió. Si no, salen de
+ * la tabla de ejemplo de su sector y viajan con `sample: true`.
+ */
+function ownerDataFor(type: string, brief?: QuickBrief): boolean {
+  switch (type) {
+    case "pricing":
+      return (brief?.proof?.plans?.length ?? 0) >= MIN_PLANS;
+    case "team":
+      return (brief?.proof?.team?.length ?? 0) >= MIN_TEAM;
+    case "hours":
+      return (brief?.proof?.hours?.length ?? 0) >= MIN_HOURS;
+    default:
+      return false;
+  }
 }
 
 /**
@@ -588,6 +647,14 @@ function supports(type: string, text: SiteCopy, brief?: QuickBrief, galleryPhoto
       return (brief?.proof?.metrics?.length ?? 0) >= MIN_METRICS;
     case "testimonials":
       return (brief?.proof?.testimonials?.length ?? 0) >= MIN_TESTIMONIALS;
+    // Precios, equipo y horario EXISTEN SIEMPRE (criterio del 28-nov): sin datos
+    // del dueño se emiten con la tabla de ejemplo del sector y el documento lo
+    // marca `sample: true`. Aqui solo se decide que la seccion va; las filas las
+    // escribe `draft.ts` desde el brief o desde `sample-sections.ts`.
+    case "pricing":
+    case "team":
+    case "hours":
+      return true;
     default:
       return false;
   }
@@ -638,10 +705,15 @@ function originFromSet(type: string, substituted: ReadonlySet<keyof SiteCopy>, b
     case "contact":
       return ownerContact(brief) === undefined ? "contacto_generico" : "contacto_del_dueno";
     case "testimonials":
-    case "pricing":
     case "metrics":
       // Solo existen con datos del dueño (T-025): no hay versión genérica.
       return "datos_del_dueno";
+    case "pricing":
+    case "team":
+    case "hours":
+      // Existen siempre: del dueño si los dio y, si no, con filas de ejemplo del
+      // sector. El panel distingue las dos cosas por este origen (y por `sample`).
+      return ownerDataFor(type, brief) ? "datos_del_dueno" : "ejemplo_del_sector";
     default:
       // La galería lleva fotos, no texto: no tiene origen de texto.
       return undefined;
@@ -690,6 +762,16 @@ function closePlan(
   for (const tipo of ["metrics", "testimonials"] as const) {
     if (has(tipo) || !supports(tipo, text, brief, galleryPhotos)) continue;
     content.push({ ...write(tipo, tipo, "datos_del_dueno"), reason: "completitud_datos_del_dueno" });
+  }
+  // Precios, equipo y horario no faltan nunca (criterio del 28-nov): o son del
+  // dueno, o son el ejemplo del sector. El motivo dice cual de las dos cosas.
+  for (const tipo of ["pricing", "team", "hours"] as const) {
+    if (has(tipo)) continue;
+    const esDelDueno = ownerDataFor(tipo, brief);
+    content.push({
+      ...write(tipo, tipo, esDelDueno ? "datos_del_dueno" : "ejemplo_del_sector"),
+      reason: esDelDueno ? "completitud_datos_del_dueno" : "completitud_ejemplo_del_sector",
+    });
   }
   const contact = closing.find((s) => s.type === "contact") ?? write("contact", "contact", "cierre_obligatorio");
   const cta = closing.find((s) => s.type === "cta") ?? write("cta", "cta", "cierre_obligatorio");
@@ -748,7 +830,10 @@ function sectionSupported(type: string, text: SiteCopy, galleryPhotos: number, b
     case "testimonials":
       return (brief.proof?.testimonials?.length ?? 0) >= MIN_TESTIMONIALS;
     case "pricing":
-      return (brief.proof?.plans?.length ?? 0) >= MIN_PLANS;
+    case "team":
+    case "hours":
+      // Siempre: sin datos del dueno, filas de ejemplo del sector (28-nov).
+      return true;
     case "metrics":
       return (brief.proof?.metrics?.length ?? 0) >= MIN_METRICS;
     default:

@@ -107,10 +107,13 @@ test("draft: el borrador valida contra site-schema y no inventa contenido", () =
   assert.deepEqual(doc.theme, themeForProduct(productForBrief(normalizeBrief(BRIEF))));
   assert.notEqual(doc.theme.colors.accent, PRESET.colors.accent);
 
-  // Ningún precio del preset se hereda: la sección ni siquiera se escribe.
-  // (Cambiado en T-002.3: antes salía con el marcador; ahora se omite.)
+  // Ningún precio del preset se hereda. Criterio del 28-nov: la carta se
+  // escribe igual, pero con la tabla de ejemplo del sector y marcada, nunca con
+  // los planes que declarara el preset ni con precios atribuidos al dueño.
   const priced = draftSite(normalizeBrief(BRIEF), { ...PRESET, sections: [{ type: "pricing" }] });
-  assert.equal(priced.pages[0].sections.some((s) => s.type === "pricing"), false);
+  const carta = priced.pages[0].sections.find((s) => s.type === "pricing");
+  assert.ok(carta, "la carta de precios se emite");
+  assert.equal(carta.sample, true, "y es de ejemplo: el dueño no dio precios");
 });
 
 // Cambiado en T-002.3 (era "…y el marcador llega al HTML"): el marcador ya no
@@ -144,11 +147,17 @@ test("plan: omite testimonios y precios, escribe ventajas con el copy genérico"
   const portada = plan.pages[0];
   assert.ok(portada.sections.every((s) => s.action === "write" || s.action === "omit"));
   assert.equal(portada.sections[0].as, "hero", "hero primero en portada");
-  // Testimonio nunca se escribe, en ninguna página.
+  // Testimonio nunca se escribe, en ninguna página. Precios, equipo y horario
+  // sí (criterio del 28-nov), pero como ejemplo del sector.
   const allSections = plan.pages.flatMap((p) => p.sections);
-  assert.ok(allSections.filter((s) => s.action === "write").every((s) => s.type !== "testimonial" && s.type !== "pricing"));
-  // Todas las secciones escritas tienen origin.
-  assert.ok(allSections.filter((s) => s.action === "write" && s.type !== "contact" && s.type !== "gallery").every((s) => s.origin === "copy_generico"));
+  assert.ok(allSections.filter((s) => s.action === "write").every((s) => s.type !== "testimonial"));
+  for (const n of ["pricing", "team", "hours"]) {
+    const found = allSections.find((s) => s.type === n && s.action === "write");
+    assert.equal(found?.origin, "ejemplo_del_sector", `${n} debe ser de ejemplo`);
+  }
+  // El resto de secciones escritas sale del copy genérico; las de negocio, no.
+  const DE_EJEMPLO = new Set(["pricing", "team", "hours", "contact", "gallery"]);
+  assert.ok(allSections.filter((s) => s.action === "write" && !DE_EJEMPLO.has(s.type)).every((s) => s.origin === "copy_generico"));
   // El plan tiene 4 páginas en shape=site.
   assert.equal(plan.pages.length, 4);
   // Ningún plan puede dejar el documento sin h1: cada página arranca con hero.

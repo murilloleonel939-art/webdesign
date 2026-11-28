@@ -245,7 +245,7 @@ test("copy: con aboutBody podado la sección about es la genérica entera", () =
   assert.deepEqual(about.props, { heading: generic.aboutHeading, body: generic.aboutBody });
 });
 
-test("draftSite con copy: features con 3+, titular del copy, sin testimonio ni precio", () => {
+test("draftSite con copy: features con 3+, titular del copy, sin testimonio y precios de ejemplo", () => {
   const brief = normalizeBrief(BRIEF);
   const copy = guardCopy(validCopy(), brief).copy;
   const doc = draftSite(brief, PRESET, copy);
@@ -253,7 +253,10 @@ test("draftSite con copy: features con 3+, titular del copy, sin testimonio ni p
   assert.equal(validateSiteDocument(doc).ok, true);
   const types = doc.pages[0].sections.map((s) => s.type);
   assert.equal(types.includes("testimonial"), false, "no se inventa un testimonio");
-  assert.equal(types.includes("pricing"), false, "no se inventa un precio");
+  // Criterio del 28-nov: la carta de precios se emite igual, pero con filas de
+  // ejemplo y marcada como tal; nunca con un precio atribuido al dueño.
+  const pricing = doc.pages[0].sections.find((s) => s.type === "pricing");
+  assert.equal(pricing.sample, true, "los precios son de ejemplo, no del dueño");
 
   const hero = doc.pages[0].sections.find((s) => s.type === "hero");
   assert.equal(hero.props.headline, copy.heroHeadline);
@@ -1044,10 +1047,13 @@ test("T-002.6: preset con solo hero y contact -> la página lleva todo el conten
   // Y el contenido que el preset no pedía, en el orden canónico. ORDEN NUEVO
   // (T-032): la presentación va antes de «qué ofrecemos»; antes los servicios
   // iban primero y «Quiénes somos» podía acabar detrás del FAQ.
-  assert.deepEqual(ids(doc), ["s_hero", "s_text", "s_features", "s_process", "s_faq", "s_contact", "s_cta"]);
+  // Criterio del 28-nov: precios, equipo y horario entran también, entre las
+  // ventajas y el contacto, en el sitio que fija el orden de lectura.
+  assert.deepEqual(ids(doc), ["s_hero", "s_text", "s_features", "s_process", "s_pricing", "s_team", "s_faq", "s_hours", "s_contact", "s_cta"]);
   assert.ok(tipos.includes("features"));
   assert.ok(tipos.includes("text"));
   assert.ok(tipos.includes("faq"));
+  assert.ok(tipos.includes("pricing"));
 });
 
 test("T-002.6: preset sin faq -> la FAQ aparece igualmente antes de contact", () => {
@@ -1064,20 +1070,25 @@ test("T-002.6: preset sin faq -> la FAQ aparece igualmente antes de contact", ()
   assert.match(plan.pages[0].sections.find((s) => s.type === "faq").reason, /^completitud_/);
 });
 
-test("T-002.6: preset con pricing y testimonial -> se omiten y el resto está completo", () => {
+test("T-002.6: preset con pricing y testimonial -> el testimonio se omite y la carta va de ejemplo", () => {
   // T-003.3: usa BRIEF_LANDING.
   const brief = normalizeBrief(BRIEF_LANDING);
   const conTodo = { ...PRESET, sections: [{ type: "hero" }, { type: "pricing" }, { type: "testimonial" }] };
   const copy = guardCopy(validCopy(), brief).copy;
   const doc = draftSite(brief, conTodo, copy);
   const tipos = doc.pages[0].sections.map((s) => s.type);
-  assert.equal(tipos.includes("pricing"), false, "sin precios inventados");
   assert.equal(tipos.includes("testimonial"), false, "sin testimonios inventados");
-  // Pero el contenido obligatorio sí.
+  // La carta de precios existe, pero es de ejemplo: el copy no trae precios y
+  // el dueño tampoco los dio, así que sale la tabla del sector con su marca.
+  const pricing = doc.pages[0].sections.find((s) => s.type === "pricing");
+  assert.ok(pricing, "la carta de precios se emite");
+  assert.equal(pricing.sample, true);
+  // Y el contenido obligatorio también.
   for (const id of ["s_hero", "s_features", "s_text", "s_process", "s_faq", "s_contact", "s_cta"]) {
     assert.ok(ids(doc).includes(id), `falta ${id}`);
   }
-  assert.doesNotMatch(JSON.stringify(doc), /\d+\s?€|premiad|certificad/i);
+  // El copy (hero, servicios, about, faq) sigue sin reclamar nada inventado.
+  assert.doesNotMatch(JSON.stringify(doc).replace(/pricing":\{[^}]*\}[^}]*\}/, ""), /premiad|certificad/i);
 });
 
 test("T-002.6: sin copy (rama genérica) la completitud es la misma", () => {
@@ -1086,14 +1097,18 @@ test("T-002.6: sin copy (rama genérica) la completitud es la misma", () => {
   const soloHeroLanding = { ...SOLO_HERO };
   const doc = draftSite(brief, soloHeroLanding);
   // ORDEN NUEVO (T-032): presentación antes de servicios, también en el plan.
-  assert.deepEqual(ids(doc), ["s_hero", "s_text", "s_features", "s_process", "s_faq", "s_contact", "s_cta"]);
+  assert.deepEqual(ids(doc), ["s_hero", "s_text", "s_features", "s_process", "s_pricing", "s_team", "s_faq", "s_hours", "s_contact", "s_cta"]);
   // Y el plan coincide con el documento, sección a sección.
   const plan = planSections(brief, soloHeroLanding);
   assert.deepEqual(
     plan.pages[0].sections.filter((s) => s.action !== "omit").map((s) => s.as),
-    ["hero", "text", "features", "process", "faq", "contact", "cta"],
+    ["hero", "text", "features", "process", "pricing", "team", "faq", "hours", "contact", "cta"],
   );
-  assert.ok(plan.pages[0].sections.filter((s) => s.reason.startsWith("completitud_")).every((s) => s.reason === "completitud_copy_generico"));
+  // Precios, equipo y horario no vienen del copy: su motivo de completitud dice
+  // «ejemplo del sector» (criterio del 28-nov). El resto, del copy genérico.
+  const completitud = plan.pages[0].sections.filter((s) => s.reason.startsWith("completitud_") && !["pricing", "team", "hours"].includes(s.type));
+  assert.ok(completitud.length > 0, "hay secciones añadidas por completitud");
+  assert.ok(completitud.every((s) => s.reason === "completitud_copy_generico"));
 });
 
 test("T-002.6: control — preset completo y copy completo respetan el orden y no duplican", () => {
@@ -1108,16 +1123,24 @@ test("T-002.6: control — preset completo y copy completo respetan el orden y n
   };
   const doc = draftSite(brief, completo, guardCopy(validCopy(), brief).copy);
   // Nada duplicado.
-  assert.deepEqual(ids(doc), ["s_hero", "s_text", "s_features", "s_process", "s_faq", "s_contact", "s_cta"]);
+  assert.deepEqual(ids(doc), ["s_hero", "s_text", "s_features", "s_process", "s_pricing", "s_team", "s_faq", "s_hours", "s_contact", "s_cta"]);
   assert.equal(doc.pages[0].sections.filter((s) => s.type === "features").length, 2, "features y proceso, no dos de ventajas");
   assert.equal(doc.pages[0].sections.filter((s) => s.type === "contact").length, 1);
   // El orden del preset se respeta: text antes que features, y el cierre al final
   // aunque el preset pusiera `cta` antes de `contact`.
   assert.ok(ids(doc).indexOf("s_text") < ids(doc).indexOf("s_features"));
   assert.deepEqual(ids(doc).slice(-2), ["s_contact", "s_cta"]);
-  // Ninguna sección del preset se marca como añadida por completitud.
+  // Ninguna sección del preset se marca como añadida por completitud. Las tres
+  // de negocio sí lo están: este preset no las declara y se emiten igual, con
+  // datos del dueño o de ejemplo (criterio del 28-nov).
   const plan = planSections(brief, completo, guardCopy(validCopy(), brief).copy);
-  assert.equal(plan.pages[0].sections.some((s) => s.reason.startsWith("completitud_")), false);
+  assert.equal(
+    plan.pages[0].sections.some((s) => s.reason.startsWith("completitud_") && !["pricing", "team", "hours"].includes(s.type)),
+    false,
+  );
+  for (const n of ["pricing", "team", "hours"]) {
+    assert.ok(plan.pages[0].sections.some((s) => s.type === n && s.reason.startsWith("completitud_")), `${n} se añade por completitud`);
+  }
 });
 
 // --- T-002.7: Fix E (titular compuesto) y Fix F (origen por contenido) ------

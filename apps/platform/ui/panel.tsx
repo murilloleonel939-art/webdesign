@@ -517,7 +517,10 @@ function withSection(doc: any, pageId: string, type: string, props: Record<strin
       return { ...p, sections: p.sections.filter((_: any, i: number) => i !== hadIndex) };
     }
     const id = nextSectionId(doc, pageId, type);
-    const section = { id, type, props: { ...extraProps, ...props } };
+    // Lo que se guarda desde aquí lo escribió el dueño: la sección deja de ser
+    // de ejemplo (criterio del 28-nov). Se marca `sample: false` en vez de
+    // borrar la clave, para que el documento afirme que no es un ejemplo.
+    const section = { id, type, props: { ...extraProps, ...props }, sample: false };
     const sections = hadIndex === -1 ? [...p.sections, section] : p.sections.map((s: any, i: number) => (i === hadIndex ? section : s));
     return { ...p, sections };
   });
@@ -530,6 +533,13 @@ function Counter({ value, max }: { value: string; max: number }) {
   if (left >= 10) return null;
   return <small className="content-counter">{left}</small>;
 }
+
+/** Nombre de cada sección de negocio que puede venir rellena de ejemplo. */
+const ETIQUETA_EJEMPLO: Record<string, string> = {
+  pricing: "los precios",
+  team: "el equipo",
+  hours: "el horario",
+};
 
 function ContentTab({ siteId, PAGE, doc, rev, onSaved, onConflict }: {
   siteId: string; PAGE: string; doc: any; rev: number;
@@ -566,9 +576,23 @@ function ContentTab({ siteId, PAGE, doc, rev, onSaved, onConflict }: {
     onSaved(next, d.rev);
   }
 
+  // Secciones que hoy se publican con filas de ejemplo (criterio del 28-nov):
+  // precios, equipo y horario se emiten siempre, y sin datos del dueño van
+  // marcadas `sample: true`. Aquí se avisa; el aviso desaparece en cuanto él
+  // escribe los datos.
+  const deEjemplo = (doc?.pages?.find((p: any) => p.id === PAGE)?.sections ?? [])
+    .filter((s: any) => s.sample === true)
+    .map((s: any) => ETIQUETA_EJEMPLO[s.type])
+    .filter((v: string | undefined): v is string => typeof v === "string" && v !== "");
+
   return <div className="content-tab">
     <h2>Tu contenido</h2>
     <p className="muted">Lo que escribas aquí aparece tal cual en tu web. Nada se publica inventado.</p>
+    {deEjemplo.length > 0
+      ? <p className="content-sample" role="status">
+          Ejemplo, revísalo: {deEjemplo.join(", ")}. {deEjemplo.length === 1 ? "Está" : "Están"} rellen{deEjemplo.length === 1 ? "o" : "os"} con datos de ejemplo, no con los tuyos. Cámbialos antes de publicar.
+        </p>
+      : null}
 
     <section className="content-block">
       <h3>Cifras</h3>

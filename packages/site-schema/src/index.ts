@@ -3,7 +3,7 @@ import { z } from "zod";
 // Esquema del documento de sitio (spec 6.1). Formato canónico del que dependen
 // editor, agentes y renderer. Tipo desconocido = rechazado.
 
-export const SECTION_TYPES = ["hero", "text", "image", "gallery", "features", "pricing", "testimonial", "testimonials", "metrics", "faq", "contact", "cta"] as const;
+export const SECTION_TYPES = ["hero", "text", "image", "gallery", "features", "pricing", "testimonial", "testimonials", "metrics", "faq", "contact", "cta", "team", "hours"] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
 
 // Esquemas de enlace permitidos (spec 6.2). Nada de javascript: ni data:.
@@ -88,7 +88,55 @@ const propsByType: Record<SectionType, z.ZodTypeAny> = {
   features: z.object({ heading: z.string().max(120).optional(), items: z.array(z.object({ title: z.string().max(80), body: z.string().max(300) })).max(12) }),
   // `highlighted` marca el plan destacado (T-025). Opcional: los documentos ya
   // guardados siguen validando y sin el ningun plan se destaca.
-  pricing: z.object({ heading: z.string().max(120).optional(), plans: z.array(z.object({ name: z.string().max(40), price: z.string().max(20), features: z.array(z.string().max(120)).max(12), highlighted: z.boolean().optional() })).max(6) }),
+  //
+  // DOS FORMAS, UNA SECCION (T-037):
+  //   - `plans`: tarjetas de plan con lo que incluye cada uno. Es la forma que
+  //     ya existia y la que siguen usando los documentos guardados y el editor.
+  //   - `items`: carta de servicios, con nombre grande, precio a la derecha y
+  //     duracion debajo. Es la que escribe el agente cuando el dueno dio precios
+  //     reales en su brief, porque una carta se lee como una lista de precios y
+  //     unas tarjetas de suscripcion no.
+  // Las dos son opcionales para no invalidar nada; el componente pinta `items`
+  // si los hay y, si no, las tarjetas. Ninguna se rellena sola: sin datos del
+  // dueno la seccion no existe.
+  pricing: z.object({
+    heading: z.string().max(120).optional(),
+    plans: z.array(z.object({ name: z.string().max(40), price: z.string().max(20), features: z.array(z.string().max(120)).max(12), highlighted: z.boolean().optional() })).max(6).optional(),
+    items: z
+      .array(
+        z.object({
+          name: z.string().max(60),
+          // Descripcion y duracion son del dueno: el agente no las inventa.
+          description: z.string().max(160).optional(),
+          price: z.string().max(20),
+          duration: z.string().max(40).optional(),
+          highlighted: z.boolean().optional(),
+        }),
+      )
+      .max(12)
+      .optional(),
+  }),
+  // Equipo (T-037): personas con nombre, rol y descripcion corta. La foto es un
+  // id de asset, opcional: sin retrato real la ficha se pinta sin hueco.
+  team: z.object({
+    heading: z.string().max(120).optional(),
+    people: z
+      .array(
+        z.object({
+          name: z.string().max(80),
+          role: z.string().max(80),
+          bio: z.string().max(200).optional(),
+          photo: z.string().optional(),
+        }),
+      )
+      .max(8),
+  }),
+  // Horario e informacion practica (T-037): pares etiqueta/valor con filetes
+  // (CUANDO / DONDE / QUE TRAER). Es una lista de definicion, no una rejilla.
+  hours: z.object({
+    heading: z.string().max(120).optional(),
+    items: z.array(z.object({ label: z.string().max(40), value: z.string().max(120) })).max(8),
+  }),
   // `ownerProvided` es booleano para que el linter pueda reportar TESTIMONIAL_UNVERIFIED;
   // solo el dueno puede ponerlo a true (spec 6.2) y el renderer no publica sin el.
   testimonial: z.object({ quote: z.string().max(600), author: z.string().max(80), ownerProvided: z.boolean().optional() }),
@@ -123,6 +171,20 @@ export const sectionSchema = z
      * cambiar el subtítulo que nadie tocó sin llevarse el titular que sí.
      */
     ownerEdited: z.array(z.string().max(40)).max(40).optional(),
+    /**
+     * La sección lleva DATOS DE EJEMPLO, no del dueño (criterio del 28-nov).
+     *
+     * POR QUÉ ES UN DATO DEL DOCUMENTO Y NO TEXTO EN LA PÁGINA: cuando el dueño
+     * no da precios, equipo ni horario, la sección se emite igual para que vea
+     * la página terminada, pero con filas de ejemplo neutras y plausibles. El
+     * visitante no debe leer «ejemplo» en el sitio publicado; quien tiene que
+     * saberlo es el panel, para avisar «ejemplo, revísalo», y el editor.
+     *
+     * `false` explícito cuando los datos son del dueño: así «no es de ejemplo»
+     * es una afirmación del documento, no la ausencia de una marca. Opcional
+     * para que los documentos ya guardados sigan validando sin migración.
+     */
+    sample: z.boolean().optional(),
   })
   .superRefine((s, ctx) => {
     const r = propsByType[s.type].safeParse(s.props);

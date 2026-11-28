@@ -167,9 +167,43 @@ export function FeaturesSection({ section }: SectionProps) {
   );
 }
 
+/** Una fila de la carta de precios, ya validada en el componente. */
+interface CartaItem {
+  name: string;
+  description?: string;
+  price: string;
+  duration?: string;
+  highlighted?: boolean;
+}
+
+/** Lee un texto opcional: lo que no es cadena con contenido no se pinta. */
+function optionalText(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() !== "" ? value : undefined;
+}
+
 export function PricingSection({ section }: SectionProps) {
-  const p = section.props as { heading?: unknown; plans?: unknown };
+  const p = section.props as { heading?: unknown; plans?: unknown; items?: unknown };
   const heading = typeof p.heading === "string" && p.heading.trim() ? p.heading : undefined;
+  const items = Array.isArray(p.items) ? (p.items as CartaItem[]) : [];
+  if (items.length > 0) {
+    return (
+      <section className="pricing pricing--carta" data-section-id={section.id}>
+        {heading ? <h2>{heading}</h2> : null}
+        <dl>
+          {items.map((it, i) => (
+            <div key={i} className={it.highlighted === true ? "pricing__row pricing__row--destacado" : "pricing__row"}>
+              <dt className="pricing__name">{it.name}</dt>
+              {optionalText(it.description) ? <dd className="pricing__desc">{it.description}</dd> : null}
+              <dd className="pricing__amount">
+                <span className="pricing__price">{it.price}</span>
+                {optionalText(it.duration) ? <span className="pricing__duration">{it.duration}</span> : null}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    );
+  }
   const plans = Array.isArray(p.plans) ? (p.plans as { name: string; price: string; features: string[]; highlighted?: boolean }[]) : [];
   return (
     <section className="pricing" data-section-id={section.id}>
@@ -182,6 +216,66 @@ export function PricingSection({ section }: SectionProps) {
           <ul>{Array.isArray(plan.features) ? plan.features.map((f, j) => <li key={j}>{f}</li>) : null}</ul>
         </article>
       ))}
+    </section>
+  );
+}
+
+/**
+ * Equipo (T-037): nombre, rol y descripcion corta, con foto opcional.
+ *
+ * La foto solo se pinta si el id resuelve a un asset del sitio: un retrato de
+ * banco al lado de un nombre real seria mentir, y un hueco gris seria peor que
+ * una ficha sin foto.
+ */
+export function TeamSection({ section, resolveAsset }: SectionProps & { resolveAsset?: (id: string) => { src: string; alt: string } | undefined }) {
+  const p = section.props as { heading?: unknown; people?: unknown };
+  const heading = typeof p.heading === "string" && p.heading.trim() ? p.heading : undefined;
+  const people = Array.isArray(p.people)
+    ? (p.people as { name?: unknown; role?: unknown; bio?: unknown; photo?: unknown }[])
+    : [];
+  return (
+    <section className="team" data-section-id={section.id}>
+      {heading ? <h2>{heading}</h2> : null}
+      <ul>
+        {people.map((person, i) => {
+          const photo = typeof person.photo === "string" ? resolveAsset?.(person.photo) : undefined;
+          const bio = optionalText(person.bio);
+          return (
+            <li key={i}>
+              {photo ? <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" /> : null}
+              <h3>{typeof person.name === "string" ? person.name : ""}</h3>
+              <p className="team__role">{typeof person.role === "string" ? person.role : ""}</p>
+              {bio ? <p className="team__bio">{bio}</p> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * Horario e informacion practica (T-037): pares etiqueta/valor con filetes.
+ *
+ * `label` (CUANDO, DONDE, QUE TRAER) es el `dt` y el dato es el `dd`: asi el
+ * lector de pantalla anuncia la etiqueta antes del valor. No se usa `table`
+ * porque no hay dos dimensiones que cruzar, solo una lista con nombre.
+ */
+export function HoursSection({ section }: SectionProps) {
+  const p = section.props as { heading?: unknown; items?: unknown };
+  const heading = typeof p.heading === "string" && p.heading.trim() ? p.heading : undefined;
+  const items = Array.isArray(p.items) ? (p.items as { label?: unknown; value?: unknown }[]) : [];
+  return (
+    <section className="hours" data-section-id={section.id}>
+      {heading ? <h2>{heading}</h2> : null}
+      <dl>
+        {items.map((it, i) => (
+          <div key={i} className="hours__row">
+            <dt>{typeof it.label === "string" ? it.label : ""}</dt>
+            <dd>{typeof it.value === "string" ? it.value : ""}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
@@ -350,6 +444,8 @@ export const SECTION_COMPONENTS = {
   faq: FaqSection,
   contact: ContactSection,
   cta: CtaSection,
+  team: TeamSection,
+  hours: HoursSection,
 } as const;
 
 export function renderSection(section: Section, opts: { editing?: boolean; resolveAsset?: (id: string) => { src: string; alt: string } | undefined } = {}) {
