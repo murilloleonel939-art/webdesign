@@ -3,11 +3,20 @@ import { PENDING_MARKER, containsMarker, isPlaceholderName, siteName, type Quick
 import type { SiteCopy } from "./copy.js";
 import { briefValueOk } from "./copy.js";
 import { genericCopy, sentenceCase } from "./generic-copy.js";
-import { GALLERY_MIN, MIN_METRICS, MIN_PLANS, MIN_TESTIMONIALS, completeCopy, ownerContact, plannedTypes, planSections } from "./plan.js";
+import { GALLERY_MIN, MIN_METRICS, MIN_PLANS, MIN_TESTIMONIALS, completeCopy, ownerContact, plannedSections, plannedTypes, planSections } from "./plan.js";
 import { classifyShape } from "./classify.js";
 import { productForBrief } from "./product.js";
 import { sectorForBrief } from "./sector.js";
 import { themeTrace, themeSummary } from "./theme.js";
+
+/**
+ * Las cinco direcciones tipográficas con fuente alojada en `packages/renderer/fonts`.
+ *
+ * Se repiten aquí como conjunto cerrado a propósito: si el preset declara una
+ * familia que no está en esta lista, el manifiesto no la sirve y el navegador
+ * caería a la pila del sistema (otra vez la misma letra en todos los sitios).
+ */
+const DIRECCIONES_ALOJADAS = new Set(["editorial", "clasica", "calida", "moderna", "rotunda"]);
 
 // Borrador del modo rápido (spec 9.1, paso 6).
 //
@@ -182,12 +191,19 @@ function buildSection(type: string, id: string, brief: QuickBrief, copy: SiteCop
  * contuviera se rehace entera con el copy genérico, y si tampoco así queda
  * limpia, se omite. No se publica nunca.
  */
-function copySection(type: string, id: string, brief: QuickBrief, copy: SiteCopy, photos: SitePhotos): Section | undefined {
+function copySection(type: string, id: string, brief: QuickBrief, copy: SiteCopy, photos: SitePhotos, variant?: string): Section | undefined {
   const direct = buildSection(type, id, brief, copy, photos);
-  if (direct === undefined || !hasMarker(direct)) return direct;
-  const fallback = buildSection(type, id, brief, genericCopy(brief), photos);
-  if (fallback === undefined || hasMarker(fallback)) return undefined;
-  return fallback;
+  const section = direct === undefined || !hasMarker(direct)
+    ? direct
+    : (() => {
+        const fallback = buildSection(type, id, brief, genericCopy(brief), photos);
+        return fallback === undefined || hasMarker(fallback) ? undefined : fallback;
+      })();
+  if (section === undefined) return undefined;
+  // La variante del preset se cuelga al final, tanto del texto del modelo como
+  // del respaldo: la estructura visual no depende de qué copy se haya podido
+  // usar. `undefined` deja la sección como estaba (la de por defecto).
+  return variant === undefined ? section : { ...section, variant };
 }
 
 /** ¿Algún texto de esta sección contiene el marcador? */
@@ -288,11 +304,11 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
   function buildPage(id: string, slug: string, seoTitle: string, seoDesc: string, types: string[]): { id: string; slug: string; seo: { title: string; description: string; noindex: boolean }; sections: Section[] } {
     const sections: Section[] = [];
     const used = new Set<string>();
-    const push = (type: string) => {
+    const push = (type: string, variant?: string) => {
       let sid = `s_${type}`;
       let n = 2;
       while (used.has(sid)) sid = `s_${type}_${n++}`;
-      const section = copySection(type, sid, brief, text, innerPhotos);
+      const section = copySection(type, sid, brief, text, innerPhotos, variant);
       if (!section) return;
       used.add(sid);
       sections.push(section);
@@ -312,16 +328,16 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
     // Landing: exactamente una página, misma lógica que antes.
     const sections: Section[] = [];
     const used = new Set<string>();
-    const push = (type: string) => {
+    const push = (type: string, variant?: string) => {
       let id = `s_${type}`;
       let n = 2;
       while (used.has(id)) id = `s_${type}_${n++}`;
-      const section = copySection(type, id, brief, text, photos ?? noPhotos);
+      const section = copySection(type, id, brief, text, photos ?? noPhotos, variant);
       if (!section) return;
       used.add(id);
       sections.push(section);
     };
-    for (const t of plannedTypes(planSections(brief, preset, copy, photos))) push(t);
+    for (const p of plannedSections(planSections(brief, preset, copy, photos))) push(p.type, p.variant);
 
     if (photos?.hero && sections.some((s) => s.type === "hero")) usedPhotos.push(photos.hero);
     if (sections.some((s) => s.type === "gallery")) usedPhotos.push(...(photos?.gallery ?? []));
@@ -349,16 +365,16 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
     // por la etiqueta, así `copySection("hero", ...)` escribe el título correcto.
     const textWith = (headline: string): SiteCopy => ({ ...text, heroHeadline: headline });
 
-    const homeTypes = plannedTypes(planSections(brief, preset, copy, photos));
+    const homePlan = plannedSections(planSections(brief, preset, copy, photos));
     const homeSections: Section[] = [];
     const usedH = new Set<string>();
-    const pushH = (type: string) => {
+    const pushH = (type: string, variant?: string) => {
       let id = `s_${type}`; let n = 2;
       while (usedH.has(id)) id = `s_${type}_${n++}`;
-      const s = copySection(type, id, brief, text, photos ?? noPhotos);
+      const s = copySection(type, id, brief, text, photos ?? noPhotos, variant);
       if (s) { usedH.add(id); homeSections.push(s); }
     };
-    for (const t of homeTypes) pushH(t);
+    for (const p of homePlan) pushH(p.type, p.variant);
     if (photos?.hero && homeSections.some((s) => s.type === "hero")) usedPhotos.push(photos.hero);
     if (homeSections.some((s) => s.type === "gallery")) usedPhotos.push(...(photos?.gallery ?? []));
 
@@ -399,7 +415,20 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
   // en la landing de una página: orden de secciones y dials).
   const product = productForBrief(brief);
   const sector = sectorForBrief(brief);
-  const { theme } = themeTrace(product, sector);
+  const traced = themeTrace(product, sector);
+  // LA FUENTE DEL PRESET MANDA CUANDO ES UNA DIRECCIÓN ALOJADA (T-031).
+  //
+  // POR QUÉ: el tema sale del producto del catálogo, así que la tipografía la
+  // decidía el producto y el preset no la tocaba. Con Inter repartida por casi
+  // todo, ocho presets «distintos» se veían igual: es el tic número uno de las
+  // webs hechas por IA. El preset puede declarar una de las cinco direcciones
+  // con fuente propia; si declara cualquier otra cosa (o nada), se queda la del
+  // tema, para no romper los presets antiguos ni prometer fuentes no servidas.
+  const theme = { ...traced.theme };
+  const presetFamily = preset.typography?.family;
+  if (typeof presetFamily === "string" && DIRECCIONES_ALOJADAS.has(presetFamily)) {
+    theme.typography = { ...theme.typography, family: presetFamily };
+  }
 
   const doc = {
     schemaVersion: 1 as const,

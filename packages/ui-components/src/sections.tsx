@@ -97,10 +97,13 @@ export function FeaturesSection({ section }: SectionProps) {
   const heading = typeof p.heading === "string" && p.heading.trim() ? p.heading : undefined;
   const items = Array.isArray(p.items) ? (p.items as { title: string; body: string }[]) : [];
   // B5: un proceso ("como trabajamos") se distingue por el id de la seccion
-  // (`s_process...`), no por una variante nueva en el esquema. El CSS de
-  // `features--steps` dibuja el numero con `counter()`, no en el marcado.
+  // (`s_process...`). T-031: además, el preset puede pedir la variante
+  // declarándola en sus secciones (`{"type":"features","variant":"steps"}`).
+  // Antes solo se miraba el id, así que `features--steps` no dependía del
+  // preset y los ocho presets pintaban la misma rejilla.
   const isProcess = section.id.startsWith("s_process");
-  const className = isProcess ? "features features--steps" : "features";
+  const steps = isProcess || section.variant === "steps";
+  const className = steps ? "features features--steps" : "features";
   return (
     <section className={className} data-section-id={section.id}>
       {heading ? <h2>{heading}</h2> : null}

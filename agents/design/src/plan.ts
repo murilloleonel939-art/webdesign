@@ -142,6 +142,13 @@ export interface PlannedSection {
   type: string;
   /** Tipo real que se escribirá: `degrade` lo cambia a `text`. */
   as: string;
+  /**
+   * Variante visual declarada por el preset para esta sección (`hero--graphic`,
+   * `features--steps`…). Viaja hasta el documento; `undefined` = la de por
+   * defecto. Sin esto, los ocho presets pintaban el mismo esqueleto: la variedad
+   * existía en el CSS y no la usaba nadie.
+   */
+  variant?: string;
   action: PlanAction;
   /**
    * POR QUÉ la sección está (o no) en la página: `preset`, `completitud_*`,
@@ -196,9 +203,28 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
   const { copy: text, substituted } = completeCopy(copy, brief);
   const galleryPhotos = photos?.gallery.length ?? 0;
 
-  const write = (type: string, as: string, reason: string): PlannedSection => {
+  /**
+   * Variante por tipo de sección, tal como la declara el preset.
+   *
+   * Se consulta en `write`, que es el único sitio donde se decide una sección
+   * escrita: así la variante llega igual en la landing (que sale de
+   * `preset.sections`) y en la forma «sitio», cuya portada se compone con el
+   * patrón del producto y no recorre el preset. Sin esta tabla, la dirección de
+   * arte solo se aplicaría a la mitad de los sitios.
+   */
+  const variantesDelPreset = new Map<string, string>();
+  for (const seccion of preset.sections) {
+    if (typeof seccion.variant === "string" && seccion.variant !== "") {
+      variantesDelPreset.set(seccion.type, seccion.variant);
+    }
+  }
+
+  const write = (type: string, as: string, reason: string, variant?: string): PlannedSection => {
+    const efectiva = variant ?? variantesDelPreset.get(as) ?? variantesDelPreset.get(type);
     const origin = originFromSet(as, substituted, brief);
-    return origin === undefined ? { type, as, action: "write", reason } : { type, as, action: "write", reason, origin };
+    const base = origin === undefined ? { type, as, action: "write" as const, reason } : { type, as, action: "write" as const, reason, origin };
+    // `exactOptionalPropertyTypes`: la clave se omite, no se pone `undefined`.
+    return efectiva === undefined ? base : { ...base, variant: efectiva };
   };
   const omit = (type: string, reason: string): PlannedSection => ({ type, as: type, action: "omit", reason });
 
@@ -206,6 +232,9 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
   function buildPresetSections(): PlannedSection[] {
     const sections: PlannedSection[] = [];
     for (const s of preset.sections) {
+      // La variante del preset viaja con su sección; el resto del plan la ignora
+      // si la sección se omite o se degrada.
+      const variant = typeof s.variant === "string" && s.variant !== "" ? s.variant : undefined;
       switch (s.type) {
         case "image":
           sections.push(omit(s.type, "sin_assets_del_dueno"));
@@ -214,7 +243,7 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
           sections.push(galleryPhotos >= GALLERY_MIN ? write(s.type, "gallery", "fotos_de_la_busqueda") : omit(s.type, "sin_fotos_suficientes"));
           break;
         case "features":
-          sections.push(text.services.length >= MIN_SERVICES ? write(s.type, "features", "preset") : omit(s.type, "sin_servicios_del_dueno"));
+          sections.push(text.services.length >= MIN_SERVICES ? write(s.type, "features", "preset", variant) : omit(s.type, "sin_servicios_del_dueno"));
           sections.push(text.process.length >= MIN_PROCESS ? write("process", "process", "preset") : omit("process", "sin_pasos_del_dueno"));
           break;
         case "testimonial":
@@ -229,10 +258,10 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
         case "hero":
         case "contact":
         case "cta":
-          sections.push(write(s.type, s.type, "preset"));
+          sections.push(write(s.type, s.type, "preset", variant));
           break;
         default:
-          sections.push(text.aboutBody === "" ? omit(s.type, "sin_about_del_dueno") : write(s.type, s.type, "preset"));
+          sections.push(text.aboutBody === "" ? omit(s.type, "sin_about_del_dueno") : write(s.type, s.type, "preset", variant));
       }
     }
     const hasGallery = sections.some((s) => s.as === "gallery" && s.action === "write");
@@ -494,6 +523,21 @@ export function plannedTypes(plan: Plan): string[] {
   const first = plan.pages[0];
   if (!first) return [];
   return first.sections.filter((s) => s.action !== "omit").map((s) => s.as);
+}
+
+/**
+ * Igual que `plannedTypes` pero con la VARIANTE de cada sección (T-031).
+ *
+ * POR QUÉ EXISTE: el documento se armaba recorriendo tipos sueltos, así que la
+ * `variant` que traía el plan se quedaba en el camino y todas las webs salían
+ * con el mismo esqueleto. `draft.ts` necesita tipo y variante juntos.
+ */
+export function plannedSections(plan: Plan): Array<{ type: string; variant?: string }> {
+  const first = plan.pages[0];
+  if (!first) return [];
+  return first.sections
+    .filter((s) => s.action !== "omit")
+    .map((s) => (s.variant === undefined ? { type: s.as } : { type: s.as, variant: s.variant }));
 }
 
 /**
