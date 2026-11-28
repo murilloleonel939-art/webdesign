@@ -148,6 +148,17 @@ const NON_ACCENT = new Set(["transparent", "inherit", "currentcolor", "unset", "
  * color del texto de un enlace. Con cero o uno no hay nada que reportar.
  */
 export function multipleAccents(ctx: Ctx): LintFinding[] {
+  // El papel y la tinta del tema no son una eleccion de acento: un boton
+  // invertido sobre una banda del propio acento pinta `--ground` de fondo, y
+  // eso sigue siendo un solo acento. Contarlos daba dos en cuanto la banda de
+  // cierre usaba el acento con el boton en negativo.
+  const base = new Set<string>();
+  for (const key of ["--ground", "--ink", "--bg", "--fg"]) {
+    const raw = ctx.vars[key];
+    if (!raw) continue;
+    const color = solidColor(resolveVars(raw, ctx.vars).trim().toLowerCase());
+    if (color) base.add(color);
+  }
   const found = new Map<string, string>(); // color normalizado -> primer elemento
   const read = (el: Element, prop: string): string | undefined => {
     const raw = styleOf(ctx, el)[prop];
@@ -157,7 +168,7 @@ export function multipleAccents(ctx: Ctx): LintFinding[] {
     return solidColor(value);
   };
   const push = (el: Element, color: string | undefined): void => {
-    if (!color) return;
+    if (!color || base.has(color)) return;
     if (!found.has(color)) found.set(color, sectionOf(el) ?? "page");
   };
 

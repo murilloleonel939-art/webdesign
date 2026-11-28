@@ -137,6 +137,36 @@ test("SLOP_MULTIPLE_ACCENTS: un solo acento, cero acentos o colores no computabl
   )).includes("SLOP_MULTIPLE_ACCENTS"));
 });
 
+test("SLOP_MULTIPLE_ACCENTS: el outline de foco y la banda del mismo acento no son un segundo acento", () => {
+  // El `outline` de `:focus-visible` no es color de diseno: no pinta nada hasta
+  // que alguien tabula. Un aro de foco no puede contar como segundo acento.
+  const foco = page(
+    '<a href="#x" class="u">Ir</a><button class="d">Enviar</button>',
+    ".u{color:#0b5fff}.d{background:#0b5fff}.u:focus-visible,.d:focus-visible{outline:3px solid #d93025}",
+  );
+  assert.ok(!codes(foco).includes("SLOP_MULTIPLE_ACCENTS"));
+  // La banda de cierre pinta el acento de fondo y dentro el boton va en
+  // negativo (`--ground`). El papel y la tinta del tema no son acentos: sigue
+  // habiendo uno solo, y no se inventa un defecto por el boton invertido.
+  const banda = page(
+    '<section class="cta--block"><h2>Cierra</h2><a class="cta" href="#c">Pedir</a></section>',
+    ".cta{background:var(--accent);color:var(--ground)}" +
+      ".cta--block{background:var(--accent);color:var(--ground)}" +
+      ".cta--block .cta{background:var(--ground);color:var(--accent)}",
+  );
+  assert.ok(!codes(banda).includes("SLOP_MULTIPLE_ACCENTS"));
+  // Sin relajarse de mas: un color ajeno dentro de la banda si es un acento.
+  const ajeno = page(
+    '<section class="cta--block"><h2>Cierra</h2><a class="cta" href="#c">Pedir</a>' +
+      '<a href="#y" class="marca">Ver carta</a><a href="#x" class="otro">Otra cosa</a></section>',
+    ".cta{background:var(--accent);color:var(--ground)}" +
+      ".cta--block{background:var(--accent);color:var(--ground)}" +
+      ".cta--block .cta{background:var(--ground);color:var(--accent)}" +
+      ".marca{color:var(--accent)}.otro{color:#d93025}",
+  );
+  assert.ok(codes(ajeno).includes("SLOP_MULTIPLE_ACCENTS"));
+});
+
 // --- Contra el HTML que genera el renderer --------------------------------
 
 test("el sitio del renderer no dispara ninguna de las seis reglas nuevas", () => {

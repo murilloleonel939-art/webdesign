@@ -19,7 +19,20 @@ type Theme = SiteDocument["theme"];
 // Sin `node:url` a proposito: `apps/platform/ui/panel.tsx` importa `themeCss`
 // de este mismo paquete y lo empaqueta para el navegador, donde un builtin de
 // Node no resuelve. `pathname` basta porque el despliegue es Linux.
-export const FONTS_DIR = decodeURIComponent(new URL("../fonts/", import.meta.url).pathname);
+//
+// El bundle del panel (esbuild, `iife`) no tiene `import.meta`: esbuild lo deja
+// vacio y el directorio se queda en cadena vacia en vez de reventar al cargar
+// el modulo. Ahi no se publica nada, asi que solo lo usa `publish`, que corre
+// sobre el `dist` de verdad y sigue recibiendo la ruta real.
+export const FONTS_DIR: string = (() => {
+  const url = (import.meta as { url?: string }).url;
+  if (!url) return "";
+  try {
+    return decodeURIComponent(new URL("../fonts/", url).pathname);
+  } catch {
+    return ""; // `about:blank` o cualquier base que no admita la relativa
+  }
+})();
 
 // Pilas del sistema, usadas como cola de respaldo detras de las fuentes
 // propias y por las familias del catalogo antiguo que no tienen archivo

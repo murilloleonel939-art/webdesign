@@ -9,6 +9,10 @@ import { documentToPuck, puckToDocument, mergeEditedPage } from "@webdesign/puck
 import { StyleStart } from "./StyleStart";
 import { DesignChat } from "./DesignChat";
 import { ownerPrompt } from "./design-chat-flow";
+import {
+  buildContentDoc, findSection, sampleLabels, sampleNotice,
+  type HoursRow, type Metric, type Plan, type PricingItem, type TeamPerson, type Testimonial,
+} from "./content-edit";
 import { BuilderHome } from "./BuilderHome";
 import { themeCss } from "@webdesign/renderer";
 
@@ -481,51 +485,14 @@ function DeliveryOverlay({ siteId, PAGE, publishedUrl, onPublish, onClose, visua
   );
 }
 
-// Pestaña «Contenido» (T-026): cifras, testimonios y precios del dueño.
-// Estos tres tipos de sección solo los escribe el agente cuando el brief trae
-// `proof` (T-025); si no, nunca aparecen. Aquí se editan directamente las
-// secciones `metrics`/`testimonials`/`pricing` de la página, por el mismo
-// camino que ya usa el editor (`PUT /draft` con `expectedRev`), sin inventar
-// un endpoint nuevo.
-type Metric = { value: string; label: string };
-type Testimonial = { quote: string; name: string; role?: string };
-type Plan = { name: string; price: string; features: string[]; highlighted?: boolean };
-
-function findSection(doc: any, pageId: string, type: string): any {
-  const page = doc?.pages?.find((p: any) => p.id === pageId);
-  return page?.sections?.find((s: any) => s.type === type);
-}
-
-function nextSectionId(doc: any, pageId: string, type: string): string {
-  const existing = findSection(doc, pageId, type);
-  if (existing) return existing.id;
-  const page = doc?.pages?.find((p: any) => p.id === pageId);
-  const used = new Set((page?.sections ?? []).map((s: any) => s.id));
-  let n = 1;
-  while (used.has(`${type}-${n}`)) n++;
-  return `${type}-${n}`;
-}
-
-/** Reemplaza (o quita) una sección de un tipo dado en la página, sin tocar las demás. */
-function withSection(doc: any, pageId: string, type: string, props: Record<string, unknown> | null, extraProps?: Record<string, unknown>): any {
-  const pages = (doc.pages ?? []).map((p: any) => {
-    if (p.id !== pageId) return p;
-    const hadIndex = p.sections.findIndex((s: any) => s.type === type);
-    if (props === null) {
-      // Sin datos suficientes: la sección no se publica, se quita si existía.
-      if (hadIndex === -1) return p;
-      return { ...p, sections: p.sections.filter((_: any, i: number) => i !== hadIndex) };
-    }
-    const id = nextSectionId(doc, pageId, type);
-    // Lo que se guarda desde aquí lo escribió el dueño: la sección deja de ser
-    // de ejemplo (criterio del 28-nov). Se marca `sample: false` en vez de
-    // borrar la clave, para que el documento afirme que no es un ejemplo.
-    const section = { id, type, props: { ...extraProps, ...props }, sample: false };
-    const sections = hadIndex === -1 ? [...p.sections, section] : p.sections.map((s: any, i: number) => (i === hadIndex ? section : s));
-    return { ...p, sections };
-  });
-  return { ...doc, pages };
-}
+// Pestaña «Contenido» (T-026): cifras, testimonios, carta de precios, equipo y
+// horario del dueño. Se editan directamente las secciones `metrics`,
+// `testimonials`, `pricing`, `team` y `hours` de la página, por el mismo camino
+// que ya usa el editor (`PUT /draft` con `expectedRev`), sin endpoint nuevo.
+//
+// Qué se guarda y cuándo una sección deja de ser de ejemplo lo decide
+// `content-edit.ts`: aquí solo hay formularios. Así el flujo se prueba sin
+// navegador (`test/content-edit.test.mjs`).
 
 /** Contador de caracteres: solo se pinta cuando quedan menos de 10. */
 function Counter({ value, max }: { value: string; max: number }) {
@@ -534,13 +501,6 @@ function Counter({ value, max }: { value: string; max: number }) {
   return <small className="content-counter">{left}</small>;
 }
 
-/** Nombre de cada sección de negocio que puede venir rellena de ejemplo. */
-const ETIQUETA_EJEMPLO: Record<string, string> = {
-  pricing: "los precios",
-  team: "el equipo",
-  hours: "el horario",
-};
-
 function ContentTab({ siteId, PAGE, doc, rev, onSaved, onConflict }: {
   siteId: string; PAGE: string; doc: any; rev: number;
   onSaved: (doc: any, rev: number) => void; onConflict: () => void | Promise<void>;
@@ -548,25 +508,30 @@ function ContentTab({ siteId, PAGE, doc, rev, onSaved, onConflict }: {
   const metricsSection = findSection(doc, PAGE, "metrics");
   const testimonialsSection = findSection(doc, PAGE, "testimonials");
   const pricingSection = findSection(doc, PAGE, "pricing");
+  const teamSection = findSection(doc, PAGE, "team");
+  const hoursSection = findSection(doc, PAGE, "hours");
   const [metrics, setMetrics] = useState<Metric[]>(metricsSection?.props?.items ?? []);
   const [testimonials, setTestimonials] = useState<Testimonial[]>(testimonialsSection?.props?.items ?? []);
+  // `items` es la carta de servicios (lo que se publica si hay filas) y `plans`
+  // las tarjetas de suscripción: las dos formas de `pricing`, las dos editables.
+  const [items, setItems] = useState<PricingItem[]>(pricingSection?.props?.items ?? []);
   const [plans, setPlans] = useState<Plan[]>(pricingSection?.props?.plans ?? []);
+  const [people, setPeople] = useState<TeamPerson[]>(teamSection?.props?.people ?? []);
+  const [hours, setHours] = useState<HoursRow[]>(hoursSection?.props?.items ?? []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Un cambio por fila: se reemplaza la fila y se deja el resto como estaba.
+  const setItemAt = (i: number, patch: Partial<PricingItem>) => setItems(items.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const setPlanAt = (i: number, patch: Partial<Plan>) => setPlans(plans.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const setPersonAt = (i: number, patch: Partial<TeamPerson>) => setPeople(people.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const setHourAt = (i: number, patch: Partial<HoursRow>) => setHours(hours.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+
   async function saveAll() {
     setSaving(true); setError(null);
-    const cleanMetrics = metrics.filter((m) => m.value.trim() !== "" || m.label.trim() !== "");
-    const cleanTestimonials = testimonials.filter((t) => t.quote.trim() !== "" || t.name.trim() !== "");
-    const cleanPlans = plans
-      .map((p) => ({ ...p, features: p.features.filter((f) => f.trim() !== "") }))
-      .filter((p) => p.name.trim() !== "" || p.price.trim() !== "" || p.features.length > 0);
-
-    let next = withSection(doc, PAGE, "metrics", cleanMetrics.length >= 3 ? { heading: metricsSection?.props?.heading ?? "En cifras", items: cleanMetrics.slice(0, 6) } : null);
-    next = withSection(next, PAGE, "testimonials", cleanTestimonials.length >= 1
-      ? { heading: testimonialsSection?.props?.heading ?? "Opiniones", items: cleanTestimonials.slice(0, 6), ownerProvided: true }
-      : null);
-    next = withSection(next, PAGE, "pricing", cleanPlans.length >= 1 ? { heading: pricingSection?.props?.heading ?? "Precios", plans: cleanPlans.slice(0, 6) } : null);
+    // La limpieza de cada lista y el `sample: false` de lo que el dueño tocó
+    // están en `buildContentDoc`; aquí no se decide nada de eso.
+    const next = buildContentDoc(doc, PAGE, { metrics, testimonials, plans, items, people, hours });
 
     const r = await api(`/api/sites/${siteId}/draft`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ doc: next, expectedRev: rev }) });
     setSaving(false);
@@ -576,23 +541,15 @@ function ContentTab({ siteId, PAGE, doc, rev, onSaved, onConflict }: {
     onSaved(next, d.rev);
   }
 
-  // Secciones que hoy se publican con filas de ejemplo (criterio del 28-nov):
-  // precios, equipo y horario se emiten siempre, y sin datos del dueño van
-  // marcadas `sample: true`. Aquí se avisa; el aviso desaparece en cuanto él
-  // escribe los datos.
-  const deEjemplo = (doc?.pages?.find((p: any) => p.id === PAGE)?.sections ?? [])
-    .filter((s: any) => s.sample === true)
-    .map((s: any) => ETIQUETA_EJEMPLO[s.type])
-    .filter((v: string | undefined): v is string => typeof v === "string" && v !== "");
+  // Aviso de secciones que hoy se publican con filas de ejemplo (criterio del
+  // 28-nov): desaparece solo en cuanto el dueño guarda sus datos, porque la
+  // sección queda marcada `sample: false`.
+  const aviso = sampleNotice(sampleLabels(doc, PAGE));
 
   return <div className="content-tab">
     <h2>Tu contenido</h2>
     <p className="muted">Lo que escribas aquí aparece tal cual en tu web. Nada se publica inventado.</p>
-    {deEjemplo.length > 0
-      ? <p className="content-sample" role="status">
-          Ejemplo, revísalo: {deEjemplo.join(", ")}. {deEjemplo.length === 1 ? "Está" : "Están"} rellen{deEjemplo.length === 1 ? "o" : "os"} con datos de ejemplo, no con los tuyos. Cámbialos antes de publicar.
-        </p>
-      : null}
+    {aviso ? <p className="content-sample" role="status">{aviso}</p> : null}
 
     <section className="content-block">
       <h3>Cifras</h3>
@@ -611,7 +568,7 @@ function ContentTab({ siteId, PAGE, doc, rev, onSaved, onConflict }: {
 
     <section className="content-block">
       <h3>Testimonios</h3>
-      <p className="content-hint">Sin cifras, esta sección no aparece en tu web. Necesitas al menos 1.</p>
+      <p className="content-hint">Sin testimonios, esta sección no aparece en tu web. Necesitas al menos 1.</p>
       {testimonials.length === 0
         ? <button className="ghost" onClick={() => setTestimonials([{ quote: "", name: "", role: "" }])}>Añadir testimonio</button>
         : <>
@@ -629,24 +586,71 @@ function ContentTab({ siteId, PAGE, doc, rev, onSaved, onConflict }: {
 
     <section className="content-block">
       <h3>Precios</h3>
-      <p className="content-hint">Sin cifras, esta sección no aparece en tu web. Necesitas al menos 1 plan.</p>
-      {plans.length === 0
-        ? <button className="ghost" onClick={() => setPlans([{ name: "", price: "", features: [""], highlighted: false }])}>Añadir plan</button>
+      <p className="content-hint">La carta es lo que se publica: un servicio y su precio por fila. Con al menos una fila (o una tarjeta) la sección aparece; sin ninguna, no.</p>
+      {items.length === 0
+        ? <button className="ghost" onClick={() => setItems([{ name: "", price: "", duration: "" }])}>Añadir servicio a la carta</button>
         : <>
-          {plans.map((p, i) => <div className="content-row content-row--stack" key={i}>
+          {items.map((it, i) => <div className="content-row content-row--stack" key={i}>
             <div className="content-row">
-              <span className="content-field"><input maxLength={40} placeholder="Nombre del plan" value={p.name} onChange={e => setPlans(plans.map((x, j) => j === i ? { ...x, name: e.target.value } : x))}/><Counter value={p.name} max={40}/></span>
-              <span className="content-field"><input maxLength={20} placeholder="$299" value={p.price} onChange={e => setPlans(plans.map((x, j) => j === i ? { ...x, price: e.target.value } : x))}/><Counter value={p.price} max={20}/></span>
-              <label className="content-highlight"><input type="checkbox" checked={!!p.highlighted} onChange={e => setPlans(plans.map((x, j) => j === i ? { ...x, highlighted: e.target.checked } : x))}/> Destacado</label>
-              <button className="ghost content-remove" aria-label="Quitar plan" onClick={() => setPlans(plans.filter((_, j) => j !== i))}>✕</button>
+              <span className="content-field"><input maxLength={60} placeholder="Servicio" value={it.name} onChange={e => setItemAt(i, { name: e.target.value })}/><Counter value={it.name} max={60}/></span>
+              <span className="content-field"><input maxLength={20} placeholder="60 €" value={it.price} onChange={e => setItemAt(i, { price: e.target.value })}/><Counter value={it.price} max={20}/></span>
+              <button className="ghost content-remove" aria-label="Quitar servicio" onClick={() => setItems(items.filter((_, j) => j !== i))}>✕</button>
             </div>
-            {p.features.map((f, k) => <div className="content-row" key={k}>
-              <span className="content-field"><input maxLength={120} placeholder="Qué incluye" value={f} onChange={e => setPlans(plans.map((x, j) => j === i ? { ...x, features: x.features.map((y, l) => l === k ? e.target.value : y) } : x))}/><Counter value={f} max={120}/></span>
-              <button className="ghost content-remove" aria-label="Quitar línea" onClick={() => setPlans(plans.map((x, j) => j === i ? { ...x, features: x.features.filter((_, l) => l !== k) } : x))}>✕</button>
-            </div>)}
-            <button className="ghost" disabled={p.features.length >= 12} onClick={() => setPlans(plans.map((x, j) => j === i ? { ...x, features: [...x.features, ""] } : x))}>Añadir línea</button>
+            <div className="content-row">
+              <span className="content-field"><input maxLength={40} placeholder="45 min" value={it.duration ?? ""} onChange={e => setItemAt(i, { duration: e.target.value })}/><Counter value={it.duration ?? ""} max={40}/></span>
+            </div>
           </div>)}
-          <button className="ghost" disabled={plans.length >= 6} onClick={() => setPlans([...plans, { name: "", price: "", features: [""], highlighted: false }])}>Añadir otro plan</button>
+          <button className="ghost" disabled={items.length >= 12} onClick={() => setItems([...items, { name: "", price: "", duration: "" }])}>Añadir otro servicio</button>
+        </>}
+      {plans.length > 0 && <>
+        <p className="content-hint">Tarjetas de suscripción: solo se usan si la carta no tiene filas.</p>
+        {plans.map((p, i) => <div className="content-row content-row--stack" key={i}>
+          <div className="content-row">
+            <span className="content-field"><input maxLength={40} placeholder="Nombre del plan" value={p.name} onChange={e => setPlanAt(i, { name: e.target.value })}/><Counter value={p.name} max={40}/></span>
+            <span className="content-field"><input maxLength={20} placeholder="$299" value={p.price} onChange={e => setPlanAt(i, { price: e.target.value })}/><Counter value={p.price} max={20}/></span>
+            <label className="content-highlight"><input type="checkbox" checked={!!p.highlighted} onChange={e => setPlanAt(i, { highlighted: e.target.checked })}/> Destacado</label>
+            <button className="ghost content-remove" aria-label="Quitar plan" onClick={() => setPlans(plans.filter((_, j) => j !== i))}>✕</button>
+          </div>
+          {p.features.map((f, k) => <div className="content-row" key={k}>
+            <span className="content-field"><input maxLength={120} placeholder="Qué incluye" value={f} onChange={e => setPlanAt(i, { features: p.features.map((y, l) => l === k ? e.target.value : y) })}/><Counter value={f} max={120}/></span>
+            <button className="ghost content-remove" aria-label="Quitar línea" onClick={() => setPlanAt(i, { features: p.features.filter((_, l) => l !== k) })}>✕</button>
+          </div>)}
+          <button className="ghost" disabled={p.features.length >= 12} onClick={() => setPlanAt(i, { features: [...p.features, ""] })}>Añadir línea</button>
+        </div>)}
+        <button className="ghost" disabled={plans.length >= 6} onClick={() => setPlans([...plans, { name: "", price: "", features: [""], highlighted: false }])}>Añadir otra tarjeta</button>
+      </>}
+    </section>
+
+    <section className="content-block">
+      <h3>Equipo</h3>
+      <p className="content-hint">Quién atiende. Sin al menos una ficha, esta sección no aparece en tu web.</p>
+      {people.length === 0
+        ? <button className="ghost" onClick={() => setPeople([{ name: "", role: "", bio: "" }])}>Añadir persona</button>
+        : <>
+          {people.map((p, i) => <div className="content-row content-row--stack" key={i}>
+            <div className="content-row">
+              <span className="content-field"><input maxLength={80} placeholder="Nombre" value={p.name} onChange={e => setPersonAt(i, { name: e.target.value })}/><Counter value={p.name} max={80}/></span>
+              <span className="content-field"><input maxLength={80} placeholder="Rol" value={p.role} onChange={e => setPersonAt(i, { role: e.target.value })}/><Counter value={p.role} max={80}/></span>
+              <button className="ghost content-remove" aria-label="Quitar persona" onClick={() => setPeople(people.filter((_, j) => j !== i))}>✕</button>
+            </div>
+            <span className="content-field content-field--block"><textarea maxLength={200} placeholder="Descripción corta" value={p.bio ?? ""} onChange={e => setPersonAt(i, { bio: e.target.value })}/><Counter value={p.bio ?? ""} max={200}/></span>
+          </div>)}
+          <button className="ghost" disabled={people.length >= 8} onClick={() => setPeople([...people, { name: "", role: "", bio: "" }])}>Añadir otra persona</button>
+        </>}
+    </section>
+
+    <section className="content-block">
+      <h3>Horario</h3>
+      <p className="content-hint">Horario e información práctica, en pares de etiqueta y valor. Sin filas, no aparece.</p>
+      {hours.length === 0
+        ? <button className="ghost" onClick={() => setHours([{ label: "", value: "" }])}>Añadir fila de horario</button>
+        : <>
+          {hours.map((h, i) => <div className="content-row" key={i}>
+            <span className="content-field"><input maxLength={40} placeholder="Cuándo" value={h.label} onChange={e => setHourAt(i, { label: e.target.value })}/><Counter value={h.label} max={40}/></span>
+            <span className="content-field"><input maxLength={120} placeholder="Lunes a viernes, 9:00–18:00" value={h.value} onChange={e => setHourAt(i, { value: e.target.value })}/><Counter value={h.value} max={120}/></span>
+            <button className="ghost content-remove" aria-label="Quitar fila" onClick={() => setHours(hours.filter((_, j) => j !== i))}>✕</button>
+          </div>)}
+          <button className="ghost" disabled={hours.length >= 8} onClick={() => setHours([...hours, { label: "", value: "" }])}>Añadir otra fila</button>
         </>}
     </section>
 

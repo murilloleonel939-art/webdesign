@@ -80,9 +80,17 @@ export function computeStyles(doc: Document, rules: Rule[]): Map<Element, Record
   const out = new Map<Element, Record<string, string>>();
   for (const rule of rules) {
     for (const raw of rule.selectors) {
-      // Los pseudo-elementos no son seleccionables y harian fallar el motor.
-      const selector = raw.replace(/::[a-z-]+(\([^)]*\))?/gi, "");
-      if (!selector || selector.includes(":hover") || selector.includes(":focus")) continue;
+      // Un pseudo-elemento no es el elemento: sus declaraciones (`content`,
+      // `background` del subrayado animado de `a::after`...) pintan una caja
+      // propia que aqui no se puede modelar. Antes se recortaba el sufijo y se
+      // aplicaban al elemento, con lo que `a::after{background:currentColor}`
+      // sobrescribia el fondo real del enlace y una regla de acento leia el
+      // color de la tinta como si fuera un segundo acento. Se descartan.
+      if (/::[a-z-]+(\([^)]*\))?/i.test(raw)) continue;
+      const selector = raw.trim();
+      if (!selector) continue;
+      // Los estados no existen sin interaccion: se miran por su regla base.
+      if (/:(hover|focus|focus-visible|focus-within|active|visited|target)\b/i.test(selector)) continue;
       let matched: Element[];
       try {
         matched = Array.from(doc.querySelectorAll(selector));
