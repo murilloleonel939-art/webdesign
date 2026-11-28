@@ -51,19 +51,20 @@ Verificado en producción el 27-nov: `design_copy_ok { pages: 1 }` y el borrador
 ### Abierto — en el orden que fijó el usuario
 | # | Tarea | Estado | Quién |
 | --- | --- | --- | --- |
-| 1 | **Cerrar la exposición pública del gateway** | ver abajo: sigue respondiendo | usuario (Coolify) |
-| 2 | **Tildes**: el modelo devuelve «Que ofrecemos», «Cuentanos», «segun» | pendiente | Constructor |
-| 3 | **Imágenes que no concuerdan** con el negocio | pendiente | Constructor |
-| 4 | **Mismo diseño para todos los sitios** | pendiente | Constructor |
-| 5 | **Dejar de parecer genérico/IA**: que la landing llame la atención (meta: AIRO) | pendiente | Constructor |
+| 1 | Fase 2a: `site.js` (visor, contadores), CSP por página, secciones `pricing`/`team`/`hours` con datos de ejemplo | Testing ✓ · Security en curso | — |
+| 2 | Fase 2b: templates por **base × sector × tono** (estilo Wix), reglas anti-IA como pruebas | pendiente | Constructor |
+| 3 | `lint-visual` 47/1 `SLOP_MULTIPLE_ACCENTS`: roto desde `d517ce6` (movimiento) | pendiente | Constructor |
+| 4 | Pestaña Contenido del panel edita precios con `plans`, no con la carta `items` | pendiente | Constructor |
+| 5 | `quality` 7/1: `import.meta` en el bundle del panel (previo) | pendiente | Constructor |
 | 6 | Pruebas de RLS contra Postgres real (se saltan: no hay base de pruebas) | pendiente | Testing |
 | 7 | Contraseña de los roles de prueba con caducidad (`app_platform`, `app_llm_gateway`) | anotado por Security | Constructor |
+| 8 | Prueba de carga de `platform` y `R6` de rutas del banco: intermitentes | anotado | Testing |
 
 ### Gateway
 - **URL de consumo (interna, la que usa `workers`):** `http://llm-gateway:3001`
   (red `coolify`, alias `llm-gateway`). Estable entre despliegues.
 - El nombre del contenedor lleva marca de tiempo y cambia en cada despliegue: no usarlo.
-- La URL pública sigue respondiendo hasta que se le quite el dominio al recurso.
+- La exposición pública está cerrada (confirmado por el usuario).
 
 
 ## Deudas anotadas, fuera de alcance por decisión del usuario
