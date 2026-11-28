@@ -84,6 +84,21 @@ test("a gallery renders one image per resolved asset", () => {
   assert.match(out, /src="\/a\/a2\.webp"/);
 });
 
+test("la galería es una región enfocable: tabindex, role y aria-label", () => {
+  // T-036 (WCAG 2.1.1): con `motion` alto la galería es un carrusel con
+  // `overflow-x:auto`. Las fotos que quedan fuera del encuadre no se alcanzan
+  // con el ratón más que arrastrando, y sin `tabindex` tampoco con el teclado:
+  // el lector de pantalla las lee (llevan alt) pero quien navega con Tab no
+  // llega nunca. El contenedor desplazable es el que tiene que poder enfocarse.
+  const out = html({ id: "g", type: "gallery", props: { assetIds: ["a1"] } },
+    { resolveAsset: (id) => ({ src: `/a/${id}.webp`, alt: id }) });
+  assert.match(out, /tabindex="0"/);
+  assert.match(out, /role="region"/);
+  assert.match(out, /aria-label="Galería de fotos"/);
+  // Y sigue llevando sus imágenes con texto alternativo.
+  assert.match(out, /alt="a1"/);
+});
+
 test("el formulario de contacto apunta al mismo origen y exige consentimiento", () => {
   const out = html({ id: "c1", type: "contact", props: {} }, { editing: false });
   // Sin CORS y sin dominio comun: la accion es relativa, Caddy conserva el Host.

@@ -171,7 +171,111 @@ function scaleValue(scale: string): number {
   return map[scale] ?? 1;
 }
 
-export function themeCss(theme: Theme): string {
+/**
+ * Hoja del tema.
+ *
+ * motion es el dial del documento (`design.dials.motion`, 0–10). No está en
+ * `theme`, así que se pasa aparte; sin él se asume 0 (nada se mueve), que es lo
+ * seguro para cualquier llamador que no lo conozca.
+ */
+/**
+ * MOVIMIENTO POR TRAMOS DE DIAL (T-035).
+ *
+ * El dial motion (0-10) existía en el esquema, viajaba en el documento y no lo
+ * leía nadie: la hoja no tenía ni un @keyframes. Aquí se convierte en tres
+ * tramos, y cada uno dice por qué:
+ *
+ * - motion <= 1: NADA. Es la opción honesta: un negocio serio no quiere que su
+ *   página se mueva, y mover sin motivo distrae de leer.
+ * - motion 2-5: revelado al entrar en pantalla y micro-animaciones de hover.
+ *   Suficiente para que la página no parezca un PDF, sin llamar la atención
+ *   sobre sí misma.
+ * - motion >= 6: además, marquesina y carrusel con scroll-snap. Es lo que
+ *   piden las referencias del dueño (bandas de palabras, galerías que se
+ *   arrastran) y solo tiene sentido cuando el preset declara que quiere ruido.
+ *
+ * NADA DE ESTO MUEVE LAYOUT: todo es transform y opacity, que se componen en
+ * la GPU y no obligan a recalcular la página en cada fotograma.
+ *
+ * El revelado va con animation-timeline: view(), que no necesita JavaScript
+ * (la CSP no deja meterlo). Va dentro de @supports y con el estado final como
+ * valor por defecto: si el navegador no entiende la línea de tiempo, el bloque
+ * se ve entero desde el principio. Nunca se oculta contenido a quien no puede
+ * revelarlo.
+ */
+function movimiento(theme: Theme, motion: number): string {
+  if (!Number.isFinite(motion) || motion <= 1) return "";
+  const alto = motion >= 6;
+  const s = scaleValue(theme.typography.scale);
+
+  // Tramo bajo: revelado y hover. animation-range entra en el 15 % del bloque
+  // y termina al 60 %: entra cuando ya se ve, no cuando asoma por abajo.
+  const revelado = `
+/* Revelado al entrar en pantalla. la directiva animation-timeline:view() ata la animación
+   al paso del bloque por el viewport, sin JavaScript. */
+@supports (animation-timeline: view()){
+.reveal,.text,.features,.gallery,.metrics,.testimonials,.faq,.contact,.cta-block{animation:reveal-up .9s cubic-bezier(.22,.61,.36,1) both;animation-timeline:view();animation-range:entry 15% cover 60%}
+}
+@keyframes reveal-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+/* Hover con criterio: la foto se acerca muy poco (1.04 como máximo, más se nota
+   como salto), el enlace subraya creciendo y el botón se rellena. */
+.gallery img,.hero--photo img{transition:transform 420ms cubic-bezier(.22,.61,.36,1),filter 420ms ease}
+.gallery img:hover,.hero--photo img:hover{transform:scale(1.04)}
+a{position:relative}
+a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 240ms ease}
+a:hover::after,a:focus-visible::after{transform:scaleX(1)}
+.btn,.cta a{transition:background-color 220ms ease,color 220ms ease,border-color 220ms ease,transform 220ms ease}
+.btn:hover,.cta a:hover{transform:translateY(-2px)}
+`;
+
+  if (!alto) return revelado;
+
+  // Tramo alto: además, marquesina y carrusel. El «asomo» (peek) de la foto
+  // siguiente es lo que invita a arrastrar; sin él, una galería con scroll no
+  // se descubre y el visitante se queda en la primera foto.
+  return revelado + `
+/* --- Marquesina (motion >= 6) -------------------------------------------
+   Una banda de palabras o logos en movimiento continuo. El contenido se
+   duplica en el marcado con aria-hidden="true" (ver MarqueeBand): el lector de
+   pantalla lee la lista una vez. El recorrido es -50 %, que es exactamente una
+   copia: en cuanto la primera sale, la segunda está en su sitio y el bucle no
+   tiene costura. will-change:transform se pone solo aquí, donde de verdad se
+   anima algo en cada fotograma. */
+.marquee{overflow:hidden;border-block:1px solid color-mix(in srgb,var(--ink) 12%,transparent);padding-block:1.1rem;background:color-mix(in srgb,var(--ink) 4%,var(--ground))}
+.marquee__track{display:flex;gap:3rem;width:max-content;animation:marquee 28s linear infinite;will-change:transform}
+.marquee__group{display:flex;gap:3rem;white-space:nowrap;}
+.marquee__track > *{white-space:nowrap;font-weight:700;font-size:calc(1.05rem * ${s});letter-spacing:.02em;opacity:.8}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.marquee:hover .marquee__track{animation-play-state:paused}
+
+/* --- Galería como carrusel (motion >= 6) --------------------------------
+   Carrusel nativo: scroll-snap y arrastre del dedo. No hay librería ni
+   JavaScript; las flechas, si el navegador las soporta, son ::scroll-button()
+   dentro de @supports, así que sin soporte simplemente no aparecen (se
+   arrastra) en vez de quedar botones muertos. */
+.gallery{scroll-snap-type:x mandatory;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;display:flex;gap:calc(var(--gap) * .22);padding-bottom:.6rem}
+.gallery img{scroll-snap-align:center;flex:0 0 min(78%,520px);aspect-ratio:1}
+/* El asomo: la siguiente foto entra un poco en el encuadre. */
+.gallery img{scroll-margin-inline:calc(var(--gap) * .3)}
+@supports (scroll-snap-type:x mandatory){
+.gallery{grid-template-columns:none}
+}
+@supports selector(::scroll-button(*)){
+.gallery{scroll-buttons:"‹" "›"}
+.gallery::scroll-button(left){content:"‹";background:var(--ground);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:50%;width:44px;height:44px;cursor:pointer}
+.gallery::scroll-button(right){content:"›";background:var(--ground);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:50%;width:44px;height:44px;cursor:pointer}
+}
+
+/* --- Portada con parallax suave -----------------------------------------
+   Solo la variante band: la foto va debajo del titular y se queda fija
+   (position:sticky) mientras el texto sigue subiendo. Es un parallax con dos
+   líneas de CSS y sin JavaScript; en las demás variantes la foto ocupa su
+   columna y fijarla rompería la composición. */
+.hero--band.hero--photo img{position:sticky;top:0;align-self:start}
+`;
+}
+
+export function themeCss(theme: Theme, motion = 0): string {
   const r = radiusValue(theme.radius);
   const s = scaleValue(theme.typography.scale);
   // Margenes y separacion vienen del documento y estan acotados por el esquema.
@@ -240,7 +344,7 @@ section[data-section-id]>h2::before{content:"";display:block;width:clamp(28px,4v
    CSP no admite data: y no se sirven imagenes decorativas. */
 .cta a::after,.cta::after{content:"\\2192";font-weight:400;transition:transform 160ms ease}
 .cta a:hover::after,.cta:hover::after{transform:translateX(3px)}
-` + themeLayoutCss(theme);
+` + themeLayoutCss(theme) + movimiento(theme, motion);
 }
 
 // ---------------------------------------------------------------------------
@@ -318,6 +422,12 @@ function themeLayoutCss(theme: Theme): string {
 /* Icono dibujado con CSS: cuadro redondeado tintado y un glifo por tarjeta.
    Ni SVG en linea ni data URI: la CSP solo permite self y https:. */
 .features:not(.features--steps) li::before{content:"\\25C6";display:grid;place-items:center;width:44px;height:44px;margin-bottom:1.1rem;border-radius:14px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:1.05rem;line-height:1}
+/* T-033: features--cards es la rejilla uniforme de tarjetas, sin la pieza
+   grande del mosaico y sin el numero de los pasos. */
+.features--cards ul{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.features--cards li,.features--cards li:first-child{grid-column:span 1;grid-row:span 1;padding:1.6rem;background:color-mix(in srgb,var(--ink) 3%,var(--ground));border:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.features--cards li:first-child h3{font-size:1.15rem}
+.features--cards li::before{display:none}
 .features:not(.features--steps) li:nth-child(6n+2)::before{content:"\\25CF";border-radius:50%}
 .features:not(.features--steps) li:nth-child(6n+3)::before{content:"\\25A0";border-radius:8px}
 .features:not(.features--steps) li:nth-child(6n+4)::before{content:"\\25B2";border-radius:6px}
@@ -378,10 +488,25 @@ function themeLayoutCss(theme: Theme): string {
    móvil estrecho: en anchos de lectura salen 2-3 columnas. */
 .gallery{display:grid;gap:calc(var(--gap) * .22);grid-auto-rows:1fr;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
 .gallery img{width:100%;height:100%;object-fit:cover;border-radius:min(12px,var(--radius));display:block;aspect-ratio:1}
+/* T-033: gallery--grid es la rejilla uniforme. El catálogo la declara de forma
+   explícita, así que tiene regla propia: heredarla del selector base la dejaba
+   sin CSS que la nombrara y el preset pasaba a depender de un detalle ajeno. */
+.gallery--grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+/* T-036: el contenedor es enfocable (tabindex=0) porque con motion alto se
+   convierte en carrusel y las fotos de fuera no se alcanzan de otro modo. Un
+   elemento enfocable necesita foco VISIBLE: sin él, quien navega con teclado
+   pulsa Tab y no sabe dónde está. Se dibuja con el acento del tema, no con el
+   anillo azul del navegador, para no romper la paleta. */
+.gallery:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:min(12px,var(--radius))}
 /* Ritmo en la galería: la primera foto ocupa dos columnas. Una rejilla
    uniforme de cuadradas iguales es justo lo que hace que todas las webs
    parezcan la misma; la pieza grande da entrada y las demás acompañan. */
 @media (min-width:720px){
+/* T-036: la pieza grande del mosaico, solo desde 720 px. Antes no estaba detrás
+   de ninguna media query y a 390 px pedía dos columnas sobre una rejilla de una,
+   así que la primera foto se salía de su caja. */
+.gallery--mosaic img:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:1}
+
 .gallery img:first-child{grid-column:span 2;aspect-ratio:2/1}
 }
 /* Las secciones de contenido no llevan foto: numeración y tipografía. */
@@ -390,7 +515,9 @@ function themeLayoutCss(theme: Theme): string {
    el resto se apila en una torre a su lado. Frente a la rejilla uniforme, el
    ojo entra por la pieza grande. */
 .gallery--mosaic{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));grid-auto-rows:minmax(140px,auto)}
-.gallery--mosaic img:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:1}
+/* La pieza grande de mosaico NO va aquí: a 390 px, un span de dos columnas sobre
+   una rejilla de una empuja la foto fuera de la caja. Se aplica dentro de la
+   media query de escritorio, unas líneas más abajo. */
 .gallery--masonry img{aspect-ratio:3/4}
 .gallery--wide{grid-template-columns:1fr}
 .gallery--wide img{aspect-ratio:21/9}
@@ -407,6 +534,12 @@ function themeLayoutCss(theme: Theme): string {
 .text:has(h2){display:grid;grid-template-columns:.8fr 1.2fr;gap:calc(var(--gap) * .6)}
 .text:has(h2) h2{position:sticky;top:calc(var(--gap) * .5);align-self:start;max-width:16ch}
 .text:has(h2) p{max-width:62ch}
+/* T-033: el parrafo tambien compone. wide lo lleva a ancho completo con
+   tipografia grande; narrow lo encierra en una columna estrecha centrada. */
+.text--wide{max-width:none}
+.text--wide h2{font-size:calc(clamp(2rem,4vw,3rem) * ${s});max-width:26ch}
+.text--wide p{max-width:none;font-size:calc(1.18rem * ${s});line-height:1.65}
+.text--narrow{max-width:52ch;margin-inline:auto;font-size:calc(1.06rem * ${s})}
 
 /* Testimonio: cita destacada con su fuente. La medida se acota en la cita, no
    en la seccion: \`section{margin-inline:auto}\` centraba el bloque y lo sacaba
@@ -432,11 +565,30 @@ function themeLayoutCss(theme: Theme): string {
 .cta-block{position:relative;overflow:hidden;text-align:center;max-width:none;margin-inline:0;padding-top:calc(var(--gap) * 1.3);padding-bottom:calc(var(--gap) * 1.3);padding-inline:max(var(--margin),calc((100% - 1140px) / 2));background:var(--ink);color:var(--ground);border-radius:0}
 .cta-block h2{max-width:22ch;margin-inline:auto;color:var(--ground);font-size:calc(clamp(2rem,4.4vw,3.4rem) * ${s})}
 .cta-block .cta,.cta-block .cta a{background:var(--accent);color:var(--ground)}
+/* CIERRE A SANGRE, EN ACENTO (T-034): cta--block no es decorativa.
+   Es el unico bloque a sangre ademas de la portada, y el que cierra la pagina:
+   gira el cierre de la tinta del preset al ACENTO para que el final se lea como
+   un remate y no como otro bloque oscuro igual que el de al lado. Sin margenes
+   laterales y sin radio, de borde a borde.
+   CONTRASTE: fondo --accent y texto --ground. Ese par supera 4.5:1 en los ocho
+   presets del catalogo (el minimo es warm, 5.01); el par accent/ink no llega a
+   3:1 en ninguno, asi que aqui NO se usa --ink. Lo comprueba
+   contraste-cta.test.mjs leyendo estas mismas declaraciones. */
+.cta--block{max-width:none;margin-inline:0;border-radius:0;padding-inline:max(var(--margin),calc((100% - 1140px) / 2));background:var(--accent);color:var(--ground)}
+/* Titular a escala de display: mas grande que el cierre normal (3.4rem), para
+   que el remate se note antes de leerlo. */
+.cta--block h2{max-width:20ch;color:var(--ground);font-size:calc(clamp(2.4rem,5.4vw,4.2rem) * ${s});letter-spacing:-.03em;line-height:1}
+/* Boton invertido: fondo del tema y texto del acento. Mismo par, al reves. */
+.cta--block .cta,.cta--block .cta a{background:var(--ground);color:var(--accent);border:2px solid var(--ground)}
+.cta--block .cta a:hover,.cta--block .cta a:focus-visible{background:var(--accent);color:var(--ground);border-color:var(--ground)}
 
 .contact{text-align:left}
 /* Un solo camino para escribir: el formulario. Antes convivian "Enviar" y un
    segundo CTA "Escribir" a 60 px, ninguno de los dos alineado con el form. */
 .contact>a{display:inline-flex;align-items:center;gap:.5em;margin:0 .6rem 1rem 0;padding:.7em 1.2em;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:min(10px,var(--radius));text-decoration:none;font-weight:600}
+/* T-033: contact--split pone los datos a un lado y el formulario al otro. */
+.contact--split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:calc(var(--gap) * .8);align-items:start}
+.contact--split .lead-form{margin-inline:0;max-width:none}
 
 /* Formulario. No habia ni una regla para el: \`.lead-form\` calculaba
    \`display:block\` y los campos salian con el borde nativo del navegador, a
@@ -471,7 +623,18 @@ function themeLayoutCss(theme: Theme): string {
 .site-footer p{margin:0;opacity:.75;max-width:40ch}
 .site-footer__brand{font-weight:700;font-size:1.1rem;color:var(--ground)}
 
-@media (prefers-reduced-motion:reduce){*{transition-duration:0.001ms !important;animation-duration:0.001ms !important}.features li:hover,.cta a:hover::after,.cta:hover::after,.btn:hover{transform:none}}
+/* GUARDIÁN: con «reducir movimiento» no se anima NADA y el contenido sigue
+   visible. Se apagan animaciones y transiciones de todo el árbol con
+   !important, y además se fuerza el estado FINAL de lo que se revela: si solo
+   se pusiera animation-duration:0, un animation-timeline:view() con «both»
+   dejaría el bloque en su fotograma inicial (opacity 0) y la página perdería
+   contenido para quien pide menos movimiento, que es el peor sitio donde
+   fallar. De ahí las tres declaraciones de .reveal y compañía. */
+@media (prefers-reduced-motion:reduce){
+*{transition-duration:0.001ms !important;animation-duration:0.001ms !important;animation-delay:0s !important;scroll-behavior:auto !important}
+.reveal,.text,.features,.gallery,.metrics,.testimonials,.faq,.contact,.cta-block,.marquee__track{animation:none !important;opacity:1 !important;transform:none !important}
+.features li:hover,.cta a:hover::after,.cta:hover::after,.btn:hover,.hero--photo img:hover,.gallery img:hover{transform:none !important}
+}
 
 @media (max-width:719px){
 .features ul,.features>ul{grid-template-columns:1fr}
@@ -492,6 +655,20 @@ function themeLayoutCss(theme: Theme): string {
 .hero--graphic.hero--center::after{width:min(64vw,260px);top:auto;bottom:-30%;left:50%;right:auto}
 .text:has(h2){grid-template-columns:1fr}
 .text:has(h2) h2{position:static}
+/* contact--split baja a una columna en movil, como el resto de rejillas del
+   tema. Sin esta regla, a 390 px las dos columnas quedaban en ~106 y ~149 px:
+   no desbordaba, pero el texto se leia a cuatro palabras por linea. */
+.contact--split{grid-template-columns:1fr}
+.contact--split .lead-form{grid-template-columns:1fr}
+/* T-036: rejillas que se apretaban a 390 px. No desbordaban, pero el suelo de
+   auto-fit (250, 260 y 160 px) dejaba dos columnas en una pantalla de 390 y el
+   texto quedaba a cuatro palabras por línea. Una columna hasta 719 px. */
+.pricing{grid-template-columns:1fr}
+.pricing > *{grid-column:span 1}
+.testimonials ul{grid-template-columns:1fr}
+.metrics dl{grid-template-columns:1fr}
+.gallery--mosaic{grid-template-columns:1fr}
+.gallery--mosaic img:first-child{grid-column:span 1;grid-row:span 1}
 .lead-form{grid-template-columns:1fr}
 .site-footer{grid-template-columns:1fr}
 /* Las dos bandas de cierre conservan el padding-inline del escritorio (con su

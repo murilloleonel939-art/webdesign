@@ -114,8 +114,22 @@ export function GallerySection({ section, resolveAsset }: SectionProps & { resol
     : [];
   // Sin resolver de assets la galeria queda vacia: nunca se inventan rutas.
   const images = ids.map((id) => resolveAsset?.(id)).filter((a): a is { src: string; alt: string } => a !== undefined);
+  // T-036: con `motion` alto la galería se convierte en carrusel con
+  // `overflow-x:auto`, y las fotos que quedan fuera del encuadre no se alcanzan
+  // con el teclado (con el ratón se arrastra; con Tab no hay nada que enfocar).
+  // El contenedor es una región desplazable enfocable: `tabindex="0"` la mete en
+  // el orden de tabulación, `role="region"` + `aria-label` le dan nombre, y las
+  // flechas del teclado desplazan el contenido de un elemento con scroll. Sin
+  // esto, WCAG 2.1.1 (teclado) queda incumplido en cualquier navegador que no
+  // soporte `::scroll-button()`.
   return (
-    <section className={`gallery gallery--${section.variant ?? "grid"}`} data-section-id={section.id}>
+    <section
+      className={`gallery gallery--${section.variant ?? "grid"}`}
+      data-section-id={section.id}
+      tabIndex={0}
+      role="region"
+      aria-label="Galería de fotos"
+    >
       {images.map((a, i) => (
         <img key={i} src={a.src} alt={a.alt} loading="lazy" decoding="async" />
       ))}

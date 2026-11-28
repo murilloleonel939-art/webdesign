@@ -294,39 +294,22 @@ test("las variantes nuevas se pintan con su clase", () => {
   }
 });
 
-test("cta--block mantiene contraste AA con los ocho colores del catálogo", () => {
-  // La banda pinta el fondo con --accent y el texto con --ink (y al revés en el
-  // botón). Se comprueba el par real con la fórmula WCAG: si algún preset no
-  // llega a 4.5:1, la variante se cambia, no la prueba.
-  // Colores reales del catálogo (0009), leídos del SQL: estas pruebas no tienen
-  // Postgres y lo que se comprueba es el contrato de datos.
-  const sql = readFileSync(new URL("../../../packages/db/migrations/0009_design_catalog.sql", import.meta.url), "utf8");
-  const colores = new Map();
-  for (const m of sql.matchAll(/\('([a-z]+)',\s*'[^']*',\s*'[^']*',\s*'(\{[^']+\})'/g)) {
-    const c = JSON.parse(m[2]);
-    colores.set(m[1], { ground: c.ground, ink: c.ink, accent: c.accent });
-  }
-  assert.equal(colores.size, 8, `se esperaban 8 presets, hay ${colores.size}`);
-  const aSl = (hex) => {
-    const n = parseInt(hex.slice(1), 16);
-    const canal = (v) => {
-      const c = v / 255;
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    };
-    return 0.2126 * canal((n >> 16) & 255) + 0.7152 * canal((n >> 8) & 255) + 0.0722 * canal(n & 255);
-  };
-  const ratio = (a, b) => {
-    const [x, y] = [aSl(a), aSl(b)].sort((p, q) => q - p);
-    return (x + 0.05) / (y + 0.05);
-  };
-  for (const [id, p] of colores) {
-    // La banda pone --accent de fondo y --ground de texto; el botón, al revés.
-    // Se comprueba contra el token del preset, que es el extremo: si el tema
-    // cambia la paleta, el par sigue siendo el mismo tipo de par.
-    const { accent, ground } = p;
-    const r = ratio(accent, ground);
-    assert.ok(r >= 4.5, `${id}: accent/ground ${r.toFixed(2)} no llega a AA`);
-  }
+test("la variante cta--block se usa y su contraste lo defiende el renderer", () => {
+  // ESTA PRUEBA ANTES MEDÍA EL CONTRASTE SOBRE LOS COLORES DEL SQL, y por eso no
+  // mordía: el par que pinta la regla es otro. El contraste real se comprueba en
+  // `packages/renderer/test/contraste-cta.test.mjs`, leyendo las declaraciones
+  // CSS. Aquí solo se fija lo que es de esta capa: que la variante llega al
+  // documento y que se pinta con su clase (si no, el CSS no tendría a qué
+  // agarrarse).
+  const doc = draftSite(
+    BRIEF,
+    preset("p", [{ type: "hero" }, { type: "cta", variant: "block" }]),
+    undefined,
+    { gallery: GALERIA },
+  );
+  const cta = doc.pages[0].sections.find((s) => s.type === "cta");
+  assert.equal(cta?.variant, "block");
+  assert.match(renderPage(doc, "p_home", resolver), /class="cta-block cta--block"/);
 });
 
 test("dos presets cualesquiera difieren en al menos TRES secciones estructurales", () => {

@@ -63,6 +63,24 @@ function slugToLabel(slug: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/**
+ * Banda de marquesina con el nombre del negocio.
+ *
+ * El grupo se repite dos veces dentro del carril: la animación recorre -50 %,
+ * así que cuando el primer grupo sale por la izquierda el segundo ocupa su
+ * sitio exacto y el bucle no se nota. El segundo va con aria-hidden: es una
+ * copia para el ojo, no contenido nuevo.
+ */
+function bandaDeMarquesina(nombre: string): string {
+  const texto = escapeHtml(nombre);
+  const grupo = `<span class="marquee__group">${texto} · ${texto} · ${texto}</span>`;
+  return (
+    `<div class="marquee">` +
+    `<div class="marquee__track">${grupo}<span class="marquee__group" aria-hidden="true">${texto} · ${texto} · ${texto}</span></div>` +
+    `</div>`
+  );
+}
+
 export function renderPage(input: unknown, pageId: string, resolveAsset: AssetResolver = () => undefined): string {
   const r = validateSiteDocument(input);
   if (!r.ok) throw new Error(`invalid site document: ${r.errors.join("; ")}`);
@@ -103,7 +121,16 @@ export function renderPage(input: unknown, pageId: string, resolveAsset: AssetRe
     `<div><p class="site-footer__brand">${siteName}</p><p>© ${year} ${siteName}. Todos los derechos reservados.</p></div>` +
     `<nav aria-label="Contacto"><a href="#contacto">Contacto</a></nav>` +
     `</footer>`;
-  const bodyContent = nav ? `${nav}\n${body}` : body;
+  // Marquesina (T-035): solo con el dial alto. La banda es decorativa —el nombre
+  // ya está en el titular y en el pie—, así que la copia va con aria-hidden para
+  // que el lector de pantalla no lea la lista dos veces. Sin JavaScript: el
+  // desplazamiento es una animación CSS sobre el carril, que lleva el contenido
+  // duplicado para que el bucle de -50 % no tenga costura.
+  const marquesina =
+    doc.design.dials.motion >= 6 && doc.meta.name.trim() !== ""
+      ? `\n${bandaDeMarquesina(doc.meta.name)}`
+      : "";
+  const bodyContent = (nav ? `${nav}\n${body}` : body) + marquesina;
   return (
     `<!DOCTYPE html><html lang="${escapeHtml(doc.meta.lang)}"><head>` +
     `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
@@ -113,7 +140,7 @@ export function renderPage(input: unknown, pageId: string, resolveAsset: AssetRe
     `<meta http-equiv="Content-Security-Policy" content="${CSP}">` +
     // El CSS se genera del tema del documento: sin esto el sitio sale sin
     // estilos, porque no hay hoja compartida que servir.
-    `<style>${themeCss(doc.theme)}</style>` +
+    `<style>${themeCss(doc.theme, doc.design.dials.motion)}</style>` +
     `</head><body>\n${bodyContent}\n${footer}\n</body></html>`
   );
 }
