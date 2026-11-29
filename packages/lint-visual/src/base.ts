@@ -56,6 +56,9 @@ const SEVERITY: Record<string, Severity> = {
   // Acento unico y escala de `z-index`: son tics de plantilla, no defectos de
   // uso. Avisan sin exigir confirmacion.
   SLOP_Z_INDEX_ARBITRARY: "warning",
+  // Dos secciones seguidas con la misma clase: es un tic de plantilla, no un
+  // defecto de uso, así que avisa sin exigir confirmación al dueño.
+  SLOP_REPEATED_SECTION_VARIANT: "warning",
   SLOP_MULTIPLE_ACCENTS: "info",
 };
 

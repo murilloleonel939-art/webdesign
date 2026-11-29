@@ -50,6 +50,123 @@ function heroEmbedsPhoto(variant: string): boolean {
   return variant === "default" || variant === "image" || variant === "band" || variant === "offset" || variant === "full";
 }
 
+/** Lo mínimo que hace falta para saber qué clase pinta una sección. */
+export interface SeccionConClase {
+  type: string;
+  variant?: string | undefined;
+  id?: string | undefined;
+  props?: Record<string, unknown> | undefined;
+}
+
+/** Un texto que la sección puede pintar: cadena con contenido, ya recortada. */
+function textoPintable(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
+}
+
+/** Lo que la primera columna del contacto lleva de verdad. */
+export interface DatosDeContacto {
+  email?: string;
+  phone?: string;
+}
+
+/**
+ * LOS DATOS QUE EL CONTACTO PINTA, y los únicos que cuentan para partir la
+ * sección en dos columnas.
+ *
+ * POR QUÉ ES UNA FUNCIÓN Y NO UN `typeof` SUELTO: la decisión de si hay dos
+ * columnas estaba escrita dos veces y con criterios distintos. `claseDeSeccion`
+ * miraba `typeof p.email === "string"`; la hoja miraba
+ * `:has(>a,>address,>figure,>img,>iframe,>p)`. Con un correo vacío (`""`) la
+ * clase decía «dos columnas» y el componente no pintaba ni el enlace, así que la
+ * primera columna se quedaba vacía otra vez; y con una dirección, la hoja partía
+ * en dos mientras la clase decía una. Ahora hay UNA pregunta y la responden los
+ * dos: ¿esta sección tiene algo que pintar en su primera columna?
+ *
+ * CUENTAN SOLO CORREO Y TELÉFONO porque es lo único que `ContactSection` pinta
+ * ahí. `address`, `figure`, `img`, `iframe` y `p` —lo que contaba el `:has`— no
+ * salen de este componente: contarlos pediría una rejilla para una columna que
+ * sigue vacía. Si algún día se pintan, se añaden AQUÍ y la tabla de
+ * `contacto-datos.test.mjs` lo comprueba en el mismo sitio.
+ */
+export function datosDeContacto(props: Record<string, unknown> | undefined): DatosDeContacto {
+  const email = textoPintable(props?.["email"]);
+  const phone = textoPintable(props?.["phone"]);
+  return { ...(email === undefined ? {} : { email }), ...(phone === undefined ? {} : { phone }) };
+}
+
+/** ¿La primera columna del contacto tiene algo que enseñar? */
+export function tieneDatosDeContacto(props: Record<string, unknown> | undefined): boolean {
+  const d = datosDeContacto(props);
+  return d.email !== undefined || d.phone !== undefined;
+}
+
+/**
+ * LA CLASE VISUAL DE UNA SECCIÓN. Una sola definición para todos.
+ *
+ * POR QUÉ ES UN EXPORT Y NO UN `className` SUELTO EN CADA COMPONENTE: el
+ * planificador tiene que saber si dos secciones seguidas se pintan igual para no
+ * repetir la variante, y adivinarlo a mano ya falló una vez —`process` sale como
+ * `features--steps` porque su `id` es `s_process`, no porque lo diga su
+ * variante—. Si el plan y los componentes usaran dos reglas distintas, el plan
+ * creería haber arreglado la racha y la página seguiría saliendo repetida.
+ *
+ * El hero devuelve aquí su composición SIN `hero--photo`: si lleva foto dentro
+ * lo decide el componente, que es el único que ve los assets.
+ */
+export function claseDeSeccion(section: SeccionConClase): string {
+  const { type, variant } = section;
+  switch (type) {
+    case "hero": {
+      const v = variant !== undefined && HERO_VARIANTS.has(variant) ? variant : "default";
+      return `hero hero--${v}`;
+    }
+    // `process` no existe como tipo del documento: se escribe como `features`
+    // con el id `s_process`. Los dos comparten clase, y por eso comparten regla.
+    case "features":
+    case "process": {
+      const esProceso = type === "process" || section.id?.startsWith("s_process") === true;
+      const steps = variant === "steps" || (variant === undefined && esProceso);
+      if (steps) return "features features--steps";
+      return variant === "cards" ? "features features--cards" : "features";
+    }
+    case "gallery":
+      return `gallery gallery--${variant ?? "grid"}`;
+    case "text":
+      return variant === undefined ? "text" : `text text--${variant}`;
+    case "contact": {
+      // `contact--split` es una rejilla de datos + formulario. Sin datos, la
+      // primera columna se quedaba vacía (media sección en negro): la sección se
+      // cierra a una columna.
+      //
+      // LA CLASE DECIDE, EL CSS SOLO PINTA (T-035, 2.ª vuelta). Antes decidían
+      // dos: esta función miraba email/teléfono y la hoja miraba con `:has`
+      // además address, figure, img, iframe y p. Con una dirección, una parte
+      // decía una columna y la otra seguía partiendo en dos. Ahora la hoja no
+      // tiene ninguna opinión sobre el layout del contacto: si la clase no dice
+      // `contact--split`, no hay rejilla. Ver `tieneDatosDeContacto`.
+      //
+      // SIN PROPS no se inventa una decisión: el planificador solo conoce el tipo
+      // y la variante, así que ahí se responde por la variante y el componente
+      // —que sí ve los props— vuelve a decidir al pintar.
+      const p = section.props;
+      if (p !== undefined && !tieneDatosDeContacto(p)) return "contact";
+      return variant === "split" || variant === "split-invertido"
+        ? `contact contact--split${variant === "split-invertido" ? " contact--invertido" : ""}`
+        : "contact";
+    }
+    case "cta":
+      return variant === "block" ? "cta-block cta--block" : "cta-block";
+    // `pricing` no tiene variante: la carta de filas frente a la rejilla de
+    // planes la decide el DATO (¿hay `items`?), no la variante, y por eso
+    // `pricing--carta` la añade el componente. Aquí se responde por el tipo: el
+    // planificador solo necesita saber que las dos son «pricing».
+    case "pricing":
+      return "pricing";
+    default:
+      return type;
+  }
+}
+
 export function HeroSection({ section, editing, resolveAsset }: SectionProps & { resolveAsset?: (id: string) => { src: string; alt: string } | undefined }) {
   const p = section.props as { headline?: unknown; subline?: unknown; cta?: { label?: string; href?: string }; image?: unknown };
   const headline = typeof p.headline === "string" ? p.headline : "";
@@ -63,7 +180,7 @@ export function HeroSection({ section, editing, resolveAsset }: SectionProps & {
   // UNA sola variante en la clase. `hero--photo` no es otra composición: solo
   // dice si hay foto dentro, para que el CSS no dependa de la variante.
   const conFoto = resolved !== undefined && heroEmbedsPhoto(variant);
-  const className = `hero hero--${variant}${conFoto ? " hero--photo" : ""}`;
+  const className = `${claseDeSeccion(section)}${conFoto ? " hero--photo" : ""}`;
   return (
     <section className={className} data-section-id={section.id}>
       <div>
@@ -83,10 +200,8 @@ export function TextSection({ section }: SectionProps) {
   // T-033: el párrafo también compone. `text--wide` lo lleva a ancho completo
   // con tipografía grande; `text--narrow` lo encierra en una columna estrecha.
   // Sin variante se queda como estaba (ancho de lectura del tema).
-  const variante = section.variant;
-  const clase = variante === undefined ? "text" : `text text--${variante}`;
   return (
-    <section className={clase} data-section-id={section.id}>
+    <section className={claseDeSeccion(section)} data-section-id={section.id}>
       {heading ? <h2>{heading}</h2> : null}
       {body.split(/\n{2,}/).map((para, i) => (
         <p key={i}>{para}</p>
@@ -129,7 +244,7 @@ export function GallerySection({ section, resolveAsset }: SectionProps & { resol
   // pintan galería. El nombre lo pone `aria-label`.
   return (
     <section
-      className={`gallery gallery--${section.variant ?? "grid"}`}
+      className={claseDeSeccion(section)}
       data-section-id={section.id}
       tabIndex={0}
       aria-label="Galería de fotos"
@@ -148,16 +263,14 @@ export function FeaturesSection({ section }: SectionProps) {
   // B5: un proceso ("como trabajamos") se distingue por el id de la seccion
   // (`s_process...`). T-031: además, el preset puede pedir la variante
   // declarándola en sus secciones (`{"type":"features","variant":"steps"}`).
-  // Antes solo se miraba el id, así que `features--steps` no dependía del
-  // preset y los ocho presets pintaban la misma rejilla.
-  const isProcess = section.id.startsWith("s_process");
-  const steps = isProcess || section.variant === "steps";
-  // T-033: una tercera composición, la rejilla de tarjetas. El mosaico (sin
-  // sufijo) deja la primera pieza 2×2; `--cards` reparte tarjetas iguales.
-  const cards = !steps && section.variant === "cards";
-  const className = steps ? "features features--steps" : cards ? "features features--cards" : "features";
+  //
+  // Una variante EXPLÍCITA manda sobre el id: es lo que permite que un proceso
+  // que va detrás de unos pasos salga en tarjetas en vez de repetir la misma
+  // composición dos veces seguidas. Sin variante, el id sigue decidiendo, que es
+  // el comportamiento de siempre. La regla vive en `claseDeSeccion` porque el
+  // planificador necesita exactamente la misma para no repetir variantes.
   return (
-    <section className={className} data-section-id={section.id}>
+    <section className={claseDeSeccion(section)} data-section-id={section.id}>
       {heading ? <h2>{heading}</h2> : null}
       <ul>
         {items.map((it, i) => (
@@ -190,8 +303,11 @@ export function PricingSection({ section }: SectionProps) {
   const heading = typeof p.heading === "string" && p.heading.trim() ? p.heading : undefined;
   const items = Array.isArray(p.items) ? (p.items as CartaItem[]) : [];
   if (items.length > 0) {
+    // La carta lleva `pricing--carta` porque lo pide el DATO (hay filas), no una
+    // variante del catálogo: por eso el modificador se añade aquí y no dentro de
+    // `claseDeSeccion`, que responde por tipo y variante.
     return (
-      <section className="pricing pricing--carta" data-section-id={section.id}>
+      <section className={`${claseDeSeccion(section)} pricing--carta`} data-section-id={section.id}>
         {heading ? <h2>{heading}</h2> : null}
         <dl>
           {items.map((it, i) => (
@@ -210,7 +326,7 @@ export function PricingSection({ section }: SectionProps) {
   }
   const plans = Array.isArray(p.plans) ? (p.plans as { name: string; price: string; features: string[]; highlighted?: boolean }[]) : [];
   return (
-    <section className="pricing" data-section-id={section.id}>
+    <section className={claseDeSeccion(section)} data-section-id={section.id}>
       {heading ? <h2>{heading}</h2> : null}
       {plans.map((plan, i) => (
         // T-025: el plan destacado se marca con clase, no con estilo inline.
@@ -366,18 +482,23 @@ export function FaqSection({ section }: SectionProps) {
 
 export function ContactSection({ section, editing }: SectionProps) {
   const p = section.props as { email?: unknown; phone?: unknown; cta?: { label?: string; href?: string } };
-  const email = typeof p.email === "string" ? p.email : undefined;
-  const phone = typeof p.phone === "string" ? p.phone : undefined;
+  // Los MISMOS datos que decidieron la clase: lo que no se pinta no cuenta, y lo
+  // que cuenta se pinta. `datosDeContacto` recorta, así que un correo con solo
+  // espacios no deja un `<a href="mailto:">` vacío.
+  const { email, phone } = datosDeContacto(section.props);
   // T-033: `contact--split` pone los datos a un lado y el formulario al otro;
   // sin variante, van apilados como hasta ahora.
   // `split-invertido` es la MISMA rejilla con el orden cambiado: la produce la
   // política de adaptación (sin foto de portada, el formulario va primero). La
   // clase que la hoja pinta es `contact--invertido`, hermana de `contact--split`,
   // no una variante nueva del catálogo: no hay composición distinta, solo orden.
-  const claseContacto =
-    section.variant === "split" || section.variant === "split-invertido"
-      ? `contact contact--split${section.variant === "split-invertido" ? " contact--invertido" : ""}`
-      : "contact";
+  //
+  // SIN DATOS NO HAY DOS COLUMNAS: `contact--split` es una rejilla de datos +
+  // formulario, y cuando el dueño no dejó correo ni teléfono la primera columna
+  // se quedaba vacía —media sección en negro—. La sección se cierra a una
+  // columna y el formulario ocupa el ancho de lectura. La decisión vive SOLO en
+  // `claseDeSeccion` (T-035, 2.ª vuelta): la hoja ya no la repite con `:has`.
+  const claseContacto = claseDeSeccion(section);
   return (
     <section className={claseContacto} data-section-id={section.id}>
       {email ? <a href={`mailto:${encodeURIComponent(email)}`}>{email}</a> : null}
@@ -432,9 +553,8 @@ export function CtaSection({ section, editing }: SectionProps) {
   // T-033: `cta--block` es la banda a sangre con el color de acento. El nombre
   // `cta-block` se conserva porque es la clase que ya llevaba el cierre (y las
   // pruebas y la hoja la usan); la variante va al lado.
-  const claseCierre = section.variant === "block" ? "cta-block cta--block" : "cta-block";
   return (
-    <section className={claseCierre} data-section-id={section.id}>
+    <section className={claseDeSeccion(section)} data-section-id={section.id}>
       <h2>{headline}</h2>
       <Cta cta={p.cta} editing={editing} />
     </section>

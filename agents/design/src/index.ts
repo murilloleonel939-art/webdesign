@@ -21,12 +21,17 @@ export { draftSite, heroHeadline, type PhotoRef, type Preset, type SitePhotos } 
 
 export { copyPrompt, guardCopy, readCopy, retryLine, siteCopySchema, type SiteCopy } from "./copy.js";
 
-export { genericCopy } from "./generic-copy.js";
+export { SECTOR_PHOTO_QUERIES, genericCopy } from "./generic-copy.js";
 
 export {
+  GALLERY_MIN,
+  PRESUPUESTO_DE_PETICIONES,
   SECTION_ORDER,
   anchoDe,
   ajustarAnchos,
+  ajustarRitmo,
+  ajustarVariantes,
+  claseDe,
   ordenarSecciones,
   type Ancho,
   completeCopy,

@@ -4,9 +4,41 @@ import type { Preset, SitePhotos } from "./draft.js";
 import { genericCopy } from "./generic-copy.js";
 import { classifyShape, type SiteShape } from "./classify.js";
 import { PATTERN_SECTION_TYPE, considerationType, patternFor, productForBrief, type ResolvedPattern } from "./product.js";
+// La clase que pinta cada sección: la MISMA que usa el componente. Si el plan la
+// calculara por su cuenta, podría dar por rota una racha que sigue en el HTML.
+import { claseDeSeccion } from "@webdesign/renderer";
 
 /** Mínimo de fotos de la galería para que exista como sección. */
 export const GALLERY_MIN = 3;
+/**
+ * PRESUPUESTO DE PETICIONES DE FOTOS POR GENERACIÓN (T-035, 2.ª vuelta).
+ *
+ * POR QUÉ 5 Y NO OTRO NÚMERO: es el caso peor MEDIDO del camino real, no una
+ * estimación. `loadPhotos` pide, como mucho:
+ *
+ *   1. hero del copy          (landscape, 1)
+ *   2. galería del copy       (square, GALLERY_MIN+1 = 4)
+ *   3. hero del sector        (landscape, 2)   — solo si no hubo hero
+ *   4. galería del sector     (square, 6)      — solo si la galería no llegó
+ *   5. galería del copy otra vez (square, 6)   — solo si sigue sin llegar
+ *
+ * Contadas sobre el worker de verdad: éxito = 2, fallo (404, red caída o
+ * respuesta vacía) = 5, «solo hero» = 4, «solo galería» = 3. El 5 es el techo y
+ * es también el número que el propio código puede alcanzar, así que el
+ * presupuesto no recorta ningún camino que hoy funcione: solo impide que un
+ * cuarto intento lo pase. Subirlo pide cambiar las dos cosas a la vez —esta
+ * constante y la prueba que fija la cota—, que es como debe ser.
+ *
+ * COSTE EXTERNO: cada petición a la ruta interna puede ser una búsqueda de
+ * Unsplash (apps/platform/src/internal-photos.ts), y la cuota de Unsplash es
+ * POR HORA, compartida con el constructor del banco
+ * (apps/platform/src/bank-builder.ts, `maxRequests` 1–200 por ejecución). Ese
+ * número —cuántas por hora— no está escrito en este repositorio y no se puede
+ * leer desde aquí: no lo invento. Lo que sí se puede afirmar: una generación
+ * gasta como mucho 5 de esa cuota, y el banco no se construye dentro de una
+ * generación, así que no compiten en la misma ejecución.
+ */
+export const PRESUPUESTO_DE_PETICIONES = 5;
 /**
  * Las secciones de contenido que la página necesita sí o sí, en su orden
  * canónico (T-002.6). El preset decide estilo y orden preferido, no qué
@@ -169,6 +201,115 @@ export function ajustarAnchos(
     if (!cambiada) warnings.push(`ritmo: tres secciones seguidas en ancho ${c} (${out[i]!.type})`);
   }
   return { secciones: out, warnings };
+}
+
+/**
+ * Variantes ALTERNATIVAS de un tipo, en orden de preferencia (criterio 2).
+ *
+ * Lista cerrada: aquí no se inventan variantes que la hoja no pinte. `features`
+ * y `process` comparten las tres composiciones que existen (pasos numerados,
+ * tarjetas y mosaico, que es la ausencia de variante). El hero y la galería no
+ * aparecen: son la portada y el mosaico de fotos, y cambiarlos no es romper una
+ * racha sino cambiar el producto.
+ */
+function alternativasDeVariante(type: string): string[] {
+  switch (type) {
+    case "features":
+    case "process":
+      return ["cards", "steps"];
+    case "text":
+      return ["wide", "narrow"];
+    case "contact":
+      return ["split", "default"];
+    case "cta":
+      return ["block", "default"];
+    default:
+      return [];
+  }
+}
+
+/** La clase que se pinta de una sección planificada. Es la MISMA que el componente. */
+export function claseDe(as: string, variant: string | undefined): string {
+  return claseDeSeccion(variant === undefined ? { type: as } : { type: as, variant });
+}
+
+/**
+ * Rompe las repeticiones de clase visual entre secciones CONSECUTIVAS (criterio 2).
+ *
+ * POR QUÉ: una página que repite la misma composición dos veces seguidas se lee
+ * como plantilla. En la portada medida, «Qué puedes tomar» y «Cómo empezar»
+ * salían las dos `features--steps`: el comentario decía que la variante del
+ * proceso estaba para romper la racha y no la rompía, porque el proceso hereda
+ * `steps` de su id y la base ya declaraba `steps` en los servicios.
+ *
+ * La clase —no la variante— es la que se compara: `claseDe` es la misma función
+ * que usa el componente, así que el plan no puede creer que rompió una racha que
+ * sigue en el HTML.
+ *
+ * Se cambia la SEGUNDA; si no tiene alternativa (un hero detrás de otro hero no
+ * se arregla cambiando la variante), se intenta la primera. Si aun así la
+ * repetición sigue, se deja como está y se avisa: mentir en la variante para
+ * pasar una prueba sería peor que el defecto.
+ */
+export function ajustarVariantes(
+  secciones: readonly PlannedSection[],
+): { secciones: PlannedSection[]; warnings: string[] } {
+  const out = secciones.map((s) => ({ ...s }));
+  const warnings: string[] = [];
+  const claseDeIndice = (j: number): string | undefined => (out[j] === undefined ? undefined : claseDe(out[j]!.as, out[j]!.variant));
+  /** ¿La sección `s` en la posición `j` repetiría con alguno de sus vecinos? */
+  const repiteConVecino = (j: number, s: PlannedSection): boolean => {
+    const suya = claseDe(s.as, s.variant);
+    const antes = claseDeIndice(j - 1);
+    const despues = claseDeIndice(j + 1);
+    return antes === suya || despues === suya;
+  };
+  for (let i = 1; i < out.length; i += 1) {
+    const previa = claseDeIndice(i - 1);
+    if (previa === undefined || claseDeIndice(i) !== previa) continue;
+    let cambiada = false;
+    for (const j of [i, i - 1]) {
+      if (out[j] === undefined) continue;
+      const actual = claseDe(out[j]!.as, out[j]!.variant);
+      for (const alt of alternativasDeVariante(out[j]!.as)) {
+        const prueba: PlannedSection = { ...out[j]!, variant: alt };
+        // Una alterna que pinta lo mismo (el proceso en `steps` es el proceso sin
+        // variante) no rompe nada: se descarta.
+        if (claseDe(prueba.as, prueba.variant) === actual) continue;
+        if (repiteConVecino(j, prueba)) continue;
+        out[j] = prueba;
+        cambiada = true;
+        break;
+      }
+      if (cambiada) break;
+    }
+    if (!cambiada) warnings.push(`variantes: dos secciones seguidas con la misma clase (${previa}) en ${out[i]!.as}`);
+  }
+  return { secciones: out, warnings };
+}
+
+/**
+ * Ritmo de la página: ni tres anchos iguales seguidos ni dos clases iguales
+ * seguidas. Las dos reglas se aplican en bucle hasta que ninguna mueve nada.
+ *
+ * POR QUÉ EN BUCLE: `ajustarAnchos` y `ajustarVariantes` cambian las mismas
+ * variantes (text, contact, cta), así que una puede deshacer lo que la otra
+ * acaba de arreglar. Dos vueltas bastan para los catálogos reales —y hay una
+ * comprobación final que avisa de lo que quedara sin resolver, en vez de dar por
+ * bueno un ritmo que no lo es.
+ */
+export function ajustarRitmo(
+  secciones: readonly PlannedSection[],
+): { secciones: PlannedSection[]; warnings: string[] } {
+  let actual: PlannedSection[] = [...secciones];
+  const warnings: string[] = [];
+  for (let vuelta = 0; vuelta < 2; vuelta += 1) {
+    const variantes = ajustarVariantes(actual);
+    const anchos = ajustarAnchos(variantes.secciones);
+    warnings.push(...variantes.warnings, ...anchos.warnings);
+    actual = anchos.secciones;
+  }
+  return { secciones: actual, warnings: [...new Set(warnings)] };
 }
 
 /**
@@ -411,7 +552,7 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
   const omit = (type: string, reason: string): PlannedSection => ({ type, as: type, action: "omit", reason });
 
   // Construye la lista de secciones del preset (lógica preexistente).
-  function buildPresetSections(): PlannedSection[] {
+  function buildPresetSections(): { sections: PlannedSection[]; warnings: string[] } {
     const sections: PlannedSection[] = [];
     for (const s of preset.sections) {
       // La variante del preset viaja con su sección; el resto del plan la ignora
@@ -488,7 +629,7 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
    * iguales. Y lo que la política de adaptación ya decidió (secciones de
    * negocio, invertidas, motion) llega aquí hecho `preset.sections`.
    */
-  function buildFinalSections(): PlannedSection[] {
+  function buildFinalSections(): { sections: PlannedSection[]; warnings: string[] } {
     const sections: PlannedSection[] = [];
     for (const s of preset.sections) {
       const variant = typeof s.variant === "string" && s.variant !== "" ? s.variant : undefined;
@@ -555,21 +696,24 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
     const has = (type: string) => sections.some((s) => s.as === type && s.action === "write");
     if (!has("hero")) sections.unshift(write("hero", "hero", "h1_obligatorio"));
     if (!has("cta") && !has("contact")) sections.push(write("cta", "cta", "cierre_obligatorio"));
-    return ajustarAnchos(ordenarSecciones(sections)).secciones;
+    const ritmo = ajustarRitmo(ordenarSecciones(sections));
+    return { sections: ritmo.secciones, warnings: ritmo.warnings };
   }
 
   if (shape === "landing") {
+    const built = preset.final === true ? buildFinalSections() : buildPresetSections();
     return {
       presetId: preset.id,
       shape,
-      pages: [{ slug: "/", title: preset.id, sections: preset.final === true ? buildFinalSections() : buildPresetSections() }],
-      warnings: [],
+      pages: [{ slug: "/", title: preset.id, sections: built.sections }],
+      warnings: built.warnings,
     };
   }
 
   // shape === "site": cuatro páginas del contrato T-003.3.
   // Cada página lleva solo las secciones que el copy sostiene (completeCopy),
   // sin pricing ni testimonial, y sin el marcador.
+  const avisosDePaginas: string[] = [];
   const makeSections = (...types: string[]): PlannedSection[] => {
     const result: PlannedSection[] = [];
     for (const t of types) {
@@ -579,8 +723,10 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
       // No se añade omit: en el plan de sitio las páginas ya están definidas,
       // no hay que justificar cada hueco al panel.
     }
-    // Mismos contratos que en la landing: orden de lectura y ritmo de anchos.
-    return ajustarAnchos(ordenarSecciones(result)).secciones;
+    // Mismos contratos que en la landing: orden de lectura y ritmo.
+    const ritmo = ajustarRitmo(ordenarSecciones(result));
+    avisosDePaginas.push(...ritmo.warnings);
+    return ritmo.secciones;
   };
 
   // T-025: la portada sale del patrón del producto, no de una tabla fija. Las
@@ -588,12 +734,22 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
   const home = composeHome(brief, text, galleryPhotos, write);
   // Con plantilla, la portada es la composición de la base; las interiores
   // conservan su estructura, que es contrato del producto (T-003.3).
-  const portada = preset.final === true ? buildFinalSections() : ajustarAnchos(ordenarSecciones(home.sections)).secciones;
+  let portada: PlannedSection[];
+  if (preset.final === true) {
+    const built = buildFinalSections();
+    portada = built.sections;
+    avisosDePaginas.push(...built.warnings);
+  } else {
+    const ritmo = ajustarRitmo(ordenarSecciones(home.sections));
+    portada = ritmo.secciones;
+    avisosDePaginas.push(...ritmo.warnings);
+  }
+  const avisosFinales = [...(preset.final === true ? [] : home.warnings), ...avisosDePaginas];
   return {
     presetId: preset.id,
     shape,
     ...(preset.final === true ? {} : { composition: home.composition }),
-    warnings: preset.final === true ? [] : home.warnings,
+    warnings: [...new Set(avisosFinales)],
     pages: [
       { slug: "/",              title: preset.id, sections: portada },
       { slug: "/servicios",     title: "Servicios",       sections: makeSections("hero", "features", "pricing", "process", "team", "gallery", "cta") },
@@ -837,7 +993,7 @@ function closePlan(
   write: (type: string, as: string, reason: string) => PlannedSection,
   brief: QuickBrief,
   galleryPhotos: number,
-): PlannedSection[] {
+): { sections: PlannedSection[]; warnings: string[] } {
   const hero = sections.find((s) => s.type === "hero" && s.action === "write") ?? write("hero", "hero", "h1_obligatorio");
   const content = sections.filter((s) => s !== hero && s.type !== "hero" && s.type !== "contact" && s.type !== "cta");
   const closing = sections.filter((s) => s.type === "contact" || s.type === "cta");
@@ -870,8 +1026,9 @@ function closePlan(
   const cta = closing.find((s) => s.type === "cta") ?? write("cta", "cta", "cierre_obligatorio");
   // El orden de lectura se aplica al final, con todo ya dentro: el hero primero
   // y el cierre al final son el mismo contrato, no casos aparte. Después, el
-  // ritmo de anchos: ninguna racha de tres iguales.
-  return ajustarAnchos(ordenarSecciones([hero, ...content, contact, cta])).secciones;
+  // ritmo: ni tres anchos iguales seguidos ni dos clases iguales seguidas.
+  const ritmo = ajustarRitmo(ordenarSecciones([hero, ...content, contact, cta]));
+  return { sections: ritmo.secciones, warnings: ritmo.warnings };
 }
 
 /** Los tipos que el borrador debe escribir, en orden y ya resueltos. */

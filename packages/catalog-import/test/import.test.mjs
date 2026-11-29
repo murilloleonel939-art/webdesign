@@ -62,7 +62,13 @@ test("las familias del importador son exactamente las que el renderer sabe pinta
   // una familia alli y no aqui, el importador ofreceria una que cae al sans por
   // defecto sin avisar.
   const css = readFileSync(join(HERE, "..", "..", "renderer", "src", "theme-css.ts"), "utf8");
-  const bloque = css.slice(css.indexOf("FAMILY_FALLBACK"), css.indexOf("};", css.indexOf("FAMILY_FALLBACK")));
+  // Se busca la DECLARACIÓN, no la mención: el nombre aparece antes en un
+  // comentario de `theme-css.ts` («…más abajo, en FAMILY_FALLBACK») y buscar la
+  // primera aparición cortaba el bloque de las pilas del sistema y devolvía las
+  // cinco direcciones tipográficas. Fallo previo al 29-nov, corregido al pasar.
+  const inicio = css.indexOf("const FAMILY_FALLBACK");
+  assert.ok(inicio > 0, "theme-css.ts ya no declara FAMILY_FALLBACK");
+  const bloque = css.slice(inicio, css.indexOf("};", inicio));
   const claves = [...bloque.matchAll(/^\s*(?:"([^"]+)"|([A-Za-z]+)):/gm)].map((m) => m[1] ?? m[2]);
   assert.deepEqual([...claves].sort(), [...KNOWN_FAMILIES].sort());
 });

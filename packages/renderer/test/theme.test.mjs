@@ -261,9 +261,16 @@ test("T-023: cada seccion abre con la raya de acento del eyebrow", () => {
 });
 
 test("T-023: el ritmo vertical tiene dos escalones, no seis secciones iguales", () => {
+  // Desde el criterio 6 del 29-nov el escalón de cada sección se declara como
+  // `--pad-arriba:N` (una sola regla reparte el aire); el lector acepta las dos
+  // formas para que el contrato siga midiéndose igual.
   const ritmo = (css, needle) => {
-    const b = blocks(css, needle).find((x) => /padding-block:calc\(var\(--gap\)\s*\*/.test(x.decls));
-    return b ? /padding-block:calc\(var\(--gap\)\s*\*\s*([\d.]+)\)/.exec(b.decls)?.[1] : undefined;
+    const b = blocks(css, needle).find((x) => /--pad-arriba:/.test(x.decls) || /padding-block:calc\(var\(--gap\)\s*\*/.test(x.decls));
+    if (b === undefined) return undefined;
+    return (
+      /--pad-arriba:\s*([\d.]+)/.exec(b.decls)?.[1] ??
+      /padding-block:calc\(var\(--gap\)\s*\*\s*([\d.]+)\)/.exec(b.decls)?.[1]
+    );
   };
   for (const [id, preset] of Object.entries(PRESETS)) {
     const css = sinComentarios(themeCss(preset));

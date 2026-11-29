@@ -44,6 +44,41 @@ export function nestedCards(ctx: Ctx): LintFinding[] {
 }
 
 /**
+ * SLOP_REPEATED_SECTION_VARIANT: dos secciones seguidas con la MISMA clase.
+ *
+ * POR QUÉ EXISTE: la portada medida salió con dos bloques `features--steps`
+ * seguidos —«Qué puedes tomar» y «Cómo empezar»— y se leía como una plantilla
+ * repetida, no como una página compuesta. La variante de una sección es una
+ * decisión de composición: si la siguiente repite la misma, no hubo decisión.
+ *
+ * Se compara la FIRMA de la clase, no la cadena: el orden de las clases no
+ * cambia lo que se pinta, así que `gallery gallery--mosaic` y
+ * `gallery--mosaic gallery` son la misma sección. `hero--photo` se descarta
+ * porque la pone la foto y no la variante: un hero con foto no es «otra
+ * composición». Sin foto, dos heros seguidos sí repetirían y se avisa.
+ */
+function firmaDeSeccion(el: Element): string {
+  const clases = (el.getAttribute("class") ?? "").split(/\s+/).filter((c) => c !== "" && c !== "hero--photo");
+  return [...clases].sort().join(" ");
+}
+
+export function repeatedSectionVariant(ctx: Ctx): LintFinding[] {
+  const out: LintFinding[] = [];
+  const secciones = Array.from(ctx.doc.querySelectorAll("section"));
+  for (let i = 1; i < secciones.length; i += 1) {
+    const firma = firmaDeSeccion(secciones[i]!);
+    // Una sección sin clase no declara variante: no hay repetición que juzgar.
+    if (firma === "" || firma !== firmaDeSeccion(secciones[i - 1]!)) continue;
+    const section = sectionOf(secciones[i]);
+    out.push(finding("SLOP_REPEATED_SECTION_VARIANT", "repeated_section_variant", {
+      fixHint: "vary_section_variant",
+      ...(section ? { sectionId: section } : {}),
+    }));
+  }
+  return out;
+}
+
+/**
  * SLOP_ICON_TILE_ABOVE_EVERY_HEADING: el mismo patron decorativo sobre mas de
  * 3 titulares.
  *

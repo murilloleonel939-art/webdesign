@@ -54,11 +54,19 @@ const todos = (entrada) => adaptarPlantilla(entrada);
 test("adaptarPlantilla es pura: la misma entrada da exactamente la misma salida", () => {
   const plantilla = plantillaPorId("carta-calido");
   const entrada = { plantilla, sector: "hosteleria", brief: conDatos(), hasGallery: true, hasHeroPhoto: true };
+  const antes = structuredClone(plantilla.sections);
   const a = todos(entrada);
   const b = todos(entrada);
   assert.deepEqual(a, b);
-  // Y el objeto de entrada no se muta.
-  assert.equal(plantilla.sections.length, a.sections.length + (a.sections.length - plantilla.sections.length));
+  // Y el objeto de entrada no se muta. (Antes esto se comprobaba con una
+  // identidad aritmética que solo valía mientras la adaptación no añadiera
+  // NADA; desde el criterio del 29-nov puede añadir la galería mínima de la
+  // portada, así que la comprobación se hace sobre el original copiado.)
+  assert.deepEqual(plantilla.sections, antes, "la adaptación mutó las secciones de la plantilla");
+  // Lo único que la política puede añadir es la galería de fotos, y como mucho
+  // una vez: `carta` no la declara y aquí hay fotos.
+  const anadidas = a.sections.filter((s) => !antes.some((b) => b.type === s.type));
+  assert.deepEqual(anadidas.map((s) => `${s.type}:${s.reason}`), ["gallery:fotos"]);
 });
 
 // ---------------------------------------------------------------------------
@@ -108,8 +116,20 @@ test("incluye solo secciones que la base declara: nunca inventa composición", (
       if (!esCompatible(plantilla, sector)) continue;
       const a = adaptarPlantilla({ plantilla, sector, brief: conDatos(), hasGallery: true, hasHeroPhoto: true });
       for (const s of a.sections) {
+        // EXCEPCIÓN ÚNICA (criterio 1 del 29-nov): la galería mínima de la
+        // portada. Una portada publicada no puede salir con una sola foto, así
+        // que cuando hay fotos suficientes la galería entra aunque la base no la
+        // declare, marcada con su motivo (`fotos`). Cualquier otra sección que la
+        // base no declare sigue siendo un fallo.
+        if (s.type === "gallery" && s.reason === "fotos") continue;
         assert.ok(declaradas.has(s.type), `${plantilla.id}: ${s.type} no está en la base`);
       }
+      // Y la excepción depende de las FOTOS: sin fotos no se añade nada.
+      const sinFotos = adaptarPlantilla({ plantilla, sector, brief: conDatos(), hasGallery: false, hasHeroPhoto: true });
+      for (const s of sinFotos.sections) {
+        assert.ok(declaradas.has(s.type), `${plantilla.id} sin fotos: ${s.type} no está en la base`);
+      }
+      assert.ok(!sinFotos.ajustes.includes("incluir_galeria_minimo_fotos"), `${plantilla.id}: sin fotos no se incluye galería`);
     }
   }
 });

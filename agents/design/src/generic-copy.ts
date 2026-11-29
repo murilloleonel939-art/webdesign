@@ -261,7 +261,7 @@ const SECTOR_SUBLINE: Readonly<Record<Sector, string>> = {
  * local organiza las suyas por sector (`deploy/photo-bank/unsplash/<sector>/`),
  * así que una consulta del sector encaja con lo que de verdad hay ahí.
  */
-const SECTOR_PHOTO_QUERIES: Readonly<Record<Sector, { hero: string; gallery: string }>> = {
+export const SECTOR_PHOTO_QUERIES: Readonly<Record<Sector, { hero: string; gallery: string }>> = {
   despacho: { hero: "modern office interior desks", gallery: "office workspace interior" },
   hosteleria: { hero: "restaurant interior empty tables", gallery: "cafe interior counter" },
   comercio: { hero: "boutique store interior shelves", gallery: "retail shop display shelves" },

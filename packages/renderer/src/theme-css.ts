@@ -330,14 +330,25 @@ img{max-width:100%;height:auto}
 /* Foco visible en todo el sitio: quien navega con teclado necesita saber
    donde esta. Es una regla, no un detalle de un boton concreto. */
 a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
-section{padding:var(--gap) var(--margin);max-width:1140px;margin-inline:auto}
+/* RITMO VERTICAL CON DOS VARIABLES (criterio 6 del 29-nov).
+   Antes cada seccion escribia su \`padding-block\` y dos secciones seguidas
+   SUMABAN los dos colchones: entre «qué puedes tomar» y «cómo empezar» quedaban
+   ~340 px de fondo vacío, media pantalla de negro muerto.
+   Ahora cada seccion declara cuanto respira con \`--pad-arriba\` y
+   \`--pad-abajo\`, y el aire de arriba lo reparte una sola regla: cuando una
+   seccion va detras de otra entra con medio \`gap\`. Las variables van dentro de
+   \`:where()\` para que \`section + section\` (dos elementos) pueda ganarlas: si
+   fueran clases normales, el colchon propio de la seccion ganaria siempre y la
+   regla del hermano no serviria de nada. */
+section{padding:calc(var(--gap) * var(--pad-arriba, 1)) var(--margin) calc(var(--gap) * var(--pad-abajo, 1));max-width:1140px;margin-inline:auto}
 
-/* Dos escalones de ritmo. Antes las ocho secciones compartian el mismo
-   \`padding\` y la pagina se apilaba con un unico tempo durante 4300 px: ni un
-   respiro corto, ni una seccion a sangre, nada que marcase el compas. Las
-   secciones de contenido respiran al doble y las de servicio a la mitad. */
-.features,.gallery,.pricing{padding-block:calc(var(--gap) * 1.5)}
-.faq,.contact{padding-block:calc(var(--gap) * .7)}
+/* Dos escalones de ritmo, ahora como datos de cada seccion. Las de contenido
+   respiran mas y las de servicio menos, y ese contraste es lo que marca el
+   compas de la pagina. */
+:where(.features,.gallery,.pricing){--pad-arriba:1.2;--pad-abajo:1.2}
+:where(.faq,.contact){--pad-arriba:.7;--pad-abajo:.7}
+/* Ninguna seccion que va detras de otra paga dos veces el mismo aire. */
+section + section{padding-top:calc(var(--gap) * .5)}
 
 /* Etiqueta de seccion: el hilo conductor del ritmo editorial. */
 .section-eyebrow{display:block;text-transform:uppercase;letter-spacing:.18em;font-size:.78rem;font-weight:700;color:var(--accent);margin-bottom:.9rem}
@@ -346,7 +357,16 @@ section{padding:var(--gap) var(--margin);max-width:1140px;margin-inline:auto}
    ancho en las nueve secciones que abren con titular. Es el recurso que
    sustituye al h2 pelado que arrancaba cada bloque a peso igual. */
 section[data-section-id]>h2::before{content:"";display:block;width:clamp(28px,4vw,44px);height:.22rem;margin:0 0 1.1rem;border-radius:min(2px,var(--radius));background:var(--accent)}
-.cta-block>h2::before{margin-inline:auto;background:var(--ground)}
+/* FILETE DEL CIERRE (criterio 5 del 29-nov).
+   El cierre centra su titular, así que su filete tiene que quedar centrado con
+   él. La regla de antes —\`.cta-block>h2::before{margin-inline:auto}\`— NO se
+   aplicaba: la regla base de arriba es más específica (cuenta un elemento más por
+   el \`section\`), así que su \`margin:0 0 1.1rem\` ganaba y el filete se quedaba
+   pegado al borde izquierdo de la caja del titular mientras el texto iba
+   centrado: medido en Chrome, 50 px de desalineación. Ahora el selector lleva
+   la sección Y la clase, así que gana por especificidad y no por orden.
+   La prueba lo resuelve con la cascada real (ver filete-cierre.test.mjs). */
+section.cta-block[data-section-id]>h2::before{margin-inline:auto;background:var(--ground)}
 
 /* Cta pinta un <a class="cta">, no un enlace dentro de .cta: el selector
    .cta a nunca casaba y los botones salian como enlace subrayado. Se conserva
@@ -373,7 +393,10 @@ function themeLayoutCss(theme: Theme): string {
    círculo salía cortado por el borde. Ahora la variante decide la ESTRUCTURA
    —columnas, dónde va la foto, alineación y escala del titular— y
    \`hero--photo\` solo dice si hay foto dentro. */
-.hero{position:relative;min-height:74vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:0;padding-top:calc(var(--gap) * 1.6);padding-bottom:calc(var(--gap) * 1.2);background-color:var(--ground)}
+/* El hero declara su respiro con las mismas variables que el resto: así una
+   sección que vaya detrás de él (o él detrás de otra, que no pasa) no suma dos
+   colchones. */
+.hero{position:relative;min-height:74vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:0;--pad-arriba:1.6;--pad-abajo:1.2;background-color:var(--ground)}
 .hero > *{position:relative;z-index:10}
 /* Contraste tipográfico de verdad: titular de cartel contra texto pequeño. */
 .hero h1{font-size:calc(clamp(2.8rem,5.6vw,4.6rem) * ${s});letter-spacing:-.03em;line-height:.98;font-weight:800;max-width:22ch;margin-bottom:.3em}
@@ -474,7 +497,7 @@ function themeLayoutCss(theme: Theme): string {
    la derecha y duración debajo. No es la rejilla de tarjetas: una carta se lee de
    arriba abajo, así que la sección deja de repartir columnas. Todo sale de
    --ink, --accent y --ground: ningún color propio. */
-.pricing--carta{display:block;grid-template-columns:none;padding-block:calc(var(--gap) * 1.3)}
+.pricing--carta{display:block;grid-template-columns:none;--pad-arriba:1.2;--pad-abajo:1.2}
 .pricing--carta dl{margin:0;display:grid;gap:0;max-width:64ch}
 .pricing__row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nombre precio" "descripcion precio";column-gap:calc(var(--gap) * .5);align-items:baseline;padding-block:1.05rem;border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
 .pricing--carta dl>div:last-child{border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
@@ -488,7 +511,7 @@ function themeLayoutCss(theme: Theme): string {
 
 /* Equipo (T-037): fichas de persona con filete de acento arriba. La foto es
    opcional; sin retrato real la ficha se pinta sin hueco ni avatar de banco. */
-.team{padding-block:calc(var(--gap) * 1.1)}
+.team{--pad-arriba:1.1;--pad-abajo:1.1}
 .team ul{list-style:none;margin:0;padding:0;display:grid;gap:calc(var(--gap) * .34);grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
 .team li{display:grid;gap:.45rem;align-content:start;padding-top:1rem;border-top:2px solid var(--accent)}
 .team img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:min(12px,var(--radius));display:block;margin-bottom:.35rem}
@@ -498,7 +521,7 @@ function themeLayoutCss(theme: Theme): string {
 
 /* Horario e información práctica (T-037): pares etiqueta/valor con filetes. La
    etiqueta en versalitas y el dato en el tamaño del cuerpo. */
-.hours{padding-block:calc(var(--gap) * .9)}
+.hours{--pad-arriba:.9;--pad-abajo:.9}
 .hours dl{margin:0;display:grid;max-width:64ch}
 .hours__row{display:grid;grid-template-columns:minmax(0,.45fr) minmax(0,1fr);gap:calc(var(--gap) * .35);align-items:baseline;padding-block:.85rem;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 .hours dl>div:last-child{border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
@@ -522,7 +545,7 @@ html.vista-abierta{overflow:hidden}
 
 /* Testimonios (T-025): tarjetas de cita con nombre y rol, sin foto. Todo sale
    de --ink, --accent y --ground: ningun color propio. */
-.testimonials{padding-block:calc(var(--gap) * 1.2)}
+.testimonials{--pad-arriba:1.2;--pad-abajo:1.2}
 .testimonials ul{list-style:none;margin:0;padding:0;display:grid;gap:calc(var(--gap) * .3);grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .testimonials li{display:flex;padding:1.7rem;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:min(12px,var(--radius));background:color-mix(in srgb,var(--ink) 3%,var(--ground))}
 .testimonials figure{margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem}
@@ -534,7 +557,7 @@ html.vista-abierta{overflow:hidden}
 
 /* Cifras (T-025): la cifra manda y la etiqueta va debajo. \`dt\` va antes en
    el marcado para que el lector de pantalla lea etiqueta y valor en orden. */
-.metrics{padding-block:calc(var(--gap) * .9)}
+.metrics{--pad-arriba:.9;--pad-abajo:.9}
 .metrics dl{margin:0;display:grid;gap:calc(var(--gap) * .3);grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .metrics__item{display:flex;flex-direction:column-reverse;gap:.35rem;padding-top:1rem;border-top:2px solid var(--accent)}
 .metrics dd{margin:0;font-size:calc(2.6rem * ${s});font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--accent)}
@@ -624,7 +647,7 @@ html.vista-abierta{overflow:hidden}
    del tema, asi que los ocho presets terminaban identicos justo en el bloque
    que la gente recuerda. Ahora es la tinta del preset con el acento del preset,
    y cierra a sangre en vez de flotar con 150 px de fondo a los lados. */
-.cta-block{position:relative;overflow:hidden;text-align:center;max-width:none;margin-inline:0;padding-top:calc(var(--gap) * 1.3);padding-bottom:calc(var(--gap) * 1.3);padding-inline:max(var(--margin),calc((100% - 1140px) / 2));background:var(--ink);color:var(--ground);border-radius:0}
+.cta-block{position:relative;overflow:hidden;text-align:center;max-width:none;margin-inline:0;--pad-arriba:1.3;--pad-abajo:1.3;padding-inline:max(var(--margin),calc((100% - 1140px) / 2));background:var(--ink);color:var(--ground);border-radius:0}
 .cta-block h2{max-width:22ch;margin-inline:auto;color:var(--ground);font-size:calc(clamp(2rem,4.4vw,3.4rem) * ${s})}
 .cta-block .cta,.cta-block .cta a{background:var(--accent);color:var(--ground)}
 /* CIERRE A SANGRE, EN ACENTO (T-034): cta--block no es decorativa.
@@ -644,13 +667,34 @@ html.vista-abierta{overflow:hidden}
 .cta--block .cta,.cta--block .cta a{background:var(--ground);color:var(--accent);border:2px solid var(--ground)}
 .cta--block .cta a:hover,.cta--block .cta a:focus-visible{background:var(--accent);color:var(--ground);border-color:var(--ground)}
 
-.contact{text-align:left}
+/* UNA COLUMNA, DECLARADA (T-035, 2.ª vuelta). Antes esto era solo text-align:
+   «una columna» dependía de que ninguna otra regla pidiera rejilla, y quien
+   decidía si había dos columnas era la hoja con :has, por separado de la clase
+   que calcula el componente. Ahora la clase decide y esta regla lo dice en voz
+   alta, para que la medición lo pueda comprobar en vez de deducirlo. */
+.contact{text-align:left;display:block;grid-template-columns:1fr}
 /* Un solo camino para escribir: el formulario. Antes convivian "Enviar" y un
    segundo CTA "Escribir" a 60 px, ninguno de los dos alineado con el form. */
 .contact>a{display:inline-flex;align-items:center;gap:.5em;margin:0 .6rem 1rem 0;padding:.7em 1.2em;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);border-radius:min(10px,var(--radius));text-decoration:none;font-weight:600}
 /* T-033: contact--split pone los datos a un lado y el formulario al otro. */
 .contact--split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:calc(var(--gap) * .8);align-items:start}
 .contact--split .lead-form{margin-inline:0;max-width:none}
+/* SPLIT SIN DATOS: NO HAY REGLA, Y ESO ES EL ARREGLO (T-035, 2.ª vuelta).
+   Aquí vivía .contact--split:not(:has(>a,>address,>figure,>img,>iframe,>p))
+   {grid-template-columns:1fr}, que era la SEGUNDA opinión sobre el mismo
+   asunto: claseDeSeccion decidía «una columna» mirando correo y teléfono y
+   esta regla decidía otra cosa mirando seis etiquetas. Dos dueños, dos
+   respuestas: con una dirección, la clase pedía una columna y la hoja seguía
+   partiendo en dos.
+   Ahora el CSS no opina: si el componente no escribió contact--split, la
+   rejilla no existe y la sección se queda en una columna por .contact. Y si
+   la escribió, es porque hay datos que llenan la primera. La tabla de
+   contacto-datos.test.mjs comprueba las dos mitades en los mismos casos.
+   Beneficio de paso (criterio 3): un navegador sin soporte de :has ya no
+   puede volver a la rejilla vacía, porque no hay :has que no soportar.
+   El respaldo de un documento editado a mano es el mismo: quien escriba a mano
+   contact--split sin datos está pidiendo dos columnas y las tendrá; el HTML
+   que produce el sistema nunca las pide sin datos. */
 /* Columnas INVERTIDAS: el formulario primero y los datos al otro lado. Es el
    unico ajuste de composicion que la politica de adaptacion permite invertir, y
    solo cuando la portada no lleva foto: sin imagen a la izquierda, el parrafo
@@ -666,7 +710,14 @@ html.vista-abierta{overflow:hidden}
 .lead-form .field{display:grid;gap:.45rem;min-width:0}
 .lead-form .field:last-of-type{grid-column:1/-1}
 .lead-form label{display:block;font-size:.88rem;font-weight:600;letter-spacing:.01em;opacity:.8}
-.lead-form input,.lead-form textarea{font:inherit;width:100%;padding:.72rem .9rem;background:var(--ground);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:min(10px,var(--radius))}
+/* BORDE DE LOS CAMPOS (criterio 4 del 29-nov): 3:1 sobre el fondo, medido.
+   Con la tinta al 22 % el borde quedaba en 1.87:1 sobre el fondo oscuro del tono
+   y en 1.06:1 sobre el papel de sobrio: el campo no se veía como campo (WCAG
+   2.1, 1.4.11). El 55 % es el mínimo que cumple en los doce temas del catálogo
+   (el que aprieta es fresh, que queda en 3.40:1) y no pasa de 6:1 en ninguno,
+   así que el borde sigue siendo un filete y no una caja que compita con el
+   titular. Ver bordes-campos.test.mjs. */
+.lead-form input,.lead-form textarea{font:inherit;width:100%;padding:.72rem .9rem;background:var(--ground);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 55%,transparent);border-radius:min(10px,var(--radius))}
 .lead-form input:focus,.lead-form textarea:focus{border-color:var(--accent)}
 .lead-form textarea{min-height:8.5rem;resize:vertical}
 .lead-form .consent{grid-column:1/-1;display:flex;align-items:flex-start;gap:.6rem;font-size:.92em;opacity:.85;font-weight:400}

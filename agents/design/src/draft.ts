@@ -3,6 +3,7 @@ import { PENDING_MARKER, containsMarker, isPlaceholderName, siteName, type Quick
 import type { SiteCopy } from "./copy.js";
 import { briefValueOk } from "./copy.js";
 import { genericCopy, sentenceCase } from "./generic-copy.js";
+import { PLAN_VERSION } from "@webdesign/site-schema";
 import { GALLERY_MIN, MIN_HOURS, MIN_METRICS, MIN_PLANS, MIN_TEAM, MIN_TESTIMONIALS, completeCopy, ownerContact, plannedSections, plannedTypes, planSections } from "./plan.js";
 import { sampleSectionsFor } from "./sample-sections.js";
 import { classifyShape } from "./classify.js";
@@ -516,6 +517,10 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
       // `prompt` del panel, ya recortado a 500 por el servidor.
       ownerPrompt: safeText(brief.description ?? "", ""),
       presetId: preset.id,
+      // LA MARCA DEL PLAN (T-035, 2.ª vuelta). Un documento sin ella es de antes
+      // del 29-nov: al rediseñarlo se conservan sus variantes para que las clases
+      // de una página ya publicada no cambien. Ver `mergeOwnerContent`.
+      planVersion: PLAN_VERSION,
       dials: {
         variance: clamp(preset.dials?.variance, 0, 10, 4),
         motion: clamp(preset.dials?.motion, 0, 10, 4),

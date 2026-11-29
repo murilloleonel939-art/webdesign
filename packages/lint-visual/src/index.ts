@@ -14,7 +14,8 @@ import {
 } from "./a11y.js";
 import {
   centeredEverything, fixedWidthOverflow, iconTileAboveHeadings, nestedCards,
-  placeholderText, sameCardRadius, shadowOnEverything, unresponsiveGrid, zIndexArbitrary,
+  placeholderText, repeatedSectionVariant, sameCardRadius, shadowOnEverything,
+  unresponsiveGrid, zIndexArbitrary,
 } from "./structure.js";
 
 // Linter de calidad visual (spec 6.5). Actua sobre el HTML del release, justo
@@ -56,6 +57,9 @@ const RULES = [
   listNotSemantic,
   multipleAccents,
   zIndexArbitrary,
+  // Criterio del 29-nov: ninguna página repite la misma variante visual en dos
+  // secciones consecutivas.
+  repeatedSectionVariant,
 ];
 
 const RANK: Record<string, number> = { error: 0, warning: 1, info: 2 };

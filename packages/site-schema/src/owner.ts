@@ -143,6 +143,22 @@ export function mergeOwnerContent(previous: unknown, next: SiteDocument, opts: M
   const prev = asDocument(previous);
   if (!prev) return next;
   const changeRequest = opts.changeRequest === true;
+  /**
+   * ¿El documento anterior es de ANTES del plan nuevo? (T-035, 2.ª vuelta.)
+   *
+   * Sin marca `planVersion` (o con 1), el diseño que el dueño aprobó se compuso
+   * con las reglas viejas: sus variantes son el diseño, no un ajuste. El
+   * planificador nuevo rompe rachas de variantes y eso, aplicado a un documento
+   * ya publicado, movería la página de un sitio que está en la calle
+   * (`features--steps` → `features--cards`, `contact--split` → `contact`). Por
+   * eso, al fusionar, el documento viejo manda en `variant` e `id` de cada
+   * sección que exista en los dos.
+   *
+   * Un cambio PEDIDO en el chat (`changeRequest`) es la excepción y ya está
+   * escrita más abajo: ahí el dueño está pidiendo justamente que el rediseño
+   * mande. Se sigue respetando: quien pide cambiar acepta que cambie.
+   */
+  const previoSinPlanNuevo = (prev.design.planVersion ?? 1) < 2;
 
   // Bloques del dueño que viven en páginas que el rediseño ya no tiene (sitio de
   // cuatro páginas que pasa a landing, por ejemplo). Sin esto, cambiar de forma
@@ -156,7 +172,9 @@ export function mergeOwnerContent(previous: unknown, next: SiteDocument, opts: M
     ...next,
     pages: next.pages.map((nextPage) => {
       const prevPage = findPage(prev.pages, nextPage);
-      let sections = prevPage ? mergePage(prevPage.sections, nextPage.sections, changeRequest) : nextPage.sections;
+      let sections = prevPage
+        ? mergePage(prevPage.sections, nextPage.sections, changeRequest, previoSinPlanNuevo && !changeRequest)
+        : nextPage.sections;
       if (nextPage.id === home?.id) {
         const extra = orphans.filter((s) => !sections.some((own) => own.type === s.type));
         if (extra.length > 0) sections = insertBeforeTail(sections, extra);
@@ -172,11 +190,16 @@ export function mergeOwnerContent(previous: unknown, next: SiteDocument, opts: M
  * Fusión de una página: prop a prop en las secciones que existen en las dos, y
  * recuperación de los bloques de datos del dueño que el patrón nuevo no escribe.
  */
-function mergePage(prevSections: readonly Section[], nextSections: readonly Section[], changeRequest: boolean): Section[] {
+function mergePage(
+  prevSections: readonly Section[],
+  nextSections: readonly Section[],
+  changeRequest: boolean,
+  conservarVariantes: boolean,
+): Section[] {
   const used = new Set<number>();
   const merged = nextSections.map((nextSection) => {
     const prevSection = takePrevious(prevSections, used, nextSection);
-    return prevSection ? mergeSection(prevSection, nextSection, changeRequest) : nextSection;
+    return prevSection ? mergeSection(prevSection, nextSection, changeRequest, conservarVariantes) : nextSection;
   });
   const present = new Set(merged.map((s) => s.type));
   const restore = prevSections.filter((s) => RESTORE_TYPES.has(s.type) && !present.has(s.type));
@@ -184,14 +207,20 @@ function mergePage(prevSections: readonly Section[], nextSections: readonly Sect
 }
 
 /** Una sección: los datos y los textos del dueño mandan sobre lo regenerado. */
-function mergeSection(prev: Section, next: Section, changeRequest: boolean): Section {
+function mergeSection(prev: Section, next: Section, changeRequest: boolean, conservarVariantes: boolean): Section {
+  // Un documento anterior al plan nuevo conserva su DIBUJO: la variante y el id
+  // de la sección que ya existe no se tocan, porque son las clases que el dueño
+  // aprobó y que pueden estar publicadas. `variant` se pone o se OMITE según el
+  // anterior: si el anterior no tenía (el proceso hereda `steps` de su id),
+  // darle la variante nueva cambiaría su clase igual que cambiarla.
+  const next2 = conservarVariantes ? conVarianteDe(prev, next) : next;
   // Los bloques que solo existen con sus datos se conservan enteros: el agente
   // no puede escribirlos sin inventar, así que lo que hay es mejor que lo que
   // saldría de un brief vacío.
-  if (OWNER_DATA_TYPES.has(next.type)) return withMarks({ ...next, props: { ...prev.props } }, prev.ownerEdited);
+  if (OWNER_DATA_TYPES.has(next2.type)) return withMarks({ ...next2, props: { ...prev.props } }, prev.ownerEdited);
 
-  const props: Record<string, unknown> = { ...next.props };
-  if (next.type === "contact") {
+  const props: Record<string, unknown> = { ...next2.props };
+  if (next2.type === "contact") {
     for (const key of CONTACT_KEYS) {
       if (prev.props[key] !== undefined) props[key] = prev.props[key];
     }
@@ -200,7 +229,23 @@ function mergeSection(prev: Section, next: Section, changeRequest: boolean): Sec
   // del rediseño, y dejarlo marcado congelaría el titular para siempre.
   const marks = changeRequest ? [] : (prev.ownerEdited ?? []);
   for (const key of marks) if (key in prev.props) props[key] = prev.props[key];
-  return withMarks({ ...next, props }, marks.filter((key) => key in prev.props));
+  return withMarks({ ...next2, props }, marks.filter((key) => key in prev.props));
+}
+
+/**
+ * La sección del rediseño con la VARIANTE y el ID del documento anterior.
+ *
+ * `claseDeSeccion` decide con `type` + `variant` + `id`: el proceso saca
+ * `features--steps` de su id, no de su variante. Por eso se conservan las dos
+ * claves, y por eso `variant` se borra cuando el anterior no la tenía en vez de
+ * ponerse a `undefined`: una clave con `undefined` viaja al JSON y una clave
+ * ausente no.
+ */
+function conVarianteDe(prev: Section, next: Section): Section {
+  const out: Section = { ...next, id: prev.id };
+  if (prev.variant === undefined) delete out.variant;
+  else out.variant = prev.variant;
+  return out;
 }
 
 /** Coloca los bloques recuperados justo antes del contacto y del cierre. */

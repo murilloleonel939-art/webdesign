@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BudgetTracker, LlmClient } from "@webdesign/llm";
 import { processDesignJob, fastBudget, AGENT_DESIGN_QUEUE, AGENT_DESIGN_CONCURRENCY, designJobId } from "../dist/index.js";
+import { PRESUPUESTO_DE_PETICIONES } from "@webdesign/agent-design";
 
 // Job del agente de diseño (punto C). Sin Redis ni Postgres: todas las
 // dependencias son dobles en memoria y cuentan lo que se les pide.
@@ -303,6 +304,18 @@ test("sin textos del modelo (brief con descripcion y dos intentos rotos) el siti
   assert.equal(calls.revoked.length, 1);
 });
 
+// T-020-bug: un fallo de la ruta interna de fotos SE REGISTRA. Antes `!res.ok`
+// y el `catch` devolvian [] en silencio y `design_photos` no distinguia causas.
+//
+// COTA SUPERIOR, NO «AL MENOS» (T-035, 2.ª vuelta). Antes estas dos pruebas
+// decían `peticiones >= 2`, que no limita nada: 4 peticiones en un camino de
+// fallo y 5 en éxito pasaban igual, y con ellas un reintento desbocado. Testing
+// vio 4 y 5 y lo devolvió con razón. Ahora se afirma `<= MAX_PHOTO_REQUESTS`,
+// que es lo que de verdad hay que defender: una generación no hace más de
+// `PRESUPUESTO_DE_PETICIONES` llamadas (agents/design/src/plan.ts) y el fallo no
+// hace más que el éxito. El 1:1 de logs por petición se conserva tal cual.
+const MAX_PHOTO_REQUESTS = PRESUPUESTO_DE_PETICIONES;
+
 test("fetchPhotos pide la ruta interna con Bearer y un 503 no rompe el diseno", async () => {
   // Copy valido con `photoQueries`: sin el, `loadPhotos` no llega a llamar a
   // `fetchPhotos` y la prueba no comprobaria nada.
@@ -332,14 +345,16 @@ test("fetchPhotos pide la ruta interna con Bearer y un 503 no rompe el diseno", 
   assert.equal(r.status, "ok");
   assert.equal(calls.saved.length, 1, "el 503 en fotos no impide guardar el diseno");
   assert.ok(fetchCalls.length >= 1);
+  // Y la COTA en el camino de ÉXITO, que es el que antes no la tenía: el reintento
+  // no puede pasarse del presupuesto ni siquiera cuando todo funciona.
+  assert.ok(fetchCalls.length <= MAX_PHOTO_REQUESTS, `el agente pidió fotos ${fetchCalls.length} veces en éxito y el presupuesto es ${MAX_PHOTO_REQUESTS}`);
   for (const c of fetchCalls) {
     assert.equal(c.url, `http://x/api/internal/sites/${SITE}/photos`);
     assert.equal(c.authorization, "Bearer jti");
   }
 });
 
-// T-020-bug: un fallo de la ruta interna de fotos SE REGISTRA. Antes `!res.ok`
-// y el `catch` devolvian [] en silencio y `design_photos` no distinguia causas.
+
 const COPY_CON_FOTOS = JSON.stringify({
   businessType: "cafetería", heroHeadline: "Café Aurora en Valencia",
   heroSubline: "Tueste propio.", heroCta: "Escríbenos", servicesHeading: "Qué hacemos",
@@ -364,11 +379,21 @@ async function capturarWarn(fn) {
 }
 
 test("un no-2xx de la ruta de fotos se registra con estado, cuerpo y URL, sin token", async () => {
-  const fetchFalso = async () => new Response(JSON.stringify({ error: "not_found" }), { status: 404 });
+  // Se cuentan las peticiones: desde el reintento por sector (criterio 1 del
+  // 29-nov) hay más de dos, y lo que hay que defender es DOS cosas a la vez —
+  // que cada PETICIÓN deja su log (no una línea por foto) y que el reintento no
+  // se desboca, también en el camino de fallo, que es donde se encadenan.
+  let peticiones = 0;
+  const fetchFalso = async () => {
+    peticiones += 1;
+    return new Response(JSON.stringify({ error: "not_found" }), { status: 404 });
+  };
   const { deps } = fakeDeps({ transport: fakeTransport({ text: COPY_CON_FOTOS }) });
   const logs = await capturarWarn(() => processDesignJob({ ...deps, fetch: fetchFalso }, JOB));
   const fallos = logs.filter(([tag]) => tag === "design_photos_http_error");
-  assert.equal(fallos.length, 2, "un log por peticion (hero + galeria), no por foto");
+  assert.ok(peticiones >= 2, `el agente pidió fotos ${peticiones} veces: debería reintentar`);
+  assert.ok(peticiones <= MAX_PHOTO_REQUESTS, `el agente pidió fotos ${peticiones} veces y el presupuesto es ${MAX_PHOTO_REQUESTS}`);
+  assert.equal(fallos.length, peticiones, "un log por peticion, no por foto");
   for (const [, data] of fallos) {
     assert.equal(data.status, 404);
     assert.match(data.body, /not_found/);
@@ -378,11 +403,17 @@ test("un no-2xx de la ruta de fotos se registra con estado, cuerpo y URL, sin to
 });
 
 test("una excepcion de red en fotos se registra con name y message", async () => {
-  const fetchFalso = async () => { throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } }); };
+  let peticiones = 0;
+  const fetchFalso = async () => {
+    peticiones += 1;
+    throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } });
+  };
   const { deps } = fakeDeps({ transport: fakeTransport({ text: COPY_CON_FOTOS }) });
   const logs = await capturarWarn(() => processDesignJob({ ...deps, fetch: fetchFalso }, JOB));
   const fallos = logs.filter(([tag]) => tag === "design_photos_request_failed");
-  assert.equal(fallos.length, 2);
+  assert.ok(peticiones >= 2, `el agente pidió fotos ${peticiones} veces: debería reintentar`);
+  assert.ok(peticiones <= MAX_PHOTO_REQUESTS, `el agente pidió fotos ${peticiones} veces y el presupuesto es ${MAX_PHOTO_REQUESTS}`);
+  assert.equal(fallos.length, peticiones, "un log por peticion");
   assert.equal(fallos[0][1].name, "TypeError");
   assert.equal(fallos[0][1].message, "fetch failed");
   assert.equal(fallos[0][1].cause, "ENOTFOUND");

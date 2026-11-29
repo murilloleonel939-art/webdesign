@@ -9,10 +9,10 @@ import { FIELD_LABEL, PENDING_MARKER, briefDescriptionContext, containsMarker, h
 import { copyPrompt, guardCopy, readCopy, retryLine, type SiteCopy } from "./copy.js";
 import { presetByKeywords, presetBySite, type FallbackReason } from "./preset-choice.js";
 import { draftSite, type PhotoRef, type Preset, type SitePhotos } from "./draft.js";
-import { genericCopy } from "./generic-copy.js";
+import { SECTOR_PHOTO_QUERIES, genericCopy } from "./generic-copy.js";
 import { inventory, planSections, type Inventory, type Plan } from "./plan.js";
 import { sectorForBrief, type Sector } from "./sector.js";
-import { GALLERY_MIN } from "./plan.js";
+import { GALLERY_MIN, PRESUPUESTO_DE_PETICIONES } from "./plan.js";
 import { reglasDeSector as reglasDelSector, type Plantilla, type ReglasPorSector } from "./plantillas.js";
 import { adaptarPlantilla } from "./adaptacion.js";
 import { elegirPlantilla, trazaDePlantilla, type TrazaPlantilla } from "./seleccion-plantilla.js";
@@ -90,6 +90,16 @@ export interface FastDesignDeps {
   ctx: RunContext;
   /** El dueño pidió el cambio a mano: un `error` de 6.5 se aplica y solo avisa. */
   ownerRequested?: boolean;
+  /**
+   * Presupuesto de peticiones de fotos para ESTA ejecucion.
+   *
+   * Por defecto `PRESUPUESTO_DE_PETICIONES` (5, el caso peor medido). Existe para
+   * que una prueba pueda BAJARLO y comprobar que el guardian corta de verdad: sin
+   * esta puerta, la unica forma de probar el tope seria esperar a que el codigo
+   * llegara a el, y hoy el codigo se queda justo en 5, asi que el tope no
+   * probaria nada. Nunca puede subir el maximo del modulo.
+   */
+  presupuestoDePeticiones?: number;
   /**
    * Busqueda de fotos, inyectada por el llamador: este paquete NO hace fetch ni
    * conoce ningun proveedor de imagenes. Sin ella, el sitio sale sin fotos.
@@ -186,7 +196,7 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
   const copy = "copy" in copyOutcome ? copyOutcome.copy : undefined;
 
   // 2b. Fotos del sitio: las pide el llamador con las busquedas del copy.
-  const photos = await loadPhotos(brief, copy, deps.fetchPhotos, warnings);
+  const photos = await loadPhotos(brief, copy, deps.fetchPhotos, warnings, deps.presupuestoDePeticiones);
 
   // 2c. Recomendación: la elige la herramienta, no el modelo. El tipo de negocio
   // del dueño manda; si esta pendiente, vale el que dedujo el copy; si no hay ni
@@ -544,19 +554,38 @@ function finishCopy(copy: SiteCopy, brief: QuickBrief): Attempt {
  * Fotos del sitio (B1): las busca el llamador con las consultas del copy.
  *
  * Este paquete no hace fetch ni conoce ningun proveedor: `fetchPhotos` llega
- * inyectado. Un fallo o una lista vacia NO rompe el diseño: se avisa con
- * `photos_unavailable` y el sitio sale sin fotos, que es lo que habia antes.
+ * inyectado. Un fallo o una lista vacia NO rompe el diseño: se avisa y el sitio
+ * sale con las fotos que haya.
  *
  * Las consultas NO salen solo del copy del modelo: si el modelo fallo (o no trajo
  * `photoQueries`) se usan las de `genericCopy`, que siempre las tiene. Antes, sin
  * copy del modelo, `queries === undefined` salia sin pedir nada y Pexels no se
  * llamaba nunca: el mismo fallo se cobraba dos veces, textos y fotos.
+ *
+ * REINTENTO (criterio 1 del 29-nov). Una portada publicada no puede salir con una
+ * sola foto: lo que pasó en la cafetería es que la consulta del copy devolvió
+ * menos de `GALLERY_MIN` fotos de galería y la sección se cayó en silencio. Pedir
+ * fotos es responsabilidad del sistema, así que cuando no llegan:
+ *
+ *   1. se reintenta con la consulta de respaldo del SECTOR
+ *      (`SECTOR_PHOTO_QUERIES`), que es la que sabe qué hay en el banco local
+ *      —la ruta interna elige la carpeta del banco por `sector`, así que esta
+ *      consulta es justo la que casa con esas fotos—;
+ *   2. se sube el número de resultados pedidos (la ruta interna admite 6 como
+ *      máximo, así que el reintento pide eso): con 4 a veces solo hay 2 que
+ *      pasan el filtro de orientación;
+ *   3. si aun así faltan, se AVISA con el número exacto (`fotos_insuficientes`),
+ *      que viaja al informe del borrador. La galería se omite con su motivo, pero
+ *      el hero que sí trajo foto no se tira.
+ *
+ * Cada llamada aporta: no se repite la misma búsqueda con el mismo tope.
  */
 async function loadPhotos(
   brief: QuickBrief,
   copy: SiteCopy | undefined,
   fetchPhotos: FastDesignDeps["fetchPhotos"],
   warnings: string[],
+  presupuestoPedido?: number,
 ): Promise<SitePhotos | undefined> {
   // Sin `fetchPhotos` el llamador no sabe buscar fotos: eso no es un fallo y no
   // se avisa. Es lo unico que deja el sitio sin fotos por decision.
@@ -566,17 +595,99 @@ async function loadPhotos(
   // El sector lo decide este paquete, no el llamador: sale del brief con la
   // misma tabla determinista que usa el banco para elegir carpeta.
   const sector = sectorForBrief(brief);
+  const respaldo = SECTOR_PHOTO_QUERIES[sector];
+  /** Lo máximo que admite la ruta interna de fotos. */
+  const TOPE_DE_LA_RUTA = 6;
+  const pedidas = new Set<string>();
+  /**
+   * PETICIONES REALES GASTADAS, contra el presupuesto de la ejecución.
+   *
+   * POR QUÉ EXISTE (T-035, 2.ª vuelta): con el reintento, una generación hacía
+   * cinco llamadas a la ruta de fotos —y cada una es una búsqueda externa cuando
+   * hay clave—, y nada lo acotaba. El tope estaba implícito en la forma del
+   * código: tres intentos escritos a mano, uno de ellos con dos llamadas. El
+   * caso peor real medido es 5 (ver `PRESUPUESTO_DE_PETICIONES`); con el
+   * presupuesto, un reintento futuro no puede pasar de ahí aunque alguien añada
+   * un cuarto intento, porque no quedan peticiones que gastar.
+   */
+  let gastadas = 0;
+  // El llamador puede BAJAR el presupuesto (una prueba, un negocio que no quiera
+  // gastar cuota) pero nunca subirlo por encima del maximo del modulo.
+  const presupuesto = Math.max(1, Math.min(presupuestoPedido ?? PRESUPUESTO_DE_PETICIONES, PRESUPUESTO_DE_PETICIONES));
+
+  /**
+   * Pide fotos; nunca lanza. Devuelve `[]` si esa búsqueda ya se hizo igual.
+   *
+   * CUENTA CONTRA EL PRESUPUESTO **ANTES** DE PEDIR, también cuando la petición
+   * va a fallar: el presupuesto se gasta igual en el camino de fallo, que es
+   * justo donde el reintento encadenaba llamadas (404, TCP caído, respuesta
+   * vacía). Un camino de error no puede hacer más peticiones que uno de éxito.
+   * Agotar el presupuesto no es un fallo: se deja de pedir y lo que falte se
+   * avisa con su número en `fotos_insuficientes`.
+   */
+  const pedir = async (query: string, orientation: "landscape" | "square", count: number): Promise<PhotoRef[]> => {
+    const tope = Math.max(1, Math.min(count, TOPE_DE_LA_RUTA));
+    const clave = `${orientation}|${query}|${tope}`;
+    if (pedidas.has(clave)) return [];
+    if (gastadas >= presupuesto) return [];
+    pedidas.add(clave);
+    gastadas += 1;
+    try {
+      return await fetchPhotos({ query, orientation, count: tope, sector });
+    } catch {
+      return [];
+    }
+  };
+
+  /** Añade sin duplicar: la misma foto no puede salir dos veces en la página. */
+  const sumar = (destino: PhotoRef[], fotos: readonly PhotoRef[]): void => {
+    for (const foto of fotos) if (!destino.some((p) => p.assetId === foto.assetId)) destino.push(foto);
+  };
+
   try {
-    const [hero, gallery] = await Promise.all([
-      fetchPhotos({ query: queries.hero, orientation: "landscape", count: 1, sector }),
-      fetchPhotos({ query: queries.gallery, orientation: "square", count: 4, sector }),
+    // 1. Hero y galería con las consultas del copy. La galería pide uno de más:
+    //    el filtro de orientación puede descartar alguno por el camino.
+    const galeria: PhotoRef[] = [];
+    const [heroDelCopy, galeriaDelCopy] = await Promise.all([
+      pedir(queries.hero, "landscape", 1),
+      pedir(queries.gallery, "square", GALLERY_MIN + 1),
     ]);
-    const heroPhoto = hero[0];
-    if (heroPhoto === undefined || gallery.length === 0) {
+    let heroe = heroDelCopy[0];
+    sumar(galeria, galeriaDelCopy);
+
+    // 2. Reintento con lo que el banco del sector sí tiene, y con más resultados.
+    if (heroe === undefined) {
+      const delSector = await pedir(respaldo.hero, "landscape", 2);
+      heroe = delSector[0];
+    }
+    if (galeria.length < GALLERY_MIN) {
+      // El reintento pide el máximo de la ruta: con cuatro resultados el filtro
+      // de orientación puede dejar la galería en dos.
+      sumar(galeria, await pedir(respaldo.gallery, "square", TOPE_DE_LA_RUTA));
+    }
+    if (galeria.length < GALLERY_MIN) {
+      // Tercer intento: el tope de la ruta, por si la primera búsqueda tenía más
+      // fotos de las que cabían en cuatro resultados. El presupuesto decide si
+      // estas dos llegan a hacerse: en el caso peor real sí (5 en total), y por
+      // eso el presupuesto es 5 y no 4.
+      sumar(galeria, await pedir(queries.gallery, "square", TOPE_DE_LA_RUTA));
+      sumar(galeria, await pedir(respaldo.gallery, "square", TOPE_DE_LA_RUTA));
+    }
+    // Si el presupuesto se agotó y aun así faltan, que quede dicho: no se oculta
+    // el motivo de una portada con pocas fotos.
+    const algunIntentoBloqueado = gastadas >= presupuesto && galeria.length < GALLERY_MIN;
+    if (algunIntentoBloqueado) warnings.push("fotos_insuficientes: presupuesto_de_peticiones_agotado");
+
+    // 3. Sin NADA que publicar sí es `photos_unavailable`: no hay foto de
+    //    portada ni de galería. Con alguna foto, el sitio se publica con esa.
+    if (heroe === undefined && galeria.length === 0) {
       warnings.push("photos_unavailable");
       return undefined;
     }
-    return { hero: heroPhoto, gallery };
+    // Lo que falta queda dicho con su número, y viaja al informe del borrador.
+    if (heroe === undefined) warnings.push("fotos_insuficientes: portada=0/1");
+    if (galeria.length < GALLERY_MIN) warnings.push(`fotos_insuficientes: galeria=${galeria.length}/${GALLERY_MIN}`);
+    return heroe === undefined ? { gallery: galeria } : { hero: heroe, gallery: galeria };
   } catch {
     warnings.push("photos_unavailable");
     return undefined;

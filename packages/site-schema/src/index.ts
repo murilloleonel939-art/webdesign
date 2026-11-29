@@ -214,6 +214,20 @@ export const siteDocumentSchema = z.object({
      */
     ownerPrompt: z.string().max(500).optional(),
     presetId: z.string().max(60),
+    /**
+     * VERSIÓN DEL PLAN que compuso el documento (T-035, 2.ª vuelta).
+     *
+     * POR QUÉ EXISTE: la versión nueva del planificador rompe las rachas de
+     * variantes (`ajustarVariantes`: `features--steps` → `features--cards`) y eso
+     * MUEVE una página que ya está publicada. Un documento sin este campo es de
+     * antes del arreglo, y su diseño es lo que el dueño aprobó: al rediseñarlo se
+     * conservan sus variantes y sus clases no cambian.
+     *
+     * AUSENTE = 1 (anterior). Los documentos guardados antes de esta ronda no
+     * llevan la marca y siguen validando: no hay migración que hacer porque el
+     * significado de la ausencia es exactamente «plan viejo».
+     */
+    planVersion: z.number().int().min(1).optional(),
     dials: z.object({ variance: z.number().int().min(0).max(10), motion: z.number().int().min(0).max(10), density: z.number().int().min(0).max(10) }),
   }),
   theme: z.object({
@@ -231,6 +245,16 @@ export const siteDocumentSchema = z.object({
     })
     .optional(),
 });
+
+/**
+ * Versión del plan que escribe `draftSite`.
+ *
+ * 1 = plan anterior al 29-nov (sin marca). 2 = rachas de variantes, galería
+ * mínima y columnas de contacto decididas por la clase. Lo comprueba
+ * `compatibilidad.test.mjs`: un documento con `planVersion: 1` (o sin marca) que
+ * se rediseña conserva sus clases.
+ */
+export const PLAN_VERSION = 2;
 
 export type SiteDocument = z.infer<typeof siteDocumentSchema>;
 export type Page = z.infer<typeof pageSchema>;

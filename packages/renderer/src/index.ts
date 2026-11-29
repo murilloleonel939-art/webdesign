@@ -9,6 +9,11 @@ import { needsSiteScript } from "./site-js.js";
 // (spec 6.3): una sola implementacion de cada seccion, sin hidratacion.
 
 export { themeCss, fontsForTheme, FONTS_DIR } from "./theme-css.js";
+// La clase visual de una sección, desde donde la pinta el componente. El agente
+// de diseño la usa para no repetir dos variantes seguidas: si aquí y allí se
+// decidiera por separado, el plan creería haber arreglado la racha y la página
+// saldría repetida igual.
+export { claseDeSeccion, type SeccionConClase } from "@webdesign/ui-components";
 export { SITE_JS, needsSiteScript } from "./site-js.js";
 
 // React 19 emite algunos atributos en camelCase (`maxLength`, `autoComplete`,
