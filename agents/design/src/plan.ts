@@ -98,7 +98,9 @@ export function anchoDe(type: string, variant?: string): Ancho {
     case "faq":
       return "narrow";
     case "contact":
-      return variant === "split" ? "wide" : "narrow";
+      // `split` y su invertida (`split-invertido`) son la misma rejilla de dos
+      // columnas con el orden cambiado: mismo ancho.
+      return variant === "split" || variant === "split-invertido" ? "wide" : "narrow";
     case "cta":
       return variant === "block" ? "full" : "narrow";
     default:
@@ -125,7 +127,10 @@ function alternativaDe(type: string, variant: string | undefined, ancho: Ancho):
   };
   const disponibles = opciones[type];
   if (disponibles === undefined) return undefined;
-  return disponibles.find((v) => v !== (variant ?? "default") && anchoDe(type, v) !== ancho);
+  // La invertida es la misma variante con las columnas al revés: para el ritmo
+  // de anchos cuenta como `split`, así que no es una alterna distinta.
+  const actual = variant === "split-invertido" ? "split" : (variant ?? "default");
+  return disponibles.find((v) => v !== actual && anchoDe(type, v) !== ancho);
 }
 
 /**
@@ -468,11 +473,96 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
     return closePlan(sections, text, write, brief, galleryPhotos);
   }
 
+  /**
+   * Página de una plantilla: la composición la decide la BASE, no la completitud.
+   *
+   * POR QUÉ UNA RAMA Y NO UN PARÁMETRO DE `closePlan`: el criterio del 28-nov
+   * («precios, equipo y horario no faltan nunca») y la completitud canónica son
+   * contratos del camino de PRESETS, donde el preset solo describe estilo. En
+   * una plantilla, en cambio, qué secciones entran ES el producto: si el
+   * planificador añadiera las que la base no declara, las 24 plantillas
+   * acabarían con la misma página completada y el catálogo sería decoración.
+   *
+   * Lo que sí se mantiene, porque es contrato de la página y no composición:
+   * hero primero, contacto y cierre al final, ni una racha de tres anchos
+   * iguales. Y lo que la política de adaptación ya decidió (secciones de
+   * negocio, invertidas, motion) llega aquí hecho `preset.sections`.
+   */
+  function buildFinalSections(): PlannedSection[] {
+    const sections: PlannedSection[] = [];
+    for (const s of preset.sections) {
+      const variant = typeof s.variant === "string" && s.variant !== "" ? s.variant : undefined;
+      switch (s.type) {
+        case "image":
+          sections.push(omit(s.type, "sin_assets_del_dueno"));
+          break;
+        case "gallery":
+          sections.push(
+            galleryPhotos >= GALLERY_MIN
+              ? write(s.type, "gallery", "fotos_de_la_busqueda")
+              : omit(s.type, "sin_fotos_suficientes"),
+          );
+          break;
+        case "features":
+          sections.push(
+            text.services.length >= MIN_SERVICES
+              ? write(s.type, "features", "plantilla", variant)
+              : omit(s.type, "sin_servicios_del_dueno"),
+          );
+          break;
+        case "process":
+          sections.push(
+            text.process.length >= MIN_PROCESS
+              ? write(s.type, "process", "plantilla", variant ?? "steps")
+              : omit(s.type, "sin_pasos_del_dueno"),
+          );
+          break;
+        case "faq":
+          sections.push(
+            text.faq.length >= MIN_FAQ ? write(s.type, "faq", "plantilla", variant) : omit(s.type, "sin_preguntas_del_dueno"),
+          );
+          break;
+        case "metrics":
+        case "testimonials":
+          // Solo con datos del dueño: la política de adaptación ya las quitó si
+          // no los había; aquí se vuelve a comprobar por si llegó un preset
+          // `final` construido a mano.
+          sections.push(
+            sectionSupported(s.type, text, galleryPhotos, brief)
+              ? write(s.type, s.type, "datos_del_dueno", variant)
+              : omit(s.type, s.type === "metrics" ? "sin_cifras_del_dueno" : "testimonio_requiere_cliente_real"),
+          );
+          break;
+        case "pricing":
+        case "team":
+        case "hours":
+          sections.push(
+            write(s.type, s.type, ownerDataFor(s.type, brief) ? "datos_del_dueno" : "ejemplo_del_sector", variant),
+          );
+          break;
+        case "text":
+          sections.push(
+            text.aboutBody.trim() === "" ? omit(s.type, "sin_about_del_dueno") : write(s.type, s.type, "plantilla", variant),
+          );
+          break;
+        default:
+          // hero, contact, cta y cualquier tipo que la base declare: se escriben.
+          sections.push(write(s.type, s.type, "plantilla", variant));
+          break;
+      }
+    }
+    // Contratos que sobreviven a cualquier composición: hay h1 y hay cierre.
+    const has = (type: string) => sections.some((s) => s.as === type && s.action === "write");
+    if (!has("hero")) sections.unshift(write("hero", "hero", "h1_obligatorio"));
+    if (!has("cta") && !has("contact")) sections.push(write("cta", "cta", "cierre_obligatorio"));
+    return ajustarAnchos(ordenarSecciones(sections)).secciones;
+  }
+
   if (shape === "landing") {
     return {
       presetId: preset.id,
       shape,
-      pages: [{ slug: "/", title: preset.id, sections: buildPresetSections() }],
+      pages: [{ slug: "/", title: preset.id, sections: preset.final === true ? buildFinalSections() : buildPresetSections() }],
       warnings: [],
     };
   }
@@ -496,13 +586,16 @@ export function planSections(brief: QuickBrief, preset: Preset, copy?: SiteCopy,
   // T-025: la portada sale del patrón del producto, no de una tabla fija. Las
   // páginas interiores conservan su estructura.
   const home = composeHome(brief, text, galleryPhotos, write);
+  // Con plantilla, la portada es la composición de la base; las interiores
+  // conservan su estructura, que es contrato del producto (T-003.3).
+  const portada = preset.final === true ? buildFinalSections() : ajustarAnchos(ordenarSecciones(home.sections)).secciones;
   return {
     presetId: preset.id,
     shape,
-    composition: home.composition,
-    warnings: home.warnings,
+    ...(preset.final === true ? {} : { composition: home.composition }),
+    warnings: preset.final === true ? [] : home.warnings,
     pages: [
-      { slug: "/",              title: preset.id, sections: ajustarAnchos(ordenarSecciones(home.sections)).secciones },
+      { slug: "/",              title: preset.id, sections: portada },
       { slug: "/servicios",     title: "Servicios",       sections: makeSections("hero", "features", "pricing", "process", "team", "gallery", "cta") },
       { slug: "/sobre-nosotros",title: "Sobre nosotros",  sections: makeSections("hero", "text", "faq") },
       { slug: "/contacto",      title: "Contacto",        sections: makeSections("hero", "hours", "contact") },

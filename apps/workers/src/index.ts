@@ -21,6 +21,7 @@ export {
   processDesignJob,
   fastBudget,
   PRE_RUN_CHECKPOINT_LABEL,
+  type CatalogoDePlantillas,
   type DesignClient,
   type DesignDeps,
   type DesignJob,
@@ -28,4 +29,4 @@ export {
   type DesignRunStatus,
   type DesignSaveResult,
 } from "./design-job.js";
-export { pgLintDeps, pgDesignDeps, type PgDesignOptions } from "./pg-store.js";
+export { loadTemplates, pgLintDeps, pgDesignDeps, type PgDesignOptions } from "./pg-store.js";

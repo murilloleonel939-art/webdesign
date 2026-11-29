@@ -67,6 +67,10 @@ function fakeDeps(over = {}) {
     async loadPresets() {
       return over.presets ?? [PRESET];
     },
+    // Catalogo nuevo: vacio por defecto, que es el camino del preset viejo.
+    async loadTemplates() {
+      return over.catalogo ?? { templates: [], sectores: {} };
+    },
     async saveCheckpoint(input) {
       if (over.checkpointFails) throw new Error("la tabla no acepta el checkpoint");
       calls.checked.push(input);

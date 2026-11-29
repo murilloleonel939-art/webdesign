@@ -122,12 +122,16 @@ export function GallerySection({ section, resolveAsset }: SectionProps & { resol
   // flechas del teclado desplazan el contenido de un elemento con scroll. Sin
   // esto, WCAG 2.1.1 (teclado) queda incumplido en cualquier navegador que no
   // soporte `::scroll-button()`.
+  //
+  // NO lleva `role="region"` explícito: `<section>` con nombre accesible YA es
+  // una región (ARIA in HTML), así que el atributo era redundante —
+  // html-validate lo marcaba (`no-redundant-role`) en todas las plantillas que
+  // pintan galería. El nombre lo pone `aria-label`.
   return (
     <section
       className={`gallery gallery--${section.variant ?? "grid"}`}
       data-section-id={section.id}
       tabIndex={0}
-      role="region"
       aria-label="Galería de fotos"
     >
       {images.map((a, i) => (
@@ -366,7 +370,14 @@ export function ContactSection({ section, editing }: SectionProps) {
   const phone = typeof p.phone === "string" ? p.phone : undefined;
   // T-033: `contact--split` pone los datos a un lado y el formulario al otro;
   // sin variante, van apilados como hasta ahora.
-  const claseContacto = section.variant === "split" ? "contact contact--split" : "contact";
+  // `split-invertido` es la MISMA rejilla con el orden cambiado: la produce la
+  // política de adaptación (sin foto de portada, el formulario va primero). La
+  // clase que la hoja pinta es `contact--invertido`, hermana de `contact--split`,
+  // no una variante nueva del catálogo: no hay composición distinta, solo orden.
+  const claseContacto =
+    section.variant === "split" || section.variant === "split-invertido"
+      ? `contact contact--split${section.variant === "split-invertido" ? " contact--invertido" : ""}`
+      : "contact";
   return (
     <section className={claseContacto} data-section-id={section.id}>
       {email ? <a href={`mailto:${encodeURIComponent(email)}`}>{email}</a> : null}

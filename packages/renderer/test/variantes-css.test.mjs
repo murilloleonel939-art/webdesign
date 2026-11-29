@@ -37,7 +37,9 @@ const TEMA = {
  */
 function variantesDeclaradas() {
   const pares = new Set();
-  for (const fichero of ["0009_design_catalog.sql", "0025_design_art_direction.sql", "0026_preset_width_rhythm.sql", "0027_preset_nocturno.sql"]) {
+  // 0028 trae las 24 plantillas (base x tono): sus tuplas declaran variantes y
+  // tienen el mismo derecho a que se les exija CSS que las de un preset.
+  for (const fichero of ["0009_design_catalog.sql", "0025_design_art_direction.sql", "0026_preset_width_rhythm.sql", "0027_preset_nocturno.sql", "0028_design_templates.sql"]) {
     const sql = readFileSync(new URL(fichero, MIGRACIONES), "utf8");
     // Todas las listas de secciones del fichero: las de 0009 van en el INSERT y
     // las de 0025/0026 en un `sections = '[...]'`.
@@ -259,7 +261,10 @@ test("aviso: variantes del CSS que el catálogo no usa", () => {
   }
   // `hero--photo` no es una variante que declare el catálogo: la pone el
   // componente cuando hay imagen dentro del hero.
-  const exentas = new Set(["hero|photo"]);
+  // `contact|invertido` la produce la política de adaptación (formulario primero
+  // cuando la portada no lleva foto), no la declara ninguna plantilla: la hoja
+  // la pinta como clase hermana de `contact--split`, no como variante del catálogo.
+  const exentas = new Set(["hero|photo", "contact|invertido"]);
   const sinUso = [...enCss].filter((p) => !declaradas.has(p) && !exentas.has(p)).sort();
   if (sinUso.length > 0) {
     console.log(`variantes del CSS sin preset que las declare: ${sinUso.join(", ")}`);

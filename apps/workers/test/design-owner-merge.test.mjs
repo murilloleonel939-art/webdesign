@@ -100,6 +100,10 @@ function fakeDeps(previous) {
     async loadPresets() {
       return [PRESET];
     },
+    // Catalogo nuevo vacio: estas pruebas son del respaldo del preset viejo.
+    async loadTemplates() {
+      return { templates: [], sectores: {} };
+    },
     async saveCheckpoint() {},
     async saveDraft(input) {
       calls.saved.push(input);
@@ -175,7 +179,14 @@ test("4. un documento sin datos del dueño se regenera entero, como antes", asyn
   const types = sectionsOf(calls.saved[0].doc).map((s) => s.type);
   // La estructura la pone el agente: nada del dueño que conservar.
   assert.ok(types.includes("hero"));
-  for (const type of ["testimonials", "pricing", "metrics"]) assert.equal(types.includes(type), false, `${type} apareció de la nada`);
+  // Testimonios y cifras sí exigen datos del dueño: sin ellos no se inventan.
+  for (const type of ["testimonials", "metrics"]) assert.equal(types.includes(type), false, `${type} apareció de la nada`);
+  // Contrato de datos de ejemplo de `afd96ee`: precios, equipo y horario salen igual con la tabla del sector, marcados `sample`.
+  for (const type of ["pricing", "team", "hours"]) {
+    const section = sectionOf(calls.saved[0].doc, type);
+    assert.ok(section, `${type} faltó: se emite siempre, con datos del dueño o de ejemplo`);
+    assert.equal(section.sample, true, `${type} debe ir marcado como dato de ejemplo`);
+  }
   // Ni una marca inventada en un sitio que nadie ha tocado.
   for (const section of sectionsOf(calls.saved[0].doc)) assert.equal(section.ownerEdited, undefined);
 });

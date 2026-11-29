@@ -1,5 +1,16 @@
 import { budgetSchema, type BudgetTracker, type LlmClient } from "@webdesign/llm";
-import { FAST_BUDGET, normalizeBrief, runFastDesign, sectorForBrief, type FastDesignDeps, type FastDesignResult, type Preset, type Sector } from "@webdesign/agent-design";
+import {
+  FAST_BUDGET,
+  normalizeBrief,
+  runFastDesign,
+  sectorForBrief,
+  type FastDesignDeps,
+  type FastDesignResult,
+  type Plantilla,
+  type Preset,
+  type ReglasPorSector,
+  type Sector,
+} from "@webdesign/agent-design";
 import { mergeOwnerContent, type SiteDocument } from "@webdesign/site-schema";
 
 // Job del agente de diseño (spec 9.1, Fase 4; punto C).
@@ -61,11 +72,33 @@ export interface DesignPhoto {
   alt: string;
 }
 
+/**
+ * Catálogo de plantillas y reglas de sector, tal como sale de la base.
+ *
+ * `templates` vacío es el caso normal de una base sin la migración `0028`
+ * aplicada: el job sigue con los presets de `design_styles`, que es el camino de
+ * antes. `sectores` ausente para un sector cae en `REGLAS_SECTOR`.
+ */
+export interface CatalogoDePlantillas {
+  templates: Plantilla[];
+  sectores: ReglasPorSector;
+}
+
+/** Ejecutor del agente. Se inyecta para poder espiarlo en las pruebas. */
+export type FastDesignRunner = typeof runFastDesign;
+
 export interface DesignDeps {
   /** Borrador actual del sitio, o `undefined` si no hay ninguno. */
   loadDraft(userId: string, siteId: string): Promise<{ rev: number; doc: unknown } | undefined>;
   /** Presets del catalogo: el diseño sale de datos, no de la imaginacion. */
   loadPresets(): Promise<Preset[]>;
+  /**
+   * Plantillas (base × tono) y reglas de sector del catálogo nuevo.
+   *
+   * Sin filas (tablas vacías o base sin migrar) devuelve listas vacías y el job
+   * diseña con el preset viejo: el catálogo nuevo es una mejora, no un requisito.
+   */
+  loadTemplates(): Promise<CatalogoDePlantillas>;
   /**
    * Guarda el checkpoint PREVIO en `draft_checkpoints` (spec 9.1).
    *
@@ -101,6 +134,12 @@ export interface DesignDeps {
    * sin red: sin el, se usa el global.
    */
   fetch?: typeof globalThis.fetch;
+  /**
+   * Ejecutor del agente. Por defecto, `runFastDesign`; se inyecta para poder
+   * comprobar en las pruebas que el job le pasa las plantillas y las reglas de
+   * sector, que es justo lo que faltaba cuando el catálogo no se usaba.
+   */
+  runDesign?: FastDesignRunner;
 }
 
 /** Etiqueta del checkpoint previo: el dueno la ve en el historial del editor. */
@@ -179,6 +218,9 @@ export async function processDesignJob(deps: DesignDeps, job: DesignJob): Promis
     }
 
     const presets = await deps.loadPresets();
+    // Catálogo nuevo: plantillas y reglas de sector. Si llega vacío, `templates`
+    // va vacío y `runFastDesign` hace exactamente lo de antes (preset viejo).
+    const catalogo = await deps.loadTemplates();
     if (presets.length === 0) {
       // Sin catalogo el diseño saldria inventado. Se cierra antes de gastar.
       return await finish(deps, job, "error", "El catálogo de estilos no está disponible ahora mismo");
@@ -209,9 +251,11 @@ export async function processDesignJob(deps: DesignDeps, job: DesignJob): Promis
     // usa para elegir carpeta del banco; si no llega o no se reconoce, `neutro`.
     const sector = sectorForBrief(normalizeBrief(job.brief));
     try {
-      result = await runFastDesign({
+      result = await (deps.runDesign ?? runFastDesign)({
         brief: job.brief,
         presets,
+        templates: catalogo.templates,
+        sectores: catalogo.sectores,
         client: made.client,
         tracker: made.tracker,
         ctx: {
@@ -243,6 +287,13 @@ export async function processDesignJob(deps: DesignDeps, job: DesignJob): Promis
     }
 
     console.info("design_photos", { runId: job.runId, hero: photosTally.hero, gallery: photosTally.gallery });
+
+    // Traza de la plantilla elegida. La construye el agente (sabe el motivo) con
+    // el `runId` del contexto, que es el del job. Solo ids y el motivo: ni el
+    // nombre del negocio, ni el brief, ni las consultas de fotos.
+    if (result.plantilla !== undefined) {
+      console.info("design_template_choice", result.plantilla);
+    }
 
     // Fusión con lo que ya estaba (T-027). `current` es el borrador tal como se
     // leyó ANTES de ejecutar, y es la referencia correcta: si el dueño guardó

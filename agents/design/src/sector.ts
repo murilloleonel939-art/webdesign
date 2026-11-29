@@ -28,6 +28,11 @@ export const SECTORS: readonly Sector[] = [
   "neutro",
 ];
 
+/** ¿Este texto es un sector del catálogo? */
+export function esSector(id: string): id is Sector {
+  return (SECTORS as readonly string[]).includes(id);
+}
+
 /** Minusculas y sin acentos (la «ñ» se conserva). */
 function normalize(text: string): string {
   return text

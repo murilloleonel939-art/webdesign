@@ -93,8 +93,13 @@ test("la galería es una región enfocable: tabindex, role y aria-label", () => 
   const out = html({ id: "g", type: "gallery", props: { assetIds: ["a1"] } },
     { resolveAsset: (id) => ({ src: `/a/${id}.webp`, alt: id }) });
   assert.match(out, /tabindex="0"/);
-  assert.match(out, /role="region"/);
   assert.match(out, /aria-label="Galería de fotos"/);
+  // El role NO se escribe: `<section>` con nombre accesible ya es `region`
+  // (ARIA in HTML), y el atributo redundante lo marcaba html-validate en todas
+  // las páginas con galería. Se comprueba la etiqueta y el nombre, que es lo
+  // que da el role implícito.
+  assert.match(out, /^<section [^>]*aria-label="Galería de fotos"/);
+  assert.doesNotMatch(out, /role="region"/);
   // Y sigue llevando sus imágenes con texto alternativo.
   assert.match(out, /alt="a1"/);
 });

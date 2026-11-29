@@ -112,3 +112,34 @@ export function lintRelease(pages: Map<string, string>, opts: VisualLintOptions 
 export function needsOwnerConfirmation(findings: LintFinding[]): boolean {
   return findings.some((f) => f.severity === "error");
 }
+
+// ---------------------------------------------------------------------------
+// Reglas anti-ia (fase 2b del rediseno)
+// ---------------------------------------------------------------------------
+
+// Se exportan SUELTAS y NO entran en `RULES` a proposito: son el contrato de las
+// plantillas nuevas (base x tono), y los presets antiguos ya publicados no
+// pasarian algunas (un `minimal` con hero centrado y tres tarjetas fue una
+// decision legitima de su catalogo). Quien las exige es
+// `agents/design/test/plantillas-anti-ia.test.mjs`, sobre las 24.
+export {
+  BANDA_VIOLETA,
+  FAMILIAS_GENERICAS,
+  antiIaFindings,
+  escalaDeRadio,
+  esCromatico,
+  hslDe,
+  noHeroCentradoDeTresTarjetas,
+  reglasDeCss,
+  ritmoDeSecciones,
+  sinAcentoPorDefecto,
+  sinDegradadoEnTexto,
+  sinEmojiComoIcono,
+  sinKickerDeRelleno,
+  sinResplandor,
+  sinTipografiaGenerica,
+  unSoloAcento,
+  variableDeCss,
+  type EntradaAntiIa,
+  type Infraccion,
+} from "./anti-ia.js";

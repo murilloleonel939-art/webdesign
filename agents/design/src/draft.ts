@@ -45,6 +45,17 @@ export interface Preset {
   /** Tipos de sección del preset, en su orden. */
   sections: Array<{ type: string; variant?: string }>;
   dials?: { variance: number; motion: number; density: number };
+  /**
+   * Las secciones de este preset son la composición CERRADA (plantillas).
+   *
+   * Con `true`, `planSections` no completa la página con las secciones
+   * canónicas ni fuerza precios/equipo/horario: entra exactamente lo que la
+   * base declara, ya adaptado por `adaptarPlantilla`. Ausente o `false` es el
+   * camino de siempre (los presets del catálogo, que solo describen estilo).
+   */
+  final?: boolean;
+  /** De qué base y qué tono salió, si es una plantilla. Trazabilidad. */
+  plantilla?: { baseId: string; tonoId: string };
 }
 
 /** Una foto ya registrada en la biblioteca del sitio (`assetId` de la API). */
@@ -462,6 +473,31 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
     theme.typography = { ...theme.typography, family: presetFamily };
   }
 
+  // PLANTILLA (base x tono): el TONO manda en el tema, entero.
+  //
+  // POR QUÉ ESTO VA POR ENCIMA DE T-029: el tema por producto del catálogo
+  // (`themeForProduct`) está pensado para presets, que solo describen estilo. Una
+  // plantilla promete algo más fuerte —«Carta · Cálido» es esa paleta y esa
+  // letra— y la política de adaptación prohíbe expresamente cambiar paleta ni
+  // tipografía. Si el tema se siguiera sacando del producto, el tono elegido se
+  // perdería al llegar al documento y dos tonos distintos de la misma base se
+  // pintarían igual.
+  //
+  // Los presets antiguos (`preset.plantilla === undefined`) no cambian: siguen
+  // con el tema del producto, que es lo que ya estaba publicado.
+  if (preset.plantilla !== undefined) {
+    theme.colors = { ...preset.colors };
+    theme.spacing = { ...preset.spacing };
+    theme.radius = preset.radius;
+    // `scale` del tema es una lista cerrada ("compact" | "normal" | "large"): el
+    // tono declara una de las tres, y se comprueba antes de copiarla.
+    const escala = preset.typography.scale;
+    theme.typography = {
+      family: preset.typography.family,
+      scale: escala === "compact" || escala === "large" ? escala : "normal",
+    };
+  }
+
   const doc = {
     schemaVersion: 1 as const,
     meta: { name: safeText(docName(brief, text), neutralName), lang: "es" as const },
@@ -470,7 +506,9 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
       // `idea` resume el tema que de verdad se pinta (estilo, paleta y pareja
       // del catálogo). Antes era el resumen del preset fijo, que ya no decide
       // el aspecto y habría descrito un tema que la página no tiene.
-      idea: safeText(themeSummary(product, sector), safeText(preset.summary, "")),
+      idea: preset.plantilla === undefined
+        ? safeText(themeSummary(product, sector), safeText(preset.summary, ""))
+        : safeText(preset.summary, safeText(preset.name, "")),
       // La frase del dueño va aparte porque los otros dos campos no la guardan:
       // `brief` se compone con los campos e `idea` es el resumen del tema.
       // Sin esto, su burbuja en el chat mostraba "buffet de abogados en

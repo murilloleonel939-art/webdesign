@@ -432,20 +432,19 @@ function themeLayoutCss(theme: Theme): string {
 .features:not(.features--steps) li:first-child{grid-column:span 4;grid-row:span 2;justify-content:flex-end;padding:2.2rem;background:color-mix(in srgb,var(--accent) 10%,var(--ground));border-color:color-mix(in srgb,var(--accent) 32%,transparent)}
 .features:not(.features--steps) li:first-child h3{font-size:calc(1.7rem * ${s})}
 .features li:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
-/* Icono dibujado con CSS: cuadro redondeado tintado y un glifo por tarjeta.
-   Ni SVG en linea ni data URI: la CSP solo permite self y https:. */
-.features:not(.features--steps) li::before{content:"\\25C6";display:grid;place-items:center;width:44px;height:44px;margin-bottom:1.1rem;border-radius:14px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:1.05rem;line-height:1}
+/* Marca de la tarjeta: un filete corto de acento, no un icono.
+   ANTES era un cuadro con un glifo unicode dentro (◆ ● ■ ▲ ◇ ○). Un glifo
+   haciendo de icono es el tic que delata a un generador: no hay juego de iconos
+   y el caracter se pinta distinto en cada plataforma. Tampoco se dibuja un icono
+   con CSS: la CSP solo permite self y https:, asi que no hay SVG en linea ni
+   data URI, y un icono falso es peor que ninguno. Un filete es tipografia. */
+.features:not(.features--steps) li::before{content:"";display:block;width:2.4rem;height:2px;margin-bottom:1.1rem;border-radius:0;background:var(--accent)}
 /* T-033: features--cards es la rejilla uniforme de tarjetas, sin la pieza
    grande del mosaico y sin el numero de los pasos. */
 .features--cards ul{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
 .features--cards li,.features--cards li:first-child{grid-column:span 1;grid-row:span 1;padding:1.6rem;background:color-mix(in srgb,var(--ink) 3%,var(--ground));border:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
 .features--cards li:first-child h3{font-size:1.15rem}
 .features--cards li::before{display:none}
-.features:not(.features--steps) li:nth-child(6n+2)::before{content:"\\25CF";border-radius:50%}
-.features:not(.features--steps) li:nth-child(6n+3)::before{content:"\\25A0";border-radius:8px}
-.features:not(.features--steps) li:nth-child(6n+4)::before{content:"\\25B2";border-radius:6px}
-.features:not(.features--steps) li:nth-child(6n+5)::before{content:"\\25C7";border-radius:14px}
-.features:not(.features--steps) li:nth-child(6n+6)::before{content:"\\25CB";border-radius:50%}
 .features h3{font-size:calc(1.15rem * ${s});margin-bottom:.45em}
 .features p{margin:0;opacity:.78;font-size:.95em;max-width:46ch}
 
@@ -456,7 +455,7 @@ function themeLayoutCss(theme: Theme): string {
 /* Reset completo: sin \`grid-column\` heredado, sin fondo de tarjeta y sin radio
    de 999px, que con \`pill\` dibujaba un arco suelto encima de cada paso. */
 .features--steps li{grid-column:auto;grid-row:auto;counter-increment:step;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:0;background:none;padding:1.2rem 0 0}
-.features--steps li::before{content:counter(step,decimal-leading-zero);display:block;width:auto;height:auto;background:none;background-image:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 45%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent;border-radius:0;place-items:initial;margin-bottom:.6rem;font-size:calc(2.6rem * ${s});font-weight:800;letter-spacing:-.04em;line-height:1}
+.features--steps li::before{content:counter(step,decimal-leading-zero);display:block;width:auto;height:auto;background:none;color:var(--accent);border-radius:0;place-items:initial;margin-bottom:.6rem;font-size:calc(2.6rem * ${s});font-weight:800;letter-spacing:-.04em;line-height:1}
 .features--steps li:hover{transform:none;border-color:color-mix(in srgb,var(--accent) 60%,transparent);border-radius:0}
 .features--steps h3{font-size:calc(1.25rem * ${s})}
 
@@ -652,6 +651,12 @@ html.vista-abierta{overflow:hidden}
 /* T-033: contact--split pone los datos a un lado y el formulario al otro. */
 .contact--split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:calc(var(--gap) * .8);align-items:start}
 .contact--split .lead-form{margin-inline:0;max-width:none}
+/* Columnas INVERTIDAS: el formulario primero y los datos al otro lado. Es el
+   unico ajuste de composicion que la politica de adaptacion permite invertir, y
+   solo cuando la portada no lleva foto: sin imagen a la izquierda, el parrafo
+   solo no equilibra la rejilla. Misma rejilla, mismo ancho (ver anchoDe). */
+.contact--split.contact--invertido{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.contact--split.contact--invertido .lead-form{order:-1}
 
 /* Formulario. No habia ni una regla para el: \`.lead-form\` calculaba
    \`display:block\` y los campos salian con el borde nativo del navegador, a
@@ -723,6 +728,8 @@ html.vista-abierta{overflow:hidden}
    no desbordaba, pero el texto se leia a cuatro palabras por linea. */
 .contact--split{grid-template-columns:1fr}
 .contact--split .lead-form{grid-template-columns:1fr}
+.contact--split.contact--invertido{grid-template-columns:1fr}
+.contact--split.contact--invertido .lead-form{order:0}
 /* T-036: rejillas que se apretaban a 390 px. No desbordaban, pero el suelo de
    auto-fit (250, 260 y 160 px) dejaba dos columnas en una pantalla de 390 y el
    texto quedaba a cuatro palabras por línea. Una columna hasta 719 px. */

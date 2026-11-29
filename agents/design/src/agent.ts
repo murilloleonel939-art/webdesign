@@ -12,6 +12,10 @@ import { draftSite, type PhotoRef, type Preset, type SitePhotos } from "./draft.
 import { genericCopy } from "./generic-copy.js";
 import { inventory, planSections, type Inventory, type Plan } from "./plan.js";
 import { sectorForBrief, type Sector } from "./sector.js";
+import { GALLERY_MIN } from "./plan.js";
+import { reglasDeSector as reglasDelSector, type Plantilla, type ReglasPorSector } from "./plantillas.js";
+import { adaptarPlantilla } from "./adaptacion.js";
+import { elegirPlantilla, trazaDePlantilla, type TrazaPlantilla } from "./seleccion-plantilla.js";
 import { createStore, saveCheckpoint } from "./store.js";
 import { makeDesignTools } from "./tools.js";
 
@@ -65,6 +69,22 @@ export const designAgent: AgentDefinition = {
 export interface FastDesignDeps {
   brief: unknown;
   presets: Preset[];
+  /**
+   * Catálogo de plantillas (base × tono) para el camino nuevo.
+   *
+   * Opcional a propósito: sin él, la ejecución es exactamente la de antes
+   * (presets de `design_styles`). Con él, la composición sale de la plantilla
+   * elegida por sector, y los presets quedan como respaldo.
+   */
+  templates?: Plantilla[];
+  /**
+   * Reglas de sector del catálogo (tabla `design_sector_templates`).
+   *
+   * Opcional: sin ellas manda `REGLAS_SECTOR`, que es la misma política escrita
+   * en código. `reglasDeSector` descarta una fila sin plantillas compatibles y
+   * cae en la constante, para que una tabla a medias no rompa la generación.
+   */
+  sectores?: ReglasPorSector;
   client: LlmClient;
   tracker: BudgetTracker;
   ctx: RunContext;
@@ -117,6 +137,12 @@ export interface FastDesignResult {
   findings6_5: LintFinding[];
   warnings: string[];
   checkpointId: string;
+  /**
+   * La plantilla elegida y por qué, lista para la traza `design_template_choice`.
+   * Solo cuando el catálogo de plantillas llegó: sin él, el sitio sale del
+   * preset viejo y no hay plantilla que registrar.
+   */
+  plantilla?: TrazaPlantilla;
 }
 
 const hasError = (findings: LintFinding[]) => findings.some((f) => f.severity === "error");
@@ -165,9 +191,18 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
   // 2c. Recomendación: la elige la herramienta, no el modelo. El tipo de negocio
   // del dueño manda; si esta pendiente, vale el que dedujo el copy; si no hay ni
   // eso, "negocio", que es lo unico que se sabe sin inventar.
+  //
+  // Los candidatos incluyen las PLANTILLAS del catálogo nuevo delante de los
+  // presets: así el modelo puede elegir una de las 24 composiciones conocidas, y
+  // sigue pudiendo caer en un preset antiguo si el catálogo nuevo no llegó.
+  const sector = sectorForBrief(brief);
+  const templates = deps.templates ?? [];
   const recommended = await callTool(recommendDesignSystem, ctx, {
     businessType: brief.businessType !== PENDING_MARKER ? brief.businessType : copy?.businessType ?? "negocio",
-    candidates: presets.map((p) => ({ id: p.id, name: p.name, summary: p.summary, keywords: p.keywords ?? [] })),
+    candidates: [
+      ...templates.map((t) => ({ id: t.id, name: t.name, summary: t.summary, keywords: [...t.keywords] })),
+      ...presets.map((p) => ({ id: p.id, name: p.name, summary: p.summary, keywords: p.keywords ?? [] })),
+    ],
   });
   // RESPALDO DEL PRESET, determinista y por sitio.
   //
@@ -182,6 +217,10 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
   // sitio que salía siempre igual no dejaba rastro de por qué.
   let preset: Preset | undefined;
   let fallbackReason: FallbackReason | undefined;
+  /** Id que propuso el modelo, sea plantilla o preset. */
+  let idDelModelo: string | undefined;
+  /** Traza de la plantilla elegida, si el catálogo nuevo llegó. La escribe el job. */
+  let traza: TrazaPlantilla | undefined;
   if (recommended.ok) {
     const out = z
       .object({ recommendations: z.array(z.object({ id: z.string() })), noConfidentMatch: z.boolean() })
@@ -190,16 +229,57 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
       if (out.data.noConfidentMatch) {
         fallbackReason = "no_confident_match";
       } else {
-        preset = presets.find((p) => p.id === out.data.recommendations[0]?.id);
+        idDelModelo = out.data.recommendations[0]?.id;
+        if (templates.length > 0) {
+          // Con catálogo de plantillas no se busca un preset por id: la plantilla
+          // se elige aparte, y solo se acepta la del modelo si es compatible con
+          // el sector (eso lo decide `elegirPlantilla`).
+          if (idDelModelo === undefined) fallbackReason = "unknown_preset";
+        } else {
+        preset = presets.find((p) => p.id === idDelModelo);
         // Un id que no está en el catálogo es tan poco fiable como no tener
         // respuesta: el modelo se lo ha inventado.
         if (preset === undefined) fallbackReason = "unknown_preset";
+        }
       }
     } else {
       fallbackReason = "model_unavailable";
     }
   } else {
     fallbackReason = "model_unavailable";
+  }
+
+  // 2d. PLANTILLA (base × tono): composición conocida, adaptada al negocio.
+  //
+  // Sector → tonos válidos → base y tono dentro de los compatibles. El sector se
+  // lee del brief con la misma tabla que el banco de fotos; la elección y su
+  // motivo se registran sin un solo dato del dueño.
+  if (templates.length > 0) {
+    const reglas = reglasDelSector(sector, deps.sectores);
+    const eleccion = elegirPlantilla({
+      sector,
+      siteId: ctx.siteId,
+      propuestaDelModelo: idDelModelo,
+      textoDelNegocio: [
+        brief.businessType !== PENDING_MARKER ? brief.businessType : "",
+        brief.service !== PENDING_MARKER ? brief.service : "",
+      ].join(" "),
+      reglasDeSector: reglas,
+    });
+    const adaptada = adaptarPlantilla({
+      plantilla: eleccion.plantilla,
+      sector,
+      brief,
+      hasGallery: (photos?.gallery.length ?? 0) >= GALLERY_MIN,
+      hasHeroPhoto: photos?.hero !== undefined,
+      reglasDeSector: reglas,
+    });
+    // La traza NO se escribe aquí: la escribe el job, que es el único que conoce
+    // el `runId` de la ejecución. Aquí solo se devuelve lo que hay que registrar.
+    traza = trazaDePlantilla(eleccion, ctx.runId);
+    warnings.push(...eleccion.warnings, ...adaptada.warnings);
+    warnings.push(`plantilla: ${eleccion.plantilla.id} (${eleccion.motivo})`);
+    preset = adaptada.preset;
   }
 
   if (preset === undefined) {
@@ -331,6 +411,7 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
     findings6_5,
     warnings,
     checkpointId: checkpoint.id,
+    ...(traza === undefined ? {} : { plantilla: traza }),
   };
 }
 

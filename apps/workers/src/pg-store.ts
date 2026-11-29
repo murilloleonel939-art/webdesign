@@ -4,8 +4,26 @@ import { withUser } from "@webdesign/db";
 import { loadDraft, saveDraft } from "@webdesign/editor/save";
 import type { LintFinding } from "@webdesign/linter";
 import { BudgetTracker, GatewayTransport, LlmClient } from "@webdesign/llm";
-import type { Preset } from "@webdesign/agent-design";
-import { fastBudget, type DesignDeps, type DesignJob, type DesignSaveResult } from "./design-job.js";
+import {
+  esBaseId,
+  esSector,
+  esTipoDeSeccion,
+  esTonoId,
+  keywordsDePlantilla,
+  type BaseId,
+  type Plantilla,
+  type Preset,
+  type ReglasDeSector,
+  type ReglasPorSector,
+  type TonoId,
+} from "@webdesign/agent-design";
+import {
+  fastBudget,
+  type CatalogoDePlantillas,
+  type DesignDeps,
+  type DesignJob,
+  type DesignSaveResult,
+} from "./design-job.js";
 import type { LintDeps } from "./lint-job.js";
 
 // Implementacion real de las dependencias del job con Postgres.
@@ -128,6 +146,125 @@ async function loadPresets(pool: pg.Pool): Promise<Preset[]> {
     const dials = row.dials as Preset["dials"];
     return dials === undefined || dials === null ? preset : { ...preset, dials };
   });
+}
+
+/** Fila del catálogo nuevo: la plantilla con la base y el tono ya unidos. */
+interface TemplateRow {
+  id: string;
+  base_id: string;
+  tone_id: string;
+  name: string;
+  summary: string;
+  /** Tupla de secciones/variantes, de `design_template_bases`. */
+  sections: unknown;
+  /** Paleta, familia, escala, radio y `motion`: todo del tono. */
+  colors: unknown;
+  typography: unknown;
+  spacing: unknown;
+  radius: string;
+  dials: unknown;
+}
+
+/** Fila de `design_sector_templates`. */
+interface SectorRow {
+  sector: string;
+  bases: string[];
+  tones: string[];
+  business_sections: string[];
+}
+
+/** Un radio que el tema sabe pintar; la columna tiene el mismo CHECK. */
+function esRadio(v: string): v is Plantilla["radius"] {
+  return v === "square" || v === "rounded" || v === "pill";
+}
+
+/**
+ * Catálogo de plantillas (base × tono) y reglas de sector, en SOLO LECTURA.
+ *
+ * POR QUÉ EXISTE: el catálogo de `0028` vivía solo en código, y el job de diseño
+ * llamaba a `runFastDesign` sin `templates`: la rama de plantillas nunca se
+ * activaba y todo sitio real salía del preset viejo. Esto es la lectura que
+ * faltaba.
+ *
+ * La consulta une `design_templates` con `design_template_bases` y
+ * `design_template_tones` a propósito: la tupla de secciones/variantes sale de
+ * la BASE y la paleta, la familia tipográfica, el radio, la escala y el `motion`
+ * salen del TONO. Así una corrección de contraste en un tono no tiene que
+ * repetirse en las seis filas que lo usan.
+ *
+ * Sin RLS ni usuario, como `loadPresets`: `0028` concede SELECT a `app_platform`
+ * y no habilita RLS en estas tablas. Si faltan las tablas (base sin la migración
+ * aplicada) devuelve el catálogo vacío y el job sigue con el preset viejo; un
+ * error distinto de «tabla inexistente» sí sube, porque no es lo mismo una base
+ * sin migrar que una consulta rota.
+ */
+export async function loadTemplates(pool: pg.Pool): Promise<CatalogoDePlantillas> {
+  let filas: TemplateRow[];
+  let reglas: SectorRow[];
+  try {
+    const plantillas = await pool.query<TemplateRow>(
+      `SELECT t.id, t.base_id, t.tone_id, t.name, t.summary,
+              b.sections, tn.colors, tn.typography, tn.spacing, tn.radius, tn.dials
+       FROM design_templates AS t
+       JOIN design_template_bases AS b ON b.id = t.base_id
+       JOIN design_template_tones AS tn ON tn.id = t.tone_id
+       WHERE t.status = 'active' AND b.status = 'active'
+       ORDER BY t.base_id, t.tone_id`,
+    );
+    const sectores = await pool.query<SectorRow>(
+      "SELECT sector, bases, tones, business_sections FROM design_sector_templates ORDER BY sector",
+    );
+    filas = plantillas.rows;
+    reglas = sectores.rows;
+  } catch (e) {
+    if (!esTablaInexistente(e)) throw e;
+    console.warn("design_templates_missing", { reason: "tabla inexistente: se diseña con el preset viejo" });
+    return { templates: [], sectores: {} };
+  }
+
+  const templates: Plantilla[] = [];
+  for (const row of filas) {
+    // Una fila con base o tono fuera del catálogo no se puede adaptar: se omite
+    // en vez de fabricar una plantilla que las reglas no saben componer.
+    if (!esBaseId(row.base_id) || !esTonoId(row.tone_id) || !esRadio(row.radius)) continue;
+    const baseId: BaseId = row.base_id;
+    const tonoId: TonoId = row.tone_id;
+    templates.push({
+      id: row.id,
+      baseId,
+      tonoId,
+      name: row.name,
+      summary: row.summary,
+      // La tabla no guarda keywords: salen del catálogo de código.
+      keywords: keywordsDePlantilla(baseId, tonoId),
+      colors: row.colors as Plantilla["colors"],
+      typography: row.typography as Plantilla["typography"],
+      spacing: row.spacing as Plantilla["spacing"],
+      radius: row.radius,
+      dials: row.dials as Plantilla["dials"],
+      sections: row.sections as Plantilla["sections"],
+    });
+  }
+
+  const sectores: ReglasPorSector = {};
+  for (const row of reglas) {
+    if (!esSector(row.sector)) continue;
+    const regla: ReglasDeSector = {
+      // Los ids desconocidos se filtran: `plantillasCompatibles` los ignora de
+      // todas formas, y así la regla que se aplica es la que se puede cumplir.
+      bases: row.bases.filter(esBaseId),
+      tonos: row.tones.filter(esTonoId),
+      secciones: row.business_sections.filter(esTipoDeSeccion),
+    };
+    sectores[row.sector] = regla;
+  }
+
+  return { templates, sectores };
+}
+
+/** ¿El error es «esa tabla no existe» (42P01)? La base aún sin migrar. */
+function esTablaInexistente(e: unknown): boolean {
+  return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "42P01";
 }
 
 /**
@@ -265,6 +402,8 @@ export function pgDesignDeps(pool: pg.Pool, opts: PgDesignOptions): DesignDeps {
     loadDraft: (userId, siteId) => loadDraft(pool, userId, siteId),
 
     loadPresets: () => loadPresets(pool),
+
+    loadTemplates: () => loadTemplates(pool),
 
     saveCheckpoint: (input) => saveCheckpoint(pool, input),
 

@@ -45,9 +45,63 @@ export {
 
 export { classifyShape, type SiteShape } from "./classify.js";
 
-export { SECTORS, sectorForBrief, type Sector } from "./sector.js";
+export { SECTORS, esSector, sectorForBrief, type Sector } from "./sector.js";
 
 export { presetByKeywords, presetBySite, type FallbackReason } from "./preset-choice.js";
+
+export {
+  BASES,
+  PLANTILLAS,
+  TIPOS_DE_SECCION,
+  REGLAS_SECTOR,
+  SECTORES,
+  TONOS,
+  basePorId,
+  diferenciaEstructural,
+  esBaseId,
+  esCompatible,
+  esTipoDeSeccion,
+  esTonoId,
+  plantillaPorId,
+  keywordsDePlantilla,
+  plantillasCompatibles,
+  presetDePlantilla,
+  reglasDeSector,
+  tonoPorId,
+  type Base,
+  type BaseId,
+  type Plantilla,
+  type ReglasDeSector,
+  type ReglasPorSector,
+  type SeccionDeBase,
+  type TipoDeSeccion,
+  type Tono,
+  type TonoId,
+} from "./plantillas.js";
+
+export {
+  INVERTIBLES,
+  POLITICA_ADAPTACION,
+  RECORTE_MOTION,
+  VARIANTE_INVERTIDA,
+  adaptarPlantilla,
+  incumplimientosDePolitica,
+  type Adaptacion,
+  type ClaveDeAjuste,
+  type EntradaAdaptacion,
+  type SeccionAdaptada,
+} from "./adaptacion.js";
+
+export {
+  elegirPlantilla,
+  plantillaPorKeywords,
+  plantillaPorSitio,
+  trazaDePlantilla,
+  type EleccionPlantilla,
+  type EntradaEleccion,
+  type MotivoPlantilla,
+  type TrazaPlantilla,
+} from "./seleccion-plantilla.js";
 
 export { productForBrief } from "./product.js";
 
