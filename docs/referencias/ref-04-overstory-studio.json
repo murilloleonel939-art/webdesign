@@ -1,0 +1,396 @@
+{
+  "slug": "overstory-studio",
+  "url": "https://kedhar-components.pages.dev/#overstory-studio-landing/autumn",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing",
+  "sectores": [
+    "despacho",
+    "neutro"
+  ],
+  "sectoresMotivo": "Es la landing de un estudio de diseño e ingeniería que vende sprints y suscripciones a fundadores de SaaS (manifiesto, servicios, casos con métrica, proceso, precios y preguntas), una estructura que sirve a cualquier despacho profesional y cuyo tono de producto sirve al sector tecnológico.",
+  "composicion": {
+    "secciones": [
+      "cabecera flotante en píldora de 1240x60 px (radio 999 px, backdrop-filter blur(16px) saturate(1.3)) sobre la foto; al salir del hero el atributo data-solid la vuelve sólida con color-mix(paper 72%) y sombra 0 10px 40px -18px rgba(10,20,8,.35)",
+      "hero de 2070 px (230svh) con escenario sticky de 900 px y la foto de la copa de los árboles al fondo: píldora de estado de 243.98x35.5 px, titular de 70.56 px en 2 líneas (587.94x152.38 px), 5 logotipos de cliente y la marca de scroll de 311.44x40 px a 11 px con tracking 0.2em",
+      "manifiesto: párrafo de 59.04 px y 5 líneas (1144x336.94 px) con una píldora de gráfico en línea de 112.17x54.31 px (#a5451a) y tres avatares de 54.31 px (#f1b24a, #a9c6e4, #e8c58c), y cuatro cifras en rejilla de 4 columnas con 28 px de hueco (dd de 66 px tabular, dt de 14 px)",
+      "servicios: acordeón de 5 filas de 120.39 px con rejilla 70px/1fr/auto/40px, filetes de 1 px al 12% de tinta y vista previa flotante de 240x160 px (radio 16 px) que aparece al pasar el ratón",
+      "trabajo: pista horizontal de 3788 px con 4 tarjetas de 760x530 px (radio 28 px, borde 1 px, arte con degradado radial 120% 90% at 80% 10%) y una quinta tarjeta ámbar de 440x530 px; hueco de 28 px y primera tarjeta a 148 px del borde",
+      "proceso: columna de árbol SVG de 373.33x560 px en sticky (top max(100px,-280px + 50svh)) frente a 4 pasos de 560 px de alto, con el paso activo a opacidad 1 y el resto a 0.28",
+      "testimonio: banda verde bosque (#0e1a10) de 871.06 px con la misma foto rotada 180° y filtrada (blur(2px) brightness(.34) saturate(1.1) sepia(.35) hue-rotate(-18deg)), cita de 56.16 px, atribución de 15 px y control de tres puntos con filete de 1 px",
+      "precios: 3 planes de 368x473.72 px con 20 px de hueco (radio 26 px, relleno interior a 25 px y margen 1.5 px); el central va en #0e1a10 con la etiqueta ámbar 'Most chosen' y un anillo cónico girando a 6 s",
+      "preguntas: rejilla 0.9fr/1.1fr (469.44 px y 573.77 px) con tarjeta blanca de 469.44x138.5 px (radio 22 px) y acordeón de 5 filas de 87.5 px",
+      "cierre de 1710 px con escenario sticky de 900 px, la foto otra vez a sangre y el titular de 86.4 px en 2 líneas más dos botones (44 px de alto, radio 999 px)",
+      "pie verde bosque de 727.33 px: boletín con etiqueta de 28.8 px, 4 columnas de enlaces (13 px de rótulo y 15 px de enlace), la marca a 295.2 px que ocupa 1440x253.86 px y el filete inferior de 1 px al 12%"
+    ],
+    "rasgos": [
+      "un solo ancho de contenido: contenedor de 1240 px con 48 px de relleno lateral, es decir 1144 px útiles y 148 px de margen respecto al viewport de 1440 px; no hay rejilla global de 12 columnas sino rejillas por sección de 4 (cifras y pie), 3 (planes) y 2 (proceso y preguntas)",
+      "cada sección de papel respira 170 px arriba y abajo (clamp(90px,12vw,170px); el manifiesto arranca con 129.6 px), así que el documento mide 15782 px con movimiento y 11823 px con prefers-reduced-motion: el ritmo lo dan el aire y los filetes de 1 px, no fondos alternos",
+      "solo dos bandas oscuras rompen el papel #f4f6f0 (el testimonio de 871.06 px y el pie de 727.33 px) y solo dos momentos van a sangre con foto (hero de 2070 px y cierre de 1710 px)",
+      "las cifras se separan con un filete de 1 px al 20% de tinta sobre cada columna (265 px de ancho) y usan font-variant-numeric tabular, con el número a 66 px y la leyenda a 14 px en #4b5546",
+      "los índices de sección son 'kickers' de tres piezas: '( 01 )' a 13 px/600 en #a5451a tabular, el rótulo a 13 px/500 en #4b5546 y 14 px de hueco entre ambos, siempre 22 px por encima del titular",
+      "el ancho se rompe en la pista de trabajo, que mide 3788 px y se recorre en horizontal dentro de un escenario sticky de 900 px mientras el documento sigue bajando",
+      "la foto de la copa se repite con tres tratamientos distintos: natural en el hero con viñeta radial rgba(8,18,4) al 30%, invertida y oscurecida al 34% de brillo en el testimonio, y a sangre otra vez en el cierre"
+    ],
+    "ritmo": "Alterna claro y oscuro en bloques largos: cinco secciones de papel #f4f6f0 de 913 a 2769 px (manifiesto 913.03, servicios 1295.33, proceso 2769.05, precios 1236.09, preguntas 942) separadas por 170 px de aire constante y filetes de 1 px al 12% de tinta; dos bandas verdes #0e1a10 a ancho completo (testimonio 871.06 y pie 727.33) cortan la secuencia, y tres momentos se llevan la pantalla entera (hero 2070, trabajo 3248 y cierre 1710) hasta sumar 15782 px. La densidad es baja —una idea y un titular por bloque, con 3 a 5 elementos— y el ancho solo se rompe dos veces: la pista horizontal de 3788 px y la marca del pie, que ocupa los 1440 px."
+  },
+  "reticula": {
+    "columnas": 4,
+    "margenPx": 48,
+    "medidaCh": 61,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Inter Display (respaldo Inter, SF Pro Display, -apple-system, Segoe UI, Helvetica Neue, Arial), pesos 500 y 600",
+      "cuerpo: Inter Display (la misma familia, pesos 400 y 500)",
+      "acento serif: Bodoni Moda (respaldo Didot, Bodoni 72, Playfair Display, Libre Caslon Display, Times New Roman) en 400, solo para una palabra del titular y para los nombres de los pasos del proceso"
+    ],
+    "tamanosPx": [
+      295.2,
+      86.4,
+      70.56,
+      66.24,
+      66,
+      60.48,
+      59.04,
+      56.16,
+      54.72,
+      51.84,
+      48.96,
+      43.2,
+      28.8,
+      24,
+      23,
+      22,
+      21.6,
+      18.72,
+      16,
+      14.5,
+      13
+    ],
+    "razonDeEscala": 1.06,
+    "pesos": [
+      "400 en el cuerpo, las leyendas, las preguntas del acordeón y la serif de acento",
+      "500 en todos los titulares, las cifras, los enlaces de la cabecera y los precios",
+      "550 en los botones y en la marca de scroll en mayúsculas",
+      "600 en la marca de la cabecera, los índices '( 01 )', los nombres de cliente y las iniciales de los avatares",
+      "650 en las iniciales de los avatares del manifiesto",
+      "700 en los cinco logotipos de cliente del hero"
+    ],
+    "tracking": "titular a -0.04em (-2.8224 px a 70.56 px) con interlínea 1.06; h2 a -0.045em (-2.9808 px a 66.24 px) con interlínea 1.02; párrafo grande a -0.04em (-2.3616 px a 59.04 px) e interlínea 1.14; cifras a -0.05em (-3.3 px a 66 px) con interlínea 1; cuerpo de 18.72 px sin tracking y con interlínea 1.5 (28.08 px); índices a +0.02em (0.26 px) y marca de scroll en mayúsculas a 0.2em (2.2 px a 11 px); la marca del pie aprieta hasta -0.07em (-20.664 px a 295.2 px) con interlínea 0.8. El tamaño de titular se calcula con clamp() y vw (38px/4.9vw/82px, 34px/4.6vw/68px, 28px/4.1vw/62px...), así que la escala respira con el ancho de la ventana."
+  },
+  "color": {
+    "fondo": "#f4f6f0",
+    "tinta": "#10150d",
+    "acentos": [
+      "#a5451a",
+      "#f1b24a",
+      "#c9702a",
+      "#0e1a10"
+    ],
+    "neutros": "cuatro pasos medidos como variables: papel #f4f6f0, tarjeta #ffffff, texto secundario #4b5546 y filete rgba(16,21,13,.12); encima, la niebla #e6eff5 de los mockups y el verde bosque #0e1a10 de las bandas oscuras, cuyo texto es #edf1e6 al 100% en los titulares y al 50-65% en rótulos y pie.",
+    "estrategia": "papel cálido casi neutro con tinta casi negra y dos acentos con funciones separadas: el óxido #a5451a en cifras, índices e iconos, y el ámbar #f1b24a en acciones y etiquetas; el color real lo aportan la foto de la copa de los árboles, las hojas del árbol del proceso (27 rellenos en #f1b24a, 23 en #a5451a y 14 en #c9702a) y los cuatro degradados radiales de las tarjetas de obra (#cfe3d8/#86b49a, #e9e2cf/#c9a865, #d4e0ee/#7d9cc4, #e6d9e4/#b48aa8)."
+  },
+  "detalle": [
+    "tarjetas de obra: radio 28 px, borde 1 px rgba(16,21,13,.12), fondo #ffffff, arte con radial-gradient(120% 90% at 80% 10%, var(--t1), var(--t2)) y un 'sol' de 220x220 px en radial-gradient(rgba(255,255,255,.75), transparent 70%) que se desplaza a translate(-40px,30px) scale(1.3) en hover (1.2 s cubic-bezier(.2,.8,.2,1))",
+    "planes: radio 26 px con relleno interior a 25 px separado por 1.5 px de margen; el destacado invierte a #0e1a10 con texto #edf1e6 y añade un anillo de conic-gradient(from 0deg, transparent 0 70%, #f1b24a 85%, transparent) a inset -60% girando 6 s lineales, más un halo radial de 300 px que sigue al cursor por --mx/--my al 30% de ámbar",
+    "botones: 44 px de alto (56 px en la variante xl), radio 999 px, 20 px de relleno lateral, 14.5 px/550, flecha de 15 px que se desplaza translateX(4px) en hover; las variantes son tinta sobre papel, contorno de 1 px rgba(16,21,13,.12) y ámbar #f1b24a con sombra 0 12px 34px -10px al pasar el ratón",
+    "cabecera: píldora de 1240x60 px con borde 1px rgba(255,255,255,.5) y fondo rgba(255,255,255,.3) sobre la foto; los enlaces van en un segundo grupo de 378.92x45.75 px con 4 px de relleno, fondo rgba(14,22,10,.26), inset 0 0 0 1px rgba(255,255,255,.14) y blur(14px) saturate(1.2)",
+    "filetes: 1 px al 12% de tinta entre filas; las columnas de cifras usan un filete de 1 px en #10150d al 20% y el filete del pie baja a rgba(237,241,230,.12); no hay bordes de sección ni sombras ambiente en las tarjetas claras",
+    "filas de servicio: fondo de hover color-mix(soft 26%, transparent) que entra con scaleY(0 -> 1) desde abajo en 0.55 s cubic-bezier(.7,0,.2,1) y título que se desplaza 14 px a la derecha en 0.6 s",
+    "tratamiento de foto: viñeta propia con radial-gradient(120% 95% at 50% 48%, rgba(8,18,4,0) 52%, rgba(8,18,4,.3)) y linear-gradient(rgba(8,18,4,.22), transparente 16%, transparente 80%, rgba(8,18,4,.3)); el testimonio invierte la foto con rotate(180deg) y le añade los filtros de temporada",
+    "pie: marca de 295.2 px con tracking -20.664 px y altura de línea 236.16 px sobre #0e1a10, y un filete superior de 1 px rgba(237,241,230,.12) para la barra de 13.5 px",
+    "avatares y píldoras de datos: círculos de 54.31 px en #f1b24a, #a9c6e4 y #e8c58c; la píldora de gráfico mide 1.9em de ancho con 0.16em/0.26em de relleno en #a5451a sobre #f1b24a",
+    "árbol del proceso: SVG de 360x540 de viewBox con 81 nodos, tronco y ramas en trazo #4a3020 de 9 px con linecap redondo, 63 hojas en tres rellenos (#f1b24a, #a5451a y #c9702a), un sol de 26 px de radio en #f1b24a al 80% y una sombra de suelo en elipse de 130x12 px al 12% de tinta; cada rama se dibuja con pathLength 1 y stroke-dasharray 1 gobernado por stroke-dashoffset"
+  ],
+  "movimiento": {
+    "tipo": "scroll-driven por JS (0 animaciones con animation-timeline: el zoom del hero y la pista llevan animation-name none y animation-timeline auto, con will-change transform, así que los valores los escribe un listener de scroll)",
+    "libreria": "ninguna externa: un único bundle /assets/index-Cd3leMkF.js con keyframes propios (ovs-in, ovs-breathe, ovs-sway, ovs-pulse, ovs-drip, ovs-dap, ovs-prog, ovs-spin) más 29 reglas con transition; no hay gsap, ScrollTrigger, motion, lenis, swiper, embla ni aos en los scripts servidos",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "zoom de la foto del hero, de 1.00 a 2.5 con rotate(6deg): medido a 300 px = 1.024, a 600 = 1.196, a 900 = 1.671, a 1100 = 2.214, a 1400 = 2.477 y estabilizado en 2.5 desde los 1700 px",
+        "disparo": "scroll",
+        "propiedad": "transform",
+        "duracionMs": 0,
+        "curva": "interpolación por px de scroll, con arranque suave entre 0 y 450 px",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "desvanecido de la copia del hero: opacity 1 -> 0 y scale 1 -> 0.92 con translateY 0 -> -144 px; medido a 300 px op 0.8373, a 600 op 0.1552 y a 900 op 0",
+        "disparo": "scroll",
+        "propiedad": "opacity + transform",
+        "duracionMs": 0,
+        "curva": "lineal por px de scroll en 900 px de recorrido",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "pista horizontal de 3788 px: 0 -> -620.50 px a 4900, -1220.45 px a 5500, -1820.95 px a 6100, -2346.73 px a 6700 y -2348 px desde 7526 (2422 px de scroll para 2348 px de recorrido)",
+        "disparo": "scroll",
+        "propiedad": "transform: translateX",
+        "duracionMs": 0,
+        "curva": "casi 1:1 con el scroll dentro de un escenario sticky de 900 px",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "barra de navegación que se esconde al bajar (translateY -92.4 px) y vuelve al subir (none), medida a 600, 7500 y 14821 px bajando y en none a 4000 px subiendo",
+        "disparo": "scroll",
+        "propiedad": "transform",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "pasos del proceso: los 4 a opacidad 0.28 y el activo a 1, con el árbol SVG de 373x560 px en sticky a top 170 px",
+        "disparo": "scroll",
+        "propiedad": "opacity",
+        "duracionMs": 0,
+        "curva": "cambio por tramos, sin transición declarada en .ovs-step",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "entrada de los mockups de las tarjetas de obra (transform 900 ms, 4 instancias vivas al medir)",
+        "disparo": "carga",
+        "propiedad": "transform",
+        "duracionMs": 900,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "balanceo de la capa de la foto (ovs-sway: rotate -0.45deg a 0.5deg con scale 1.005 a 1.012)",
+        "disparo": "intervalo",
+        "propiedad": "transform",
+        "duracionMs": 9000,
+        "curva": "linear, infinita",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "hojas cayendo en perspectiva (ovs-dap: translate de 60,40 a -40,70 px con scale 1.15 a 0.9)",
+        "disparo": "intervalo",
+        "propiedad": "transform",
+        "duracionMs": 12000,
+        "curva": "linear, infinita; las 4 hojas medidas duran 12000, 15000, 18000 y 23000 ms",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "pulso del punto verde de estado (ovs-pulse: box-shadow de 0 a 9 px en rgba(76,187,63,.55))",
+        "disparo": "intervalo",
+        "propiedad": "box-shadow",
+        "duracionMs": 2200,
+        "curva": "linear, infinita",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "goteo de la marca de scroll (ovs-drip: top 0 -> 110%)",
+        "disparo": "intervalo",
+        "propiedad": "top",
+        "duracionMs": 2200,
+        "curva": "linear, infinita",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "anillo cónico del plan destacado girando (ovs-spin: rotate 1turn, inset -283.03 px -219.59 px)",
+        "disparo": "intervalo",
+        "propiedad": "transform",
+        "duracionMs": 6000,
+        "curva": "linear, infinita",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "barra de progreso del proceso (ovs-prog: scaleX 0 -> 1)",
+        "disparo": "scroll",
+        "propiedad": "transform",
+        "duracionMs": 7000,
+        "curva": "linear, 1 iteración",
+        "retardoEntreMs": 0
+      }
+    ]
+  },
+  "queNosFalta": [
+    "Titular con una palabra en otra familia: 'Seed' va en Bodoni Moda 400 a 70.56 px dentro de una frase en Inter Display 500 a 70.56 px con tracking -0.04em, es decir dos familias mezcladas en la misma línea.",
+    "Escalera de 11 tamaños de titular entre 43.2 y 70.56 px resueltos con clamp() y vw (38px/4.9vw/82px, 34px/4.6vw/68px, 34px/3.8vw/56px, 30px/3vw/44px...), no con una escala fija en px.",
+    "Bloque de cifras con filete de 1 px al 20% de tinta sobre cada columna de 265 px, número a 66 px tabular con tracking -0.05em y leyenda a 14 px, en rejilla de 4 columnas con 28 px de hueco.",
+    "Marca del pie a 295.2 px (clamp(80px,20.5vw,330px)) con peso 600, tracking -0.07em e interlínea 0.8, que sangra hasta los 1440 px del viewport.",
+    "Zoom de la foto de cabecera atado al scroll de 1.00 a 2.45 en 1170 px de recorrido dentro de un escenario sticky de 900 px, más el desvanecido de la copia hasta opacidad 0.",
+    "Pista horizontal de 3788 px con tarjetas de 760x530 px y 440x530 px, 28 px de hueco y primera tarjeta a 148 px, recorrida -2348 px mientras el documento sigue bajando."
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 0,
+      "aSangre": 0,
+      "enCaja": 0,
+      "porSeccion": {
+        "hero": "2 canvas que pintan la foto de la copa (1600x900 a 1533x962 px y 800x450 a 1587x992 px) y 19 svg entre marca, flechas y hojas que caen",
+        "manifiesto": "nada: avatares y píldora de gráfico en CSS, 0 svg y 0 canvas",
+        "servicios": "nada: 0 svg y 0 canvas; el relleno de hover es un pseudo-elemento",
+        "trabajo": "7 svg de interfaz dentro de los mockups de las 5 tarjetas; 0 canvas y 0 fotos",
+        "proceso": "1 svg de árbol de 373x560 px con 70 nodos (path, line, circle) en sticky; 0 canvas",
+        "testimonio": "1 foto de fondo de 1613x976 px (ratio 1.65) y 3 svg de atribución y control",
+        "precios": "nada: 3 tarjetas y un anillo conic-gradient; 0 svg y 0 canvas",
+        "preguntas": "nada: acordeón y tarjeta de contacto en HTML; 0 svg y 0 canvas",
+        "cierre": "2 canvas con la misma copa ampliada (3887x2654 px y 5190x3244 px) y 2 svg",
+        "pie": "1 svg de marca social; 0 canvas"
+      },
+      "proporciones": [
+        "16:9 en los dos lienzos base de la copa: 1600x900 px y 800x450 px de buffer",
+        "1.65 en la foto del testimonio: 1613x976 px con background-size cover",
+        "1.46 y 1.60 en los lienzos del cierre: 3887x2654 px y 5190x3244 px (la misma foto ya escalada por el zoom)"
+      ],
+      "tratamiento": "No hay ni una etiqueta <img> en el documento: la copa de los árboles se pinta en 4 canvas (2 en el hero, 2 en el cierre) y el testimonio es el único elemento con foto en background-image, medida con background-size cover al 50% 50% y el filtro blur(2px) brightness(.34) saturate(1.1) sepia(.35) hue-rotate(-18deg) sobre un rotate(180deg). Encima de los canvas va una viñeta radial rgba(8,18,4) al 30% y un degradado lineal que oscurece el 22% superior y el 30% inferior; las tarjetas de obra no usan foto sino degradados radiales. Ningún medio lleva loading=lazy porque no hay imágenes que cargar.",
+      "lazy": false
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "hover en enlace de la barra",
+      "donde": "píldora de navegación, enlace 'Work' con scroll a 0",
+      "detalle": "el :hover se marca correctamente (matches(':hover') = true) pero la opacidad se queda en 0.92: sobre la foto manda la regla .ovs-root[data-photo]:not([data-solid]) .ovs-links a, así que la subida a 1 solo ocurre cuando la barra ya es sólida. Transiciones declaradas: opacity 0.3s y background 0.4s; padding 8px 14px y radio 999 px."
+    },
+    {
+      "tipo": "hover en fila de servicio",
+      "donde": "5 filas de 120 px del acordeón de servicios",
+      "detalle": "fila marcada como :hover; el relleno se pinta en el pseudo-elemento ::after con transform 0.55s cubic-bezier(.7,0,.2,1) y el título se desplaza 14 px en 0.6s cubic-bezier(.2,.8,.2,1); el filete ::before mide rgba(16,21,13,.12). La vista previa flotante (.ovs-svc-prev, 240x160 px) siguió en opacity 0 y visibility hidden tras dos intentos con Input.dispatchMouseEvent: no medido."
+    },
+    {
+      "tipo": "clic en el acordeón de preguntas",
+      "donde": "sección de preguntas, a 12500 px de scroll",
+      "detalle": "clic físico con mousePressed y mouseReleased: queda 1 fila abierta (aria-expanded=true), la sección mantiene 942 px y el documento sigue en 15782 px, es decir que la apertura no altera la altura de la página."
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "viewport de 390x844",
+      "detalle": "el burger de 42x42 px está en (346,42) y es lo único visible junto al logotipo; al clicar, aria-expanded pasa a true y aparece 1 capa con role=dialog. El documento móvil mide 13727 px, el hero 1941 px y solo 1 enlace ('Understory') queda visible en la barra."
+    },
+    {
+      "tipo": "scroll como interacción",
+      "donde": "hero, pista de trabajo y proceso",
+      "detalle": "a 900 px de scroll la copia del hero ya está en opacidad 0 y scale 0.92; a 6700 px la pista horizontal ha llegado a -2346.73 px de sus -2348 px finales; en el proceso los 4 pasos se leen a opacidad 0.28 y solo el activo sube a 1."
+    }
+  ],
+  "navegacion": {
+    "posicion": "sticky, top 0, altura 84 px con margin-bottom -84 px para no empujar el contenido",
+    "alCargar": "sobre la foto: píldora interior de 60 px transparente (background rgba(0,0,0,0)), sin sombra y sin backdrop-filter, con borde 1px rgba(255,255,255,.5) y radio 999 px; los enlaces quedan a opacidad 0.92 por la regla de data-photo",
+    "alDeslizar": "a partir de ~100 px el atributo data-solid la vuelve sólida: fondo color-mix al 72% del papel (medido como oklab .9699 .72), box-shadow rgba(10,20,8,.35) 0 10px 40px -18px, backdrop-filter blur(18px) saturate(1.4) y borde rgba(16,21,13,.12); al bajar se esconde con translateY(-92.4 px) y al subir vuelve a translateY(0), con transición de 0.6s cubic-bezier(.2,.8,.2,1)",
+    "seccionActiva": "enlace marcado con [data-on]: opacidad 1 y fondo color-mix(currentcolor 9%, transparent)",
+    "hover": "opacity 0.3s y background 0.4s; en el hero el hover no sube la opacidad (se queda en 0.92 por la regla de foto) y sí llega a 1 con la barra sólida",
+    "movil": "a 390x844 solo se ve el logotipo y un burger de 42x42 px que abre una capa role=dialog con aria-expanded=true; la barra mantiene sus 84 px de alto",
+    "cta": "'Book a call' en la barra, 14.5 px/500 con radio 999 px; el hero no lleva botón, solo la marca 'SCROLL TO RISE ABOVE THE TREES'",
+    "alturaPx": 84,
+    "fondo": "píldora de 1240 px de ancho máximo y 60 px de alto, radio 999 px; translúcida con borde blanco al 50% sobre la foto y color-mix al 72% del papel con blur(18px) saturate(1.4) cuando es sólida",
+    "ancho": "1440 px de viewport con max-width 1240 px centrado"
+  },
+  "secciones": [
+    {
+      "nombre": "cabecera y hero",
+      "alturaPx": 2070,
+      "fondo": "foto de la copa de los árboles pintada en canvas con viñeta radial rgba(8,18,4) al 30% y degradado lineal al 22% arriba y 30% abajo",
+      "contenido": "píldora de estado 'Two seats left for the winter cohort', titular de 70.56 px en 2 líneas con 'Seed' en Bodoni Moda, prueba social 'Trusted by fast growing startups' con los 5 logotipos (watchup, Salesive, ScribeAI, Salesbase, Venn) y la marca de scroll",
+      "medios": "2 canvas (1600x900 y 800x450 de buffer) y 19 svg; las hojas que caen son divs .ovs-fall de 22 a 31 px con opacidad 0.9",
+      "comportamiento": "escenario sticky de 900 px dentro de 2070 px: la copia se desvanece a opacidad 0 a los 900 px de scroll mientras la foto escala de 1.00 a 2.5 con rotate(6deg)",
+      "interaccion": "hover en los enlaces de la barra; el hero en sí no tiene botones",
+      "textos": "'Design and Eng For Seed Series A Startups.' / 'SCROLL TO RISE ABOVE THE TREES'",
+      "porQueFunciona": "La cabecera y el héroe ocupan 2070 px con escenario sticky de 900: la copia se desvanece a opacidad 0 a los 900 px de scroll mientras la foto escala de 1.00 a 2.5 con rotate(6deg). El titular de 70.56 px mezcla Inter Display 500 con «Seed» en Bodoni Moda 400, y esa sola palabra en otra familia es todo el gesto. La píldora de estado de 35.5 px hace de urgencia sin banner. Receta: palabra clave en otra familia como único gesto."
+    },
+    {
+      "nombre": "manifiesto",
+      "alturaPx": 913,
+      "fondo": "papel #f4f6f0",
+      "contenido": "párrafo grande a 59.04 px en tres tramos separados por los avatares MO, DR y PN; cierra la frase 'We take products from a napkin sketch to something people pay for, in weeks, not quarters, and we stay until it grows.'",
+      "medios": "nada: avatares y píldora de gráfico en CSS",
+      "comportamiento": "estático; el bloque entra con el keyframe ovs-in (opacidad 0 y 30 px de desplazamiento)",
+      "interaccion": "ninguna medida",
+      "textos": "'We are a senior design and engineering crew for SaaS founders.' / 'We take products from a napkin sketch to something people pay for, in weeks, not quarters, and we stay until it grows.'",
+      "porQueFunciona": "Párrafo de 59.04 px en cinco líneas y 1144 px de ancho, partido por tres avatares de 54.31 px: el tamaño de lectura grande y la interrupción de los círculos impiden que el bloque se lea como texto de relleno. Las cuatro cifras en rejilla con filete al 20 % y tipografía tabular convierten la promesa en dato, a 66 px el número y 14 px la leyenda. Receta: interrumpir el párrafo con avatares y cerrar con cifras tabulares."
+    },
+    {
+      "nombre": "servicios",
+      "alturaPx": 1295,
+      "fondo": "papel #f4f6f0 con filetes de 1 px al 12% de tinta",
+      "contenido": "titular de sección y acordeón de 5 filas medidas a 120, 120, 120, 120 y 121 px: Brand & Identity (2 to 3 weeks), Product Design (3 to 6 weeks), Marketing Sites (2 to 4 weeks), Engineering (Ongoing) y Design Systems (3 to 5 weeks), cada una con su descripción y 3 o 4 etiquetas",
+      "medios": "nada: el relleno de hover es un pseudo-elemento",
+      "comportamiento": "sin movimiento propio; el peso lo llevan los filetes y el hover",
+      "interaccion": "hover de fila verificado (:hover true) con relleno en ::after a 0.55s y título desplazado 14 px a 0.6s; la vista previa flotante de 240x160 px no llegó a mostrarse en dos intentos",
+      "textos": "'One team for the brand, the product and the code behind it.' / sin CTA propio",
+      "porQueFunciona": "Acordeón de cinco filas de 120 px con rejilla 70px/1fr/auto/40px y filetes de 1 px al 12 %: la sección se sostiene en líneas y no en tarjetas, y por eso 1295 px no pesan. El hover pinta el relleno con scaleY de 0 a 1 en 0.55 s y desplaza el título 14 px, detalle que basta porque no hay otro estímulo; la vista previa de 240x160 px no llegó a verse. Receta: sostenerse en filetes y no en tarjetas. Defecto: la vista previa no llegó a verse."
+    },
+    {
+      "nombre": "trabajo",
+      "alturaPx": 3248,
+      "fondo": "#f4f6f0 a sangre con la pista de tarjetas",
+      "contenido": "5 tarjetas en una pista de 3788 px: 4 de 760x530 px (ScribeAI, Salesive, watchup, Venn) y una quinta de 440x530 px que cierra con 'Your product, next' y 'Start a project'; contador '01 / 05' y el dominio de cada caso encima",
+      "medios": "7 svg de interfaz dentro de los mockups; degradados radiales en lugar de fotos",
+      "comportamiento": "pista horizontal con escenario sticky de 900 px: recorre de 0 a -2348 px mientras el documento baja de 4278 a 7526 px; entre los 4900 y los 6100 px de scroll las tarjetas se miden a 816 px de ancho y vuelven a 760 px al final del recorrido",
+      "interaccion": "hover sobre las tarjetas declarado en CSS (el 'sol' se desplaza a translate(-40px,30px) scale(1.3) en 1.2s) pero no remedido en esta pasada",
+      "textos": "'Products we helped grow.' / 'Your product, next' y 'Start a project' en la quinta tarjeta",
+      "porQueFunciona": "El trabajo se monta en una pista de 3788 px recorrida -2348 px dentro de un sticky de 900: romper el ancho es el único modo de que cinco casos con la misma ficha no se lean como lista. Las tarjetas de 760x530 px usan degradados radiales en vez de fotos, así que el color hace de captura de producto, y la quinta de 440x530 px cierra con «Your product, next». Receta: romper el ancho para que cinco fichas no se lean como lista."
+    },
+    {
+      "nombre": "proceso",
+      "alturaPx": 2769,
+      "fondo": "papel #f4f6f0",
+      "contenido": "titular 'From seed to canopy in eight weeks.' y 4 pasos de 560 px: 01 Seed (Discovery, week 0 to 1), 02 Sapling (Design, weeks 1 to 3), 03 Branch (Build, weeks 3 to 7) y 04 Canopy (Launch & grow, week 8 onward)",
+      "medios": "1 svg de árbol de 373x560 px con 70 nodos de path, line y circle",
+      "comportamiento": "el árbol va en sticky a top 170 px frente a los pasos; el paso activo se lee a opacidad 1 y los otros tres a 0.28",
+      "interaccion": "ninguna medida más allá del scroll",
+      "textos": "'From seed to canopy in eight weeks.' / sin CTA",
+      "porQueFunciona": "Cuatro pasos de 560 px con el activo a opacidad 1 y el resto a 0.28 frente a un árbol SVG de 373x560 px en sticky: la metáfora se dibuja con 63 hojas en tres tonos y no con iconos, y la atenuación convierte una lista en una secuencia. Los 2769 px son el bloque de papel más largo y su jerarquía la sostiene el estado, no el tamaño. Receta: dibujar la metáfora con el árbol y atenuar el resto."
+    },
+    {
+      "nombre": "testimonio",
+      "alturaPx": 871,
+      "fondo": "verde bosque #0e1a10",
+      "contenido": "cita de Maya Okafor, CEO de ScribeAI: 'Overstory felt like hiring a senior product team overnight. We went from Figma chaos to a launched product in seven weeks, and raised our A on the back of it.'",
+      "medios": "1 foto de fondo de 1613x976 px con blur(2px) brightness(.34) saturate(1.1) sepia(.35) hue-rotate(-18deg) y rotate(180deg), más 3 svg",
+      "comportamiento": "estático, con la foto invertida como única textura",
+      "interaccion": "ninguna medida; el control de tres puntos que documenta la ficha previa no se remedió",
+      "textos": "cita de Maya Okafor, 'CEO, ScribeAI' / sin CTA",
+      "porQueFunciona": "Banda verde bosque #0e1a10 de 871 px con la misma foto del hero rotada 180° y degradada a 0.34 de brillo, sepia 0.35 y hue-rotate -18°: reutilizar el material invirtiéndolo da continuidad sin repetir imagen. La cita a 56.16 px es el cuerpo de texto más grande de la sección y la atribución a 15 px mantiene la distancia justa. Receta: reutilizar la foto del héroe invertida."
+    },
+    {
+      "nombre": "precios",
+      "alturaPx": 1236,
+      "fondo": "papel #f4f6f0",
+      "contenido": "3 planes de 368x474 px: Launch Sprint a $14,000 fixed, Product Partner a $9,800/month con la etiqueta 'Most chosen' en verde bosque, y Embedded Team a medida; cada uno con 4 viñetas y su CTA",
+      "medios": "nada: tarjetas con anillo conic-gradient de 6 s",
+      "comportamiento": "el plan central va en #0e1a10 y lleva el anillo girando en 6 s lineales con inset -283.03 px -219.59 px",
+      "interaccion": "ninguna medida en esta pasada",
+      "textos": "'Simple pricing. No surprises at the end of the month.' / 'Start a sprint' y los CTA de cada plan",
+      "porQueFunciona": "Tres planes de 368x473.72 px con 20 px de hueco y relleno interior separado por 1.5 px: la mecánica de doble borde hace que cada tarjeta parezca una pieza y no un contenedor. El central invierte a #0e1a10 con anillo cónico girando a 6 s y halo que sigue al cursor, exceso de estímulo para una decisión que se toma comparando dos columnas. Receta: doble borde como pieza. Defecto: el anillo y el halo sobran para comparar dos columnas."
+    },
+    {
+      "nombre": "preguntas",
+      "alturaPx": 942,
+      "fondo": "papel #f4f6f0",
+      "contenido": "titular, tarjeta de contacto a la izquierda ('Anything else, write to us. A founder answers every email.' con hello@understory.studio) y acordeón a la derecha cuya primera pregunta es 'How fast can you start?'",
+      "medios": "nada",
+      "comportamiento": "acordeón; queda 1 fila abierta y la sección mantiene sus 942 px",
+      "interaccion": "clic físico en una fila: aria-expanded=true sin cambio en la altura del documento (15782 px antes y después)",
+      "textos": "'Things founders ask us first.' / 'hello@understory.studio'",
+      "porQueFunciona": "Rejilla 0.9fr/1.1fr con tarjeta blanca de 469.44x138.5 px a la izquierda y acordeón de cinco filas de 87.5 px a la derecha: el reparto pone el correo antes que las dudas, lo que en una venta de servicio caro es la decisión correcta. Al abrir una fila la sección mantiene sus 942 px, así que la lectura no se descoloca. Receta: poner el correo antes que las dudas."
+    },
+    {
+      "nombre": "cierre",
+      "alturaPx": 1710,
+      "fondo": "#f4f6f0 con la copa otra vez a sangre",
+      "contenido": "'Let's grow something worth looking up at.' con el subtítulo 'Tell us what you are building. You will hear back from a founder within a day, with a plan and a price.'",
+      "medios": "2 canvas con la foto ampliada (3887x2654 px y 5190x3244 px) y 2 svg",
+      "comportamiento": "escenario sticky de 900 px dentro de 1710 px; repite el patrón del hero con la foto a sangre",
+      "interaccion": "2 botones medidos: 'Book an intro call' y el correo hello@understory.studio",
+      "textos": "'Let's grow something worth looking up at.' / 'Book an intro call' y 'hello@understory.studio'",
+      "porQueFunciona": "El cierre repite el patrón del hero con 1710 px y escenario sticky de 900, la copa a sangre y el titular a 86.4 px: la simetría con la apertura cierra el documento sin inventar un cierre distinto. Los dos botones de 44 px de alto son los únicos controles del final y la foto vuelve al estado natural, sin viñeta ni zoom. Receta: cerrar con la simetría de la apertura."
+    },
+    {
+      "nombre": "pie",
+      "alturaPx": 727,
+      "fondo": "verde bosque #0e1a10",
+      "contenido": "boletín 'Field notes, once a month.' con botón Subscribe, 4 columnas de enlaces (Studio, Company, Elsewhere y el correo), hora local 'Montreal 16:58', la marca Understory a 295.2 px y el filete inferior con © 2026 Understory Studio",
+      "medios": "1 svg de marca social",
+      "comportamiento": "estático; la marca ocupa el ancho completo del viewport",
+      "interaccion": "ninguna medida",
+      "textos": "'Field notes, once a month. What we learn shipping for startups.' / 'Subscribe' y 'Back to the canopy'",
+      "porQueFunciona": "Marca de 295.2 px con tracking -20.664 px e interlínea 236.16 px sobre #0e1a10, que sangra hasta los 1440 px del viewport: el nombre ocupa el ancho entero y convierte el pie en firma. Las cuatro columnas de enlaces a 13 y 15 px quedan casi invisibles frente a ese peso, y la hora local de Montreal añade un detalle de estudio pequeño. Receta: pie como firma con el nombre a sangre. Defecto: las columnas de enlaces quedan invisibles frente a ese peso."
+    }
+  ]
+}

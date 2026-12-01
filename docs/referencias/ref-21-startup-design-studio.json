@@ -1,0 +1,511 @@
+{
+  "slug": "startup-design-studio",
+  "url": "https://startup-design-studio-landing-page-v1.21st.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing personal de estudio de diseño y front-end (una sola persona) para fundadores de startups, con foto a sangre en el héroe y carrusel de testimonios a pantalla completa",
+  "funcion": {
+    "informar": "Es la ficha con el bloque de texto más largo de la serie reciente y sin ningún desplegable que lo esconda: la sección de intro ocupa 2369 px y encadena un h2 de dos líneas (920×180 px), un filete de 1 px que cruza los 1200 px de columna, una columna de texto de 420×264 px que responde a tres preguntas («Should you build in React, a site builder, or something else?», «How do you keep the interface consistent…», «When should you redesign…») y una rejilla de seis celdas de 600×558 px con tres tarjetas de servicio (Interface Design, Front-end Engineering, Launch & Growth), cada una con su lista numerada 01/02/03 o sus tres marcas de verificación y un párrafo de cierre de 14 px. El proceso se explica en tres pasos de 380×452 px con foto propia, y el precio en una lista de cinco filas de 1200×53 px con el importe real ($4,900) escrito en 57 px. En total, 1181 px de texto corrido y 3166 px de bloques con contenido escrito: casi el 55 % de la página informa.",
+    "captar": "Capta mucho y convierte en nada. Hay una llamada principal repetida tres veces («Book a Free Call» en el héroe de 238×65 px, otra idéntica de 238×65 px en el cierre y el enlace «Contact» de la cabecera) y los tres son el MISMO mailto: `mailto:kedhareswer.12110626@gmail.com`. No hay calendario, ni formulario de contacto, ni página de reserva: 15 de los 15 <a> del documento son mailto y el resto de las llamadas son botones con scroll interno («See How It Works» → 5110 px, la sección de precio). El único campo que se puede rellenar de verdad es el correo del boletín del pie, y no tiene action ni mensaje de confirmación. Captar, por tanto, se queda en una dirección de correo expuesta en el HTML.",
+    "mostrar": "Aquí está la fuerza de la página: 15 imágenes WebP, tres de ellas a sangre y a 1440×900 px (héroe y carrusel de testimonios), con 20 SVG de apoyo y 0 vídeo, 0 canvas y 0 librería gráfica. El héroe es una fotografía de estudio de 1512×945 px (archivo de 2000×1250, object-position 62% 50%) con un degradado negro al 50 % por debajo para que el titular de 72 px se lea, y el carrusel de testimonios son tres retratos a pantalla completa de 1440×900 px con un degradado lateral al 70 % que deja el texto en el 40 % izquierdo. El resto son fotos en caja de 600×558 px (rejilla de servicios), 380×421 px (pasos) y 387×265 px (trabajos).",
+    "vender": "Vende un único producto con un precio único y visible: «$4,900 Launch Sprint», anunciado con un antetítulo («Two-Week Launch Sprint»), una línea de encaje, cuatro prestaciones con marca de verificación y un quinto renglón que en realidad es una venta cruzada («Looking for continuous support? Move to a monthly design partnership…»). No hay planes, ni comparativa, ni garantía, ni facturación explicada, ni un botón de compra: el cierre de la sección es «Check Availability», que vuelve a ser el mismo mailto. La sección de precio es la única con fondo oscuro propio (#071c20) y ocupa 815 px, el 10 % de la página.",
+    "peso": "Mostrar domina en superficie: de los 7941 px, 2600 son fotografía a sangre (héroe 900, testimonios 900, cierre 800) y otros 1186 son fotos en caja, es decir, la mitad del documento es imagen. Informar ocupa los 2369 px de la intro más 941 de proceso y 815 de precio. Vender tiene 815 px con un precio real pero cero botón operativo. Captar se reduce a tres mailto iguales: es una página que enseña muy bien un trabajo y no ofrece ninguna vía para contratarlo dentro del propio sitio."
+  },
+  "textos": {
+    "titular": "Think Clearly. Build Fast. Ship with Care.",
+    "gancho": "El titular es un lema en tres tiempos de tres palabras, 72 px en KfSans con tracking −0,04 em (−2,88 px) y line-height 1, partido en dos líneas sobre la foto: «Think Clearly. Build Fast.» / «Ship with Care.» (caja de 806×144 px). No promete un resultado de negocio ni menciona el servicio: promete una forma de trabajar. Lo que aterriza el producto es la entradilla de 18 px en 300 sobre blanco al 70 %: «The fastest way to give your startup its interface, front-end, and launch site, so you can focus on growth.» (531×58 px, dos líneas). No hay antetítulo de confianza ni prueba social encima del titular; la única prueba social de la página está 3269 px más abajo, en el carrusel.",
+    "cta": [
+      "Book a Free Call",
+      "Book a Free Call",
+      "See How It Works",
+      "Check Availability",
+      "Get Started",
+      "Services",
+      "Process",
+      "Work",
+      "Pricing",
+      "Contact"
+    ],
+    "pruebaSocial": "Tres testimonios de 490×145 px sobre retrato a sangre, sin estrellas, sin logos y sin enlace a ninguna fuente. Y con el nombre en blanco: las atribuciones literales son «Client 1 / Founder», «Client 2 / Head of Product» y «Client 3 / Co-founder». El carrusel tiene cuatro diapositivas, pero la cuarta es un clon exacto de la primera (misma cita y mismo archivo t1.webp) para poder cerrar el bucle. No hay cifras, ni casos con métricas, ni logotipos de clientes en ninguna parte del documento.",
+    "cierre": "Banda de 800 px con una foto de montaña a sangre, dos degradados (uno superior que funde con el gris de la página al 20 %, otro inferior que aterriza en el verde-teal #071c20 al 77,8 %) y el texto centrado a partir de y 400: h2 de 57 px «Get Your Startup's Interface Right From Day One.» (733×114 px), línea de 16 px «Kedhareswer handles the craft. You focus on growth.» y la píldora blanca de 238×65 px «Book a Free Call» que es un mailto. Debajo, pie de 488 px sobre #071c20 con marca, lema, dos columnas de páginas, tres enlaces de contacto, y un formulario de boletín de 416×130 px (campo de 47 px y botón de 49 px «Get Started») que no envía nada y no responde."
+  },
+  "sectores": [
+    "despacho",
+    "servicios",
+    "neutro"
+  ],
+  "sectoresMotivo": "Es el sitio de una persona que vende diseño de interfaz y front-end a startups: no hay producto, hay servicio profesional, y el material gráfico es retrato y fotografía de personas trabajando, no de producto. El esqueleto (foto a sangre + titular de 72 px + rejilla de servicios 2×3 + tres pasos + precio único + trabajos + cierre con foto) sirve igual para una consultora, un estudio de arquitectura o un fotógrafo: la paleta es un gris frío #eeedf1 con un lavanda #bdbbfa de acento y dos verdes-teal casi negros (#10272b y #071c20) para las bandas, sin ningún color de sector. De ahí que también sea neutra.",
+  "composicion": {
+    "secciones": [
+      "Cabecera: barra sticky de 1440×81 px con margin-bottom −81 px (se superpone al héroe), padding 0 120, backdrop-filter blur(20px) y fondo transparente; marca de 203×31 px (SVG de 19×28 más «Kedhareswer» a 28 px/400), cinco enlaces de 14 px/500 separados 30 px (bloque de 368×19 px en x 952) y color blanco",
+      "Héroe de 1440×900 px sobre un fondo marrón #3a2414 con foto que lo desborda: .kf-hero-media de 1512×945 px en (−36,−22) con scale 1.05 y translateY por JS, más un ::after con degradado de negro 0 % → 50 %; el bloque de texto va en absoluto a bottom 30 (y 579, 1440×291): h1 de 806×144 (72 px/72, tracking −2,88 px), entradilla de 531×58 (18 px/29 en 300 al 70 %) y píldora blanca de 238×65 px (radio 50, padding 5/85/5/30) con un disco de 55×55 px en #e8e9eb dentro",
+      "Intro y servicios de 1440×2369 px con padding 100/0/80 y columna interior de 1200 px: h2 de 920×180 px (50 px/50, padding-bottom 80), filete de 1200×1 px en #686873, rejilla de dos columnas (740 + 420 px, hueco 40, padding 40/0/30) con la etiqueta monoespaciada «Insights» a la izquierda y el texto de 420×264 a la derecha, y debajo una rejilla blanca de 1200×1674 px con seis celdas de 600×558 px en damero (foto, tarjeta, tarjeta, foto, foto, tarjeta)",
+      "Testimonios de 1440×900 px sobre #10272b: pista flex de 4 diapositivas de 1440×900 px (la cuarta es un clon de la primera), cada una con foto a sangre, degradado lateral al 70 % y un bloque de 1200×840 px con padding 0 30 que reparte etiqueta arriba («• Testimonials» con punto blanco de 8×8 px), cita de 490×145 px y firma en dos líneas; flechas de 40×40 px en (1320, 830) con fondo lavanda al 40 % y radio 40",
+      "Proceso de 1440×941 px con padding 120/0/110: h2 de 1200×100 px (50 px), fila de 1200×96 px con el párrafo de 610 px a la izquierda y el botón lavanda de 166×48 px (radio 8) alineado a la derecha en x 1154, y tres pasos de 380×452 px separados 30 px, cada uno con filete superior de 1 px en #686873, padding-top 30 y tarjeta de 380×421 px (foto, degradado negro superior de 210 px, título de 20 px y párrafo de 14 px dentro de un padding de 20)",
+      "Precio de 1440×815 px sobre #071c20 con padding 96/0/100: antetítulo de 1200×21 px («Two-Week Launch Sprint»), h2 de 1200×57 px a 57 px/57 con tracking −2,28 px («$4,900» en lavanda + «Launch Sprint» en blanco, margin-top 60), línea de encaje de 16 px, rótulo de 18 px y lista de cinco filas de 1200×53 px (padding 16, separación 12) con cebra por :nth-child(2n+1) en rgba(104,104,115,.15) y marca de 18×18 px; pie de lista de 1200×48 px con párrafo de 592 px y botón de 185×48 px en x 1135",
+      "Trabajo de 1440×728 px con padding 97/0/120: h2 de 1200×50 px con la segunda frase en gris («Selected Work & Design Notes— Simplified.»), entradilla de 586×48 px y tres tarjetas de 387×359 px separadas 20 px, cada una con imagen de 387×265 px, título de 20×25 px (min-height 50) y fecha de 11 px",
+      "Cierre de 1440×800 px sobre #30594f con foto a sangre de 1440×800 px y dos degradados superpuestos (::before desde el gris de la página hasta transparente en el 20 %; ::after desde transparente en el 28,1 % hasta #071c20 en el 77,8 %); bloque de contenido en absoluto a top 400 (1440×263 px, padding 0 30, centrado) con h2 de 733×114 px, línea de 401×24 px y píldora de 238×65 px",
+      "Pie de 1440×488 px sobre #071c20 con padding 60: rejilla de 1200×178 px en 50 % / 1fr / 200 px con filete inferior al 18 % de blanco, marca de 600×62 px, lema de 227×48 px, dos columnas de tres enlaces de 14 px y columna de contacto; debajo, fila de 1200×190 px (padding-top 60) con el h4 de 28 px «Join the newsletter» a la izquierda y el formulario de 416×130 px a la derecha (campo de 416×47 px con radio 7 y fondo #071c20, botón de 416×49 px en lavanda al 50 % de opacidad)"
+    ],
+    "rasgos": [
+      "El sistema es fotografía a sangre + retícula de 1200 px: el contenedor .kf-wrap es max-width 1440 con padding 0 120, así que todo el contenido vive en una columna de 1200 px centrada. Sólo rompen esa medida las tres bandas fotográficas a viewport completo (héroe, testimonios, cierre), y lo hacen para dar el golpe visual, no para sangrar el texto",
+      "No hay radios de tarjeta: la rejilla de servicios son seis rectángulos de esquina viva de 600×558 px pegados sin hueco (gap 0) sobre un fondo blanco, de forma que las fotos y las tarjetas forman una sola pieza continua. Los únicos radios son píldoras (50 px), botones (8 px) y campos (7 px). La regla es: rectángulo para el contenido, píldora para la acción",
+      "La estructura alterna foto y tarjeta en damero (foto|tarjeta, tarjeta|foto, foto|tarjeta) usando `order: var(--o)` en móvil, y esa alternancia es lo único que evita que 1674 px de rejilla se lean como una tabla",
+      "Las dos bandas oscuras no son el mismo verde: los testimonios van en #10272b y el precio y el pie en #071c20, y el cierre en #30594f bajo la foto. Son tres negros-verdosos distintos usados como tres profundidades, no como un solo color de marca",
+      "El pie no tiene marca gigante: la marca mide 600×62 px de caja pero el texto sigue a 28 px y el peso lo lleva la rejilla de enlaces de 14 px. La página entera se queda en 72 px de titular como máximo, sin firma desbordada",
+      "El aire es generoso y muy regular: 100/80 en la intro, 120/110 en el proceso, 96/100 en el precio, 97/120 en el trabajo y 60 en el pie. Casi todas las secciones van entre 96 y 120 px arriba, lo que produce una cadencia de banda a banda sin sorpresas",
+      "Todos los encabezados de sección comparten el mismo tamaño (50 px) salvo el héroe (72), el precio y el cierre (57) y las tarjetas (32 y 20). No hay una escala modular: hay cuatro registros de titular fijados a mano con clamp sobre vw (clamp(44,5vw,72), clamp(34,3.48vw,50), clamp(38,3.96vw,57), clamp(36,3.96vw,57))"
+    ],
+    "ritmo": "Cadencia larga y pesada: 900 → 2369 → 900 → 941 → 815 → 728 → 800 → 488 sobre 7941 px (8,8 pantallas a 900 px). La alternancia claro/foto/oscuro es el verdadero ritmo: claro (intro), foto (testimonios), claro (proceso), oscuro (precio), claro (trabajo), foto+oscuro (cierre), oscuro (pie). No hay ninguna sección sticky ni escena ligada al scroll: el único movimiento atado a la posición es el paralaje del héroe (hasta 270 px) y el encendido de las 149 palabras. El peso visual se concentra en el primer pliegue, que es el único sitio con foto y titular juntos."
+  },
+  "reticula": {
+    "columnas": 2,
+    "margenPx": 120,
+    "medidaCh": 46,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular y todo el cuerpo: KfSans, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif — es una variable de peso 300–500 embebida en el propio CSS como data URI (@font-face con src url(\"data:font/woff2;base64,…\") y font-display: swap). document.fonts la confirma cargada («KfSans 300 500 loaded»): es la única ficha de la serie en la que la tipografía declarada SÍ se sirve, y sin petición de red",
+      "monoespaciada: ui-monospace, SFMono-Regular, Menlo, Consolas, \"Liberation Mono\", monospace — del sistema, sin archivo. Sólo se usa una vez, en la etiqueta «Insights» de 14 px/15,4 que abre la columna izquierda de la intro"
+    ],
+    "tamanosPx": [
+      72,
+      57,
+      50,
+      32,
+      28,
+      20,
+      18,
+      16,
+      15,
+      14,
+      12,
+      11
+    ],
+    "razonDeEscala": 1.15,
+    "pesos": [
+      300,
+      400,
+      500
+    ],
+    "tracking": "Negativo y sólo en el display grande: −0,04 em en el h1 de 72 px (−2,88 px), en el bloque de precio de 57 px (−2,28 px), en el h2 del cierre de 57 px (−2,28 px) y en los h3 de tarjeta de 32 px (−1,28 px); −0,32 px suelto en las filas de 16 px de la rejilla. El h2 de sección de 50 px, en cambio, va con letter-spacing normal, lo que rompe la lógica: el mismo nivel de encabezado tiene tracking en unos sitios y no en otros. Los pesos están bien repartidos: 300 para todo lo que se lee en gris (entradilla, párrafos de tarjeta, listas, citas), 400 para titulares y cuerpo de tarjeta, 500 para enlaces de 14 px, rótulos del pie y el botón del boletín. No hay 600 ni 700 en ninguna parte.",
+    "nota": "Es la ficha con la tipografía mejor resuelta de la serie por un motivo muy concreto: la fuente se sirve embebida, así que el diseño se ve como fue dibujado en cualquier máquina, sin depender de fuentes del sistema. Y es también la más austera: dos familias, doce tamaños, tres pesos y una sola etiqueta monoespaciada en toda la página."
+  },
+  "color": {
+    "fondo": "#eeedf1 (página) · #ffffff (tarjeta de servicio) · #10272b (testimonios) · #071c20 (precio y pie) · #30594f (base del cierre bajo la foto) · #3a2414 (base del héroe bajo la foto)",
+    "tinta": "#000000 sobre claro · #ffffff sobre oscuro y sobre foto",
+    "acentos": [
+      "#bdbbfa (lavanda de acción: botón «See How It Works», «Check Availability», botón del boletín, importe «$4,900» y fondo de las flechas del carrusel al 40 %)",
+      "#a9a6ff (lavanda 2, hover del botón y color del anillo de foco: outline 2px solid con offset 3)",
+      "#686873 (filete de 1 px que cruza la intro y filete superior de cada paso del proceso)",
+      "rgba(3,2,2,.14) (línea de tarjeta y del filete bajo cada h3) · rgba(3,2,2,.6) y rgba(3,2,2,.7) (dos grises de texto secundario)",
+      "rgba(104,104,115,.15) (cebra de las filas impares de la lista de precio)",
+      "#e8e9eb (disco de 55×55 px dentro de la píldora blanca) · #d9d5e2 y #dddbe8 (fondo de carga de las cajas de imagen)"
+    ],
+    "neutros": "Un eje claro muy corto (#eeedf1 página → #ffffff tarjeta → #f8f8fe texto suave sobre oscuro) y un eje oscuro de tres verdes casi negros (#10272b, #071c20, #30594f) que funcionan como tres profundidades distintas. Todo declarado en variables en .kf-root (--bg, --card, --ink, --mute, --mute7, --line, --rule, --teal, --lav, --lav2, --paper, --navbg) y con un segundo juego completo para `.dark` (fondo #0d1416, tarjeta #121c1f, tinta #eeedf1) que la página declara pero no usa: no hay conmutador ni media query de prefers-color-scheme en ninguna parte.",
+    "estrategia": "Casi monocromo con un solo acento lavanda y el color puesto por la fotografía: la página no tiene un solo degradado decorativo salvo los tres que funden foto y fondo (héroe al 50 % de negro, testimonios al 70 % lateral, cierre en dos capas) y las cebras de la lista. La jerarquía se hace con inversión de banda (claro → foto → oscuro) y con el lavanda reservado a la acción y al precio."
+  },
+  "detalle": [
+    "Entrada del titular carácter a carácter: el h1 son 42 <span class=\"kf-ch\"> de `display:inline-block` con --i correlativo, animados con kf-blur30 (opacity 0 → 1, filter blur(3px) → none, translateY(30px) → 0) a 620 ms con cubic-bezier(.12,.23,.5,1), retardo calc(1.6s + var(--i) * 16ms). Medido en vivo desde la recarga: el primer carácter empieza a los ~2,36 s y opacidades 0,30 / 0,67 / 0,91 en lecturas separadas 170 ms",
+    "Easing de la cabecera escrito a mano: `.kf-navbar { animation: 1.2s linear(0 0%, 0.062 4.17%, 0.191 8.33%, … 0.999 95.83%, 1 100%) 0.2s 1 normal both kf-drop }`, es decir, 25 paradas de una curva de resorte escritas a mano en una función linear(). Medido: opacidad 0,19 a 960 ms, 0,59 a 1114, 0,83 a 1267 y 1 a 2206 ms",
+    "Píldora de acción: .kf-pill de 238×65 px, radio 50, padding 5px 85px 5px 30px, fondo blanco y borde 0; dentro, el texto va en .kf-pill-label y a la derecha flota un disco de 55×55 px (.kf-pill-dot.kf-a, #e8e9eb) con una flecha SVG de 20×20; hay un segundo disco .kf-b idéntico posicionado a la izquierda con translateX(−60px) y opacidad .5, esperando el hover",
+    "Paralaje del héroe por JS: .kf-hero-media con transform translateY(…px) scale(1.05) y will-change; medido translateY = 0 hasta scrollY 77 px y después (scrollY − 77) × 0,27, con tope de 270 px que se alcanza hacia scrollY 1077 (a 120 px → 11,61; a 300 → 60,21; a 600 → 141,21; a 899 → 221,94; a 1200 → 270 y se queda ahí)",
+    "Encendido de palabras (.kf-ink): 149 <span> de una palabra cada uno (82 en la intro, 61 en el proceso, 6 en el trabajo) con opacity .5 y transition opacity .6s; cuando su bloque entra en el viewport pasan todos a la vez a opacity 1 (medido: 82 de 82 lit en el mismo muestreo) y vuelven a 0,5 al subir otra vez. No es un contador por palabra: es el bloque entero el que se enciende",
+    "Damero de servicios: .kf-grid con grid-template-columns 1fr 1fr, gap 0 y fondo blanco; seis celdas de 600×558 px. Las fotos son .kf-shot (overflow hidden, fondo #d9d5e2, min-height 558) con img en absoluto a inset 0 y object-fit cover; las tarjetas son .kf-card con padding 40px 50px 30px y justify-content space-between, para que el párrafo quede siempre pegado abajo",
+    "Filas numeradas de tarjeta: .kf-row de 500×44 px a 16 px/400 con tracking −0,32 px y color al 60 %, con el número 01/02/03 alineado a la derecha; las tarjetas que no llevan lista usan .kf-check (flex, gap 10, 14 px/300) con una marca SVG de 24×24 px",
+    "Título de tarjeta: .kf-h3 de 32 px/1,4 con tracking −1,28 px, padding-bottom 9 y border-bottom 1px rgba(3,2,2,.14): el filete bajo el título es la única línea de la tarjeta",
+    "Tarjeta del proceso: .kf-stepcard de 380×421 px con la foto en absoluto, un ::after de 210 px de alto con degradado negro→transparente al 80 % y el texto encima con z-index 1; en hover la tarjeta pasa a scale(1.1) y el texto a scale(0.9) mientras una flecha .kf-stepgo sube 21 px desde opacidad 0",
+    "Cita del testimonio: .kf-quote de 490×145 px a 18 px/29 en 300; la etiqueta «Testimonials» es un <p class=\"kf-qlabel\"> de 14 px/500 con un <i> de 8×8 px redondo y blanco delante, no un encabezado; la firma es un figcaption en rejilla con gap 10, el nombre en 300 y el cargo en 500 al 70 %",
+    "Degradado de las diapositivas: .kf-slide::after con linear-gradient(270deg, rgba(74,110,135,0) 25%, rgba(0,0,0,.7) 70%) más una capa plana rgba(0,0,0,.2), y el contenido dentro de .kf-wrap con 840 px de alto repartidos con space-between (etiqueta arriba, cita y firma abajo)",
+    "Precio: «$4,900» va en un <b> dentro del h2 con color lavanda y peso 400 (no negrita), seguido de «Launch Sprint» en blanco y separado con gap 20; la lista de cinco filas usa :nth-child(2n+1) para la cebra y cada fila lleva un SVG de 18×18 px en lavanda",
+    "Cierre en dos capas: .kf-cta::before con linear-gradient(180deg, var(--bg) 0%, transparente 20%) para fundir con la página y .kf-cta::after con linear-gradient(180deg, rgba(7,28,32,0) 28.1%, var(--teal) 77.8%) para aterrizar en el pie; el contenido va en .kf-cta-in absolute a top 400 px, no centrado en flex",
+    "Formulario del pie: .kf-form en grid con gap 10, etiqueta de 12 px/14,4 en #888888, input de 416×47 px (radio 7, borde rgba(255,255,255,.1), fondo #071c20, focus en lavanda) y botón de 416×49 px en #bdbbfa con opacidad .5 y una clase .kf-ready que subiría a 1 — clase que NO se añade nunca (medido: sigue en 0,5 después de enfocar y escribir)",
+    "Foco accesible: outline 2px solid #a9a6ff con offset 3 en enlaces, botones, píldoras, flechas, enlaces del pie, menú y marca; el texto visible de todos ellos está duplicado con un <span class=\"kf-sr\"> (1×1 px recortado) y los caracteres animados van en un contenedor aria-hidden, así que el lector de pantalla lee la frase una sola vez y limpia",
+    "Sin metadatos: sólo <meta charset> y <meta name=\"viewport\">; no hay description, ni Open Graph, ni Twitter, ni favicon, ni canonical, y el <title> es «Keel Founders Template», el nombre de la plantilla y no el del estudio"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 15,
+      "aSangre": 6,
+      "enCaja": 9,
+      "porSeccion": {
+        "cabecera": 0,
+        "heroe": 1,
+        "intro": 3,
+        "testimonios": 4,
+        "proceso": 3,
+        "precio": 0,
+        "trabajo": 3,
+        "cierre": 1,
+        "pie": 0
+      },
+      "proporciones": [
+        "héroe: 1512×945 px en pantalla (1,60) desde un archivo de 2000×1250, object-position 62% 50% y scale 1.05 que lo desborda 36 px por cada lado y 22 por arriba",
+        "testimonios: 4 diapositivas de 1440×900 px (1,60) a sangre; la cuarta reutiliza el archivo de la primera",
+        "servicios en caja: 600×558 px (1,08) con object-fit cover",
+        "pasos del proceso: 380×421 px (0,90), la única proporción vertical de la página",
+        "trabajos: 387×265 px (1,46)",
+        "cierre: 1440×800 px (1,80) a sangre"
+      ],
+      "tratamiento": "Fotografía de stock coherente: retratos y escenas de trabajo con luz cálida (el héroe sobre cortina marrón, los pasos en interiores cálidos) contra un frío muy marcado en los testimonios (calle gris, primer plano) y el cierre (montaña verde). Todas en WebP, todas con object-fit cover, todas con width/height declarados (sin distorsión al cargar) y las 15 con alt=\"\" vacío, incluidas las que son contenido; decoding async en todas y loading lazy en las 14 que no son el héroe, sin srcset ni sizes (el héroe sirve 2000 px para 1512 de pantalla).",
+      "lazy": true
+    },
+    "canvas": {
+      "total": 0,
+      "contexto": "ninguno",
+      "tamanoCss": "0",
+      "donde": "no hay ni un canvas en la página",
+      "animacion": "no aplica",
+      "interaccion": "no aplica",
+      "accesible": "no aplica"
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "navegación por botones con desplazamiento por JS",
+      "donde": "Cinco elementos de .kf-links de 14 px/500 en x 952–1320: cuatro <button> y un <a>",
+      "detalle": "Medido con clic físico desde scrollY 0: Services → 900 (el inicio de la intro), Process → 4169, Work → 5925 y Pricing → 5110, que son exactamente los bordes superiores de cada sección. Contact no desplaza nada: es `mailto:kedhareswer.12110626@gmail.com` y en headless no ocurre nada (scrollY se queda en 0, la URL no cambia). La marca vuelve a 0. El hash de la URL no cambia en ningún caso, así que no hay enlace compartible a ninguna sección aunque los id existan en el documento (#kf-services, #kf-process, #kf-pricing, #kf-work, #kf-news).",
+      "accesible": "Ninguno de los cinco lleva aria-current ni aria-label (medido: todos en null); el foco visible sí está resuelto con outline lavanda. La marca sí lleva aria-label «Kedhareswer, back to top»"
+    },
+    {
+      "tipo": "CTA principal que es un correo, no una reserva",
+      "donde": "Píldora blanca de 238×65 px en el héroe (120, 838) y otra idéntica en el cierre (601, 1284 relativo)",
+      "detalle": "Las dos son <a class=\"kf-pill\" href=\"mailto:kedhareswer.12110626@gmail.com\">Book a Free Call</a>. El clic físico no produce ninguna navegación en headless (la URL y el scroll quedan igual), porque el esquema mailto depende de un cliente de correo. No hay calendario, ni formulario, ni modal: la promesa de llamada se resuelve abriendo el correo del autor. Es el mismo destino que «Contact» de la cabecera, los tres pasos del proceso, las tres tarjetas de trabajo y los tres enlaces de contacto del pie: los 15 <a> del documento son mailto.",
+      "accesible": "Texto duplicado con .kf-sr y caracteres en aria-hidden; el SVG de la flecha lleva aria-hidden"
+    },
+    {
+      "tipo": "botón que promete una demo y lleva a los precios",
+      "donde": "«See How It Works», botón lavanda de 166×48 px en la sección de proceso (1154, 4460)",
+      "detalle": "Clic físico: scrollY pasa de 4169 a 5110, que es el inicio de la sección de precio. No abre modal, no hay <dialog> en el documento (document.querySelectorAll('dialog').length = 0) y no existe ningún vídeo ni demo. El rótulo promete explicar cómo funciona y en la práctica repite el mismo salto que el enlace «Pricing» de la cabecera.",
+      "accesible": "Es un <button> con foco visible lavanda; no lleva aria-expanded ni controls"
+    },
+    {
+      "tipo": "carrusel de testimonios con autoplay y flechas",
+      "donde": "Sección de testimonios de 1440×900 px: pista .kf-track de 4 diapositivas y dos flechas de 40×40 px en (1340, 4149) y (1390, 4149)",
+      "detalle": "La pista se mueve por transform con transition de 1 s cubic-bezier(.2,.9,.3,1). Autoplay medido con muestreo de 250 ms: 0 → −1440 a los 2,5 s, −2880 a los 8,3 s, −4320 (la cuarta, clon) a los 14 s y salto instantáneo a 0 a los 14,8 s; es decir, un cambio cada ~5,7 s con transición de 1 s y bucle por clon. La flecha derecha avanza y da la vuelta (−2880 → 0 → −1440), la izquierda retrocede y también da la vuelta (en la primera salta a −2880). Después de cualquier clic en las flechas el autoplay NO vuelve: 10 s de muestreo sin un solo cambio.",
+      "accesible": "Las dos flechas llevan aria-label «Previous testimonial» y «Next testimonial»; no hay puntos de paginación, ni aria-live, ni indicación de diapositiva actual, y la cuarta diapositiva es un clon que no se anuncia"
+    },
+    {
+      "tipo": "menú móvil desplegable",
+      "donde": "Botón .kf-menu de 32×32 px en (354, 32), visible sólo por debajo de 900 px; panel #kf-sheet",
+      "detalle": "Cierra: opacity 0, transform translateY(−8px), pointer-events none y tabindex −1 en los cinco enlaces (medido). Al pulsar con clic físico en 390 px: clase .kf-open, opacity 1, transform none, pointer-events auto, aria-expanded true, tabindex 0 en los cinco y el icono pasa a X. El panel mide 390×249 px, va en absoluto a top 64 (justo debajo de la barra), fondo rgba(238,237,241,.8) con blur(20px), padding 8/0/16 y filete inferior; entra con opacity y transform de 0,3 s. Cinco filas de 45 px a 16 px, alineadas a la izquierda. Elegir «Process» cierra el menú y lleva a scrollY 4564. Volver a pulsar el botón lo cierra. Ni Escape ni el clic fuera lo cierran (los dos medidos: el panel sigue abierto).",
+      "accesible": "aria-expanded correcto y tabindex gestionado (−1 cerrado / 0 abierto); no atrapa el foco porque el panel no tapa el resto, pero tampoco se cierra con Escape ni con clic en el fondo"
+    },
+    {
+      "tipo": "formulario de boletín sin destino",
+      "donde": "Pie, form .kf-form de 416×130 px con campo #kf-email de 416×47 px y botón «Get Started» de 416×49 px",
+      "detalle": "El formulario no tiene action (method get, atributo action ausente) y no hay ningún manejador visible. Enviar en vacío dispara la validación nativa del navegador («Please fill out this field.», el campo queda :invalid y no sale ningún mensaje propio). Con «ada@acme.com» el envío no hace nada: la URL no cambia, no aparece ningún texto de confirmación ni de error, no hay role=status ni aria-live en ninguna parte del documento y el valor se queda escrito en el campo. El placeholder del campo es una dirección personal real (kedhareswer.12110626@gmail.com), y el botón se queda en opacidad 0,5 para siempre porque la clase .kf-ready que lo activaría nunca se añade (medido tras enfocar y escribir).",
+      "accesible": "Etiqueta visible «Email» con for correcto y type=email required; falta cualquier mensaje de estado y el botón no transmite si está activo o no"
+    },
+    {
+      "tipo": "paralaje del héroe ligado al scroll",
+      "donde": ".kf-hero-media de 1512×945 px dentro del héroe de 900 px",
+      "detalle": "translateY medido en diez puntos: 0 hasta 77 px de scroll y después 0,27 px por cada píxel desplazado, con tope en 270 px (120 → 11,61; 300 → 60,21; 450 → 100,71; 600 → 141,21; 750 → 181,71; 899 → 221,94; 1200 → 270 y ya no sube). El scale 1.05 es constante y sólo desaparece con prefers-reduced-motion.",
+      "accesible": "El movimiento se cancela con reduced-motion; la imagen es decorativa pero también lleva alt=\"\" en un héroe donde el titular ya carga el mensaje"
+    },
+    {
+      "tipo": "encendido de palabras al entrar en vista",
+      "donde": "82 palabras del h2 y del párrafo de la intro, 61 del h2 y el párrafo del proceso, 6 del h2 del trabajo",
+      "detalle": "Todas las .kf-ink nacen en opacity .5. Al bajar a scrollY 1000, las 82 de la intro pasan a opacity 1 en el mismo muestreo (transition opacity .6s), sin escalonado por palabra. Al volver a 0 se apagan otra vez a 0,5 (medido: 0 lit). Es un efecto de «tinta que se enciende» reversible, no un reveal de una sola vez.",
+      "accesible": "No cambia el texto ni el contraste por debajo de AA en el estado apagado (0,5 sobre #eeedf1 sigue leyéndose), pero deja durante un instante todo el cuerpo de la intro al 50 % de contraste"
+    },
+    {
+      "tipo": "hover: declarado en CSS, no confirmado en vivo",
+      "donde": "Píldora, enlaces de cabecera, botones, pasos, tarjetas de trabajo y enlaces del pie",
+      "detalle": "Toda la capa de hover vive dentro de `@media (hover: hover) and (pointer: fine)` y en Chromium headless no se puede activar (matchMedia devuelve false). Declarado: .kf-pill:hover .kf-pill-label se traslada 55 px y los dos discos intercambian posición (el .kf-a se va a +60 px al 50 % de opacidad y el .kf-b entra desde −60 px), con transition de 0,6 s cubic-bezier(.25,.46,.45,.94); .kf-link:hover::after escala el subrayado de 1 px de scaleX(0) a 1 en 0,4 s con origen a la izquierda; .kf-btn:hover pasa el fondo a #a9a6ff en 0,38 s; .kf-step:hover pone el filete en lavanda, sube la tarjeta a scale(1.1), baja el texto a scale(0.9) y saca la flecha (opacidad 0,4 s, translateY −21 px); .kf-wcard:hover sube 20 px en 0,4 s; .kf-flink:hover baja a opacidad .8 en 0,25 s; el campo del boletín cambia el borde a lavanda al enfocar."
+    },
+    {
+      "tipo": "botones y enlaces muertos",
+      "donde": "«Check Availability» de 185×48 px en (1135, 5777), las tres tarjetas de trabajo y los tres pasos del proceso",
+      "detalle": "Los siete son enlaces mailto, no hacen nada más: «Check Availability» no comprueba disponibilidad, no abre calendario y no lleva a ningún formulario; las tres tarjetas «Project 01/02/03» (todas fechadas «Nov 14, 2026» y todas con el mismo mailto) no llevan a ningún caso de estudio aunque el titular de la sección prometa «Case studies, process notes, and practical lessons». No hay ni una sola página interna enlazada desde este documento."
+    }
+  ],
+  "movimiento": {
+    "tipo": "entrada coral al cargar (cabecera, titular carácter a carácter, entradilla palabra a palabra, píldora con rebote) más dos efectos atados al scroll (paralaje del héroe y encendido de 149 palabras) y un carrusel automático; cero escenas sticky y cero librerías",
+    "libreria": "ninguna: window.gsap, ScrollTrigger, Lenis, lenis, ScrollSmoother, motion, Swiper, Swup, three, jQuery, React, __NEXT_DATA__ son todos false. El bundle es propio (un único asset CSS/JS y un #root montado por el propio framework del taller). Todo el movimiento son 5 @keyframes, 24 transiciones declaradas y tres bucles de JS escritos a mano (paralaje, carrusel y observador de intersección)",
+    "reducedMotion": true,
+    "donde": "Un solo bloque @media (prefers-reduced-motion: reduce) con cuatro reglas: (1) anula la animación de la cabecera, de los 42 caracteres del h1, de las 19 palabras de la entradilla, de los 33 caracteres de los enlaces y de la píldora con `animation: none !important`; (2) fuerza opacity 1 y transform none y anula transiciones en .kf-rv, .kf-tile, .kf-stepcard, .kf-steptext, .kf-stepfoot y las .kf-q; (3) deja .kf-ink en opacidad 1 sin transición; (4) fija .kf-hero-media en scale(1.05) sin transform. Además el JS respeta la preferencia en el carrusel y en el paralaje (medidos).",
+    "efectos": [
+      {
+        "que": "entrada de la cabecera completa",
+        "disparo": "carga",
+        "propiedad": "opacity y translateY(−100px → 0)",
+        "duracionMs": 1200,
+        "curva": "linear() escrita a mano con 25 paradas (resorte), retardo 0,2 s y fill both",
+        "retardoEntreMs": 200
+      },
+      {
+        "que": "entrada del titular carácter a carácter (42 caracteres)",
+        "disparo": "carga",
+        "propiedad": "opacity, filter blur(3px → 0) y translateY(30px → 0)",
+        "duracionMs": 620,
+        "curva": "cubic-bezier(.12,.23,.5,1) con fill both",
+        "retardoEntreMs": 16
+      },
+      {
+        "que": "entrada de la entradilla palabra a palabra (19 palabras)",
+        "disparo": "carga",
+        "propiedad": "opacity, filter blur(3px → 0) y translateY(10px → 0)",
+        "duracionMs": 570,
+        "curva": "cubic-bezier(.12,.23,.5,1) con fill both",
+        "retardoEntreMs": 25
+      },
+      {
+        "que": "entrada de los cinco enlaces de la cabecera (33 caracteres)",
+        "disparo": "carga",
+        "propiedad": "opacity, filter blur(3px → 0) y translateY(10px → 0)",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(.12,.23,.5,1) con fill both",
+        "retardoEntreMs": 30
+      },
+      {
+        "que": "entrada de la píldora del héroe con rebote",
+        "disparo": "carga",
+        "propiedad": "opacity, translateY(40px) y scale(0.8) → none",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(.12,.23,.5,1) con retardo 0,8 s y fill both",
+        "retardoEntreMs": 800
+      },
+      {
+        "que": "paralaje de la foto del héroe",
+        "disparo": "scroll",
+        "propiedad": "translateY (0 → 270 px) sobre scale(1.05) constante",
+        "duracionMs": 0,
+        "curva": "lineal, atada a la posición: 0 hasta 77 px y después 0,27 × (scrollY − 77), tope 270",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "encendido de las 149 palabras de los encabezados y párrafos",
+        "disparo": "scroll (entrada en vista, reversible)",
+        "propiedad": "opacity 0,5 → 1",
+        "duracionMs": 600,
+        "curva": "tipo ease por defecto de la transición; todas las palabras del bloque se encienden a la vez (medido: 82 de 82 en el mismo muestreo)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "revelado de bloques (.kf-rv, 49 elementos)",
+        "disparo": "scroll (entrada en vista, una sola vez)",
+        "propiedad": "opacity 0 → 1 y translateY(20px o 30px vía --y) → none, con retardos escalonados por --d",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(.25,.46,.45,.94) con el retardo de la variable",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "revelado de las cajas de foto (.kf-tile)",
+        "disparo": "scroll (entrada en vista)",
+        "propiedad": "transform scale(0.95) → 1",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(.25,.46,.45,.94)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "carrusel de testimonios",
+        "disparo": "intervalo (~5,7 s) y clic",
+        "propiedad": "translateX de la pista en pasos de −1440 px",
+        "duracionMs": 1000,
+        "curva": "cubic-bezier(.2,.9,.3,1); cada 5,7 s, con bucle por clon y parada definitiva tras la primera interacción",
+        "retardoEntreMs": 5700
+      },
+      {
+        "que": "entrada de la cita y la firma de cada diapositiva",
+        "disparo": "cambio de diapositiva",
+        "propiedad": "opacity 0 → 1 y translateY(20px) → none, con --d de 0,1 s y 0,2 s para el nombre y el cargo",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(.25,.46,.45,.94)",
+        "retardoEntreMs": 100
+      },
+      {
+        "que": "entrada de la píldora del cierre al llegar a la sección",
+        "disparo": "scroll (cuando .kf-rv gana .kf-in)",
+        "propiedad": "opacity, filter blur(3px → 0) de cada carácter (kf-blur0)",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(.12,.23,.5,1) con retardo calc(.25s + var(--i) * 20ms)",
+        "retardoEntreMs": 20
+      },
+      {
+        "que": "apertura del panel del menú móvil",
+        "disparo": "clic",
+        "propiedad": "opacity 0 → 1 y translateY(−8px) → none",
+        "duracionMs": 300,
+        "curva": "la transición por defecto (0,3 s)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "hover de la píldora y de los pasos",
+        "disparo": "hover (declarado, no confirmado en vivo)",
+        "propiedad": "translateX 55 px del rótulo, intercambio de los dos discos, scale(1.1)/scale(0.9) y flecha que sube 21 px",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(.25,.46,.45,.94) en la píldora y 0,4 s cubic-bezier(.44,0,.56,1) en la flecha del paso",
+        "retardoEntreMs": 0
+      }
+    ],
+    "reducedMotionDetalle": "Con prefers-reduced-motion: reduce emulado, document.getAnimations() pasa de 96 al cargar a 0 (ni una en marcha), las 49 unidades .kf-rv quedan en opacidad 1 (0 con opacidad 0), las 149 palabras .kf-ink quedan todas a opacidad plena (0 con opacidad menor que 1), el paralaje del héroe se anula (transform matrix(1.05,0,0,1.05,0,0) sin translateY en ningún punto del scroll) y el carrusel deja de avanzar (transform idéntico antes y después de 7 s de espera). Es la implementación de reduced-motion más completa de la serie: cubre CSS, transformaciones por JS, el carrusel y el paralaje a la vez.",
+    "keyframesDeclarados": [
+      "5 @keyframes, todos en el bloque del componente: kf-drop (translateY −100), kf-blur30 (blur 3 px y translateY 30), kf-blur10 (blur 3 px y translateY 10), kf-blur0 (sólo blur) y kf-pop (translateY 40 y scale 0.8)",
+      "96 animaciones en marcha al terminar de cargar: 42 de kf-blur30 (los caracteres del h1), 33 de kf-blur10 (los caracteres de los enlaces), 19 de kf-blur10 (las palabras de la entradilla, a 570 ms en vez de 600), 1 de kf-drop (la cabecera) y 1 de kf-pop (la píldora)",
+      "Duraciones: 500 ms (caracteres de la píldora del cierre), 570 ms (entradilla), 600 ms (enlaces), 620 ms (h1), 600 ms (píldora), 1200 ms (cabecera); las transiciones van a 600 ms salvo la cita (600), la píldora (600), el subrayado del enlace (400), la flecha del paso (400), el botón (380), la tarjeta de trabajo (200-400) y el panel móvil (300)",
+      "No hay animation-timeline ni ScrollTimeline en ninguna regla: el scroll se gestiona con JS (observador de intersección y paralaje por rAF), no con animaciones ligadas al scroll"
+    ],
+    "transicionesClave": [
+      ".kf-rv → transition opacity .6s y transform .6s cubic-bezier(.25,.46,.45,.94) con retardo por --d, desde opacity 0 y translateY(var(--y,20px)) scale(var(--s,1)); .kf-rv.kf-in las anula. Es una sola vez: al volver arriba los 11 bloques del precio siguen con .kf-in (medido)",
+      ".kf-tile → transform scale(.95) a 600 ms cubic-bezier(.25,.46,.45,.94); medido en vivo: la imagen de 600×558 se ve a 570×530 mientras dura la entrada",
+      ".kf-navbar → background-color, color y border-color a 0,3 s entre el estado transparente con blanco y el .kf-light con rgba(238,237,241,.8) y negro; el blur(20px) es constante",
+      ".kf-link::after → transform scaleX(0 → 1) a 0,4 s cubic-bezier(.44,0,.56,1) con origen que cambia de derecha a izquierda en hover",
+      ".kf-pill-label, .kf-pill-dot → transform y opacity a 0,6 s cubic-bezier(.25,.46,.45,.94) para el intercambio de discos del hover",
+      ".kf-stepcard → transform y opacity a 0,6 s con 0,08 s de retardo; .kf-steptext y .kf-stepfoot comparten el mismo retardo para que el zoom sea solidario",
+      ".kf-stepgo → opacity y transform a 0,4 s (0,4 s la opacidad con cubic-bezier(.25,.46,.45,.94) y la flecha con cubic-bezier(.44,0,.56,1))",
+      ".kf-wcard → transform a 0,2 s que pasa a 0,4 s en hover para el translateY(−20px)",
+      ".kf-track → transform 1s cubic-bezier(.2,.9,.3,1), el único movimiento largo de la página junto con el paralaje",
+      ".kf-form input → border-color 0,25 s y focus en lavanda; .kf-form button → opacity 0,3 s hacia una clase .kf-ready que no llega",
+      ".kf-menu y .kf-sheet → opacity y transform 0,3 s con pointer-events conmutados"
+    ]
+  },
+  "navegacion": {
+    "posicion": "sticky, top 0, 1440×81 px, z-index 20 y margin-bottom −81 px, así que se superpone al héroe en lugar de empujarlo. Al cargar no tiene fondo (transparente sobre la foto) con backdrop-filter blur(20px) y un filete inferior de 1 px blanco al 30 %",
+    "alCargar": "barra de 1440×81 px en y 0, fondo rgba(0,0,0,0), texto blanco y borde inferior rgba(255,255,255,.3). A la izquierda, marca de 203×31 px en (120, 25): SVG de 19×28 px más «Kedhareswer» a 28 px/400. A la derecha, bloque de enlaces de 368×19 px en x 952 con gap 30 (Services 58 / Process 54 / Work 36 / Pricing 47 / Contact 53 px) a 14 px/500 y opacidad 0,7 en el texto. Entra con kf-drop: opacidad 0,19 a 960 ms, 0,59 a 1114, 0,94 a 1428 y 1 a 2206 ms (1,2 s con curva de resorte y 0,2 s de retardo)",
+    "alDeslizar": "medido a 0, 100, 300, 600, 2000, 3000, 4000, 6000 y 7041 (final) y volviendo a 300 y a 0. Cambia UNA vez y es reversible: entre 558 y 560 px de scroll añade la clase .kf-light, con lo que el fondo pasa a rgba(238,237,241,.8), el texto a negro (#000), el borde inferior a transparente y el subrayado de los enlaces pasa a negro, todo con transición de 0,3 s. Al volver a 300 px recupera el estado transparente con texto blanco y a 0 queda igual que al cargar. La altura NO cambia (81 px en todos los puntos), no se oculta al bajar, no reaparece al subir y la sombra no aparece nunca (box-shadow none en todos los muestreos)",
+    "seccionActiva": "no existe. Los cinco elementos no llevan aria-current (medido: null en todos), ni cambian de color, opacidad ni subrayado a lo largo de los 7941 px, y el único subrayado (::after a escala 0) está reservado al hover. Hay un icono de marca y nada más: el usuario sabe dónde está sólo por el contenido. El hash nunca cambia porque el desplazamiento lo hace JS, así que tampoco hay un identificador de sección en la URL",
+    "hover": "declarado en CSS y no confirmado en vivo (matchMedia('(hover:hover)') es false en headless): .kf-link:hover::after pasa el subrayado de 1 px de scaleX(0) a scaleX(1) en 0,4 s con cubic-bezier(.44,0,.56,1) y el origen cambiando de derecha a izquierda; el color del texto no cambia; .kf-link:focus-visible y .kf-brand:focus-visible dibujan outline 2px solid #a9a6ff con offset 3 px. No hay fondo, ni píldora, ni cambio de opacidad en hover",
+    "movil": "por debajo de 900 px la barra baja a 390×64 px (margin-bottom −64): la marca se queda en 22 px de texto con SVG de 15×22 px en x 20, los cinco enlaces pasan a display none y aparece un botón .kf-menu de 32×32 px en (354, 32) con fondo #e8e9eb (negro cuando la barra está en kf-light) y radio 3. Al pulsarlo abre #kf-sheet: panel de 390×249 px en absoluto a top 64, fondo rgba(238,237,241,.8) con blur(20px), padding 8/0/16 y filete inferior, con cinco filas de 45 px a 16 px alineadas a la izquierda; entra con opacity y translateY(−8px) en 0,3 s. No es cortina ni panel lateral: se superpone 249 px al héroe y no mueve nada. aria-expanded pasa a true, los enlaces pasan de tabindex −1 a 0 y el icono se convierte en X. Se cierra con el mismo botón y al elegir un enlace (medido: Process → scrollY 4564); NO se cierra con Escape ni con clic fuera",
+    "cta": "no lleva botón propio. La cabecera sólo tiene enlaces de texto; el único elemento destacado es la marca. La llamada a la acción vive en el héroe y en el cierre (píldora blanca de 238×65 px), no en la barra. En móvil tampoco hay CTA en la barra: sólo la marca y el botón de menú",
+    "alturaPx": 81,
+    "fondo": "transparente con backdrop-filter blur(20px) y filete inferior blanco al 30 % sobre el héroe; rgba(238,237,241,.8) con blur(20px), texto negro y sin filete por debajo de 560 px de scroll. No hay sombra en ningún estado. En móvil, el mismo par de estados con 64 px de alto",
+    "ancho": "a sangre: 1440 px a 1440 de viewport y 390 px a 390; el contenido va dentro del .kf-wrap de 1200 px (padding 0 120 en escritorio y 0 20 por debajo de 600 px)"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 81,
+      "fondo": "transparente sobre la foto del héroe con backdrop-filter blur(20px) y filete inferior de 1 px rgba(255,255,255,.3); al pasar de 560 px de scroll, rgba(238,237,241,.8) con blur(20px), texto negro y sin filete. Sin sombra en ningún estado",
+      "contenido": "Barra sticky de 1440×81 px en y 0 con margin-bottom −81 px (flota sobre el héroe). Izquierda: marca de 203×31 px en (120, 25) con SVG de 19×28 px y «Kedhareswer» a 28 px/400. Derecha: cinco enlaces de 14 px/500 con gap 30 en un bloque de 368×19 px en x 952 (Services, Process, Work, Pricing, Contact), el texto al 70 % de opacidad, y cada uno con un ::after de 1 px a escala 0 para el subrayado de hover",
+      "medios": "1 SVG (el monograma en forma de K de 19×28 px); 0 imágenes y 0 vídeo",
+      "comportamiento": "Entra con kf-drop: 1,2 s con una curva linear() de 25 paradas y 0,2 s de retardo (opacidad 0,19 a 960 ms → 1 a 2206 ms). Al bajar cambia una sola vez y de forma reversible a la variante clara entre 558 y 560 px, con transición de 0,3 s; no se oculta, no se encoge y no gana sombra",
+      "interaccion": "Los cuatro botones desplazan por JS (Services → 900, Process → 4169, Work → 5925, Pricing → 5110) sin cambiar el hash; «Contact» es un mailto y no desplaza nada. La marca vuelve arriba con aria-label «Kedhareswer, back to top». Ninguno lleva aria-current, así que la barra no indica la sección activa",
+      "textos": "«Kedhareswer» / «Services» / «Process» / «Work» / «Pricing» / «Contact» (con una copia oculta .kf-sr de cada etiqueta para lectores de pantalla)",
+      "porQueFunciona": "La cabecera mide 81 px sticky con margin-bottom negativo: la barra se superpone al héroe en vez de empujarlo. Entra con una linear() de 25 paradas escritas a mano en 1,2 s y cambia una sola vez, entre 558 y 560 px, a fondo claro con texto negro en 0,3 s; al volver arriba se deshace. Marca de 203×31 y cinco enlaces de 14 con gap 30. Receta: la barra se superpone al héroe. Defecto: ninguno lleva aria-current en 7941 px y no dice dónde estás."
+    },
+    {
+      "nombre": "Héroe",
+      "alturaPx": 900,
+      "fondo": "foto a sangre de 1512×945 px (archivo 2000×1250) en (−36,−22) con object-position 62% 50%, scale 1.05 y paralaje, sobre un fondo base #3a2414; encima un ::after con linear-gradient de negro 0 % → 50 % para que el texto se lea. Todo el texto en blanco",
+      "contenido": "Bloque de texto en absoluto a bottom 30 (1440×291 px), alineado a la izquierda en x 120: h1 de 806×144 px a 72 px/72 con tracking −2,88 px en dos líneas («Think Clearly. Build Fast.» / «Ship with Care.»), entradilla de 531×58 px a 18 px/29 en peso 300 y blanco al 70 % («The fastest way…focus on growth.») y píldora blanca de 238×65 px en (120, 805) con radio 50, padding 5/85/5/30, rótulo de 16 px y un disco de 55×55 px en #e8e9eb con la flecha a la derecha",
+      "medios": "1 imagen a sangre de 1512×945 px (retrato de estudio sobre cortina marrón, alt=\"\") y 2 SVG de 20×20 px dentro de la píldora; 0 vídeo",
+      "comportamiento": "La foto hace paralaje: translateY 0 hasta 77 px de scroll y después 0,27 px por píxel, con tope de 270 px hacia scrollY 1077 (medido en diez puntos). El h1 entra carácter a carácter (42 caracteres, kf-blur30 de 620 ms, retardo 1,6 s + i×16 ms), la entradilla palabra a palabra (19 palabras, 570 ms, retardo 2,14 s + i×25 ms) y la píldora con rebote (kf-pop de 600 ms a los 0,8 s). El texto del titular está invisible durante los primeros 1,6 s",
+      "interaccion": "La píldora es un enlace mailto (no hay reserva). El clic físico en headless no navega. El resto del héroe no responde a nada: no hay flecha de scroll, ni vídeo de fondo, ni controles",
+      "textos": "Titular: «Think Clearly. Build Fast. Ship with Care.» / Entradilla: «The fastest way to give your startup its interface, front-end, and launch site, so you can focus on growth.» / Botón: «Book a Free Call»",
+      "porQueFunciona": "El héroe ocupa 900 px con foto de 1512×945, archivo de 2000×1250, colocada en (−36,−22) y paralaje de 0,27 px por píxel hasta un tope de 270. El h1 de 72 y tracking −2,88 entra carácter a carácter: 42 spans de 620 ms con 16 ms entre uno y otro, y la píldora de 238×65 con su disco de 55 rebota a los 0,8 s. Receta: entrar carácter a carácter con paralaje. Defecto: el titular está invisible los primeros 1,6 s."
+    },
+    {
+      "nombre": "Intro y servicios",
+      "alturaPx": 2369,
+      "fondo": "#eeedf1 de la página, con la rejilla de servicios en blanco puro (#ffffff) y las cajas de foto en #d9d5e2; un filete de 1 px en #686873 separa el titular del cuerpo",
+      "contenido": "Padding 100/0/80 y columna de 1200 px: h2 de 920×180 px a 50 px/50 en dos líneas («Building a Product is Hard. An Unclear Interface Makes it Harder.») con 80 px de aire debajo; filete de 1200×1 px; rejilla de dos columnas (740 + 420 px, hueco 40, padding 40/0/30) con la etiqueta monoespaciada «Insights» a 14 px a la izquierda y el párrafo de 420×264 px a 16 px/24 a la derecha (tres preguntas y una promesa); y debajo una rejilla blanca de 1200×1674 px con seis celdas de 600×558 px en damero: foto / tarjeta «Interface Design» / tarjeta «Front-end Engineering» / foto / foto / tarjeta «Launch & Growth». Cada tarjeta lleva padding 40/50/30, h3 de 32 px con filete inferior, tres filas de 500×44 px numeradas 01/02/03 (o tres marcas de verificación de 24×24) y un párrafo al pie de 14 px/21 al 60 %",
+      "medios": "3 imágenes en caja de 600×558 px (1,08) con object-fit cover y alt=\"\", dentro de cajas de fondo #d9d5e2; 9 SVG pequeños (las tres marcas de verificación de 16×16 y los trazos de las listas); 0 vídeo y 0 canvas",
+      "comportamiento": "Las cajas de foto entran con scale(0.95) → 1 en 600 ms (medido: la imagen se ve a 570×530 durante la entrada, dentro de una caja de 600×558). Las 82 palabras del titular y del párrafo se encienden de opacidad 0,5 a 1 en cuanto el bloque entra en vista, todas a la vez y con 0,6 s de transición, y se apagan al salir. Los 18 bloques .kf-rv suben desde translateY(30px) con retardos escalonados",
+      "interaccion": "No hay ni un enlace en toda la sección: las tres tarjetas de servicio son contenido, no navegación. Es la sección más informativa y la más pasiva de la página",
+      "textos": "«Building a Product is Hard. An Unclear Interface Makes it Harder.» / «Insights» / «You built a great idea. But now, you're navigating a maze of screens, components, and launch deadlines. Should you build in React, a site builder, or something else? How do you keep the interface consistent so it doesn't drift as you grow? When should you redesign, and how do you keep shipping? Kedhareswer helps startups like yours avoid interface blind spots, structure their front-ends correctly, and become launch-ready—without the headache.» / «Interface Design — Product UI & Design Systems 01 — Landing Pages & Templates 02 — Motion & Micro-interaction 03 — Turn rough ideas into clear, usable screens. From first flows to a full design system, Kedhareswer shapes interfaces people understand at a glance and enjoy using.» / «Front-end Engineering — React & TypeScript Components — Accessibility & Performance — Design-to-Code Handoff — Stay consistent, quick, and ready to grow. Kedhareswer builds components that install cleanly, respect reduced motion, and hold up on every screen size.» / «Launch & Growth — Launch Sites & Campaigns 01 — Component Libraries 02 — Ongoing Design Partnership 03 — Plan each release with clarity. From launch pages to shared libraries, Kedhareswer helps small teams ship sharper work as the product and the team grow.»",
+      "porQueFunciona": "Intro y servicios ocupan 2369 px, la sección más larga: h2 de 920×180 a 50, un filete de 1 px que cruza los 1200 y dos columnas de 740 y 420 para un párrafo de 16/24. Debajo, seis celdas de 600×558 pegadas con gap 0 en damero de foto y tarjeta, con el h3 de 32 y su filete como única línea. Las cajas entran con scale 0,95 a 1 y las 82 palabras se encienden de 0,5 a 1. Receta: las cajas entran con scale. Defecto: no hay un solo enlace."
+    },
+    {
+      "nombre": "Testimonios",
+      "alturaPx": 900,
+      "fondo": "#10272b con foto a sangre de 1440×900 px por diapositiva y un ::after de linear-gradient(270deg, rgba(74,110,135,0) 25%, rgba(0,0,0,.7) 70%) más una capa plana de negro al 20 %",
+      "contenido": "Pista flex de 4 diapositivas de 1440×900 px (la cuarta es un clon de la primera). Cada una tiene un bloque de 1200×840 px con padding 0 30 y space-between: arriba la etiqueta «• Testimonials» de 14 px/500 con un punto blanco de 8×8 px, abajo la cita de 490×145 px a 18 px/29 en 300 entre comillas angulares y la firma en rejilla (nombre a 14 px/300 y cargo a 14 px/500 al 70 %, separados 10 px). Dos flechas de 40×40 px con radio 40 y fondo rgba(198,187,250,.4) en (1320, 830) dentro de la sección",
+      "medios": "4 imágenes a sangre de 1440×900 px (1,60), todas alt=\"\", con loading lazy (la tercera sólo pide el archivo cuando su diapositiva se muestra: naturalWidth 0 hasta ese momento); 4 SVG de flecha de 18×18 px; 0 vídeo",
+      "comportamiento": "Carrusel automático: la pista salta de −1440 en −1440 px cada ~5,7 s con transition de 1 s cubic-bezier(.2,.9,.3,1) y cierra el bucle con un clon que devuelve a 0 en el mismo fotograma (medido: 0 → −1440 a los 2,5 s, −2880 a los 8,3 s, −4320 a los 14 s y 0 a los 14,8 s). La cita y la firma de la diapositiva entrante suben 20 px en 0,6 s con retardos de 0,1 y 0,2 s. Tras cualquier clic en las flechas el autoplay se detiene definitivamente (10 s de muestreo sin movimiento)",
+      "interaccion": "Flecha derecha: avanza y da la vuelta (−2880 → 0 → −1440). Flecha izquierda: retrocede y también da la vuelta (estando en la primera salta a −2880). No hay puntos de paginación, ni arrastre, ni pausa al pasar el ratón, ni indicación de la diapositiva actual",
+      "textos": "«Testimonials» / «We needed a product that looked credible from the very first demo, and Kedhareswer delivered exactly that. Every screen was considered, from the hierarchy to the motion, and our team could keep building on it without starting over.» — «Client 1 / Founder» / «As a small team moving quickly, we wanted an interface that felt both inventive and dependable. Kedhareswer's components dropped straight into our codebase and gave us the confidence to launch on schedule.» — «Client 2 / Head of Product» / «Finding someone who designs and engineers at the same level was the hard part, until we worked with Kedhareswer. The handoff was clean, the details were sharp, and the site still feels new a year later.» — «Client 3 / Co-founder»",
+      "porQueFunciona": "Los testimonios son 900 px de foto a sangre con degradado lateral al 70 % y una capa negra al 20 encima. Etiqueta arriba y cita de 490×145 a 18/29 en peso 300 abajo, separadas por los 840 px del bloque: el texto ocupa el 40 % izquierdo y la foto hace el resto. El carrusel salta −1440 cada 5,7 s con curva (.2,.9,.3,1) y cierra con un clon. Receta: el texto al 40 % izquierdo. Defecto: «Testimonials» es un p y las atribuciones dicen «Client 1 / Founder»."
+    },
+    {
+      "nombre": "Proceso",
+      "alturaPx": 941,
+      "fondo": "#eeedf1 de la página, sin banda propia; los pasos se separan con un filete superior de 1 px en #686873 y las tarjetas van sobre foto con un degradado negro de 210 px por arriba",
+      "contenido": "Padding 120/0/110 y columna de 1200 px: h2 de 1200×100 px a 50 px en dos líneas, fila de 1200×96 px con el párrafo de 610 px a 16 px/24 a la izquierda y el botón lavanda de 166×48 px (radio 8, padding 12/20, 15 px) alineado a la derecha en x 1154, y tres pasos de 380×452 px separados 30 px: filete superior, padding-top 30 y tarjeta de 380×421 px con la foto dentro, un degradado negro de 210 px al 80 % por arriba, «Foundation / Build / Launch» en 20 px/25 y una línea de 14 px/21, más una flecha oculta en el pie",
+      "medios": "3 imágenes en caja de 380×421 px (0,90), la única proporción vertical de la página, con alt=\"\" y loading lazy; 1 SVG de flecha de 20×20 px por paso; 0 vídeo",
+      "comportamiento": "Las tarjetas entran con scale(0.9) y opacidad 0 a 0,6 s con 0,08 s de retardo (kf-stepcard); el texto y el pie acompañan con el mismo retardo para que el zoom sea solidario. El h2 y el párrafo se encienden con las 61 palabras .kf-ink. En hover (declarado) la tarjeta sube a scale(1.1), el texto baja a scale(0.9), el filete se pone lavanda y la flecha sube 21 px desde opacidad 0",
+      "interaccion": "Los tres pasos son enlaces al mismo mailto, y el botón «See How It Works» no enseña nada: desplaza a 5110 px, la sección de precio. No hay modal, ni vídeo, ni demo (0 <dialog> en el documento)",
+      "textos": "«Kedhareswer's Proven Process A Simple, Transparent Process Designed for Founders» / «My process is built to give founders clarity and confidence. From the first call to the final release, every step is clear and guided. I focus on understanding your goals, designing the right solution, and refining it together. You stay informed, involved, and supported throughout the entire journey we build together.» / «See How It Works» / «Foundation — I map your flows, structure the interface, and set up the design system.» / «Build — I make sure your screens are production-ready and help you ship them.» / «Launch — I prepare you for launch, growth, or a redesign with rock-solid code.»",
+      "porQueFunciona": "El proceso ocupa 941 px para tres pasos de 380×452 separados 30, cada uno con filete superior de 1 px, foto vertical de 380×421 y un degradado negro de 210 que sostiene el título de 20. El h2 de 50 comparte fila con el párrafo de 610 y un botón de 166×48 alineado a la derecha. Receta: un solo tamaño de encabezado. Defecto: «See How It Works» desplaza a los precios."
+    },
+    {
+      "nombre": "Precio (Launch Sprint)",
+      "alturaPx": 815,
+      "fondo": "#071c20 (verde-teal casi negro) con padding 96/0/100; las filas impares de la lista llevan cebra en rgba(104,104,115,.15) y los filetes son el propio fondo de la fila, no bordes",
+      "contenido": "Columna de 1200 px: antetítulo de 21 px «Two-Week Launch Sprint»; h2 de 1200×57 px a 57 px/57 con tracking −2,28 px formado por un <b> lavanda «$4,900» y un <span> blanco «Launch Sprint» separados 20 px y con 60 px de aire encima; línea de encaje de 1200×24 px; rótulo de 18 px «One fixed all-in fee that includes:»; lista de cinco filas de 1200×53 px (padding 16, gap 12) con marca de 18×18 px en lavanda; y pie de 1200×48 px con el párrafo de 592 px y el botón de 185×48 px en x 1135",
+      "medios": "6 SVG (cinco marcas de verificación de 18×18 y una de 18×18 con icono distinto para la quinta fila); 0 imágenes y 0 vídeo",
+      "comportamiento": "Los 11 bloques .kf-rv entran desde translateY(20px) con retardos escalonados y se quedan: al volver arriba siguen con .kf-in (medido). La banda oscura aparece de golpe entre dos secciones claras, sin transición de color",
+      "interaccion": "«Check Availability» es un mailto. El precio no tiene selector de plan, ni conmutador, ni formulario de compra: es una banda informativa con un botón de correo",
+      "textos": "«Two-Week Launch Sprint» / «$4,900 Launch Sprint» / «Ideal for founders seeking senior design and front-end help without a long-term commitment.» / «One fixed all-in fee that includes:» / «Full-Product Interface Audit – Identify friction, inconsistencies, and missed opportunities.» / «Design & Front-end Build – Production-ready React components for your most important flows.» / «Launch Page – A responsive landing page with considered motion and clean code.» / «Personal Handoff Session – A walkthrough of the code and the system behind it.» / «Looking for continuous support? Move to a monthly design partnership for ongoing releases and reviews.» / «Ready to assess and sharpen your product? Book a Launch Sprint with Kedhareswer today.» / «Check Availability»",
+      "porQueFunciona": "El precio son 815 px sobre #071c20 con el importe en lavanda dentro del propio h2 de 57 y tracking −2,28: «$4,900» y «Launch Sprint» separados 20 px. La lista de cinco filas de 1200×53 usa cebra por nth-child(2n+1) y marcas de 18×18, de modo que el filete es el fondo de la fila y no un borde. Receta: el precio como titular. Defecto: la quinta fila vende otro producto."
+    },
+    {
+      "nombre": "Trabajo seleccionado",
+      "alturaPx": 728,
+      "fondo": "#eeedf1 de la página con padding 97/0/120; las cajas de imagen llevan fondo de carga #dddbe8 y no hay tarjeta ni borde alrededor del texto",
+      "contenido": "Columna de 1200 px: h2 de 1200×50 px a 50 px con la segunda frase en gris («Selected Work & Design Notes— Simplified.», con «Simplified.» en .kf-soft al 60 %), entradilla de 586×48 px a 16 px/24 al 60 % y tres tarjetas de 387×359 px separadas 20 px: imagen de 387×265 px, título de 20 px/25 con min-height 50 y max-width 16em, y fecha de 11 px/14",
+      "medios": "3 imágenes en caja de 387×265 px (1,46) con object-fit cover y alt=\"\"; 0 vídeo y 0 SVG propios",
+      "comportamiento": "Las tarjetas suben 20 px en hover con 0,4 s (declarado, no confirmado). Los 6 bloques .kf-rv entran escalonados y las 6 palabras del h2 se encienden con el resto del sistema .kf-ink. No hay animación propia de la sección",
+      "interaccion": "Las tres tarjetas son enlaces al mismo mailto: no llevan a ningún caso de estudio, no abren nada y las tres comparten la misma fecha (14 de noviembre de 2026) y el mismo título genérico «Project 01/02/03»",
+      "textos": "«Selected Work & Design Notes— Simplified.» / «Case studies, process notes, and practical lessons from Kedhareswer's recent work with founders and product teams.» / «Project 01 — Nov 14, 2026» / «Project 02 — Nov 14, 2026» / «Project 03 — Nov 14, 2026»",
+      "porQueFunciona": "El trabajo seleccionado ocupa 728 px con tres tarjetas de 387×359 separadas 20: imagen de 387×265 sobre caja #dddbe8, título de 20/25 con min-height 50 y max-width 16em, y fecha de 11 px. El h2 de 50 pone la segunda frase al 60 % de opacidad y el bloque se lee como índice sin tarjeta ni borde que lo encierre. Receta: el bloque se lee como índice sin tarjeta. Defecto: las tres se llaman «Project 01/02/03» y abren el mismo correo."
+    },
+    {
+      "nombre": "Cierre (cta)",
+      "alturaPx": 800,
+      "fondo": "#30594f bajo una foto a sangre de 1440×800 px; ::before con linear-gradient(180deg, var(--bg) 0%, transparente 20 %) que funde con el gris de la página arriba y ::after con linear-gradient(180deg, transparente 28.1%, #071c20 77.8 %) que aterriza en el teal del pie",
+      "contenido": "Bloque en absoluto a top 400 (1440×263 px, padding 0 30) con todo centrado: h2 de 733×114 px a 57 px/57 con tracking −2,28 px en dos líneas, línea de 401×24 px a 16 px/24 y píldora blanca de 238×65 px con 40 px de aire encima. Todo el texto en blanco sobre la foto",
+      "medios": "1 imagen a sangre de 1440×800 px (paisaje de montaña con una figura de espaldas, alt=\"\") y los 2 SVG de la píldora; 0 vídeo",
+      "comportamiento": "Estático salvo la entrada escalonada de sus 3 bloques .kf-rv y la de los caracteres de la píldora con kf-blur0 (500 ms, retardo 0,25 s + i×20 ms) cuando la sección entra en vista: medido en vivo, las animaciones del documento suben a 273 en el momento del disparo y vuelven a 112 cuando termina",
+      "interaccion": "La píldora es el mismo mailto del héroe: segunda llamada idéntica en destino y en texto. No hay formulario, ni teléfono, ni enlace a un calendario en el bloque",
+      "textos": "«Get Your Startup's Interface Right From Day One.» / «Kedhareswer handles the craft. You focus on growth.» / «Book a Free Call»",
+      "porQueFunciona": "El cierre son 800 px con la foto a sangre y dos degradados: uno que funde con el gris de la página hasta el 20 % y otro que aterriza en el teal del pie al 77,8 %, así que la banda oscura no empieza ni acaba en línea recta. El contenido va en absoluto a 400 px, no centrado con flex, con h2 de 733×114 y la píldora 40 px más abajo. Receta: la banda oscura no empieza ni acaba en línea recta. Defecto: es el mismo mailto del héroe."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 488,
+      "fondo": "#071c20 con padding 60/0; la fila superior se separa con un filete de 1 px rgba(255,255,255,.18) y la inferior no lleva línea, sólo 60 px de aire",
+      "contenido": "Rejilla superior de 1200×178 px en 50 % / 1fr / 200 px: a la izquierda la marca de 600×62 px (SVG más «Kedhareswer» a 28 px) y el lema de 227×48 px a 16 px/24; en el centro «Main Pages» a 16 px/24 con dos columnas de tres enlaces de 14 px/18,2 en 500 (Home, Services, Process / Work, Pricing, Contact); a la derecha «Get in Touch» con cuatro enlaces (Email, Start a project, Book a sprint, Newsletter). Debajo, fila de 1200×190 px con el h4 de 28 px/30 «Join the newsletter» y el párrafo de 16 px a la izquierda, y el formulario de 416×130 px a la derecha (etiqueta de 12 px en #888888, campo de 416×47 px con radio 7, borde blanco al 10 % y fondo #071c20, botón de 416×49 px en lavanda al 50 % de opacidad)",
+      "medios": "1 SVG (el monograma de la marca); 0 imágenes y 0 vídeo",
+      "comportamiento": "Estático: ni una animación propia. Sólo entra el bloque con el resto de .kf-rv",
+      "interaccion": "Los diez enlaces del pie son mailto (los dos últimos con ?subject=Launch%20Sprint y ?subject=Project%20enquiry). El formulario no tiene action ni mensaje de estado: en vacío dispara la validación nativa y con un correo válido no pasa nada (ni confirmación, ni cambio de URL, ni error). El botón se queda en opacidad 0,5 porque la clase .kf-ready nunca se añade",
+      "textos": "«Kedhareswer» / «Think Clearly. Build Fast. Ship with Care.» / «Main Pages — Home, Services, Process, Work, Pricing, Contact» / «Get in Touch — Email, Start a project, Book a sprint, Newsletter» / «Join the newsletter» / «Keep up to date with everything Kedhareswer.» / «Email» / «Get Started»",
+      "porQueFunciona": "El pie ocupa 488 px con rejilla de 1200×178 en 50 % / 1fr / 200 px y filete al 18 % de blanco: marca y lema a la izquierda, dos columnas de tres enlaces de 14 en medio y contacto a la derecha. Debajo, la fila del boletín con campo de 416×47 en radio 7 y botón de 416×49 en lavanda. Receta: marca y lema, dos columnas y contacto. Defecto: el formulario no tiene action y diez enlaces son mailto."
+    }
+  ],
+  "defectos": [
+    "Los 15 enlaces del documento son `mailto:kedhareswer.12110626@gmail.com`: las dos píldoras «Book a Free Call», «Contact» de la cabecera, los tres pasos del proceso, las tres tarjetas de trabajo, «Check Availability» y los diez enlaces del pie. Una página cuyo único CTA es «Book a Free Call» no ofrece ni calendario, ni formulario, ni teléfono: la conversión depende de que el visitante tenga configurado un cliente de correo. Medido con clic físico, ninguno navega",
+    "«See How It Works» promete explicar cómo funciona y lo único que hace es desplazar a scrollY 5110, que es la sección de precio: no hay vídeo, ni modal, ni demo (0 <dialog> en el documento). Es el segundo botón más visible de la página y no cumple su etiqueta",
+    "Los testimonios son marcadores de posición: las atribuciones son literalmente «Client 1 / Founder», «Client 2 / Head of Product» y «Client 3 / Co-founder». Y el carrusel tiene cuatro diapositivas donde la cuarta es un clon exacto de la primera (misma cita, mismo t1.webp) para poder cerrar el bucle: en la práctica hay tres testimonios y el bucle repite el primero nada más pasar el tercero",
+    "Los trabajos también son marcadores: «Project 01», «Project 02» y «Project 03», los tres con la fecha «Nov 14, 2026» idéntica, los tres apuntando al mismo mailto y ninguno con caso de estudio, cliente, métrica ni enlace. La sección se anuncia como «Case studies, process notes, and practical lessons» y no contiene ninguna de las tres cosas",
+    "El formulario del boletín no envía nada: sin action, sin manejador, sin mensaje de éxito ni de error, sin role=status (no hay ni un aria-live en toda la página). Con un correo válido el envío no cambia la URL, no vacía el campo y no dice nada. En vacío, el mensaje es el nativo del navegador en inglés («Please fill out this field.»)",
+    "El botón «Get Started» del boletín está permanentemente al 50 % de opacidad: el CSS le pone `opacity: .5` y prevé una clase `.kf-ready` que lo subiría a 1, pero esa clase no se añade nunca (medido: sigue en 0,5 después de enfocar el campo y escribir). El botón principal del pie parece deshabilitado para siempre",
+    "El placeholder del campo de correo es una dirección personal real (kedhareswer.12110626@gmail.com) en lugar de un ejemplo neutro: se publica un correo de contacto como texto de ayuda y se confunde con un valor ya escrito",
+    "Los 15 <img> llevan alt=\"\" vacío, incluidas las fotos que son contenido (los retratos de los testimonios, los tres pasos del proceso y los tres trabajos). Un lector de pantalla no recibe ninguna descripción de la mitad de la página",
+    "La sección de testimonios no tiene encabezado: «Testimonials» es un <p> de 14 px, no un h2, así que la jerarquía de encabezados salta del h1 del héroe al h2 de la intro y luego directo al h2 del proceso, sin entrada para la banda más grande de la página. Quien navegue por encabezados se pierde 900 px de contenido",
+    "El h2 del proceso está mal escrito en origen: «Kedhareswer's Proven Process A Simple, Transparent Process Designed for Founders» son dos titulares pegados sin punto, sin dos puntos y sin salto de línea, y se lee como una frase rota de 12 palabras en dos líneas",
+    "El orden de la navegación no coincide con el de la página: la barra ofrece Services → Process → Work → Pricing, pero el documento va Services (900) → Testimonios (3269) → Process (4169) → Precio (5110) → Trabajo (5925). Pulsar «Work» salta más abajo que pulsar «Pricing», que está a su derecha en el menú",
+    "La navegación no indica nunca la sección activa: ninguno de los cinco elementos lleva aria-current ni cambia de color, opacidad o subrayado en 7941 px de recorrido. Y como el desplazamiento lo hace JS, el hash no cambia: no hay enlaces compartibles a ninguna sección aunque los id existan (#kf-services, #kf-process, #kf-pricing, #kf-work) ni el botón Atrás del navegador funciona entre secciones",
+    "El titular está invisible durante 1,6 s: la animación de sus 42 caracteres arranca con `animation-delay: calc(1.6s + var(--i) * 16ms)` y opacidad 0, y el último carácter termina a los 2,9 s. En una carga rápida el primer pliegue muestra sólo la foto y la píldora hasta bien pasados los dos segundos, con el coste de LCP que eso implica. La cabecera también entra desde opacidad 0 y no llega a 0,19 hasta los 960 ms",
+    "El quinto renglón de la lista de precio no es una prestación: es una venta cruzada («Looking for continuous support? Move to a monthly design partnership…») metida dentro de una lista con marca de verificación y con un icono distinto. Rompe la lógica del bloque que explica qué se compra por $4,900",
+    "En el pie, el enlace «Newsletter» no lleva al formulario de boletín que está justo debajo en la misma sección: es otro mailto, como los otros nueve",
+    "No hay metadatos: sólo charset y viewport. Sin meta description, sin Open Graph, sin Twitter Card, sin favicon, sin canonical y con un <title> que es el nombre de la plantilla («Keel Founders Template»), no el del estudio. Al compartir este enlace no aparece ni título propio ni imagen ni descripción",
+    "El carrusel se queda congelado después del primer clic en una flecha: medido 10 s sin un solo cambio de transform. No hay pausa al pasar el ratón, ni puntos de paginación, ni forma de saber en qué diapositiva estás, y las flechas de 40×40 px tienen fondo lavanda al 40 % sobre foto (contraste bajo)",
+    "El menú móvil no se cierra con Escape ni con un clic fuera del panel (los dos medidos): sólo responde al botón y a la elección de un enlace. Y el panel tapa 249 px del héroe sin bloquear el scroll de debajo",
+    "La imagen del héroe sirve 2000×1250 px (119 KB) para mostrarse a 1512 px, sin srcset ni sizes, y las tres imágenes de servicios cargan 1200×1100 px para cajas de 600×558 px: el doble de resolución necesaria en todos los casos, con loading lazy en las 14 secundarias pero sin ningún formato adaptativo"
+  ],
+  "queNosFalta": [
+    "El titular carácter a carácter: 42 <span> con --i correlativo animados con kf-blur30 (opacidad 0, blur de 3 px y translateY de 30 px) a 620 ms con cubic-bezier(.12,.23,.5,1) y retardo de 1,6 s + i×16 ms, con una copia oculta .kf-sr de la frase completa y los caracteres en un contenedor aria-hidden para que el lector de pantalla no lea letra a letra. Nuestro generador tiene dos keyframes fijos (reveal-up y marquee) y ningún escalonado por carácter ni desenfoque de entrada",
+    "El encendido de tinta: 149 palabras repartidas en tres secciones que viven en opacidad 0,5 y pasan a 1 cuando su bloque entra en vista, con transición de 0,6 s y de forma reversible al salir. No tenemos nada parecido: nuestro cuerpo de texto es estático y sin estados",
+    "El paralaje del héroe: translateY atado al scroll con pendiente 0,27 px/px a partir de 77 px y tope de 270, sobre un scale 1.05 fijo que se cancela con reduced-motion. Nuestro generador no tiene ni una transformación ligada al scroll",
+    "La banda de testimonios a pantalla completa: diapositivas de 1440×900 px con foto a sangre, degradado lateral al 70 %, autoplay cada ~5,7 s con transición de 1 s, flechas que dan la vuelta en los dos sentidos y bucle por clon. Tenemos galería con scroll-snap y hover, pero sin reproducción automática, sin flechas, sin bucle y sin fotos a viewport completo",
+    "La barra que cambia de estado al pasar el héroe: transparente con blur(20px) y texto blanco hasta 559 px, y a partir de ahí rgba(238,237,241,.8) con texto negro y sin filete, con transición de 0,3 s y reversible al subir. Nuestra cabecera no tiene estados ni se mide por umbral de scroll",
+    "El easing de resorte escrito a mano en una función linear() de 25 paradas para la entrada de la cabecera (1,2 s, retardo 0,2 s). No usamos más curvas que las estándar",
+    "El damero de seis celdas de 600×558 px alternando foto y tarjeta con `order: var(--o)` en móvil y justify-content space-between dentro de la tarjeta para pegar el párrafo al pie. Nuestro generador no tiene rejilla de servicios ni tarjetas con filete de título y filas numeradas 01/02/03",
+    "La píldora con coreografía de hover: rótulo que se traslada 55 px mientras dos discos de 55×55 px intercambian posición y opacidad en 0,6 s. Nuestros botones no se mueven ni tienen estados de hover coreografiados",
+    "La lista de precio con cebra por :nth-child(2n+1) y filas de 53 px separadas sólo por el propio fondo. No tenemos componente de lista de prestaciones ni bandas de precio oscuras con un importe en 57 px y una palabra en color",
+    "El menú móvil como desplegable de 249 px con blur, gestión de tabindex (−1 cerrado / 0 abierto) y aria-expanded. Nuestro generador no produce menús ni navegación secundaria"
+  ]
+}

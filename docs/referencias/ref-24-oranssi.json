@@ -1,0 +1,439 @@
+{
+  "slug": "oranssi",
+  "url": "https://oranssi-fluid-demo-es.squarespace.com/",
+  "capturada": true,
+  "valoresMedidos": "Medido en vivo el 30-nov sobre la URL real de la plantilla, https://oranssi-fluid-demo-es.squarespace.com/ , que es el destino del iframe de la ficha en es.squarespace.com/plantillas/oranssi-fluid-demo-es: el iframe #template-preview-iframe apunta a https://oranssi-fluid-demo-es.squarespace.com/?nochrome=true (844,67×562 px dentro de la ficha) y el enlace «visitar sitio» del propio envoltorio apunta al dominio desnudo. Se midió el dominio desnudo, sin el parámetro nochrome, para no perder partes del diseño. De squarespace.com NO se midió nada: ni la barra, ni el botón «Empezar con este diseño», ni el menú de plantillas. En el dominio desnudo queda un único resto de Squarespace, el enlace flotante fijo de 281×76 px en (1148, 813) que dice «Crea un sitio como este · Prueba gratuita. Acceso instantáneo.» con un <img alt=\"Squarespace\"> de 24×24 px (logo-light.svg); los dos se excluyen de todas las cuentas de composición, medios y textos, y también de la única animación @keyframes que hay en uso en el documento (dC6yefH0MPPIKa1t, 0,3 s ease-in, 1 iteración), que se aplica precisamente a ese enlace. No apareció ningún aviso de cookies ni capa de consentimiento (0 coincidencias visibles de [class*=cookie], [class*=consent], [class*=truste] y [aria-modal=true]). Todo lo que sigue son valores medidos en una única sesión de Chromium 1255 headless por CDP: 1440×900 para escritorio y 390×844 para móvil con Emulation.setDeviceMetricsOverride en la MISMA sesión, sin abrir un segundo navegador, con barrido previo de procesos por scripts/matar-chrome.mjs antes de cada lanzamiento y perfil en /tmp/ref-oranssi-perfil. Altura del documento: 6.230 px en la carga final (y 6.308 px en una pasada anterior: la diferencia son 78 px de la sección de proyectos, que crece o encoge según cuántas de sus cinco imágenes hayan cargado). En móvil, 8.977 px.",
+  "tipoDePagina": "sitio de una sola página de una constructora de casas (Oranssi, plantilla de Squarespace 7.1 con editor Fluid Engine, versión española de la demo): 6.230 px con nueve bloques —banda de titular azul, carrusel fotográfico de tres diapositivas, cuatro tarjetas de servicio, carrusel de cinco proyectos, llamada con formulario en ventana, bloque de historia, equipo de cuatro personas, carrusel de tres testimonios y pie de contacto— sobre una paleta de tres planos: azul #2547a0, blanco #ffffff y casi negro #212020. 19 imágenes (1 de ellas el logo del badge), 0 vídeo, 0 iframe, 0 canvas, 0 GIF de contenido y 0 animaciones al cargar.",
+  "funcion": {
+    "informar": "Informa lo justo para que la página parezca un folleto de obra: 1 h1, 18 h2 y 4 titulares de sección de 50,56 px, más 14 párrafos, de los cuales solo 2 son de verdad (112 px de alto cada uno, 570 px de ancho, en el bloque «Construyendo casas nuevas desde 1985»). El resto del texto es relleno de plantilla repetido palabra por palabra: el mismo párrafo «Todo empieza con una idea. Tal vez quieras comenzar un negocio…» aparece 5 veces en la página (cuatro en las tarjetas de servicio de 291 px y una en la llamada), y no hay ni una cifra propia: ni metros, ni plazos, ni años de garantía, ni número de obras. Lo único que informa de verdad es el pie: dirección, teléfono y correo, los tres de ejemplo.",
+    "captar": "Capta con una sola llamada repetida cuatro veces y un formulario. El botón «CONTÁCTANOS» (165×56 px, fondo #bfbfbf, texto negro a 14,272 px, radio 300 px) aparece en la cabecera (147×50 px, mailto), en la sección de servicios (165×56 px, href=\"#\" muerto) y en la llamada azul (165×56 px, abre la ventana de formulario); el pie cierra con «CONTACTA CON NOSOTROS» (266×56 px, el mismo formulario). El formulario es la única captación real: 6 campos (nombre, apellido, correo, teléfono, asunto y mensaje) en un panel blanco de 600×548 px, con validación propia en español. No hay popup al cargar, ni barra de descuento, ni temporizador, ni campo de correo suelto.",
+    "mostrar": "Mostrar es el motor: 9 de los 12 bloques de contenido llevan fotografía y el 38 % de la altura del documento es imagen (1.175×662 px el carrusel de héroe, 326 px de ancho × 412/490/375 px los proyectos, 628×763 px la foto grande de la historia, 331×442 px × 4 los retratos del equipo). La dirección de arte es única y muy cerrada: gente real de obra en naranja y amarillo de seguridad, luz de día, sin modelos y sin bodegón, más cuatro iconos negros de 58×58 px dibujados a mano para los servicios. La fotografía se coloca siempre en caja (nunca a sangre): el azul y el blanco son los que ocupan el ancho completo.",
+    "vender": "Vende poco y sin argumentos comerciales: cuatro tarjetas de servicio sin precio, sin plazo y sin alcance, cinco proyectos sin ficha, sin año y sin metros, y un botón de contacto. No hay ni una prueba de capacidad (licencia, seguro, años, obras terminadas) ni una sola cifra; la confianza la ponen los retratos del equipo y los tres testimonios con nombre y apellido, que es lo único que se parece a una venta.",
+    "peso": "El reparto medido es: mostrar 35 %, informar 30 %, captar 20 %, vender 15 %. Es un folleto de obra con formulario, no una tienda: 6.230 px (6,9 pantallas a 900 px), 19 imágenes, 14 párrafos (de los cuales 4 son el mismo texto de relleno), 18 h2 y 5 botones. La página no tiene ni un desplegable, ni una pestaña, ni una ficha ampliable: nada que esconda o dosifique contenido; el único contenido dosificado son los tres carruseles."
+  },
+  "textos": {
+    "titular": "CONSTRUCTORES DE CASAS NUEVAS",
+    "gancho": "El titular es un h1 de 81,8 px en halyard-micro 700, mayúsculas, interlineado exactamente igual al cuerpo (81,8/81,8) y tracking negativo de −4,09 px (−0,05 em), alineado a la DERECHA en (609, 93), 802×164 px, sobre el azul plano #2547a0 de una banda de 340 px. Dice el oficio y el producto en cuatro palabras y no promete nada: ni plazo, ni precio, ni «desde 1985» —esa frase existe, pero está 2.737 px más abajo, en otro titular—. Lo que hace de gancho es la escala y la alineación: el texto se pega al margen derecho (termina en x1411, a 29 px del borde) y deja un vacío de 609 px a su izquierda que hace que la mirada caiga primero en la marca de la cabecera y después en el titular. El h1 está partido con un <br> sin espacio, así que el texto accesible es «CONSTRUCTORESDE CASAS NUEVAS» de corrido. La segunda línea es también la más larga de la página (774 px de ancho en 81,8 px).",
+    "cta": [
+      "CONTÁCTANOS (cabecera, 147×50 px, mailto:correoelectrónico@ejemplo.com)",
+      "CONTÁCTANOS (sección de servicios, 165×56 px, href=\"#\" — muerto)",
+      "CONTÁCTANOS (llamada azul, 165×56 px, abre la ventana de formulario)",
+      "CONTACTA CON NOSOTROS (pie, 266×56 px, abre la ventana de formulario)",
+      "Enviar (formulario, 114×56 px, negro, radio 300 px)",
+      "Flechas de diapositiva ← → (60×60 px en escritorio, 48×48 px en móvil) ×3 carruseles"
+    ],
+    "pruebaSocial": "Tres testimonios con nombre y apellido completo (Emmett Marsh, Lindsey Beumer, Keith Finley), en cursiva tipográfica falsa —son comillas rectas dentro del texto— y sin empresa, sin cargo, sin foto y sin ninguna cifra. Se muestran de uno en uno en un carrusel de 664 px de ancho, así que en pantalla solo se lee el primero: para leer los otros dos hay que pulsar una flecha. No hay estrellas, ni logos de clientes, ni «+200 casas», ni premios. El resto de la autoridad la pone la propia plataforma: «Hecho con Squarespace» con enlace en el pie.",
+    "cierre": "Cierra en dos tiempos. Primero el carrusel de testimonios (sección de 608 px, azul): titular de 50,56 px a la izquierda, la cita a 26,368 px centrada en 664 px y el nombre a 16 px en Space Mono, con dos flechas circulares de 60×60 px pegadas bajo la cita. Y después el pie (384 px, azul #2547a0): h2 «Contáctanos» a 50,56 px, la dirección «Calle de ejemplo 123, Nueva York, NY 12345» a 16 px, la línea «(555) 555-5555 correoelectronico@ejemplo.com» (el correo como TEXTO, sin mailto, y con la palabra sin tilde mientras el mailto de la cabecera sí la lleva), el botón «CONTACTA CON NOSOTROS» de 266×56 px y «Hecho con Squarespace». No hay condiciones, ni aviso legal, ni privacidad, ni horario, ni mapa, ni medios de pago: el cierre comercial es un botón que abre un formulario."
+  },
+  "sectores": [
+    "servicios",
+    "neutro"
+  ],
+  "sectoresMotivo": "El negocio es un servicio profesional de obra —construcción de vivienda nueva, terrazas, ampliaciones, edificación ecológica— sin carrito, sin precio y con un formulario de consulta como única conversión: eso es «servicios» sin discusión. Pero el esqueleto no tiene nada de oficio: banda de titular a color plano, carrusel de ambiente, rejilla de cuatro tarjetas con icono, carrusel de proyectos, llamada con foto, bloque de historia, equipo con retratos, testimonios y pie. Cambiando los textos y las fotos, la misma página vende una clínica dental, un estudio de arquitectura o una asesoría, y por eso entra también en «neutro». La paleta tampoco dice construcción: azul cobalto #2547a0, blanco y casi negro #212020, ni un naranja de obra ni un gris de hormigón; el único calor lo ponen las fotos de operarios con chaleco. No es «despacho» porque no hay casos de estudio ni equipo directivo con cargos de consultoría, y no es «comercio» porque no hay ni un precio en toda la página."
+  ,
+  "composicion": {
+    "secciones": [
+      "Cabecera: 1440×78 px fija y transparente sobre la banda azul, con la marca «Oranssi» a la izquierda en (29, 13) a 33,28 px de halyard-micro 700 (138×50 px), tres iconos sociales de 25×25 px en x1081, 1142 y 1203 (61 px entre ellos, SVG en línea, blancos) y el botón «CONTÁCTANOS» de 147×50 px en (1264, 14), fondo #bfbfbf, texto negro a 14,272 px con tracking +0,29 px, radio 300 px. No hay menú: cero enlaces de navegación internos",
+      "Banda de titular: 1440×340 px en azul plano #2547a0 (#2547a0 = rgb(37,71,160), el color de sección declarado en cinco bloques), sin imagen y sin textura. Un solo hijo: el h1 de 802×164 px en (609, 93), alineado a la derecha, a 81,8/81,8 px, tracking −4,09 px, blanco, en dos líneas por un <br>. El bloque arranca 93 px por debajo del borde superior, es decir 15 px por debajo de la cabecera fija",
+      "Carrusel de héroe: 1440×690 px sobre el mismo azul. Un carrusel de 1.382 px de ancho útil con tres diapositivas de 1.175×662 px (proporción 16:9, object-fit cover, alineadas a la izquierda del contenedor, en x29) y dos flechas de 60×60 px con disco #bfbfbf al 70 % de opacidad en (43, 648) y (1.337, 648). Las diapositivas no llevan texto, ni título, ni botón: el contenedor de contenido mide 0 px de alto. El contador «Item 1 of 3» existe en el DOM a 16 px en (29, 1.016) con opacidad 0",
+      "Nuestros servicios: 1440×769 px sobre casi negro #212020. Titular de sección como <p> de 50,56/70,784 px en blanco, 1.382×142 px en (29, 1.078), partido con <br> («Nuestros <br>servicios»). Rejilla de 4 columnas de 330,6 px con hueco de 20 px (x29, 379, 730, 1.081) de tarjetas blancas de 331×357 px, radio 0, padding 19,83 px: icono de 58×58 px, h2 a 26,368/29,11 px y párrafo de 291×67 px a 16/22,4 px en Space Mono. La tercera tarjeta («Adiciones personalizadas») tiene el título en dos líneas, así que su párrafo baja 30 px respecto a las otras tres y la fila queda descolgada. Debajo, el botón «CONTÁCTANOS» de 165×56 px en (29, 1.657) con href=\"#\"",
+      "Nuestros proyectos: 1440×758 px sobre blanco (836 px cuando las tres imágenes visibles han cargado: la sección cambia de alto). Titular <p> de 50,56 px en dos líneas en (29, 1.847). Carrusel de 5 diapositivas de 434 px de caja (326 px de imagen) con hueco de 20 px, en x29, 483, 937 y 1.391 —la cuarta asoma 49 px por el borde derecho—, imágenes de 326×412, 326×490 y 326×375 px alineadas por ABAJO a y2.518 px y título de 19,456 px justo debajo, en y2.527. Flechas de 60×60 px en (29, 2.258) y (1.351, 2.258): la izquierda se monta encima de la primera foto",
+      "¿Estás listo para construir tu visión?: 1440×547 px en azul #2547a0. Dos columnas: foto de 337×437 px en (203, +55 respecto al inicio de la sección) con alt vacío, y a la derecha un bloque de 686 px con h3 de 33,28/38,34 px en (+144), párrafo de 686×67 px a 16/22,4 px en (+214) y botón «CONTÁCTANOS» de 165×56 px en (+307) que abre el formulario",
+      "Construyendo casas nuevas desde 1985: 1440×1.239 px sobre blanco. h2 centrado de 50,56/55,82 px, 802×112 px en (319, +75), en dos líneas. Debajo, en Fluid Engine: foto pequeña de 337×437 px en (29, +300), foto grande de 628×763 px en (784, +300) —termina en x1.412, a 28 px del margen— y dos párrafos de 570×112 px a 16/22,4 px en (29, +866) y (29, +994). Los dos párrafos son más anchos que la foto que tienen encima (570 frente a 337 px)",
+      "Nuestro equipo: 1440×895 px sobre blanco. Titular <p> de 50,56 px en dos líneas en (29, +95). Cuatro fichas de 331×493 px en x29, 379, 730 y 1.081 (hueco 19 px), sin fondo ni borde: retrato de 331×442 px, nombre como h2 de 19,456/21,48 px en (+755) y cargo como p de 14,272/19,98 px en Space Mono en (+779). Ninguna ficha tiene enlace",
+      "Opiniones de nuestros clientes: 1440×608 px en azul #2547a0. Titular <p> de 50,56 px en UNA línea, 1.382×71 px en (29, +72). Carrusel de 3 citas: la activa es un bloque de 664×209 px centrado en x388 con la cita como h2 de 26,368/29,11 px y el nombre a 16 px en Space Mono; las otras dos están en x−9.611. Dos flechas circulares de 60×60 px centradas bajo la cita en (650, +462) y (730, +462), separadas 20 px. No hay puntos ni contador",
+      "Pie (Contáctanos): 1440×384 px en azul #2547a0. h2 «Contáctanos» de 50,56/55,82 px en (29, +66); dirección a 16 px en (+154); teléfono y correo en (+192, 45 px de alto porque el correo parte en dos líneas); botón «CONTACTA CON NOSOTROS» de 266×56 px en (29, +259); «Hecho con Squarespace» a 16 px en (+340) con el enlace «Squarespace» de 108×22 px en #bfbfbf (4,46:1 sobre el azul, justo por debajo de AA)"
+    ],
+    "rasgos": [
+      "Tres planos de color y ninguno más: azul #2547a0 (banda de titular, carrusel, llamada, testimonios y pie: cinco bloques), blanco #ffffff (proyectos, historia y equipo) y casi negro #212020 (servicios). No hay un solo degradado, ni sombra, ni borde, ni radio en las tarjetas: la única curva de la página son los botones, con radio 300 px, y los discos de las flechas",
+      "La alternancia es estricta y siempre la misma: azul, azul, negro, blanco, azul, blanco, blanco, azul, azul. Dos azules seguidos arriba (titular y carrusel) funcionan como un solo bloque de 1.030 px, y tres blancos seguidos abajo (proyectos, historia, equipo) convierten 2.892 px en una sola masa clara que solo separa el aire: entre la última foto del equipo y el titular de testimonios hay 0 px de margen, el cambio de color es la única frontera",
+      "La fotografía nunca sangra: las nueve fotos van en caja, con 29 px de margen a cada lado y anchos distintos según el bloque (1.175, 326, 337, 628, 331 px). Es lo contrario de la ficha 23 (Crosby), donde la foto a sangre era la que mandaba: aquí manda el color plano y la foto es una ventana dentro de él",
+      "El sistema de titulares es de tres niveles y ninguno coincide con la semántica: 81,8 px para el h1; 50,56 px para los cuatro titulares de sección, que son <p>; 26,368 px para los títulos de tarjeta y las citas, que son h2; 19,456 px para nombres de proyecto y de personas, que también son h2. Hay 18 h2 en la página y solo un h3",
+      "El interlineado del h1 es igual al cuerpo (81,8/81,8 = 1,0) y el de los titulares de sección es 1,4 (70,784/50,56): el titular grande se lee como un cartel apretado y los medianos como texto. Ese contraste de apretado contra aireado es lo que da el tono de «rótulo de obra»",
+      "La página no tiene menú: cero enlaces de navegación, cero anclas, cero estado activo. Toda la navegación es la marca (a /), tres iconos sociales ajenos y un botón de correo. El sitio es una sola página y el diseño lo asume",
+      "No hay chrome de interfaz comercial: ni etiquetas de «nuevo», ni descuentos, ni selector, ni buscador, ni breadcrumbs. Lo único que se parece a un control son las seis flechas de los tres carruseles, todas del mismo tamaño y color (disco #bfbfbf al 70 %)",
+      "La retícula es de 4 columnas para las dos rejillas (servicios y equipo) con el mismo ancho de 331 px y el mismo margen de 29 px, pero con huecos distintos: 20 px en servicios y 19 px en equipo, porque el contenido va en el editor Fluid Engine y cada bloque se coloca a mano"
+    ],
+    "ritmo": "Cadencia larga arriba y repetitiva abajo: 78 (cabecera) → 340 → 690 → 769 → 758 → 547 → 1.239 → 895 → 608 → 384 sobre 6.230 px (6,9 pantallas a 900 px). El patrón es: color plano con una frase, color plano con una foto grande, oscuro con cuatro tarjetas, claro con fotos, color plano con foto y botón, claro con dos fotos y texto, claro con cuatro retratos, color plano con una cita y color plano con la dirección. Los tres bloques más altos son los tres de contenido claro (1.239, 895 y 769 px) y los tres más bajos son la banda de titular (340), el pie (384) y la llamada (547): el color plano siempre ocupa menos que el contenido. En móvil la página sube a 8.977 px: los servicios pasan de cuatro tarjetas en fila a cuatro apiladas (1.734 px), el equipo a cuatro retratos en columna (2.582 px, el bloque más alto de la página) y el titular baja de 81,8 a 35 px."
+  },
+  "reticula": {
+    "columnas": 4,
+    "margenPx": 29,
+    "medidaCh": 74,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "halyard-micro (sans condensada de display) para el h1, los cuatro titulares de sección, los títulos de tarjeta, los nombres de proyecto y de persona, las citas y la marca: 2 caras declaradas (700 normal y 700 italic) y las dos en estado «loaded» en document.fonts. Es el 43 % de los elementos con texto. Letter-spacing negativo del −5 % en todos los tamaños (medido: −4,09 px a 81,8, −2,528 a 50,56, −1,664 a 33,28, −1,3184 a 26,368, −0,9728 a 19,456)",
+      "Space Mono (monoespaciada) para todo el cuerpo, los párrafos, los cargos, los nombres de los testimonios, los botones, los enlaces y el pie: 11 caras declaradas (400 y 700, normal e itálica, tres subconjuntos cada una) y solo 1 cargada. Es el 57 % de los elementos con texto y va a 16 px con interlineado 1,4 (22,4/16) y tracking positivo del +2 % (+0,32 px a 16, +0,285 px a 14,272)",
+      "Clarkson aparece en el CSS de Squarespace, no en la plantilla: se aplica a 2 elementos del chrome de la plataforma (14 y 11 px) y no tiene @font-face propia, así que cae al Helvetica del sistema. No la usa ninguna parte del diseño",
+      "squarespace-ui-font y social-icon-font están declaradas y sin cargar: sirven a los iconos sociales y al chrome. Las caras de Space Mono y de la UI suman 15 de las 17 declaradas que nunca se descargan"
+    ],
+    "tamanosPx": [
+      81.8,
+      50.56,
+      36.256,
+      33.28,
+      26.368,
+      22.0768,
+      19.456,
+      19.2,
+      18.0256,
+      16,
+      14.9872,
+      14.272,
+      11
+    ],
+    "razonDeEscala": 1.27,
+    "pesos": [
+      400,
+      700
+    ],
+    "tracking": "Dos direcciones opuestas y muy marcadas, que es la mitad del carácter de la página. La display (halyard-micro) va siempre al −5 %: −4,09 px en el h1 de 81,8, −2,528 px en los titulares de 50,56, −1,3184 px en los h2 de 26,368 y −0,9728 px en los de 19,456. El cuerpo (Space Mono) va siempre al +2 %: +0,32 px a 16, +0,28544 a 14,272, +0,384 a 19,2. Los botones heredan el mono con su tracking positivo y las mayúsculas («CONTÁCTANOS», 14,272 px en la cabecera y 16 px en las secciones). El interlineado es el otro rasgo: 1,0 exacto en el h1 (81,8/81,8), 1,4 en los titulares de sección (70,784/50,56), 1,10 en los h2 de tarjeta (29,11/26,368), 1,104 en los de 19,456 y 1,4 en todo el cuerpo (22,4/16).",
+    "nota": "Dos familias con dos trabajos incompatibles —una condensada pesada y apretada para gritar, una monoespaciada ligera y aireada para explicar— y solo dos pesos: 700 para todo lo display y 400 para todo el cuerpo. Trece tamaños declarados, pero cinco decisiones reales: 81,8 para el h1, 50,56 para los titulares de sección, 33,28 para el h3 de la llamada, 26,368 para títulos de tarjeta y citas, 19,456 para nombres, 16 para el cuerpo y 14,272 para cargos y botones. Todos los tamaños son fluidos con clamp(): en 390 px el h1 baja a 35 px (razón 2,34), los titulares de sección a 36,256 px (razón 1,39) y el cuerpo se queda en 16 px. Lo flojo es que la escala no coincide con la jerarquía: los cuatro titulares de sección son <p> de 50,56 px, más grandes que los 18 h2 de la página (19,456 a 26,368 px), y el cargo del equipo (14,272 px) es el texto más pequeño de la página, por debajo del cuerpo."
+  },
+  "color": {
+    "fondo": "#2547a0 (rgb(37,71,160)) en cinco bloques: banda de titular, carrusel de héroe, llamada, testimonios y pie · #212020 (rgb(33,32,32)) en la sección de servicios y en las tarjetas NO — las tarjetas de servicio son #ffffff sobre ese casi negro · #ffffff en proyectos, historia y equipo · #bfbfbf en los seis botones, en los discos de las flechas (al 70 %) y en el texto del enlace «Squarespace» del pie",
+    "tinta": "#ffffff en todo el texto sobre azul y sobre casi negro · #212020 en todo el texto sobre blanco (contraste 15,9:1) · #000000 en el texto de los botones grises (11:1 sobre #bfbfbf) · #bfbfbf sobre #2547a0 en el enlace «Squarespace» del pie, que da 4,46:1 y se queda 0,04 por debajo del mínimo AA. El blanco sobre #2547a0 da 8,48:1 y cumple AAA, que es la razón por la que la página puede permitirse el azul tan saturado",
+    "acentos": [
+      "#2547a0 es el único color de marca y hace tres trabajos: fondo de cinco secciones, color de todos los blancos (por contraste) y referencia del tema (--siteBackgroundColor es blanco, pero el azul entra por --section-background de cada bloque, no por variable global)",
+      "#bfbfbf (hsla(0,0 %,74,9 %)) es el segundo acento y es el color de TODOS los botones y flechas: seis botones repartidos en cuatro secciones, seis flechas y el enlace del pie, siempre con texto negro. Es el gris del sistema (--accent-hsl: 0,0 %,74,9 %) y no cambia entre secciones azules y blancas",
+      "#212020 (--headingLargeColor, --headingMediumColor y --paragraphMediumColor, hsla(0,1,54 %,12,75 %)) es la tinta oscura declarada del tema y funciona como fondo de la sección de servicios y como color de texto sobre blanco",
+      "No hay ningún color de estado: ni error, ni éxito, ni foco, ni hover propio de la plantilla. Los mensajes de error del formulario salen en el mismo #212020 del texto"
+    ],
+    "neutros": "Dos pasos y un gris: blanco #ffffff, casi negro #212020 y el gris de botón #bfbfbf. No hay grises intermedios de fondo ni de texto: el texto secundario es el mismo color que el primario y la jerarquía se resuelve con tamaño, familia y posición, nunca con opacidad. Todo declarado en variables de Squarespace (--siteBackgroundColor, --headingLargeColor, --paragraphMediumColor, --primaryButtonBackgroundColor, --accent-hsl) y ninguna @media (prefers-color-scheme).",
+    "estrategia": "Tricromía de señal de obra: un azul cobalto muy saturado que hace de campo, blanco para el contenido y casi negro para la única sección que quiere distinguirse (servicios). El color no se usa para jerarquizar dentro de una sección —no hay un solo texto de acento—, sino para separar bloques: el documento se lee como una sucesión de campos de color y el único matiz lo ponen las fotos, que son cálidas (naranjas de chaleco, verdes de jardín) y por eso destacan tanto sobre el azul frío. Cambiar el azul por un verde o un rojo cambia la marca entera sin tocar una sola estructura."
+  },
+  "detalle": [
+    "La cabecera es fija y no se esconde nunca, pero cambia de estado en dos escalones medidos: a scrollY 0 es transparente (rgba(0,0,0,0), 78 px de alto, clase «dark header theme-col--primary») y deja ver el azul de la banda; a partir de scrollY 100 recibe la clase «shrink» y el fondo pasa a rgb(37,71,160) opaco. En escritorio la altura NO cambia (78 px en los 13 puntos medidos: 0, 100, 300, 600, 1.500, 3.000, 5.000 y 5.408 bajando y 4.000, 1.500, 600, 100 y 0 subiendo), y al volver arriba RECUPERA la transparencia (medido en la misma sesión), cosa que la plantilla de la ficha 23 no hacía. La transición declarada es «background 0.3s ease-in-out, padding 0.14s ease-in-out, transform 0.14s ease-in-out 0.14s»",
+    "En móvil sí hay encogido: a 390×844 la barra mide 84 px con padding 23,4 px y sin fondo, y 71 px con padding 16,88 px 23,4 px y fondo azul en cuanto se baja 100 px; al volver a 0 recupera 84 px y la transparencia (medido: h84/rgba(0,0,0,0) → h71/rgb(37,71,160) con .shrink → h84/rgba(0,0,0,0))",
+    "El carrusel del héroe no se mueve solo: tres capturas del viewport separadas 300 ms y una cuarta 6 s después dan el mismo PNG byte a byte (358.562 bytes las cuatro) y la misma diapositiva en x29. Se cambia solo con las flechas, y el cambio es un corte seco: cinco muestras tomadas a 90 ms de intervalo tras el clic ya dan la diapositiva nueva en su sitio, sin fotograma intermedio, aunque el contenedor declara «transition: opacity 0.3s». Es infinito en los dos sentidos (comprobado: desde la 1, la flecha izquierda lleva a la 3; desde la 2, la derecha vuelve a la 1)",
+    "Las diapositivas 2 y 3 del héroe no tienen imagen hasta que se muestran: el <img> tiene src=\"\" y naturalWidth 0 en la carga inicial, y al pulsar la flecha derecha se le asigna Rectangle+30.jpg (1.500×866 px). En el primer clic, la caja de 1.175×662 px se queda vacía el tiempo que tarda en llegar la foto",
+    "El contador «Item 1 of 3» está en el DOM a 16 px en (29, 1.016), dentro de un <div role=\"region\" aria-label=\"Carrusel\" tabindex=\"0\">, con opacidad 0 y visibilidad visible: los lectores de pantalla lo anuncian, los usuarios de ratón no lo ven nunca. Lo mismo pasa con «Item 1 of 5» de proyectos y «Item 1 of 3» de testimonios",
+    "El carrusel de proyectos mueve sus cinco diapositivas de una en una con las flechas (medido: [29, 483, 937, 1.391, −425] → [−425, 29, 483, 937, 1.391]) y también es un corte seco: cinco muestras a 90 ms dan la posición final ya colocada. La cuarta diapositiva asoma 49 px por el borde derecho (1.391 + 326 = 1.717 sobre un ancho de 1.440), así que el carrusel enseña 3,15 diapositivas",
+    "La sección de proyectos cambia de alto según lo que haya cargado: 758 px medidos en una pasada y 836 px en otra, con las mismas cinco imágenes y el mismo viewport. La causa es que cada imagen conserva su proporción (412, 490 y 375 px de alto) y están alineadas por abajo, de modo que el alto del contenedor depende de cuál de las tres esté decodificada. Al cargar, la página da un salto de 78 px que arrastra a todas las secciones de debajo",
+    "El fondo del pie declara una animación que nunca arranca: <div class=\"section-background-content\" data-controller=\"BackgroundIsometric\"> con un <div class=\"section-background-canvas background-fx-canvas\"> vacío. Medido tras 1,5 s con la sección en pantalla: 0 canvas en todo el documento, 0 hijos en el contenedor, background-image none, filtro none y 0 animaciones; tres capturas del pie separadas 320 ms dan el mismo PNG (1.296 bytes las tres). Los dos botones .background-pause-button («Pausar fondo» y «Reproducir fondo») existen con display none",
+    "El formulario de contacto vive en una ventana que se abre desde dos botones («CONTÁCTANOS» de la llamada y «CONTACTA CON NOSOTROS» del pie). Medido: panel blanco de 600×548 px en (420, 183), sin capa oscura de fondo (el backdrop es null), body con overflow hidden mientras está abierto, seis campos con etiqueta visible («Nombre (obligatorio)», «Apellido (obligatorio)», «Correo electrónico (obligatorio)», «Teléfono», «Asunto (obligatorio)», «Mensaje (obligatorio)») y botón «Enviar» de 114×56 px en negro. Todos los campos llevan aria-required=\"true\" excepto el teléfono y ninguno lleva el atributo required",
+    "La ventana del formulario se cierra por tres vías, las tres comprobadas con clic o tecla física: el botón .lightbox-close de 22×22 px en (1.031, 79), un clic fuera del panel en (150, 500) y Escape. En los tres casos el formulario deja de medir ancho y el body recupera overflow visible",
+    "El envío con los campos vacíos sí responde: un clic físico en «Enviar» pinta un resumen «Falló el envío del formulario. Revisa la siguiente información: Nombre, Correo e…» y un mensaje por campo («El campo Nombre es obligatorio.», «El campo Apellido es obligatorio.», «El campo Correo electrónico es obligatorio.», «El campo Asunto es obligatorio.»). El formulario hace GET a la propia URL (#): no hay servicio de destino configurado",
+    "El enlace «Saltar al contenido» mide 219×50 px, tiene fondo #bfbfbf, radio 300 px y transición «opacity 0.1s linear», y vive en x−14.272 px (fuera de pantalla) para entrar al tabular. Es el único elemento de la página con estilos propios de foco",
+    "La carga diferida se ve: 11 de las 19 imágenes llevan loading=\"lazy\" (los cuatro iconos de servicio, la foto de la llamada, las dos de la historia y los cuatro retratos) y 8 llevan loading=\"auto\" (las tres del héroe, las cinco de proyectos y el logo del badge). Las imágenes entran con una transición de opacity 0,3 s ease declarada en el propio IMG (22 elementos del documento tienen esa transición), y las fotos se sirven del CDN de Squarespace (images.squarespace-cdn.com) con ?format=1500w / 750w / 500w, siempre en JPEG",
+    "El documento declara scroll-behavior: smooth en el <html>, así que cualquier salto a un ancla (el del botón muerto de servicios, por ejemplo) se anima durante ~500 ms",
+    "La página usa el editor Fluid Engine: los bloques se colocan con coordenadas sobre una rejilla de columnas de ~330 px con el margen de 29 px, y por eso las dos rejillas de cuatro columnas (servicios y equipo) comparten ancho de ficha pero no hueco (20 px frente a 19 px) y por eso el párrafo de la historia mide 570 px aunque la foto que tiene encima mida 337",
+    "Peso medido: 77 recursos y 1.599 KB de transferencia con las imágenes aún cargando (1.209 KB de JavaScript en 53 archivos, 159 KB de CSS en 8 hojas), que suben a 85 recursos y 1.970 KB cuando entran todas las fotos (516 KB de .jpg, 239 KB de .jpeg, 7 KB de .png). 710 nodos en el DOM y 3.118 ms de carga medidas por Navigation Timing. Para una página con 0 animaciones, 0 vídeo y 0 canvas",
+    "Los metadatos están a medias: <title>Oranssi</title>, lang es-ES, canonical correcto, og:site_name, og:title y og:type website, twitter:card summary, favicon por defecto de Squarespace y un JSON-LD mínimo de tipo WebSite con url y name. La meta description está VACÍA, no hay og:description, no hay og:image, og:url apunta al dominio de demo y no hay Organization, ni LocalBusiness, ni Service, ni BreadcrumbList: una constructora sin dirección estructurada ni teléfono en schema"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 19,
+      "aSangre": 0,
+      "enCaja": 19,
+      "porSeccion": {
+        "cabecera": 0,
+        "bandaTitular": 0,
+        "heroe": 3,
+        "servicios": 4,
+        "proyectos": 5,
+        "llamada": 1,
+        "historia": 2,
+        "equipo": 4,
+        "testimonios": 0,
+        "pie": 0
+      },
+      "proporciones": [
+        "héroe: 3 imágenes de 1.175×662 px (1,775) en caja, archivos de 1.500×866 (1,732): se recorta un 2 % a los lados. object-fit cover",
+        "servicios: 4 iconos de 58×58 px (1,00) en caja, archivos de 164×163, 166×173, 163×163 y 170×167 servidos a 500w: son PNG con un glifo negro dibujado a mano (barras verticales, triángulo, líneas, ondas) y se pintan con object-fit fill",
+        "proyectos: 5 imágenes de 326 px de ancho × 412, 490, 375, 490 y (sin cargar) px de alto, es decir proporciones 0,79, 0,665, 0,87 y 0,665. Son las cuatro proporciones distintas de la página y están alineadas por abajo, así que los bordes superiores quedan escalonados en 115 px",
+        "llamada: 337×437 px (0,77) en caja, archivo de 337×440",
+        "historia: 337×437 px (0,77) y 628×763 px (0,82) en caja, archivos de 337×461 y 628×728: la grande se recorta un 5 % por abajo",
+        "equipo: 4 retratos de 331×442 px (0,75) en caja, archivos de 354×460 servidos a 500w",
+        "la decimonovena es el logo del badge flotante, 24×24 px, logo-light.svg de Squarespace: no es del diseño y se excluye"
+      ],
+      "tratamiento": "Fotografía documental de obra propia (o de banco, en el caso de las caras: Stocksy en tres de las fotos, con nombres de archivo Stocksy_comp_*.jpg) servida por el CDN de Squarespace con ?format=1500w / 750w / 500w, sin archivos locales ni WebP/AVIF (todas las peticiones de imagen son JPEG o PNG). Dirección de arte coherente: gente trabajando, luz natural, colores de seguridad (naranja, amarillo, verde flúor) sobre madera y cielo, sin bodegones y sin fondo de estudio. Quince de las dieciocho imágenes del diseño llevan alt descriptivo y bien escrito («Un carpintero de Oranssi utiliza la sierra de mesa», «Drew Weber, fundador de Oranssi», «Icono de terrazas y patios») y tres lo llevan vacío: la foto de la llamada y las dos de la historia, que son justo las tres que no aportan información nueva. Los iconos de servicio son la excepción tipográfica del set: glifos negros de 58 px que funcionan como pictogramas",
+      "lazy": true
+    },
+    "canvas": {
+      "total": 0,
+      "contexto": "ninguno",
+      "tamanoCss": "0",
+      "donde": "hay un contenedor .section-background-canvas.background-fx-canvas en el pie, con data-controller=\"BackgroundIsometric\", pero está vacío: 0 canvas en todo el documento, 0 hijos, background-image none y ninguna animación. La animación de fondo está declarada y no arranca (ver detalle y defectos)",
+      "animacion": "no aplica: no hay canvas, y las tres capturas del pie separadas 320 ms dan el mismo PNG de 1.296 bytes",
+      "interaccion": "no aplica",
+      "accesible": "no aplica"
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "tres carruseles independientes, todos con flechas y sin autoplay ni puntos",
+      "donde": "Héroe (3 diapositivas, flechas de 60×60 px en los extremos, a la altura del centro de la foto), proyectos (5 diapositivas, flechas en los extremos, una encima de la primera foto) y testimonios (3 citas, dos flechas de 60×60 px centradas 20 px por debajo de la cita)",
+      "detalle": "Los tres avanzan solo con clic físico en la flecha y los tres cambian de golpe: cinco muestras a 90 ms tras el clic ya dan la posición final, sin fotograma intermedio (el contenedor declara transition: opacity 0.3s, pero no se dispara). El del héroe y el de testimonios son infinitos en los dos sentidos (desde la primera, la flecha izquierda lleva a la última); el de proyectos tiene 5 diapositivas y desplaza de una en una hasta la última. Ninguno se mueve solo: cuatro capturas del héroe separadas 300 ms y 6 s dan el mismo PNG byte a byte. En móvil las flechas de los extremos desaparecen y salen dos botones .mobile-arrow-button de 48×48 px centrados bajo cada carrusel (medidos en el héroe en (142, 125) y (200, 125) relativos al viewport con la sección a la vista)",
+      "accesible": "Bien envuelto: cada carrusel vive en un <div role=\"region\" aria-label=\"Carrusel\" tabindex=\"0\"> y el contador «Item 1 of 3» está en el DOM (opacidad 0) para que un lector lo anuncie. Las flechas son <button> sin aria-label ni texto: solo un <svg> dentro, así que un lector de pantalla no sabe si son «anterior» o «siguiente». No hay soporte de teclado para cambiar de diapositiva más allá del tabulador y de la activación del botón"
+    },
+    {
+      "tipo": "ventana de formulario de contacto (lightbox) abierta desde dos botones",
+      "donde": "«CONTÁCTANOS» de la llamada azul (165×56 px) y «CONTACTA CON NOSOTROS» del pie (266×56 px)",
+      "detalle": "Clic físico con comprobación de elementFromPoint (el botón era el elemento superior en su punto): se abre un panel blanco de 600×548 px en (420, 183) con seis campos y botón «Enviar», el body pasa a overflow hidden y el scroll de debajo se bloquea. Se cierra por tres vías, las tres probadas: el botón .lightbox-close de 22×22 px en (1.031, 79), un clic fuera del panel en (150, 500) y Escape; en los tres casos el formulario deja de medir ancho y el body recupera overflow visible. No hay capa oscura detrás (background del backdrop: null), así que la página se ve entera y sin atenuar alrededor del panel",
+      "accesible": "Etiquetas <label for> visibles y asociadas a cada campo, con el texto «(obligatorio)» dentro de la etiqueta. Los campos obligatorios llevan aria-required=\"true\" pero NO el atributo required, así que la validación es de la plataforma: con todo vacío, el envío pinta un resumen de error y un mensaje por campo. El panel no tiene role=\"dialog\" ni aria-modal medidos en el <form>; el botón de cierre sí tiene texto accesible «Close» (en inglés, en una interfaz en español)"
+    },
+    {
+      "tipo": "botón muerto: «CONTÁCTANOS» de la sección de servicios",
+      "donde": "Sección de servicios, 165×56 px en (29, 1.657), clase list-section-button",
+      "detalle": "Clic físico en el centro: el href es \"#\", la URL pasa a https://oranssi-fluid-demo-es.squarespace.com/# y la página se va al principio (scrollY 0) porque el documento declara scroll-behavior smooth. No navega a ninguna parte ni abre nada. Es el tercer «CONTÁCTANOS» de la página y el único que no funciona: el de la cabecera es un mailto y los de la llamada y el pie abren el formulario",
+      "accesible": "Es un <a> con href, así que el teclado lo alcanza y lo activa; el problema no es de accesibilidad sino de que no lleva a ningún sitio"
+    },
+    {
+      "tipo": "navegación: no hay menú; el menú móvil es una cortina sin enlaces",
+      "donde": "Cabecera de escritorio (marca + 3 iconos sociales + botón de correo) y cortina de 390×844 px en móvil",
+      "detalle": "En escritorio no hay ni un enlace de navegación interno: los enlaces visibles de la cabecera son la marca (a /), Instagram, YouTube y Facebook (los tres a las cuentas de Squarespace) y el botón a mailto. La página tiene 3 elementos <nav> y 0 elementos con aria-current. En móvil, el burger de 47×37 px en (23, 23) abre una cortina de 390×844 px con fondo #dedede que contiene SOLO tres iconos sociales de 25×25 px a y674 y un botón negro de 210×67 px «CONTÁCTANOS» (mailto) en (90, 753): no hay un solo enlace de sección. Abre y cierra con clic físico (medido: visibility visible/opacity 1 → hidden/0), con Escape y con un segundo clic; mientras está abierta el body tiene overflow hidden y una rueda de 500 px no mueve la página (scrollY 0)",
+      "accesible": "Mal: el botón burger no expone aria-expanded, ni aria-controls, ni aria-label (los tres medidos null; solo dos <span class=\"visually-hidden\"> con «Abrir menú» y «Cerrar menú»), y el foco se queda en el burger al abrir. La cortina sí bloquea el scroll y se cierra con Escape. Los ajustes de transición son visibility 0.6s y opacity 0.4s cubic-bezier(0.4,0,0.2,1)"
+    },
+    {
+      "tipo": "hover: declarado en el CSS, no confirmado en vivo",
+      "donde": "Flechas de carrusel, botones sólidos, iconos sociales y enlaces del pie",
+      "detalle": "Chromium headless devuelve matchMedia('(hover: hover)') false y no se puede disparar. Leído del CSS servido (site.css: 97 reglas con :hover; static.css: 97 más): las flechas suben el disco de fondo de opacidad 0,7 a 1 en 0,3 s (.user-items-list-carousel__arrow-button:hover .user-items-list-carousel__arrow-icon-background-area{opacity:1} con transition: opacity .3s); los botones sólidos del tema pasan a opacidad 0,8 (.primary-button-style-solid .btn:hover{opacity:.8}), un cambio de intensidad sin cambio de color; los iconos sociales bajan a 0,8 (.socialaccountlinks-v2-block .sqs-svg-icon--wrapper:hover{opacity:.8}); los enlaces del pie no tienen regla propia y solo se subrayan si el navegador lo hace por defecto. No hay ningún hover que cambie de color de fondo ni que descubra contenido",
+      "accesible": "No aplica: ningún hover es la única vía a nada"
+    },
+    {
+      "tipo": "lo que no hay",
+      "donde": "Toda la página",
+      "detalle": "Cero vídeo, cero GIF, cero canvas, cero acordeones, cero pestañas, cero lightbox de imagen (las fotos no amplían), cero contadores animados, cero popups, cero chat, cero buscador, cero formulario de newsletter, cero anclas internas salvo el «Saltar al contenido». En 6.230 px el usuario solo puede hacer cuatro cosas: pulsar una flecha de carrusel, pulsar un botón que abre el formulario, pulsar un botón que escribe un correo o pulsar un enlace que no lleva a nada"
+    }
+  ],
+  "movimiento": {
+    "tipo": "prácticamente ninguno: 0 animaciones al cargar en toda la página, 0 @keyframes propios en uso y 0 reveal por scroll. Lo único que se mueve es la cabecera al cambiar de fondo (una transición de background de 300 ms), las dos cortinas del menú móvil, el fundido de 0,3 s de las imágenes con carga diferida y el cambio de diapositiva de los tres carruseles, que es instantáneo",
+    "libreria": "ninguna de animación: window.gsap, ScrollTrigger, Lenis, Swiper, THREE, motion, ScrollMagic, LocomotiveScroll, Anime, lottie, bodymovin, Matter, barba y alpine son todos false. Lo que sí hay es el núcleo de Squarespace (window.Squarespace, YUI, ImageLoader) y 51 <script> de la plataforma, de los que 1.209 KB son JavaScript (311 KB common-*.js, 241 KB common-vendors, 80 KB common-vendors-stable, 59 KB del vendor de moment, 39 KB del bundle de sitio, 38 KB de cldr, 28 KB de 3141, 24 KB de runtime)",
+    "reducedMotion": false,
+    "donde": "El CSS declara bloques @media (prefers-reduced-motion: reduce) en las hojas de la plataforma (site.css y static.css) y ninguno toca un elemento de esta plantilla. Verificado en vivo con Emulation.setEmulatedMedia: matchMedia('(prefers-reduced-motion: reduce)') devuelve true, document.getAnimations() sigue en 0 (ya valía 0 sin reduce, porque el body trae tweak-global-animations-animation-type-none) y la cabecera mantiene su transición declarada «background 0.3s ease-in-out, padding 0.14s ease-in-out, transform 0.14s ease-in-out 0.14s» y se sigue poniendo azul al bajar (medido con reduce: clase .shrink y fondo rgb(37,71,160)). Dos capturas del viewport separadas 400 ms con reduce activo dan el mismo PNG (2.688 bytes las dos). Como la página no tiene nada que respetar, el incumplimiento es inocuo: no hay movimiento que apagar",
+    "efectos": [
+      {
+        "que": "cabecera que pasa de transparente a azul opaco (y vuelve a transparente al subir hasta el principio)",
+        "disparo": "scroll; la clase .shrink la pone el JS de Squarespace al pasar de ~100 px",
+        "propiedad": "background-color (rgba(0,0,0,0) → rgb(37,71,160)); en móvil además padding (23,4 → 16,88 px) y alto (84 → 71 px)",
+        "duracionMs": 300,
+        "curva": "ease-in-out en el fondo; padding y transform 140 ms ease-in-out con 140 ms de retardo",
+        "retardoEntreMs": 140
+      },
+      {
+        "que": "cortina del menú móvil a pantalla completa",
+        "disparo": "clic en el burger (o Escape / segundo clic para cerrar)",
+        "propiedad": "visibility (0,6 s) y opacity (0,4 s) de la capa; transform 0,6 s en la lista; scroll del body bloqueado",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(0.4, 0, 0.2, 1) en el transform, la misma familia en visibility y opacity",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "fundido de entrada de las imágenes con carga diferida",
+        "disparo": "carga del archivo (loading=lazy al acercarse el viewport)",
+        "propiedad": "opacity (22 elementos del documento tienen esta transición)",
+        "duracionMs": 300,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "disco de las flechas de carrusel al pasar el ratón (declarado, no confirmado en vivo)",
+        "disparo": "hover",
+        "propiedad": "opacity del .user-items-list-carousel__arrow-icon-background-area (0,7 → 1)",
+        "duracionMs": 300,
+        "curva": "no declarada en la regla (default ease)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "las dos rayas del burger al abrir el menú",
+        "disparo": "clic; cambio de clase en la cabecera",
+        "propiedad": "transform y width de .top-bun y .bottom-bun",
+        "duracionMs": 250,
+        "curva": "cubic-bezier(0.2, 0.6, 0.3, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cambio de diapositiva en los tres carruseles",
+        "disparo": "clic en la flecha",
+        "propiedad": "posición de la diapositiva (corte seco); el contenedor declara transition: opacity 0.3s pero no se dispara",
+        "duracionMs": 0,
+        "curva": "no aplica",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "fondo isométrico del pie (declarado y nunca ejecutado)",
+        "disparo": "entrada en el viewport (data-controller=\"BackgroundIsometric\")",
+        "propiedad": "canvas; medido 0 canvas, 0 hijos y 0 animaciones",
+        "duracionMs": "no se ejecuta",
+        "curva": "no aplica",
+        "retardoEntreMs": 0
+      }
+    ],
+    "reducedMotionDetalle": "Con prefers-reduced-motion: reduce emulado no cambia nada medible porque no hay nada que cambiar: document.getAnimations() sigue en 0, la cabecera conserva su transición de 300 ms de fondo y se sigue poniendo azul con .shrink (bg rgb(37,71,160) medido con reduce), y las capturas repetidas dan el mismo hash. La única animación @keyframes que corre en el documento entero es dC6yefH0MPPIKa1t (0,3 s ease-in, 1 iteración) y pertenece al badge flotante de Squarespace, que se excluye. Es, junto con la 23, la ficha con menos movimiento de la serie; a diferencia de aquella, aquí no hay ni un GIF ni un vídeo, así que el incumplimiento de la preferencia es teórico",
+    "keyframesDeclarados": [
+      "En el documento solo hay 1 @keyframes accesible a la API: fonts-loading, inyectado por Squarespace. Las 8 hojas de estilo restantes son de otro origen y no se pueden leer por cssRules",
+      "Leídos del CSS servido: site.css declara 30 @keyframes (tmpl-anim-fade-up, tmpl-anim-fade-scale-up, tmpl-anim-fade-stretch-up, tmpl-anim-clip-vertical-up, tmpl-anim-clip-horizontal-left, underlineSlideIn/Out, loading-indicator-*, plyr-*, gallery-image-enter-*, keyframes-spinner, shake-three…) y static.css 27, todos atados a componentes que esta página no usa o al motor de animaciones global",
+      "Ninguno de los 57 se ejecuta: el body declara tweak-global-animations-animation-type-none, la variante del tema que apaga las animaciones de entrada. Con animation-type-flex el mismo HTML animaría el subrayado de los enlaces y las entradas de las listas",
+      "El único keyframe en uso (dC6yefH0MPPIKa1t, 0,3 s ease-in, 1 iteración) se aplica al enlace del badge de Squarespace de 281×76 px, que no es del diseño"
+    ],
+    "transicionesClave": [
+      "#header → transition: background 0.3s ease-in-out, padding 0.14s ease-in-out, transform 0.14s ease-in-out 0.14s. Es la única transición de la página que se dispara con el scroll",
+      ".header-announcement-bar-wrapper → padding 0.14s ease-in-out (la otra mitad del encogido en móvil)",
+      ".header-menu → visibility 0.6s y opacity 0.4s cubic-bezier(0.4,0,0.2,1); .header-menu-nav-list → transform 0.6s (la cortina móvil)",
+      ".top-bun y .bottom-bun → transform y width 0.25s cubic-bezier(0.2,0.6,0.3,1)",
+      ".user-items-list-carousel__arrow-icon-background-area → opacity .3s (el disco de las flechas, al 70 % de reposo)",
+      "los IMG con carga diferida → opacity 0.3s ease; el «Saltar al contenido» → opacity 0.1s linear"
+    ]
+  },
+  "navegacion": {
+    "posicion": "fixed, top 0, a sangre 1440×78 px (84 px en móvil), z-index 2, fondo transparente al cargar para dejar ver el azul de la banda de titular. No se esconde al bajar: se queda siempre arriba y solo cambia de color. La marca va a la izquierda en (29, 13), los tres iconos sociales a la derecha desde x1081 y el botón a x1264; no hay menú de enlaces",
+    "alCargar": "visible en y0, 78 px de alto, background rgba(0,0,0,0), sin sombra, sin desenfoque y sin animación de entrada: aparece ya compuesta sobre el azul. Es la única pieza de la página con fondo propio que no pinta nada al cargar",
+    "alDeslizar": "medido a 0, 100, 300, 600, 1.500, 3.000, 5.000 y 5.408 px bajando y a 4.000, 1.500, 600, 100 y 0 subiendo. En escritorio cambia UNA cosa: el fondo pasa de rgba(0,0,0,0) a rgb(37,71,160) en cuanto se pasa de ~100 px, con la clase .shrink y una transición de background de 300 ms; la altura se queda en 78 px en los 13 puntos medidos, sin sombra, sin blur y sin translateY. Al volver a 0 recupera la transparencia. En móvil cambian tres cosas a la vez: fondo transparente → azul, alto 84 → 71 px y padding 23,4 → 16,88 px 23,4 px",
+    "seccionActiva": "no existe: 0 elementos con aria-current en todo el documento y ningún cambio visual en nada, porque no hay enlaces de sección que marcar. Tampoco hay índice lateral, ni barra de progreso, ni migas",
+    "hover": "declarado, no confirmado en vivo: los tres iconos sociales bajan a opacidad 0,8 (.socialaccountlinks-v2-block .sqs-svg-icon--wrapper:hover) y el botón de la cabecera es un botón sólido del tema, así que pasa a opacidad 0,8 sin cambio de color. Los enlaces del menú móvil no tienen regla :hover propia",
+    "movil": "a 390×844 la barra mide 84 px (71 px con scroll) y se reorganiza: burger de 47×37 px en (23, 23) con la clase .no-nav-links, marca a la derecha y ningún icono social visible (los tres pasan a la cortina). Al pulsar el burger con clic físico se abre una cortina de 390×844 px con fondo #dedede (.header-menu-bg theme-bg--primary), una X arriba a la izquierda, la marca arriba a la derecha, los tres iconos sociales a 25×25 px en y674 y el botón negro «CONTÁCTANOS» de 210×67 px en (90, 753) que abre un mailto. No hay ni un enlace de sección dentro. Transición: visibility 0.6s y opacity 0.4s cubic-bezier(0.4,0,0.2,1); el body pasa a overflow hidden y la rueda no mueve la página; cierra con Escape y con un segundo clic. El botón no expone aria-expanded, ni aria-controls, ni aria-label",
+    "cta": "la barra sí lleva su propio botón, y es el único: «CONTÁCTANOS» de 147×50 px en (1264, 14), fondo #bfbfbf, texto negro a 14,272 px con tracking positivo y radio 300 px, que abre un mailto con asunto predefinido («Consulta de proyecto»). Es la pieza más visible de la cabecera después de la marca y la que fija el tono: la página entera ofrece exactamente ese gesto",
+    "alturaPx": 78,
+    "fondo": "transparente al cargar (rgba(0,0,0,0)); #2547a0 opaco (rgb(37,71,160)) en cuanto se pasa de ~100 px de scroll, y se queda así todo el recorrido; al volver al principio recupera la transparencia. En móvil el fondo de la cortina es #dedede",
+    "ancho": "a sangre (1440 px de barra, 390 px en móvil) con el contenido en caja de 1.382 px: marca a 29 px del borde izquierdo, iconos sociales desde x1081 y botón que termina en x1411, es decir 29 px de margen derecho"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 78,
+      "fondo": "rgba(0, 0, 0, 0) al cargar (deja ver el azul de la banda de titular); #2547a0 opaco desde ~100 px de scroll. En móvil, 84 px transparente y 71 px con fondo azul y clase .shrink",
+      "contenido": "fixed de 1440×78 px con padding 14,4 px 28,8 px. Marca «Oranssi» en (29, 13) a 33,28 px/700 de halyard-micro en blanco (138×50 px); tres iconos sociales de 25×25 px en x1081, 1142 y 1203 (61 px entre ellos); botón «CONTÁCTANOS» de 147×50 px en (1264, 14) con fondo #bfbfbf, texto negro a 14,272 px con tracking +0,29 px y radio 300 px. No hay ni un enlace de navegación: cero secciones enlazadas y cero aria-current",
+      "medios": "ninguno propio: la marca es texto y los tres iconos son SVG en línea (instagram-unauth, youtube-unauth, facebook-unauth) de 25×25 px, blancos, con la fuente social-icon-font declarada y sin cargar",
+      "comportamiento": "sin animación de entrada. Al bajar recibe la clase .shrink y el fondo pasa a rgb(37,71,160) en 300 ms; la altura no cambia en escritorio (78 px) y sí en móvil (84 → 71 px). No se oculta en ningún punto del recorrido y al volver al principio recupera la transparencia. Sin sombra, sin blur y sin transform",
+      "interaccion": "Cinco destinos: la marca a / (medido), los tres iconos a instagram.com/squarespace, youtube.com/squarespace y facebook.com/squarespace (en pestaña nueva, target=_blank, los tres apuntan a las cuentas de Squarespace y no a las de Oranssi) y el botón a mailto:correoelectrónico@ejemplo.com con asunto «Consulta de proyecto». Hay además un «Saltar al contenido» de 219×50 px en x−14.272 px que entra al tabular con una transición de opacidad de 0,1 s",
+      "textos": "Oranssi · CONTÁCTANOS · Saltar al contenido · (aria-labels de los iconos: instagram-unauth, youtube-unauth, facebook-unauth)",
+      "porQueFunciona": "La cabecera son 78 px transparentes que pasan a rgb(37,71,160) al cruzar los 100 px en 300 ms y vuelven a transparente al llegar arriba. En escritorio la altura no cambia en los trece puntos medidos; en móvil baja de 84 a 71. Lleva la marca a 33,28 px, tres iconos de 25×25 y una píldora de 147×50 en #bfbfbf con radio 300. Receta: volver a transparente al llegar arriba. Defecto: cero enlaces de navegación."
+    },
+    {
+      "nombre": "Banda de titular",
+      "alturaPx": 340,
+      "fondo": "#2547a0 a sangre (rgb(37,71,160)), plano, sin imagen, sin textura y sin degradado",
+      "contenido": "Un único hijo: el h1 «CONSTRUCTORES<br>DE CASAS NUEVAS» de 802×164 px en (609, 93), a 81,8 px/81,8 px (interlineado 1,0), peso 700, tracking −4,09 px, blanco, alineado a la derecha y en mayúsculas escritas en el contenido (text-transform: none). El bloque deja 609 px de vacío a su izquierda y termina en x1411, a 29 px del margen derecho",
+      "medios": "ninguno: la banda es solo color y tipografía. Es una de las dos únicas secciones sin una sola imagen (la otra es el carrusel de testimonios)",
+      "comportamiento": "completamente estática: 0 animaciones al cargar, ningún reveal, ningún paralaje (medido con tres fotogramas separados 300 ms y con document.getAnimations() en 0 en todos los puntos del recorrido)",
+      "interaccion": "ninguna: el titular no es enlazable y no hay flecha de scroll ni indicador de que la página siga. La única acción posible es el botón de la cabecera, 15 px por encima",
+      "textos": "«CONSTRUCTORES DE CASAS NUEVAS» (en el DOM, «CONSTRUCTORESDE CASAS NUEVAS», sin espacio entre los dos tramos del <br>)",
+      "porQueFunciona": "La banda son 340 px de azul plano #2547a0 con un solo hijo: el h1 de 802×164 en (609, 93), a 81,8/81,8 px, interlineado 1,0, tracking −4,09 y alineado a la derecha, dejando 609 px de vacío a su izquierda y 29 px al margen derecho. El contraste apretado del titular contra el 1,4 de los titulares de sección es todo el tono. El texto accesible lee «CONSTRUCTORESDE» por el <br> sin espacio. Receta: titular a la derecha con 609 px de vacío."
+    },
+    {
+      "nombre": "Carrusel de héroe",
+      "alturaPx": 690,
+      "fondo": "#2547a0 a sangre, el mismo azul de la banda; la foto es una ventana de 1.175×662 px sobre él, no un fondo",
+      "contenido": "Carrusel de 1.382 px de ancho útil con tres diapositivas de 1.175×662 px alineadas a la izquierda en x29, sin texto, sin título, sin descripción y sin botón (el contenedor de contenido mide 0 px de alto). Dos flechas de 60×60 px con disco #bfbfbf al 70 % de opacidad en (43, 648) y (1.337, 648), centradas verticalmente respecto a la foto. El contador «Item 1 of 3» está en (29, 1.016) con opacidad 0",
+      "medios": "3 fotografías de 1.175×662 px (1,775) en caja, object-fit cover, archivos de 1.500×866 (1,732) servidos a 1500w desde el CDN: «Un carpintero de Oranssi utiliza la sierra de mesa», «Un técnico de Oranssi trabaja en el proyecto de un techo» y «Proyecto anterior de Oranssi». La primera carga con la página; la segunda y la tercera tienen src=\"\" y solo se descargan al mostrarse (medido: naturalWidth 0×0 antes, 1.500×866 después del clic)",
+      "comportamiento": "estático y manual: no hay autoplay (cuatro capturas separadas 300 ms y 6 s dan el mismo PNG de 358.562 bytes y la misma diapositiva en x29). El cambio con flecha es un corte seco, sin transición visible, aunque el contenedor declara opacity 0.3s. Es infinito en los dos sentidos",
+      "interaccion": "Dos flechas de 60×60 px, sin texto y sin aria-label (solo un <svg> dentro), que cambian de diapositiva con clic físico. Las fotos no son enlazables, no amplían y no tienen lightbox. La sección va envuelta en un <div role=\"region\" aria-label=\"Carrusel\" tabindex=\"0\">",
+      "textos": "(ninguno visible; solo los alt de las tres fotos y el contador oculto «Item 1 of 3»)",
+      "porQueFunciona": "El carrusel mide 690 px con tres diapositivas de 1.175×662 sobre el mismo azul, en caja y no a sangre, y un contenedor de texto que mide 0 px de alto: ni título, ni pie, ni botón. Las flechas son 60×60 con disco al 70 % y no llevan aria-label. Cuatro capturas separadas 300 ms y 6 s dan el mismo PNG, así que no hay autoplay; el cambio es un corte seco y las diapositivas 2 y 3 llegan con naturalWidth 0. Receta: diapositivas en caja y no a sangre."
+    },
+    {
+      "nombre": "Nuestros servicios",
+      "alturaPx": 769,
+      "fondo": "#212020 a sangre (rgb(33,32,32)), el único bloque oscuro de la página; las cuatro tarjetas son #ffffff sobre él, sin borde ni radio",
+      "contenido": "Titular de sección como <p> de 1.382×142 px en (29, 1.078): 50,56/70,784 px, blanco, tracking −2,528 px, dos líneas por un <br> («Nuestros <br>servicios»). Rejilla de 4 columnas de 330,6 px con hueco de 20 px (x29, 379, 730, 1.081) de tarjetas blancas de 331×357 px con padding 19,83 px: icono de 58×58 px arriba a la izquierda, h2 a 26,368/29,11 px en (+194 de la tarjeta) y párrafo de 291×67 px a 16/22,4 px en Space Mono. La tercera tarjeta tiene el título en dos líneas (58 px de alto) y su párrafo baja 30 px respecto a las otras tres. Debajo, «CONTÁCTANOS» de 165×56 px en (29, 1.657)",
+      "medios": "4 iconos PNG de 58×58 px (163 a 170 px de archivo, servidos a 500w) con object-fit fill: glifos negros dibujados a mano (cuatro barras verticales, un triángulo doble, cuatro líneas horizontales, cuatro ondas). Alt descriptivo correcto en los cuatro («Icono de terrazas y patios», «Icono de espacios exteriores», «Icono de adiciones personalizadas», «Icono de edificio ecológico»)",
+      "comportamiento": "estática: 0 animaciones al entrar en vista, ningún reveal. Las tarjetas no tienen hover declarado con efecto real: son <li> blancos sobre fondo oscuro y el único cambio de opacidad es el genérico de los botones del tema",
+      "interaccion": "Un solo enlace: «CONTÁCTANOS» de 165×56 px con href=\"#\", que no lleva a ninguna parte y devuelve la página al principio (medido con clic físico: URL /# y scrollY 0). Las cuatro tarjetas no son enlazables ni desplegables: no hay ficha de servicio, ni «ver más», ni acordeón",
+      "textos": "«Nuestros servicios» · «Terrazas y patios» · «Espacios exteriores» · «Adiciones personalizadas» · «Edificio ecológico» · «Todo empieza con una idea. Tal vez quieras comenzar un negocio.» (el mismo párrafo en las cuatro tarjetas) · «CONTÁCTANOS»",
+      "porQueFunciona": "Los servicios ocupan 769 px de #212020 y cuatro tarjetas blancas de 331×357 con radio 0 y padding 19,83: icono PNG de 58 px, h2 de 26,368 y párrafo de 291×67 a 16/22,4 en Space Mono. El mismo párrafo se repite en las cuatro y la tercera, con el título en dos líneas, descuelga su texto 30 px. El botón de 165×56 tiene href=\"#\": devuelve la página al principio con scroll-behavior smooth. Receta: cuatro tarjetas planas con icono PNG."
+    },
+    {
+      "nombre": "Nuestros proyectos",
+      "alturaPx": 758,
+      "fondo": "#ffffff a sangre, sin filetes ni tarjetas: las cinco diapositivas flotan sobre el blanco",
+      "contenido": "Titular <p> de 1.382×142 px en (29, 1.847): 50,56 px en dos líneas. Carrusel de 5 diapositivas de 434 px de caja (326 px de imagen) con hueco de 20 px, en x29, 483, 937 y 1.391 —la cuarta asoma 49 px por el borde derecho—; imágenes de 326×412, 326×490 y 326×375 px alineadas por abajo a y2.518 y título como h2 de 19,456/21,48 px justo debajo, en y2.527. Flechas de 60×60 px en (29, 2.258) y (1.351, 2.258), la izquierda montada sobre la primera foto",
+      "medios": "5 fotografías de 326 px de ancho con tres proporciones distintas (0,79, 0,665 y 0,87), archivos de 500×633, 500×753 y 500×576 servidos a 500w: son de banco (Stocksy_comp_728844.jpg, Stocksy_comp_3277211.jpg, Stocksy_comp_931942.jpg, Stocksy_comp_2697659+2.jpg) y llevan alt descriptivo («Proyecto Oranssi: Estudio cobertizo», etc.). La quinta imagen no carga hasta que se desplaza el carrusel",
+      "comportamiento": "estática y manual: sin autoplay; el desplazamiento con flecha es un corte seco (5 muestras a 90 ms dan la posición final). La sección cambia de alto según lo que haya cargado (758 px medidos en una pasada y 836 px en otra) porque las tres imágenes tienen alturas distintas y están alineadas por abajo: al cargar, todo lo que va debajo salta 78 px",
+      "interaccion": "Dos flechas de 60×60 px que desplazan de una en una por las cinco diapositivas (medido: [29, 483, 937, 1.391, −425] → [−425, 29, 483, 937, 1.391]). Las fotos no son enlazables y no amplían: no hay ficha de proyecto, ni «ver todos», ni lightbox. La cuarta diapositiva queda medio cortada sin ninguna indicación",
+      "textos": "«Nuestros proyectos» · «ESTUDIO COBERTIZO» · «AMPLIACIÓN DE TECHO» · «TERRAZA ENVOLVENTE» · «VIVIENDA PASIVA» · «TECHO DE VIGAS» · «Item 1 of 5» (oculto)",
+      "porQueFunciona": "Los proyectos miden 758 px en una pasada y 836 en otra, con el mismo viewport: las cinco fotos conservan su proporción —0,79, 0,665 y 0,87— y van alineadas por abajo, así que los bordes superiores escalonan 115 px y todo lo de debajo salta 78 px al cargar. La cuarta diapositiva asoma 49 px, de modo que se ven 3,15, y la flecha izquierda se monta sobre la primera foto. Sin puntos ni contador visible. Receta: alinear por abajo y escalonar los bordes."
+    },
+    {
+      "nombre": "¿Estás listo para construir tu visión? (llamada con formulario)",
+      "alturaPx": 547,
+      "fondo": "#2547a0 a sangre (rgb(37,71,160)), plano, con la foto en caja a la izquierda",
+      "contenido": "Dos columnas: foto de 337×437 px en (203, +55) y bloque de texto de 686 px a la derecha, con h3 «¿Estás listo para construir tu visión?» de 686×38 px a 33,28/38,34 px en (+144), párrafo de 686×67 px a 16/22,4 px en (+214) y botón de 165×56 px en (+307): fondo #bfbfbf, texto negro a 16 px, radio 300 px",
+      "medios": "1 fotografía de 337×437 px (0,77) en caja con object-fit cover, archivo de 337×440, alt VACÍO. Es una de las tres únicas imágenes sin texto alternativo de toda la página",
+      "comportamiento": "estática: 0 animaciones. Ningún efecto al entrar en vista, ningún paralaje y ningún cambio de estado del botón más allá de la opacidad genérica del tema",
+      "interaccion": "Un botón de 165×56 px que abre la ventana de formulario de contacto (medido con clic físico: panel de 600×548 px, body con overflow hidden, cierre con X, con clic fuera y con Escape). La foto no es enlazable",
+      "textos": "«¿Estás listo para construir tu visión?» · «Todo empieza con una idea. Tal vez quieras comenzar un negocio o convertir un pasatiempo en algo más. O bien, es posible que tengas un proyecto creativo para compartir con el mundo.» · «CONTÁCTANOS»",
+      "porQueFunciona": "La llamada ocupa 547 px de azul con foto de 337×437 a la izquierda —alt vacío— y bloque de 686 px: h3 de 33,28/38,34, párrafo de 686×67 y píldora de 165×56 que abre el formulario en ventana. Funciona el envío en vacío, con resumen y mensaje por campo, y cierra por X, por clic fuera y con Escape. Lo que no se copia: el texto es el párrafo de relleno de la plantilla, el mismo de las tarjetas. Receta: formulario en ventana que cierra con Escape."
+    },
+    {
+      "nombre": "Construyendo casas nuevas desde 1985 (historia)",
+      "alturaPx": 1239,
+      "fondo": "#ffffff a sangre; el bloque más alto de la página junto con el equipo",
+      "contenido": "h2 centrado de 802×112 px en (319, +75): 50,56/55,82 px, tracking −2,528 px, en dos líneas. Debajo, colocación libre de Fluid Engine: foto de 337×437 px en (29, +300), foto de 628×763 px en (784, +300) —termina en x1.412— y dos párrafos de 570×112 px a 16/22,4 px en (29, +866) y (29, +994), más anchos que la foto que tienen encima (570 frente a 337 px)",
+      "medios": "2 fotografías en caja con object-fit cover: 337×437 px (archivo 337×461) y 628×763 px (archivo 628×728, se recorta un 5 % por abajo, image-asset.jpeg). Las dos con alt VACÍO. Ninguna tiene pie de foto",
+      "comportamiento": "estática: 0 animaciones, ningún reveal, ningún paralaje. Las dos fotos entran con el fundido de opacidad de 0,3 s de la carga diferida",
+      "interaccion": "ninguna: ni las fotos ni el titular son enlazables, no hay lightbox y no hay ningún botón en los 1.239 px. Es la única sección de contenido sin una sola acción",
+      "textos": "«Construyendo casas nuevas desde 1985» · «Todo empieza con una idea. Tal vez quieras comenzar un negocio o convertir un pasatiempo en algo más. O bien, es posible que tengas un proyecto creativo para compartir con el mundo. Sea lo que sea, la manera en la que cuentes tu historia online puede marcar la diferencia.» · «No te preocupes por sonar profesional. Suena como tú. Hay más de 1500 millones de sitios web, pero tu historia es lo que lo diferencia del resto. Si vuelves a leer las palabras y no oyes tu propia voz en la mente, es una señal de que aún tienes mucho trabajo por hacer.»",
+      "porQueFunciona": "La historia ocupa 1.239 px, el bloque más alto, con un h2 centrado de 802×112 y dos fotos —337×437 y 628×763 que acaba en x1412— más dos párrafos de 570×112 a 16/22,4. La asimetría llega al detalle de que el párrafo mide 570 y la foto que tiene encima 337. Es la única sección de contenido con cero acciones en 1.239 px, y las dos imágenes llevan alt vacío justo donde está el texto largo. Receta: asimetría hasta el detalle del párrafo."
+    },
+    {
+      "nombre": "Nuestro equipo",
+      "alturaPx": 895,
+      "fondo": "#ffffff a sangre, sin tarjetas ni marcos: los cuatro retratos van sueltos sobre el blanco",
+      "contenido": "Titular <p> de 1.382×142 px en (29, +95): 50,56 px en dos líneas. Cuatro fichas de 331×493 px en x29, 379, 730 y 1.081 (hueco 19 px): retrato de 331×442 px, nombre como h2 de 331×21 px a 19,456/21,48 px en (+755) y cargo como p de 14,272/19,98 px en Space Mono en (+779). Ni una ficha tiene enlace, ni biografía, ni teléfono",
+      "medios": "4 retratos de 331×442 px (0,75) en caja con object-fit cover, archivos de 354×460 servidos a 500w (Rectangle+1474 a 1477.jpg), con alt correcto y nominal: «Drew Weber, fundador de Oranssi», «Jaya Dixon, gerente de proyectos de Oranssi», «Reese Platt, contratista general de Oranssi», «Jamie Kokot, ingeniero de construcción de Oranssi»",
+      "comportamiento": "estática: 0 animaciones, ningún hover declarado sobre las fotos y ninguna entrada escalonada",
+      "interaccion": "ninguna: las cuatro fichas son <li> con foto y texto, sin enlace, sin lightbox y sin biografía desplegable. En una página que vende confianza, el equipo no se puede ni clicar",
+      "textos": "«Nuestro equipo» · «DREW WEBER» / «Fundador» · «JAYA DIXON» / «Gerente de proyectos» · «REESE PLATT» / «Contratista general» · «JAMIE KOKOT» / «Ingeniero de construcción»",
+      "porQueFunciona": "El equipo son 895 px y cuatro fichas de 331×493 en x29/379/730/1.081 con hueco 19, retratos de 331×442 que sí cuadran con sus archivos de 354×460. El nombre va como h2 de 19,456 y el cargo como p de 14,272 en mono: el dato más concreto —las cuatro credenciales— es el texto más pequeño de la página. Ninguna ficha enlaza, ni abre biografía. La confianza se enseña y no se puede tocar. Receta: la credencial es el texto más pequeño."
+    },
+    {
+      "nombre": "Opiniones de nuestros clientes",
+      "alturaPx": 608,
+      "fondo": "#2547a0 a sangre (rgb(37,71,160)), plano y sin imagen: la segunda sección sin fotografía de la página",
+      "contenido": "Titular <p> de 1.382×71 px en (29, +72): 50,56 px en UNA sola línea («Opiniones de nuestros clientes»), alineado a la izquierda, mientras la cita va centrada. Carrusel de 3 citas: la activa es un bloque de 664×209 px centrado en x388, con la cita como h2 de 26,368/29,11 px en blanco y el nombre a 16 px en Space Mono 40 px debajo; las otras dos viven en x−9.611. Dos flechas circulares de 60×60 px centradas bajo la cita en (650, +462) y (730, +462), separadas 20 px, con disco #bfbfbf al 70 %",
+      "medios": "ninguno: ni retrato del cliente, ni logo, ni estrellas. Es la única sección de contenido sin un solo medio",
+      "comportamiento": "estática y manual: sin autoplay ni avance automático; las flechas cambian de cita con un corte seco. No hay puntos, ni contador visible, ni índice de las tres opiniones",
+      "interaccion": "Dos flechas de 60×60 px centradas que avanzan y retroceden por las tres citas (medido: la cita activa pasa de x388 a la diapositiva 2 y la anterior se va a x−9.611). Las citas no son enlazables y no hay enlace al proyecto del que hablan",
+      "textos": "«Opiniones de nuestros clientes» · «\"El equipo se aseguró de que nuestra casa se construyera según las normas de eficiencia energética de nuestra ciudad. ¡Nos encanta nuestra nueva casa!\"» / «Emmett Marsh» · «\"Nuestra nueva terraza está muy bien diseñada. Nos proporcionó el espacio exterior que necesitábamos sin salirnos del presupuesto. No sabemos cómo hemos podido vivir sin ella tanto tiempo\".» / «Lindsey Beumer» · «\"Trabajar desde casa en mi estudio cobertizo es un placer absoluto. La atención al detalle del equipo se aprecia especialmente en la mesa y los armarios construidos a medida. Ya estoy deseando trabajar con ellos cuando llegue el momento de construir la ampliación de nuestra casa.\"» / «Keith Finley»",
+      "porQueFunciona": "Las opiniones son 608 px de azul y ni una imagen: la otra sección sin medios. El titular de 50,56 va en una línea alineada a la izquierda mientras la cita de 664×209 se centra a 26,368, y las otras dos viven en x−9.611. Dos flechas de 60×60 separadas 20 px bajo la cita, sin puntos ni índice. Que la prueba social sea el único bloque sin retrato refuerza el tono, y que no haya enlace al proyecto lo deja en el aire. Receta: sin retrato refuerza el tono."
+    },
+    {
+      "nombre": "Pie (Contáctanos)",
+      "alturaPx": 384,
+      "fondo": "#2547a0 a sangre (rgb(37,71,160)); declara un fondo animado (BackgroundIsometric) que nunca arranca",
+      "contenido": "Cuatro zonas alineadas a la izquierda en una sola columna de 1.382 px: h2 «Contáctanos» de 1.382×56 px en (29, +66) a 50,56/55,82 px; dirección a 16 px en (+154); teléfono y correo en (+192), 45 px de alto porque el correo parte en dos líneas; botón «CONTACTA CON NOSOTROS» de 266×56 px en (29, +259) con fondo #bfbfbf y radio 300 px; y «Hecho con Squarespace» a 16 px en (+340) con el enlace «Squarespace» de 108×22 px en #bfbfbf",
+      "medios": "ninguno: ni logo, ni icono dibujado de la marca, ni mapa, ni sello de pago, ni foto. El contenedor .section-background-canvas.background-fx-canvas (data-controller=\"BackgroundIsometric\") está vacío: 0 canvas, 0 hijos y 0 animaciones medidas",
+      "comportamiento": "estático: 0 animaciones. El fondo isométrico declarado no se inicializa (tres capturas separadas 320 ms dan el mismo PNG de 1.296 bytes) y los dos botones .background-pause-button («Pausar fondo» / «Reproducir fondo») existen con display none. Ni siquiera el enlace del pie tiene transición propia",
+      "interaccion": "Dos acciones: el botón de 266×56 px que abre la ventana de formulario (medido con clic físico) y el enlace «Squarespace» a squarespace.com en pestaña nueva. El correo del pie NO es un enlace (es texto plano, y además escrito sin tilde: «correoelectronico@ejemplo.com», mientras el mailto de la cabecera sí la lleva), y no hay teléfono enlazado, ni redes de la marca, ni aviso legal, ni privacidad",
+      "textos": "«Contáctanos» · «Calle de ejemplo 123, Nueva York, NY 12345» · «(555) 555-5555» · «correoelectronico@ejemplo.com» · «CONTACTA CON NOSOTROS» · «Hecho con Squarespace»",
+      "porQueFunciona": "El pie son 384 px de azul con h2 de 50,56, la dirección, el teléfono y el correo, y una píldora de 266×56 que abre el formulario. El correo está como texto plano y escrito sin tilde, mientras el mailto de la cabecera sí la lleva: dos grafías del mismo dato. El contenedor del fondo isométrico está vacío —0 canvas, tres capturas idénticas— y el gris del enlace da 4,46:1, a cuatro centésimas de AA. Receta: píldora que abre el formulario."
+    }
+  ],
+  "defectos": [
+    "Un «CONTÁCTANOS» está muerto: el de la sección de servicios (165×56 px, clase list-section-button) tiene href=\"#\". Clic físico en el centro: la URL pasa a /# y la página se va al principio (scrollY 0) animada por el scroll-behavior: smooth del <html>. No navega, no abre nada y no da error. En la misma página conviven tres «CONTÁCTANOS» con tres comportamientos distintos (mailto en la cabecera, href=# aquí, formulario en la llamada y en el pie): el usuario no puede saber qué pasará al pulsar",
+    "El correo de contacto es un marcador de posición y está mal escrito: el botón de la cabecera apunta a mailto:correoelectrónico@ejemplo.com (con tilde en la parte local, que no es válida en una dirección de correo) y el pie lo escribe sin tilde y como texto plano, sin enlace. El teléfono es (555) 555-5555 y la dirección «Calle de ejemplo 123, Nueva York»: la página pide una consulta comercial sin dar ni un dato real de contacto",
+    "Los tres iconos sociales no son de la marca: apuntan a instagram.com/squarespace, youtube.com/squarespace y facebook.com/squarespace, en pestaña nueva y con aria-label «instagram-unauth», «youtube-unauth» y «facebook-unauth». Un visitante que pulse el Instagram de una constructora acaba en la cuenta de la plataforma que vendió la plantilla",
+    "La jerarquía de encabezados no se corresponde con la visual en ningún punto: 1 h1, 18 h2 y 1 h3. Los cuatro titulares de sección («Nuestros servicios», «Nuestros proyectos», «Nuestro equipo», «Opiniones de nuestros clientes») son <p> de 50,56 px, más grandes que los 18 h2, que van de 19,456 a 26,368 px; los nombres de los cuatro proyectos y de las cuatro personas son h2 al mismo nivel que una cita de cliente; y el h3 de la llamada (33,28 px) aparece después de un h2 de 50,56 px. Navegando por encabezados se oye una estructura que no es la que se ve",
+    "Dos titulares de sección están partidos con <br> sin espacio, así que su texto accesible es una palabra inventada: «Nuestrosproyectos» y «Nuestroequipo» (medido en textContent). El h1 tiene el mismo problema: «CONSTRUCTORESDE CASAS NUEVAS». Un lector de pantalla o un extractor lee «Constructoresde» como una sola palabra",
+    "Tres imágenes con alt=\"\": la foto de la llamada (337×437 px) y las dos de la historia (337×437 y 628×763 px). Son justo las tres que no aportan información nueva, pero en una página que describe bien las otras dieciséis («Un carpintero de Oranssi utiliza la sierra de mesa», «Drew Weber, fundador de Oranssi») el hueco se nota: el bloque de historia, que es el único con texto largo, es el único sin descripción de lo que se ve",
+    "El carrusel del héroe llega a medias: la segunda y la tercera diapositiva tienen src=\"\" y naturalWidth 0 hasta que se pulsan, así que el primer clic deja una caja de 1.175×662 px vacía mientras baja la imagen (medido: 0×0 antes, 1.500×866 después). Y el contador «Item 1 of 3» está a opacidad 0, sin puntos ni indicador: el usuario no sabe que hay tres fotos ni cuántas ha visto",
+    "La sección de proyectos cambia de alto al cargar: 758 px medidos en una pasada y 836 px en otra, con el mismo viewport y las mismas cinco imágenes. La causa es que cada foto conserva su proporción (412, 490 y 375 px de alto) y van alineadas por abajo, así que el contenedor crece según cuál esté decodificada. Todo lo que va debajo salta 78 px, y como la página entera son bloques de color, el salto se ve como un parpadeo de las franjas azul y blanca",
+    "El fondo animado del pie está declarado y no funciona: <div data-controller=\"BackgroundIsometric\"> con un .background-fx-canvas vacío. Medido con la sección en pantalla y 1,5 s de espera: 0 canvas, 0 hijos, background-image none, filtro none y 0 animaciones; tres capturas separadas 320 ms dan el mismo PNG. Los botones de pausa del fondo existen en el DOM con aria-label «Pausar fondo» y «Reproducir fondo» y display none. Es una función pagada que la demo no entrega",
+    "La cabecera fija de 78 px se come el contenido: las secciones solo tienen 14,4 px de padding superior, así que cualquier titular que llegue arriba queda debajo de la barra azul. Se ve en las capturas: «Nuestro equipo» aparece como «Nuestr / equipo» y «Opiniones de nuestros clientes» cortado por la mitad al hacer scroll. Solo la banda de titular está a salvo porque su h1 arranca a 93 px",
+    "El menú móvil es una cortina vacía: abre 390×844 px de gris #dedede con una X, la marca, tres iconos sociales y un botón de correo. No hay ni un enlace de sección porque la página no tiene navegación, así que el botón principal del móvil (47×37 px, la esquina superior izquierda, la zona más valiosa de la pantalla) sirve para llegar a lo mismo que ya está en el pie. Encima, el botón no expone aria-expanded, ni aria-controls, ni aria-label (los tres medidos null)",
+    "Metadatos a medias: la meta description está vacía, no hay og:description ni og:image, og:url apunta al dominio de demo (oranssi-fluid-demo-es.squarespace.com) y el JSON-LD es un WebSite con url y name. Para una constructora no hay LocalBusiness, ni Service, ni Organization, ni dirección ni teléfono estructurados: al compartir el enlace no sale ni imagen ni texto y un buscador no sabe ni dónde está ni a qué se dedica",
+    "El correo del pie y el enlace de la plataforma rozan el mínimo de contraste: «Squarespace» va en #bfbfbf sobre #2547a0, que da 4,46:1 frente al 4,5:1 que pide AA para texto normal, y el mismo gris se usa en los seis botones con texto negro (ahí sí cumple, 11:1). No es un fallo grave, pero es el único punto de la paleta que se queda a cuatro centésimas",
+    "Los botones no tienen estado de foco propio: la plantilla no redefine :focus-visible, así que se queda el outline por defecto del navegador sobre fondos azules y grises. El único elemento con estilos de foco es el «Saltar al contenido», que vive fuera de pantalla (x−14.272 px)",
+    "Cero información comercial y cero prueba de capacidad: ni precio orientativo, ni plazo, ni años de experiencia en cifras (el «desde 1985» está solo en un titular), ni licencia, ni seguro, ni obras terminadas, ni un solo dato del servicio. La página pide una consulta con nombre, apellido, correo, asunto y mensaje a cambio de nada",
+    "Peso desproporcionado: 1.209 KB de JavaScript en 53 archivos (311 KB common, 241 KB vendors, 80 KB vendors-stable, 59 KB de moment, 39 KB de cldr) para una página con 0 animaciones, 0 vídeo y 0 canvas, más 710 nodos en el DOM y 3.118 ms de carga. El envoltorio de la plataforma pesa más que todo el diseño junto"
+  ],
+  "queNosFalta": [
+    "Los tres carruseles con flechas: 3 diapositivas de 1.175×662 px en el héroe con bucle infinito en los dos sentidos, 5 diapositivas de 434 px con 3,15 visibles y una asomando 49 px, y 3 citas centradas con dos flechas de 60×60 px debajo. Nuestro generador solo tiene galería scroll-snap con hover: no sabe poner flechas, ni contar diapositivas, ni envolver en bucle",
+    "La alternancia de campos de color como único sistema de ritmo: azul #2547a0 (340, 690, 547, 608 y 384 px), casi negro #212020 (769) y blanco (758, 1.239 y 895), sin una sola banda a sangre y sin sombras ni bordes. Nuestro generador no tiene paleta de fondos por sección ni sabe alternarlos por ritmo",
+    "El h1 de 81,8 px alineado a la DERECHA en una banda de 340 px, con interlineado 1,0 y tracking −5 %, que deja 609 px de vacío a su izquierda. Nuestro titular máximo son 6rem (96 px), pero siempre centrado o a la izquierda y dentro de una caja: no sabemos hacer un titular que se pegue al margen derecho y flote sobre color plano",
+    "La pareja tipográfica de condensada pesada apretada (halyard-micro 700 a −0,05 em) y monoespaciada ligera aireada (Space Mono 400 a +0,02 em y 1,4 de interlineado). Nuestro generador declara una sola familia y no maneja tracking negativo por nivel",
+    "El formulario de contacto en ventana: panel de 600×548 px, seis campos con etiqueta y «(obligatorio)», validación con resumen de error en español, cierre por X, por clic fuera y por Escape, y bloqueo del scroll del body. No generamos formularios, ni ventanas, ni estados de error",
+    "La cortina del menú móvil a pantalla completa: 390×844 px de gris #dedede con una X arriba a la izquierda, la marca arriba a la derecha, los iconos sociales abajo y un botón negro de 210×67 px, con visibility 0,6 s y opacity 0,4 s, scroll bloqueado y cierre con Escape. Nuestro generador no produce navegación secundaria ni overlays",
+    "La cabecera que pasa de transparente a azul opaco al pasar de 100 px y VUELVE a transparente al llegar arriba, con la marca en 33,28 px y un botón-píldora de 147×50 px al otro extremo. Nuestras cabeceras son estáticas y de un solo color",
+    "Los botones-píldora de un solo gris (#bfbfbf, radio 300 px) con texto negro a 14,272 px en mayúsculas y tracking positivo, con cinco anchos distintos según el sitio (147, 165, 210, 266 y 114 px). Nuestros botones son todos iguales de forma y anchura",
+    "La rejilla de cuatro tarjetas blancas de 331×357 px sobre una sección casi negra, con icono de 58 px, título de 26,368 px y párrafo de 291 px, donde la tercera tarjeta se descuelga 30 px porque su título ocupa dos líneas. No tenemos rejillas de tarjeta con icono ni aceptamos el descuelgue como rasgo",
+    "El carrusel de proyectos con tres proporciones distintas (0,79, 0,665 y 0,87) alineadas por abajo, de modo que los bordes superiores quedan escalonados 115 px. Nuestro generador recorta todas las imágenes a la misma caja",
+    "Los cuatro retratos de equipo de 331×442 px sueltos sobre el blanco, con nombre de 19,456 px en mayúsculas y cargo de 14,272 px en mono: una rejilla sin tarjeta, sin borde y sin hover. No generamos bloques de equipo",
+    "Los iconos de servicio como PNG de glifo negro de 58×58 px (barras, triángulo, líneas, ondas): pictogramas dibujados a mano en vez de iconos de librería. Nuestro generador no dibuja iconos",
+    "Nada de lo que hace bien esta página depende de JavaScript propio: 0 librerías, 0 animaciones y 0 @keyframes en uso. Lo que nos falta no es movimiento —tenemos más que ella— sino las tres cosas que sí sabe hacer: carruseles con flechas, un formulario en ventana y una retícula de tarjetas con icono"
+  ]
+}

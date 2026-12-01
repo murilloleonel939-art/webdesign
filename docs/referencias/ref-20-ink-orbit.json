@@ -1,0 +1,521 @@
+{
+  "slug": "ink-orbit",
+  "url": "https://kedhar-components.pages.dev/#ink-orbit-saas-template/custom",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing de producto SaaS",
+  "funcion": {
+    "informar": "Explica un producto de soporte (Tessellate: enrutado y respuesta automática de tickets) en cinco bloques: cuatro tarjetas de función con su diagrama, tres planes con precios reales en euros, cuatro preguntas frecuentes y cuatro cifras de resultado. Es la ficha más «completa» de la serie: 4829 px y hay precios de verdad (€29 / €59 / Custom) con el ahorro anual calculado («Billed yearly — save €48 a year», «save €108 a year»). Lo que informa va siempre a dos columnas con el titular a la izquierda y el detalle a la derecha, y ningún párrafo pasa de 48ch (la entradilla del héroe mide 446 px de ancho a 15,5 px).",
+    "captar": "Cinco llamadas, de las que sólo dos hacen algo: «Try it free» (héroe) y «Book a call» (cabecera) llevan las dos al mismo sitio, el bloque de precios (medido: scrollY 2586 en ambos), «See it work» abre un modal de demostración de 560×502 px, y el formulario de correo del cierre valida y responde «You're in — check your inbox for the next step.». Los tres botones de los planes («Start trial» ×2 y «Contact us») no hacen absolutamente nada: medido, el clic deja scrollY en 2683, no abre modal y no cambia ninguna clase. No hay registro, ni login, ni formulario de contacto aparte.",
+    "mostrar": "No hay ni una fotografía, ni un vídeo, ni un solo <img>: el producto se muestra dibujado. 90 SVG y 151 trazos en el documento y un canvas 2D de 588×618 px en el héroe que dibuja una escultura de tinta en grises (entre 73.395 y 81.157 px opacos de 363.384, ~22 % del lienzo) que gira sola de forma continua, se puede arrastrar para rotarla y se puede «reforjar» con clic o Enter (la semilla impresa pasa de «seed 04211» a «seed 69192» y a «seed 83396»). En el bloque de funciones, tres diagramas dibujados: un grafo de cinco personas conectadas a una ficha «TESSELATE», un árbol de herramientas y una curva de previsión con la etiqueta «pred +65%».",
+    "vender": "Es la única de las fichas recientes con tabla de precios real: tres planes de 345×419 px, el central invertido en negro con la etiqueta «Recommended», conmutador Monthly / Yearly (-15%) que recalcula los importes (€29 → €25 y €59 → €50) y seis ventajas con marca de verificación. Aun así, la venta se queda a medias: no hay comparativa de planes, ni garantía, ni facturación explicada, ni un solo botón de compra que funcione.",
+    "peso": "Mostrar manda en superficie: el héroe son 620 px con un lienzo de 588×618 px y el bloque de funciones son 1047 px de los que 715 son diagramas (el 28 % de la página es dibujo). Informar ocupa 846 px de precios y 573 px de origen más FAQ. Captar se reparte entre un modal, un formulario y dos anclas que apuntan al mismo bloque. Vender tiene 846 px y tres precios, pero cero botones operativos: la página enseña a comprar y no deja comprar."
+  },
+  "textos": {
+    "titular": "Resolve Tickets With Fewer Escalations",
+    "gancho": "El titular es una promesa de rendimiento en dos tiempos y en dos tipografías: 58 px en Manrope con tracking −1,74 px para la primera línea («Resolve Tickets With») y la segunda en Newsreader, una serif de 58 px que cambia de frase cada 3,5 s con un desenfoque de entrada y salida (medido: «Fewer Escalations» → «Quiet Precision» → «Fewer Escalations» a 4.356, 7.887 y 11.409 ms). La entradilla aterriza el producto en una frase de 15,5 px: «Tessellate reads every ticket, drafts the reply, routes the hard ones and writes the weekly report — so your support team works the queue, not the tools.». No hay antetítulo de confianza: la prueba social («Loved by 2,300+ teams» con cuatro caras dibujadas de 24×24 px) va debajo de los botones, no encima del titular.",
+    "cta": [
+      "Try it free",
+      "See it work",
+      "Book a call",
+      "Start free",
+      "Start trial",
+      "Contact us",
+      "Monthly",
+      "Yearly",
+      "Replay",
+      "Drag to rotate · Click to reforge"
+    ],
+    "pruebaSocial": "Cuatro capas, ninguna enlazada a una fuente: cuatro caras dibujadas en SVG de 24×24 px más «Loved by 2,300+ teams» a 12,5 px; una fila de cuatro cifras que cuentan de 0 a su valor en 1,5 s («2,300+ Support teams», «91M Tickets triaged», «9min Median first response», «4.8/5 G2 rating»); cuatro testimonios de 268 px con cinco estrellas de 11×11 px cada uno y caras dibujadas («Hana O., Support Lead», «Tomás G., Head of CX», «Ife A., Ops Manager», «Jun P., COO»); y un marquesina de cinco logotipos dibujados (Brightdesk, Kinfolk, Meridian, Parcel, Tandem) que se repite en bucle cada 34 s.",
+    "cierre": "Bloque oscuro de 324 px sobre #161616 con una retícula de 36×36 px dibujada: h2 de 44 px «Clear the queue.» con la última palabra en serif itálica, una línea de 15 px («Thirty days free. Bring your whole team.») y un formulario de 460×70 px con campo de 342×44 y botón «Start free» de 108×44. Debajo, pie de 279 px sobre el mismo fondo claro: columna de marca con lema, tres columnas de cuatro enlaces y barra legal con «© 2026 Tessellate. All rights reserved.», el estado «All systems normal» con un punto que hace ping cada 2,4 s y un botón de tema que conmuta Light / Dark."
+  },
+  "sectores": [
+    "despacho",
+    "neutro"
+  ],
+  "sectoresMotivo": "Es una herramienta B2B de operaciones (soporte, tickets, informes) sin señal de gremio: el mismo esqueleto de marco plano, retícula de marcas de esquina, diagramas de nodos y cifras sirve para un CRM, una herramienta de RR. HH. o una agencia. La paleta es un gris de taller (#efefef de fondo, #fbfbfb de papel, #161616 de tinta) sin un solo color saturado en toda la página, así que no compromete a ningún sector y podría servir de plantilla neutra para cualquiera.",
+  "composicion": {
+    "secciones": [
+      "Cabecera: barra sticky de 1180×58 px en (130,12) con fondo translúcido (rgba(251,251,251,.86) más blur de 12 px), borde de 1 px #e2e2e2 y sombra doble; marca de 93×23 px con un cuadrado «N» de 20×20, cinco enlaces de 36 px de alto y, a la derecha, un botón de tema de 34×34 y «Book a call» de 99×36 px",
+      "Héroe de 1180×620 px sobre #fbfbfb con borde de 1 px, en dos columnas exactas de 589 px: a la izquierda una banda gris de 589×182 px (padding 28/32) que contiene el h1 de 525×124 px en dos líneas, la entradilla de 446×74 px, dos botones de 109×36 y 120×36 px y la prueba social de 525×28 px; a la derecha un escenario de 589×618 px con un canvas de 588×618 px, marcas de regla monoespaciadas arriba («N 00°» y «FORGE · 3D») y un pie de dos notas de 10,5 px («Drag to rotate · Click to reforge» y «seed 04211»)",
+      "Funciones (bento) de 1180×1047 px con padding 70,8/47,2: etiqueta de 66×27 px, h2 de 256×95 px a 44 px y una retícula de dos columnas de 524,8 px con hueco de 34 px; la primera tarjeta ocupa las dos columnas (820×323 px) y las otras dos son de 525×358 px, todas con borde de 1 px y cuatro marcas de esquina de 12×12 px",
+      "Testimonios de 1180×818 px: etiqueta de 79×27 px, h2 de 381×95 px, pista de arrastre de 1034×286 px con cuatro tarjetas de 326×268 px (hueco 22 px, scroll-snap x mandatory), flechas de 34×34 px y dos puntos de paginación, y debajo una marquesina de 1084×41 px con cinco logotipos repetidos y máscara de degradado al 12 % y 88 %",
+      "Precios de 1180×846 px: etiqueta de 57×27 px, h2 de 286×95 px, subtítulo de 363×23 px, conmutador de 222×45 px con píldora deslizante de 107×37 px y tres planes de 345×419 px separados 24 px, el del centro invertido en #161616",
+      "Origen y FAQ de 1180×573 px en dos columnas de 525 y 500 px (hueco 59): a la izquierda etiqueta de 52×27 px, h2 de 286×95 px, párrafo de 504×51 px y una tabla de cuatro cifras de 525×194 px (rejilla 2×2 de celdas de 261×95 px con filetes de 1 px); a la derecha una etiqueta monoespaciada y cuatro preguntas de 500×59 px con la primera abierta",
+      "Cierre de 1180×324 px sobre #161616 con una retícula dibujada de 36×36 px: h2 de 1084×48 px, línea de 15 px y formulario de 460×70 px",
+      "Pie de 1180×279 px con padding 44/47,2/22: rejilla de cuatro columnas (318 / 227 / 227 / 227 px, hueco 28) y barra legal de 1084×51 px con copyright, estado del sistema y conmutador de tema de 70×32 px"
+    ],
+    "rasgos": [
+      "El sistema es un plano técnico: el fondo de la página es #efefef rayado con un repeating-linear-gradient a 135° de líneas de 1 px cada 10 px al 6 % de negro, y encima flota una hoja de papel de 1180 px de ancho sobre la que se dibuja todo. El .nf-root tiene padding 12px 28px 28px, así que la hoja no llega nunca a los bordes y el rayado hace de margen",
+      "No hay radios en ninguna parte: 0 px en tarjetas, planes, botones, campos y marcos. Los únicos 2 px aparecen en los botones y en el campo de correo como excepción deliberada. La esquina recta es el idioma, y las marcas de esquina (.nf-c, 12×12 px con borde de 1,5 px en dos lados, colocadas a −6 px) hacen de remate de cada tarjeta",
+      "El aire no es padding uniforme sino un clamp atado al contenedor con container queries: todas las secciones intermedias usan padding 70,8px 47,2px, que es clamp() calculado sobre el ancho de la hoja, no sobre el viewport. El resultado es una cadencia idéntica en las cinco secciones (754 → 1833 → 2683 → 3561) con la misma estructura interna: etiqueta, h2 y contenido",
+      "Todas las secciones intermedias repiten el mismo esqueleto: etiqueta pequeña en caja de 27 px de alto, h2 de 44 px partido en dos líneas manuales con la palabra acento en serif itálica, y contenido debajo. La cabecera de sección es la unidad, no la tarjeta",
+      "La retícula real está sólo en tres sitios: el héroe (2 columnas exactas de 589 px), el bento (2 × 524,8 px con hueco 34, la primera tarjeta span 2) y el pie (318 + 3×227 con hueco 28). El resto es pila centrada, y las cifras del bloque de origen usan gap de 1 px sobre fondo de línea para dibujar filetes",
+      "La escala tipográfica va de 7 px a 58 px en cuatro registros: display (58 / 46 / 44 / 34 px con tracking negativo de −0,026 em a −0,04 em), texto (15,5 / 15 / 13,5 / 13 px), etiquetas (12,5 / 12 / 11,5 px) y micro-monoespaciado (11 / 10,5 / 10 / 8,5 / 8 / 7,5 / 7 px). No hay ningún salto por encima de 58 px: la página no tiene firma gigante ni titular desbordado",
+      "El contraste de banda es mínimo y deliberado: #efefef de fondo, #fbfbfb de papel, #f4f4f4 de tarjeta, #ffffff de relieve y #161616 de inversión. Las tres únicas superficies oscuras son el plan recomendado, el bloque de cierre y el tema oscuro completo"
+    ],
+    "ritmo": "Cadencia larga y regular: 620 → 1047 → 818 → 846 → 573 → 324 → 279 sobre 4829 px (5,4 pantallas a 900 px). Sólo cambia de banda una vez (el cierre oscuro de 324 px) y no hay ninguna sección sticky ni escena de scroll: el movimiento es ambiente (lienzo, pulsos de diagrama, marquesina) o de entrada al cargar. El peso visual se concentra arriba, en un héroe que ocupa el 13 % de la página pero contiene el único elemento realmente singular (el lienzo de tinta)."
+  },
+  "reticula": {
+    "columnas": 2,
+    "margenPx": 28,
+    "medidaCh": 48,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular y cuerpo: Manrope, Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif — declarada y NO servida: 0 reglas @font-face y document.fonts vacío, así que se pinta con la sans del sistema",
+      "acento serif: Newsreader, \"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Georgia, \"Times New Roman\", serif — es la que pone la segunda línea del h1 y la palabra acento de cada h2; tampoco se sirve, así que cae en la serif del sistema",
+      "monoespaciada: JetBrains Mono, ui-monospace, \"SF Mono\", Menlo, Consolas — usada en las marcas de regla del héroe («N 00°», «FORGE · 3D»), en la pista de semilla («seed 04211», 10,5 px con tracking +0,42 px), en la etiqueta «QUESTIONS, ANSWERED» (11 px con +0,66 px), en «REPORT #148» (7 px), «pred +65%» (7,5 px) y «syncing · tables»; tampoco se sirve"
+    ],
+    "tamanosPx": [
+      58,
+      46,
+      44,
+      34,
+      19,
+      17,
+      15.5,
+      15,
+      14,
+      13.5,
+      13,
+      12.5,
+      12,
+      11.5,
+      11,
+      10.5,
+      10,
+      8.5,
+      8,
+      7.5,
+      7
+    ],
+    "razonDeEscala": 1.18,
+    "pesos": [
+      400,
+      500,
+      600,
+      700
+    ],
+    "tracking": "Negativo y corto en todo el display: −0,04em en el importe de 46 px (−1,84 px), −0,03em en el h1 de 58 px (−1,74 px) y en las cifras de 34 px (−1,19 px), −0,025em en los h2 de 44 px (−1,1 px), −0,01em en la marca de 15 px (−0,15 px) y en las preguntas de 15 px, −0,02em en el nombre de plan de 19 px. Al revés, lo menudo va abierto: +0,04em en la pista monoespaciada de 10,5 px, +0,06em en la etiqueta de la FAQ y +0,165em en «TESSELLATE» del diagrama (1,4 px a 8,5 px). Pesos: 400 en el h1 y en todo el cuerpo, 500 en los h2, los botones y las preguntas, 600 en marca, nombres de plan y títulos de tarjeta, 700 en los logotipos de la marquesina. Todo el display usa clamp con cqw (el h1 es clamp sobre el contenedor, no sobre vw), así que la razón 1,18 es una media entre 58→46→44→34, no una escala modular.",
+    "nota": "Es la ficha con la jerarquía tipográfica más rica de la serie por mezclar tres registros en la misma línea: sans para lo que informa, serif itálica para la palabra que quiere subrayar y monoespaciada para los datos de instrumento. Y es también la que peor lo aprovecha, porque ninguna de las tres familias se sirve."
+  },
+  "color": {
+    "fondo": "#efefef (página rayada) · #fbfbfb (papel) · #f4f4f4 (tarjeta) · #161616 (inversión y cierre) · #0b0b0b (tema oscuro)",
+    "tinta": "#151515",
+    "acentos": [
+      "#161616 (inversión: plan recomendado, bloque de cierre, píldora del conmutador, botón principal)",
+      "#cfcfcf y #e2e2e2 (dos niveles de filete: borde de tarjeta y borde fuerte de testimonio y botón)",
+      "#c9c9c9 (marcas de esquina .nf-c, que pasan a #151515 en hover)",
+      "#e9e9e9 (banda del titular: degradado de #e9e9e9 al 55 % a transparente)",
+      "#7b7b7b y #a8a8a8 (dos grises de texto menudo y de instrumento)",
+      "#3d3d3d (texto secundario del cuerpo)"
+    ],
+    "neutros": "Un solo eje de gris con dos familias: los papeles (#efefef → #fbfbfb → #f4f4f4 → #ffffff) y las tintas (#151515 → #3d3d3d → #7b7b7b → #a8a8a8). Todo está declarado como tokens (--nf-page, --nf-paper, --nf-card, --nf-raise, --nf-ink, --nf-soft, --nf-muted, --nf-faint, --nf-line, --nf-line-strong, --nf-bracket, --nf-band, --nf-inv, --nf-inv-ink, --nf-inv-muted) y el tema oscuro es un segundo juego exacto (página #0b0b0b, papel #121212, tarjeta #181818, relieve #1e1e1e, tinta #eeeeee, suave #c9c9c9, línea #262626, banda #1d1d1d, inversión #efefef).",
+    "estrategia": "Cero color: la página entera es un gris de taller y el único «acento» es la inversión a negro. No hay ni un degradado decorativo salvo la banda del titular y la máscara de la marquesina, y no hay un solo rojo, azul o verde excepto el punto verde de estado (#5cc46a, 5×5 px) y el borde rojo (#f87171) del campo de correo cuando falla. La profundidad se consigue con filetes de 1 px, no con sombras: sólo tres sombras en toda la página (barra, tarjeta en hover y diálogo)."
+  },
+  "detalle": [
+    "Rayado del fondo: .nf-root pinta repeating-linear-gradient(135deg, rgba(0,0,0,.06) 0 1px, transparent 1px 10px) sobre #efefef, con padding 12px 28px 28px, de modo que la hoja de papel de 1180 px queda rodeada por una trama de rayas diagonales de 1 px cada 10 px",
+    "Banda del titular: .nf-band de 589×182 px con padding clamp(18px,2.6cqw,28px) clamp(16px,3cqw,32px), background linear-gradient(90deg, #e9e9e9 0%, #e9e9e9 55%, transparent 100%) y filetes de 1 px arriba y abajo: es un subrayado de rotulador que se apaga hacia la derecha",
+    "Marcas de esquina: .nf-c de 12×12 px, border 1,5 px en dos lados y color #c9c9c9, colocadas a top/left −6 px; en hover el contenedor .nf-frame-hover las lleva a #151515 y las desplaza ±3 px hacia fuera con transición de 0,3 s y curva cubic-bezier(.2,.8,.2,1) de 0,35 s (declarado, confirmado en la cadena :hover)",
+    "Reglas de instrumento: .nf-ticks de 560×15 px en absolute (top 12, left/right 14) con «N 00°» a la izquierda y «FORGE · 3D» a la derecha en JetBrains Mono de 10 px y color #a8a8a8; el pie del lienzo repite el gesto con «Drag to rotate · Click to reforge» (10,5 px, tracking +0,42 px) y «seed 04211» (10,5 px). El ángulo «00°» no se actualiza nunca aunque se arrastre el lienzo",
+    "Lienzo de tinta: canvas 2D de 588×618 px con role=\"img\", tabindex=\"0\" y aria-label «Ink sculpture. Drag or use arrow keys to rotate; press Enter to reforge it.»; su dibujo sólo usa grises (#141414, #2c2c2c, #444, #5c5c5c, #747474, #8b8b8b, #fbfbfb) y cubre ~22 % de los píxeles; el puntero cambia a grab y el touch-action es pan-y",
+    "Tarjetas: .nf-card con border 1 px #e2e2e2, radio 0, padding 0 y contenido interno de 14 px de hueco; en hover sube el borde a #cfcfcf y aplica la sombra 0 1px 2px rgba(0,0,0,.05), 0 8px 24px -12px rgba(0,0,0,.12)",
+    "Testimonios: .nf-quote de 326×268 px con padding 22/20/18, gap 18, fondo #f4f4f4, borde 1 px #cfcfcf, min-height 268 y scroll-snap-align start; el blockquote va a 17 px con line-height 1,45 y comillas dibujadas en .nf-qm de 22 px a cada lado; en hover sube 4 px en 0,45 s y pasa a blanco",
+    "Marcas de verificación de los planes: un SVG de 12×12 px con path «M2 6.4 4.8 9 10 3» a 1,6 px de grosor, separado 10 px del texto de 13 px",
+    "Conmutador de precios: .nf-toggle de 222×45 px (grid 2 × 107,109 px, padding 3, fondo #f4f4f4, borde 1 px #e2e2e2) con .nf-toggle-pill de 107×37 px en #161616 que se traslada 107,109 px en 0,45 s; el botón lleva «Yearly» y una chapa «-15%» de 10,5 px en caja de 1 px",
+    "Tabla de cifras: .nf-stats con grid 2×2, gap 1 px y background #e2e2e2 sobre celdas #fbfbfb de padding 18/16: los filetes son el hueco, no bordes. El valor va en dd a 34 px/500 (tracking −1,19 px) y la etiqueta en dt a 12 px, en orden dd → dt (lectura distinta a la habitual)",
+    "Red del cierre: .nf-cta-grid en absolute de 1178×324 px pintada con dos linear-gradient de 1 px cada 36×36 px al 7 % de blanco, aria-hidden",
+    "Campo de correo: .nf-input de 342×44 px con background color-mix(in srgb, #f5f5f5 7%, transparent), borde 1 px al 22 %, radio 2 px y focus que sube el borde a blanco pleno; el error lo pone en #f87171 por aria-invalid",
+    "Punto de estado: <i class=\"nf-live\"> de 5×5 px en verde #5cc46a con animación nf-ping de 2,4 s, repetido en la cabecera del diálogo y en el pie",
+    "Firmas del pie: no hay wordmark gigante. La marca ocupa 93×23 px a 15 px/600 y el pie entero mide 279 px; el peso lo lleva la tabla de enlaces de 13 px, no la tipografía"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 0,
+      "aSangre": 0,
+      "enCaja": 0,
+      "porSeccion": {
+        "cabecera": 0,
+        "heroe": 0,
+        "funciones": 0,
+        "testimonios": 0,
+        "precios": 0,
+        "origen": 0,
+        "cierre": 0,
+        "pie": 0
+      },
+      "proporciones": [
+        "ninguna: 0 <img>, 0 <picture>, 0 background-image con foto y 0 vídeo en 4829 px; el único medio es un canvas 2D de 588×618 px"
+      ],
+      "tratamiento": "Todo es vectorial o dibujado en vivo: 90 SVG con 151 trazos (caras de avatares de 64×64 con degradados, logotipos de la marquesina, estrellas de 11×11, iconos de 14×14, los tres diagramas del bento y el pequeño stack de hojas «REPORT #128») más un canvas 2D con la escultura de tinta. Cero fotografía, cero captura de producto, cero retrato real: hasta los avatares de los testimonios son caras ilustradas.",
+      "lazy": false
+    },
+    "canvas": {
+      "total": 1,
+      "contexto": "2d",
+      "tamanoCss": "588×618 px",
+      "donde": "héroe, columna derecha",
+      "animacion": "bucle rAF continuo propio: la huella de píxeles cambia cada 200 ms sin tocarlo (73.395 → 81.157 px opacos a lo largo de 1 s)",
+      "interaccion": "arrastre para rotar (medido: el recuento de píxeles pasa de 73.829 a 80.717 tras arrastrar 200×50 px), clic para reforjar (semilla 04211 → 69192), Enter para reforjar (→ 83396), flechas del teclado para rotar",
+      "accesible": "role=\"img\", tabindex=\"0\", aria-label descriptivo con la instrucción completa de teclado"
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "escultura de tinta interactiva en canvas",
+      "donde": "Héroe, columna derecha: canvas de 588×618 px en (721,103)",
+      "detalle": "Gira sola de forma continua (huella de píxeles distinta en cada muestreo de 200 ms). Arrastre físico de (1000,400) a (1200,450): la figura rota y el recuento de píxeles opacos pasa de 73.829 a 80.717. Clic físico en (1000,400): la semilla impresa cambia de «seed 04211» a «seed 69192» y la figura se redibuja (píxeles opacos 80.717 → 67.557). Con el lienzo enfocado (foco por JS, comprobado que document.activeElement es el canvas), tres ArrowRight cambian el dibujo (→ 65.742) y un Enter vuelve a reforjar (seed 83396, 84.085 px opacos).",
+      "accesible": "Sí: role=img, tabindex=0 y aria-label con la instrucción «Drag or use arrow keys to rotate; press Enter to reforge it.»"
+    },
+    {
+      "tipo": "conmutador de tema claro/oscuro con dos disparadores",
+      "donde": "Botón de icono de 34×34 px en la cabecera (1154,24) y botón «Light» de 70×32 px en la barra legal del pie (1192,4746)",
+      "detalle": "Clic físico en el de la cabecera: .nf-root pasa a data-theme=\"dark\" y el fondo de página salta de #efefef a #0b0b0b en el acto, con la tinta de #151515 a #eeeeee; el aria-label cambia de «Switch to dark theme» a «Switch to light theme» y el botón del pie pasa de «Light» a «Dark». Se invierte también lo que ya era oscuro: el plan recomendado pasa a #efefef y el bloque de cierre a fondo claro. Un segundo clic vuelve a data-theme=\"light\". No se guarda en localStorage ni se detecta la preferencia del sistema (no medido: no se comprobó recarga).",
+      "accesible": "Sí: aria-label en los dos botones, que cambia de estado con el tema; el icono es un círculo medio relleno que gira 0,5 s"
+    },
+    {
+      "tipo": "carrusel de testimonios con flechas y puntos",
+      "donde": "Bloque de testimonios: pista .nf-track de 1034×286 px con cuatro tarjetas de 326 px; flechas de 34×34 px en (658,2431) y (748,2431) y dos puntos debajo",
+      "detalle": "La pista es un contenedor con overflow-x auto y scroll-snap-type x mandatory (scrollWidth 1383 sobre clientWidth 1034). Las flechas la desplazan por JS: scrollLeft medido 6 → 348 (máximo 349) y vuelve a 6 en el siguiente clic, es decir, alterna entre las dos páginas y da la vuelta al final. La flecha anterior en la página 1 no hace nada (queda clavada en 6). Los puntos son <button class=\"nf-dot\"> de 6×6 px que crecen a 20×6 px con fondo #151515 cuando llevan aria-current=\"true\", pero NO se actualizan: medido con la pista en scrollLeft 348 (segunda página), el primer punto sigue con aria-current y el segundo sin él. El indicador de página está roto."
+    },
+    {
+      "tipo": "conmutador de facturación con píldora deslizante",
+      "donde": "Bloque de precios: Monthly / Yearly -15% en (666,281) y (774,281), píldora de 107×37 px",
+      "detalle": "Clic físico en Yearly: .nf-toggle-pill pasa de transform none a translateX(107,109px) en 0,45 s, los botones cambian aria-pressed (true/false → false/true) y los importes se recalculan: €29 → €25 y €59 → €50, con el subtítulo «Billed monthly» → «Billed yearly — save €48 a year» y «save €108 a year». Las tres ventajas y el plan Custom no cambian. Clic en Monthly devuelve todo.",
+      "accesible": "Sí: aria-pressed en cada botón"
+    },
+    {
+      "tipo": "acordeón de preguntas frecuentes que no se puede cerrar",
+      "donde": "Bloque de origen, columna derecha: cuatro botones .nf-faq-q de 500×59 px",
+      "detalle": "La primera pregunta viene abierta (aria-expanded=\"true\", respuesta de 63 px). Clic físico en la segunda: la primera pasa a aria-expanded=\"false\" y su respuesta a 0 px, y la segunda se abre (las filas bajan de 218 a 155 px de separación). Clic otra vez en la segunda: NO se cierra, sigue con aria-expanded=\"true\". Es un acordeón de uno solo abierto que no admite el estado «todo cerrado» leído desde el usuario.",
+      "accesible": "aria-expanded correcto, pero falta aria-controls y la respuesta no lleva id propio"
+    },
+    {
+      "tipo": "modal de demostración con simulación de flujo de trabajo",
+      "donde": "Botón «See it work» del héroe (288,526); el modal sale en 560×502 px en (440,127) sobre un fondo rgba(10,10,10,.42) con blur(6px)",
+      "detalle": "El diálogo tiene role=\"dialog\", aria-modal=\"true\" y aria-label «Product demo». Dentro corre una simulación de 8 s: cinco pasos de 1,6 s cada uno (Ingest → Classify → Predict → Report → Notify) que pasan de data-state=\"wait\" a \"run\" (con spinner) y a \"done\" con su tiempo «1,6s», una barra de progreso que crece de 0 a 100 % y un contador en la cabecera («workflow running · 5,6s» → «run complete · 8.0s»). El pie alterna «Sit back — nothing here needs a human.» mientras corre y «Saved ~3h 40m of manual work.» al terminar, con un botón «Replay» que relanza el ciclo desde cero. Se cierra con la X, con Escape y con clic en el fondo (los tres medidos: en los tres casos el diálogo desaparece). El scroll del body NO se bloquea (overflow visible) y no hay trampa de foco. En 390 px el diálogo baja a 358×592 px en (16,126) y sigue funcionando.",
+      "accesible": "role=dialog y aria-modal sí; aria-live en la lista de pasos; falta bloqueo de scroll y gestión de foco"
+    },
+    {
+      "tipo": "formulario de correo con validación propia",
+      "donde": "Cierre, form .nf-form de 460×70 px con campo de 342×44 y botón de 108×44",
+      "detalle": "Lleva novalidate y valida a mano. Enviar vacío escribe en .nf-msg (role=\"status\") «That email doesn't look right.» y marca aria-invalid=\"true\" con borde #f87171; el mismo mensaje sale con un correo mal formado («no-es-email»). Con «ada@acme.com» el mensaje pasa a «You're in — check your inbox for the next step.», el campo se vacía y el icono de flecha del botón se cambia por una marca de verificación. No envía nada a ningún servidor.",
+      "accesible": "label oculta .nf-sr con for, aria-invalid y role=status; el mensaje de campo vacío es el mismo que el de formato inválido"
+    },
+    {
+      "tipo": "menú móvil desplegable",
+      "donde": "Botón de 34×34 px con aria-label «Menu» en (331,24), visible sólo por debajo de la media query de escritorio",
+      "detalle": "Abre .nf-mobile: panel de 370×249 px en (10,78), position absolute a top calc(100% + 8px), fondo #fbfbfb, borde 1 px #e2e2e2, radio 0, padding 8, grid con gap 2 y filas de 45 px a 15 px, la activa con fondo #f4f4f4. Entra con nf-drop de 0,28 s. aria-expanded pasa a true y el icono se convierte en X. No es una cortina ni un panel lateral: es un desplegable de 249 px que se superpone al héroe (medido: la sección no se mueve, sigue en y 88). Se cierra al pulsar el botón otra vez y al elegir cualquier enlace (medido: menuOpen false tras el clic). No hay bloqueo de scroll ni cierre al tocar fuera.",
+      "accesible": "aria-expanded correcto; el panel no atrapa el foco ni se cierra con Escape (no medido Escape en móvil)"
+    },
+    {
+      "tipo": "marquesina que se detiene al pasar el ratón",
+      "donde": "Bloque de testimonios, franja de logotipos de 1084×41 px",
+      "detalle": "Cinco logotipos repetidos dos veces en un contenedor flex de 1481 px con hueco de 59 px, animado por nf-marq de 34 s lineales infinitos (transform medido: −162,205 px → −364,037 px → −379,281 px). Con el puntero encima, animation-play-state pasa a paused (medido: transform congelado en −382,853 px entre dos lecturas separadas 900 ms y playState \"paused\"); al quitarlo reanuda. La franja lleva mask-image de degradado al 12 % y 88 %.",
+      "accesible": "No tiene botón de pausa real; la parada depende de hover"
+    },
+    {
+      "tipo": "avatares del diagrama con tooltip",
+      "donde": "Primera tarjeta del bento: cinco avatares .nf-av dentro del SVG del grafo",
+      "detalle": "Con puntero sintético encima del primero (385,153) el avatar pasa a matrix(1.18,0,0,1.18) en 0,35 s y su tooltip .nf-av-tip sube de opacidad 0 a 1 con el texto «Daniel · editing Q3 plan»; los otros cuatro siguen a 0. Los avatares son focusables (regla .nf-av:focus-visible con el mismo efecto)."
+    },
+    {
+      "tipo": "anclas de navegación con desplazamiento por JS",
+      "donde": "Cinco enlaces de la cabecera y el menú móvil",
+      "detalle": "Los href son #home, #features, #testimonials, #pricing y #about, pero ninguno de esos id existe en el documento (los id reales son nfr0hpt0, nfr0feat, nfr0test, nfr0price, nfr0about). El desplazamiento lo hace un manejador: medido con clic físico, Home lleva a scrollY 18, Features a 670, Testimonials a 1749, Pricing a 2598 y About a 3454, es decir, unos 84 px por encima del borde de cada sección. El hash de la URL no cambia nunca.",
+      "accesible": "Los enlaces llevan aria-current en el activo"
+    },
+    {
+      "tipo": "botones muertos",
+      "donde": "Los tres botones de los planes (dos «Start trial» de 299×40 y 299×38 px y «Contact us» de 299×40)",
+      "detalle": "Medido con clic físico desde scrollY 2683: los tres dejan scrollY en 2683, no abren ningún diálogo, no cambian data-theme ni el foco (queda en BUTTON). Son los botones de compra de la única sección que vende y no hacen nada. «Book a call» y «Try it free» sí responden, pero las dos llevan al mismo sitio: scrollY 2586, el bloque de precios."
+    },
+    {
+      "tipo": "enlaces muertos del pie",
+      "donde": "Trece enlaces de las tres columnas y la marca",
+      "detalle": "De los 18 <a> de la página, 11 son href=\"#\" (Features, Integrations, Pricing, Changelog, About, Careers, Blog, Contact, Privacy, Terms, Security): ninguno hace nada. El enlace de la marca lleva a #home, que tampoco existe como id pero sí lo maneja el JS."
+    },
+    {
+      "tipo": "hover: declarado en CSS y en parte confirmado en vivo",
+      "donde": "Botones, tarjetas, planes, testimonios, marquesina, avatares, marcas de esquina y logotipo",
+      "detalle": "En esta página el estado :hover sí se activa con mouseMoved sintético (la cadena document.querySelectorAll(':hover') devuelve A.nf-link, DIV.nf-card, etcétera), y tres efectos se confirmaron midiendo propiedades: la marquesina se pausa, el avatar escala a 1,18 y su tooltip aparece, y la tarjeta gana box-shadow. El resto se lee del CSS y se anota como declarado: .nf-frame-hover:hover > .nf-c cambia el borde a #151515 y desplaza las marcas ±3 px; .nf-brand:hover svg rota −180°; .nf-btn-dark:hover aplica tres anillos (0 0 0 3px papel, 0 0 0 4px tinta, 0 10px 22px −10px) y sube 1 px; .nf-btn-ghost:hover sube el borde a tinta; .nf-btn:hover .nf-arr traslada la flecha 3 px; .nf-card:hover sube el borde a #cfcfcf y aplica la sombra; .nf-quote:hover sube 4 px y pasa a blanco; .nf-plan:hover sube 4 px; .nf-stat:hover cambia el fondo a #f4f4f4; .nf-theme:hover y .nf-foot ul a:hover suben a tinta plena."
+    }
+  ],
+  "movimiento": {
+    "tipo": "banda sonora silenciosa: un lienzo con bucle propio, entradas por keyframe al cargar y ambiente infinito en los diagramas; cero escenas ligadas al scroll",
+    "libreria": "ninguna: window.gsap, ScrollTrigger, Lenis, motion, Swiper, embla, three, jQuery, React y Vue son todos false (el componente es un bundle propio en /assets/index-Cd3leMkF.js). 14 @keyframes declarados y 12 usados en esta página (nf-rise, nf-fade, nf-blur-in, nf-blur-out, nf-drop, nf-pop, nf-dash, nf-pulse, nf-sheet-in, nf-marq, nf-spin, nf-ping); los dos restantes son pulse y bounce de Tailwind, que no se aplican. Cero animation-timeline y cero ScrollTimeline: el scroll no dispara ni una animación (ver «reveals», que nunca llegan a verse).",
+    "reducedMotion": true,
+    "donde": "Cuatro reglas @media (prefers-reduced-motion: reduce): (1) .nf-root * y .nf-modal * con animation-duration y transition-duration de 0,001 ms !important y animation-iteration-count 1; (2) .nf-reveal con opacity 1 y transform none; (3) .nf-marquee-row con animation none; (4) .nf-track con scroll-behavior auto. Además el JS sí lo respeta en dos sitios: el carrusel de palabras del h1 se detiene (medido: 0 cambios en 8 s, siempre «Fewer Escalations») y los contadores arrancan en su valor final (2,300+ / 91M / 9min / 4.8/5 ya al cargar).",
+    "efectos": [
+      {
+        "que": "carrusel de dos frases en la segunda línea del h1",
+        "disparo": "intervalo",
+        "propiedad": "opacity (1 → 0) y filter blur (0 → 8 px) y translateY (0 → −8 px) al salir; blur (8 → 0 px) y translateY (10 → 0 px) al entrar",
+        "duracionMs": 450,
+        "curva": "ease para nf-blur-out (450 ms) y cubic-bezier(.2,.7,.2,1) para nf-blur-in (900 ms)",
+        "retardoEntreMs": 3500
+      },
+      {
+        "que": "entrada del h1 con desenfoque",
+        "disparo": "carga",
+        "propiedad": "opacity y filter blur y translateY",
+        "duracionMs": 1000,
+        "curva": "cubic-bezier(.2,.7,.2,1) con fill both",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "entrada de la entradilla, los botones y la prueba social en cascada",
+        "disparo": "carga",
+        "propiedad": "opacity y translateY",
+        "duracionMs": 900,
+        "curva": "cubic-bezier(.2,.7,.2,1) con fill both",
+        "retardoEntreMs": 130
+      },
+      {
+        "que": "aparición del lienzo",
+        "disparo": "carga",
+        "propiedad": "opacity",
+        "duracionMs": 1400,
+        "curva": "ease",
+        "retardoEntreMs": 100
+      },
+      {
+        "que": "escultura de tinta girando sola",
+        "disparo": "intervalo (rAF)",
+        "propiedad": "redibujo completo del canvas (rotación continua de la figura y de su esfera central)",
+        "duracionMs": 0,
+        "curva": "lineal, continuo; medido: huella de píxeles distinta cada 200 ms y entre 73.395 y 81.157 px opacos",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "pulsos de presencia en el grafo de la primera tarjeta (cuatro círculos) y foco radial del diagrama (dos)",
+        "disparo": "intervalo",
+        "propiedad": "opacity y transform scale sobre transform-box fill-box",
+        "duracionMs": 2200,
+        "curva": "ease-in-out, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "líneas de conexión punteadas del diagrama",
+        "disparo": "intervalo",
+        "propiedad": "stroke-dashoffset sobre stroke-dasharray 3 4",
+        "duracionMs": 1200,
+        "curva": "linear, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "hoja del informe «REPORT #128» entrando en el stack",
+        "disparo": "carga (al entrar en vista)",
+        "propiedad": "opacity y transform",
+        "duracionMs": 700,
+        "curva": "cubic-bezier(.2,.8,.2,1) con fill both",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "marquesina de logotipos",
+        "disparo": "intervalo",
+        "propiedad": "translateX (de 0 a −1481 px en bucle)",
+        "duracionMs": 34000,
+        "curva": "linear, infinito; se pausa en hover",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "ping del punto de estado",
+        "disparo": "intervalo",
+        "propiedad": "scale y opacity del halo",
+        "duracionMs": 2400,
+        "curva": "ease, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "contadores de la tabla de cifras",
+        "disparo": "scroll (entrada en vista)",
+        "propiedad": "textContent con formato (coma de miles, M, min, /5)",
+        "duracionMs": 1500,
+        "curva": "ease-out; medido 0+ / 0M / 0min / 0.0/5 al cargar, 802+ / 32M / 3min / 1.7/5 a 250 ms, 2.177+ / 86M a 1 s y 2.300+ / 91M / 9min / 4.8/5 a 1,5 s",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "apertura del panel del menú móvil",
+        "disparo": "clic",
+        "propiedad": "opacity y transform scale sobre transform-origin center top",
+        "duracionMs": 280,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "píldora del conmutador de precios",
+        "disparo": "clic",
+        "propiedad": "translateX 107,109 px",
+        "duracionMs": 450,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "simulación de los cinco pasos del modal",
+        "disparo": "clic",
+        "propiedad": "barra de progreso (width 0 → 100 %), estado de cada paso y contador de tiempo",
+        "duracionMs": 8000,
+        "curva": "lineal; 1,6 s por paso, medido 2,74 % a 0,4 s, 26,9 % a 2 s, 41,5 % a 3,2 s y 64,6 % a 4,8 s",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "entrada del diálogo de demostración",
+        "disparo": "clic",
+        "propiedad": "opacity del fondo y transform del diálogo",
+        "duracionMs": 350,
+        "curva": "cubic-bezier(.2,.8,.2,1) (nf-pop 0,35 s)",
+        "retardoEntreMs": 0
+      }
+    ],
+    "reducedMotionDetalle": "Con prefers-reduced-motion emulado, document.getAnimations() pasa de 17 a 7 y de 10 en marcha a 0 en marcha (todas se quedan con duración 0,001 ms), la marquesina pasa a animation none y el carrusel del h1 deja de cambiar de frase (0 cambios en 8 s de muestreo). Los contadores aparecen ya en 2,300+ / 91M / 9min / 4.8/5 sin contar. Pero el lienzo sigue girando: es un bucle de requestAnimationFrame dibujado a mano y no consulta la preferencia (medido: la huella de píxeles cambia a los 500 ms con reduce activo). Es el único movimiento de la página que ignora la preferencia.",
+    "keyframesDeclarados": [
+      "14 @keyframes en el bloque de estilo del componente: nf-rise, nf-fade, nf-blur-in, nf-blur-out, nf-drop, nf-pop, nf-dash, nf-pulse, nf-sheet-in, nf-marq, nf-spin, nf-ping, pulse y bounce",
+      "los dos últimos son de Tailwind y no se aplican en esta página",
+      "Usados de verdad: 12. Duraciones declaradas: 280 ms (menú), 450 ms (salida de palabra y píldora), 700 ms (hoja), 900 ms (entradas y palabra que entra), 1000 ms (h1), 1200 ms (líneas punteadas), 1400 ms (lienzo), 2200 ms (pulsos), 2400 ms (ping), 34 s (marquesina), más los 8 s del flujo del modal gobernados por JS"
+    ],
+    "transicionesClave": [
+      ".nf-reveal → transition opacity .8s y transform .8s cubic-bezier(.2,.7,.2,1) con el estado inicial opacity 0 y translateY(18px) y el estado final .nf-reveal[data-in=\"true\"] con opacity 1 y transform none — declaradísimo y nunca visto: los cuatro .nf-reveal llevan data-in=\"true\" desde la carga (medido a 1,2 s, 3,2 s y tras bajar a 400, 2000 y volver a 0)",
+      ".nf-btn → transition de transform, background-color, box-shadow y color a .25s; el botón oscuro lleva tres anillos de sombra y sube 1 px en hover",
+      ".nf-card → border-color y box-shadow con la sombra de dos capas; .nf-c → border-color .3s y transform .35s cubic-bezier(.2,.8,.2,1)",
+      ".nf-quote → transform .45s, box-shadow .45s y background-color .45s (sube 4 px y pasa a blanco)",
+      ".nf-plan → transform y box-shadow (sube 4 px); .nf-stat → background .3s",
+      ".nf-toggle button → color .3s; .nf-toggle-pill → transform .45s cubic-bezier(.2,.8,.2,1)",
+      ".nf-input → border-color .2s y background-color .2s, con borde rojo #f87171 cuando aria-invalid",
+      ".nf-marquee-row → animation-play-state gobernado por .nf-marquee:hover",
+      ".nf-av → transform .35s cubic-bezier(.2,.8,.2,1) y .nf-av-tip → opacity .3s; .nf-brand svg → rotate(−180deg)"
+    ]
+  },
+  "navegacion": {
+    "posicion": "sticky, top 10 px, z-index 30, dentro de la hoja de 1180 px: 1180×58 px en (130,12) al cargar y en (130,10) en cuanto se desplaza 2 px. La barra (.nf-navbar) pinta su propio fondo translúcido, así que flota sobre el héroe con la hoja visible por debajo",
+    "alCargar": "en y 12 (el padding superior de 12 px de la raíz), 1180×58 px, fondo rgba(251,251,251,.86) con backdrop-filter blur(12px), borde 1 px #e2e2e2, radio 0 y sombra 0 1px 2px rgba(0,0,0,.05) más 0 8px 24px -12px rgba(0,0,0,.12). Padding 0 14 0 18. Izquierda: marca de 93×23 px («N» en cuadrado de 20×20 con radio 3 y «Tessellate» a 15 px/600 con −0,15 px). Centro: cinco enlaces de 36 px de alto y 13,5 px de cuerpo, el activo en #151515 y el resto en #3d3d3d. Derecha: botón de tema de 34×34 px en x 1154 y «Book a call» de 99×36 px en x 1196 (blanco, borde 1 px #cfcfcf, radio 2)",
+    "alDeslizar": "medido a 0, 100, 600, 2000, 3600 y 4072 px (final) y subiendo. No cambia nada: mismo fondo, misma altura de 58 px, misma sombra, mismo borde y mismos tamaños de marca y botón en todos los puntos. La única diferencia es de 2 px: al cargar está en y 12 y en cuanto se desplaza se pega a top 10. No se oculta al bajar, no reaparece al subir, no se encoge y no gana opacidad. Es una barra que se queda quieta",
+    "seccionActiva": "sí, y bien hecho: el enlace de la sección en curso recibe aria-current=\"true\" y pasa de #3d3d3d a #151515, y además aparece un .nf-caret (chevron de 10×6 px en absolute a bottom 2 px) que se desplaza con transición de 0,45 s. Medido: scrollY 0 → Home; 600 → Features; 2000 → Testimonials; 2400 → Pricing; 3600 y 4072 → About. Al volver a 0 vuelve a Home",
+    "hover": "declarado en el CSS y en parte confirmado: .nf-link:hover sube a tinta plena (igual que el estado activo), .nf-icon-btn:hover cambia color y borde, .nf-btn-ghost:hover sube el borde a tinta y mueve la flecha 3 px, .nf-brand:hover svg rota −180°. En la barra el hover es sutil: ningún enlace gana fondo ni subrayado, sólo color, y el chevron ya está puesto en el activo",
+    "movil": "a 390 px la barra baja a 370×58 px en (10,12): la marca sigue en 93×23 px en x 29, los cinco enlaces pasan a display none, el botón de tema se queda en 34×34 y «Book a call» sigue visible (99×36) en x 296. Aparece el botón «Menu» de 34×34 px en x 331. Al pulsarlo sale .nf-mobile: panel de 370×249 px en (10,78) — position absolute con top calc(100% + 8px) —, fondo #fbfbfb, borde 1 px #e2e2e2, radio 0, padding 8, grid con gap 2 y cinco filas de 45 px a 15 px con la activa sobre #f4f4f4; entra con nf-drop de 0,28 s. No es cortina ni panel lateral: se superpone al héroe 249 px y no mueve nada. El icono se convierte en X y aria-expanded pasa a true. Se cierra con el mismo botón y al pulsar cualquier enlace",
+    "cta": "lleva un botón propio, «Book a call» de 99×36 px, blanco con borde de 1 px y flecha: destaca por ser el único rectángulo blanco sobre la barra translúcida. Medido: al pulsarlo lleva a scrollY 2586, que es el bloque de precios, no a un calendario ni a un formulario. En móvil se mantiene, y es el único CTA que no desaparece",
+    "alturaPx": 58,
+    "fondo": "rgba(251,251,251,.86) con backdrop-filter blur(12px), borde de 1 px #e2e2e2, radio 0 y sombra de dos capas; en tema oscuro pasa a rgba(18,18,18,.86) con borde #262626. No cambia en ningún punto del scroll",
+    "ancho": "a sangre dentro de la hoja: 1180 px a 1440 (de 130 a 1310) y 370 px a 390 (de 10 a 380). Nunca en caja ni flotante respecto a la hoja, aunque sí flota respecto al rayado del fondo"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 58,
+      "fondo": "rgba(251,251,251,.86) con backdrop-filter blur(12px) sobre la hoja #fbfbfb y el rayado #efefef; borde 1 px #e2e2e2, radio 0, sombra de dos capas",
+      "contenido": "Barra sticky de 1180×58 px en (130,12) con padding 0 14 0 18. Izquierda: marca de 93×23 px con «N» en cuadrado de 20×20 (radio 3, fondo tinta) y «Tessellate» a 15 px/600. Centro: cinco enlaces de 13,5 px y 36 px de alto (Home, Features, Testimonials, Pricing, About) con un chevron de 10×6 px bajo el activo. Derecha: botón de tema de 34×34 px y «Book a call» de 99×36 px",
+      "medios": "5 SVG (cuadrado de la marca, icono de tema, dos flechas) y 0 imágenes, 0 vídeo",
+      "comportamiento": "sticky a top 10 px: al cargar está en y 12 y en cuanto se desplaza se pega 2 px más arriba. No se oculta, no se encoge y no cambia de fondo en ningún punto del recorrido (medido a 0, 100, 600, 2000, 3600 y 4072 px)",
+      "interaccion": "Los cinco enlaces desplazan por JS (Home → 18, Features → 670, Testimonials → 1749, Pricing → 2598, About → 3454) y marcan el activo con aria-current y el chevron. El botón de tema conmuta a oscuro. «Book a call» lleva al bloque de precios (2586), no a una reserva",
+      "textos": "«Tessellate» / «Home» / «Features» / «Testimonials» / «Pricing» / «About» / «Book a call» / etiquetas accesibles «Switch to dark theme» y «Menu»",
+      "porQueFunciona": "La cabecera mide 58 px con fondo al 86 %, blur de 12, borde de 1 y radio 0: la barra flota sobre la hoja sin taparla. Marca de 93×23, cinco enlaces de 13,5 con aria-current y un chevron de 10×6 que se desplaza en 0,45 s. Es la única de estas cinco fichas que marca la sección activa. Receta: marcar la sección activa. Defecto: «Book a call» deja el scroll en 2586, el bloque de precios."
+    },
+    {
+      "nombre": "Héroe",
+      "alturaPx": 620,
+      "fondo": "#fbfbfb con borde de 1 px #e2e2e2, en dos columnas exactas de 589 px; la banda del titular es un degradado #e9e9e9 al 55 % que se apaga a transparente, con filetes de 1 px arriba y abajo",
+      "contenido": "Columna izquierda de 589 px con padding 80/0/64: banda de 589×182 px (padding 28/32) con el h1 de 525×124 px en dos líneas a 58 px/400 con tracking −1,74 px y line-height 60,32 (la segunda línea en serif Newsreader), entradilla de 446×74 px a 15,5 px con line-height 24,8 y máximo 48ch, dos botones de 109×36 («Try it free», negro) y 120×36 («See it work», blanco con borde) y prueba social de 525×28 px con cuatro caras de 24×24 px y «Loved by 2,300+ teams» a 12,5 px. Columna derecha de 589×618 px: canvas de 588×618 px con marcas de regla arriba («N 00°» / «FORGE · 3D» a 10 px monoespaciado) y pie («Drag to rotate · Click to reforge» y «seed 04211» a 10,5 px)",
+      "medios": "1 canvas 2D de 588×618 px (escultura de tinta en grises, ~22 % de píxeles opacos) y 4 SVG de caras de 24×24 px; 0 imágenes, 0 vídeo",
+      "comportamiento": "El h1 entra con desenfoque de 1 s y su segunda línea cambia de frase cada 3,5 s con salida de 450 ms y entrada de 900 ms («Fewer Escalations» ↔ «Quiet Precision», medido a 4.356, 7.887, 11.409 y 15.223 ms). La entradilla entra a 130 ms, los botones a 260 y la prueba social a 400 ms, todas en 900 ms. El lienzo aparece en 1,4 s y después gira solo de forma continua (huella de píxeles distinta cada 200 ms)",
+      "interaccion": "Arrastrar el lienzo lo rota; clic y Enter lo reforjan cambiando la semilla impresa (04211 → 69192 → 83396); las flechas del teclado también lo rotan. «Try it free» lleva a los precios (scrollY 2586); «See it work» abre el modal de demostración",
+      "textos": "Titular: «Resolve Tickets With Fewer Escalations» (la segunda línea alterna con «Quiet Precision»). Entradilla: «Tessellate reads every ticket, drafts the reply, routes the hard ones and writes the weekly report — so your support team works the queue, not the tools.». Botones: «Try it free» y «See it work». Prueba social: «Loved by 2,300+ teams». Instrumento: «N 00°», «FORGE · 3D», «Drag to rotate · Click to reforge», «seed 04211»",
+      "porQueFunciona": "El héroe ocupa 620 px en dos columnas exactas de 589. A la izquierda, una banda de 589×182 con degradado que se apaga al 55 % sostiene un h1 de 58 cuya segunda línea va en serif y cambia de frase cada 3,5 s, con salida de 450 ms y blur de 8 e entrada de 900. A la derecha, un canvas de 588×618 dibuja una escultura de tinta que gira sola. Receta: la segunda línea cambia de frase cada 3,5 s. Defecto: ninguna familia se sirve y «N 00°» no se actualiza."
+    },
+    {
+      "nombre": "Funciones (bento)",
+      "alturaPx": 1047,
+      "fondo": "#fbfbfb de borde a borde dentro de la hoja, con padding 70,8/47,2 y tarjetas transparentes de sólo borde 1 px #e2e2e2 y cuatro marcas de esquina de 12×12 px en #c9c9c9",
+      "contenido": "Etiqueta de 66×27 px («Platform» a 11,5 px en caja #f4f4f4), h2 de 256×95 px a 44 px/500 con tracking −1,1 px en dos líneas y la palabra «queue,» en serif itálica al 50 %. Retícula de dos columnas de 524,8 px con hueco 34: primera tarjeta span 2 de 820×323 px (grafo de cinco personas con caras de 66×49 px, líneas punteadas, ficha central «N TESSELATE» de 148×56 px y tres hojas de informe de 176×130 px), y dos tarjetas de 525×358 px con padding 22 (árbol de cuatro herramientas con iconos de 40×40 px y «syncing · tables», y curva de previsión con «pred +65%»). Cada tarjeta cierra con h3 de 13,5 px/600 y párrafo de 13 px",
+      "medios": "3 diagramas SVG (el grafo de 818×228 px, el árbol de herramientas y la curva) con caras ilustradas, iconos de 14×14 y hojas de informe; 0 imágenes y 0 vídeo",
+      "comportamiento": "Cuatro pulsos de presencia de 2,2 s, dos focos radiales de 2 s, dos líneas punteadas corriendo en 1,2 s y la hoja «REPORT #128» entrando en 0,7 s al llegar a la sección; las marcas de esquina se separan ±3 px en hover y el borde de la tarjeta sube a #cfcfcf con sombra",
+      "interaccion": "Cinco avatares con tooltip: con el puntero encima el avatar escala a 1,18 en 0,35 s y su etiqueta sube de opacidad 0 a 1 («Daniel · editing Q3 plan», «Liyana · reviewing», «Aaron · shipping v2.4», «Priya · in Insights», «Marcus · idle»). No hay enlaces ni botones en toda la sección",
+      "textos": "«Platform» / «One queue, zero busywork» / «Real-Time Collaboration — Work together in real time, share updates, track changes, and stay aligned without switching tools.» / «Auto-generated reports — Get clean, structured reports generated from your data — no formatting, manual writing, or editing required.» / «Plugs into your desk — Inbox, chat, CRM and docs connect in minutes, no engineers needed.» / «Volume forecasts — See next week's ticket spike before it lands and staff for it.» / instrumento: «TESSELATE», «REPORT #128», «Tables», «Files», «Docs», «Search», «syncing · tables», «FORECAST», «pred +65%»",
+      "porQueFunciona": "La sección ocupa 1047 px de los que 715 son dibujo: 28 % de la página. Retícula de dos columnas de 524,8 con hueco 34, primera tarjeta a doble ancho de 820×323 y las otras de 525×358, todas con borde de 1 y marcas de esquina de 12×12 a −6 que se abren ±3 al pasar. Tres diagramas SVG sostienen el argumento con pulsos de 2,2 s. Receta: el aire es clamp sobre el contenedor y no el viewport. Defecto: no hay un solo enlace."
+    },
+    {
+      "nombre": "Testimonios",
+      "alturaPx": 818,
+      "fondo": "#fbfbfb con padding 70,8/47,2; tarjetas de #f4f4f4 con borde 1 px #cfcfcf y radio 0",
+      "contenido": "Etiqueta de 79×27 px («Customers»), h2 de 381×95 px («Support teams sleep better.» con «sleep» en serif itálica). Pista de 1034×286 px con cuatro tarjetas de 326×268 px (padding 22/20/18, gap 18, cinco estrellas de 11×11 px, cita de 17 px con comillas dibujadas de 22 px y pie con cara de 48×48 px y «Hana O., Support Lead»). Debajo, flechas de 34×34 px en (658,2431) y (748,2431), dos puntos de paginación de 6×6 px y una marquesina de 1084×41 px con cinco logotipos dibujados repetidos y máscara de degradado al 12 % y 88 %",
+      "medios": "4 caras de testimonio y 5 logotipos dibujados (Brightdesk, Kinfolk, Meridian, Parcel, Tandem), más 20 estrellas SVG; 0 imágenes y 0 vídeo",
+      "comportamiento": "La marquesina corre en 34 s lineales infinitos (transform medido de −162 a −379 px) y se pausa al pasar el ratón. La pista es un carrusel con scroll-snap x mandatory (1383 px de contenido sobre 1034 de ventana). Las tarjetas suben 4 px y pasan a blanco en hover",
+      "interaccion": "Flechas: la siguiente alterna entre las dos páginas (scrollLeft 6 → 348 → 6) y da la vuelta al final; la anterior no hace nada en la primera página. Los dos puntos NO se actualizan: con la pista en la segunda página, el primer punto sigue marcado con aria-current y el segundo no. Arrastre manual disponible por el scroll-snap",
+      "textos": "«Customers» / «Support teams sleep better.» / «First-response time dropped from four hours to nine minutes.» — «Hana O., Support Lead» / «The weekly report writes itself. I just forward it.» — «Tomás G., Head of CX» / «Routing finally understands what a ticket is about.» — «Ife A., Ops Manager» / «We covered a launch week without hiring temps.» — «Jun P., COO» / logotipos: «Brightdesk», «Kinfolk», «Meridian», «Parcel», «Tandem»",
+      "porQueFunciona": "Los testimonios ocupan 818 px con cuatro tarjetas de 326×268 en una pista de 1034 que esconde 1383, con scroll-snap y flechas de 34×34 que alternan entre dos páginas: scrollLeft 6 → 348 → 6. Debajo, una marquesina de 34 s con máscara al 12 y al 88 que se pausa al pasar el ratón sin frenar el resto. Receta: pausar sólo la marquesina. Defecto: los puntos no se actualizan y la flecha anterior no responde."
+    },
+    {
+      "nombre": "Precios",
+      "alturaPx": 846,
+      "fondo": "#fbfbfb con padding 70,8/47,2; planes de #f4f4f4 con borde 1 px #e2e2e2 y el central invertido en #161616",
+      "contenido": "Etiqueta de 57×27 px («Pricing»), h2 de 286×95 px («Priced per seat, not per ticket» con «seat,» en serif itálica), subtítulo de 363×23 px a 15 px y conmutador de 222×45 px (dos botones de 107×37 px, píldora negra deslizante, chapa «-15%»). Tres planes de 345×419 px separados 24 px con padding 26/22/22: nombre de 14 px/600, descripción de 13 px, precio de 46 px/500 con tracking −1,84 px, «Billed monthly» de 12 px, lista de ventajas con marca de 12×12 px y botón de 299 px. El central lleva la chapa «Recommended» de 86×24 px",
+      "medios": "Sólo SVG: icono de 15×15 del conmutador y tres marcas de verificación de 12×12 por plan; 0 imágenes y 0 vídeo",
+      "comportamiento": "La píldora del conmutador se traslada 107,109 px en 0,45 s al elegir Yearly, y los importes y el subtítulo cambian en el sitio sin animación propia. Los planes suben 4 px en hover (el central sólo cambia el borde a blanco). No hay animación de entrada",
+      "interaccion": "Monthly / Yearly conmuta los recalculados: €29 → €25 con «Billed yearly — save €48 a year» y €59 → €50 con «save €108 a year»; aria-pressed cambia en los dos botones. Los tres botones de compra («Start trial» ×2 y «Contact us») NO hacen nada: medido, el clic deja scrollY en 2683 y no abre modal ni cambia estado",
+      "textos": "«Pricing» / «Priced per seat, not per ticket» / «Every plan includes unlimited tickets and a 30-day trial.» / «Monthly», «Yearly», «-15%» / «Team — For a single support queue. — €29 / month — Billed monthly — Up to 10 seats, AI drafts, Smart routing — Start trial» / «Scale — Recommended — For multi-team support orgs. — €59 / month — Billed monthly — Unlimited seats, Forecasting, Weekly reports, SLA tracking — Start trial» / «Custom — Regulated industries and on-prem. — Custom — Volume pricing, invoiced annually — Data residency, SAML SSO, Dedicated CSM — Contact us»",
+      "porQueFunciona": "Los precios ocupan 846 px con tres planes de 345×419 separados 24 y el central invertido en #161616 con chapa de 86×24. El conmutador de 222×45 traslada su píldora 107,109 en 0,45 s y recalcula de verdad: €29 a €25 y €59 a €50, con «save €48 a year» y aria-pressed en los dos botones. Receta: decir el descuento en cifras. Defecto: los tres botones de compra no hacen nada."
+    },
+    {
+      "nombre": "Origen y FAQ",
+      "alturaPx": 573,
+      "fondo": "#fbfbfb con padding 70,8/47,2, en dos columnas de 525 y 500 px separadas 59; la tabla de cifras usa un gap de 1 px sobre #e2e2e2 para dibujar los filetes",
+      "contenido": "Izquierda: etiqueta de 52×27 px («About»), h2 de 286×95 px («Made by former support agents.» con «support agents.» en serif itálica), párrafo de 504×51 px y tabla de cuatro cifras de 525×194 px (rejilla 2×2 de celdas de 261×95 px: valor de 34 px/500 con tracking −1,19 px y etiqueta de 12 px). Derecha: etiqueta monoespaciada de 11 px con tracking +0,66 px («QUESTIONS, ANSWERED») y cuatro preguntas de 500×59 px separadas por filetes, con la primera abierta y su respuesta de 63 px a 13,5 px",
+      "medios": "Ninguno: sólo texto y filetes de 1 px",
+      "comportamiento": "Las cuatro cifras cuentan de 0 a su valor en 1,5 s al entrar en vista (medido: 802+ / 32M a 250 ms, 2.177+ / 86M a 1 s, 2.300+ / 91M / 9min / 4.8/5 a 1,5 s) y antes de entrar muestran el cero literal («0+», «0M», «0min», «0.0/5»). El acordeón abre y cierra respuestas con la animación de altura del propio navegador",
+      "interaccion": "Acordeón de uno solo abierto: al abrir la segunda pregunta la primera se cierra (aria-expanded pasa a false y su respuesta a 0 px). Segunda pulsación en la misma pregunta: NO la cierra, el elemento sigue abierto. No hay ningún enlace en la sección",
+      "textos": "«About» / «Made by former support agents.» / «We spent years answering the same twelve questions. Tessellate is the colleague we wished we'd had.» / «2,300+ Support teams», «91M Tickets triaged», «9min Median first response», «4.8/5 G2 rating» / «Questions, answered» / «How long does setup take? — Most teams connect their first tools and ship a working workflow in under fifteen minutes. Templates cover the common cases out of the box.» / «Is my data used to train models? — No. Your data stays in your workspace, is encrypted at rest and in transit, and is never used to train shared models.» / «Can I switch plans later? — Anytime. Upgrades apply immediately and downgrades at the end of your billing period — unused time is credited automatically.» / «Do you offer discounts for startups and non-profits? — Yes — eligible teams get 50% off Pro for the first year. Reach out from the Enterprise card and mention your organisation.»",
+      "porQueFunciona": "Origen y FAQ ocupan 573 px en dos columnas de 525 y 500 con hueco 59. La tabla de cifras usa gap de 1 px sobre #e2e2e2 para dibujar los filetes y pone el dd de 34 antes que su dt de 12; los cuatro valores suben en 1,5 s hasta 2.300+, 91M, 9min y 4.8/5. La raya sale del hueco y no del borde, y eso es reutilizable. Receta: la raya sale del hueco y no del borde. Defecto: muestra «0+», «0M» y «0.0/5» antes de entrar."
+    },
+    {
+      "nombre": "Cierre (cta)",
+      "alturaPx": 324,
+      "fondo": "#161616 con una retícula dibujada de 1 px cada 36×36 px al 7 % de blanco en un div absoluto de 1178×324 px (aria-hidden); texto en #f5f5f5",
+      "contenido": "Columna centrada de 1084 px con padding 70,8/47,2: h2 de 1084×48 px a 44 px con la última palabra en serif itálica, línea de 15 px y formulario de 460×70 px con campo de 342×44 px (fondo blanco al 7 %, borde al 22 %, radio 2) y botón «Start free» de 108×44 px en blanco con flecha",
+      "medios": "Ninguno: sólo la retícula dibujada en CSS",
+      "comportamiento": "Estático: no hay animación en el bloque. El punto de estado verde de 5×5 px del pie es el único elemento vivo de la zona",
+      "interaccion": "El formulario valida en cliente: vacío o mal formado escribe «That email doesn't look right.» con aria-invalid y borde #f87171; correcto escribe «You're in — check your inbox for the next step.», vacía el campo y cambia la flecha del botón por una marca de verificación. No envía nada",
+      "textos": "«Clear the queue.» / «Thirty days free. Bring your whole team.» / «Email» (label oculta) / «you@company.com» (placeholder) / «Start free» / mensajes: «That email doesn't look right.» y «You're in — check your inbox for the next step.»",
+      "porQueFunciona": "El cierre ocupa 324 px en #161616 con retícula de 1 px cada 36 al 7 % de blanco y aria-hidden, que da trama sin costar un byte. El h2 de 44 cierra con la última palabra en serif itálica y el formulario de 460×70 valida a mano: error en #f87171 con aria-invalid y acierto con «You're in — check your inbox for the next step.». Receta: la trama con aria-hidden no cuesta un byte. Defecto: valida bien pero no envía nada."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 279,
+      "fondo": "#fbfbfb con padding 44/47,2/22; sin filete superior visible, el pie se apoya directamente en la hoja y la barra legal va separada por espacio, no por línea",
+      "contenido": "Rejilla de cuatro columnas (318 / 227 / 227 / 227 px, hueco 28): marca de 93×23 px con lema de 12,5 px, y tres columnas con rótulo de 12 px/600 y cuatro enlaces de 13 px cada una. Al pie, barra de 1084×51 px con padding 18 arriba: «© 2026 Tessellate. All rights reserved.» a 12 px en #7b7b7b, el estado «All systems normal» con punto verde que hace ping cada 2,4 s y un botón «Light» de 70×32 px con icono de 15×15 px",
+      "medios": "1 SVG (cuadrado de la marca) y 1 SVG (icono de tema); 0 imágenes",
+      "comportamiento": "Estático salvo el ping del punto de estado y el giro de 0,5 s del icono del tema al conmutar",
+      "interaccion": "Los once enlaces de las tres columnas son href=\"#\" y no hacen nada (medido). El botón «Light» conmuta a tema oscuro y pasa a decir «Dark»; el de la cabecera hace lo mismo. El enlace de la marca lleva a #home por JS",
+      "textos": "«Tessellate» / «The automation layer for teams that would rather think than copy-paste.» / «Product — Features, Integrations, Pricing, Changelog» / «Company — About, Careers, Blog, Contact» / «Legal — Privacy, Terms, Security» / «© 2026 Tessellate. All rights reserved.» / «All systems normal» / «Light»",
+      "porQueFunciona": "El pie mide 279 px sin firma gigante: la marca se queda en 93×23 y el peso lo lleva la tabla de enlaces de 13 px en cuatro columnas de 318/227/227/227 con hueco 28. La barra legal de 51 guarda el copyright en #7b7b7b, el estado «All systems normal» con un punto que hace ping cada 2,4 s y el conmutador «Light» de 70×32. Receta: el peso lo lleva la tabla de enlaces. Defecto: once enlaces son href=«#» y salta de h4 sin ningún h3 por el camino."
+    }
+  ],
+  "defectos": [
+    "Los tres botones de compra no funcionan: «Start trial» (Team), «Start trial» (Scale) y «Contact us» se pulsan con clic físico y no pasa absolutamente nada (scrollY se queda en 2683, no hay diálogo, no cambia el tema, el foco se queda en el BUTTON). La única petición de la página que se puede completar de verdad es el campo de correo del cierre, y no envía nada a ningún servidor",
+    "Los dos CTA de la cabecera y el héroe llevan al mismo sitio. «Book a call» y «Try it free» acaban los dos en scrollY 2586, el bloque de precios: una promesa de llamada que en realidad es un salto a la tabla de precios, sin formulario ni calendario en ninguna parte",
+    "Once de los 18 enlaces son href=\"#\" y no hacen nada: las tres columnas del pie al completo (Features, Integrations, Pricing, Changelog, About, Careers, Blog, Contact, Privacy, Terms, Security). Además las cinco anclas de la cabecera apuntan a #home, #features, #testimonials, #pricing y #about, ids que no existen en el documento (los reales son nfr0hpt0, nfr0feat, nfr0test, nfr0price, nfr0about): funcionan sólo porque un manejador de JS intercepta el clic, así que no hay enlace compartible a ninguna sección",
+    "Los puntos de paginación del carrusel de testimonios no se actualizan: con la pista en la segunda página (scrollLeft 348 de 349), el primer punto conserva aria-current=\"true\" y el segundo sigue sin él. El usuario no sabe en qué página está, y la flecha anterior en la primera página tampoco responde",
+    "El acordeón de preguntas no se puede cerrar del todo: al pulsar de nuevo la pregunta abierta, sigue con aria-expanded=\"true\" y su respuesta visible. Sólo se puede cambiar de pregunta, nunca dejar todas cerradas",
+    "Las tres familias tipográficas declaradas no se sirven: Manrope (sans del 90 % del texto), Newsreader (la serif que hace el efecto de la segunda línea del h1 y de cada palabra acento) y JetBrains Mono (todo el instrumental de 10 px). Hay 0 reglas @font-face y document.fonts está vacío, así que todo cae en las fuentes del sistema: el contraste sans/serif que sostiene el diseño se pierde y el tracking negativo de −0,03em se aplica a una tipografía que no fue dibujada para él",
+    "Cero metadatos además del título: no hay meta description, ni Open Graph, ni favicon, y el <title> es «Ink Orbit Saas Template / custom — 21ST.DEV workshop», el nombre del taller y no el del producto. Cualquier despliegue de esta plantilla se comparte sin tarjeta y sin descripción",
+    "Jerarquía de encabezados rota al final: la página va h1 → h2 ×5 → h4 ×3 (Product, Company, Legal) sin ningún h3 en el pie, porque los h3 sólo existen en el bento. Un lector de pantalla que navegue por encabezados se salta un nivel justo en la zona de navegación secundaria",
+    "Los contadores arrancan en cero literal y no en un hueco: antes de entrar en vista, la tabla muestra «0+», «0M», «0min» y «0.0/5», que es peor que no mostrar nada. Quien llegue con el scroll ya avanzado o sin JS ve cuatro ceros como si fueran datos del producto",
+    "El lienzo ignora prefers-reduced-motion: es un bucle de requestAnimationFrame propio y sigue girando con la preferencia activa (medido: la huella de píxeles cambia a los 500 ms), mientras el resto de la página sí la respeta",
+    "El revelado por scroll está declarado y no se ve nunca: .nf-reveal tiene opacity 0, translateY(18px) y una transición de 0,8 s, y los cuatro bloques llevan data-in=\"true\" desde la carga, así que la entrada escalonada que el CSS promete no ocurre en ningún punto del recorrido",
+    "El titular cambia de significado delante del usuario: «Resolve Tickets With Fewer Escalations» y «Resolve Tickets With Quiet Precision» no dicen lo mismo, y el aria-live=\"polite\" del contenedor hace que un lector de pantalla anuncie la segunda frase cada 3,5 s sin que nadie la haya pedido",
+    "No hay una sola imagen del producto: 0 <img> y 0 vídeo en 4829 px, con el «producto» representado por diagramas de nodos y una escultura de tinta. Es una decisión estética defendible, pero significa que nadie ve la aplicación antes de pagar, y el modal de demostración resuelve el problema con una simulación de cinco líneas de texto",
+    "Los testimonios son todos de cinco estrellas y las caras son dibujos: la prueba social tiene cuatro citas sin empresa, sin enlace y sin captura, y la marquesina de cinco logotipos no dice qué son ni a qué se dedican. Nada de eso es verificable desde la página"
+  ],
+  "queNosFalta": [
+    "El lienzo procedural: un canvas 2D de 588×618 px que dibuja una escultura de tinta en siete grises, gira sola en un bucle de requestAnimationFrame (huella de píxeles distinta cada 200 ms, ~22 % de píxeles opacos), se arrastra para rotar, se reforja con clic y con Enter cambiando la semilla impresa («seed 04211» → «seed 69192»), se rota con las flechas y se anuncia con role=\"img\" y aria-label. Nuestro generador no dibuja nada en canvas ni tiene un solo elemento manipulable",
+    "El revelado declarado no basta: aquí lo que hace único al héroe es que la segunda línea del titular se cambie sola cada 3,5 s con salida de 450 ms (opacity, blur de 8 px y translateY de −8 px) y entrada de 900 ms (blur 8 → 0 y translateY 10 → 0), con dos frases distintas y aria-live. Nosotros tenemos dos keyframes fijos de reveal-up y marquesina, sin reemplazo de contenido ni desenfoque",
+    "El idioma de plano técnico: fondo rayado a 135° de 1 px cada 10 px al 6 %, hoja de papel de 1180 px con padding 12/28, marcas de esquina de 12×12 px con borde de 1,5 px a −6 px que se separan ±3 px en hover, banda de titular en degradado que se apaga al 55 % y una retícula de 36×36 px dibujada en el bloque oscuro. Nada de eso existe en nuestro catálogo: no tenemos marcas de esquina, ni tramas, ni bandas con degradado",
+    "El sistema de tema completo: dos juegos de 17 tokens (papel, tarjeta, relieve, tinta, suave, apagado, tenue, línea, línea fuerte, corchete, banda, inversión) con inversión de las superficies que ya eran oscuras (el plan recomendado pasa a blanco y el cierre a claro), dos disparadores con aria-label que cambia de estado y un icono que gira 0,5 s. Nuestro generador no tiene tema oscuro",
+    "El modal de demostración: 560×502 px (358×592 en móvil), role=dialog y aria-modal, cinco pasos de 1,6 s con estados wait/run/done, spinners, tiempos por paso, barra de progreso y contador de cabecera, mensaje que cambia al terminar («Saved ~3h 40m of manual work.») y botón Replay. Tres formas de cerrar (X, Escape y fondo). Nosotros no tenemos ninguna interacción ni ningún modal",
+    "La tabla de cifras con contadores de 1,5 s hacia valores con formato (2.300+ con coma de miles, 91M, 9min, 4.8/5) sobre una rejilla cuyo gap de 1 px hace de filete, con dd antes que dt. No tenemos contadores ni rejillas con filetes por hueco",
+    "El carrusel con flechas que da la vuelta y hace scroll-snap (1383 px de contenido en 1034, scrollLeft 6 ↔ 348) más una marquesina de 34 s con máscara de degradado y pausa en hover. Tenemos galería con scroll-snap y hover, pero sin flechas, sin paginación y sin máscara",
+    "El titular y los encabezados en tres registros mezclados en la misma línea: sans de 44-58 px, serif itálica para la palabra acento y monoespaciada de 7 a 11 px para el instrumental («N 00°», «FORGE · 3D», «seed 04211», «REPORT #128», «pred +65%», «syncing · tables», «QUESTIONS, ANSWERED»). Nuestro generador usa una sola familia y un solo tamaño de titular",
+    "El conmutador de precios con píldora deslizante y recálculo real de importes y de texto de ahorro (€29 → €25 y «save €48 a year»), con aria-pressed en cada botón. No tenemos estados ni conmutadores"
+  ]
+}

@@ -1,0 +1,399 @@
+{
+  "slug": "bakery",
+  "url": "https://bakery-website-template-for-codex-free-html-bakery-v1.21st.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing",
+  "sectores": [
+    "hosteleria",
+    "comercio"
+  ],
+  "sectoresMotivo": "Es la landing de una panadería-cafetería de barrio con horarios, dirección y pedidos por caja (hostelería), y la mitad del recorrido es escaparate de producto con precio, etiquetas y preventa (comercio).",
+  "composicion": {
+    "secciones": [
+      "navegación fija: logo en píldora amarilla, 5 enlaces en píldoras, CTA magenta",
+      "opening: titular a 95 px sobre panel blanco y bandeja de 6 tarjetas de producto",
+      "oven: diez productos en lista a 108 px sobre magenta a sangre",
+      "steps: cuatro tarjetas en abanico sobre lila",
+      "favourites: cuatro fotos enmarcadas con estrella de 24 puntas y año",
+      "shift: línea de tiempo 05:00-07:00 con columna izquierda sticky",
+      "why: sello circular giratorio rodeado de seis pegatinas",
+      "reviews: dos marquesinas inclinadas -2° y +3°",
+      "cakes: marco negro de 8 px con tarjeta central y fotos giradas",
+      "faq: cuatro desplegables de borde negro de 2 px",
+      "gift: tarjeta magenta y foto solapadas en el mismo objeto",
+      "visit: dirección, horarios y formulario sobre amarillo",
+      "footer: wordmark a 254 px en amarillo sobre índigo"
+    ],
+    "rasgos": [
+      "titular H1 a 95.04 px, peso 800, interlínea 85.5 px y tracking -3.33 px (-0.035em), partido en dos líneas de las que la segunda va invertida: blanco sobre caja negra #0e0b16 con radio 0.08em",
+      "seis tarjetas de producto en rejilla de 6 columnas de 183 px dentro de 1180 px, con hueco de 16 px, cada una rotada (-3°, 2°, -1.5°, 3°, -2.5°, 2°) y desplazada en vertical (-14, 8, -6, 10, -10 px) para que ninguna quede a la misma altura",
+      "las seis tarjetas cabalgan el borde inferior del panel blanco y su banda rayada: repetidor diagonal repeating-linear-gradient(118deg, #3b308f 0 14px, transparent 14px 34px) sobre magenta #fd48f2, que ocupa el 46% de la altura de la bandeja",
+      "panel del hero con radios 0 0 52px 52px, máscara de puntos radial-gradient(circle, #3b308f 30%, transparent 35%) a 10x10 px aplicada solo en dos esquinas con mask-image",
+      "lista del horno a 108 px con peso y ancho variables por scroll: font-weight calc(520 + q*280) y font-stretch calc(75% + q*25%), y color mezclado de #0e0b16 a #ffdbfd",
+      "abanico de 4 tarjetas con hueco de 8 px (frente a los 16-40 px del resto), rotaciones ±2-4° y desplazamientos de -6 a +16 px, cada una con fondo distinto (cian, magenta, amarillo, lavanda)",
+      "sello circular de texto girando alrededor del logo: anillo de 10 px de trazo #670a2e, texto a 31 px sobre radio, rota de -100° a 100° con el scroll",
+      "seis pegatinas de radio 0.9em y rotaciones de -5° a +5°, cada una con pareja de fondo/texto distinta, colocadas en rejilla 1fr / 320 px / 1fr alrededor del sello",
+      "marco de 8 px de borde negro #0e0b16 con radio 52 px y recorte clip-path inset(0 round 52px) que se abre desde el centro al hacer scroll",
+      "wordmark del footer a 253.9 px con interlínea 0.8 y tracking -8.9 px, en amarillo #ffd24a sobre índigo #3b308f, calculado con min(26vw, ...) para que llene el ancho exacto",
+      "enlaces con subrayado de barra cian de 0.2em de alto que crece del 20% al 100% de la altura en 450 ms",
+      "botones partidos en dos piezas de radio 10 px separadas 3 px: etiqueta magenta y tapa negra que gira en X -118° al pasar el ratón"
+    ],
+    "ritmo": "Cada sección es una banda con color propio y ninguna repite vecino: cian #a6f6f8 (hero) → magenta #fd48f2 → lila #ffdbfd → amarillo #ffd24a → índigo #1b1545 → amarillo pálido #faed8f → blanco (marquesinas) → blanco (marco rosa) → blanco (faq) → cian → blanco → índigo (footer). Las bandas van separadas por 12 px de blanco y rematan en radio 52 px, así que la página se lee como hojas apiladas, no como bloques contiguos. El ancho alterna entre a sangre (oven, reviews, shift, gift, footer) y bloques centrados de 1080-1200 px (bandeja, abanico, favoritos, marco de tartas), y la densidad alterna entre una sección de una sola lista enorme y secciones de cuatro tarjetas, con 115-130 px de relleno vertical constante."
+  },
+  "reticula": {
+    "columnas": 6,
+    "margenPx": 75,
+    "medidaCh": 51,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Bricolage Grotesque (variable 500-800, ancho 75-100%)",
+      "cuerpo: Host Grotesk",
+      "anotaciones: Playpen Sans"
+    ],
+    "tamanosPx": [
+      254,
+      108,
+      95,
+      92,
+      86,
+      81,
+      80,
+      78,
+      54,
+      36,
+      28,
+      24,
+      22,
+      19,
+      18,
+      17,
+      16,
+      14.5,
+      12.5,
+      11
+    ],
+    "razonDeEscala": 1.45,
+    "pesos": [
+      "800 en todos los titulares, la wordmark y los nombres de producto",
+      "700 en botones, etiquetas y enlaces de acción",
+      "500 en las anotaciones manuscritas de Playpen Sans",
+      "400 en el cuerpo a 17 px con interlínea 1.45",
+      "peso y ancho variables 520-800 / 75-100% gobernados por el scroll en la lista del horno"
+    ],
+    "tracking": "el titular se aprieta siempre a -0.035em (-3.33 px a 95 px) con interlínea 0.9, y la wordmark del footer llega a -8.9 px a 254 px; el cuerpo va sin tracking y solo se abre la palabra del logo (11 px con 0.08em y mayúsculas). Hay una tercera familia manuscrita para las notas al margen, siempre rotadas -3° a -9°."
+  },
+  "color": {
+    "fondo": "#a6f6f8",
+    "tinta": "#0e0b16",
+    "acentos": [
+      "#fd48f2",
+      "#ffd24a",
+      "#1ce8ed",
+      "#e0007a",
+      "#faed8f",
+      "#a58bf0",
+      "#3b308f",
+      "#f9a220",
+      "#670a2e"
+    ],
+    "neutros": "no hay grises: los únicos neutros son blanco #ffffff y un negro violáceo #0e0b16, y todo lo demás es color saturado con rol fijo por banda (cian #a6f6f8, magenta #fd48f2, lila #ffdbfd, amarillo #ffd24a, índigo #1b1545 y #3b308f, lavanda #a58bf0, naranja #f9a220); el texto sobre color siempre es #0e0b16 o blanco, nunca un tono intermedio",
+    "estrategia": "una paleta de caramelo de catorce colores con roles estrictos: cada sección toma una banda saturada a sangre, la tinta es siempre el mismo negro violáceo, el blanco puro separa las bandas en tiras de 12 px, y el magenta #e0007a queda reservado a la acción (botones, horas, precios) para que el ojo siempre sepa dónde pulsar."
+  },
+  "detalle": [
+    "radios medidos en el DOM: 10 px en 33 elementos, 18 px en 26, 999 px en 16, 12 px en 10, 52 px en 8, 36 px en 6, 50% en 5, 8 px en 4",
+    "una sola sombra en toda la página, repetida en 20 elementos: 0 22px 40px -22px con #0e0b16 al 55%",
+    "bordes negros de 2 px en los desplegables del FAQ y de 8 px en el marco de tartas; borde blanco de 8 px en la foto de regalo y de 2 px en los iconos sociales de 46 px",
+    "estrella de año con clip-path de 24 vértices en 92x92 px, fondo #f9a220, texto a 21 px con interlínea 0.85, colocada fuera del marco a top -30 px y right -12 px",
+    "separador de testimonios en estrella de 4 puntas hecha con clip-path polygon y tamaño 0.55em del texto",
+    "patrón de rayas diagonales a 118° en tres sitios (banda de la bandeja, caja 3D y tarjeta de regalo), con paso 12-14 px sobre 28-34 px",
+    "retícula de puntos de 10x10 px usada como impresión de la caja y como máscara de esquina del panel blanco",
+    "formularios con borde negro de 2 px y radio 10 px, sin relleno de fondo salvo el amarillo del bloque",
+    "footer montado con margen negativo de -52 px para que suba por debajo del radio inferior del main"
+  ],
+  "movimiento": {
+    "tipo": "scroll-driven",
+    "libreria": "ninguna: CSS puro (animation-timeline: view() y --*-t1 nombradas) y un script inline que solo activa data-8b-live. El comentario de cabecera del HTML menciona una versión GSAP aparte, pero esta página no carga librerías",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "marquesina de reseñas rv-loop (banda A)",
+        "disparo": "intervalo",
+        "propiedad": "transform translateX",
+        "duracionMs": 52000,
+        "curva": "linear",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "marquesina de reseñas invertida (banda B)",
+        "disparo": "intervalo",
+        "propiedad": "transform translateX",
+        "duracionMs": 60000,
+        "curva": "linear",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "horno: peso y ancho de letra por scroll",
+        "disparo": "scroll",
+        "propiedad": "font-weight 520→800 y font-stretch 75%→100%",
+        "duracionMs": 0,
+        "curva": "ligada al scroll (view timeline)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "entrada de tarjetas de steps (translate y rotate)",
+        "disparo": "scroll",
+        "propiedad": "translate, rotate",
+        "duracionMs": 0,
+        "curva": "linear sobre view timeline --steps-t1",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "sello de motion (stamp) entrada",
+        "disparo": "scroll",
+        "propiedad": "scale 1.9→1, rotate, opacity",
+        "duracionMs": 600,
+        "curva": "var(--ease-1ae169)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "pop de productos (motion-pop) por carácter",
+        "disparo": "carga",
+        "propiedad": "translate, rotate, opacity",
+        "duracionMs": 750,
+        "curva": "linear",
+        "retardoEntreMs": 22
+      },
+      {
+        "que": "garabato de notas al margen (clip y rotate)",
+        "disparo": "carga",
+        "propiedad": "clip-path, rotate",
+        "duracionMs": 1200,
+        "curva": "linear",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "rebote tumble de favoritos",
+        "disparo": "scroll",
+        "propiedad": "translate, rotate",
+        "duracionMs": 1200,
+        "curva": "linear",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "anillo giratorio del sello why",
+        "disparo": "scroll",
+        "propiedad": "rotate ±100° con el scroll",
+        "duracionMs": 0,
+        "curva": "ligada al scroll",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "marco de tartas se abre con clip-path",
+        "disparo": "scroll",
+        "propiedad": "clip-path inset",
+        "duracionMs": 0,
+        "curva": "ligada al scroll",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "fondo del bloque shift de índigo a amarillo",
+        "disparo": "scroll",
+        "propiedad": "background-color",
+        "duracionMs": 0,
+        "curva": "ligada al scroll",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "tapa de botón al pasar el ratón",
+        "disparo": "hover",
+        "propiedad": "transform rotateX",
+        "duracionMs": 450,
+        "curva": "cubic-bezier(.3,1.45,.5,1)",
+        "retardoEntreMs": 0
+      }
+    ]
+  },
+  "queNosFalta": [
+    "Titular a 95 px con tracking -3.33 px e interlínea 0.9, con la segunda línea invertida en caja negra de radio 0.08em y relleno 0 a 0.12em.",
+    "Bandeja de 6 tarjetas de 183 px en rejilla de 6 con hueco de 16 px, cada una rotada entre -3° y 3° y desplazada en vertical hasta 14 px, cabalgando una banda rayada a 118° que ocupa el 46% de la altura.",
+    "Lista de producto a 108 px por línea con peso y ancho variables (520-800, 75-100%) movidos por el scroll, y color que va del negro al lila claro.",
+    "Secuencia de bandas de color con radio 52 px rematando cada una y 12 px de blanco entre bandas, en vez de secciones contiguas de un solo fondo.",
+    "Marco de sección con borde negro de 8 px y clip-path inset(0 round 52px) que se abre desde el centro al entrar en el viewport.",
+    "Wordmark de cierre a 254 px con tracking -8.9 px, dimensionada con min(26vw, ...) para llenar el ancho, y footer que sube 52 px por debajo del radio del main."
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 22,
+      "aSangre": 0,
+      "enCaja": 22,
+      "porSeccion": {
+        "opening": 6,
+        "steps": 4,
+        "favourites": 4,
+        "shift": 4,
+        "cakes": 2,
+        "gift": 1,
+        "visit": 1
+      },
+      "proporciones": [
+        "0.81-0.82 (retrato, opening)",
+        "1.31-1.32 (apaisado, steps)"
+      ],
+      "tratamiento": "fotos en retrato y apaisado dentro de cajas de radio 0 y bordes del sistema; sin máscara, sin clip-path; object-fit cover; el encuadre lo da el marco, no la imagen",
+      "lazy": true
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "marquesina",
+      "donde": "reseñas (#reviews), dos bandas .rv__track",
+      "detalle": "rv-loop lineal infinito de 52 s y 60 s (sentido inverso en la segunda); se pausa solo con :hover o :focus-within de la banda (animation-play-state: paused)"
+    },
+    {
+      "tipo": "hover",
+      "donde": "botones de pedido de la página",
+      "detalle": "tapa negra que gira en X -118° al pasar el ratón (transform .45 s cubic-bezier(.3,1.45,.5,1))"
+    },
+    {
+      "tipo": "hover",
+      "donde": "enlaces de la barra de navegación (.nav__logo y enlaces)",
+      "detalle": "sin cambio medible: fondo y color estables tras 700 ms de hover; no medido en los .m-link-2 por estar fuera del viewport en la prueba"
+    },
+    {
+      "tipo": "acordeon",
+      "donde": "faq (#faq)",
+      "detalle": "4 details nativos cerrados por defecto (0 abiertos); no medido el efecto de apertura"
+    },
+    {
+      "tipo": "sticky",
+      "donde": "columna izquierda de #shift",
+      "detalle": "columna de texto fija al hacer scroll durante la línea de tiempo 05:00-07:00"
+    }
+  ],
+  "navegacion": {
+    "posicion": "fixed",
+    "alCargar": "visible, top 14 px, sin fondo (background rgba(0,0,0,0)); altura 46 px",
+    "alDeslizar": "se oculta: transform translateY -64.4 px a partir de scroll 600 (en 100 sigue visible)",
+    "seccionActiva": "no medido",
+    "hover": "sin cambio medible en el logo; enlaces .m-link-2 no medidos (ver interaccion)",
+    "movil": "a 390×844 el botón [aria-expanded] abre el .menu a pantalla completa en fucsia rgb(253,72,242), display flex, opacidad 1, sin transform; animación de entrada no medida (3 lecturas a 150 ms iguales)",
+    "cta": "Build your box (en la sección opening)",
+    "alturaPx": 46,
+    "fondo": "transparente sobre la banda que tenga debajo",
+    "ancho": "flotante"
+  },
+  "secciones": [
+    {
+      "nombre": "opening",
+      "contenido": "titular a 95 px sobre panel cian, bandeja de 6 tarjetas de producto con rotaciones",
+      "medios": "6 fotos en retrato (0.81-0.82), en caja, lazy en 4 de 6",
+      "comportamiento": "entrada con motion-pop por carácter (22 ms de desfase) al cargar",
+      "interaccion": "CTA Build your box",
+      "textos": "Six bakes. One box. Still warm. / Build your box",
+      "porQueFunciona": "La apertura arranca con un H1 de 95 px partido en dos líneas y la segunda invertida en caja negra de radio 0.08em, un recurso de cartel que se sostiene solo. Debajo, seis tarjetas de 183 px con huecos de 16 px, cada una rotada entre -3° y 3° y desplazada hasta 14 px, cabalgan la banda rayada a 118°: el desorden está calculado y evita la rejilla de plantilla. Receta: cartel con la segunda línea invertida."
+    },
+    {
+      "nombre": "oven",
+      "contenido": "lista de 10 productos a 108 px sobre magenta a sangre",
+      "medios": "sin imágenes; solo tipografía",
+      "comportamiento": "peso 520→800 y ancho 75%→100% ligados al scroll (medido: 618→800 entre scroll 0 y 2000)",
+      "interaccion": "hover no medido",
+      "textos": "Out of the oven by 7",
+      "porQueFunciona": "Diez productos a 108 px sobre magenta a sangre, con peso de 520 a 800 y ancho de 75 a 100 % movidos por el scroll —medido 618→800 entre 0 y 2000 px—: el texto se convierte en el único material gráfico y la lista se lee como carta de pan. La banda saturada corta la secuencia de colores sin necesidad de una sola imagen. Receta: el texto como único material gráfico."
+    },
+    {
+      "nombre": "steps",
+      "contenido": "4 tarjetas en abanico sobre lila",
+      "medios": "4 fotos apaisadas (1.31-1.32), en caja, lazy",
+      "comportamiento": "translate y rotate ligados al scroll (view timeline steps-t1)",
+      "interaccion": "CTA Start a box",
+      "textos": "Pre-order tonight, collect it warm / Start a box",
+      "porQueFunciona": "Cuatro tarjetas en abanico con hueco de 8 px frente a los 16-40 del resto: la compresión deliberada las agrupa como una mano de cartas y las rotaciones de ±2-4° con desplazamientos de -6 a +16 px impiden leerlas en fila. Cada una lleva fondo distinto (cian, magenta, amarillo, lavanda) y eso rompe la unidad cromática que mantiene el resto. Receta: comprimir el hueco y rotar como una mano de cartas. Defecto: cada fondo rompe la unidad cromática."
+    },
+    {
+      "nombre": "favourites",
+      "contenido": "4 fotos enmarcadas con estrella de año",
+      "medios": "4 fotos en caja",
+      "comportamiento": "rebote tumble por scroll (motion-tumble)",
+      "interaccion": "no medido",
+      "textos": "Bake of the year",
+      "porQueFunciona": "Cuatro fotos enmarcadas con una estrella de 24 puntas y el año colocada fuera del marco, a top -30 px y right -12 px: el sello se sale del soporte y crea la sensación de pegatina física que sostiene toda la página. El rebote tumble de 1200 ms al hacer scroll añade el ruido justo, aunque cuatro piezas dejan la sección corta de argumento. Receta: sacar el sello fuera del marco. Defecto: cuatro piezas dejan la sección corta."
+    },
+    {
+      "nombre": "shift",
+      "contenido": "línea de tiempo 4 am con columna izquierda sticky y sol que se desplaza",
+      "medios": "4 imágenes en caja",
+      "comportamiento": "fondo pasa de índigo a amarillo ligado al scroll; sol con translate y scale",
+      "interaccion": "columna sticky",
+      "textos": "Who’s up at 4 am?",
+      "porQueFunciona": "La columna izquierda se queda sticky mientras la línea de tiempo 05:00-07:00 avanza, y el fondo pasa de índigo a amarillo atado al scroll: el cambio de temperatura del color cuenta el amanecer sin una sola ilustración. Es de las pocas veces que el color narra en lugar de decorar, y el contraste con las bandas planas vecinas lo hace evidente. Receta: atar el fondo al scroll para narrar el amanecer."
+    },
+    {
+      "nombre": "why",
+      "contenido": "sello circular giratorio con seis pegatinas",
+      "medios": "3 svg, sin fotos",
+      "comportamiento": "anillo rota ±100° con el scroll; pegatinas con motion-stamp",
+      "interaccion": "no medido",
+      "textos": "Why Okapi?",
+      "porQueFunciona": "Sello circular con anillo de 10 px de trazo #670a2e y texto de 31 px girando de -100° a 100° con el scroll, rodeado de seis pegatinas de radio 0.9em en rejilla 1fr/320px/1fr. La simetría radial es lo único concéntrico de la página y por eso frena el ritmo de bandas horizontales justo antes de las reseñas. Receta: romper el ritmo con una simetría radial."
+    },
+    {
+      "nombre": "reviews",
+      "contenido": "dos marquesinas de reseñas (52 s y 60 s)",
+      "medios": "nada",
+      "comportamiento": "loop infinito; se pausa al pasar el ratón sobre la banda",
+      "interaccion": "marquesina con pausa al hover (ver interaccion)",
+      "textos": "What the regulars say",
+      "porQueFunciona": "Dos marquesinas inclinadas -2° y +3° que corren 52 y 60 s en sentidos opuestos, sobre blanco que rompe la secuencia de bandas de color: el contraste de soporte hace que el texto se lea como recorte pegado. La pausa al hover está declarada, pero sin control de velocidad ni de parada la banda escapa al usuario en móvil. Receta: dos marquesinas cruzadas en sentidos opuestos. Defecto: sin control de velocidad ni parada."
+    },
+    {
+      "nombre": "cakes",
+      "contenido": "marco de tartas con tarjeta central y fotos giradas",
+      "medios": "2 imágenes en caja",
+      "comportamiento": "marco se abre con clip-path al entrar",
+      "interaccion": "CTA Order a cake",
+      "textos": "Cakes that make the room go quiet / Order a cake",
+      "porQueFunciona": "Marco de 8 px de borde negro #0e0b16 con radio 52 px que se abre con clip-path inset desde el centro: la sección usa el movimiento como revelado y no como adorno, y el borde grueso la separa de todas las bandas de color que la rodean. Es el único contenedor cerrado de la página, y por eso se lee como pieza aparte. Receta: abrir con clip-path como revelado."
+    },
+    {
+      "nombre": "faq",
+      "contenido": "4 desplegables nativos details",
+      "medios": "nada",
+      "comportamiento": "cerrados por defecto",
+      "interaccion": "acordeón nativo; efecto de apertura no medido",
+      "textos": "Fair questions / Still wondering? Ask the bakers",
+      "porQueFunciona": "Cuatro desplegables nativos de borde negro de 2 px, cerrados por defecto: la dureza del trazo mantiene el tono de cartel y el details nativo evita cualquier peso de script. Al no haberse medido la apertura, la sección se queda en la promesa, y cuatro preguntas son pocas frente a la densidad de oferta que arrastra la página. Receta: details nativo con borde duro. Defecto: la apertura no se midió y cuatro preguntas son pocas."
+    },
+    {
+      "nombre": "gift",
+      "contenido": "tarjeta magenta y foto solapadas",
+      "medios": "1 imagen",
+      "comportamiento": "tarjeta y foto con translate y rotate ligados al scroll",
+      "interaccion": "CTA Buy a gift card",
+      "textos": "Give someone a better morning / Buy a gift card",
+      "porQueFunciona": "Tarjeta magenta y foto solapadas en el mismo objeto, ambas con translate y rotate ligados al scroll: el solape físico es coherente con las impresiones rotadas del hero y cierra el vocabulario de collage que abre la página. El CTA «Buy a gift card» es el único de la sección, sin apoyo de precio ni de caducidad. Receta: solapar tarjeta y foto atadas al scroll. Defecto: el CTA es el único, sin precio ni caducidad."
+    },
+    {
+      "nombre": "visit",
+      "contenido": "dirección, horarios y formulario sobre amarillo",
+      "medios": "1 imagen",
+      "comportamiento": "no medido",
+      "interaccion": "formulario con botón Send it to the bakers",
+      "textos": "Come by, or just ask / Send it to the bakers",
+      "porQueFunciona": "Dirección, horarios y formulario sobre amarillo #ffd24a, con campos de borde negro de 2 px y radio 10 px: el bloque resuelve la información práctica sin cambiar de registro gráfico y el amarillo avisa de que aquí se hace algo. Los horarios son el dato más buscado en hostelería y llegan casi al final del recorrido. Receta: información práctica sin cambiar de registro. Defecto: los horarios llegan casi al final."
+    },
+    {
+      "nombre": "footer",
+      "contenido": "wordmark de cierre sobre índigo con enlaces de pie",
+      "medios": "nada",
+      "comportamiento": "no medido",
+      "interaccion": "enlaces del pie",
+      "textos": "Subscribe, This month, How boxes work, Cakes & platters, Gift cards, FAQ",
+      "porQueFunciona": "Wordmark a 253.9 px con tracking -8.9 px calculada con min(26vw) para llenar el ancho exacto, en amarillo #ffd24a sobre índigo #3b308f, y montada con margen negativo de -52 px para subir bajo el radio del main: el cierre es tipográfico y usa la banda como firma, no como listado de enlaces. Receta: cierre tipográfico bajo el radio del main."
+    }
+  ]
+}

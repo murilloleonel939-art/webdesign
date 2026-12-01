@@ -1,0 +1,311 @@
+{
+  "slug": "bunas",
+  "url": "https://theme-coderstation.com/bunas/",
+  "capturada": "2026-11-30T16:40:00Z",
+  "valoresMedidos": "Medido en vivo el 30-nov-2026 sobre la URL limpia https://theme-coderstation.com/bunas/ (se quitó ?storefront=envato-elements; la demo responde 200 igual). En la página medida NO hay ninguna barra ni badge de Envato: 0 elementos con «envato» en clase, id o atributo, y 2 únicos elementos con position:fixed (el precargador y la cabecera). Escritorio 1440×900: documento de 8.501 px de alto (scrollHeight), sin desbordamiento horizontal; el contenedor .wrapper declara height:900px fija con overflow:visible, así que su rect mide 900 px aunque el contenido real sume 8.501. Móvil 390×844: documento de 14.308 px (scrollWidth = clientWidth = 390). Chromium headless 1255 por CDP, perfil /tmp/ref-34-bunas-perfil, sin cookies ni aviso de cookies. Precargador .se-pre-con (blanco 1440×900 con spinner rojo): tapa la página hasta window.load y se desvanece con fadeOut de jQuery; medido 2.115 ms hasta opacidad 0 y display:none en la primera carga y 1.063 ms con caché caliente — las primeras capturas salieron en blanco por esto y se repitieron esperando su salida. Medidas volcadas en /tmp/bunas-med/ (14 JSON/TXT + 1 HTML + 3 scripts auxiliares de main.js). Capturas solo de viewport: 10 de escritorio 1440×900 y 14 de móvil 390×844, ninguna de más de 900 px de alto. El hover no se confirmó en vivo (declarado, no confirmado): en headless matchMedia('(hover:hover)') es false.",
+  "tipoDePagina": "portada de una sola página de una plantilla corporativa multipropósito de Envato («Bunas - Multipurpose Business and Corporate Template», autores Techrapples), construida sobre Bootstrap 3 + bootsnav + jQuery 1.12.4, sin Elementor ni maquetador visual. Mide 8.501 px en escritorio y 14.308 px en móvil con diez bloques (cabecera fija, carrusel de héroe, ocho secciones y pie). No vende producto: vende la plantilla, y la portada es el escaparate de secciones que se repiten en las 20 páginas interiores.",
+  "funcion": {
+    "informar": "medio: cada sección abre con un H2 de 30 px y un párrafo de relleno de 750 px («While mirth large of on front…») que no informa de nada concreto; el dato duro es el «35+ Years» del bloque Acerca de y los dos contadores (230 satisfechos, 89 agentes).",
+    "captar": "medio-fuerte: el héroe es la única pieza con foto a sangre y titular a 70 px; el CTA «OUR SERVICES» es el único botón del primer pliegue, pero apunta a «#» (medido, no navega).",
+    "mostrar": "fuerte en forma, hueco en fondo: portafolio con 6 fichas y filtro Isotope real (probado: BRANDING deja 2 de 6), 4 servicios en carrusel Owl, 3 testimonios y 3 miembros con foto.",
+    "vender": "débil: no hay precios, ni carrito, ni pasarela; el único paso comercial es el formulario de contacto (action=assets/mail/contact.php, POST, 4 campos, 0 required)."
+  },
+  "textos": {
+    "titular": "Success Strategy",
+    "gancho": "Titular en H2 de 70 px y 700 de peso dentro del carrusel del héroe; la palabra «Strategy» va en rojo #f71735 y el resto en blanco sobre la foto. No hay H1 en toda la página (0 medidos): el rango máximo de la portada es H2 y hay 11 H2, 0 H3 y 12 H4. Los tres titulares del carrusel son «Creative Solutions», «Success strategy» y «Business Strategy»; el que se ve al cargar es el segundo.",
+    "ctas": [
+      "OUR SERVICES (héroe, 204×53 px, borde blanco de 2 px, fondo transparente, texto en mayúsculas de 14 px con letter-spacing 1 px) → href=\"#\": pulsado en vivo, la URL pasa a /bunas/# y el scroll se queda en 0 (no navega a ninguna parte)",
+      "READ MORE ×4 (sección Servicios) y READ MORE ×3 (sección Blog) → todos href=\"#\"",
+      "Send Message (formulario de contacto, POST a assets/mail/contact.php)",
+      "Botón de flecha del boletín del pie (sin texto, `<i class=\"fa fa-paper-plane\">`) dentro de un form action=\"#\"",
+      "Todas / Desarrollo / Consultoría / Finanzas / Branding / Capital (seis botones de filtro del portafolio, con texto en mayúsculas por CSS)"
+    ],
+    "pruebaSocial": "tres testimonios idénticos («Jessica Jones», «Marketing Executive», tres veces) con párrafo Lorem ipsum cada uno, y dos contadores en el bloque oscuro (230 clientes satisfechos, 89 agentes profesionales). No hay logotipos de clientes en ninguna parte.",
+    "cierre": "«Let's lalk about your idea» (errata literal en el H2) con formulario de cuatro campos a la izquierda de las preguntas frecuentes, y pie oscuro de cuatro columnas con dirección, teléfono y correo de ejemplo."
+  },
+  "sectores": ["servicios", "consultoria", "agencias"],
+  "sectoresMotivo": "Plantilla corporativa «multipurpose» cuyo contenido de muestra es una consultora de estrategia: servicios (Business Services, Software & Research, Email Management, Social Media Marketing), portafolio de proyectos internos (Report Analysis, Resource Allocation, Decision & Risk, Capital Markets), equipo (CEO & Founder, Director, Senior Officer) y un bloque de cifras de agencia. Se asigna «servicios» y «consultoría» por el contenido y por el único CTA comercial (formulario «Let's lalk about your idea»), y «agencias» porque la maqueta se vende a estudios que la reutilizan. No hay tienda ni precios en ninguna parte de la portada.",
+  "composicion": {
+    "secciones": [
+      "Cabecera: fixed, 1440×92 px, transparente sobre el héroe, con logo blanco, siete enlaces de primer nivel y buscador; pasa a blanca de 91 px a partir de 35-36 px de scroll.",
+      "Héroe: carrusel Bootstrap de 900 px (el alto del viewport) con tres fotos de fondo a sangre y un titular de 70 px por diapositiva; barra inferior con dirección, correo y teléfono de ejemplo.",
+      "Acerca de: 698 px sobre blanco, con foto circular de 400 px, el H2 «We Have 35+ Years…» de 30 px, dos párrafos y cuatro ítems con icono de check rojo; botón de vídeo de 80 px con animación pulse-border.",
+      "Servicios: 844 px sobre #f7f7f7, cuatro tarjetas en carrusel Owl de 3 visibles con flechas.",
+      "Por qué nosotros: 410 px sobre #1c1c1c, dos contadores grandes (230 y 89) y tres barras de progreso rojas.",
+      "Portafolio: 1.379 px sobre blanco, seis fichas en rejilla Isotope de tres columnas con filtro de seis botones.",
+      "Testimonios: 800 px sobre #f7f7f7, carrusel Owl de tres testimonios iguales.",
+      "Equipo: 1.030 px con foto de fondo fija (background-attachment: fixed) y tres fichas con redes sociales.",
+      "Contacto: 816 px sobre blanco, con acordeón de cuatro preguntas y formulario de cuatro campos.",
+      "Blog: 1.014 px sobre #f7f7f7, tres entradas de 2019 con imagen, fecha y «READ MORE».",
+      "Pie: 611 px sobre #1c1c1c, cuatro columnas (Acerca de con boletín, Servicios, Entradas recientes y Contacto) y línea de copyright de 2019."
+    ],
+    "resumen": "Diez bloques contiguos sin solapamiento (0, 900, 1598, 2441, 2851, 4230, 5030, 6060, 6876, 7890 px de inicio), todos con padding vertical de 120 px (algunos 105 y 90 abajo). Alternan blanco, gris #f7f7f7 y negro #1c1c1c; no hay sección de precios, ni de clientes, ni de preguntas fuera del acordeón."
+  },
+  "reticula": {
+    "columnas": "Bootstrap 3 de 12 columnas sobre .container de 1.170 px centrado (x=135 a 1.305 en 1.440 px de ventana): dos mitades de 585 px (col-md-6) en Acerca de y en Por qué nosotros, bloques de encabezado de 750 px centrados con col-md-8 + offset de 2 (x=345), rejilla de portafolio de tres columnas con fichas de 390×448 px, y pie de 4/2/2/4 columnas.",
+    "margenPx": "135 px a cada lado en escritorio (1.440 − 1.170 = 270, mitad por lado); el bloque de encabezado empieza en x=345 por el offset. En móvil el contenido va de x=15 a 375 (360 px de ancho útil) con el mismo padding de 120 px arriba y abajo.",
+    "medidaCh": "párrafos de sección: 750 px con cuerpo de 14 px e interlineado de 26 px = 94 caracteres por línea (medido con el ancho real de «0» en Open Sans: 8 px). En móvil, 360 px = 45 caracteres por línea. Los párrafos de las tarjetas de servicio bajan a unos 25 caracteres por línea (340 px de columna).",
+    "densidad": "baja: bloques de 410 a 1.379 px con un H2, un párrafo de relleno y una pieza visual; el texto nunca pasa de dos párrafos por bloque."
+  },
+  "tipografia": {
+    "familias": [
+      "Titulares y etiquetas: Montserrat (400/500/600/700), cargada de verdad desde https://fonts.googleapis.com/css?family=Montserrat:400,500,600,700&display=swap. Comprobado por ancho de texto: «Bunas Making Strategy» a 40 px mide 466,48 px con Montserrat y 377,73 px con una familia inexistente.",
+      "Cuerpo: Open Sans (https://fonts.googleapis.com/css?family=Open+Sans), también cargada (425,78 px frente a los mismos 377,73 px de la familia inexistente). Los 36 párrafos computan «Open Sans», sans-serif a 14 px / 26 px y peso 400.",
+      "Iconos: Font Awesome 5 Free y Brands (fa-solid-900.woff2 58 KB, fa-brands-400 62 KB) y themify (themify.woff 55 KB), las tres en estado loaded.",
+      "No hay ni una familia por http:// ni @font-face propio: las dos de Google van por https y cargan. En esta plantilla la trampa de fuentes de Envato NO se cumple."
+    ],
+    "escala": "H2 70 px / 70 px de interlineado en el héroe, H2 30 px / 36 px en las ocho secciones (26 px / 31,2 px en móvil), H4 18 px (700 en servicios, 600 en equipo y blog, 500 en portafolio), H5 14 px, cuerpo 14 px / 26 px. Los H2 llevan text-transform: capitalize y peso 600-700.",
+    "contraste": "titulares #232323 sobre blanco y #ffffff sobre negro y sobre foto; cuerpo #666666 sobre blanco (contraste aproximado 5,7:1, no calculado con herramienta) y #cccccc sobre #1c1c1c. El rojo #f71735 se usa en palabras sueltas del titular y en iconos, no en texto corrido."
+  },
+  "color": {
+    "fondo": "reparto medido sección a sección: héroe con foto (13.jpg y las otras dos diapositivas, sin capa de color encima: no hay ningún elemento con rgba ni degradado sobre la foto), Acerca de y Portafolio y Contacto en rgb(255,255,255) heredado del body (las tres secciones son transparentes), Servicios / Testimonios / Blog en rgb(247,247,247) (#f7f7f7), Por qué nosotros y pie en rgb(28,28,28) (#1c1c1c) y Equipo con foto de fondo (banner/1.jpg) fija. El body es #ffffff.",
+    "tinta": "titulares rgb(35,35,35) (#232323); cuerpo rgb(102,102,102) (#666666); sobre oscuro rgb(204,204,204) (#cccccc) y blanco puro; enlaces de menú rgb(51,51,51) (#333333) y blanco cuando la cabecera es transparente.",
+    "acentos": "rojo rgb(247,23,53) (#f71735): palabra «Strategy» del titular, iconos de check, botón de vídeo, barras de progreso, logo, hover de enlaces y botones «READ MORE». Superficies secundarias: rgb(245,245,245) (#f5f5f5) en paneles del acordeón y pista de las barras, rgb(38,52,66) (#263442) en los cuadros de redes sociales del pie y rgba(0,0,0,0.7) en las etiquetas de categoría sobre las fotos del blog."
+  },
+  "detalle": [
+    "El titular del héroe parte en dos colores: la primera palabra en blanco y la segunda en rojo #f71735, en el mismo H2 (en el HTML es un <strong> con color).",
+    "La cabecera es transparente solo en los primeros 35 px: en cuanto se baja un píxel más se vuelve blanca de 91 px con sombra 0 8px 25px rgba(0,0,0,.04) —que ya estaba puesta en transparente— y el logo pasa de blanco (logo-light.png) a rojo (logo.png). Cambio instantáneo, sin transición (transition-duration 0 s).",
+    "Las barras de progreso del bloque oscuro van rotuladas 88 %, 95 % y 70 %, pero sus data-width son 87, 96 y 52: la tercera barra se pinta al 52 % mientras la etiqueta dice 70 %.",
+    "Los dos contadores arrancan solos al cargar la página (no al entrar en vista) y vuelven a arrancar desde 0 cuando el bloque aparece en pantalla: de 0 a 230 en 5,6 s medidos.",
+    "La foto circular de Acerca de está recortada con borde blanco y lleva encima un botón de reproducción de 80 px con animación pulse-border de 1.500 ms infinita.",
+    "Cada diapositiva del héroe lleva animación zoom de 20 s sobre el fondo (efecto Ken Burns) y el botón entra con slideInUp de 1.000 ms y 700 ms de retardo.",
+    "El héroe cierra con una barra de tres datos separados por filetes verticales (ADDRESS / EMAIL / PHONE) sobre la misma foto.",
+    "Las fotos del portafolio muestran el título solo al pasar el ratón (overlay con opacity 0 y transición de 0,35 s; el H4 mide 0 de opacidad en reposo, medido).",
+    "El bloque de equipo usa background-attachment: fixed sobre banner/1.jpg: el parallax es del navegador, no de JavaScript.",
+    "Las flechas del carrusel del héroe son Bootstrap estándar de 50×50 px, pero están posicionadas en x=−50 y x=1440: fuera del viewport, invisibles e intocables (medido a cuatro alturas de scroll).",
+    "El precargador .se-pre-con es una capa blanca fixed de 1440×900 con z-index 999999 y un spinner rojo, sin contador ni logo; el HTML no se ve hasta que termina."
+  ],
+  "medios": {
+    "videos": "cero elementos <video> en el DOM (0 medidos) y ningún autoplay de vídeo. El único vídeo es un iframe de YouTube que se inyecta al pulsar el botón de reproducción de Acerca de: https://www.youtube.com/embed/owhuBrGIOsE?autoplay=1 en 900×506 px, dentro de Magnific Popup. Se cierra con la X, con el fondo y también con Escape (probado en vivo: tras Escape el .mfp-wrap desaparece y los iframes vuelven a 0), pero no bloquea el scroll ni devuelve el foco al botón (el foco acaba en un enlace, no en el botón que lo abrió).",
+    "imagenes": "19 imágenes en el DOM, 0 rotas y 0 sin alt, pero los 19 alt son genéricos: 17 dicen «Thumb»/«thumb» y 2 dicen «Logo»; ninguna describe la foto. Todas cargan tras recorrer la página (ninguna con loading=lazy declarado, pero el precargador espera a window.load). Pesos reales medidos: 6.jpg 310 KB, 1.jpg 220 KB, 2.jpg 139 KB, 5.jpg 132 KB, 8.jpg 124 KB, 4.jpg 124 KB, 3.jpg 33 KB, round-shape.png 6 KB, logo 4 KB. Varias se sirven repetidas con tamaños distintos del mismo archivo (1.jpg aparece en 800×800, 804×800, 500×500 y 900×600).",
+    "gifs": "preloader.gif, 21 KB, como fondo del precargador (única animación GIF).",
+    "svg": "0 elementos svg; todos los iconos son fuente (Font Awesome y themify) con <i>.",
+    "canvas": 0,
+    "carruseles": "tres: (1) héroe Bootstrap «carousel carousel-fade animate_text» con 3 diapositivas de 1440×900 y cambio medido cada ~5.003 ms (dos cambios a 4.700 y 9.701 ms desde la carga); (2) servicios Owl con 4 tarjetas, 3 visibles, autoplay:false y flechas de 750 px de ancho por 0 de alto (no se ven); (3) testimonios Owl con 3 elementos, autoplay:true declarado, sin dots y con .owl-nav de 0 px de alto. En este último NO se midió avance en 14 s ni en 6 s seguidos, ya que estaba parado en la última diapositiva (transform -1500 px, activo=2 de 3, loop:false), así que su intervalo real queda sin confirmar.",
+    "lightbox": "Magnific Popup: galería de imágenes en el portafolio (6 enlaces .popup-link) y vídeo de YouTube. El enlace de imagen vive dentro de un overlay con opacidad 0 y caja 0×0, así que sin ratón no es alcanzable: el clic físico sobre la ficha no abre nada (probado en vivo) y queda como «declarado, no confirmado en vivo».",
+    "iframes": "0 en reposo; 1 de YouTube solo con el vídeo abierto (900×506 px).",
+    "peso": "54 recursos y 2.211 KB transferidos en la primera pasada completa: 1.880 KB de imágenes, 176 KB de fuentes, 93 KB de JavaScript y 60 KB de CSS. Los cinco más pesados: 6.jpg 310 KB, 1.jpg 220 KB, 2.jpg 139 KB, 5.jpg 132 KB y banner/13.jpg 132 KB. Diez archivos de imagen suman 1.380 KB y se repiten entre secciones: el peso está desproporcionado para una plantilla que solo enseña miniaturas de 360-458 px."
+  },
+  "interaccion": [
+    {
+      "tipo": "menú de navegación",
+      "donde": "cabecera, escritorio",
+      "detalle": "siete enlaces de primer nivel (HOME, PAGES, GALLERY, SERVICES, TEAM, BLOG, CONTACT) y seis desplegables con 25 destinos internos reales (index.html, about.html, pricing-table.html, gallery-grid-2-colum.html…). Todos los de primer nivel llevan href=\"#\" y solo se abren al pasar el ratón (hover declarado, no confirmado en vivo). Icono de búsqueda a la derecha que abre la barra .top-search."
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "390 px",
+      "detalle": "hamburguesa única y visible (BUTTON.navbar-toggle, 16×26 px en x=15, y=21, sin aria-label ni aria-controls, con data-target=\"#navbar-menu\"); abierto de verdad con toque: el panel .navbar-collapse.collapse.in mide 390×286 px, es blanco, fluye bajo la cabecera (static, y=68), con max-height 350 px y overflow auto. Sin cortina ni fondo oscuro y sin animación (transition-duration 0 s): aparece de golpe. aria-expanded pasa de null a «true» y vuelve a «false» al cerrar. Cierra al segundo toque en la hamburguesa (medido) y NO cierra con Escape (medido: el panel sigue abierto y con 286 px)."
+    },
+    {
+      "tipo": "filtro de portafolio (Isotope)",
+      "donde": "sección Portafolio",
+      "detalle": "seis botones (ALL, DEVELOPMENT, CONSULTING, FINANCE, BRANDING, CAPITAL). Pulsado BRANDING en vivo: quedan 2 fichas visibles de 6 y el botón pasa a .active. Funciona."
+    },
+    {
+      "tipo": "acordeón de preguntas",
+      "donde": "sección Contacto",
+      "detalle": "cuatro preguntas (Do I need a business plan?, How long should a business plan be?, What goes into a business plan?, Where do I start?) como enlaces a #ac1…#ac4 sobre paneles Bootstrap con fondo #f5f5f5. El hover/estado activo es declarado, no confirmado en vivo."
+    },
+    {
+      "tipo": "formularios",
+      "donde": "Contacto y pie",
+      "detalle": "tres formularios: el de contacto (POST a assets/mail/contact.php, 4 campos: nombre, email, teléfono y comentarios, 0 con required, botón «Send Message») y dos más con action=\"#\" (el boletín del pie, de un campo email, y un formulario vacío de la cabecera). Ninguno tiene validación nativa ni método en los dos de action=\"#\"."
+    },
+    {
+      "tipo": "lightbox",
+      "donde": "Portafolio y Acerca de",
+      "detalle": "vídeo de YouTube abierto con clic real (900×506 px) y cerrado con Escape; galería de imágenes no alcanzable sin ratón."
+    },
+    {
+      "tipo": "carruseles",
+      "donde": "héroe, servicios y testimonios",
+      "detalle": "héroe con autoplay real (5.003 ms medidos) y flechas fuera de pantalla (x=−50 y x=1440), así que en la práctica solo avanza solo. Servicios con flechas de 0 px de alto. Testimonios sin avance medido."
+    },
+    {
+      "tipo": "scrollspy",
+      "donde": "cabecera",
+      "detalle": "declarado en main.js con target «.navbar-collapse» y offset 200; medido a 0, 1.200, 2.200, 3.200, 5.200 y 6.500 px de scroll, el único .active sigue siendo HOME. No marca la sección."
+    }
+  ],
+  "movimiento": {
+    "tipo": "movimiento continuo de fondo (zoom lento del héroe), entradas por clase de animate.css al cambiar de diapositiva, un contador numérico y un parallax por CSS en el bloque de equipo. No hay animación ligada al scroll de la página: WOW.js se inicializa (boxClass «wow») pero no hay ni un elemento con la clase .wow medida (0), así que no revela nada al entrar en pantalla.",
+    "videos": "0.",
+    "cabecera": "no se anima: cambia de transparente a blanca entre 35 y 36 px de scroll con transition-duration 0 s; la altura pasa de 92 a 91 px y la sombra 0 8px 25px rgba(0,0,0,.04) está puesta en los dos estados.",
+    "animacionesCSS": "al cargar quedan 2 animaciones activas (getAnimations). Bajando a 2.500 px se cuentan 11; el detalle de tres de ellas: «zoom» sobre .slider-thumb con 20.000 ms e iteración infinita, «slideInUp» sobre el botón del héroe con 1.000 ms y 700 ms de retardo (se añade al cambiar de diapositiva y se retira al terminar) y «pulse-border» sobre el botón de vídeo con 1.500 ms infinita.",
+    "keyframesDeclarados": "156 @keyframes en las hojas accesibles: animate.css 148, style.css 4, bootstrap.min.css 2, font-awesome.min.css 1 y owl.carousel.min.css 1. Dos hojas de Google Fonts no se pueden leer por CORS.",
+    "reducedMotion": "NO se respeta: con prefers-reduced-motion: reduce emulado y recarga, matchMedia devuelve true y document.getAnimations() sigue dando 8 animaciones, con el zoom de 20 s activo en .slider-thumb («zoom 20s»). No hay media query de movimiento reducido en ninguna hoja.",
+    "contadores": "2 contadores (230 clientes satisfechos y 89 agentes profesionales, data-speed 5000): arrancan al cargar la página, llegan a 230/89 a los 6.282 ms de la navegación y VUELVEN a arrancar desde 0 al entrar el bloque en pantalla (medido: 0 → 37 → 74 → 110 → 147 → 184 → 221 → 230 en 5,6 s desde el reinicio).",
+    "parallax": "solo el del bloque de equipo, por CSS: background-attachment: fixed sobre banner/1.jpg. Medido a 4.900, 5.300, 5.700 y 6.000 px de scroll: el attachment sigue en fixed y la posición del fondo no cambia por JavaScript (0 animaciones con timeline distinta de DocumentTimeline).",
+    "carruselHeroe": "cambio de diapositiva medido dos veces: 4.700 ms y 9.701 ms desde la carga → intervalo real de 5.003 ms entre cambios (el atributo data-interval no existe en el HTML; es el valor por defecto de Bootstrap, sin autoplay declarado a mano).",
+    "fotogramas": "tres muestras a 300 ms sobre el héroe: entre dos cambios de diapositiva no se mueve nada más que el zoom del fondo; el .item activo cambia de opacidad con la transición carousel-fade.",
+    "hover": "declarado, no confirmado en vivo (headless informa matchMedia('(hover:hover)') = false): hay reglas :hover en enlaces, botones READ MORE y en el overlay del portafolio (opacity 0 → visible con transición de 0,35 s).",
+    "transiciones": "duraciones declaradas medidas: 0,35 s (overlay del portafolio y enlaces), 0,6 s (barras de progreso), 0,3 s (botones) y 0 s en la cabecera."
+  },
+  "navegacion": {
+    "posicion": "fixed desde el primer píxel (position computed: fixed, top 0, z-index 100), aunque la clase se llame navbar-fixed y no lleve «sticky»: aquí sí se pega. Alto 92 px en transparente y 91 px en blanca.",
+    "alCargar": "transparente sobre la foto del héroe, con el logo blanco (logo-light.png) y los siete enlaces en blanco; ocupa 1440×92 px.",
+    "alDeslizar": "entre 35 y 36 px de scroll cambia a fondo rgb(255,255,255) con texto oscuro y logo rojo (logo.png), la altura baja 1 px y la sombra ya existía. Sin transición (0 s): el cambio es instantáneo. Se mantiene blanca a 100, 300, 1.000, 3.000, 5.000 y 6.000 px, y al volver a 0 recupera la clase navbar-transparent y el fondo transparente (medido: clase con «navbar-transparent» y bg rgba(0,0,0,0) a la vuelta).",
+    "seccionActiva": "declarado por scrollspy con target «.navbar-collapse» y offset 200, pero NO funciona: el único enlace marcado .active es HOME a 0, 1.200, 2.200, 3.200, 5.200 y 6.500 px de scroll.",
+    "hover": "declarado, no confirmado en vivo: rojo #f71735 en los enlaces al pasar el ratón y desplegables animados (clase dropdown-menu animated) que solo aparecen con ratón.",
+    "movil": "cabecera de 68 px, blanca, fija, con logo, hamburguesa de 16×26 px a la izquierda y lupa a la derecha. Al tocar, el panel .navbar-collapse.collapse.in baja hasta 286 px (máx. 350 px con scroll interno) pegado bajo la cabecera, en blanco y a sangre, sin cortina y sin animación (0 s); los desplegables se abren dentro del panel hasta 204 px. Cierra con el segundo toque (aria-expanded vuelve a false) y NO con Escape.",
+    "cta": "no hay botón propio en la cabecera: el único elemento destacado es el icono de búsqueda, separado por un filete vertical de 1 px. El botón «OUR SERVICES» está en el héroe, no en la barra.",
+    "alturaPx": 92,
+    "fondo": "transparente en el primer pliegue (rgba(0,0,0,0)) y rgb(255,255,255) a partir de 36 px de scroll",
+    "ancho": "a sangre (1440 px), con el contenido alineado al .container de 1.170 px"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 92,
+      "fondo": "rgba(0,0,0,0) sobre el héroe (transparente) y rgb(255,255,255) desde 36 px de scroll; fixed, z-index 100, sombra rgba(0,0,0,0.04) 0 8px 25px en los dos estados",
+      "contenido": "logo blanco de 159×50 px, siete enlaces de primer nivel con flecha, icono de búsqueda",
+      "medios": "logo-light.png (159×50, 4 KB) y logo.png (oculto hasta bajar)",
+      "comportamiento": "fixed real; cambia a blanca entre 35 y 36 px, sin transición",
+      "interaccion": "enlaces con href=\"#\" (solo abren desplegables con ratón); búsqueda abre .top-search",
+      "textos": "HOME · PAGES · GALLERY · SERVICES · TEAM · BLOG · CONTACT",
+      "porQueFunciona": "92 px fijos y transparentes que a partir de 36 px de scroll pasan a blanca de 91 px, con el logo cambiando de blanco a rojo y sin transición (0 s). Siete enlaces y un buscador separado por un filete de 1 px. Receta: el cambio de logo como señal de estado. Defecto: siete destinos de primer nivel que llevan a href=\"#\" y ningún CTA en la barra."
+    },
+    {
+      "nombre": "Héroe (carrusel)",
+      "alturaPx": 900,
+      "fondo": "foto a sangre por diapositiva (banner/13.jpg, banner/2.jpg, banner/1.jpg) en un div .slider-thumb.bg-cover; NO hay capa de color ni degradado encima (0 elementos con rgba o gradient) y la sección no tiene color propio",
+      "contenido": "tres diapositivas con H2 de 70 px, párrafo de 750 px, CTA con borde blanco y barra inferior de dirección/correo/teléfono",
+      "medios": "3 fotos de fondo (132, 54 y 103 KB) con zoom de 20 s",
+      "comportamiento": "carrusel Bootstrap con fade y autoplay real cada 5.003 ms medidos",
+      "interaccion": "CTA «OUR SERVICES» (href=\"#\", no navega); flechas Previous/Next de 50×50 px situadas en x=−50 y x=1440, fuera del viewport",
+      "textos": "Creative Solutions · Success Strategy · Business Strategy; «Principle oh explained excellent do my suspected conveying in…»; OUR SERVICES; ADDRESS California, TX 70240 · EMAIL Info@gmail.com · PHONE +123 456 7890",
+      "porQueFunciona": "900 px de carrusel con tres fotos a sangre y un H2 de 70 px partido en dos colores: blanco y rojo #f71735. Autoplay medido cada 5.003 ms, zoom de 20 s sobre el fondo y CTA de 204×53 px con borde blanco que no navega. Sus flechas de 50×50 px están en x=−50 y x=1.440. Receta: la palabra acentuada dentro del titular. Defecto: un carrusel sin control visible."
+    },
+    {
+      "nombre": "Acerca de (35+ Years)",
+      "alturaPx": 698,
+      "fondo": "rgb(255,255,255) heredado del body (la sección es transparente, medido)",
+      "contenido": "foto circular de 400 px con botón de vídeo, H2 de 30 px con «35+ Years» en rojo, dos párrafos de relleno y cuatro ítems con icono de check",
+      "medios": "foto 1.jpg de 458×458 px (103 KB) y un iframe de YouTube en lightbox",
+      "comportamiento": "botón de vídeo con pulse-border de 1.500 ms",
+      "interaccion": "abre el vídeo de YouTube en Magnific Popup (probado: 900×506, se cierra con Escape)",
+      "textos": "We Have 35+ Years of experiance in standard professional Services (errata literal); Marketing Strategy · Organization & Decision · Decision & Risk Analytic · Banking & Capital Market",
+      "porQueFunciona": "698 px en blanco con una foto circular de 400 px rematada con borde blanco y un botón de reproducción de 80 px con pulse-border de 1.500 ms infinita. A la derecha, H2 de 30 px con «35+ Years» en rojo y cuatro ítems con check. Receta: el botón de vídeo sobre la foto redonda. Defecto: el único dato duro de la portada se dice de pasada y con errata."
+    },
+    {
+      "nombre": "Servicios",
+      "alturaPx": 844,
+      "fondo": "rgb(247,247,247) (#f7f7f7) en la propia sección, con padding 120 px arriba y 105 px abajo",
+      "contenido": "encabezado centrado de 750 px (H2 30 px + párrafo) y cuatro tarjetas de servicio en carrusel",
+      "medios": "iconos de fuente (themify) por tarjeta; sin imágenes",
+      "comportamiento": "carrusel Owl con 3 tarjetas visibles, autoplay:false y flechas de 750×0 px (no se ven)",
+      "interaccion": "título y «READ MORE» de cada tarjeta, todos href=\"#\"",
+      "textos": "Our Services; Business Services · Software & Research · Email Management · Social Media Marketing; READ MORE ×4",
+      "porQueFunciona": "844 px sobre #f7f7f7 con encabezado de 750 px centrado y cuatro tarjetas de servicio en un carrusel del que solo se ven tres, con flechas de 750×0 px que no existen en pantalla. Los cuatro «READ MORE» apuntan a href=\"#\". Receta: el encabezado estrecho de 750 px como plantilla de sección. Defecto: un carrusel que no se puede recorrer."
+    },
+    {
+      "nombre": "Por qué nosotros (cifras)",
+      "alturaPx": 410,
+      "fondo": "rgb(28,28,28) (#1c1c1c) con texto claro y forma inclinada (clase shape-box)",
+      "contenido": "dos contadores de 36 px con rótulo y párrafo, y tres barras de progreso con su porcentaje",
+      "medios": "ninguno",
+      "comportamiento": "contadores que llegan a 230 y 89 en 5,6 s y reinician al entrar en vista; barras con transición de 0,6 s",
+      "interaccion": "ninguna: 0 enlaces y 0 botones",
+      "textos": "230 SATISFIED CUSTOMERS · 89 PROFESSIONAL AGENTS · Strategy & Analysis 88% · Eeconomic growth 95% (errata) · Achieves goals 70%",
+      "porQueFunciona": "410 px sobre #1c1c1c con dos contadores que llegan a 230 y 89 en 5,6 s y tres barras rotuladas 88 %, 95 % y 70 % cuyos data-width son 87, 96 y 52: la tercera se pinta al 52 % mientras la etiqueta dice 70 %. Cero enlaces en todo el bloque. Receta: el bloque oscuro de cifras como bisagra. Defecto: un dato que se contradice con su propia barra."
+    },
+    {
+      "nombre": "Portafolio",
+      "alturaPx": 1379,
+      "fondo": "rgb(255,255,255) heredado del body (la sección es transparente); las fichas son fotos de 390×448 px",
+      "contenido": "encabezado de 750 px, seis botones de filtro y seis fichas en rejilla de tres columnas con título sobre la foto",
+      "medios": "6 fotos de 800×800 px (de 33 a 310 KB) con etiqueta de categoría en rgba(0,0,0,0.7)",
+      "comportamiento": "rejilla Isotope con filtrado real; overlay del título con opacity 0 hasta el ratón",
+      "interaccion": "filtros (probado BRANDING: 2 de 6 quedan); lightbox de imagen no alcanzable sin ratón",
+      "textos": "Our Portfolio; Report Analysis · Resource Allocation · Decision Process · Decision & Risk · Capital Markets · Workplace",
+      "porQueFunciona": "1.379 px con seis fichas de 390×448 px en rejilla Isotope y seis botones de filtro que funcionan de verdad: pulsado BRANDING quedan 2 de 6. El título de cada ficha vive en un overlay de opacidad 0 que aparece en 0,35 s. Receta: filtrado real con estado .active. Defecto: el título oculto deja la ficha sin texto hasta que hay ratón."
+    },
+    {
+      "nombre": "Testimonios",
+      "alturaPx": 800,
+      "fondo": "rgb(247,247,247) (#f7f7f7)",
+      "contenido": "encabezado de 750 px y carrusel con tres testimonios (cita + nombre + cargo)",
+      "medios": "ninguno",
+      "comportamiento": "Owl con autoplay:true declarado; en 14 s y 6 s de muestreo no hubo avance (parado en la última de 3, loop:false)",
+      "interaccion": "flechas .owl-nav de 750×0 px (sin altura) y arrastre",
+      "textos": "Testimonials; «Jessica Jones» ×3, «Marketing Executive» ×3, con Lorem ipsum ×3",
+      "porQueFunciona": "800 px en #f7f7f7 para tres testimonios firmados «Jessica Jones, Marketing Executive» con párrafo en latín. El autoplay está declarado pero en 14 s y en 6 s de muestreo no hubo avance, y las flechas miden 750×0 px. Receta: la cita como único contenido del bloque. Defecto: tres copias de la misma ficha y ningún control utilizable."
+    },
+    {
+      "nombre": "Equipo",
+      "alturaPx": 1030,
+      "fondo": "foto de fondo banner/1.jpg (103 KB) con background-attachment: fixed y clase half-bg-light, sin capa de color propia",
+      "contenido": "encabezado de 750 px y tres fichas de miembro con foto circular y redes",
+      "medios": "3 retratos de 265×265 px (52, 47 y 132 KB)",
+      "comportamiento": "parallax por CSS (attachment fixed): medido a cuatro alturas de scroll, el fondo no se mueve por JavaScript",
+      "interaccion": "cuatro iconos sociales por miembro, todos href=\"#\"",
+      "textos": "Team Members; ALI BANATH (CEO & Founder) · NIR PROMAN (Director) · PROHA EXER (Senior Offier)",
+      "porQueFunciona": "1.030 px sobre una foto de fondo con background-attachment: fixed, el único parallax de la página y sin una línea de JavaScript. Tres retratos de 265×265 px con cuatro iconos sociales que apuntan a «#». Receta: el parallax por CSS en vez de por script. Defecto: mil píxeles de bloque para tres nombres y ningún dato de contacto."
+    },
+    {
+      "nombre": "Contacto (FAQ + formulario)",
+      "alturaPx": 816,
+      "fondo": "rgb(255,255,255) heredado del body; los paneles del acordeón en rgb(245,245,245) (#f5f5f5)",
+      "contenido": "H2 «Answer & Questions» con acordeón de cuatro preguntas y H2 «Let's lalk about your idea» con formulario de cuatro campos",
+      "medios": "ninguno",
+      "comportamiento": "estático; acordeón Bootstrap",
+      "interaccion": "formulario POST a assets/mail/contact.php con 0 campos required; botón «Send Message»",
+      "textos": "Answer & Questions; Do I need a business plan? · How long should a business plan be? · What goes into a business plan? · Where do I start?; Let's lalk about your idea (errata literal); Name · Email* · Phone · Tell Us About Project *; Send Message",
+      "porQueFunciona": "816 px en blanco con dos mitades: acordeón de cuatro preguntas sobre paneles #f5f5f5 y formulario de nombre, email, teléfono y comentarios que hace POST a assets/mail/contact.php. Ningún campo lleva required. Receta: FAQ y formulario en la misma fila. Defecto: el titular dice «Let's lalk about your idea» y el formulario acepta el envío vacío."
+    },
+    {
+      "nombre": "Blog",
+      "alturaPx": 1014,
+      "fondo": "rgb(247,247,247) (#f7f7f7), con 90 px de padding inferior",
+      "contenido": "encabezado de 750 px y tres entradas con imagen, categoría, fecha, título y READ MORE",
+      "medios": "3 fotos de 360×240 px (103, 33 y 54 KB)",
+      "comportamiento": "rejilla tipo masonry por Isotope",
+      "interaccion": "todos los enlaces (categoría, título, READ MORE, comentarios) con href=\"#\"",
+      "textos": "Latest Blog; «Secure active living depend son repair day ladies now.» 23 Aug, 2019 · «Performed suspicion in certainty so frankness» 28 Dec, 2019 · «Middleton as pretended listening smallness perceived» 16 Nov, 2019",
+      "porQueFunciona": "1.014 px sobre #f7f7f7 con tres entradas de 2019 fechadas 23 Aug, 28 Dec y 16 Nov, foto de 360×240 px, categoría con velo rgba(0,0,0,0.7) y «READ MORE» sin destino. Rejilla tipo masonry con Isotope y 90 px de padding inferior. Receta: la etiqueta de categoría sobre la foto da contraste sin caja. Defecto: un blog parado en 2019."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 611,
+      "fondo": "rgb(28,28,28) (#1c1c1c) con texto rgb(204,204,204)",
+      "contenido": "cuatro columnas: Acerca de con boletín y cuatro redes, Servicios (5 enlaces), Entradas recientes y Contacto (dirección, teléfono, correo) y línea de copyright",
+      "medios": "ninguno",
+      "comportamiento": "estático",
+      "interaccion": "boletín con form action=\"#\" y un input email sin required; 4 redes en #263442 y todos los enlaces en href=\"#\"",
+      "textos": "ABOUT · SERVICES · RECENT POST · CONTACT US; 13th Street 47 W 13th St, New York · +987345667 · info@techrapples.com; «Copyrigh © 2019 All Right Reserved» (errata literal «Copyrigh»)",
+      "porQueFunciona": "611 px en #1c1c1c con cuatro columnas de 4/2/2/4, boletín de un campo con action=\"#\" y cuatro cuadros sociales en #263442. El cierre dice «Copyrigh © 2019», sin la t y con siete años de retraso. Receta: el boletín dentro del pie, sin bloque propio. Defecto: el copyright con errata y un formulario que no envía a ningún sitio."
+    }
+  ],
+  "defectos": [
+    "No hay H1 en toda la portada (0 medidos): los tres titulares del héroe y las ocho secciones son H2 (11 en total), así que la página no tiene raíz de jerarquía y el titular de 70 px compite con los H2 de sección de 30 px.",
+    "El título de la página y la meta description son exactamente la misma cadena: «Bunas - Multipurpose Business and Corporate Template» (medido). No hay og:title, ni og:image, ni og:description (los tres null).",
+    "57 de los 96 enlaces de la página llevan href=\"#\" (medido uno a uno): el CTA principal «OUR SERVICES» —pulsado en vivo, deja la URL en /bunas/# y el scroll en 0—, los cuatro «READ MORE» de servicios, los tres del blog, los siete enlaces de primer nivel del menú (los 25 destinos de los submenús sí son páginas reales) y todas las redes sociales.",
+    "Erratas en titulares y rótulos: «experiance» por experience (H2 de Acerca de), «Let's lalk about your idea» (H2 de Contacto), «Eeconomic growth 95 %» (barra de progreso), «Answer & Questions» (H2, inglés incorrecto), «Senior Offier» (cargo del equipo), «Copyrigh © 2019» (pie) y «Grid Colum / Masonary Colum» en seis entradas del menú.",
+    "Un titular cortado con <br> dentro del H2: «We Have 35+ Years of experiance <br>in standard professional Services» (y el mismo recurso dentro de la dirección del pie: «13th Street 47 W 13th St,<br> New York»).",
+    "Los 19 alt son genéricos: 17 «Thumb»/«thumb» y 2 «Logo». Ninguna imagen tiene alt descriptivo, aunque ninguna está vacía.",
+    "Datos de contacto de ejemplo en tres sitios: Info@gmail.com, +123 456 7890, «California, TX 70240» en la barra del héroe; +987345667 e info@techrapples.com (correo del autor de la plantilla) en el pie. No hay mailto:null, pero el correo del héroe no es un enlace.",
+    "Tres testimonios idénticos firmados «Jessica Jones, Marketing Executive» y con párrafo Lorem ipsum real (3 apariciones en el DOM): prueba social sin valor.",
+    "Fechas caducadas: las tres entradas del blog son 23 Aug 2019, 28 Dec 2019 y 16 Nov 2019, y el copyright dice 2019. No hay cuenta atrás.",
+    "Tres formularios con problemas: el de contacto apunta a assets/mail/contact.php con POST pero 0 campos required (no bloquea el envío vacío), y el del pie y el de la cabecera llevan action=\"#\" y sin method.",
+    "La tercera barra de progreso se pinta al 52 % (data-width=52) mientras su etiqueta dice 70 %: el dato y la barra no coinciden (medido con el ancho computado, 289 de 555 px).",
+    "Las flechas del carrusel del héroe están fuera del viewport (x=−50 y x=1440, 50×50 px): no se ven ni se pueden pulsar, así que el carrusel solo avanza solo.",
+    "Las flechas del carrusel de testimonios tienen 0 px de alto (.owl-nav 750×0) y las de servicios tampoco se ven: tres carruseles sin control visible.",
+    "El scrollspy está declarado pero no marca nada: a 0, 1.200, 2.200, 3.200, 5.200 y 6.500 px de scroll el único enlace activo sigue siendo HOME.",
+    "El menú móvil no se cierra con Escape (probado en vivo: el panel sigue abierto con 286 px) y la hamburguesa no tiene aria-label ni aria-controls; además aparece de golpe, sin animación (0 s).",
+    "prefers-reduced-motion ignorado: con reduce emulado y recarga siguen activas 8 animaciones y el zoom de 20 s del héroe continúa.",
+    "Peso desproporcionado: 2.211 KB en 54 recursos, de los que 1.880 KB son imágenes de muestra para cajas de 360-458 px (6.jpg 310 KB, 1.jpg 220 KB); el mismo archivo se sirve repetido en cuatro tamaños distintos. El JavaScript minimizado no es el problema (93 KB).",
+    "El precargador tapa la página hasta window.load (1.063-2.115 ms medidos): en la primera pasada, sin caché, las cuatro primeras capturas salieron en blanco por su culpa.",
+    "El contenedor .wrapper declara height: 900px fija con overflow visible mientras su contenido mide 8.501 px: no rompe el aspecto, pero es una caja mal declarada que confunde cualquier medición automática (y rompería un position:sticky interno)."
+  ],
+  "queNosFalta": [
+    "Precargador de entrada con capa blanca fixed de z-index 999999 y spinner GIF centrado, desvanecido con fadeOut al window.load: no tenemos ninguno y es lo primero que ve el visitante.",
+    "Cabecera que pasa de transparente a blanca entre 35 y 36 px de scroll, cambia el logo (blanco → color), baja 1 px de altura y lleva siete desplegables: nuestro generador solo hace cabeceras opacas o con blur.",
+    "Carrusel de héroe con foto a sangre, fundido entre diapositivas (carousel-fade), zoom de 20 s sobre el fondo y entrada del CTA con slideInUp de 1.000 ms y 700 ms de retardo, más barra inferior de tres datos. No tenemos carrusel de fondo con animación de entrada por diapositiva.",
+    "Rejilla con filtro Isotope (seis botones, seis fichas) y overlay del título con opacidad 0 a 0,35 s: nuestro generador no tiene filtrado real de fichas.",
+    "Contadores que llegan a su cifra en 5,6 s y REINICIAN al entrar en pantalla, y barras de progreso con data-width y transición de 0,6 s: no tenemos ninguno de los dos.",
+    "Sección con background-attachment: fixed como parallax (sin JavaScript) y clase que la tiñe a medias: no lo hemos usado en ninguna ficha.",
+    "Acordeón de preguntas frecuentes (cuatro paneles Bootstrap con fondo #f5f5f5) y lightbox de vídeo de YouTube que se cierra con Escape (aunque no bloquea el scroll ni devuelve el foco).",
+    "Escala tipográfica doble con una sola pareja de fuentes de Google que cargan de verdad: Montserrat 70/30/26 px y Open Sans 14/26 px con medida de 94 caracteres; el contraste entre párrafo de 14 px y titular de 70 px es lo que da el aire corporativo."
+  ]
+}

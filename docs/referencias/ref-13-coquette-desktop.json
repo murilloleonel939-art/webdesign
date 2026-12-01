@@ -1,0 +1,542 @@
+{
+  "slug": "coquette-desktop",
+  "url": "https://kedhar-components.pages.dev/#coquette-desktop-portfolio",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "portafolio",
+  "funcion": {
+    "informar": "Casi nada en texto: el nombre (\"portfolio\") y las secciones como carpetas y archivos del escritorio (about me, web app, websites, ecommerce, landing pages, contact me). El contacto aparece en la app Mail.",
+    "captar": "Un único camino de contacto: la carpeta \"contact me\" y la app Mail con campo Para/Asunto y botón de envío. No hay formulario de captación en portada.",
+    "mostrar": "Cada sección es una ventana de escritorio (cdp-win) con barra de semáforo, Finder, galería en cuadrícula de tarjetas 16:10 y detalle con captura, o un hilo de mensajes. El trabajo se enseña como un sistema operativo de juguete, no como lista.",
+    "vender": "No vende nada: no hay precio, reserva ni compra. La conversión se reduce a abrir Mail y escribir.",
+    "peso": "Mostrar domina: la composición entera es un escritorio que enseña las piezas; captar queda en segundo plano a través de Mail y la carpeta de contacto."
+  },
+  "textos": {
+    "titular": "welcome to my portfolio",
+    "gancho": "Promete un espacio personal y lúdico que se explora como un escritorio. El titular en cursiva serif de 132 px hace de firma, y las carpetas invitan a abrir cada sección.",
+    "cta": [
+      "Mail (app)",
+      "contact me (carpeta)",
+      "Send (botón de envío de Mail)"
+    ],
+    "pruebaSocial": "ninguna",
+    "cierre": "No hay cierre de página: el escritorio ocupa la pantalla entera y la última acción posible es abrir una ventana de contacto o la app Mail."
+  },
+  "sectores": [
+    "neutro"
+  ],
+  "sectoresMotivo": "Es un portafolio personal sin sector claro; el escritorio podría adaptarse a cualquier oficio creativo.",
+  "composicion": {
+    "secciones": [
+      "Escenario de escritorio a pantalla completa (fondo gris #ebebeb, sin desplazamiento)",
+      "Bloque central de titular: eyebrow \"welcome to my\" (22 px, peso 300) sobre \"portfolio\" (132 px, serif cursiva 700, interlineado 0,95)",
+      "Iconos de escritorio dispuestos en posiciones absolutas (about me, web app, websites, ecommerce, landing pages, contact me)",
+      "Dock flotante inferior centrado: 54 px de alto, radio 16 px, blur 18 px, con 12 botones de 40 px y separador (549×54 px en x=446, y=836)",
+      "Ventanas de app que se abren sobre el escritorio (Finder, Mail, Calendar, Messages, Gallery, Music Box, Skills, Trash)"
+    ],
+    "rasgos": [
+      "Titular centrado (translate -50%,-50%) en caja de 466,7×157,3 px a 1440×900; el lazo SVG de 52,8×37 px cae en x 940, y 387",
+      "Iconos colocados con porcentajes (left 12,5/17/81/61/83/76 %; top 24/62/12/27/58/80 %); caja de 96 px de ancho, arte de 62×54 px mínimo, etiqueta de 11,5 px y radio 4 px",
+      "Dock de 549×54 px, radio 16 px, fondo blanco al 62 %, blur 18 px, 12 botones de 40 px y 1 separador de 36 px",
+      "Ventana: radio 10 px, barra de 28 px, semáforo de 12 px (#ff5f57, #febc2e, #28c840)"
+    ],
+    "ritmo": "Un plano único a viewport completo (100svh), sin desplazamiento: los iconos se reparten por porcentajes y el dock queda fijo abajo; la energía viene de la entrada escalonada (drop de .55 s con retraso de 80 ms por icono, más 350 ms de inicio)."
+  },
+  "reticula": {
+    "columnas": 0,
+    "margenPx": 0,
+    "medidaCh": 0,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: \"Times New Roman\", Times, \"Liberation Serif\", Tinos, Georgia, serif (cursiva 700; el stack no declara webfont y no se sirve ninguna: document.fonts vacío)",
+      "cuerpo: -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", system-ui, Roboto, Helvetica, Arial, sans-serif (sin @font-face; en Linux cae al fallback del sistema)"
+    ],
+    "tamanosPx": [
+      132,
+      22,
+      21,
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12.5,
+      12,
+      11.5,
+      11,
+      10.5,
+      10
+    ],
+    "razonDeEscala": 0,
+    "pesos": [
+      300,
+      400,
+      500,
+      600,
+      700
+    ],
+    "tracking": "Titular −0,02em (−2,64 px a 132 px); eyebrow +0,01em (0,22 px); resto normal. Titular con clamp(52px, 9,4cqw, 132px) respondiendo al contenedor."
+  },
+  "color": {
+    "fondo": "#ebebeb (escritorio: color-mix(oklab, #fff 93 %, #252525))",
+    "tinta": "#252525 (oklch 0.145)",
+    "acentos": [
+      "#f4b6cb (rosa pálido, accent)",
+      "#7d1d45 (granate, deep, sólo selección y botones)",
+      "#ff5f57 / #febc2e / #28c840 (semáforo de ventana)"
+    ],
+    "neutros": "Derivados de fg/bg con color-mix: barra 95 %, lateral 96,5 %, línea #e4e4e4 (token --color-border), texto secundario #777",
+    "estrategia": "Monocromo casi puro con dos rosas (claro para acentos suaves, granate para sólo lo activo), lo que da el tono \"coquette\" sin saturar."
+  },
+  "detalle": [
+    "Ventana: radio 10 px; sombra 0 0 0 .5px rgba(0,0,0,.18) + 0 10px 30px rgba(0,0,0,.12) + 0 30px 60px -20px rgba(0,0,0,.18)",
+    "Dock: radio 16 px, sombra de anillo 1 px al 10 % y 0 10px 30px -8px rgba(0,0,0,.2), backdrop-filter blur(18px) saturate(1.4), fondo al 62 %",
+    "Dock: sombra de anillo oklab(.145 / .1) 1 px + 0 10px 30px -8px rgba(0,0,0,.2); backdrop-filter blur(18px) saturate(1.4); fondo al 62 %",
+    "Iconos: sin borde; hover eleva 2 px (translateY) en .18 s; etiqueta con radio 4 px",
+    "Selección de icono: fondo de 10 % de fg con radio 6 px y etiqueta granate",
+    "Botón de envío: radio 6 px, altura 24 px, padding 12 px horizontal; chip de destinatario radio 999 px",
+    "Chips: radio 999 px, borde 1 px #e4e4e4, altura 24 px, padding 10 px horizontal",
+    "Línea de separación: 1 px #e4e4e4 en barras de herramientas y campos",
+    "Fondo de notas: color-mix(#fff5c9 45 %) (amarillo post-it) con líneas tachadas en checklist",
+    "Brillo de disco en Music Box: giro 4 s lineal infinito, con pausa por defecto"
+  ],
+  "movimiento": {
+    "tipo": "microinteracciones de sistema operativo simulado: entrada escalonada de iconos, rebote de dock, apertura/cierre/minimizado de ventanas y overlays con escala",
+    "libreria": "ninguna. 0 coincidencias de gsap, motion, framer-motion, lenis, swiper, embla, aos, anime ni three en el bundle del componente (coquette-desktop-portfolio-CyWfTlhr.js, 72 KB); «motion» solo aparece en las dos consultas a prefers-reduced-motion. Todo son @keyframes de CSS (19 declarados) más estado de React que añade y quita clases (is-in, is-out, is-min, is-hidden, is-bounce, is-top).",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "caída de los 6 iconos del escritorio",
+        "disparo": "carga",
+        "propiedad": "opacity + transform translate(-50%,-50%) translateY(-14px) scale(0.8) → sin desplazamiento",
+        "duracionMs": 550,
+        "curva": "cubic-bezier(0.2, 0.9, 0.3, 1.25)",
+        "retardoEntreMs": 80
+      },
+      {
+        "que": "eyebrow «welcome to my»",
+        "disparo": "carga",
+        "propiedad": "opacity + transform translateY(14px) + filter blur(6px)",
+        "duracionMs": 700,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "titular «portfolio»",
+        "disparo": "carga",
+        "propiedad": "opacity + transform translateY(14px) + filter blur(6px)",
+        "duracionMs": 800,
+        "curva": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "lazo del titular (cdp-hello-bow)",
+        "disparo": "carga",
+        "propiedad": "opacity + transform scale(0) rotate(-40deg) → 1",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(0.2, 0.9, 0.3, 1.5)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "subida del dock",
+        "disparo": "carga",
+        "propiedad": "opacity + transform translate(-50%, 90px) → translate(-50%, 0)",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(0.2, 0.9, 0.3, 1.1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "apertura de ventana (y restauración desde el dock)",
+        "disparo": "clic",
+        "propiedad": "opacity 0→1 + transform scale(0.12)→1, con origen en el centro del botón del dock (--ox/--oy)",
+        "duracionMs": 280,
+        "curva": "cubic-bezier(0.2, 0.9, 0.3, 1.05)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cierre de ventana (luz roja)",
+        "disparo": "clic",
+        "propiedad": "opacity → 0 + transform scale(0.92); sale del DOM a los 200 ms",
+        "duracionMs": 200,
+        "curva": "ease-in",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "minimizado (luz amarilla)",
+        "disparo": "clic",
+        "propiedad": "opacity → 0,2 + transform scale(0.04, 0.02); pasa a visibility:hidden a los 320 ms",
+        "duracionMs": 320,
+        "curva": "cubic-bezier(0.5, 0, 0.8, 0.4)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "rebote del icono del dock al pulsarlo",
+        "disparo": "clic",
+        "propiedad": "transform translateY (0 → −16px → 0 → −6px → 0)",
+        "duracionMs": 700,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "ampliación del dock al pasar el puntero",
+        "disparo": "hover",
+        "propiedad": "--s → width/height (40 px × s, hasta 54 px); radio de influencia 110 px, factor 1 + 0,5·cos²(d/110·π/2)",
+        "duracionMs": 120,
+        "curva": "sin curva declarada (transición por defecto)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "tooltip del dock",
+        "disparo": "hover",
+        "propiedad": "opacity 0→1 + transform translateY(4px)→0",
+        "duracionMs": 120,
+        "curva": "sin curva declarada",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "elevación del arte del icono del escritorio",
+        "disparo": "hover",
+        "propiedad": "transform translateY(-2px)",
+        "duracionMs": 180,
+        "curva": "sin curva declarada",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "apertura del Launchpad",
+        "disparo": "clic",
+        "propiedad": "opacity + transform scale(1.06)→1 sobre la capa completa; las 12 apps entran con cdp-pop (0,35 s, cubic-bezier(0.2,0.9,0.3,1.2), scale(0.8) translateY(6px)→1)",
+        "duracionMs": 280,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "apertura del Spotlight",
+        "disparo": "clic",
+        "propiedad": "opacity + transform translateY(4px)",
+        "duracionMs": 160,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "menú contextual",
+        "disparo": "clic",
+        "propiedad": "opacity + transform translateY(4px)",
+        "duracionMs": 120,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "disco y ecualizador de Music Box (declarado, en pausa hasta pulsar play)",
+        "disparo": "clic",
+        "propiedad": "cdp-spin rotate(360deg) infinito sobre el disco; cdp-eq scaleY(0,25)→1 en 3 barras alternando",
+        "duracionMs": 4000,
+        "curva": "linear (disco); ease-in-out alternate (ecualizador)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "vaciado de la papelera",
+        "disparo": "clic",
+        "propiedad": "cdp-toss translate(120px,40px) rotate(25deg) scale(0.4) + opacity 0, con animation-delay de 70 ms por elemento",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(0.5, 0, 0.8, 0.3)",
+        "retardoEntreMs": 70
+      }
+    ]
+  },
+  "queNosFalta": [
+    "Escenario de escritorio con iconos ubicados a mano en porcentajes de la pantalla (x 12,5–83 %), lo que da sensación de objeto físico y no de rejilla",
+    "Titular en cursiva de 132 px con un lazo SVG superpuesto, anclado al extremo derecho de la palabra",
+    "Dock flotante de 549×54 px con blur 18 px y saturación 1,4, con 12 botones de 40 px que escalan al pasar el puntero",
+    "Entrada escalonada de iconos (80 ms entre cada uno) y revelado de la página en menos de 1,5 s, anulado bajo prefers-reduced-motion",
+    "Ventanas de app con barra de semáforo de 28 px y radio 10 px, y sombra de tres capas para dar profundidad"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 0,
+      "aSangre": 0,
+      "enCaja": 0,
+      "porSeccion": {},
+      "proporciones": [],
+      "tratamiento": "No hay ni una imagen de mapa de bits: 0 <img> y 0 <video> en el DOM. Todo el arte son 20 SVG inline — un <svg class=cdp-defs> de 0×0 con los patrones (gingham, lace, gingham de lazo), el lazo del titular (cdp-hello-bow, 53×37) y 19 dibujos: 6 iconos de escritorio (40×48 los documentos, 72×59 las carpetas) y 12 del dock (40×40). Los iconos llevan drop-shadow(0 1px 1.5px rgba(0,0,0,.18)); el arte del escritorio no lleva máscara ni filtro. El fondo del escritorio es color plano: oklab(0.94015 0 0) ≈ #ebebeb (color-mix(oklab, #fff 93 %, #252525)), sin degradado en la variante por defecto.",
+      "lazy": false
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "clic en icono del dock",
+      "donde": "nav.cdp-dock → 12 botones de 40×40 (paso de 44 px, gap 4)",
+      "detalle": "Medido clic a clic con Input.dispatchMouseEvent. Finder abre ventana de 600×380 en (360,188) titulada «Recents» (Finder de favoritos/etiquetas). Launchpad NO abre ventana: despliega una capa cdp-launch de 1440×900 al 55 % de opacidad con blur(26px) saturate(1.3) y 12 apps en rejilla. Spotlight tampoco: abre un panel flotante de 560×297 en (440,126). About Me 480×340 en (420,208); Mail 460×400 en (430,178) «New Message»; Calendar 300×360 en (510,198); Messages 360×440 en (480,158); Gallery 560×400 en (380,178); Now 300×320 en (510,218); Music Box 340×180 en (490,288); Skills 400×300 en (460,228); Trash 400×260 en (460,248). Cada clic añade un rebote de 0,7 s al icono."
+    },
+    {
+      "tipo": "clic repetido en una app ya abierta",
+      "donde": "nav.cdp-dock",
+      "detalle": "No duplica: si la ventana está minimizada la restaura (vuelve a animar cdp-open, 280 ms), y si está abierta la trae al frente (is-top) sin moverla. Comprobado: abrir Finder y volver a pulsar Finder deja 1 ventana, no 2."
+    },
+    {
+      "tipo": "indicador de app abierta",
+      "donde": "bajo cada botón del dock (.cdp-run)",
+      "detalle": "Punto de 4×4 px, border-radius 50 %, background color-mix(fg 70 %) = oklab(0.145 0 0 / 0.7), a bottom −5 px del botón (left 50 % con margin-left −2px). Medido en (471,885) con el dock en reposo. Aparece al abrir y desaparece al cerrar; sigue visible con la ventana minimizada (en la captura se ven 4 puntos: Finder, Mail, Calendar, Messages). Se desplaza con la ampliación: con --s 1.5 pasa a x 463."
+    },
+    {
+      "tipo": "ampliación del dock al acercar el puntero",
+      "donde": "nav.cdp-dock, listener onPointerMove",
+      "detalle": "Medido en vivo con mouseMoved (es listener JS, no :hover). Cada botón guarda su centro en píxeles y la escala se aplica como --s en width/height: calc(40px * var(--s)). Regla del código: s = 1 + 0,5 · cos(distancia/110 · π/2)², con radio de influencia 110 px y tope 1,5. Con el puntero en Finder (473): Finder --s 1,49997 → 54×54; Launchpad (44 px) 1,331 → 49; About Me (88 px) 1,050 → 41; Spotlight (132 px) 1 → 40. Con el puntero en Calendar se repite simétrico (1,5 centro, 1,33 a 44 px, 1,05 a 88 px, 1 a 132 px). Al salir vuelven todos a 40×40. La transición width/height es de 0,12 s (se ve el desfase: 40→54 pasa por 49). Solo ratón: el handler ignora pointerType ≠ mouse y no corre con prefers-reduced-motion ni en modo compacto."
+    },
+    {
+      "tipo": "tooltip del dock",
+      "donde": "span.cdp-tip dentro de cada botón",
+      "detalle": "Declarado en CSS y visto en captura al posar el puntero: caja de 11,5 px, radio 6 px, fondo color-mix(bg 90 %), a bottom calc(100 % + 10px), sombra 0 0 0 .5px rgba(0,0,0,.2) + 0 4px 12px rgba(0,0,0,.12); pasa de opacity 0 / translateY 4px a opacity 1 / translateY 0 en 0,12 s. En la captura de /tmp/ref13-cascada.png se lee «Messages» sobre el botón."
+    },
+    {
+      "tipo": "arrastre de ventana",
+      "donde": "barra de título de .cdp-win (28 px)",
+      "detalle": "Sí se arrastran. pointerdown en la barra + setPointerCapture; con mouseMoved en 5 tramos y mouseReleased la ventana pasó de (360,188) a (560,288): sigue el puntero 1:1, sin inercia. El arrastre no se activa si el pointerdown cae sobre un <button>, <input> o <a> de la barra."
+    },
+    {
+      "tipo": "redimensionar ventana",
+      "donde": "asa .cdp-grip de 16×16 en la esquina inferior derecha",
+      "detalle": "Handle de 16×16, cursor nwse-resize, con el mismo pointer capture. Arrastrando +100/+80 pasa de 480×340 a 580×420. Límites declarados en el código: mínimo 260 de ancho y 160 de alto, y nunca más ancho que el escritorio menos su x. El asa desaparece cuando la ventana está maximizada."
+    },
+    {
+      "tipo": "semáforo de ventana",
+      "donde": "tres .cdp-l de 12 px (gap 7 px) en la barra",
+      "detalle": "Rojo #ff5f57 cierra (cdp-close 200 ms, la ventana sale del DOM a los ~300 ms). Amarillo #febc2e minimiza (cdp-min 320 ms hasta scale(0.04, 0.02) y opacity 0,2, después is-hidden con visibility:hidden; la ventana sigue montada y el punto del dock permanece). Verde #28c840 maximiza: 1440×816 en (0,0), es decir el escritorio menos los 84 px de la franja del dock. Los glifos (7 px) tienen opacity 0 y solo aparecen al pasar el puntero por el grupo (declarado). En ventanas no activas las tres luces se apagan a color-mix(fg 18 %, bg) = oklab(0.8461)."
+    },
+    {
+      "tipo": "doble clic en la barra de título",
+      "donde": ".cdp-win .cdp-bar",
+      "detalle": "Maximiza igual que el botón verde: de 600×380 en (360,188) a 1440×816 en (0,0). No vuelve a su tamaño anterior al repetir (no hay alternancia medida)."
+    },
+    {
+      "tipo": "iconos del escritorio: selección y arrastre",
+      "donde": "6 botones .cdp-icon (96 px de ancho)",
+      "detalle": "Un clic solo selecciona (is-sel: fondo del arte al 10 % de fg, etiqueta con fondo #7d1d45 y texto blanco); no abre nada. Se pueden arrastrar: de (180,216) a (300,296) siguiendo el puntero, con el arte a scale(1.06) y drop-shadow(0 8px 10px rgba(0,0,0,.18)) mientras dura el arrastre (atributo data-drag). Al soltar se queda en el sitio nuevo."
+    },
+    {
+      "tipo": "doble clic o teclado en un icono",
+      "donde": ".cdp-icon",
+      "detalle": "Doble clic abre la ventana de su sección (medido: «about me» → ventana About Me de 480×340). También responde a Enter y Espacio cuando el icono tiene el foco (aria-label «Open about me»), comprobado con dispatchKeyEvent: abre la misma ventana."
+    },
+    {
+      "tipo": "menú contextual del escritorio",
+      "donde": "onContextMenu sobre .cdp-root (no sobre ventanas, dock ni capas)",
+      "detalle": "Clic derecho en zona vacía abre .cdp-menu de 190×149 en el punto del puntero (700,600), radio 8 px, fondo blanco al 85 %, backdrop blur(20px), z-index 9500, animación cdp-fade 0,12 s, con 5 entradas de 24 px: «Get Info…», «Show All Work», «Clean Up», «Change Wallpaper», «New Message…». Clic derecho sobre una ventana, el dock o una capa no hace nada. Escape lo cierra."
+    },
+    {
+      "tipo": "teclado global",
+      "donde": "window.keydown",
+      "detalle": "Escape cierra el menú contextual, el Launchpad y el Spotlight (medido: el menú desaparece del DOM). Cmd/Ctrl+K alterna el Spotlight y cierra el Launchpad (declarado en el listener)."
+    },
+    {
+      "tipo": "contenido interactivo dentro de las ventanas",
+      "donde": "ventanas Gallery, Mail, Messages, Trash, Music Box",
+      "detalle": "Gallery tiene rejilla de miniaturas, Mail campos Para/De/Asunto y botón «send», Messages botones de pregunta rápida y campo iMessage, Trash un botón «empty trash» que lanza cdp-toss (0,5 s) sobre cada elemento y deja el estado vacío con «put it back», y Music Box un botón play que arranca el disco (cdp-spin 4 s lineal infinito) y un ecualizador de 3 barras (cdp-eq 0,7 s alternate infinito). Todo verificado en el DOM; el detalle fino de cada una queda fuera del alcance de esta ficha."
+    }
+  ],
+  "navegacion": {
+    "posicion": "No hay barra de navegación ni menú superior: el dock flotante hace de lanzador. Queda fijo abajo con position:absolute, left 50 % / translateX(-50 %) y bottom 10 px, dentro de un .cdp-root de 100 % de alto y overflow:hidden (no hay scroll: scrollHeight = 900 = viewport).",
+    "alCargar": "Se abre sin ninguna ventana: el escritorio, el titular y el dock. El hash #coquette-desktop-portfolio no abre vista ni ventana propia (comprobado: 0 .cdp-win a los 3,2 s y a los 4 s de cargar con ese hash). En el código existe un atajo de enlace profundo que abriría una ventana a los 900 ms si el hash trae una sección, pero con este hash no dispara nada.",
+    "alDeslizar": "no aplica",
+    "seccionActiva": "No hay sección activa: el indicador es el punto de app abierta (.cdp-run, 4×4 px al 70 % de tinta) bajo cada botón del dock, más el resaltado is-top de la ventana en primer plano (su semáforo recupera color y las demás lo pierden).",
+    "hover": "Medido: la ampliación del dock es JavaScript (pointermove) y está confirmada con números (1,5 en el centro, 1,05 a 88 px, 1 fuera de 110 px). Declarado, no confirmado en vivo como :hover puro: la elevación de 2 px del arte del icono (0,18 s), el tooltip del dock (0,12 s), el brillo de las luces del semáforo al pasar por el grupo, el scale(1.06) de las apps del Launchpad y el :active que oscurece el icono del dock a brightness(0.8).",
+    "movil": "A 390×844 el componente entra en modo compacto (data-compact=on): el dock pasa de 549×54 a 351×38 px en (20,796), radio 12 px, gap 2 px y padding 5 px, con los 12 botones a 26×26 (paso 28 px) y el separador a 22 px de alto. No se desborda (351 ≤ 390−16). Los 6 iconos abandonan los porcentajes y se recolocan en una rejilla de 3×2 (x 22 / 147 / 272; y 55 / 207), sin salirse. El titular baja a 52 px y el eyebrow a 13 px (clamp con cqw). Las ventanas se abren recortadas al viewport: Finder pide 600×380 pero sale 374×440 en (8,8), sin desbordar (scrollWidth 390). El Launchpad pasa a 2 columnas de 161 px dentro de 390×844. El arrastre es sustituible por toque: el botón responde a touchend (comprobado con Input.dispatchTouchEvent).",
+    "cta": "Mail (abre la ventana de mensaje nuevo) y la carpeta «contact me» del escritorio; no hay botón de compra ni formulario en el escritorio.",
+    "alturaPx": 54,
+    "fondo": "color-mix(oklab, blanco 62 %) = oklab(1 0 0 / 0.62), con backdrop-filter blur(18px) saturate(1.4), radio 16 px, sombra 0 0 0 1px color-mix(fg 10 %) + 0 10px 30px -8px rgba(0,0,0,.2) y z-index 9000.",
+    "ancho": "549 px de contenido (12 botones de 40 px, gap 4 px, separador de 1 px con márgenes de 3 px y padding 7 px), con max-width calc(100 % − 16px)."
+  },
+  "secciones": [
+    {
+      "nombre": "Escritorio (lienzo)",
+      "alturaPx": 900,
+      "fondo": "oklab(0.94015 0 0) ≈ #ebebeb, plano, sin degradado en la variante por defecto",
+      "contenido": "Un único plano de 1440×900 con container-type:size, overflow:hidden y sin scroll (scrollHeight 900). Encima se apilan: el bloque del titular, los 6 iconos y el dock; las ventanas y capas van por encima (z 9500–9800).",
+      "medios": "0 imágenes, 0 vídeos; 20 SVG inline (incluido el <defs> de patrones)",
+      "comportamiento": "No se desplaza ni se redimensiona por scroll. El alto sale del style del componente (height:900px medido; se declara sobre 100svh).",
+      "interaccion": "Clic derecho en zona vacía abre el menú contextual; los iconos se seleccionan y arrastran por encima; Escape limpia capas.",
+      "textos": "ninguno (el texto vive en el titular y en las ventanas)",
+      "porQueFunciona": "Un plano de 1440 × 900 px con overflow hidden y sin scroll (scrollHeight 900): la página no se recorre, se abre. El fondo es un gris plano #ebebeb y todo el color lo ponen 20 SVG inline, con cero imágenes y cero vídeos. La renuncia al scroll obliga a que cada sección sea una ventana que alguien tiene que pulsar, y eso deja el contenido a un clic de distancia. Receta: abrir la página como escritorio y no como scroll."
+    },
+    {
+      "nombre": "Titular «welcome to my / portfolio»",
+      "alturaPx": 157,
+      "fondo": "transparente",
+      "contenido": "Eyebrow de 22 px peso 300 con tracking +0,01em (0,22 px) en (647,371) 146×32, y debajo «portfolio» en Times New Roman cursiva 700 a 132 px, interlineado 0,95, tracking −0,02em (−2,64 px), en (487,403) 467×125. Un lazo SVG de 53×37 px cuelga en (940,387), anclado con right −0,3em y top −0,12em del titular.",
+      "medios": "1 SVG (el lazo cdp-hello-bow)",
+      "comportamiento": "Centrado con translate(-50%,-50 %); el tamaño responde al contenedor con clamp(52px, 9,4cqw, 132px), así que a 1440 mide 132 px y a 390 mide 52 px.",
+      "interaccion": "pointer-events:none: es puro texto, no captura clics.",
+      "textos": "«welcome to my» / «portfolio»",
+      "porQueFunciona": "«Portfolio» en Times New Roman cursiva 700 a 132 px, interlineado .95 y tracking -2,64 px, con un lazo SVG de 53 × 37 px colgando a right -0,3em: el acento es un dibujo, no un color. El eyebrow de 22 px y peso 300 con +0,22 px de tracking hace de contrapeso. El tamaño responde con clamp(52px, 9,4cqw, 132px), así que a 390 mide 52 px y no rompe el escritorio. Receta: el acento es un dibujo y no un color."
+    },
+    {
+      "nombre": "Iconos del escritorio (6)",
+      "alturaPx": 86,
+      "fondo": "transparente",
+      "contenido": "about me (180,216), web app (245,558), websites (1166,108), ecommerce (878,243), landing pages (1195,522), contact me (1094,720). Caja de 96 px de ancho; arte de 62×54 px los documentos y de 84×65 px las carpetas; etiqueta de 11,5 px con radio 4 px. Posiciones declaradas en porcentaje: left 12,5 / 17 / 81 / 61 / 83 / 76 %; top 24 / 62 / 12 / 27 / 58 / 80 %.",
+      "medios": "6 SVG inline (0 imágenes, 0 vídeos)",
+      "comportamiento": "Colocados a mano en porcentajes de la pantalla, no en rejilla. Entran cayendo en cascada de 80 ms. A 390×844 pasan a una rejilla de 3×2.",
+      "interaccion": "Un clic selecciona; doble clic (o Enter/Espacio) abre la ventana de la sección; se arrastran con el puntero.",
+      "textos": "about me · web app · websites · ecommerce · landing pages · contact me",
+      "porQueFunciona": "Seis iconos de 96 px de ancho colocados en porcentajes de la pantalla —left 12,5 / 17 / 81 / 61 / 83 / 76 %, top 24 / 62 / 12 / 27 / 58 / 80 %— y no en rejilla: el desorden es calculado y da sensación de objeto arrastrado. El arte va de 62 × 54 a 84 × 65 px y la etiqueta a 11,5 px con radio 4. Entran cayendo en cascada de 80 ms desde 14 px de altura. En móvil pasan a 3 × 2. Receta: porcentajes en vez de rejilla."
+    },
+    {
+      "nombre": "Dock (nav.cdp-dock)",
+      "alturaPx": 54,
+      "fondo": "oklab(1 0 0 / 0.62) con backdrop-filter blur(18px) saturate(1.4), radio 16 px y filete de 1 px al 10 %",
+      "contenido": "13 hijos: 12 botones de 40×40 (Finder, Launchpad, About Me, Spotlight, Mail, Calendar, Messages, Gallery, Now, Music Box, Skills, Trash) y 1 separador de 1×36 px antes de Trash. Centros en x 473, 517, 561, 605, 649, 693, 737, 781, 825, 869, 913 y 968 (y=864). Cada botón es un SVG de 40×40 con drop-shadow(0 1px 1.5px rgba(0,0,0,.18)); Calendar dibuja «NOV 29» y Now «2026». Caja total 549×54 en (446,836).",
+      "medios": "12 SVG inline de 40×40 (0 imágenes, 0 vídeos)",
+      "comportamiento": "Fijo abajo (bottom 10 px, centrado con translateX(-50 %)), z-index 9000, 54 px de alto. Se amplía por JS al acercar el puntero (radio 110 px, hasta 1,5×, transición de 0,12 s) y cada pulsación dispara un rebote de 0,7 s. A 390×844 entra en modo compacto: 351×38, botones de 26×26, radio 12.",
+      "interaccion": "Cada botón abre, enfoca o restaura su ventana; Launchpad y Spotlight abren capas. Punto de 4×4 px bajo el botón cuando la app está abierta. Tooltip con el nombre al posar el puntero.",
+      "textos": "Finder · Launchpad · About Me · Spotlight · Mail · Calendar · Messages · Gallery · Now · Music Box · Skills · Trash",
+      "porQueFunciona": "El dock mide 549 × 54 px en blanco al 62 % con blur 18 px y saturate 1,4, radio 16, doce botones de 40 px y un separador de 36. La ampliación al acercar el puntero está medida: 1,5 en el centro, 1,33 a 44 px, 1,05 a 88 y 1 fuera de 110, con transición de 120 ms. El punto de 4 × 4 px al 70 % de tinta es el único indicador de app abierta. Receta: ampliación al acercar el puntero."
+    },
+    {
+      "nombre": "Ventana Finder (600×380)",
+      "alturaPx": 380,
+      "fondo": "#fff (var(--cdp-bg)), barra color-mix(bg 95 %) con borde inferior 1 px #e4e4e4",
+      "contenido": "Barra de 28 px con semáforo y título «Recents». Cuerpo: barra de herramientas con ‹ › y buscador, lateral con Favorites (Recents, Web App, Projects, Websites, Ecommerce, Landing Pages) y Tags (React, Tailwind, Next.js, Node, PWA, Motion Design, Todo List), y una rejilla de proyectos.",
+      "medios": "capturas de proyectos dibujadas como SVG/DOM, 0 imágenes",
+      "comportamiento": "Se abre en (360,188) con escala desde el centro del botón del dock. Radio 10 px, sombra de tres capas. Se puede arrastrar por la barra y redimensionar por el asa.",
+      "interaccion": "Semáforo completo, arrastre, redimensión, navegación interna por carpetas y etiquetas.",
+      "textos": "Finder · Recents · Favorites · Tags · React · Tailwind · Next.js · Node · PWA · Motion Design",
+      "porQueFunciona": "Ventana de 600 × 380 px en (360,188) con barra de 28 px y semáforo de 12 px: el sistema se imita en la barra y no en el contenido. Lateral de favoritos y etiquetas, rejilla de proyectos y cero imágenes, todo SVG y DOM. Se arrastra 1:1 siguiendo el puntero sin inercia y se redimensiona por asa de 16 × 16 con mínimo declarado de 260 × 160. Receta: imitar el sistema en la barra."
+    },
+    {
+      "nombre": "Ventana About Me (480×340)",
+      "alturaPx": 340,
+      "fondo": "#fff, barra al 95 %",
+      "contenido": "Título «About Me» y un bloque de texto de presentación: «I'm a passionate web developer with over 5 years of experience building modern, responsive websites and web applications».",
+      "medios": "0 imágenes, 0 vídeos",
+      "comportamiento": "Se abre en (420,208). Es la ventana más simple: solo texto.",
+      "interaccion": "Semáforo, arrastre y redimensión; se abre también con doble clic en el icono «about me».",
+      "textos": "About Me · about me · «I'm a passionate web developer with over 5 years of experience…»",
+      "porQueFunciona": "Un párrafo y nada más: 480 × 340 px de caja blanca sobre el gris, con radio 10 px y la sombra de tres capas haciendo de hoja de papel. Sostiene el «quién soy» con cinco años de experiencia como único dato duro. El defecto es de fondo: una ventana de presentación sin retrato ni enlace deja al portafolio contándose en texto plano cuando ya tiene seis carpetas dibujadas. Receta: sombra de tres capas como papel. Defecto: sin retrato ni enlace."
+    },
+    {
+      "nombre": "Ventana Mail (460×400)",
+      "alturaPx": 400,
+      "fondo": "#fff, barra al 95 %",
+      "contenido": "Título «New Message». Campos To: hello@example.com y From:, botón «send» en granate (#7d1d45) con radio 6 px, chips de destinatario de radio 999 px, asunto y cuerpo, más enlaces GitHub ↗ y LinkedIn ↗.",
+      "medios": "0 imágenes, 0 vídeos",
+      "comportamiento": "Se abre en (430,178). Es el único camino de contacto desde el dock.",
+      "interaccion": "Campos editables, botón de envío y enlaces externos; semáforo, arrastre y redimensión.",
+      "textos": "New Message · send · To: hello@example.com · From: · Subject: · GitHub ↗ · LinkedIn ↗",
+      "porQueFunciona": "La ventana Mail mide 460 × 400 px con campos Para/De, chips de radio 999 px y botón send de 24 px de alto en granate #7d1d45: el único camino de contacto real está resuelto como app y no como formulario de landing. Los campos son editables, aunque el envío no tiene servidor medido. Lo reutilizable es el chip de destinatario; lo que no se copia es esconder el contacto detrás de dos clics. Receta: contacto como app. Defecto: contacto detrás de dos clics."
+    },
+    {
+      "nombre": "Ventana Calendar (300×360)",
+      "alturaPx": 360,
+      "fondo": "#fff, barra al 95 %",
+      "contenido": "Mes «November 2026» con rejilla M T W T F S S del 1 al 30, día actual marcado (29) y una nota «Booking new projects…».",
+      "medios": "0 imágenes, 0 vídeos",
+      "comportamiento": "Se abre en (510,198). La fecha es dinámica: toma el día del sistema, igual que el «NOV 29» del icono del dock y el «29» en granate del mismo.",
+      "interaccion": "Flechas ‹ › para cambiar de mes; semáforo, arrastre y redimensión.",
+      "textos": "Calendar · November 2026 · Booking new projects",
+      "porQueFunciona": "La ventana Calendar mide 300 × 360 px con el mes «November 2026» y el día 29 en granate: la fecha sale del sistema, igual que el «NOV 29» del icono del dock, y esa coherencia es lo que hace creíble el simulacro por una línea de JS. La nota «Booking new projects…» convierte un calendario decorativo en disponibilidad. Aun así el bloque no dice cómo reservar ni a dónde escribir. Receta: la fecha sale del sistema."
+    },
+    {
+      "nombre": "Ventana Messages (360×440)",
+      "alturaPx": 440,
+      "fondo": "#fff, barra al 95 %",
+      "contenido": "Título «Messages», destinatario «To: Kedhareswer», burbuja «hey, I'm Kedhareswer! ask me anything ✿», cuatro preguntas rápidas en chips («What do you do?», «Are you available?», «How do I reach you?», «What's your stack?») y campo «iMessage» con botón circular de envío en granate.",
+      "medios": "0 imágenes, 0 vídeos",
+      "comportamiento": "Se abre en (480,158). Al no estar en primer plano el semáforo se apaga a oklab(0.8461), como se ve en la captura con cuatro ventanas.",
+      "interaccion": "Chips de pregunta, campo de texto y envío; respuestas simuladas (indicador de escritura con cdp-dot).",
+      "textos": "Messages · To: Kedhareswer · hey, I'm Kedhareswer! ask me anything ✿ · iMessage",
+      "porQueFunciona": "Ventana Messages: 360 × 440 px con burbuja de bienvenida y cuatro chips de pregunta rápida: el visitante elige en vez de escribir y eso baja la fricción del primer contacto. Las respuestas son simuladas, con indicador de escritura, así que el truco se descubre en dos preguntas. Se copia igual: conversación como menú de dudas. Cuando la ventana no está al frente el semáforo se apaga y el estado se lee sin texto. Receta: conversación como menú de dudas."
+    },
+    {
+      "nombre": "Ventana Gallery (560×400)",
+      "alturaPx": 400,
+      "fondo": "#fff, barra al 95 %",
+      "contenido": "Rejilla de miniaturas de proyectos (todo list, content, pwa, bakery, studio portfolio, florist, bows, sneaker, candle, saas, app, event) con su etiqueta debajo.",
+      "medios": "miniaturas como SVG/DOM, 0 imágenes",
+      "comportamiento": "Se abre en (380,178). Es la ventana más ancha del escritorio después de Finder.",
+      "interaccion": "Clic en una miniatura abre el proyecto; semáforo, arrastre y redimensión.",
+      "textos": "Gallery · nombres de proyecto en minúscula",
+      "porQueFunciona": "La ventana Gallery mide 560 × 400 px con rejilla de miniaturas en SVG y el nombre del proyecto en minúscula debajo: doce piezas en una ventana y ni una foto. Es la más ancha después de Finder y la que más enseña. Receta: miniatura vectorial con etiqueta. Defecto: la rejilla muestra la forma y no dice qué problema resolvía cada pieza ni la abre con texto. Receta: miniatura vectorial con etiqueta. Defecto: la rejilla no dice qué resolvía cada pieza."
+    },
+    {
+      "nombre": "Ventana Now (300×320)",
+      "alturaPx": 320,
+      "fondo": "#fff5c9 al 45 % (amarillo post-it), barra al 95 %",
+      "contenido": "Fecha «November 29, 2026» y lista tipo nota: «now ✿», «Shipping a design system in pink», «Learning WebGL shaders», «Reading 'Refactoring UI' again», «Drinking…», con líneas y casillas tachadas.",
+      "medios": "0 imágenes, 0 vídeos",
+      "comportamiento": "Se abre en (510,218). Fondo de nota amarilla, único bloque de color cálido del escritorio.",
+      "interaccion": "Semáforo, arrastre y redimensión; el contenido es texto estático.",
+      "textos": "Now · November 29, 2026 · now ✿ · Shipping a design system in pink · Learning WebGL shaders",
+      "porQueFunciona": "La ventana Now mide 300 × 320 px sobre amarillo post-it #fff5c9 al 45 %, el único bloque cálido del escritorio: el cambio de soporte basta para que se lea como nota y no como app. Cuatro líneas —un design system, WebGL, un libro— dan textura humana sin un solo icono. El riesgo es de fecha: la nota caduca el día que se publique y nadie la actualiza. Receta: el cambio de soporte lo convierte en nota. Defecto: la nota caduca el día que se publique."
+    },
+    {
+      "nombre": "Ventana Music Box (340×180)",
+      "alturaPx": 180,
+      "fondo": "#fff, barra al 95 %",
+      "contenido": "Disco SVG con lazo superpuesto, título en serif cursiva «ribbon waltz», subtítulo «music box · made in code», botón «▶ play», ecualizador de 3 barras y un chip.",
+      "medios": "2 SVG (disco y lazo); 0 archivos de audio — el sonido se sintetiza con WebAudio (AudioContext + createOscillator)",
+      "comportamiento": "Se abre en (490,288). Con play activo el disco gira (cdp-spin 4 s lineal infinito) y las barras del ecualizador laten (cdp-eq 0,7 s alternate).",
+      "interaccion": "Botón play/pausa; semáforo, arrastre y redimensión.",
+      "textos": "Music Box · ribbon waltz · music box · made in code · play",
+      "porQueFunciona": "El juguete más barato del conjunto: La ventana Music Box mide 340 × 180 px con disco girando 4 s lineales y ecualizador de tres barras a .7 s alterno, ambos en pausa hasta pulsar play. El sonido se sintetiza con WebAudio, así que no se carga ni un archivo de audio. Y no hay autoplay: el disco arranca solo cuando alguien lo pide, que es la decisión correcta. Receta: nada de autoplay: el disco arranca al pulsar."
+    },
+    {
+      "nombre": "Ventana Skills (400×300)",
+      "alturaPx": 300,
+      "fondo": "#fff, barra al 95 %",
+      "contenido": "Rejilla de chips con inicial y nombre: React, Next.js, TypeScript, Tailwind, Node.js, Express, Figma, Motion, PostgreSQL.",
+      "medios": "0 imágenes, 0 vídeos",
+      "comportamiento": "Se abre en (460,228).",
+      "interaccion": "Semáforo, arrastre y redimensión; los chips no son enlaces.",
+      "textos": "Skills · React · Next.js · TypeScript · Tailwind · Node.js · Express · Figma · Motion · PostgreSQL",
+      "porQueFunciona": "La ventana Skills son ocho chips en 400 × 300 px —React, Next.js, TypeScript, Tailwind, Node, Express, Figma, Motion, PostgreSQL— sin nivel ni año: la lista dice con qué se trabaja y no cuánto. Es la ventana más baja del escritorio y la única que se lee de un vistazo sin explicación. Defecto: chips sin enlace y sin un proyecto que los respalde, puro inventario. Receta: la lista dice con qué se trabaja. Defecto: chips sin proyecto que los respalde."
+    },
+    {
+      "nombre": "Ventana Trash (400×260)",
+      "alturaPx": 260,
+      "fondo": "#fff, barra al 95 %",
+      "contenido": "Cuatro archivos broma en monoespaciada: «portfolio-v1-FINAL-final.fig», «comic-sans-experiment.css», «lorem-ipsum.txt», «marquee-tag.html», y el botón «empty trash».",
+      "medios": "0 imágenes, 0 vídeos",
+      "comportamiento": "Se abre en (460,248). Al vaciar, cada fila sale con cdp-toss (0,5 s, retardo de 70 ms por fila) y queda el estado vacío con «put it back» que las devuelve.",
+      "interaccion": "Botón «empty trash» y enlace «put it back»; semáforo, arrastre y redimensión.",
+      "textos": "Trash · portfolio-v1-FINAL-final.fig · comic-sans-experiment.css · lorem-ipsum.txt · marquee-tag.html · empty trash",
+      "porQueFunciona": "Cuatro archivos broma en La ventana Trash usa 400 × 260 px —«portfolio-v1-FINAL-final.fig», «comic-sans-experiment.css»— y un botón empty trash que lanza 500 ms de animación sobre cada fila con 70 ms de retardo. El humor está en el nombre del archivo y no en el color, por eso funciona, y trae «put it back» para deshacer, un detalle que casi nadie resuelve. Dura una visita. Receta: el humor en el nombre del archivo. Defecto: dura una visita."
+    },
+    {
+      "nombre": "Launchpad (capa a pantalla completa)",
+      "alturaPx": 900,
+      "fondo": "color-mix(desk 55 %) = oklab(0.94015 0 0 / 0.55) con backdrop-filter blur(26px) saturate(1.3)",
+      "contenido": "Capa cdp-launch de 1440×900 con buscador de 220×26 px y 12 apps de 72×72 px (radio 18 px) con etiqueta: Todo List, Content Manager, PWA Journal, Bakery Site, Studio Portfolio, Florist, Bow & Co., Sneaker Drop, Candle Shop, SaaS Launch, App Waitlist, Event Page. Rejilla de minmax(110px, 1fr), ancho máximo 860 px.",
+      "medios": "12 SVG de app",
+      "comportamiento": "Entra con cdp-zoom (0,28 s, scale 1.06→1) y cada app con cdp-pop (0,35 s). No es una ventana: no tiene semáforo, cubre todo y se cierra con el propio botón o con Escape.",
+      "interaccion": "Clic en app para abrir; hover escala el arte a 1,06 y :active a 0,94 (declarado). A 390×844 pasa a 2 columnas de 161 px.",
+      "textos": "Todo List · Content Manager · PWA Journal · Bakery Site · Studio Portfolio · Florist · Bow & Co. · Sneaker Drop · Candle Shop · SaaS Launch · App Waitlist · Event Page",
+      "porQueFunciona": "El launchpad es una capa de 1440 × 900 px al 55 % con blur 26 px y saturate 1,3, doce apps de 72 × 72 px con radio 18 en rejilla minmax(110px, 1fr) y ancho máximo 860: no es una ventana, es otra pantalla. Entra con scale 1.06 → 1 en 280 ms y cada app con un pop de 350 ms. Receta: la capa translúcida. Defecto: doce destinos ficticios diluyen los seis que importan. Receta: la capa translúcida. Defecto: doce destinos diluyen los seis que importan."
+    },
+    {
+      "nombre": "Spotlight (panel de búsqueda)",
+      "alturaPx": 297,
+      "fondo": "color-mix(blanco 86 %) con backdrop-filter blur(28px) saturate(1.5), radio 12 px",
+      "contenido": "Panel flotante de 560×297 en (440,126), alineado arriba con padding-top 14cqh. Campo de búsqueda de 46 px de alto a 19 px peso 300 y lista de resultados con icono de 20×20, nombre y tipo a la derecha.",
+      "medios": "0 imágenes; iconos de 20×20 inline",
+      "comportamiento": "Entra con cdp-fade (0,16 s, translateY 4px); el fondo es una capa cdp-spot-wrap transparente que ocupa toda la pantalla y captura el clic de cierre. Se abre con el botón o con Cmd/Ctrl+K.",
+      "interaccion": "Filtra al escribir y se navega con flechas (ArrowUp/ArrowDown en el listener); Escape cierra.",
+      "textos": "resultados de proyectos y secciones (Todo List, Content Manager, PWA Journal…)",
+      "porQueFunciona": "La búsqueda se trata como control de sistema: panel de 560 × 297 px al 86 % con blur 28 px y saturate 1,5, campo de 46 px de alto a 19 px y peso 300. Se abre con Cmd/Ctrl+K o con el botón, filtra al escribir, se navega con flechas y Escape lo cierra. Con radio 12 px es el elemento más desenfocado del conjunto y aun así sobra legibilidad. Receta: la búsqueda como control de sistema."
+    },
+    {
+      "nombre": "Menú contextual del escritorio",
+      "alturaPx": 149,
+      "fondo": "color-mix(blanco 85 %) con backdrop-filter blur(20px), radio 8 px",
+      "contenido": "Caja de 190×149 en el punto del clic, con 5 entradas de 24 px: «Get Info…», «Show All Work», «Clean Up», «Change Wallpaper», «New Message…».",
+      "medios": "0 imágenes",
+      "comportamiento": "Entra con cdp-fade 0,12 s. z-index 9500, por debajo de las capas (9800) y por encima de las ventanas.",
+      "interaccion": "Cada entrada con hover/focus en granate con texto blanco (declarado); Escape lo cierra.",
+      "textos": "Get Info… · Show All Work · Clean Up · Change Wallpaper · New Message…",
+      "porQueFunciona": "Clic derecho en zona vacía y aparece una caja de 190 × 149 px con cinco entradas de 24 px sobre blanco al 85 % y blur 20 px: replicar el gesto del sistema es lo que convierte la metáfora en escritorio. Entra en 120 ms y Escape la cierra. El problema es de alcance: cinco entradas de menú en un portafolio de seis carpetas compiten con las carpetas mismas. Receta: replicar el gesto del sistema. Defecto: cinco entradas compiten con las carpetas."
+    }
+  ]
+}

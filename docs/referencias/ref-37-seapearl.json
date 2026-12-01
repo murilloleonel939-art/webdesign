@@ -1,0 +1,155 @@
+{
+ "slug": "seapearl",
+ "url": "https://seapearl.pixcelsthemes.com/",
+ "capturada": true,
+ "valoresMedidos": "Página de 9.767 px en escritorio (1440×900) y 11.113 px en móvil (390×844). body y html en rgb(255,255,255). Jerarquía: 12 H1, 57 H2, 7 H3 y 0 H4. Los H1 miden 89 px, en «Libre Caslon Display» serif, en blanco, y se repiten porque son diapositivas de un carrusel. Tipografía: titulares de 89 px con interlineado de 100,04 px y peso 400; cuerpo Poppins de 16 px con interlineado de 30 px. Las dos fuentes aparecen loaded. Contenedor de 1.296 px con 0 px de padding lateral. Enlaces: 194 en total, 1 con href vacío, 15 con «#», 0 con javascript: y 1 externo. Medios: 108 imágenes, 2 iframes, 84 SVG, 0 vídeos video y 0 canvas. 11 scripts (jQuery 3.6.0, wow.min.js, slick, swiper, moment, daterangepicker, lightgallery) y 9 hojas de estilo. Formulario de reserva .cs_form.cs_style_4 de 1.296×107 px sobre rgb(170,132,83), con campos de 150×47 px y 170×47 px. Bloque .cs_video_block de 1.440×670 px a 2.688 px de scroll. .cs_video_popup de 390×900 px. Paleta: blanco rgb(255,255,255), gris cálido rgb(247,247,245), acento rgb(170,132,83) y negro rgb(27,27,27) en pie y menú móvil.",
+ "tipoDePagina": "Plantilla HTML de hotel-resort de lujo para Envato. URL https://seapearl.pixcelsthemes.com/. Título «SaePearl - Resort & Hotel HTML Template». No trae meta description, ni og:image, ni og:title, ni twitter:image. Sí trae favicon. Medida el 30-nov con Chromium 1255 por CDP en 1440×900 y 390×844. Es una sola página larga: 9.767 px en escritorio y 11.113 px en móvil. Fondo blanco puro rgb(255,255,255) en body y html. No hay precios ni pasarela de pago: el formulario es de reserva y no muestra importe. Los 12 H1 son diapositivas repetidas de un carrusel, no titulares únicos. Es la plantilla con menos enlaces muertos de las analizadas: 1 href vacío y 15 con «#» sobre 194.",
+ "funcion": {
+  "informar": "Peso alto. 57 H2 y 7 H3 sostienen el contenido. Nombres de habitación: «Deluxe Room», «Standard Room» y «Superior Room», 6 veces cada uno. «Carlo Basile» y «Restaurant & Bar» salen como H2. 108 imágenes y 84 SVG enseñan el producto.",
+  "captarClientes": "Peso alto. Formulario de reserva real en el héroe: 1.296×107 px sobre rgb(170,132,83), con campos de 150×47 px y 170×47 px. 194 enlaces y solo 1 vacío, récord entre las plantillas medidas.",
+  "mostrarYVender": "Peso medio. Bloque de vídeo de 1.440×670 px y lightbox .cs_video_popup de 390×900 px, pero 0 vídeos video y 0 canvas. No hay tarifas, ni carrito, ni checkout.",
+  "pesoReal": "Manda captar: el formulario está en el héroe, en la primera pantalla. Informar va segundo por volumen, con 57 H2. Vender no cierra: 0 precios y 0 pasarela. Los 12 H1 duplicados del carrusel gastan la jerarquía en repetir 2 textos."
+ },
+ "textos": {
+  "h1": "12 H1 a 89 px, serif, en blanco, alternando solo 2 textos: «Welcome to Our Luxurious Hotel & Resort» y «Greetings from Our Opulent Hotel & Resort».",
+  "h2": "57 H2. «Your Every Hotel Need, Met with Our Diverse Services.» a 89 px. «For Exclusive Offers and Updates Subscribe Our SeaPearl» a 89 px. «SEAPEARL» en el bloque de vídeo. «Contact Us» en el pie. «Deluxe Room», «Standard Room» y «Superior Room», 6 veces cada uno. «Carlo Basile» y «Restaurant & Bar».",
+  "h3": "7 H3 repartidos por la página. La medición no recogió sus textos literales, solo el recuento.",
+  "h4": "0 H4 en toda la página: la jerarquía se queda en tres niveles.",
+  "formularioCTA": "Formulario .cs_form.cs_style_4 en el héroe: 1.296×107 px, fondo rgb(170,132,83), campos desplegables de 150×47 px y 170×47 px.",
+  "recuento": "12 H1, 57 H2, 7 H3 y 0 H4. Total: 76 titulares en la página."
+ },
+ "sectores": "El sitio sirve a tres sectores. Primero, hotel-resort de lujo: la plantilla entera está construida sobre esa promesa, con formulario de reserva, servicios y testimonios. Segundo, alquiler vacacional premium y villas con encanto: el mismo esquema de reserva directa funciona sin cambios y el tono sereno encaja. Tercero, restaurantes y beach clubs de gama alta: el bloque de vídeo y la galería de ambiente ya están resueltos y solo piden cambiar el contenido. Los tres comparten una necesidad: vender una estancia, no un producto. El visitante decide con imágenes y con una reserva a un clic. La plantilla cubre ese recorrido de principio a fin sin añadir piezas nuevas, y por eso los tres sectores encajan sin rediseño.",
+ "sectoresMotivo": "Los tres sectores salen del propio contenido medido, no de una suposición. El formulario de reserva de 1.296×107 px en rgb(170,132,83) dentro del héroe de 873 px confirma que el objetivo es la reserva directa, y eso descarta sectores sin reserva: tiendas, SaaS y medios viven de otra conversión. El testimonio «Carlo Basile» en la sección 6 y la sección 7 con «Your Every Hotel Need, Met with Our Diverse Services.» hablan de servicio y de estancia, así que un restaurante o un beach club entran por esa misma puerta. El bloque de vídeo con el rótulo «SEAPEARL» vende ambiente, no catálogo. Por eso quedan fuera portafolios, agencias y producto físico: no tienen reserva, ni servicios, ni ambiente que mostrar, y las once secciones se quedarían vacías de sentido.",
+ "composicion": "Once bloques en este orden: héroe de 873 px con reserva y H1 de 89 px, gris cálido de 741 px, carrusel de 1.074 px con flechas de 50×60 px, vídeo de 670 px, bloque transparente de 1.077 px, gris cálido de 910 px con el testimonio, servicios de 942 px, imagen de fondo de 1.074 px, gris cálido de 1.177 px, suscripción de 597 px y pie negro de 632 px. El peso visual está arriba y abajo: el héroe con el formulario naranja abre y el pie oscuro cierra la página. El gris rgb(247,247,245) se repite tres veces y es el único separador, sin bordes ni líneas. Lo que rompe el ritmo es el bloque de vídeo de 2.688 px: corta la alternancia crema-gris con una pieza distinta, y el carrusel hace lo mismo con sus flechas blancas translúcidas sobre imagen.",
+ "reticula": "Contenedor de 1.296 px de ancho con 0 px de padding lateral sobre un viewport de 1.440 px. Son el 90 % del ancho: retícula ancha, casi a sangre, no una caja centrada estrecha. La página mide 9.767 px en escritorio y 11.113 px en móvil. Cabecera de 100 px, `.cs_site_header` con `cs_style_1 cs_transparent_header cs_sticky_header`, fondo rgba(0,0,0,0.1) y position fixed. Tipografía: «Libre Caslon Display» serif de 89 px con interlineado de 100,04 px, proporción 1,12 y peso 400; cuerpo Poppins de 16 px sobre 30 px, proporción 1,87. Ambas familias cargan. Paleta: blanco, gris cálido rgb(247,247,245), marrón-dorado rgb(170,132,83) como único acento y negro rgb(27,27,27) en pie y menú móvil. Hay además un `.cs_video_popup` de 390×900 oculto.",
+ "tipografia": "Titulares en «Libre Caslon Display», serif, a 89 px con interlineado de 100,04 px, proporción 1,12 y peso 400, en blancos sobre foto. El cuerpo va en Poppins a 16 px con 30 px de interlineado, proporción 1,87. Las dos familias cargan de verdad: la prueba por ancho de una misma cadena da 249 px con la familia declarada frente a 300 px con una inexistente, y document.fonts marca Libre Caslon Display y Poppins como loaded en varias variantes. También cargan Font Awesome 6 Brands y Free; quedan unloaded Font Awesome 5, FontAwesome 4, swiper-icons y lg de lightgallery. El contenedor mide 1.296 px, el 90 % del viewport de 1.440, con 0 px de padding lateral.",
+ "color": "Blanco rgb(255,255,255) de fondo, gris cálido rgb(247,247,245) en tres bloques alternos y marrón-dorado rgb(170,132,83) como único acento, usado en el formulario de reserva y en detalles de icono. El negro rgb(27,27,27) aparece en el pie y en el panel del menú móvil. Dos velos sobre la cabecera: rgba(0,0,0,0.1) cuando es transparente y rgba(0,0,0,0.8) cuando se oculta. Son tres neutros más un solo metal: no hay ningún color frío en toda la página, y el acento nunca se usa como fondo de sección completa.",
+ "detalle": [
+  "1. 12 H1 en una sola página: cada diapositiva del carrusel lleva el suyo y solo hay dos textos alternándose.",
+  "2. 57 H2, entre ellos «Deluxe Room», «Standard Room» y «Superior Room», repetidos seis veces cada uno.",
+  "3. 0 H4 en todo el documento.",
+  "4. 194 enlaces con solo 1 `href=\"\"`: la plantilla más limpia de enlaces muertos de las analizadas.",
+  "5. Sin meta description, sin og:image y sin og:title.",
+  "6. Formulario de reserva real de 1.296×107 px dentro del héroe, sobre rgb(170,132,83).",
+  "7. 99 `@keyframes` definidos en las hojas de estilo.",
+  "8. Animaciones de entrada tipo wow `fadeInUp` de 0,8 s con 0,2 s de retardo.",
+  "9. Una animación `rotate` de 15 s en estado `paused`.",
+  "10. Cabecera fixed que se oculta entre 120 y 130 px de scroll, con top −110 y fondo rgba(0,0,0,0.8).",
+  "11. Menú móvil de 390×844 en rgb(27,27,27) sin ninguna transición: abre en un solo fotograma.",
+  "12. Ese mismo menú móvil no bloquea el scroll del fondo."
+ ],
+ "medios": "108 imágenes, 0 vídeos, 0 canvas, 84 elementos SVG inline, 0 picture y 2 iframes de vídeo. Carga 11 scripts (jQuery 3.6.0, wow.min.js, slick, swiper, moment, daterangepicker, lightgallery y otros) y 9 hojas de estilo. El bloque de vídeo .cs_video_block mide 1.440×670 px y está colocado a 2.688 px de altura, con un lightbox .cs_video_popup de 390×900 px. El carrusel de habitaciones usa flechas slick de 50×60 px semitransparentes.",
+ "interaccion": "El héroe usa un swiper con 12 diapositivas, autoplay declarado de 3.000 ms, transición de 1.000 ms y bucle activo. Medidos 15 cambios en 60 s, con intervalos entre 3.997 y 4.102 ms y media de 4.064 ms; el intervalo real es delay más speed. En móvil el autoplay es inestable: en 2 de 3 pasadas de 60 s no se movió ninguna diapositiva. Hay cuatro carruseles slick con 15, 15, 7 y 15 diapositivas que no avanzan solos porque su autoplay vale 0; llevan flechas de 50x60 px y puntos de paginación. Existe un lightbox de vídeo de 390x900 px y lightgallery está instalada. No hay contadores numéricos en ninguna sección. El hover está declarado en los controles pero no se confirmó en vivo.",
+ "movimiento": "Se definieron 99 @keyframes distintos en las hojas de estilo. Las entradas tipo wow fadeInUp duran 0,8 s con ease y 0,2 s de retardo, y mantienen animation-name: none hasta que el bloque entra en vista. En reposo corren 2 animaciones: una de opacidad y top de 900 ms con 900 ms de retardo, más una rotate de 15.000 ms en estado paused. No hay parallax: cero fondos con background-attachment: fixed. El héroe lleva la clase cs_parallax_slider, pero lo que se mueve son las diapositivas y no el fondo. prefers-reduced-motion se ignora casi por completo: con reduce emulado y recarga sigue habiendo 1 animación activa.",
+ "navegacion": "El header es position: fixed de 100 px de alto, con las clases cs_site_header cs_style_1 cs_transparent_header cs_sticky_header y fondo rgba(0,0,0,0.1). Entre 120 y 130 px de scroll pasa de top 0 con fondo transparente a top -110 con fondo rgba(0,0,0,0.8) y añade la clase cs_gescout_sticky. Reaparece con el primer paso hacia arriba desde cualquier altura, comprobado bajando de 3.000 a 2.900 px. La clase sticky se retira al bajar de unos 100 px. Medido en los puntos 0, 10, 50, 100, 200, 400, 800, 1.200, 2.000, 3.000 y 5.000 px y también a la vuelta. En móvil de 390x844 el disparador es un span.cs_menu_toggle de 30x27 px situado en (348,27), sin aria-expanded, sin aria-controls, sin aria-label, sin role y sin tabindex. Abre un ul.cs_nav_list.cs_active fijo de 390x844 px, fondo rgb(27,27,27), overflow auto. El panel no tiene transición: pasa de left -390 a left 0 en un fotograma, 0 ms y sin transitionend; solo anima la X del icono, 0,2 s declarados y 199 ms medidos. El segundo toque cierra el panel, Escape no lo cierra y no hay botón de cierre. No bloquea el scroll del fondo: el body se desplazó 1.000 px con el panel abierto. Contiene 8 enlaces, 36 ítems y 4 submenús.",
+ "secciones": [
+  {
+   "nombre": "Cabecera fija cs_site_header",
+   "alturaPx": 100,
+   "fondo": "rgba(0,0,0,0.1) sobre la foto del héroe, position fixed",
+   "contenido": "Menú principal y logo superpuestos al héroe; se oculta al bajar y reaparece al subir.",
+   "porQueFunciona": "La cabecera fija cs_site_header mide 100 px y flota sobre el héroe con rgba(0,0,0,0.1). Entre 120 y 130 px de scroll salta a top -110 y rgba(0,0,0,0.8) con la clase cs_gescout_sticky, y vuelve con el primer gesto de subida desde 3.000 px. Receta: barra que se retira al bajar y regresa al subir. Defecto: el disparador móvil va sin aria y Escape no cierra."
+  },
+  {
+   "nombre": "Héroe con formulario de reserva",
+   "alturaPx": 873,
+   "fondo": "Transparente sobre imagen a sangre",
+   "contenido": "H1 de 89 px «Welcome to Our Luxurious Hotel & Resort» y formulario de reserva de 1.296×107 px en rgb(170,132,83).",
+   "porQueFunciona": "El héroe de 873 px pone el H1 a 89 px en blanco sobre la foto y, debajo, un formulario de reserva de 1.296×107 px sobre rgb(170,132,83), con desplegables de 150×47 y 170×47. La reserva entra en la primera pantalla y por eso manda captar sobre informar. Receta: formulario de tres campos dentro del héroe. Defecto: el mismo titular se repite en 12 H1 de carrusel."
+  },
+  {
+   "nombre": "Banda gris cálido cs_gray_bg",
+   "alturaPx": 741,
+   "fondo": "rgb(247,247,245)",
+   "contenido": "Texto «Curated to match your preferences and desires…».",
+   "porQueFunciona": "La banda gris cálido de 741 px abre el cuerpo con rgb(247,247,245) y una sola frase, «Curated to match your preferences and desires…», sin borde ni filete. Ese gris se repite en tres bloques y es el único separador de una página de 9.767 px, así que da ritmo sin gastar líneas. Receta: alternancia de fondo como separador único. Defecto: el bloque no lleva titular propio."
+  },
+  {
+   "nombre": "Carrusel de habitaciones",
+   "alturaPx": 1074,
+   "fondo": "Transparente",
+   "contenido": "Diapositivas de habitación con flechas slick de 50×60 px en rgba(255,255,255,0.5).",
+   "porQueFunciona": "El carrusel de habitaciones ocupa 1.074 px y se apoya en flechas slick de 50×60 px en rgba(255,255,255,0.5); hay cuatro carruseles con 15, 15, 7 y 15 diapositivas y su autoplay vale 0. Las fotos hacen la venta, pero el avance queda en manos del visitante. Receta: flechas translúcidas sobre imagen. Defecto: cuatro carruseles que no avanzan solos."
+  },
+  {
+   "nombre": "Bloque de vídeo cs_video_block",
+   "alturaPx": 670,
+   "fondo": "Vídeo a sangre de 1.440×670 px con lightbox",
+   "contenido": "Rótulo «SEAPEARL» sobre el vídeo.",
+   "porQueFunciona": "El bloque de vídeo cs_video_block mide 1.440×670 px a 2.688 px de scroll, ocupa el ancho entero y lleva el rótulo «SEAPEARL» y un lightbox de 390×900 px. Es la única pieza que rompe la alternancia crema-gris y el único gesto de ambiente de la página. Receta: banda de vídeo a sangre con lightbox. Defecto: 0 elementos video y 0 canvas: el vídeo es promesa."
+  },
+  {
+   "nombre": "Banda testimonial cs_gray_bg",
+   "alturaPx": 910,
+   "fondo": "rgb(247,247,245)",
+   "contenido": "Testimonio firmado por «Carlo Basile».",
+   "porQueFunciona": "La banda testimonial de 910 px vuelve al gris cálido y firma la cita con «Carlo Basile» como H2, sin foto ni cargo medido. Da prueba humana a mitad de página, entre el vídeo y los servicios, y repite el mismo fondo de las otras dos bandas para no competir. Receta: testimonio firmado en banda propia. Defecto: el H2 se gasta en un nombre propio."
+  },
+  {
+   "nombre": "Bloque de servicios",
+   "alturaPx": 942,
+   "fondo": "Transparente",
+   "contenido": "«Your Every Hotel Need, Met with Our Diverse Services.».",
+   "porQueFunciona": "El bloque de servicios de 942 px se anuncia con «Your Every Hotel Need, Met with Our Diverse Services.» a 89 px, el mismo tamaño del H1, sobre fondo transparente. La escala iguala titular y rótulo de sección, de modo que la lectura no distingue portada de catálogo. Receta: rótulo de sección al tamaño del héroe. Defecto: 0 H4 y tres nombres de habitación repetidos seis veces."
+  },
+  {
+   "nombre": "Bloque con imagen de fondo",
+   "alturaPx": 1074,
+   "fondo": "Imagen de fondo",
+   "contenido": "Contenido superpuesto a la imagen; sin rótulo medido.",
+   "porQueFunciona": "El bloque con imagen de fondo de 1.074 px devuelve la foto a sangre justo después del texto de servicios, con contenido superpuesto y sin rótulo medido. Repite la altura del carrusel y devuelve el peso visual a la imagen, que es lo que vende la estancia. Receta: foto a sangre como pausa entre dos bloques de texto. Defecto: la ficha no recoge qué dice lo superpuesto."
+  },
+  {
+   "nombre": "Banda gris cálido cs_gray_bg",
+   "alturaPx": 1177,
+   "fondo": "rgb(247,247,245)",
+   "contenido": "Bloque de contenido sobre gris cálido; sin rótulo medido.",
+   "porQueFunciona": "La banda gris cálido de 1.177 px es el bloque más alto del cuerpo y el tercer uso de rgb(247,247,245), sin rótulo medido. Su altura sostiene la respiración antes de la suscripción y del pie, y confirma que el gris hace de compás en toda la página. Receta: banda de relleno larga antes del cierre. Defecto: 1.177 px sin titular medido no se pueden juzgar."
+  },
+  {
+   "nombre": "Bloque de suscripción",
+   "alturaPx": 597,
+   "fondo": "Transparente",
+   "contenido": "«For Exclusive Offers and Updates Subscribe Our SeaPearl».",
+   "porQueFunciona": "El bloque de suscripción de 597 px estrena el titular «For Exclusive Offers and Updates Subscribe Our SeaPearl» a 89 px sobre fondo transparente, sin campos medidos en la ficha. Cierra el cuerpo con una llamada suave después de tres bandas de imagen y texto. Receta: captación de correo al final del recorrido. Defecto: el titular repite el nivel del H1 y el formulario no se midió."
+  },
+  {
+   "nombre": "Pie cs_footer",
+   "alturaPx": 632,
+   "fondo": "rgb(27,27,27)",
+   "contenido": "«Contact Us» y cierre del sitio.",
+   "porQueFunciona": "El pie cs_footer de 632 px cierra en rgb(27,27,27), el único negro de la página, con «Contact Us» como H2 y sin columnas de enlace medidas. El contraste con el blanco del cuerpo marca el final sin filete, y el negro coincide con el panel del menú móvil. Receta: pie oscuro de una sola columna. Defecto: 15 de los 194 enlaces van con «#»."
+  }
+ ],
+ "defectos": [
+  "1. 12 etiquetas H1 en la misma página: cada diapositiva del carrusel lleva la suya y solo hay dos textos alternándose.",
+  "2. 57 H2 y ningún H4; «Deluxe Room», «Standard Room» y «Superior Room» se repiten seis veces cada uno.",
+  "3. Sin meta description y sin og:image, og:title ni twitter:image.",
+  "4. 15 enlaces con href=\"#\" de 194; el resto apunta a destinos reales.",
+  "5. Los 4 carruseles slick no avanzan solos porque su autoplay vale 0.",
+  "6. El autoplay del héroe es inestable en móvil: en 2 de 3 pasadas de 60 s no se movió ninguna diapositiva.",
+  "7. El menú móvil no tiene ninguna transición: salta en un fotograma.",
+  "8. El menú móvil no bloquea el scroll del fondo: el body se desplazó 1.000 px con el panel abierto.",
+  "9. El disparador del menú no tiene aria-expanded, aria-controls, aria-label, role ni tabindex.",
+  "10. Escape no cierra el menú móvil y no hay botón de cierre propio.",
+  "11. 99 @keyframes definidos en las hojas de estilo.",
+  "12. prefers-reduced-motion ignorado casi del todo: 1 animación sigue con reduce emulado.",
+  "13. Se cargan Font Awesome 6 Brands y Free mientras Font Awesome 5, FontAwesome 4, swiper-icons y lg quedan unloaded sin uso.",
+  "14. El contenedor mide 1.296 px de 1.440 (el 90 %) con 0 px de padding lateral, lo que deja titulares de 89 px casi a sangre.",
+  "15. El titular de sección es también H1 cuando debería ser H2."
+ ],
+ "queNosFalta": [
+  "Receta que el generador no cubre y aquí sí está: la cabecera que se oculta al bajar y reaparece con el primer gesto de subida.",
+  "Receta no cubierta: a 120-130 px de scroll la cabecera pasa a top -110, fondo rgba(0,0,0,0.8) y clase cs_gescout_sticky, y vuelve desde cualquier altura al subir.",
+  "Receta no cubierta: formulario de reserva flotante de 1.296×107 px en rgb(170,132,83) sobre la foto del héroe.",
+  "Receta no cubierta: alternancia de fondo gris cálido rgb(247,247,245) como único separador entre bloques, sin bordes ni líneas.",
+  "Receta no cubierta: pareja tipográfica serif de 89 px sobre foto con cuerpo sans de 16/30 px.",
+  "Receta no cubierta: paleta de tres neutros y un solo metal (blanco, gris cálido y negro con rgb(170,132,83) de acento).",
+  "Receta no cubierta: bloque de vídeo a sangre de 1.440×670 px con lightbox.",
+  "Carencia del generador a cubrir mejor que aquí: un solo H1 por página y jerarquía H2 correcta en titulares de sección.",
+  "Carencia del generador a cubrir mejor que aquí: menú móvil con transición real, bloqueo del scroll del fondo y cierre con Escape y botón propio.",
+  "Carencia del generador a cubrir mejor que aquí: carruseles que de verdad avanzan solos, con autoplay estable también en móvil.",
+  "Carencia del generador a cubrir mejor que aquí: respetar prefers-reduced-motion y no cargar familias de iconos que luego quedan sin uso.",
+  "Carencia del generador a cubrir mejor que aquí: contenedor con padding lateral que evite titulares de 89 px a sangre."
+ ]
+}

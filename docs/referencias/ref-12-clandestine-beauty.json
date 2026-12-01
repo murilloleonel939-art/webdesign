@@ -1,0 +1,355 @@
+{
+  "slug": "clandestine-beauty",
+  "url": "https://clandestine-beauty-salon-landing-page.netlify.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing",
+  "funcion": {
+    "informar": "Horario, dirección, teléfono, FAQ y descripción de cada servicio con precio y duración en el propio flujo de la página.",
+    "captar": "Botones «Schedule Visit» y «Book Appointment» repetidos en héroe y en la sección de maestros; formulario de reserva implícito.",
+    "mostrar": "Servicios en lista editorial, maestros con retrato grande, testimonios con foto y tienda con productos en rejilla de 4 columnas.",
+    "vender": "Precios visibles por servicio (\"$65 · 60 min\") y tienda con precio tachado y rebajado (\"$28 $19\").",
+    "peso": "Mostrar domina: la mayor parte del recorrido son retratos, servicios y testimonios; la captación se concentra en el héroe y en el pie de sección."
+  },
+  "textos": {
+    "titular": "Unleash Your Glow (palabra rotatoria en bloque morado: Glow, Elegance, Beauty, Confidence, Style, Charm)",
+    "gancho": "Promete transformación y cuidado de lujo: \"bring out the best version of you\", \"the true luxury of feeling and looking fabulous\".",
+    "cta": [
+      "Schedule Visit",
+      "Explore Services",
+      "Show More",
+      "Previous",
+      "Next",
+      "Book Appointment"
+    ],
+    "pruebaSocial": "Valoraciones flotantes en el héroe (Naomi Bright 4.8, Hannah Miller 5.0) y bloque de testimonios de cliente frecuente.",
+    "cierre": "Pie de página con navegación, horario de apertura, contacto y dirección; sin bloque de cierre comercial propio."
+  },
+  "sectores": [
+    "belleza"
+  ],
+  "sectoresMotivo": "Servicios de peluquería, manicura, faciales y tienda de cosmética; el modal «Disclaimer» se cerró con clic físico de DevTools Protocol: primero la casilla «I acknowledge…» (habilita el botón) y después «Continue».",
+  "composicion": {
+    "secciones": [
+      "Héroe con titular rotatorio y retrato a la derecha",
+      "Servicios (lista con precio y duración)",
+      "Maestros (ficha grande con carrusel Previous/Next)",
+      "Testimonios (foto en marco apilado y texto)",
+      "Tienda (rejilla de 4 productos)",
+      "FAQ (acordeón de cuatro preguntas)",
+      "Pie con horario, contacto y navegación"
+    ],
+    "rasgos": [
+      "Carril de navegación sticky centrado (58 px de alto, ancho 1387 px) con iconos y pestaña de acento morado para la sección activa",
+      "Fondo negro #000 con secciones alternas #0a0a0a sin separadores visibles",
+      "Retratos sin recorte, a gran tamaño, con etiquetas flotantes de valoración"
+    ],
+    "ritmo": "Secciones de 80 px de padding vertical con alturas de 625 a 1145 px; ritmo lento y alterno entre bloque de texto y bloque visual."
+  },
+  "reticula": {
+    "columnas": 4,
+    "margenPx": 47,
+    "medidaCh": 80,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Open Sans 700 (declarada; medida: 'Open Sans' y 'Open Sans Fallback' cargadas)",
+      "cuerpo: Open Sans 400 (declarada; medida: 'Open Sans' y 'Open Sans Fallback' cargadas)"
+    ],
+    "tamanosPx": [
+      63,
+      35.4,
+      30,
+      22,
+      20,
+      18.8,
+      18.1,
+      16,
+      14
+    ],
+    "razonDeEscala": 1.78,
+    "pesos": [
+      300,
+      400,
+      700
+    ],
+    "tracking": "Titular H1 con -1,575 px (≈ -0,025 em); H2 con -0,885 px (≈ -0,025 em); el resto en normal."
+  },
+  "color": {
+    "fondo": "#000000",
+    "tinta": "#fafafa",
+    "acentos": [
+      "#8d43f4 (acento morado: bloques, precios, pestaña de navegación)"
+    ],
+    "neutros": "Texto secundario #aaaaaa; bordes #242424; fondo de sección alterna #0a0a0a; fondo de marco #1c1c1c.",
+    "estrategia": "Negro casi puro con un único acento morado saturado que marca precio, palabra del titular y estado activo."
+  },
+  "detalle": [
+    "Botón primario: fondo #fafafa, texto #000, radio 8 px, padding 12×24 px, alto 46 px.",
+    "Botón secundario: sin relleno, borde 1 px #242424, radio 8 px, padding 12×24 px, alto 46 px.",
+    "Bloque de palabra del titular: fondo #8d43f4, radio 8 px, padding 4×12 px, alto 93 px.",
+    "Sombra en acento morado: 0 8px 25px -5px rgb(141,67,244).",
+    "Sombras de tarjeta: 0 2px 16px rgba(0,0,0,0.08) y 0 10px 15px -3px rgba(0,0,0,0.1).",
+    "Radios medidos: 8 px (botones), 12 px, 18 px, 20 px, 24 px, 50 % (botones circulares)."
+  ],
+  "movimiento": {
+    "tipo": "reveal-y-rotacion-css",
+    "libreria": "ninguna (sin gsap, motion, lenis, swiper ni embla en window; animaciones por @keyframes CSS y Tailwind)",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "Palabra rotatoria del titular (bucle de 6 palabras)",
+        "disparo": "intervalo",
+        "propiedad": "contenido y entrada letra a letra (animación de opacidad/transform por letra)",
+        "duracionMs": 2500,
+        "curva": "ease (no confirmada)",
+        "retardoEntreMs": 3000
+      },
+      {
+        "que": "Animación de entrada del héroe (fadeIn, 2000 ms, 1 iteración)",
+        "disparo": "carga",
+        "propiedad": "opacity",
+        "duracionMs": 2000,
+        "curva": "no medida",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "Etiquetas flotantes de valoración en el héroe (float-left y float-slow, 6000 y 10000 ms, infinitas)",
+        "disparo": "carga",
+        "propiedad": "transform (translate)",
+        "duracionMs": 6000,
+        "curva": "no medida",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "Icono de ratón del héroe (wheel, 2000 ms)",
+        "disparo": "carga",
+        "propiedad": "transform",
+        "duracionMs": 2000,
+        "curva": "no medida",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "Transición del carril de navegación al hacer scroll (translateY −1 px a 12 px, sombra y fondo)",
+        "disparo": "scroll",
+        "propiedad": "transform (translateY), background, box-shadow, backdrop-filter",
+        "duracionMs": 200,
+        "curva": "ease-in-out",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "Barra de acento morada bajo el icono activo (44×5 px) — se desplaza entre secciones",
+        "disparo": "scroll",
+        "propiedad": "left (sin transición CSS confirmada)",
+        "duracionMs": 0,
+        "curva": "salto entre posiciones; transición no medida",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "Revelado de secciones al entrar en vista",
+        "disparo": "scroll",
+        "propiedad": "opacity/transform",
+        "duracionMs": 0,
+        "curva": "no detectado: opacity 1 y transform none en la sección de Masters a 0,12 s y 1,3 s",
+        "retardoEntreMs": 0
+      }
+    ],
+    "nota": "Se midieron 8 animaciones activas en la página con reduced-motion emulado (reducedMotion true aplica una regla de animate.css con duración de 1 ms). Movimiento de entrada por secciones: no hay animación de scroll detectada."
+  },
+  "queNosFalta": [
+    "Titular con palabra rotatoria en bloque de color (span con fondo #8d43f4, radio 8 px, alto 93 px) dentro del propio H1",
+    "Carril de navegación flotante centrado con iconos y pestaña de acento que marca la sección activa",
+    "Lista de servicios en filas con filete 1 px #242424, precio en morado a la derecha y duración debajo",
+    "Testimonios con imagen principal de radio 20 px 20 px 0 0 y fotos apiladas con rotación leve",
+    "Tienda en rejilla de 4 columnas de 145,47 px con gap 16 px y tarjetas de producto con precio base y precio de oferta"
+  ],
+  "medido": "en vivo, Chromium headless 1440×900 y 390×844; disclaimer cerrado con clic físico (casilla + Continue)",
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 21,
+      "aSangre": 0,
+      "enCaja": 21,
+      "porSeccion": {
+        "hero": 1,
+        "servicios": 0,
+        "maestros": 4,
+        "testimonios": 3,
+        "tienda": 6,
+        "nosotros": 4,
+        "faq": 0
+      },
+      "proporciones": [
+        0.87,
+        0.75,
+        1.1,
+        1.08,
+        1.07,
+        1,
+        0.92,
+        0.96,
+        1.76,
+        1.05
+      ],
+      "tratamiento": "Retratos y fotos de producto en caja con object-fit cover (maestros, testimonios, nosotros) o contain (héroe y producto, radio 12 px). Ninguna imagen ocupa el ancho completo del viewport.",
+      "lazy": true
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "modal",
+      "donde": "Pantalla de entrada «Disclaimer»",
+      "detalle": "Bloquea la página hasta marcar la casilla «I acknowledge…» (label con role checkbox); «Continue» (480×44) pasa de disabled (opacidad 0,6, pointer-events none) a activo. Medido: tras clic en la casilla, Continue queda habilitado y al pulsarlo el modal desaparece."
+    },
+    {
+      "tipo": "clic",
+      "donde": "Héroe, botones «Schedule Visit» y «Explore Services»",
+      "detalle": "Schedule Visit: fondo #fafafa, texto #000, 179×46, radio 8 px. Explore Services: fondo #000, texto #fafafa, 173×46. Ambos con texto medido, sin destino comprobado."
+    },
+    {
+      "tipo": "clic",
+      "donde": "Servicios, botón «Show More»",
+      "detalle": "Expande la lista de 4 a 10 servicios: la sección pasa de 898 px a 1585 px de alto. El botón cambia a «Show Less». Medido en vivo."
+    },
+    {
+      "tipo": "clic",
+      "donde": "Maestros, carrusel Previous / Next",
+      "detalle": "Next (145×46, radio 8 px) cambia de ficha: Aviva Mar → Sharon Katz → Mark Franklin. Previous y Book Appointment (307×46) presentes; no medido el destino de Previous."
+    },
+    {
+      "tipo": "clic",
+      "donde": "Testimonios, Previous / Next",
+      "detalle": "Medido: el nombre visible sigue en Talia Lewin tras pulsar Next; el carrusel no cambió de testimonio en esa medición (probable paginación no visible o retardo). No medido con certeza."
+    },
+    {
+      "tipo": "clic",
+      "donde": "FAQ, acordeón",
+      "detalle": "Cada fila es un div con cursor pointer, padding 16×20 px, altura mínima 56 px. Al pulsar «How can I reschedule my visit?» se abre la respuesta y la sección crece de 625 a 678 px."
+    },
+    {
+      "tipo": "rotacion",
+      "donde": "Titular del héroe, palabra en bloque morado",
+      "detalle": "Bucle de 6 palabras (Glow, Elegance, Beauty, Confidence, Style, Charm), cambia cada ~3 s con una entrada letra a letra. Clic sobre la palabra no la avanza (probado 4 veces)."
+    },
+    {
+      "tipo": "hover",
+      "donde": "Varias reglas CSS",
+      "detalle": "declarado, no confirmado en vivo: :hover en botones con color de fondo variable, hover de grupo para textos (#aaa) y brillo de tarjetas."
+    }
+  ],
+  "navegacion": {
+    "posicion": "sticky, centrada en el borde superior; top 0, z-index 40",
+    "alCargar": "Fondo transparente, borde 1 px rgba(255,255,255,0), sin sombra, padding 7 px vertical; icono de copo de nieve (SVG 32 px) y texto «Clandestine».",
+    "alDeslizar": "Tras scroll, translateY pasa de −1 px a 12 px; fondo transparente sin blur medido (backdrop-filter none en todas las lecturas de scroll 0–6197).",
+    "seccionActiva": "Barra morada 44×5 px bajo el icono de la sección visible; posiciones medidas: Hero x 506, Servicios x 570, Masters x 634, Testimonios x 698, Store x 762 (sigue a la sección en pantalla).",
+    "hover": "declarado, no confirmado en vivo.",
+    "movil": "390×844: nav sticky de 50 px de alto y 370 px de ancho; sin hamburguesa: solo logo y botón Language. No hay menú móvil desplegable.",
+    "cta": "No hay botón de reserva en el carril de navegación; el CTA está en el héroe (Schedule Visit) y en Masters (Book Appointment).",
+    "alturaPx": 58,
+    "fondo": "transparente (rgba 0,0,0,0) en todas las posiciones medidas",
+    "ancho": "1386,72 px (centrada, izquierda 27 px a 1440 px)"
+  },
+  "secciones": [
+    {
+      "nombre": "Héroe",
+      "alturaPx": 840,
+      "fondo": "transparente (#000 de la página)",
+      "contenido": "Titular «Unleash Your» + palabra rotatoria en bloque morado; párrafo de promesa; dos CTA; retrato y etiquetas flotantes.",
+      "medios": "1 imagen en caja (hero, object-fit contain, radio 12 px) y 2 SVG",
+      "comportamiento": "Entrada fadeIn; palabra rotatoria; etiquetas flotantes",
+      "interaccion": "Schedule Visit, Explore Services (clic medido, destino no comprobado)",
+      "textos": "Titular: «Unleash Your Glow»; CTA: «Schedule Visit», «Explore Services»",
+      "porQueFunciona": "Titular de 63 px con tracking -1,575 px y una palabra rotatoria dentro de un bloque #8d43f4 de radio 8 px y 93 px de alto: el acento no decora, sustituye texto. Los dos CTA de 46 px comparten radio 8 px y solo se distinguen por el relleno, así que la jerarquía la marca el contraste y no el tamaño. El retrato entra con un fadeIn de 2000 ms. Receta: el acento sustituye texto. Defecto: demasiado lento para el primer fotograma."
+    },
+    {
+      "nombre": "Servicios",
+      "alturaPx": 898,
+      "fondo": "#0a0a0a (sección alterna)",
+      "contenido": "Lista de cuatro servicios en filas (30 px título, 16 px descripción, precio 20 px morado 600, duración 14 px gris); botón Show More que expande a diez.",
+      "medios": "Sin imágenes ni SVG",
+      "comportamiento": "Lista editorial; expansión al clic (898 → 1585 px)",
+      "interaccion": "Show More / Show Less (clic medido)",
+      "textos": "Título «Services»; servicios: Hairdressing $65 · 60 min; Laser Hair Removal $110 · 75 min; Manicure $40 · 45 min; Facial $75 · 60 min; botón «Show More»",
+      "porQueFunciona": "Cuatro filas con filete de 1 px #242424, título de 30 px, precio de 20 px en morado y duración de 14 px en gris: la lista se lee como carta y no como tarjetas, y por eso 898 px no pesan. El botón Show More expande de cuatro a diez servicios y la sección pasa de 898 a 1585 px, así que el catálogo entero cabe en el flujo. Receta: precio y duración a la derecha, siempre en el mismo eje."
+    },
+    {
+      "nombre": "Maestros",
+      "alturaPx": 880,
+      "fondo": "transparente",
+      "contenido": "Ficha grande de maestro con retrato y carrusel de maestros.",
+      "medios": "4 imágenes (cover, lazy) y 2 SVG",
+      "comportamiento": "Carrusel Previous / Next",
+      "interaccion": "Next cambia de ficha: Aviva Mar → Sharon Katz → Mark Franklin (clic medido)",
+      "textos": "Título «Masters»; botones «Previous», «Next», «Book Appointment»",
+      "porQueFunciona": "Ficha grande de retrato con carrusel Previous / Next de 145 × 46 px: al pulsar Next pasa de Aviva Mar a Sharon Katz y a Mark Franklin, así que la prueba de oficio es navegable. Los cuatro retratos sin recorte ocupan 880 px y dan un peso que ninguna otra sección tiene. El fallo está en Book Appointment de 307 × 46 px: es el CTA más ancho del sitio y su destino no se comprobó. Receta: retratos sin recorte. Defecto: el CTA más ancho no tiene destino."
+    },
+    {
+      "nombre": "Testimonios",
+      "alturaPx": 792,
+      "fondo": "#0a0a0a (sección alterna)",
+      "contenido": "Testimonio con foto y texto; se muestra Talia Lewin y Naomi Bright en las lecturas de la medición.",
+      "medios": "3 imágenes (retrato en marco) y 2 SVG",
+      "comportamiento": "Carrusel Previous / Next (sin cambio visible en la lectura)",
+      "interaccion": "Previous / Next (clic medido; cambio no confirmado)",
+      "textos": "Título «Testimonials»; «Read the stories of people who trust us with their care…»",
+      "porQueFunciona": "Foto en marco apilado con radio 20 px arriba y cita sobre #0a0a0a, la banda alterna que separa sin filetes. El montón de fotos con rotación leve funciona, pero el carrusel no respondió: tras pulsar Next el nombre seguía en Talia Lewin, así que a 792 px el bloque promete navegación y entrega una sola historia. Eso no se copia: o gira de verdad o no hay flechas. Receta: foto en marco apilado con rotación leve. Defecto: o gira de verdad o no hay flechas."
+    },
+    {
+      "nombre": "Tienda",
+      "alturaPx": 1145,
+      "fondo": "transparente",
+      "contenido": "Rejilla de productos de 3 columnas (435,56 px, gap 16 px) en desktop y 2 columnas en la segunda rejilla medida; precio tachado y rebajado.",
+      "medios": "6 imágenes (producto, contain o cover) y 6 SVG",
+      "comportamiento": "Lista estática en rejilla",
+      "interaccion": "Ninguna medida en tarjetas (no hay CTA de compra visible)",
+      "textos": "Título «Store»; productos: Moisture Shampoo $28 $19; Smoothing Serum $38 $27; Hydrating Lotion $32 $21; Lavender Candle; Pearl Hand Cream; Essential Oil",
+      "porQueFunciona": "Las tarjetas de producto llevan precio base y precio rebajado, y ese tachado hace el trabajo de urgencia sin una cuenta atrás. A 1145 px es la sección más alta de la página y aun así la única que no pide nada: cero CTA de compra medidos, de modo que vende con la ficha y se queda en escaparate. Un producto sin botón es un catálogo, no una tienda. Receta: precio tachado como urgencia sin cuenta atrás. Defecto: cero CTA de compra: escaparate y no tienda."
+    },
+    {
+      "nombre": "Nosotros",
+      "alturaPx": 898,
+      "fondo": "#0a0a0a (sección alterna)",
+      "contenido": "Texto de historia de la marca: apertura en Miami en octubre de 2025.",
+      "medios": "4 imágenes y 0 SVG",
+      "comportamiento": "Texto estático",
+      "interaccion": "Ninguna",
+      "textos": "Título «About Us»",
+      "porQueFunciona": "Cuatro imágenes y texto de historia sobre la banda #0a0a0a, sin revelado al scroll: a 898 px es el bloque más convencional del recorrido y el único que cuenta de dónde viene la marca. Octubre de 2025 como fecha de apertura es el único dato duro. Receta: alternar banda y fondo sin filete. Defecto: cuatro fotos sin pie en una sección que no dice quién es quién."
+    },
+    {
+      "nombre": "FAQ",
+      "alturaPx": 625,
+      "fondo": "transparente",
+      "contenido": "Acordeón de cuatro preguntas: booking, payment, reschedule, gift cards.",
+      "medios": "0 imágenes y 4 SVG (iconos de acordeón)",
+      "comportamiento": "Acordeón: al pulsar una fila se expande su respuesta",
+      "interaccion": "Clic en fila (medido: se abre la respuesta de reschedule; sección 625 → 678 px)",
+      "textos": "Título «FAQ»; preguntas: «How far in advance should I book?», «What payment methods do you accept?», «How can I reschedule my visit?», «Do you offer gift cards?»",
+      "porQueFunciona": "Cuatro preguntas en filas de 56 px con relleno 16 × 20, cerradas por defecto: al abrir una, la sección crece de 625 a 678 px y el contenido empuja en lugar de flotar. Cuatro bastan para reserva, pago, cambio y tarjeta regalo, y ahí la brevedad es la decisión. El problema es el affordance: el icono no rota y el estado abierto solo se ve por la altura. Receta: cuatro preguntas bastan. Defecto: el icono no rota y el estado solo se ve por la altura."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 948,
+      "fondo": "transparente",
+      "contenido": "Marca, navegación, horario, contacto y dirección; créditos de plantilla.",
+      "medios": "Sin imágenes",
+      "comportamiento": "Estático",
+      "interaccion": "Enlaces de navegación (no visitados)",
+      "textos": "Horario: domingo–jueves 9:00–21:00; viernes 9:00–17:00; sábado cerrado. Teléfono (123) 456-7890. Dirección 123 Andrew Jackson St., Miami, FL 67133.",
+      "porQueFunciona": "El pie dedica 948 px a horario, teléfono, dirección y navegación: es el segundo bloque más alto de la página y el único donde se resuelve lo práctico. El horario —domingo a jueves 9:00-21:00, viernes 9:00-17:00, sábado cerrado— es el dato más buscado de un salón y aquí llega al final. El pie dobla en alto a la FAQ sin tener más que decir y eso desequilibra el cierre. Receta: lo práctico en un solo bloque. Defecto: el pie dobla en alto a la FAQ."
+    }
+  ],
+  "inventarioTecnico": {
+    "videos": 0,
+    "imagenes": 21,
+    "imagenesEager": 8,
+    "canvas": 0,
+    "svg": 31,
+    "iframes": 0,
+    "librerias": "ninguna de gsap, motion, lenis, swiper o embla en window; scripts Next.js y Tailwind",
+    "keyframes": "fadeIn, float-left, float-right, float-slow, wheel, spin, bounce, pulse, rubberBand, tada, zoomIn… (biblioteca animate.css completa)",
+    "animationTimeline": "no detectado",
+    "reducedMotion": "regla animate.css presente (animation-duration 1 ms); con reduced-motion emulado se midieron 8 animaciones activas"
+  }
+}

@@ -1,0 +1,483 @@
+{
+  "slug": "folder-tab-portfolio",
+  "url": "https://kedhar-components.pages.dev/#folder-tab-portfolio-template",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "portafolio",
+  "sectores": [
+    "despacho",
+    "neutro"
+  ],
+  "sectoresMotivo": "Portafolio de diseñadora con índice por carpetas, sin precios ni llamadas de compra; encaja con perfiles profesionales que muestran trayectoria y proyectos.",
+  "composicion": {
+    "secciones": [
+      "cabecera azul con mast y nav en pastilla",
+      "cover con palabra PORTFOLIO en contorno y bloque de autora",
+      "contents con carpetas apiladas",
+      "about con tarjetas de tres columnas",
+      "bandas de capítulos desplegables",
+      "footer"
+    ],
+    "rasgos": [
+      "hojas blancas de 1240 px con radio 26 px y sombra suave sobre fondo #eef0f4",
+      "pestañas de carpeta con esquinas invertidas de radio 12 px que asoman sobre la banda de color",
+      "bandas de capítulo de 74 px de alto apiladas con margen negativo de -16 px",
+      "tipografía de titular en mayúsculas de hasta 58 px con peso 800 y tracking 0.02em"
+    ],
+    "ritmo": "Alterna hojas blancas con bandas de color saturado (azul, verde, naranja, amarillo) que se pliegan; el ritmo lo marca la superposición vertical de carpetas, no el ancho de columna."
+  },
+  "reticula": {
+    "columnas": 4,
+    "margenPx": 44,
+    "medidaCh": 0,
+    "densidad": "normal",
+    "columnasContenidos": 3,
+    "anchoContenidoPx": 1152,
+    "hojaPx": 1240,
+    "separacionHojasPx": 28,
+    "nota": "medido: la hoja mide 1240 px con 44 px de relleno lateral (1152 px útiles) y 28 px de separación entre hojas; la retícula de obra es de 4 columnas de 271,5 px con 34/22 px de hueco, la de About de 3 columnas y la de Process de 1.2fr/1fr"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: ui-sans-serif (sistema)",
+      "cuerpo: ui-sans-serif (sistema)"
+    ],
+    "tamanosPx": [
+      9.5,
+      10.5,
+      12,
+      12.5,
+      13,
+      15,
+      16,
+      18,
+      20,
+      24,
+      26.4,
+      30,
+      34,
+      42.24,
+      44,
+      52,
+      58,
+      64,
+      78
+    ],
+    "razonDeEscala": 0,
+    "pesos": [
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900
+    ],
+    "tracking": "titulares de banda 0.02em; etiquetas de pestaña 0.08em en mayúsculas; subtítulos de carpeta 0.08em; mayúsculas de cabecera 0.06em"
+  },
+  "color": {
+    "fondo": "#eef0f4",
+    "tinta": "#1b2234",
+    "acentos": [
+      "azul #3a6cf4",
+      "verde #3cc84a",
+      "naranja #ff6a3d",
+      "amarillo #f3e7a6"
+    ],
+    "neutros": "cuatro grises azulados: #4a5268 texto suave, #8a91a3 texto apagado, #c6cad5 tinta fantasma, #e3e6ed filete; hojas en blanco #ffffff",
+    "estrategia": "Fondo gris azulado con hojas blancas y cada capítulo como un color de carpeta saturado; el color identifica la sección y el texto cambia a blanco o a tinta según el tono."
+  },
+  "detalle": [
+    "radio de hoja 26 px; radio de pestaña 12 px (8 px en pestañas mínimas); esquinas invertidas de 12 px con radial-gradient",
+    "sombra de hoja 0 1px 2px #1b223408 + 0 18px 40px -24px #1b223447",
+    "pastilla de nav: radio completo, sombra de color sobre fondo blanco translúcido",
+    "bordes de carpeta sin trazo; separación vertical entre bandas -16 px (las bandas se montan)",
+    "filete de banda con drop-shadow 0 -1px 0 #e3e6ed y 0 -8px 14px #1b22ed12",
+    "tipografía de pestaña en 12 px / 600, mayúsculas con 0.08em",
+    "cabecera de mast con banda azul de 14 px y pestaña azul con radio inferior derecho de 34 px",
+    "medido: esquinas invertidas de 12 px hechas con ::before/::after de 12x12 y radial-gradient(circle at 0 0 / 100 % 0, transparent 11.5px, var(--c) 12px), opacidad 0.25 s",
+    "medido: banda de capítulo cerrada 104 px (cabecera fija de 74 px) y abierta 255 px (cabecera automática con padding-top 22 px); pliegue de 66 px",
+    "medido: barra de navegación de 624x44 px, radio 16 px, borde #e3e6ed, blur(16px) saturate(1.4), contenedor sticky a 12 px",
+    "medido: hojas con scroll-margin-top 80 px y sombra rgba(27,34,52,0.05) 0 1px 2px + rgba(27,34,52,0.28) 0 18px 40px -24px",
+    "medido: todos los titulares y rótulos son SVG (no texto): el h1 de la página va vacío y los h2 tampoco llevan texto, así que el documento no tiene encabezado textual"
+  ],
+  "movimiento": {
+    "tipo": "reveals por intersección + acordeón de altura + microinteracciones de hover",
+    "libreria": "ninguna: CSS nativo. gsap, Lenis, motion, Swiper, EmblaCarousel y AOS devuelven undefined; el único script es el bundle único de la SPA (/assets/index-Cd3leMkF.js)",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "entrada de las hojas .ftp-rv al entrar en pantalla",
+        "disparo": "scroll",
+        "propiedad": "opacity 0→1 y translateY(22px)→0 con [data-in=true]",
+        "duracionMs": 900,
+        "curva": "cubic-bezier(0.2,0.8,0.2,1) en transform, 0.8s lineal en opacity",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "pliegue de los capítulos del acordeón",
+        "disparo": "click",
+        "propiedad": "grid-template-rows 0fr→1fr (0→66 px)",
+        "duracionMs": 550,
+        "curva": "cubic-bezier(0.2,0.8,0.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "indicador deslizante de la pastilla de navegación",
+        "disparo": "scroll",
+        "propiedad": "transform translateX y width",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(0.3,1.25,0.4,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "desplazamiento del titular de banda en hover",
+        "disparo": "hover",
+        "propiedad": "transform translateX(6px)",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(0.3,1.3,0.4,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "sombra y color de las tarjetas de obra",
+        "disparo": "hover",
+        "propiedad": "box-shadow y transform",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(0.3,1.3,0.4,1) + box-shadow 0.5s",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "zoom del arte dentro de la tarjeta",
+        "disparo": "hover",
+        "propiedad": "transform scale(1.05)",
+        "duracionMs": 700,
+        "curva": "cubic-bezier(0.2,0.8,0.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "entrada de las tarjetas de obra al filtrar",
+        "disparo": "carga",
+        "propiedad": "keyframes ftp-in (opacity + translateY) con animation-delay calc(var(--i)*60ms)",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(0.2,0.8,0.2,1)",
+        "retardoEntreMs": 60
+      },
+      {
+        "que": "entrada del panel de paso en Process",
+        "disparo": "click",
+        "propiedad": "keyframes ftp-in",
+        "duracionMs": 550,
+        "curva": "cubic-bezier(0.2,0.8,0.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "fondo del modal de proyecto",
+        "disparo": "click",
+        "propiedad": "keyframes ftp-fade (opacity)",
+        "duracionMs": 250,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "subida del modal de proyecto",
+        "disparo": "click",
+        "propiedad": "keyframes ftp-up (opacity + translateY)",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(0.2,0.9,0.25,1.05)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "aviso de copiado (toast)",
+        "disparo": "click",
+        "propiedad": "keyframes ftp-toast (opacity + translateY)",
+        "duracionMs": 400,
+        "curva": "cubic-bezier(0.2,0.9,0.3,1.2)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "levantada de pestañas al cambiar de filtro o paso",
+        "disparo": "hover",
+        "propiedad": "transform translateY(-5px / -8px), background-color y color",
+        "duracionMs": 350,
+        "curva": "cubic-bezier(0.3,1.4,0.5,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "enderezado de las tarjetas de testimonio",
+        "disparo": "hover",
+        "propiedad": "transform rotate(var(--rot))→rotate(0) translateY(-10px)",
+        "duracionMs": 550,
+        "curva": "cubic-bezier(0.3,1.3,0.4,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "inclinación 3D del retrato de About",
+        "disparo": "hover",
+        "propiedad": "transform rotateX/rotateY por --rx/--ry sobre perspective 900px",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(0.3,1.2,0.4,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "subrayado del correo al pasar el puntero",
+        "disparo": "hover",
+        "propiedad": "background-size 0→100% 3px",
+        "duracionMs": 450,
+        "curva": "cubic-bezier(0.2,0.8,0.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "botones (Copy, Write, Open chapter) y filetes del pie",
+        "disparo": "hover",
+        "propiedad": "transform translateY(-2px) / translateX(4px) / scale(0.97) en :active",
+        "duracionMs": 300,
+        "curva": "cubic-bezier(0.3,1.5,0.5,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "dibujado de los rótulos e iconos SVG (ftp-draw, stroke-dashoffset)",
+        "disparo": "carga",
+        "propiedad": "stroke-dashoffset 1250/2200px→0 y stroke-dasharray; la portada arranca con --d 150ms",
+        "duracionMs": 1250,
+        "curva": "linear",
+        "retardoEntreMs": 70
+      },
+      {
+        "que": "vaivén de la palmera de la portada (ftp-sway)",
+        "disparo": "intervalo",
+        "propiedad": "transform rotate",
+        "duracionMs": 9000,
+        "curva": "ease-in-out alternate infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "parpadeo de las estrellas del retrato (ftp-twinkle)",
+        "disparo": "intervalo",
+        "propiedad": "opacity y transform",
+        "duracionMs": 3200,
+        "curva": "linear infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "brillo del cristal del retrato (ftp-shimmer)",
+        "disparo": "intervalo",
+        "propiedad": "opacity y transform",
+        "duracionMs": 6000,
+        "curva": "ease-in-out alternate infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "color de los enlaces de la pastilla",
+        "disparo": "hover",
+        "propiedad": "color #8a91a3→#1b2234 (enlace activo en blanco)",
+        "duracionMs": 250,
+        "curva": "lineal (transition color 0.25s)",
+        "retardoEntreMs": 0
+      }
+    ],
+    "nota": "11 keyframes propios: ftp-draw, ftp-wave, ftp-sway, ftp-twinkle, ftp-shimmer, ftp-in, ftp-up, ftp-fade, ftp-toast (más pulse y bounce de Tailwind). No hay scroll-driven: animation-timeline vale 'auto' en las 12 reglas que la declaran. Los reveals sí se midieron en vivo (hoja About a mitad de transición: opacidad 0,935 y translateY 0,59 px). Bajo prefers-reduced-motion: reduce comprobado en vivo: document.getAnimations() devuelve 0, las hojas quedan en opacidad 1 / transform none, los svg en stroke-dasharray none y las transiciones pasan a 0,01 ms",
+    "noMedido": "el hover de las carpetas de la hoja Contents (.ftp-dfold: translateY(-18px) en 0,55 s y el svg de la pestaña +3 px): declarado en el CSS pero el ratón sobre la carpeta no lo activó en esta corrida; queda como declarado, no confirmado. La emulación de (hover:hover) no surtió efecto: matchMedia siguió devolviendo false en headless, así que las ramas @media (hover:hover) no se aplicaron"
+  },
+  "queNosFalta": [
+    "pestañas de carpeta con esquinas invertidas de 12 px que se unen a la banda de color",
+    "bandas de capítulo de 74 px apiladas con margen negativo de -16 px que se montan entre sí",
+    "titulares en mayúsculas de 58 px con peso 800 y tracking 0.02em dentro de cada banda de color",
+    "acordeón de capítulos con despliegue en grid-template-rows de 0.55 s y contenido que aparece sin salto",
+    "paleta de cuatro colores de carpeta (azul, verde, naranja, amarillo) asignada por capítulo con tinta blanca o oscura según el tono"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 0,
+      "aSangre": 0,
+      "enCaja": 0,
+      "porSeccion": {},
+      "proporciones": [
+        "arte de tarjeta 252x173 px (16:11, aspect-ratio 16/11) en las 10 tarjetas de Work",
+        "arte del modal 980x594 px con columna de arte 16:11 a la izquierda y ficha a la derecha",
+        "retrato de About 354x425 px (5:6, viewBox 300x360) dentro de un marco de radio 12 px con fondo #1d2b4f",
+        "ilustración de paso de Process 554x208 px (SVG suelto, width 100%)",
+        "rótulo caligráfico de la portada: SVG viewBox 1113.2x137 px con stroke de 9 px",
+        "rótulo del mástil: SVG viewBox 1143.6x145 px, stroke blanco de 17 px",
+        "tarjeta de testimonio 377x273 px con rotación negativa"
+      ],
+      "tratamiento": "no hay ni un solo archivo de imagen: 0 <img>, 0 <video>, 0 <iframe>, 0 url() de imagen en CSS. Todo el arte son 63 SVG en línea (319 trazos) con fill none y stroke currentColor, degradados lineales y un radial-gradient para las esquinas invertidas; los SVGs de los rótulos se dibujan con stroke-dasharray (clase ftp-draw) y el resto son formas planas de un solo color (tono de carpeta, tinta blanca). Las tarjetas y el modal llevan el SVG en una caja aspect-ratio 16/11 con object-fit cover y fondo blanco al 20 %; el retrato de About va en marco 5/6 con un cristal esmerilado encima (blur 12 px, saturate 1.4). Única máscara de la página: el mask SVG del icono sol/luna del conmutador de tema.",
+      "lazy": false,
+      "detalleLazy": "no aplica: no hay elementos de carga diferida porque no hay ficheros de imagen; los SVG van en línea en el HTML"
+    },
+    "vectores": {
+      "total": 63,
+      "trazos": 319,
+      "porSeccion": {
+        "cover": 10,
+        "contents": 12,
+        "about": 7,
+        "work": 12,
+        "process": 5,
+        "words": 2,
+        "contact": 12
+      },
+      "mascaras": 1,
+      "nota": "de los 63 SVG, los de rótulo (mástil, portada, cabeceras de hoja y firmas) se animan al cargar con ftp-draw; el resto son iconos y arte estático"
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "acordeón de capítulos",
+      "donde": "hoja Contents, cinco bandas .ftp-band",
+      "detalle": "clic físico en la cabecera de 74 px abre el pliegue de 66 px con grid-template-rows 0fr→1fr en 0,55 s cubic-bezier(0.2,0.8,0.2,1); medido: 21 px a los 50 ms, 58 px a los 170 ms, 66 px a los 561 ms. Es exclusivo: al abrir el capítulo 03 se cerró el 01 (aria-expanded pasa a false). La banda abierta conserva su tono (azul #3a6cf4, titular blanco) y las cerradas caen a tono sheet (hoja blanca, titular #c6cad5)"
+    },
+    {
+      "tipo": "filtro por carpeta",
+      "donde": "hoja Details, pastilla superior .ftp-tabbar",
+      "detalle": "seis pestañas con contador: All 10, Others 02, Render 02, Sale page 02, Details 02, Posters 02. Clic en Render deja 2 tarjetas (Glass sneaker render, Citrus soda key visual) y aria-selected pasa a esa pestaña; clic en All vuelve a 10. La pestaña activa toma el acento y las inactivas quedan en tono fantasma levantadas 5 px"
+    },
+    {
+      "tipo": "ficha de proyecto en modal",
+      "donde": "cada una de las 10 tarjetas de Details",
+      "detalle": "clic abre una capa fija inset 0 de 1440x900, z 80, fondo rgba(11,15,28,0.42) con blur 6 px y animación ftp-fade de 0,25 s, más un modal de 980x594 animado con ftp-up 0,5 s cubic-bezier(0.2,0.9,0.25,1.05) (medido a 150 ms: opacidad 0,82 y desplazamiento de 7 px). Las flechas ← → pasan de ficha (01 Milk → 02 Line → 03 Vol.03 Tea) y Escape cierra y desmonta la capa"
+    },
+    {
+      "tipo": "pestañas de proceso",
+      "donde": "hoja Process, cuatro pasos",
+      "detalle": "clic en '03 Design' reemplaza el panel único (grid 1.2fr/1fr, 1064x435) y lo reentra con ftp-in 0,55 s: medido a 200 ms estaba en opacidad 0,756 y translateY 3,9 px. Hay un botón 'Next step' y cuatro puntos que marcan el paso"
+    },
+    {
+      "tipo": "copiar correo",
+      "donde": "hoja Contact, botón Copy",
+      "detalle": "clic copia 'hello@aoilin.studio' y muestra un aviso fijo abajo al centro de 197x43 px, fondo azul #3a6cf4, texto 'Copied hello@aoilin.studio', animado con ftp-toast 0,4 s cubic-bezier(0.2,0.9,0.3,1.2)"
+    },
+    {
+      "tipo": "navegación por pastilla deslizante",
+      "donde": "barra superior fija, 7 enlaces + contador",
+      "detalle": "el indicador azul salta de enlace en enlace: translateX 0→66→156→222→284→367→438 px y ancho 64→88→64→60→81→69→79 px, 0,5 s cubic-bezier(0.3,1.25,0.4,1); el contador va de 01/07 a 07/07. Clic en 'Work' desplaza a y=2558 y marca aria-current; el botón 'Open chapter' de una banda abierta lleva a la hoja siguiente (medido: de y=1778 a About)"
+    },
+    {
+      "tipo": "conmutador de tema",
+      "donde": "icono sol/luna de 32x32 px al final de la pastilla",
+      "detalle": "clic pasa data-theme a dark: fondo #0b0f1c, hoja #131a2c, tinta #eaedf6, pastilla rgba(22,29,48,0.62) y la etiqueta del botón cambia a 'Switch to light theme'"
+    },
+    {
+      "tipo": "inclinación 3D del retrato",
+      "donde": "hoja About, marco de la foto",
+      "detalle": "movido el puntero al 25 %/25 % del marco, el contenedor pasa a matrix3d con --rx 2,51deg y --ry -2,49deg sobre perspective 900px, transición 0,5 s cubic-bezier(0.3,1.2,0.4,1); medido también 500 ms después del movimiento"
+    },
+    {
+      "tipo": "hover de tarjeta",
+      "donde": "las 10 tarjetas de Details",
+      "detalle": "confirmado en vivo con ratón real: la sombra pasa de rgba(27,34,52,0.2) 0 10,7px 17,8px -9,8px a rgba(27,34,52,0.45) 0 24px 40px -22px (transición 0,5 s) y el arte escala a 1,05 en 0,7 s"
+    },
+    {
+      "tipo": "hover de banda",
+      "donde": "cabeceras de la hoja Contents",
+      "detalle": "confirmado en vivo: el titular se desplaza 6,08 px en X (el cubic-bezier(0.3,1.3,0.4,1) se pasa del objetivo de 6 px) en 0,5 s, mientras el color sigue en #c6cad5 porque la banda está cerrada"
+    },
+    {
+      "tipo": "hover de testimonio",
+      "donde": "las 3 tarjetas de Evaluation",
+      "detalle": "declarado en CSS: pasan de rotate(-2deg)/rotate(1.5deg)/rotate(-1deg) (medidos con la matriz aplicada) a rotate(0) translateY(-10px) con z-index 3 en 0,55 s cubic-bezier(0.3,1.3,0.4,1)"
+    },
+    {
+      "tipo": "subrayado del correo",
+      "donde": "enlace grande de Contact",
+      "detalle": "declarado: background-size de 0 a 100 % 3px en 0,45 s cubic-bezier(0.2,0.8,0.2,1) al pasar el puntero"
+    },
+    {
+      "tipo": "esquinas invertidas de pestaña",
+      "donde": "todas las pestañas .ftp-tabshape",
+      "detalle": "::before y ::after de 12x12 px con radial-gradient(circle at 0 0 / 100 % 0, transparent 11,5px, var(--c) 12px) y opacidad animada 0,25 s; las pestañas inactivas las apagan y se levantan 5 px (8 px en hover)"
+    }
+  ],
+  "navegacion": {
+    "posicion": "pastilla centrada en un contenedor .ftp-navwrap sticky con top 12px y z-index 40, sobre la cabecera del mástil",
+    "alCargar": "a scroll 0 el contenedor está en y=94 (debajo del mástil de 94 px) y la pastilla en y=112; el indicador azul se apoya en 'Cover' con 64 px de ancho y el contador marca 01/07",
+    "alDeslizar": "no cambia de aspecto ni de tamaño: medido a 0, 300, 600, 900, 1200, 1800, 2400, 3000, 3600, 4200, 4800, 5300 y 5600 px, siempre fondo rgba(255,255,255,0.62), blur(16px) saturate(1.4), radio 16 px, borde #e3e6ed y las mismas 624x44 px. El contenedor sticky la deja clavada a 12 px del borde superior en cuanto se pasa el mástil; tampoco cambia al subir",
+    "seccionActiva": "link con aria-current=true (texto blanco sobre el indicador azul), píldora que se desplaza y se estira al ancho de la etiqueta y contador 01/07…07/07 según la posición de scroll; medido: Cover en y=0 y 300, Contents en 600–1200, About en 1800, Work en 2400–3000, Process en 3600–4200, Words en 4800, Contact en 5300 en adelante",
+    "hover": "declarado: enlace en #8a91a3 → #1b2234 con transición de color de 0,25 s (el activo se queda en blanco); el icono de tema pasa a fondo #e6e9f0 y tinta #1b2234 en 0,2 s. El hover de enlace no se pudo disparar en vivo porque headless fuerza (hover:none)",
+    "movil": "a 390x844 la misma pastilla de 358x44 px sigue sticky en top 12 px y no hay menú hamburguesa ni panel desplegable: los 7 enlaces suman 517 px en un carril de 322 px con overflow-x auto y barra oculta, así que se deslizan en horizontal. El contador 01/07 se oculta por debajo del punto de ruptura",
+    "cta": "no hay CTA de compra; la acción de la barra es el conmutador de tema sol/luna (32x32 px, radio 11 px) y los propios enlaces de página",
+    "alturaPx": 44,
+    "fondo": "rgba(255, 255, 255, 0.62) con backdrop-filter blur(16px) saturate(1.4), borde 1 px #e3e6ed, radio 16 px y sombra de hoja (0 1px 2px #1b223408 + 0 18px 40px -24px #1b223447); en tema oscuro rgba(22,29,48,0.62)",
+    "ancho": "624 px automáticos en 1440 (contenido de enlaces 517 px, contador 107 px), 358 px en 390; no es full-width en ningún caso"
+  },
+  "secciones": [
+    {
+      "nombre": "Cover (portada)",
+      "alturaPx": 703,
+      "fondo": "#ffffff (hoja de radio 26 px sobre fondo #eef0f4; filete superior del mástil en azul #3a6cf4)",
+      "contenido": "Barra meta con '2025–2026 · VISUAL DESIGN DETAILS PAGE POSTERS' y 'COVER PAGE 01 / 07'; rótulo caligráfico SVG 'Portfolio — Aoi Lin' de 1113x137 px sobre azul #3a6cf4; bloque de autora con 林葵 · Visual designer; párrafo de presentación; cinco carpetas inclinadas (Others, Render, Sale page, Details, Posters) con su pestaña de color y 2 obras cada una; tres enlaces rápidos",
+      "medios": "10 SVG en línea (50 trazos), 0 imágenes de mapa de bits: el rótulo se dibuja a trazo, las carpetas son cajas de color con degradado de cristal y las cinco pestañas llevan su tono (verde, naranja, amarillo, verde, azul)",
+      "comportamiento": "al llegar ya está montada (es la única hoja sin .ftp-rv): no hay reveal de entrada; el rótulo se autodibuja con ftp-draw en 1,25 s arrancando a los 150 ms, la palmera del rótulo se mece 9 s en bucle y las carpetas quedan a altura fija con --mt escalonado",
+      "interaccion": "las carpetas se levantan 18 px al pasar el puntero (declarado) y su pestaña empuja la flecha 3 px; 'Open chapter' y los enlaces rápidos llevan a la hoja correspondiente",
+      "textos": "titular 'Portfolio — Aoi Lin' (en SVG, no es texto); '林葵 · Visual designer'; 'A passionate and creative visual designer who loves to explore and practise across the many corners of design. E-commerce is the core of my work, and I keep growing in graphic and three-dimensional design.'; enlaces 'Others', 'Render', 'Sale page'",
+      "porQueFunciona": "La portada se apoya en un rótulo SVG de 1113x137 px dibujado a trazo en 1,25 s, no en un titular de texto: por eso el h1 va vacío y el documento se queda sin encabezado legible. Cinco carpetas inclinadas con su pestaña de color reparten 10 SVG y cero mapas de bits. El ahorro es real, 63 SVG y ninguna imagen, pero sin texto de encabezado. Receta: rótulo SVG dibujado a trazo en vez de titular. Defecto: sin encabezado legible."
+    },
+    {
+      "nombre": "Contents (índice de capítulos)",
+      "alturaPx": 915,
+      "fondo": "#ffffff; bandas cerradas en tono sheet (blanco con tinta #1b2234) y la abierta en azul #3a6cf4",
+      "contenido": "Cinco carpetas de capítulo apiladas: 01 Self-introduction 自我介紹 (con cuatro puntos), 02 Content output, 03 Working process, 04 Team evaluation, 05 Future planning; cada una con pestaña 'Program N' de 12 px en mayúsculas, número, pliegue con 'Chapter NN · page NN' y botón 'Open chapter'",
+      "medios": "12 SVG (40 trazos): flechas de 12x12 px y la pestaña con esquinas invertidas; sin imágenes",
+      "comportamiento": "las bandas se montan con margen negativo de -16 px (104 px cerradas, 255 px abiertas) y la primera arranca sin margen; la cerrada mide 74 px de cabecera y la abierta pasa a cabecera automática con 22 px de relleno superior. Llega con reveal al entrar en pantalla",
+      "interaccion": "clic abre/cierra en exclusiva con grid-template-rows 0fr→1fr en 0,55 s (medido 66 px a los 561 ms); hover sobre la cabecera desplaza el titular 6 px; el tono de color viaja con la banda abierta",
+      "textos": "cabecera 'Contents 02 / 07 （目錄）'; entradilla 'Table of contents for Aoi Lin's 2025–2026 portfolio. Open a folder to see what is inside.'; capítulos 'Self-introduction 自我介紹', 'Content output', 'Working process', 'Team evaluation', 'Future planning'; CTA de cada banda 'Open chapter'",
+      "porQueFunciona": "Cinco bandas de capítulo con margen negativo de -16 px se montan unas sobre otras: 104 px cerradas y 255 px abiertas, con un pliegue de 66 px que se despliega en 0,55 s por grid-template-rows. El solape crea la ilusión de carpeta física y ahorra 915 px de listado. El acordeón es exclusivo y el tono de color viaja con la banda abierta; eso se copia tal cual. Receta: bandas solapadas con margen negativo y acordeón exclusivo."
+    },
+    {
+      "nombre": "About me",
+      "alturaPx": 752,
+      "fondo": "#ffffff",
+      "contenido": "Retrato en carpeta azul con pestaña 'AL · aoilin' y barra de cristal; bloque de presentación con 'Hi, I am 林葵!'; tres columnas de tarjetas (Visual designer / 4 years in practice / Graphic creator) con listas de tres puntos; línea de tiempo de tres puestos (2022.07–2023.01 Lumen Mall, 2023.02–2024.08 Northwind Retail, 2024.09–Now Palm Studio); fila de cuatro contactos I / B / R / D",
+      "medios": "7 SVG (56 trazos): el retrato (viewBox 300x360 dentro de marco 354x425 con aspect-ratio 5/6 y fondo #1d2b4f), estrellas parpadeantes y el cristal esmerilado; sin bitmaps",
+      "comportamiento": "el retrato se inclina en 3D siguiendo el puntero (perspective 900 px); las estrellas parpadean en 3,2 s y el cristal brilla en 6 s; la hoja entra con el reveal estándar",
+      "interaccion": "medido: con el puntero al 25 %/25 % del marco el contenedor va a --rx 2,51deg y --ry -2,49deg en 0,5 s; los contactos son enlaces externos",
+      "textos": "'Hi, I am 林葵! / Aoi Lin'; 'Visual designer', '4 years in practice', 'Graphic creator'; puestos 'Design intern — Lumen Mall', 'Visual designer — Northwind Retail', 'Senior visual designer — Palm Studio'; 'Work experience'",
+      "porQueFunciona": "El retrato de 354x425 px se inclina en 3D siguiendo el puntero, medido a 2,51° y -2,49° sobre perspective 900 px en 0,5 s: un solo gesto da profundidad a 752 px sin mover un píxel de la retícula. Las tres columnas de tarjetas y la línea de tiempo de tres puestos aportan la prueba. Cuidado: las estrellas y el brillo son bucle decorativo. Receta: inclinar el retrato en 3D siguiendo el puntero. Defecto: las estrellas y el brillo son bucle decorativo."
+    },
+    {
+      "nombre": "Details page (obra)",
+      "alturaPx": 1305,
+      "fondo": "#ffffff con tarjetas en tono de carpeta (verde #3cc84a, azul #3a6cf4, naranja #ff6a3d)",
+      "contenido": "Entradilla 'Filter the cabinet by folder. Open any file for its details page; arrow keys page through.'; pastilla de filtro con seis pestañas y contadores; retícula de 10 tarjetas de 272x298 px con número, pestaña de categoría, arte 252x173, título, subtítulo bilingüe y año",
+      "medios": "12 SVG (37 trazos) para el arte de las diez tarjetas (caja 16:11 de 252x173 px con fondo blanco al 20 %) más las flechas; sin ficheros de imagen",
+      "comportamiento": "cada tarjeta entra con ftp-in de 0,6 s y retardo de 60 ms por índice; al cambiar de filtro el bloque se remonta y vuelve a entrar; la sombra de la tarjeta se profundiza en hover y el arte escala 1,05",
+      "interaccion": "filtro por carpeta (Render deja 2 tarjetas, All devuelve 10), modal de 980x594 con flechas ← → para pasar de ficha y Escape para cerrar",
+      "textos": "'All 10', 'Others 02', 'Render 02', 'Sale page 02', 'Details 02', 'Posters 02'; fichas 'Cloudmilk yogurt details page 雲朵酸奶詳情頁', 'Linen & Co. bedding details 亞麻寢具詳情頁', 'Spring tea festival posters 春茶節運營海報', 'Night market operations poster 夜市運營海報', 'Glass sneaker render 玻璃球鞋渲染', 'Citrus soda key visual 柑橘汽水主視覺', '11.11 mega sale campaign 雙十一活動專題頁', '618 summer deals landing 618 夏日特惠', 'Palm Studio identity 棕櫚工作室品牌', 'Tide Notes zine 潮汐筆記小誌'",
+      "porQueFunciona": "Diez tarjetas de 272x298 px con arte de 252x173 px en caja 16:11 entran escalonadas 60 ms por índice y se remontan al filtrar, así que la retícula se lee como archivero. El filtro medido baja de 10 a 2 tarjetas y el modal de 980x594 px pagina con flechas y cierra con Escape. Sus 1305 px solo aguantan porque cada tarjeta lleva número y año. Receta: tarjetas escalonadas por índice y filtro que remonta la retícula."
+    },
+    {
+      "nombre": "Process (proceso)",
+      "alturaPx": 813,
+      "fondo": "#ffffff con panel en tono de la carpeta activa (azul)",
+      "contenido": "Cuatro pestañas de paso (01 Discover, 02 Define, 03 Design, 04 Deliver); panel único de 1064x435 px en retícula 1.2fr/1fr: número gigante de 56–128 px con peso 200, título del paso con su término chino, párrafo, viñetas de entregables en pastillas, duración 'DAY 1–2' e ilustración SVG de 554x208; botón 'Next step' y cuatro puntos de progreso",
+      "medios": "5 SVG (29 trazos): la ilustración del paso (círculos y trazos sobre 554x208) y las flechas; sin imágenes",
+      "comportamiento": "solo hay un panel montado a la vez: al cambiar de pestaña el anterior se desmonta y el nuevo entra con ftp-in de 0,55 s (medido a 200 ms: opacidad 0,756 y 3,9 px de desplazamiento)",
+      "interaccion": "pestañas con aria-selected, botón 'Next step' que avanza y puntos que marcan el paso actual; las pestañas inactivas se levantan 5 px (8 px en hover) en 0,35 s",
+      "textos": "'01 Discover 02 Define 03 Design 04 Deliver'; 'I start with the shelf, not the brief: what the customer sees next to us, what they already believe, and the one thing they need to hear first.'; 'Shelf audit', 'Reference board', 'One-line promise'; 'NEXT STEP'",
+      "porQueFunciona": "Un solo panel de 1064x435 px en retícula 1.2fr/1fr sustituye a cuatro bloques apilados: el número gigante de 56 a 128 px con peso 200 hace de imagen y ahorra tres ilustraciones. El cambio de paso se reentra en 0,55 s, medido a 200 ms en opacidad 0,756. Receta: número gigante en peso 200 como imagen. Defecto: el contenido solo existe si se pulsa."
+    },
+    {
+      "nombre": "Evaluation (testimonios)",
+      "alturaPx": 548,
+      "fondo": "#ffffff con tres tarjetas giradas en azul, verde y naranja",
+      "contenido": "Tres testimonios de 377x273 px con comilla de 54 px, cita en 16 px y firma con nombre y cargo; cada tarjeta lleva su pestaña de iniciales (MEI, DANIEL, YUKI)",
+      "medios": "2 SVG (38 trazos) para las pestañas y comillas; sin imágenes",
+      "comportamiento": "las tarjetas entran rotadas (-2deg, 1,5deg, -1deg) y se enderezan al pasar el puntero, subiendo 10 px y ganando z-index 3",
+      "interaccion": "hover/focus-within de 0,55 s cubic-bezier(0.3,1.3,0.4,1) que lleva la rotación a 0",
+      "textos": "'Aoi turns a messy brief into one clear page faster than anyone I've worked with. And the files are always tidy.' — Mei Chen, Creative lead, Northwind; 'She asks the question nobody else asked, then designs the answer. Our sale page finally stopped shouting.' — Daniel Ko, Campaign manager; 'Calm in the week before launch, which is the rarest skill in this industry.' — Yuki Mori, Producer, Palm Studio",
+      "porQueFunciona": "Tres tarjetas de 377x273 px entran giradas a -2°, 1,5° y -1° y se enderezan al pasar el puntero en 0,55 s, subiendo 10 px. El giro inicial rompe la fila y sugiere notas clavadas en un tablero, y el enderezado premia la atención sin mover la retícula. A 548 px es el bloque más ligero de la hoja y eso lo deja descansar entre dos secciones densas. Receta: entrar giradas y enderezar al pasar el puntero."
+    },
+    {
+      "nombre": "Contact (contacto y pie)",
+      "alturaPx": 847,
+      "fondo": "#ffffff; pie con filetes #e3e6ed",
+      "contenido": "Bloque 'Reflections' con la disponibilidad; correo grande hello@aoilin.studio con subrayado animado; botones Copy y Write; cuatro enlaces sociales (Instagram, Behance, RED, Dribbble); pie con reloj de día, enlace 'Back to top' y firma",
+      "medios": "12 SVG (55 trazos): iconos sociales de 18 px, flecha de 14 px del botón Write y el rótulo de firma; sin imágenes",
+      "comportamiento": "el correo sube hasta 52 px y su subrayado crece de 0 a 100 % en 0,45 s al pasar el puntero; el reloj marca el día con un punto naranja",
+      "interaccion": "Copy copia el correo y lanza el aviso azul de 197x43 px con ftp-toast 0,4 s; Write abre mailto; los botones bajan 2 px en hover y 0,97 de escala al pulsar",
+      "textos": "'Open to full-time roles and selected freelance from 2026. Briefs, questions and coffee invitations all welcome.'; 'hello@aoilin.studio'; 'COPY', 'WRITE'; 'INSTAGRAM @aoilin.studio', 'BEHANCE behance.net/aoilin', 'RED Aoi's design notes', 'DRIBBBLE dribbble.com/aoilin'",
+      "porQueFunciona": "El correo es el titular: sube 52 px y su subrayado crece de 0 a 100 % en 0,45 s, así que la acción principal es texto y no un botón. El aviso de copiado de 197x43 px en #3a6cf4 confirma el gesto sin cambiar de pantalla. Receta: el correo como titular con subrayado que crece. Defecto: el pie de 847 px mezcla reloj, firma y redes."
+    }
+  ]
+}

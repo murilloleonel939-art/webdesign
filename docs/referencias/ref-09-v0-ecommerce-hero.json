@@ -1,0 +1,359 @@
+{
+  "slug": "v0-ecommerce-hero",
+  "url": "https://v0-ecommerce-hero-section-myp89k.vercel.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "ecommerce",
+  "sectores": [
+    "comercio",
+    "hosteleria",
+    "belleza"
+  ],
+  "sectoresMotivo": "Es un marketplace de artesanía con catálogo, precios y buscador, así que el núcleo es comercio; el tono cálido de crema, naranja y serif con nombre propio lo emparenta con hostelería y belleza, que son los sectores donde ese registro artesanal se usa igual.",
+  "composicion": {
+    "secciones": [
+      "hero de 900 px (min-h-screen) con degradado y patrón, a dos columnas de 636 y 668 px",
+      "banda de productos destacados en carrusel: 4 tarjetas de 342×386 px con flechas laterales",
+      "How It Works: dos pestañas (For Buyers y For Artisans) con cuatro pasos y círculo de icono de 64 px cada uno",
+      "Why Choose ArtisanMarket: tres pilares de texto centrado",
+      "Meet Our Talented Artisans: carrusel de 4 tarjetas con avatar de 95-100 px",
+      "What Our Community Says: dos reseñas visibles con pastilla de rol y flechas de 40 px",
+      "Discover Artisanal Categories: rejilla de 6 tarjetas de 215×192 px",
+      "Empower Your Craft Business: cuatro columnas con icono de 64 px",
+      "Your Trust, Our Priority: tres columnas con icono de 64 px",
+      "FAQ en acordeón, newsletter sobre 672 px y CTA final a sangre completa",
+      "footer de cuatro columnas sobre 426 px"
+    ],
+    "rasgos": [
+      "contenedor de 1368 px de contenido sobre un viewport de 1440 (28 px de margen a cada lado) y padding interno de 16 px",
+      "héroe a dos columnas idénticas de 636 y 668 px separadas por gap de 64 px; la derecha es una rejilla 2×2 de 310+16+310 más 16 px de padding",
+      "mosaico del héroe con la segunda columna desplazada 32 px hacia abajo (pt-8) para romper la línea superior",
+      "tarjeta de cifras de 534×98 px (80 % de la columna) anclada -24 px por debajo del mosaico y centrada",
+      "cada sección lleva su propio degradado diagonal de 135° con tinte distinto: acento al 20 %, secundario al 10 % y primario al 10 %, sin filete entre bandas"
+    ],
+    "ritmo": "Todas las bandas miden el mismo ancho y se separan solo por el cambio de tinte del degradado, no por filetes ni por fondo plano: el hero abre a 900 px con dos columnas, y luego alternan cuatro columnas de tarjetas, tres columnas de texto centrado y una banda final a sangre en naranja pleno. El ritmo lo marca la cuenta de columnas (4, 3, 6, 2) y el tinte de turno, que rota acento → secundario → primario."
+  },
+  "reticula": {
+    "columnas": 4,
+    "margenPx": 28,
+    "medidaCh": 46,
+    "densidad": "normal"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Playfair Display 400 y 700 (serif)",
+      "cuerpo: Inter 400/500/600/700 (sans)"
+    ],
+    "tamanosPx": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      24,
+      30,
+      36,
+      72
+    ],
+    "razonDeEscala": 1.2,
+    "pesos": [
+      400,
+      500,
+      600,
+      700
+    ],
+    "tracking": "el titular de 72 px lleva -1.8 px y va en Playfair 400 con line-height igual al cuerpo (72/72); los títulos de sección de 30/36 px van en 700 y tracking normal; el cuerpo y los botones, normal"
+  },
+  "color": {
+    "fondo": "#fcfbf7",
+    "tinta": "#0c0a09",
+    "acentos": [
+      "#de8244 primario: botones de acción, cifras y pastillas de rol",
+      "#15803d secundario: tinte de banda al 10 % y blob verde del héroe",
+      "#f9c070 acento: tinte de banda al 20 % y degradado del héroe"
+    ],
+    "neutros": "dos familias de gris conviviendo: stone en el sistema de tarjetas (#e7e5e4 bordes, #f5f5f4 bandas, #78716c texto secundario) y gray en el héroe (#e5e7eb bordes, #111827 titular, #4b5563 párrafo), con blanco #ffffff en tarjetas de producto y de cifras",
+    "estrategia": "Lienzo crema con tinta casi negra y un naranja terroso que se reserva a la acción; el verde y el ámbar solo entran como tinte de fondo al 10-20 %, así que la página se lee artesanal sin saturarse y los acentos nunca compiten con el producto."
+  },
+  "detalle": [
+    "tarjetas de producto y de artesano de 342×386 px con radio 8 px, borde 1 px #e7e5e4 y sombra 0 1 2 px rgba(0,0,0,0.05); el botón View mide 59×36 px con radio 6 px",
+    "fichas del mosaico del héroe de 310 px de ancho y 200/300 px de alto, separadas 16 px, con la columna derecha arrancando 32 px más abajo",
+    "tarjeta de cifras de 534×98 px con radio 16 px, borde 1 px #f3f4f6, fondo blanco y shadow-xl, metida 24 px por debajo del mosaico",
+    "dos manchas desenfocadas en el héroe: círculo de 800 px #de8244 en (-400 px de y) y círculo de 600 px #15803d en y=300, ambas con filter blur(64px)",
+    "patrón de puntos SVG de 60×60 px repetido sobre todo el héroe a opacity 0.02, encima del degradado",
+    "buscador de 448×56 px en píldora con borde 2 px #e5e7eb y botón circular de 40 px #de8244 embutido dentro",
+    "pastilla de valoración de 242×34 px con fondo blanco al 50 %, backdrop-blur, borde 1 px #e5e7eb y tres avatares de 20 px solapados",
+    "pastillas de rol de 24 px de alto, 12 px/600, padding 4/8 px y fondo #de8244 sin borde",
+    "círculos de icono de 64 px (16 px de padding más icono SVG de 32 px) con fondo primario al 20 %",
+    "botones principales de 44 px de alto en píldora completa; el secundario invierte a fondo crema con texto naranja",
+    "flechas de carrusel de 40×40 px con radio 6 px y fondo blanco al 80 % sobre las imágenes, y sin fondo en las demás pistas"
+  ],
+  "movimiento": {
+    "tipo": "reveals de entrada + carrusel por translateX + pulsos de fondo",
+    "libreria": "ninguna: solo CSS (keyframes fade-in-up y animate-pulse de Tailwind); no hay gsap, motion, lenis, swiper, embla ni aos en window (medido)",
+    "reducedMotion": false,
+    "efectos": [
+      {
+        "que": "titular, párrafo, buscador y botones del héroe (clase animate-fade-in-up; las clases animation-delay-200/300 están en el markup pero el retardo computado es 0s en los nueve elementos medidos)",
+        "disparo": "carga",
+        "propiedad": "opacity 0 a 1 y transform translateY(10px) a 0",
+        "duracionMs": 500,
+        "curva": "ease-out (keyframes fade-in-up)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "títulos de sección y bloques con animate-fade-in-up (retardo computado 0s, sin escalonado real)",
+        "disparo": "scroll",
+        "propiedad": "opacity 0 a 1 y transform translateY(10px) a 0",
+        "duracionMs": 500,
+        "curva": "ease-out",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "pista del carrusel de productos, artesanos y reseñas",
+        "disparo": "clic",
+        "propiedad": "transform translateX(-1507,7 px, luego -4104 px)",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "dos manchas de fondo del héroe (800 px #de8244 y 600 px #15803d, blur(64px))",
+        "disparo": "intervalo",
+        "propiedad": "opacity (animate-pulse en bucle infinito)",
+        "duracionMs": 2000,
+        "curva": "linear",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "apertura del acordeón de FAQ",
+        "disparo": "clic",
+        "propiedad": "altura de 500 a 580 px",
+        "duracionMs": 600,
+        "curva": "no medida",
+        "retardoEntreMs": 0
+      }
+    ]
+  },
+  "queNosFalta": [
+    "el mosaico asimétrico del héroe: dos columnas de fichas de 310 px con la segunda desplazada 32 px y alturas alternas de 200 y 300 px",
+    "la tarjeta de cifras de 534×98 px con radio 16 px y shadow-xl colgada -24 px por debajo del mosaico en lugar de ir dentro del flujo",
+    "manchas desenfocadas con blur(64px) de 800 y 600 px más un patrón SVG de 60×60 al 0.02 sobre el degradado del héroe",
+    "un tinte de banda distinto por sección (acento 20 %, secundario 10 %, primario 10 %) que rota en diagonal 135°, en vez del mismo fondo para todo",
+    "jerarquía serif completa: Playfair 72/72 con -1.8 px en el titular, 30-36 px/700 en los títulos y 16-18 px/600 en los títulos de tarjeta",
+    "buscador de 448×56 px en píldora con borde de 2 px y botón circular de 40 px del acento embutido dentro, con pastilla de valoración en cristal al 50 % y backdrop-blur al lado"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 25,
+      "aSangre": 0,
+      "enCaja": 25,
+      "porSeccion": {
+        "hero (mosaico)": 4,
+        "Handpicked Artisanal Treasures": 4,
+        "Meet Our Talented Artisans": 4,
+        "What Our Community Says": 4,
+        "Discover Artisanal Categories": 6,
+        "cabecera del hero (pastilla 4.9)": 3
+      },
+      "proporciones": [
+        "mosaico del héroe 310x200 y 310x300 px (2:3 y 1:1,5)",
+        "tarjetas de producto 342x386 px (1,13:1 en caja)",
+        "avatares 96-100 px cuadrados (1:1)",
+        "categorías 215x192 px (1,12:1)"
+      ],
+      "tratamiento": "Todas las imágenes son placeholder.svg del marcador de Next (no hay fotografía real servida), con object-cover y radio 8 px; sin máscaras, sin filtros, sin parallax. Ninguna va a sangre: todas van dentro de tarjeta o mosaico. Medido en vivo.",
+      "lazy": false
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "clic (carrusel)",
+      "donde": "Handpicked Artisanal Treasures: flechas laterales de 40x40 px, radio 6 px, fondo blanco al 80 %",
+      "detalle": "La pista (clase transition-transform duration-500 ease-in-out, 1368 px visibles, 4 tarjetas de 342 px con 16 px de separación) avanza con translateX. Tras 1 clic la matriz pasa a -1507,7 px; a los 300 ms queda en -4080,7 px y se estabiliza en -4104 px (translateX(-300%)). El primer clic llega al final de la pista: no hay paginación de una tarjeta por clic. Duraciones leídas en vivo del CSSOM."
+    },
+    {
+      "tipo": "clic (botones del héroe)",
+      "donde": "héroe: Start Shopping 224x44 px (fondo #de8244) y Become an Artisan 230x44 px (fondo crema, borde 2 px #de8244)",
+      "detalle": "Ambos son <button> sin href: el clic no cambia la URL ni hace scroll (medido: location.href igual antes y después). Radio 9999 px, Inter 18 px/500, transición 0,3 s cubic-bezier(0,4,0,0.2,1)."
+    },
+    {
+      "tipo": "campo de búsqueda",
+      "donde": "héroe: input search de 448x56 px en píldora con botón circular de 40 px embutido",
+      "detalle": "Placeholder «Search for handcrafted items...»; el botón de envío es la píldora de 40 px con icono de lupa. Envío no medido en vivo."
+    },
+    {
+      "tipo": "acordeón",
+      "donde": "Frequently Asked Questions: primera cabecera de 768x56 px, fondo muted, radio 8 px",
+      "detalle": "Al pulsar se abre la respuesta y la sección crece de 500 a 580 px en ~600 ms (medido). aria-expanded no se publica (null) y el icono no rota (transform none): el estado solo se ve por la altura."
+    },
+    {
+      "tipo": "pestañas (declaradas en el código, inexistentes en vivo)",
+      "donde": "How It Works",
+      "detalle": "NO hay pestañas medidas: For Buyers y For Artisans se muestran a la vez como dos columnas (clase grid md:grid-cols-2, html opacity-0) y el clic sobre el h3 no cambia nada (texto idéntico antes y después)."
+    },
+    {
+      "tipo": "formulario",
+      "donde": "Stay Connected with ArtisanMarket: input email de 556x40 px en el cuerpo y 256x40 px en el footer",
+      "detalle": "Placeholder «Enter your email», botón Subscribe junto al campo. Envío no medido en vivo."
+    }
+  ],
+  "navegacion": {
+    "posicion": "no existe barra: la página no tiene <header> ni <nav> y no hay ningún elemento position fixed ni sticky (medido en vivo, 0 coincidencias)",
+    "alCargar": "sin barra; entra directamente el héroe de 900 px con su fade-in-up de 0,5 s",
+    "alDeslizar": "sin cambio: no hay barra que reaccione al scroll (medido en scroll 0, 100, 600, mitad, final y volviendo arriba)",
+    "seccionActiva": "no aplica: no hay navegación que marque sección",
+    "hover": "declarado, no confirmado en vivo: no se encontraron reglas :hover aplicables en las hojas de estilo leídas; los círculos de icono de How It Works llevan la clase hover:bg-primary declarada en el markup, y los botones transicionan color en 0,15 s y 0,3 s",
+    "movil": "a 390x844 tampoco hay menú: 0 botones de navegación en la parte superior (el primer botón de 40 px está a y=-6931, fuera de pantalla); el contenido se apila a una columna y el héroe pasa a 690 px",
+    "cta": "sin CTA de barra; los CTA viven en el héroe (Start Shopping, Become an Artisan)",
+    "alturaPx": 0,
+    "fondo": "no aplica",
+    "ancho": "no aplica"
+  },
+  "secciones": [
+    {
+      "nombre": "Hero - Discover Artisan Treasures",
+      "alturaPx": 900,
+      "fondo": "degradado 135° (#fcfbf7 a #f9c070 al 20 %) con patrón SVG de puntos de 60x60 px y dos manchas blur(64px)",
+      "contenido": "contenedor de 1368 px; texto a 636 px y mosaico a 668 px separados por gap de 64 px; pastilla de 242x34 px, buscador de 448x56 px, dos botones de 44 px y tarjeta de cifras de 534x98 px colgada -24 px",
+      "medios": "5 imágenes placeholder: mosaico de 310 px en dos columnas (200 y 300 px de alto) con la segunda columna desplazada 32 px hacia abajo",
+      "comportamiento": "entrada fade-in-up de 0,5 s escalonada 200 ms; las dos manchas pulsan a 2 s en bucle",
+      "interaccion": "los dos botones no navegan; el buscador no se envía en la medición",
+      "textos": "Discover Artisan Treasures; Connect with skilled artisans worldwide. Find unique handcrafted pieces that tell a story.; Start Shopping; Become an Artisan; 4.9 • 10k+ Artisans; 10k+ Artisans; 50k+ Products; 120+ Countries",
+      "porQueFunciona": "El titular de 72 px en Playfair 400 lleva interlínea igual al cuerpo, 72/72, y tracking de -1.8 px, y con eso un serif suave aguanta el tamaño sin parecer titular de plantilla. El mosaico de fichas de 310 px desplaza su segunda columna 32 px hacia abajo para romper la línea superior, y la tarjeta de cifras de 534x98 px cuelga -24 px por debajo. Receta: interlínea igual al cuerpo y segunda columna desplazada."
+    },
+    {
+      "nombre": "Handpicked Artisanal Treasures",
+      "alturaPx": 654,
+      "fondo": "#f5f5f4 (piedra, banda neutra sin degradado)",
+      "contenido": "carrusel de 4 tarjetas de producto con precio y botón View de 59x36 px; flechas de 40x40 px a los lados",
+      "medios": "4 imágenes placeholder de 342x386 px (relación 1,13:1) dentro de tarjeta blanca con borde 1 px y radio 8 px",
+      "comportamiento": "la pista se desplaza con translateX en 0,5 s; el primer clic la lleva al final de la pista",
+      "interaccion": "flechas de carrusel (clic medido); botón View sin destino medido",
+      "textos": "Handpicked Artisanal Treasures; Handwoven Basket, Emma Craft, $45, View; Ceramic Vase, Potter John, $60; Wooden Sculpture, Carver Mike, $120; Macrame Wall Hanging, Knot Master, $8",
+      "porQueFunciona": "La banda de productos cambia a #f5f5f4 y rompe la secuencia de degradados, con cuatro tarjetas de 342x386 px, borde de 1 px y radio de 8 px. El carrusel se va a translateX de -4104 px en 0,5 s: un solo clic salta al final de la pista y no hay forma de avanzar tarjeta a tarjeta. El botón View de 59x36 px se queda pequeño para ser la acción del bloque. Receta: cambiar de fondo para romper la secuencia. Defecto: un clic salta al final de la pista."
+    },
+    {
+      "nombre": "How It Works",
+      "alturaPx": 564,
+      "fondo": "degradado 135° con #f9c070 al 20 %",
+      "contenido": "dos columnas, For Buyers y For Artisans, con cuatro pasos cada una; círculos de icono de 64 px",
+      "medios": "sin imágenes: iconos lucide SVG de 32 px dentro de círculo de 64 px con fondo crema",
+      "comportamiento": "título con fade-in-up; las dos columnas llevan html opacity-0 y se revelan",
+      "interaccion": "no hay pestañas en vivo: ambas columnas se ven a la vez y el clic no cambia el texto",
+      "textos": "How It Works; For Buyers: Browse unique items / Add to cart / Fast shipping / Enjoy your craft; Start Shopping; For Artisans: Create account / List your products / Receive orders / Grow your business; Become an Artisan",
+      "porQueFunciona": "Se declaran dos pestañas y en vivo aparecen dos columnas a la vez, así que el bloque de 564 px duplica el recorrido en lugar de elegir uno. Los círculos de 64 px con icono de 32 px y fondo del acento al 20 % sostienen la lectura sin una sola imagen. Receta: círculo de 64 px como ancla de paso. Defecto: promete pestañas que no existen."
+    },
+    {
+      "nombre": "Why Choose ArtisanMarket",
+      "alturaPx": 444,
+      "fondo": "degradado 135° con #15803d al 10 %",
+      "contenido": "tres pilares de texto centrados, cada uno con icono",
+      "medios": "solo iconos SVG, sin imágenes",
+      "comportamiento": "fade-in-up de 0,5 s al entrar; el escalonado de 300 ms está declarado en clase pero el retardo computado es 0s",
+      "interaccion": "no hay interacción",
+      "textos": "Why Choose ArtisanMarket; Quality Guaranteed - Every item is vetted for quality; Worldwide Shipping - Deliver to doorsteps globally; Unique Handcrafted Items - One-of-a-kind creations",
+      "porQueFunciona": "Tres pilares de texto centrado con icono, sobre un degradado de 135° con el verde #15803d al 10 %: el tinte identifica la banda sin fondo plano y sin un solo filete. A 444 px es la sección más corta de la página y aun así carga una promesa por columna. El fallo es de jerarquía: sin cifra ni prueba, tres frases centradas no sostienen la elección. Receta: tinte en degradado para identificar la banda. Defecto: sin cifra ni prueba no sostienen la elección."
+    },
+    {
+      "nombre": "Meet Our Talented Artisans",
+      "alturaPx": 538,
+      "fondo": "degradado 135° con #de8244 al 10 %",
+      "contenido": "carrusel de 4 tarjetas de artesano con avatar, oficio, bio y botón View Shop",
+      "medios": "4 avatares cuadrados 1:1 de 96-100 px (placeholder)",
+      "comportamiento": "la pista se desplaza con translateX en 0,5 s; flechas de 40 px sin fondo",
+      "interaccion": "flechas de carrusel; View Shop sin destino medido",
+      "textos": "Meet Our Talented Artisans; Emma Craft, Textile Artist, «Creating beautiful handwoven textiles for over 20 years.»; John Potter, Ceramic Artist; View Shop",
+      "porQueFunciona": "Los avatares de 96 a 100 px en cuadrado 1:1 son el único elemento gráfico: ni foto de producto ni retrato grande. Con 538 px y cuatro tarjetas, el bloque se apoya en el oficio y la biografía, y ahí el carrusel resta, porque la prueba social pierde si no se ven los cuatro a la vez. Las flechas de 40 px sin fondo compiten con la pastilla de acción. Receta: avatares pequeños como único elemento gráfico. Defecto: el carrusel impide ver los cuatro a la vez."
+    },
+    {
+      "nombre": "What Our Community Says",
+      "alturaPx": 478,
+      "fondo": "degradado 135° con #f9c070 al 20 %",
+      "contenido": "dos reseñas visibles con pastilla de rol, ubicación y flechas de 40 px",
+      "medios": "avatares cuadrados 1:1 (placeholder)",
+      "comportamiento": "la pista se desplaza con translateX en 0,5 s",
+      "interaccion": "flechas de carrusel",
+      "textos": "What Our Community Says; «I found the perfect handmade gift for my sister. The quality is amazing!», Alice Johnson, New York, USA, Happy Customer; ArtisanMarket has been wonderful for my small business.",
+      "porQueFunciona": "Dos reseñas visibles a la vez y una pastilla de rol de 24 px de alto en #de8244 como único color saturado: el dato de quién habla va pegado al nombre y eso ahorra explicación. A 478 px el bloque respira. Lo que no hay que copiar es dejar la segunda reseña cortada a media frase, porque el testimonio acaba como relleno de carrusel sin cerrar la idea. Receta: pastilla de rol pegada al nombre. Defecto: la segunda reseña queda cortada a media frase."
+    },
+    {
+      "nombre": "Discover Artisanal Categories",
+      "alturaPx": 476,
+      "fondo": "degradado 135° con #15803d al 10 %",
+      "contenido": "rejilla de 6 categorías de 215x192 px con nombre y botón View All Categories",
+      "medios": "6 imágenes placeholder de 215x192 px (1,12:1)",
+      "comportamiento": "sin animación medida salvo el fade-in-up del título",
+      "interaccion": "botón View All Categories sin destino medido",
+      "textos": "Discover Artisanal Categories; Jewelry, Pottery, Textiles, Wood Crafts, Paintings, Sculptures; View All Categories",
+      "porQueFunciona": "Seis tarjetas de 215x192 px en rejilla fija, sin carrusel: el catálogo se ve entero y esa renuncia al deslizamiento es lo que permite comparar categorías. A 1,12:1 las imágenes son casi cuadradas y el nombre cabe debajo sin competir. El botón «View All Categories» cierra el bloque, aunque el destino no se midió y la sección se queda en escaparate sin precio ni conteo. Receta: rejilla fija, sin carrusel. Defecto: el destino no se midió."
+    },
+    {
+      "nombre": "Empower Your Craft Business",
+      "alturaPx": 456,
+      "fondo": "degradado 135° con #de8244 al 10 %",
+      "contenido": "cuatro columnas con icono y descripción",
+      "medios": "solo iconos SVG",
+      "comportamiento": "fade-in-up al entrar",
+      "interaccion": "un botón de acción sin destino medido",
+      "textos": "Empower Your Craft Business; Easy Shop Setup - Create your online store in minutes with our intuitive tools.; Powerful Analytics - Gain insights into your sales and customer behavior.",
+      "porQueFunciona": "Cuatro columnas con icono de 64 px y descripción, sobre el tinte de #de8244 al 10 %: pasar de tres columnas a cuatro después de una sección de tres cambia el compás sin cambiar el ancho, y ese es todo el mecanismo de ritmo de esta página. A 456 px no pesa. El defecto es que vende herramientas al artesano después de venderle producto al comprador. Receta: pasar de tres a cuatro columnas. Defecto: vende herramientas al artesano tras vender producto."
+    },
+    {
+      "nombre": "Your Trust, Our Priority",
+      "alturaPx": 432,
+      "fondo": "degradado 135° con #f9c070 al 20 %",
+      "contenido": "tres columnas con icono",
+      "medios": "solo iconos SVG",
+      "comportamiento": "fade-in-up al entrar",
+      "interaccion": "no hay interacción",
+      "textos": "Your Trust, Our Priority; Verified Artisans - All artisans are carefully vetted to ensure quality and authenticity.; Secure Transactions - Your personal and payment information is protected.",
+      "porQueFunciona": "Tres columnas de 64 px de icono sobre el ámbar al 20 %, el tinte más cálido del recorrido. La sección responde a la objeción justo antes de las preguntas frecuentes, y ese orden es lo aprovechable: primero la duda de confianza, luego la operativa. A 432 px es el bloque más bajo del cuerpo y hace de pausa. Sin enlace ni verificación, la promesa queda en declaración. Receta: objeción justo antes de las preguntas. Defecto: sin enlace ni verificación."
+    },
+    {
+      "nombre": "Frequently Asked Questions",
+      "alturaPx": 500,
+      "fondo": "degradado 135° con #15803d al 10 %",
+      "contenido": "acordeón de 4 preguntas en cabeceras de 768x56 px con fondo muted y radio 8 px",
+      "medios": "sin imágenes",
+      "comportamiento": "al pulsar la primera pregunta la sección pasa de 500 a 580 px en ~600 ms",
+      "interaccion": "acordeón por clic (medido); aria-expanded no se publica",
+      "textos": "Frequently Asked Questions; How do I become a seller on ArtisanMarket?; What types of products can I sell on ArtisanMarket?; How does shipping work for buyers?; What if I am not satisfied with my purchase?",
+      "porQueFunciona": "Cuatro cabeceras de 768x56 px con fondo apagado y radio de 8 px: la medida de lectura es la mitad del contenedor de 1368 px y eso separa el bloque del resto sin cambiar de fondo. Al abrir, la sección pasa de 500 a 580 px en unos 600 ms. Fallo accesible a corregir: aria-expanded no se publica y el icono no rota, así que el estado solo se ve por la altura. Receta: lectura a media anchura. Defecto: aria-expanded no se publica y el icono no rota."
+    },
+    {
+      "nombre": "Stay Connected with ArtisanMarket",
+      "alturaPx": 332,
+      "fondo": "degradado 135° con #de8244 al 10 %",
+      "contenido": "bloque de newsletter centrado de 672 px con input email de 556x40 px y botón Subscribe",
+      "medios": "sin imágenes",
+      "comportamiento": "fade-in-up al entrar",
+      "interaccion": "campo email y botón Subscribe; el envío no se midió",
+      "textos": "Stay Connected with ArtisanMarket; Subscribe to our newsletter for the latest artisan stories, product launches, and exclusive offers.; Subscribe; By subscribing, you agree to our Privacy Policy.",
+      "porQueFunciona": "Un bloque centrado de 672 px con campo de 556x40 px y botón al lado: es la única sección del cuerpo con una acción de dato y la más baja de todas, 332 px, así que no compite con nada. El campo ocupa casi todo el bloque y deja claro que el correo es el protagonista. Lo que no se debe copiar es la ausencia de respuesta medida al enviar y de mensaje de error. Receta: el correo como protagonista. Defecto: no hay respuesta medida al enviar."
+    },
+    {
+      "nombre": "Join Our Global Artisan Marketplace",
+      "alturaPx": 356,
+      "fondo": "banda de cierre a sangre en #de8244 pleno con degradado a #fafaf9 al 90 %",
+      "contenido": "CTA final centrado con dos botones",
+      "medios": "sin imágenes",
+      "comportamiento": "fade-in-up al entrar",
+      "interaccion": "dos botones: Shop Unique Crafts y Sell Your Creations",
+      "textos": "Join Our Global Artisan Marketplace; Whether you are looking for unique handcrafted items or want to share your creations with the world, ArtisanMarket is the place for you.; Shop Unique Crafts; Sell Your Creations",
+      "porQueFunciona": "Única banda a sangre en naranja #de8244 pleno, con degradado a #fafaf9 al 90 %: el color pasa de tinte a material y por eso el cierre se lee como llamada y no como una sección más del recorrido. Los 356 px son suyos y no de la retícula. Dos botones sin destino medido malgastan el único momento de máxima saturación de la página. Receta: el color pasa de tinte a material en el cierre. Defecto: dos botones sin destino medido."
+    },
+    {
+      "nombre": "Footer",
+      "alturaPx": 426,
+      "fondo": "#f5f5f4 (piedra)",
+      "contenido": "cuatro columnas de enlaces: Shop All Categories, Featured Products, Sell, Help, más marca y © 2023",
+      "medios": "logo y 3 iconos SVG de redes",
+      "comportamiento": "sin movimiento",
+      "interaccion": "enlaces de texto; sin hover medido",
+      "textos": "ArtisanMarket; Connecting artisans with art lovers worldwide.; Shop All Categories; Featured Products; New Arrivals; Best Sellers; Become an Artisan; Seller Guidelines; Success Stories; Artisan Resources; FAQ; Shipping Info; Returns & Refunds; Contact Us; © 2023 ArtisanMarket. All rights reserved.; Terms of Service; Privacy Policy",
+      "porQueFunciona": "Vuelve al #f5f5f4 de la banda de productos, así que el pie se reconoce como zona neutra y el naranja queda reservado al cierre. Cuatro columnas y 426 px bastan para el mapa del sitio. El © 2023 en una página que se presenta como mercado vivo es el detalle que delata la plantilla, igual que los enlaces sin destino: nada de eso se copia. Receta: volver al neutro para reservar el naranja al cierre. Defecto: el © delata la plantilla."
+    }
+  ]
+}

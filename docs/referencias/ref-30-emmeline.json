@@ -1,0 +1,277 @@
+{
+  "slug": "emmeline",
+  "url": "https://es.squarespace.com/plantillas/emmeline-fluid-demo-es",
+  "capturada": true,
+  "valoresMedidos": "Medido en vivo el 30-nov-2026 sobre https://emmeline-fluid-demo-es.squarespace.com/ (dominio de la demo; respondió 200). El iframe #template-preview-iframe no se pudo leer en el HTML estático de la página de plantilla (lo inyecta JS), así que se midió el dominio directamente. Escritorio 1440×900 (5.941 px de página) y móvil 390×844 (7.058 px), con Emulation.setDeviceMetricsOverride en la misma sesión CDP. Chromium headless 1255, perfil /tmp/ref-emmeline-perfil. Badge «Crea un sitio como este» excluido: fixed, 281×76 px, en (1133,813) en escritorio. Sin banner de cookies. Hover medido en vivo en la segunda pasada con Input.dispatchMouseEvent: los botones bajan a opacidad 0,8 en 0,1 s linear, y la cabecera, sus enlaces y el CTA no cambian nada al pasar el ratón. Menú móvil medido y confirmado abierto: hay dos .header-burger-btn en el DOM y el primero, dentro de .header-display-desktop con display:none, mide 0×0 en (0,0), que es el que se pulsó sin efecto en la primera pasada; el del bloque móvil sí abre, cierra y navega. Capturas solo de viewport en .capturas/20261130-ref-30-emmeline/.",
+  "tipoDePagina": "sitio de una página de un salón de peluquería (Salon Emmeline), plantilla de Squarespace 7.1 con editor Fluid Engine, versión española de la demo. Son 5.941 px de escritorio sobre marrón terracota con secciones alternas en azul grisáceo y amarillo lima, y una sección negra. Cabecera fixed con fondo que cambia a marrón al bajar, héroe con titular de dos líneas y foto recortada en arco, galería de servicios, tarjetas de servicio con foto y CTA, suscripción y cierre con marquee. Sin vídeo, sin carrusel y sin formulario de reserva.",
+  "funcion": {
+    "informar": "medio: horario (martes a domingo 9:00 a 19:00, lunes cerrado, sábado y domingo 10:00 a 19:00), dirección y teléfono en el pie y en el bloque de contacto. Explica la propuesta en un párrafo corto (\"Todo empieza con una idea…\") y en la sección de equipo.",
+    "captar": "fuerte: «Reservar una cita» aparece en la cabecera y tres veces más a lo largo de la página, con un botón amarillo de pildora en la cabecera. Cada servicio enlaza a «Nuestros servicios →» y el cierre repite la reserva.",
+    "mostrar": "alto: la foto de la modelo en el héroe, la foto de la clienta del salón en las tarjetas de servicio (356×357 px) y una foto a sangre en la sección de equipo. Las fotos son el peso visual; el texto es titular y lista de servicios.",
+    "vender": "medio: tres servicios con nombre (Cortes y estilismo, Corrección de color, Tratamientos para el cabello), cada uno con enlace a «Nuestros servicios». No hay precios, ni tarifas, ni carrito; la venta se delega a /book-appointment."
+  },
+  "textos": {
+    "titular": "«Bienvenidos a Salon Emmeline» (dos H1: «Bienvenidos a» 90,4 px y «Salon Emmeline» 78,2 px, en new-spirit)",
+    "gancho": "H2 de 76,48 px «Una nueva visión del cabello» con párrafo «Todo empieza con una idea…» que invita a comenzar un negocio o convertir un pasatiempo en algo más. El gancho es la marca, no una promesa; no hay cifras.",
+    "ctas": [
+      "Reservar una cita (cabecera, botón amarillo de pildora de 197×38 px en x≈1199, a /book-appointment)",
+      "Reservar una cita (bloque de cierre, a /book-appointment)",
+      "Conoce al equipo → (a /team)",
+      "Nuestros servicios → (a /services; repetido en cada tarjeta de servicio)",
+      "Reservar una cita → (banda de cierre, a /book-appointment)",
+      "Tarjeta de regalo (a /store/p/gift-card-7lk6p)",
+      "Suscribirse (botón del formulario de la newsletter, sin acción en medición)"
+    ],
+    "pruebaSocial": "ninguna: 0 testimonios, 0 logotipos y 0 cifras. La única evidencia es la foto de una clienta con el peinado terminado (alt «Una clienta del salón con sus nuevas tre…»).",
+    "cierre": "«Nos vemos pronto» en H1 de 136,96 px dentro de un marquee amarillo lima (rgb(233,238,99)), repetido cuatro veces, con enlace «Reservar una cita →». Debajo, el pie con horario, dirección, teléfono y el formulario de suscripción."
+  },
+  "sectores": ["belleza", "servicios"],
+  "sectoresMotivo": "Salón de peluquería con cita previa: tres servicios capilares, equipo, horario y reserva. El esqueleto es el de un servicio con reserva, con foto de producto/resultado como prueba y sin venta online. «belleza» por el tipo de negocio; «servicios» porque la conversión es reservar una cita, no comprar.",
+  "composicion": {
+    "patron": "seis fondos planos de color sobre una sola página: marrón terracota rgb(151,74,38) en la cabecera y el héroe, azul grisáceo rgb(176,195,208) en tres bloques, negro rgb(0,0,0) en uno y amarillo lima rgb(233,238,99) en el marquee de cierre. Ninguna sección usa imagen de fondo: las 9 .section-background tienen background-image none. El ritmo lo marcan los colores planos alternos.",
+    "secciones": [
+      "Cabecera: fixed de 1440×67 px, transparente sobre el héroe (rgba(0,0,0,0)) y marrón rgb(151,74,38) a partir de 50 px de scroll (medido: transparente en y=0, marrón en y=50, 100, 200 y 400). Logo centrado «Salon Emmeline» en new-spirit, tres enlaces a la izquierda (Servicios, Equipo, Higiene y seguridad) y botón amarillo «Reservar una cita» de 197×38 px a la derecha.",
+      "Héroe (0–1185 px, 1185 px): marrón terracota plano. H1 «Bienvenidos a» de 90,4 px y «Salon Emmeline» de 78,2 px a la izquierda en x=28,8; foto en arco de 678×1017 px en (718,97) con radio superior circular; la zona inferior izquierda queda vacía hasta el borde.",
+      "Sección de la foto en la banda (1185–1895 px, 710 px): azul grisáceo rgb(176,195,208) con foto de 334×478 px en (x≈718,y=1321) y el H2 «Una nueva visión del cabello» de 76,48 px a la izquierda.",
+      "Servicios (1895–2638 px, 743 px): marrón terracota con galería de tres tarjetas de 288×360 px y título «Nuestros servicios» en H2 de 40,192 px, con tres enlaces «Nuestros servicios →» a /services. La tarjeta de la clienta mide 356×357 px (alt descriptivo).",
+      "Sección negra (2638–3429 px, 791 px): negro rgb(0,0,0) con foto de 1425×791 px a sangre (natural 0 px: sin decodificar al medir). Dos hijos, sin texto propio; la foto no se mueve al bajar.",
+      "Equipo y salón (3429–4384 px, 954 px): azul grisáceo con dos bloques de foto de 391×391 px (y=3569) y 334×493 px (y=3795), más los enlaces «El equipo» (/team) y «El salón» (enlace a un mapa de Google de Nueva York).",
+      "Suscripción (4384–4978 px, 594 px): azul grisáceo con un formulario de «Suscribirme» (1 input de correo y botón «Suscribirse»), texto «Regístrate con tu dirección de correo electrónico para recibir noticias y actualizaciones.» y «Respetamos tu privacidad.».",
+      "Galería de cierre (4978–5335 px, 357 px): azul grisáceo con cuatro tarjetas de 356×357 px en una sola fila (y=4978), todas de foto de clienta y con alt descriptivo parcial.",
+      "Marquee de cierre (5335–5638 px, 303 px): amarillo lima rgb(233,238,99) con H1 «Nos vemos pronto» de 136,96 px repetido cuatro veces y enlace «Reservar una cita →» a /book-appointment.",
+      "Pie (5638–5941 px, 303 px): amarillo lima con horario (Lunes cerrado; martes a domingo 9:00 a 19:00; sábado y domingo 10:00 a 19:00), dirección «CALLE DE EJEMPLO 123, NUEVA YORK, NY 12345», teléfono (555) 555-5555, correo CORREOELECTRONICO@EJEMPLO.COM, y los iconos de Instagram, Facebook, Twitter y Pinterest; logo de Squarespace de 24×24 px."
+    ],
+    "resumen": "trece bloques en 5.941 px: cabecera, héroe, banda, servicios, sección negra, equipo, suscripción, galería, marquee y pie. Seis fondos planos; ninguno con foto de fondo. La página mezcla marrón, azul grisáceo, negro y amarillo lima con un cierre de color fuerte. Las fotos sustituyen al texto en el medio de la página."
+  },
+  "reticula": {
+    "columnas": "rejilla de 3 columnas en la galería de servicios (288 px de ancho cada tarjeta y 356 px en las de cierre); héroe a dos columnas (titular a la izquierda en x=28,8 con 620 px de ancho y foto en arco a la derecha en x=718 con 678 px); equipo a dos columnas de 391 px y 334 px. El margen es asimétrico (28,8 px a la izquierda en el héroe, 718 px para la foto).",
+    "margenPx": "28,8 px a la izquierda en el héroe y la cabecera; 1425 px de ancho útil en la mayoría de bloques (1440 con barra de desplazamiento). En móvil (390 px): 343 px de ancho útil, con las tarjetas apiladas.",
+    "medidaCh": "56 ch. Medido sobre el párrafo real «Todo empieza con una idea…» (P.preFade, columna de 627,66 px, array-mono 16 px / 400, interlínea 22,4 px): con canvas.measureText sobre la fuente ya cargada, cada carácter mide 11,2 px exactos (la familia es monoespaciada, el espacio mide lo mismo que una letra), de modo que 627,66 ÷ 11,2 = 56,04 → 56 caracteres por línea. Comprobado con Range.getClientRects sobre las seis líneas reales del párrafo: 54, 54, 47, 55, 46 y 11 caracteres, con la más larga en 55 caracteres y 616,02 px. En unidades relativas la columna son 39,23 em.",
+    "densidad": "baja en texto y alta en foto: 5.941 px con 11 imágenes, 21 palabras de prosa y 3 titulares de servicio. El héroe ocupa 1.185 px y la galería de servicios 743 px con tres tarjetas."
+  },
+  "tipografia": {
+    "familias": [
+      "new-spirit (titulares y marca): H1 de 90,4 px y 78,2 px en el héroe, 136,96 px en el marquee de cierre, H2 de 76,48 px y 40,192 px en servicios, y el logo de la cabecera. Medido por familia: un solo peso en uso, 500, y un solo estilo, normal, en todos sus tamaños (136,96, 91,4, 79,1, 76,48, 43,648, 40,192 y 22,912 px). Seis @font-face en el documento: cuatro para array-mono (400 y 700, normal e italic) y dos para new-spirit (500 y 700, normal), todas woff2; el 700 de new-spirit se declara pero no se usa en pantalla. Serif de rasgos suaves: el contraste de la plantilla es 500 serif en titulares contra 400 monoespaciado en el cuerpo.",
+      "array-mono (cuerpo, navegación y botones): enlaces de la cabecera en monoespaciada, el botón «Reservar una cita» y el texto de servicios. Cuatro @font-face declaradas para esta familia en el documento (4 array-mono: 400 y 700, normal e itálica), de un total de seis en la página."
+    ],
+    "escala": "136,96 / 90,4 / 78,2 / 76,48 / 40,192 px en escritorio, según la sección. La escala no es regular: el marquee de cierre (136,96 px) es mayor que el H1 del héroe (90,4 px), lo que rompe la jerarquía habitual.",
+    "contraste": "el blanco sobre marrón da bien: el texto amarillo lima rgb(233,238,99) sobre rgb(151,74,38) queda cerca de 4,2:1 (estimado de los colores computados, no muestreado en píxeles). El gris rgb(118,118,118) del badge de Squarespace tampoco es el texto de la página. No se detecta texto sobre foto con ratio baja en el héroe: el titular va sobre el marrón plano, no sobre la foto."
+  },
+  "color": {
+    "fondo": "seis fondos planos de color, sin imagen en ningún .section-background: marrón rgb(151,74,38) en la cabecera y el héroe (y en la galería de servicios), azul grisáceo rgb(176,195,208) en tres bloques, negro rgb(0,0,0) en la sección de la foto a sangre, y amarillo lima rgb(233,238,99) en el marquee y el pie.",
+    "tinta": "amarillo lima rgb(233,238,99) para el texto sobre marrón (titular y navegación); blanco rgb(255,255,255) sobre negro; gris rgb(62,62,62) en el texto corrido sobre el azul grisáceo; y negro sobre amarillo en el pie.",
+    "acentos": "amarillo lima rgb(233,238,99) como único acento: botón de la cabecera, marquee de cierre y pie. Los colores de la página (marrón, azul grisáceo, negro) son de fondo y el acento es el amarillo."
+  },
+  "detalle": [
+    "El héroe recorta la foto en arco: un rectángulo de 678×1017 px con radio superior circular, centrado a la derecha. Es el único elemento con forma no rectangular de la página y define la identidad visual.",
+    "El titular del héroe va dividido en dos H1 de tamaño distinto (90,4 px y 78,2 px) en la misma familia. El segundo H1 es de menor tamaño que el primero, así que la jerarquía no sigue la regla de un tamaño por titular.",
+    "El marquee de cierre repite «Nos vemos pronto» cuatro veces en una sola línea de 1425 px en 136,96 px, dentro de un bloque amarillo de 303 px. Se lee como cartel de cierre, no como carrusel: la medición de transform y dash no encontró movimiento.",
+    "La cabecera tiene el mismo color que el héroe (marrón) pero cambia de transparente a sólido al bajar: la transición de fondo se dispara entre 0 y 50 px de scroll y se queda en marrón.",
+    "Las fotos de tarjeta (356×357 px) repiten la misma composición en la galería de servicios y en la de cierre: cuatro tarjetas cuadradas con foto de clienta, sin texto superpuesto.",
+    "El pie es amarillo lima como el marquee: el cierre de la página es un bloque de color fuerte con horario, dirección y contacto, sin formulario de reserva."
+  ],
+  "medios": {
+    "videos": "ninguno: 0 elementos <video>, 0 iframes y 0 canvas en la página.",
+    "imagenes": {
+      "total": 11,
+      "fondoDeSeccion": "cero: las 9 .section-background tienen background-image none. Todas las fotos son bloques de contenido, no fondos.",
+      "contenido": "once <img> en total. héroe 678×1017 px (natural 1440×2160, alt vacío, en arco); foto de banda 334×478 px (natural 1440×2159, alt vacío); tarjeta de servicio 288×360 px (natural 345×431, alt «Una clienta del salón con sus nuevas tre…»); foto a sangre de 1425×791 px (natural 1440×1074, alt vacío); dos fotos de equipo de 391×391 y 334×493 px (natural 395×492 y 337×497, alt vacío); cuatro tarjetas de 356×357 px de cierre (natural 360×504, 360×447, 360×540 y 360×449; alt mixto: dos con descripción en español y dos con el nombre de archivo de la agencia, «Stocksy_comp_3883281.jpg» y «Stocksy_comp_3987740.jpg»); logo de Squarespace de 24×24 px (natural 24×24, svg). Las proporciones naturales son casi todas verticales y la presentación las recorta a apaisadas o cuadradas (360×504 → 360×361, 1440×2159 → 337×478).",
+      "carga": "de las 11 imágenes, 4 estaban decodificadas al cargar (héroe, banda, tarjeta de servicio y logo, en eager/auto) y 7 seguían con naturalWidth 0: las siete son loading=lazy y estaban por debajo del pliegue, así que no era un fallo sino carga diferida sin disparar. Tras recorrer la página entera por tramos de 820 px (8 pasos hasta 5.949 px) y esperar a img.complete, quedaron decodificadas las 11: 11 completas, 0 con naturalWidth 0. Ninguna imagen rota y ningún alt ausente por carga: la mitad inferior solo aparece si el usuario baja.",
+      "peso": "1.927,7 KB de imágenes repartidos en 11 ficheros, todas servidas en WebP (salvo el logo svg). Medido leyendo los bytes reales de cada currentSrc con fetch + arrayBuffer, porque performance.getEntriesByType('resource') devuelve transferSize 0 en todas por falta de Timing-Allow-Origin en el CDN. De mayor a menor: héroe image-asset.jpeg 861,6 KB (natural 1440×2160, se presenta a 686×1029); foto a sangre Stocksy_comp_3883287.jpg 571 KB (1440×1074 a 1440×791); banda 263,7 KB (1440×2159 a 337×478); tarjeta de cierre Stocksy_comp_1444820.jpg 53,5 KB; equipo image-asset.jpeg 45,9 KB; equipo Kade 35,9 KB; Stocksy_comp_3987740.jpg 28,8 KB; Stocksy_comp_3256322.jpg 27,7 KB; Stocksy_comp_3883281.jpg 20,6 KB; tarjeta de servicio Stocksy_comp_3514990.jpg 17,7 KB; logo-light.svg 1,3 KB. Las tres primeras suman 1.696,3 KB, el 88 % del peso de imagen. Desperdicio de resolución medido: el héroe sirve 1440×2160 para presentarse a 686×1029 (2,1 veces por lado) y la banda sirve 1440×2159 para 337×478 (4,3 veces de ancho y 4,5 de alto, el peor caso de la página), mientras que la foto a sangre sí está bien dimensionada (1440 natural para 1440 de ancho)."
+    },
+    "gifs": "ninguno: 0 imágenes .gif en el DOM.",
+    "svg": "iconos sociales y del carrito en línea; no hay gráficos vectoriales de contenido.",
+    "canvas": "0 elementos canvas.",
+    "carruseles": "ninguno: 0 diapositivas detectadas (el selector [class*=slide] devolvió 0), 0 flechas y 0 puntos. Las 13 clases con «gallery» son restos de la galería de servicios y del lightbox, sin movimiento medido.",
+    "lightbox": "un contenedor de galería vacío en el DOM; ninguna foto se abrió al hacer clic en la medición.",
+    "iframes": "ninguno (0 iframes en la página).",
+    "peso": "3.316 KB transferidos y 1.441 KB de JavaScript (librerías: common-vendors, commerce, dynamic-templates-preview, performance). Sin librerías de animación externas (GSAP, Lottie y similares no aparecen en los scripts)."
+  },
+  "interaccion": [
+    {
+      "tipo": "menú móvil",
+      "donde": "botón .header-burger-btn del bloque móvil (.header-display-mobile), 47×37 px en (23,23) en 390 px de ancho: es el único visible",
+      "detalle": "el menú móvil SÍ abre, y la primera pasada falló por pulsar el botón equivocado: hay dos .header-burger-btn en el DOM y el primero, anidado en .header-display-desktop con display:none, mide 0×0 en (0,0) y su centro cae sobre .header-announcement-bar-wrapper, así que el clic físico se perdía. Pulsando el botón visible en su centro exacto (46,9, 41,9) con Input.dispatchMouseEvent mousePressed/mouseReleased, .header-menu pasa de visibility hidden / opacity 0 a visibility visible / opacity 1. La animación es solo de opacidad, sin transform (transform none en todas las muestras): opacidad 0 al 0 ms, 0,043 a 40 ms, 0,149 a 80 ms, 0,458 a 121 ms, 0,646 a 161 ms, 0,823 a 200 ms, 0,921 a 250 ms, 0,959 a 299 ms y 1 a 400 ms; la visibilidad conmuta a visible hacia los 40 ms y vuelve a hidden a los 600 ms al cerrar. Coincide con lo declarado: visibility 0,6 s cubic-bezier(0,4 0 0,2 1) y opacity 0,4 s cubic-bezier(0,4 0 0,2 1). Al abrir, body pasa a overflow hidden (el fondo no hace scroll) y se bloquea el desplazamiento. El panel ocupa 390×844 px (pantalla completa, position fixed, z-index 1) con fondo terracota y los cuatro enlaces en amarillo lima a 33,15 px: Servicios (27,310, 209×33), Equipo (27,382, 139×33), Higiene y seguridad (27,454, 335×66, ocupa dos líneas) y el botón Reservar una cita (23,762, 302×59, negro sobre lima). Un segundo clic y un segundo toque lo cierran; un toque abre y otro cierra por igual (Input.dispatchTouchEvent touchStart/touchEnd), y pulsar Servicios navega de verdad a /services con title «Servicios — Salon Emmeline». Dos defectos medidos que sí quedan: Escape NO cierra el menú (visibility sigue visible tras 900 ms) y el botón no expone aria-expanded (atributo ausente, null antes y después) ni aria-controls, así que un lector de pantalla no sabe si el panel está abierto; la única pista es el texto oculto «Abrir menú» / «Cerrar menú» de dos span .visually-hidden."
+    },
+    {
+      "tipo": "navegación y reserva",
+      "donde": "cabecera, héroe, servicios, equipo, cierre y pie",
+      "detalle": "todos los destinos internos existen en el texto de los enlaces (/services, /team, /health-safety, /book-appointment, /portfolio, /contact, /store/p/gift-card-7lk6p). No se pulsaron todos con clic físico; el enlace de Reservar una cita se comprobó en el DOM con href /book-appointment, sin 404 verificado en vivo."
+    },
+    {
+      "tipo": "formulario de suscripción",
+      "donde": "bloque «Suscribirme», sección de 594 px",
+      "detalle": "1 formulario y 1 campo (correo electrónico) con botón «Suscribirse» de 196×64 px (en móvil, en (97,1563)). No hay captcha. No se envió un correo válido en la medición: el envío no se comprobó en vivo."
+    },
+    {
+      "tipo": "enlace de mapa",
+      "donde": "sección «El salón»",
+      "detalle": "enlace externo a un mapa de Google de Nueva York con las coordenadas de la plantilla, no de un salón real."
+    },
+    {
+      "tipo": "iconos sociales",
+      "donde": "pie",
+      "detalle": "cuatro iconos (Instagram, Facebook, Twitter, Pinterest) apuntan a las cuentas de Squarespace (instagram.com/squarespace, facebook.com/squarespace, twitter.com/squarespace, pinterest.com/squarespace), no a las de un salón real."
+    }
+  ],
+  "movimiento": {
+    "tipo": "prácticamente ninguno: 0 animaciones CSS en reposo, 0 animaciones en getAnimations() al cargar y a 1200 px de scroll (solo 1 aparece tras el scroll, sin nombre propio, y no se pudo atribuir). La única @keyframes declarada en la hoja accesible es «fonts-loading» (de carga de fuentes), sin uso visual.",
+    "videos": "ninguno.",
+    "cabecera": "fixed, con fondo rgba(0,0,0,0) en y=0 y rgb(151,74,38) desde y=50 en adelante. Medido en y=0, 50, 100, 200 y 400: la altura se mantiene en 67,34 px, solo cambia el fondo. Se queda fija durante todo el recorrido (top 0 en y=100, 600, mitad 2971, final 5041 y subiendo a 1500).",
+    "animacionesCSS": "0 animaciones en reposo (al cargar y tras 1200 px de scroll, con una sola animación sin nombre en un instante). Las 6 muestras de 300 ms en la galería de servicios dieron opacidad 1 y transform none en todas las fotos: no hay carrusel.",
+    "keyframesDeclarados": "1 @keyframes declarado en las hojas accesibles: «fonts-loading» (carga de tipografías). No se usa para ningún efecto visual.",
+    "reducedMotion": "no hay nada que desactivar: con prefers-reduced-motion: reduce emulado y recarga, getAnimations() dio 0 en reposo y 0 en cuatro muestras de 1,2 s. La página no tiene movimiento que la preferencia pueda ignorar.",
+    "hover": "medido en vivo con Input.dispatchMouseEvent y comprobando matches(':hover'). Cambia el botón de cuerpo («Conoce al equipo →»): pasa de opacidad 1 a 0,8 con transition opacity 0,1 s linear, y el fondo, el color y el borde no se mueven. No cambia nada más: el CTA de la cabecera («Reservar una cita», lima) y los enlaces de la navegación quedan idénticos con :hover activo (mismo background, color, opacidad, transform, text-decoration, borde y sombra), y las fotos de tarjeta tampoco reaccionan (el contenedor .sqs-block-image sí activa :hover, pero su opacidad, transform y filter siguen en 1, none y none). Es decir, el hover existe pero solo en los botones secundarios; toda la navegación de la cabecera es estática. matchMedia('(hover: hover)') sigue devolviendo false en headless, pero :hover se dispara igual, así que la comprobación es por estado real del elemento y no por la media query.",
+    "fotogramas": "medido sobre seis muestras de 300 ms en la galería y tres de 350 ms en la cabecera: transform none y opacidad 1 en las fotos; la cabecera cambia de fondo una vez, en el paso de 0 a 50 px, y se queda fija.",
+    "transiciones": "88 de los 529 elementos del documento tienen duración de transición distinta de 0 s. Recogidas con transitionDuration, transitionTimingFunction y transitionProperty computados, agrupadas: opacidad 0,1 s linear en 11 elementos (todos los botones y enlaces de botón, .btn y .sqs-block-button-element); transform y width 0,25 s cubic-bezier(0,2 0,6 0,3 1) en 6 (los controles del formulario de suscripción); transform 0,6 s cubic-bezier(0,4 0 0,2 1) en 3; opacidad 0,25 s cubic-bezier(0,4 0 0,2 1) en 3 (los enlaces .header-menu-nav-item); background 0,3 s ease-in-out + padding 0,14 s ease-in-out + transform 0,14 s ease-in-out con 0,14 s de retardo en la cabecera #header; padding 0,14 s ease-in-out suelto en 1; opacidad 0,4 s cubic-bezier(0,4 0 0,2 1) en 1; opacidad 0,2 s ease-out en 1; opacidad 0,3 s ease en 1; background y border 0,3 s ease-out en 1; y una entrada escalonada de opacidad 0,9 s ease que se repite en unos 60 elementos con retardo creciente de 10,17 ms en 10,17 ms (de 0 s a 0,5898 s), que es el fade-in de carga de los .preFade/.fadeIn. En móvil se suma la del panel .header-menu: visibility 0,6 s y opacidad 0,4 s, ambas cubic-bezier(0,4 0 0,2 1), y en escritorio ese panel resuelve a 0 s porque está en display none. Las tarjetas con foto no tienen ninguna: los .sqs-block-image, sus figure y sus img dan duración 0 s y propiedad all, así que no existe transición de tarjeta ni de foto en toda la página. Los tres únicos tiempos que se ven a simple vista son por tanto 0,3 s (fondo de la cabecera al bajar 50 px), 0,4 s (apertura y cierre del menú móvil) y 0,1 s (oscurecido de los botones al pasar el ratón)."
+  },
+  "navegacion": {
+    "posicion": "fixed (no sticky, no absolute): la barra se queda arriba durante todo el recorrido. Medido en y=100, 600, mitad (2971), final (5041) y subiendo a 1500: top siempre 0.",
+    "alCargar": "visible y transparente sobre el marrón del héroe, con el logo centrado, tres enlaces a la izquierda y el botón amarillo a la derecha. Sin animación de entrada medida.",
+    "alDeslizar": "cambia el fondo de transparente a rgb(151,74,38) entre 0 y 50 px de scroll y se queda así. No hay sombra ni blur medidos, la altura sigue en 67,34 px y no cambia el logo.",
+    "seccionActiva": "no existe: ninguna marca de sección actual, sin aria-current y sin resaltado al bajar.",
+    "hover": "medido: los enlaces de la cabecera no cambian al pasar el ratón. Con el puntero encima y matches(':hover') en true, el enlace de la navegación mantiene el amarillo rgb(233,238,99), el fondo transparente, la opacidad 1 y sin subrayado; el CTA lima conserva el fondo rgb(233,238,99) y el texto negro sin sombra ni cambio de borde. La cabecera no tiene ningún estado :hover visible: su única reacción es el cambio de fondo al hacer scroll, no al apuntar.",
+    "movil": "botón de hamburguesa de 47×37 px en (23,23) con etiqueta «Abrir menú» / «Cerrar», dentro de .header-display-mobile. El panel .header-menu abre de verdad: visibility hidden / opacidad 0 → visibility visible / opacidad 1, con fundido de opacidad de 400 ms en cubic-bezier(0,4 0 0,2 1) y conmutación de visibilidad a 600 ms; no hay transform ni desplazamiento, el panel simplemente aparece. Al abrir, body pasa a overflow hidden. Se abre y se cierra con clic y con toque, y los enlaces navegan. Hay un segundo .header-burger-btn oculto en .header-display-desktop (0×0 en (0,0)): es el que hizo creer en la primera pasada que el menú no abría. Dos fallos reales: Escape no lo cierra y el botón no tiene aria-expanded ni aria-controls.",
+    "cta": "botón amarillo de pildora «Reservar una cita» de 197×38 px en la cabecera, a la derecha; es el único elemento de la barra con relleno propio.",
+    "alturaPx": 67,
+    "fondo": "transparente (rgba(0,0,0,0)) en y=0, marrón rgb(151,74,38) desde y=50; nunca cambia de color más allá de eso.",
+    "ancho": "a sangre (1440 px en escritorio, 390 px en móvil), con el logo centrado y los enlaces a 28,8 px del borde izquierdo."
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 67,
+      "fondo": "transparente (rgba(0,0,0,0)) sobre el héroe en y=0; rgb(151,74,38) desde y=50 en adelante",
+      "contenido": "Servicios, Equipo y Higiene y seguridad a la izquierda (monoespaciada); logo «Salon Emmeline» centrado en new-spirit; botón amarillo «Reservar una cita» de 197×38 px a la derecha",
+      "medios": "ninguno: solo texto y el botón",
+      "comportamiento": "fixed; el fondo cambia entre 0 y 50 px de scroll; sin animación de entrada",
+      "interaccion": "Servicios → /services, Equipo → /team, Higiene y seguridad → /health-safety, logo → /, Reservar una cita → /book-appointment (enlaces en el DOM, no pulsados todos)",
+      "textos": "Servicios · Equipo · Higiene y seguridad · Salon Emmeline · Reservar una cita",
+      "porQueFunciona": "67 px fijos que pasan de transparentes a rgb(151,74,38) entre 0 y 50 px de scroll y ya no cambian: medido en 0, 50, 100, 200 y 400 con la altura clavada en 67,34 px. Tres enlaces a la izquierda, marca centrada y píldora amarilla de 197×38 px a la derecha. Receta: igualar el color de la barra al del héroe. Defecto: el CTA y los enlaces no reaccionan al ratón."
+    },
+    {
+      "nombre": "Héroe",
+      "alturaPx": 1185,
+      "fondo": "rgb(151,74,38) plano, .section-background sin imagen (background-image none, 0 hijos)",
+      "contenido": "H1 «Bienvenidos a» de 90,4 px y «Salon Emmeline» de 78,2 px a la izquierda en x=28,8, en new-spirit amarillo lima; foto de 678×1017 px en arco a la derecha, en (718,97)",
+      "medios": "1 foto de 678×1017 px (natural 1440, alt vacío, en arco con radio superior circular)",
+      "comportamiento": "estático: la foto no se mueve ni escala; el texto no tiene animación de entrada medida",
+      "interaccion": "ninguna: el titular y la foto no son clicables",
+      "textos": "Bienvenidos a · Salon Emmeline",
+      "porQueFunciona": "1.185 px de terracota plano con dos H1 de tamaños distintos, 90,4 y 78,2 px, a x=28,8, y una foto de 678×1017 px recortada en arco a la derecha. El resto del bloque queda marrón vacío: unos 285 px de titular para 1.185 de alto. Receta: el arco como identidad y el color plano bajo el texto para asegurar el contraste. Defecto: el 75 % del héroe sin contenido."
+    },
+    {
+      "nombre": "Banda con foto (Una nueva visión del cabello)",
+      "alturaPx": 710,
+      "fondo": "rgb(176,195,208) plano, .section-background sin imagen",
+      "contenido": "H2 «Una nueva visión del cabello» de 76,48 px a la izquierda, párrafo «Todo empieza con una idea…» y foto de 334×478 px en (718,1321)",
+      "medios": "1 foto de 334×478 px (natural 1440, alt vacío)",
+      "comportamiento": "estático; sin animación medida",
+      "interaccion": "ninguna",
+      "textos": "Una nueva visión del cabello · Todo empieza con una idea. Tal vez quieras comenzar un negocio o convertir un pasatiempo en algo más.",
+      "porQueFunciona": "710 px de azul grisáceo rgb(176,195,208) con H2 de 76,48 px a la izquierda, un párrafo de 627,66 px que da 56 caracteres por línea en monoespaciada de 16 px y una foto de 334×478 px a x=718. El carril de texto y el de imagen no cambian de sitio en toda la página. Receta: la monoespaciada a 56 caracteres como medida fija. Defecto: la foto lleva alt vacío."
+    },
+    {
+      "nombre": "Servicios",
+      "alturaPx": 743,
+      "fondo": "rgb(151,74,38) plano, .section-background sin imagen",
+      "contenido": "título «Nuestros servicios» en H2 de 40,192 px y tres tarjetas de 288×360 px con nombre del servicio (Cortes y estilismo, Corrección de color, Tratamientos para el cabello) y enlace «Nuestros servicios →» a /services",
+      "medios": "3 fotos de 288×360 px en tarjeta (una de clienta con alt descriptivo)",
+      "comportamiento": "estático; las tarjetas no se mueven al bajar (medido en 6 muestras de 300 ms)",
+      "interaccion": "las tres tarjetas enlazan a /services",
+      "textos": "Nuestros servicios · Cortes y estilismo · Corrección de color · Tratamientos para el cabello · Nuestros servicios →",
+      "porQueFunciona": "743 px en el mismo terracota con el H2 más pequeño de la página, 40,192 px, y tres tarjetas de 288×360 px con nombre de servicio y el mismo enlace «Nuestros servicios →». La foto de clienta de 356×357 px es la única con alt descriptivo. Receta: tres servicios, tres fotos, un solo destino. Defecto: el título de sección pesa menos que el H2 de la banda y no marca dónde empieza la oferta."
+    },
+    {
+      "nombre": "Foto a sangre (negra)",
+      "alturaPx": 791,
+      "fondo": "rgb(0,0,0) plano, .section-background con dos hijos y sin imagen de fondo",
+      "contenido": "una foto de 1425×791 px a sangre, sin texto propio",
+      "medios": "1 foto de 1425×791 px (natural 0 al medir, alt vacío)",
+      "comportamiento": "estático; la foto no se mueve al bajar",
+      "interaccion": "ninguna",
+      "textos": "",
+      "porQueFunciona": "791 px de negro con una foto de 1.425×791 px a sangre, sin texto, sin enlace y con alt vacío; al medir tenía naturalWidth 0 porque va en carga diferida. La foto no se mueve ni escala al bajar. Receta: un respiro de imagen sin nada encima para cortar dos bloques de color. Defecto: 791 px, el 13 % de la página, sin una palabra: ni pie, ni enlace, ni miga."
+    },
+    {
+      "nombre": "Equipo y salón",
+      "alturaPx": 954,
+      "fondo": "rgb(176,195,208) plano, .section-background sin imagen",
+      "contenido": "dos fotos de 391×391 px (en y=3569) y 334×493 px (en y=3795); enlace «El equipo» (/team), enlace «El salón» (mapa de Google), y «Reservar una cita →» a /book-appointment",
+      "medios": "2 fotos (391×391 y 334×493 px, natural 0 al medir, alt vacío)",
+      "comportamiento": "estático; sin animación medida",
+      "interaccion": "El equipo → /team; El salón → mapa externo de Google; Reservar una cita → /book-appointment",
+      "textos": "* El equipo: los mejores estilistas de la ciudad * El salón: siéntete como en casa · Reservar una cita →",
+      "porQueFunciona": "954 px en azul grisáceo con dos fotos de 391×391 px en y=3.569 y 334×493 px en y=3.795, más dos enlaces de una línea: «El equipo» a /team y «El salón» a un mapa de Google de Nueva York. Cierra con otro «Reservar una cita →». Receta: dos fotos de tamaño distinto para contar equipo y local. Defecto: el mapa lleva a coordenadas de plantilla, no a un local real."
+    },
+    {
+      "nombre": "Suscripción",
+      "alturaPx": 594,
+      "fondo": "rgb(176,195,208) plano, .section-background sin imagen",
+      "contenido": "título «Suscribirme», texto «Regístrate con tu dirección de correo electrónico para recibir noticias y actualizaciones.», formulario de un campo (correo) y botón «Suscribirse» de 196×64 px",
+      "medios": "ninguno (0 fotos)",
+      "comportamiento": "estático; sin animación medida",
+      "interaccion": "1 formulario con 1 campo y botón Suscribirse; no se envió un correo en la medición",
+      "textos": "Suscribirme · Regístrate con tu dirección de correo electrónico para recibir noticias y actualizaciones. · Suscribirse · Respetamos tu privacidad.",
+      "porQueFunciona": "594 px de azul grisáceo con un formulario de un solo campo de correo y botón «Suscribirse» de 196×64 px, más «Respetamos tu privacidad.» como única garantía. Es el único formulario de la página. Receta: un campo y una promesa corta bastan para pedir el correo. Defecto: pide correo antes que cita, y el envío no se comprobó en la medición."
+    },
+    {
+      "nombre": "Galería de cierre",
+      "alturaPx": 357,
+      "fondo": "rgb(176,195,208) plano, .section-background sin imagen",
+      "contenido": "cuatro tarjetas de 356×357 px en una fila a y=4978, todas con foto de clienta",
+      "medios": "4 fotos de 356×357 px (natural 0 al medir; alt mixto: tres con descripción y dos con nombre de archivo)",
+      "comportamiento": "estático; sin animación medida",
+      "interaccion": "ninguna: las tarjetas no son clicables en la medición",
+      "textos": "",
+      "porQueFunciona": "357 px con cuatro tarjetas de 356×357 px en una sola fila a y=4.978, todas foto de clienta y ninguna clicable. Dos llevan descripción en español y dos el nombre del archivo de la agencia, «Stocksy_comp_3883281.jpg», así que el lector de pantalla lee media frase o un nombre de fichero. Receta: fila de cuatro cuadradas sin pie de foto. Defecto: el alt mezclado."
+    },
+    {
+      "nombre": "Marquee de cierre (Nos vemos pronto)",
+      "alturaPx": 303,
+      "fondo": "rgb(233,238,99) amarillo lima plano, .section-background sin imagen",
+      "contenido": "H1 «Nos vemos pronto» de 136,96 px repetido cuatro veces en una línea de 1425 px y enlace «Reservar una cita →» a /book-appointment",
+      "medios": "ninguno",
+      "comportamiento": "inmóvil: el transform del bloque sigue en none en las muestras; no se detectó autoplay del marquee",
+      "interaccion": "el enlace Reservar una cita → a /book-appointment",
+      "textos": "Nos vemos pronto · Nos vemos pronto · Reservar una cita →",
+      "porQueFunciona": "303 px de amarillo lima rgb(233,238,99) con «Nos vemos pronto» en H1 de 136,96 px repetido cuatro veces en una línea de 1.425 px y un enlace «Reservar una cita →». El transform sigue en none en todas las muestras: no se mueve. Receta: el bloque de color fuerte como cierre antes del pie. Defecto: cuatro H1 seguidos del mismo texto y la escala mayor de la página para una despedida."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 303,
+      "fondo": "rgb(233,238,99) amarillo lima plano, mismo que el marquee",
+      "contenido": "horario (lunes cerrado; martes a domingo 9:00 a 19:00; sábado y domingo 10:00 a 19:00), dirección «CALLE DE EJEMPLO 123, NUEVA YORK, NY 12345», teléfono (555) 555-5555, correo CORREOELECTRONICO@EJEMPLO.COM e iconos de Instagram, Facebook, Twitter y Pinterest; logo de Squarespace de 24×24 px",
+      "medios": "solo iconos y el logo de Squarespace",
+      "comportamiento": "estático",
+      "interaccion": "iconos a las cuentas de Squarespace; enlace a squarespace.com en el pie",
+      "textos": "Horario · Lunes: CERRADO · Martes a domingo: 9:00 h a 19:00 h · Sábado a domingo: 10:00 h a 19:00 h · CALLE DE EJEMPLO 123, NUEVA YORK, NY 12345 · (555) 555-5555 · CORREOELECTRONICO@EJEMPLO.COM",
+      "porQueFunciona": "303 px en el mismo amarillo lima con el horario completo —lunes cerrado, de martes a domingo 9:00 a 19:00 y sábados y domingos desde las 10:00—, dirección, teléfono y correo de ejemplo, más cuatro iconos sociales que llevan a las cuentas de Squarespace. Receta: poner el horario en el pie antes que la razón social. Defecto: datos de plantilla y ni un enlace de reserva."
+    }
+  ],
+  "defectos": [
+    "Dos H1 para un solo titular con tamaños distintos (90,4 px y 78,2 px): «Bienvenidos a» y «Salon Emmeline» son el mismo titular partido en dos elementos.",
+    "El marquee de cierre repite «Nos vemos pronto» cuatro veces como H1 de 136,96 px: el mismo H1 aparece cuatro veces seguidas en el DOM (una vez como texto corto y tres como fragmentos pegados), lo que ensucia la jerarquía.",
+    "La cabecera es fixed con fondo marrón sólido desde 50 px: en una página de 5.941 px, el color del header es igual al del héroe, y tapa la parte superior de las fotos al bajar.",
+    "El botón de menú móvil no expone estado: no tiene aria-expanded ni aria-controls, así que el panel se abre con un fundido de 400 ms pero ningún lector de pantalla sabe si está abierto; la única pista es un span .visually-hidden que alterna «Abrir menú» y «Cerrar menú».",
+    "Escape no cierra el menú móvil: con el panel abierto (390×844, opacidad 1 y body con overflow hidden), la tecla Escape lo deja abierto tras 900 ms. Quien navega con teclado solo puede cerrarlo volviendo al botón, que queda detrás del panel con z-index 1.",
+    "Hay dos .header-burger-btn duplicados en el DOM: el de .header-display-desktop mide 0×0 en (0,0) y queda con display:none en móvil, de modo que apuntar al primer selector del documento no abre nada. Es un doble marcado que rompe cualquier prueba automatizada ingenua.",
+    "El badge de la demo («Crea un sitio como este», 281×76 px, fixed) queda sobre el CTA del héroe en escritorio y sobre el texto de servicios en móvil: es un artefacto de la demo.",
+    "Las siete fotos de la mitad inferior son loading=lazy y no están decodificadas al cargar (naturalWidth 0). Con scroll por tramos cargan las 11 y ninguna queda rota, pero el contenido visual depende de que el usuario baje: la medición inicial sin scroll ve 4 de 11 imágenes.",
+    "Dos de las cuatro fotos de la galería de cierre tienen el alt con el nombre de archivo de la agencia («Stocksy_comp_3883281.jpg» y «Stocksy_comp_3987740.jpg») y las otras dos con una descripción recortada del inglés: el lector de pantalla lee un nombre de archivo o media frase en las cuatro.",
+    "Los iconos sociales del pie apuntan a las cuentas de Squarespace, no a las de un salón real. El correo es CORREOELECTRONICO@EJEMPLO.COM, un marcador de la plantilla sin dirección real.",
+    "El enlace «El salón» apunta a un mapa de Google de Nueva York con coordenadas de la plantilla, no de un local: no lleva a ningún negocio concreto.",
+    "Sin formulario de reserva en la página: el CTA «Reservar una cita» lleva a /book-appointment, fuera de la página, y el único formulario de la página es la suscripción de correo.",
+    "Peso de 3.316 KB transferidos con 1.441 KB de JavaScript para una página sin vídeo, sin carrusel y sin animaciones medibles.",
+    "Metadatos mínimos: title «Salon Emmeline», meta description null y og:image null (medido): sin descripción ni imagen de vista previa para compartir.",
+    "La zona bajo el titular del héroe (hasta 1185 px de alto) queda vacía a la izquierda: el titular ocupa unos 285 px y el resto del bloque es marrón plano sin contenido, lo que deja casi el 75 % del héroe sin texto a escritorio."
+  ],
+  "queNosFalta": [
+    "Foto recortada en arco como elemento de identidad: un rectángulo de 678×1017 px con radio superior circular que define la marca. Nuestro generador solo recorta fotos en rectángulo.",
+    "Titular partido en dos H1 de tamaños distintos (90,4 px y 78,2 px) en la misma familia, con el segundo de menor tamaño: nuestro generador usa un tamaño único por titular y no tiene jerarquía de dos niveles dentro del mismo H1.",
+    "Marquee de cierre a 136,96 px que repite el mismo texto cuatro veces en una línea de 1425 px: nuestro generador tiene marquee de texto corriendo, no como bloque de cierre de color fuerte.",
+    "Pie en amarillo lima como bloque de cierre con horario, dirección y contacto: nuestro generador no tiene un pie con color de acento ni horario estructurado.",
+    "Cabecera fixed que cambia de transparente a color sólido a los 50 px de scroll: nuestro generador tiene cabecera fija o absoluta, sin cambio de fondo.",
+    "Galería de cuatro tarjetas de 356×357 px en una fila de cierre, sin texto superpuesto: nuestro generador no compone rejillas de cuatro fotos cuadradas sin caption."
+  ]
+}

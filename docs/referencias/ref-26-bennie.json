@@ -1,0 +1,253 @@
+{
+  "slug": "bennie",
+  "url": "https://es.squarespace.com/plantillas/bennie-fluid-demo-es",
+  "capturada": true,
+  "valoresMedidos": "Medido en vivo el 30-nov-2026 sobre la URL real de la demo, https://bennie-fluid-demo-es.squarespace.com/ (dominio de la plantilla en la ficha de la cola). La página de la cola es el envoltorio de squarespace.com; el iframe #template-preview-iframe apunta a esa URL, comprobado en la pasada f1b del intento anterior. Escritorio 1440×900 (1440×7244 de página) y móvil 390×844 (390×9251 de página), con Emulation.setDeviceMetricsOverride en la misma sesión CDP. Chromium headless, sin cookies (0). Los datos salen de los scripts de /tmp/bennie-med (f2, f3, f5, f5b, f8 y out-*.json). Capturas de viewport ≤1440×1000; ninguna supera 4000 px de lado. El hover no se midió en vivo (declarado, no confirmado en vivo).",
+  "tipoDePagina": "sitio de una sola página de un campamento artístico de verano para niños (Camp Bennie, Woodstock, Nueva York), plantilla de Squarespace 7.1 con editor Fluid Engine, versión española de la demo. Son 7.244 px de escritorio y 9.251 px de móvil, con siete secciones de contenido más cabecera fija: héroe en vídeo a pantalla completa, bloque de manifiesto sobre rojo, frase de transición sobre negro, tres programas con foto y compra directa, bloque de vida en el campamento con dos fotos, formulario de solicitud de información y pie con newsletter. Es el único sitio de la serie que vende un producto con carrito real, con precio y sesión elegida.",
+  "funcion": {
+    "informar": "medio: 6 párrafos con texto real (manifiesto de 3 párrafos en 16 px y 21 px, y dos líneas de ficha del programa), más títulos grandes que cuentan lo esencial: edades (7 a 14 años), lugar (Woodstock, NY), duración (4 u 8 semanas) y grados.",
+    "captar": "medio-alto: el CTA «Inscríbete ahora» aparece en la cabecera y en cada programa; «Solicitar información» tiene formulario propio; «Inscríbete hoy» cierra la página.",
+    "mostrar": "alto: el vídeo de héroe en bucle, la foto de cada programa y las dos fotos de vida en el campamento muestran el ambiente sin texto.",
+    "vender": "alto: cada programa tiene precio («desde 4200,00 €»), selector de sesión y grupo de edad, y botón que añade al carrito real (medido: contador 0→1 con capa «¡Se ha agregado al carrito!»). Es la única plantilla de la serie donde la compra completa es el objetivo."
+  },
+  "textos": {
+    "titular": "Camp Bennie",
+    "gancho": "El h1 del héroe es solo el nombre de la marca, 183,1 px en Averia Libre, color crema, sobre vídeo de fondo; no hay promesa en el titular. La promesa va en la frase de debajo, de 16 px: «Un campamento artístico poco convencional para jóvenes creadores.» y la línea «☼ Woodstock, Nueva York». El verdadero gancho es el titular de la sección 2: «Donde la creatividad fluye libremente» (h3 de 95,5 px), con el texto de apoyo «Se aceptan todos los niveles de habilidad. Cambiamos la perfección por la posibilidad y la estructura por la serendipia.»",
+    "ctas": [
+      "Inscríbete ahora (cabecera; lleva a /#enroll, el ancla existe)",
+      "Inscríbete ahora (×3, uno por programa; añaden al carrito: Forma y color, Sonido y canciones y Teatro y narración, a 4200,00 €)",
+      "Acerca de nosotros (enlace a /our-story)",
+      "Leer más (a /camp-life, página 200 OK, 7.502 px de alto)",
+      "Enviar (formulario de Solicitar información)",
+      "Suscribirse (newsletter del pie)",
+      "Inscríbete hoy y Tarifas y ayuda financiera (pie)"
+    ],
+    "pruebaSocial": "No hay testimonios, cifras de alumnos ni reseñas en la página. La prueba social es implícita: la foto de niños en actividad y la frase «Un campamento artístico poco convencional».",
+    "cierre": "«Solicitar información» con formulario de nueve campos (nombre, apellido, correo, teléfono, asunto, motivo y mensaje) y «Inscríbete hoy» en el pie."
+  },
+  "sectores": [
+    "educacion",
+    "servicios"
+  ],
+  "sectoresMotivo": "Campamento de verano para niños que se vende como programa con fecha, sesión y precio. El esqueleto es el de una tienda de servicios (carrito, selector de sesión, formulario de consulta), pero el tono es de escuela artística y el héroe de vídeo muestra el ambiente, no el producto. Mezcla los dos sectores a partes iguales.",
+  "composicion": {
+    "secciones": [
+      "Cabecera: fixed de 1440×64 px, fondo crema rgb(255,254,245), marca «Camp Bennie» en (29, 14) a 150×35 px en Averia Libre 29,8 px, menú de tres bloques («Programas», «Acerca de» y «Contacto»), icono de carrito con contador, y CTA «Inscríbete ahora» de 188×37 px en (1223, 13), fondo rojo rgb(235,40,50). Padding 10,08 px 28,8 px. En móvil: 55 px, burguer en (320, 9) de 47×37 px.",
+      "Héroe (0–875 px): vídeo de fondo a sangre de 1440×875 con bucle, sin póster y muteado, con h1 de 183,1 px y tracking −12,8 px, color crema, y dos líneas de 16 px en Helvetica Neue. Móvil: 390×729, h1 51 px en (66, 592).",
+      "Bloque de manifiesto (875–1767 px, 892 px): fondo rojo rgb(235,40,50), h3 de 95,5 px a la izquierda, texto de tres párrafos en columna estrecha y foto de 720×892 a la derecha (VisualArts-Itinerary, cover, sin texto alternativo). Enlace «ACERCA DE NOSOTROS».",
+      "Frase de transición (1767–2643 px, 876 px): fondo casi negro rgb(21,20,20), vídeo de 1440×876 a sangre con bucle y h4 de 41,9 px con la frase «Porque el verano debe ser caótico, mágico y creativamente tuyo.». Sin párrafos.",
+      "Programas (2643–4152 px, 1509 px): fondo amarillo rgb(238,226,114). Tres filas apiladas, cada una con foto de 628×355 a la izquierda, h3 de 95,5 px del nombre del programa, precio «desde 4200,00 €», selector de sesión (6 opciones), descripción y CTA «INSCRÍBETE AHORA» (570×53 px) que añade al carrito. Fotos de 628×355, carga diferida.",
+      "Vida en el campamento (4152–5736 px, 1584 px): fondo azul rgb(53,108,192), h3 de 95,5 px, párrafo largo de 16 px y CTA «LEER MÁS» (120×39 px) a /camp-life. Tres fotos de 720×841, 720×743 y 720×743 en rejilla de dos columnas, carga diferida.",
+      "Solicitar información (5736–6547 px, 811 px): fondo crema, h3 de 95,5 px, párrafo, formulario de nueve campos de 518×669 px a la derecha y botón «ENVIAR» de 96×38 px. Captcha invisible de reCAPTCHA Enterprise.",
+      "Pie (6547–7244 px, 698 px): fondo amarillo rgb(238,226,114), h1 «Camp Bennie» de 262,9 px (segundo h1 de la página), columnas con «Inscríbete hoy», «Tarifas y ayuda financiera», Instagram y Facebook (enlaces a las cuentas de Squarespace), dirección de ejemplo y newsletter con botón «Suscribirse» de 165×64 px."
+    ]
+  },
+  "reticula": {
+    "columnas": "2 en los bloques de texto e imagen y 1 en los títulos de sección; los programas alternan foto a la izquierda y texto a la derecha en filas de 628 px",
+    "margenPx": 29,
+    "medidaCh": "no medido",
+    "densidad": "amplia: el texto va en columnas de unos 570 px y el espacio vertical por sección es de 600–1.600 px"
+  },
+  "tipografia": {
+    "familias": [
+      "Averia Libre (display): h1 del héroe de 183,1 px con tracking −12,8 px, h3 de 95,5 px en todas las secciones, h4 de 41,9 px, enlaces del menú móvil de 41,9 px y 262,9 px en el pie. Cara 400 normal cargada (medida como «loaded»); las demás caras (italic y 700) declaradas y sin cargar.",
+      "Fragment Mono (UI): botones de 14,27 px, enlaces del menú móvil de 33,15 px, etiquetas y precio. Cara 400 normal cargada.",
+      "Helvetica Neue (cuerpo): 16 px y 21,18 px; usada en 399 elementos y sin @font-face declarada. En Linux cae al sistema; no es fuente servida."
+    ],
+    "escala": "183 / 95,5 / 41,9 / 33,2 / 29,8 / 21,2 / 16 / 14,3 px en escritorio. Móvil: h1 51 px y h3 62,6 px",
+    "contraste": "29 de 94 pares de texto por debajo de 4,5:1 (medido): blanco sobre rojo rgb(235,40,50) da 4,3:1 en «Inscríbete ahora» y «Saltar al contenido»."
+  },
+  "color": {
+    "fondo": "crema rgb(255,254,245) en cabecera y sección de formulario; azul rgb(53,108,192) en el héroe y la vida; rojo rgb(235,40,50) en el manifiesto; casi negro rgb(21,20,20) en la frase de transición; amarillo rgb(238,226,114) en programas y pie",
+    "tinta": "crema rgb(255,254,245) sobre el héroe y el azul; negro en el resto",
+    "acentos": "rojo rgb(235,40,50) en el CTA de cabecera y en el manifiesto; el amarillo es el color de bloque y no un acento"
+  },
+  "detalle": [
+    "El héroe es un vídeo a sangre de 1440×875 con bucle y autoplay muteado, pero no tiene póster y se carga como blob (HLS vía MSE): la primera pantalla aparece sin imagen durante la carga.",
+    "La cabecera nunca cambia de color: es crema siempre. Lo que hace es ocultarse al bajar (transform −63,7 px a partir de 100 px de scroll) y volver al subir, en 0,14 s con 0,14 s de retardo. Sin sombra, sin blur y sin transparencia.",
+    "Tres bloques de programa con la misma estructura y el mismo CTA: el ritmo se apoya en alternar fondos (amarillo, azul, crema, rojo, negro) más que en animación.",
+    "El menú de escritorio usa un desplegable (Programas, Acerca de) con 229×78 px de caja. Tras clic físico se abre y lista tres programas; el atributo aria-expanded queda en \"false\" aunque está abierto (medido).",
+    "Formularios con reCAPTCHA invisible: al enviar el formulario vacío aparece «Falló la validación del captcha. Intenta nuevamente.» en rojo y no hay validación nativa del navegador."
+  ],
+  "medios": {
+    "videos": "2 vídeos de héroe y de transición, ambos autoplay, loop, muted y playsinline, con preload=metadata y sin póster. Fuentes blob (HLS vía MSE), 1422×1080 nativos, duración 6,04 s y 12,04 s. Están en sección 0 (1440×875) y sección 2 (1440×876), a sangre.",
+    "imagenes": {
+      "total": 29,
+      "porSeccion": {
+        "manifiesto": "1 foto de 720×892 a la derecha, cover, alt vacío",
+        "programas": "3 fotos de 628×355 en filas alternas, carga diferida; el mismo archivo aparece hasta 9 veces en el DOM como duplicado oculto (0×0)",
+        "vida": "3 fotos (720×841, 720×743, 720×743) en rejilla de 2 columnas, cover, alt vacío en las 3",
+        "pie": "logo de Squarespace de 24×24 en el pie"
+      },
+      "aSangre": "solo los dos vídeos; las fotos van dentro de caja"
+    },
+    "gifs": 0,
+    "svg": 33,
+    "canvas": 0,
+    "carruseles": 0,
+    "lightbox": 0,
+    "peso": "10,3 MB transferidos: JS 2,06 MB (67 scripts), imágenes 1,53 MB (9), CSS 173 KB (16 hojas) y 17 XHR. Carga 3,37 s y DOM listo a 1,76 s. 0 librerías de animación (sin gsap, Lenis, Swiper, Motion ni Lottie); solo Squarespace y YUI"
+  },
+  "interaccion": [
+    {
+      "tipo": "menú desplegable de escritorio",
+      "donde": "«Programas» (603, 24) y «Acerca de» en la cabecera",
+      "detalle": "clic físico: abre una caja de 229×78 px con tres enlaces. No medido si se cierra con Escape o con clic fuera."
+    },
+    {
+      "tipo": "compra directa",
+      "donde": "cuatro botones «Inscríbete ahora» en la sección de programas",
+      "detalle": "POST a /api/commerce/shopping-cart/entries (sku SQ1328447). Medido: contador del carrito 0→1 y una capa «¡Se ha agregado al carrito!» con «1x VER CARRITO» y «ÁREA DE PAGO». Funciona, pero la capa sigue abierta tras pulsar Escape (medido: 1 capa)."
+    },
+    {
+      "tipo": "formularios",
+      "donde": "Solicitar información (9 campos) y newsletter del pie",
+      "detalle": "envío vacío: sin validación nativa, aparece el error de captcha. Envío válido: no medido (el captcha invisible no pasa en headless)."
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "burguer de 47×37 px en (320, 9), 390 px de ancho",
+      "detalle": "clic físico abre una capa a pantalla completa de 390×844 con 15 enlaces en Fragment Mono 33,15 px; el scroll queda bloqueado (overflow hidden, medido con rueda de 600 px: scrollY 0). Escape la cierra (visibility hidden, opacidad 0)."
+    },
+    {
+      "tipo": "carruseles",
+      "donde": "ninguno",
+      "detalle": "la página no tiene carruseles, pestañas, acordeones ni contadores."
+    }
+  ],
+  "movimiento": {
+    "tipo": "casi ninguno: solo los dos vídeos de fondo y la cabecera que se oculta",
+    "videos": "los dos vídeos corren en bucle sin parar (medido: el tiempo avanza entre tramos). No hay reveal, paralaje ni animación de contenido al cargar ni al bajar",
+    "cabecera": "se oculta con transform (−63,7 px en escritorio y −55 px en móvil) a partir de 100 px de scroll al bajar y vuelve al subir; 0,14 s con 0,14 s de retardo (medido)",
+    "animacionesCSS": "0 animaciones en uso en el recorrido de escritorio y móvil, medido con getAnimations() en cada tramo. Solo dos spinners de carga (keyframes-spinner, pausados)",
+    "keyframesDeclarados": "74 @keyframes declarados en el CSS de Squarespace (bounceIn, shake, fade-in…) y ninguno en uso en la página",
+    "reducedMotion": "@media (prefers-reduced-motion) existe en las hojas de Squarespace (acordeón, cursos, formulario), pero con prefers-reduced-motion emulado los vídeos siguen corriendo (avanzan 0,9 s en 1 s) y la cabecera sigue ocultándose. No respeta la preferencia",
+    "hover": "declarado, no confirmado en vivo: las reglas :hover de los botones existen en el CSS de Squarespace; no se midió",
+    "fotogramas": "los tres fotogramas del héroe (0, 1 y 2) cambian porque el vídeo corre; el resto de tramos son estáticos"
+  },
+  "navegacion": {
+    "posicion": "fixed, arriba, a sangre (1440×64 px en escritorio, 390×55 px en móvil), z-index 10",
+    "alCargar": "visible en y=0, fondo crema rgb(255,254,245), sin sombra ni blur, sin animación de entrada",
+    "alDeslizar": "al bajar pasa a la clase «shrink» a partir de 100 px y se oculta con transform (−63,7 px en escritorio, −55 px en móvil). Al subir reaparece. El fondo no cambia nunca",
+    "seccionActiva": "ninguna: aria-current no existe y no hay indicador de sección actual",
+    "hover": "declarado, no confirmado en vivo",
+    "movil": "burguer de 47×37 px en (320, 9); capa a pantalla completa de 390×844 con 15 enlaces, bloqueo de scroll y cierre con Escape",
+    "cta": "«Inscríbete ahora» de 188×37 px en (1223, 13), fondo rojo rgb(235,40,50), texto blanco a 14,27 px, lleva a /#enroll",
+    "alturaPx": 64,
+    "fondo": "crema rgb(255,254,245)",
+    "ancho": "1440 px a sangre; márgenes de 28,8 px"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 64,
+      "fondo": "crema rgb(255,254,245), fijo arriba, sin cambio de color",
+      "contenido": "Marca «Camp Bennie» en Averia Libre 29,8 px (150×35 px) en (29, 14); menú de tres bloques (Programas, Acerca de y Contacto); icono de carrito con contador en (1162, 19); CTA «Inscríbete ahora» en rojo de 188×37 px en (1223, 13). Enlace «Saltar al contenido» de 215×37 px fuera de pantalla que aparece al tabular.",
+      "medios": "solo texto y el icono de carrito; sin imagen ni vídeo",
+      "comportamiento": "se oculta con transform a partir de 100 px al bajar y reaparece al subir; sin cambio de fondo ni de altura",
+      "interaccion": "clic en la marca (/), en Programas (desplegable de tres enlaces), en Acerca de, en el carrito (/cart) y en el CTA (/#enroll); el enlace de salto va a #page",
+      "textos": "Camp Bennie · Programas · Acerca de · Contacto · Inscríbete ahora · Saltar al contenido",
+      "porQueFunciona": "La cabecera son 64 px en crema rgb(255,254,245) que no cambian de color en ningún punto: lo único que hacen es irse con translate de −63,7 px a partir de 100 px de scroll y volver al subir, en 0,14 s con 0,14 s de retardo. Marca de 29,8 px, tres bloques de menú, carrito y un CTA de 188×37 en rojo rgb(235,40,50) que lleva a /#enroll. El desplegable deja aria-expanded en «false» estando abierto. Receta: irse y volver al subir."
+    },
+    {
+      "nombre": "Héroe",
+      "alturaPx": 875,
+      "fondo": "vídeo de fondo a sangre de 1440×875 sobre azul rgb(53,108,192), 6,04 s en bucle",
+      "contenido": "h1 «Camp Bennie» de 183,1 px en Averia Libre, color crema, tracking −12,8 px, con el texto «Un campamento artístico poco convencional para jóvenes creadores.» y «☼ Woodstock, Nueva York» en 16 px. Móvil: 390×729 con h1 de 51 px en (66, 592).",
+      "medios": "1 vídeo autoplay, loop, muted, playsinline, sin póster, blob (HLS vía MSE), 1422×1080 nativos",
+      "comportamiento": "vídeo en bucle sin parar; el texto es estático. No hay paralaje ni reveal",
+      "interaccion": "ninguna: el titular no es enlazable y no hay flecha de scroll",
+      "textos": "«Camp Bennie» · «Un campamento artístico poco convencional para jóvenes creadores.» · «☼ Woodstock, Nueva York»",
+      "porQueFunciona": "El héroe son 875 px de vídeo a sangre en bucle, muteado, 6,04 s, 1422×1080, blob por HLS y sin póster: la primera pantalla aparece vacía mientras carga. Encima, un h1 de 183,1 px en Averia Libre con tracking −12,8 que solo dice la marca, y la promesa real a 16 px debajo. Receta: el gesto de tamaño. Defecto: el nombre va donde debería ir el beneficio."
+    },
+    {
+      "nombre": "Manifiesto",
+      "alturaPx": 892,
+      "fondo": "rojo rgb(235,40,50), plano",
+      "contenido": "Dos columnas: texto a la izquierda (h3 de 95,5 px «Donde la creatividad fluye libremente», una etiqueta «● Acerca de», tres párrafos de 16 a 21 px y enlace «ACERCA DE NOSOTROS») y foto a la derecha de 720×892 px, cover.",
+      "medios": "1 foto de 720×892 (VisualArts-Itinerary, alt vacío), sin máscara ni degradado",
+      "comportamiento": "estático; la foto no se mueve y no hay reveal",
+      "interaccion": "el enlace «ACERCA DE NOSOTROS» va a /our-story (200 OK)",
+      "textos": "«Donde la creatividad fluye libremente» · «En nuestro escondido rincón de Woodstock, Nueva York, niños de entre 7 y 14 años trazan su propio camino artístico…» · «Se aceptan todos los niveles de habilidad.» · «ACERCA DE NOSOTROS»",
+      "porQueFunciona": "El manifiesto son 892 px de rojo rgb(235,40,50) plano, con foto de 720×892 a la derecha y h3 de 95,5 px a la izquierda sobre columna estrecha. Tres párrafos de 16 a 21 px llevan el argumento y el mejor está ahí: cambiar la perfección por la posibilidad y la estructura por la serendipia. El blanco sobre el rojo da 4,3:1, por debajo de AA, igual que el CTA de la cabecera. La foto lleva alt vacío. Receta: argumento en el texto. Defecto: por debajo de AA."
+    },
+    {
+      "nombre": "Frase de transición",
+      "alturaPx": 876,
+      "fondo": "casi negro rgb(21,20,20) con vídeo a sangre de 1440×876 y 12,04 s en bucle",
+      "contenido": "Solo un h4 de 41,9 px con «Porque el verano debe ser caótico, mágico y creativamente tuyo.» sobre el vídeo",
+      "medios": "1 vídeo autoplay, loop, muted, playsinline, sin póster",
+      "comportamiento": "vídeo en bucle; el texto no se mueve",
+      "interaccion": "ninguna",
+      "textos": "«Porque el verano debe ser caótico, mágico y creativamente tuyo.»",
+      "porQueFunciona": "La frase de transición son 876 px con un vídeo de 12,04 s y once palabras: un h4 de 41,9 px que dice que el verano debe ser caótico, mágico y creativamente suyo. Ni párrafo ni botón. Es la pausa más cara de la página y la que fija el tono, y funciona porque está entre un bloque rojo y uno amarillo. Receta: alternar vídeo a sangre con color plano. Defecto: 876 px sin un solo control."
+    },
+    {
+      "nombre": "Programas",
+      "alturaPx": 1509,
+      "fondo": "amarillo rgb(238,226,114), plano",
+      "contenido": "Título h3 «Cursos creativos para explorar» (95,5 px) y tres filas: foto 628×355 a la izquierda, nombre del programa en h3, precio «desde 4200,00 €», descripción de 2 o 3 líneas, selector de sesión y grupo de edad (6 opciones) y CTA «INSCRÍBETE AHORA» de 570×53 px que añade al carrito. Programas: Forma y color; Sonido y canciones; Teatro y narración.",
+      "medios": "3 fotos de 628×355, carga diferida (VisualArtsProgram, MusicProgram, TheaterProgram); el mismo archivo se repite hasta 9 veces en el DOM como duplicado oculto",
+      "comportamiento": "estático; el selector de sesión es nativo, sin animación",
+      "interaccion": "selector de sesión y grupo de edad; botón «Inscríbete ahora» que añade al carrito (medido: contador 0→1); enlaces a las fichas de programa",
+      "textos": "«Cursos creativos para explorar» · «Exploración táctil y creativa a través de la pintura, la fabricación de papel y todo lo que sea artesanal y desordenado.» · «Los días se pasan mezclando pigmentos, esculpiendo en papel maché y dando vida a ideas audaces con colores vivos.» · «desde 4200,00 €» · «4 semanas・Grado: 3-6» · «INSCRÍBETE AHORA»",
+      "porQueFunciona": "Los programas ocupan 1.509 px en amarillo rgb(238,226,114) con tres filas de foto 628×355, h3 de 95,5, «desde 4200,00 €», selector de sesión nativo de seis opciones y un CTA de 570×53 que sí compra: medido, el contador pasa de 0 a 1 y sale la capa «¡Se ha añadido al carrito!». La capa no se cierra con Escape y el mismo archivo de foto aparece hasta nueve veces en el DOM como duplicado de 0×0. Receta: el CTA sí compra. Defecto: la capa no cierra con Escape."
+    },
+    {
+      "nombre": "Vida en el campamento",
+      "alturaPx": 1584,
+      "fondo": "azul rgb(53,108,192), plano",
+      "contenido": "Título h3 «La vida en Camp Bennie» (95,5 px), párrafo largo de 16 px con cabañas ecológicas, estudios y actividades al aire libre, y CTA «LEER MÁS» de 120×39 px. Tres fotos de 720×841, 720×743 y 720×743 en rejilla de 2 columnas.",
+      "medios": "3 fotos (HP-CampLife-1, -2 y -3), cover, carga diferida, alt vacío",
+      "comportamiento": "estático; las fotos no se mueven y no hay reveal",
+      "interaccion": "«LEER MÁS» va a /camp-life (200 OK, 7.502 px de alto)",
+      "textos": "«La vida en Camp Bennie» · «Aquí, en Camp Bennie, combinamos la alegría del verano con las herramientas necesarias para crecer como artistas…» · «Las tardes alrededor del fuego despiertan la reflexión, la risa y un profundo sentido de pertenencia.» · «LEER MÁS»",
+      "porQueFunciona": "El campamento ocupa 1.584 px en azul rgb(53,108,192), el bloque más alto, con tres fotos de 720×841 y 720×743 en rejilla de dos columnas —las tres con alt vacío— y un párrafo de 16 px. El CTA mide solo 120×39 y lleva a una página de 7.502 px. El color plano hace todo el trabajo de separación y las fotos no llevan máscara: la densidad la pone la altura, no el contenido. Receta: el color plano hace la separación."
+    },
+    {
+      "nombre": "Solicitar información",
+      "alturaPx": 811,
+      "fondo": "crema rgb(255,254,245), plano",
+      "contenido": "Título h3 «Solicitar información» (95,5 px), párrafo de 16 px y formulario de 518×669 px a la derecha con nueve campos (nombre, apellido, correo, teléfono, asunto, selector «¿Sobre qué te gustaría obtener más información?», mensaje y campo oculto) y botón «ENVIAR» de 96×38 px.",
+      "medios": "ninguno; formulario con reCAPTCHA invisible (iframe de 256×60 px en pantalla)",
+      "comportamiento": "estático. Al enviar vacío aparece el error de captcha en rojo y no hay validación nativa",
+      "interaccion": "formulario: envío vacío medido; envío válido no medido (captcha no pasa en headless)",
+      "textos": "«Solicitar información» · «Si tienes curiosidad por saber cómo es la vida en el campamento, deseas visitarnos o quieres unirte a nuestro equipo, estamos aquí para hablar.» · «ENVIAR» · «Falló la validación del captcha. Intenta nuevamente.»",
+      "porQueFunciona": "El formulario ocupa 811 px en crema con un h3 de 95,5, párrafo de 16 y formulario de 518×669 a la derecha, nueve campos y un «ENVIAR» de 96×38. El reCAPTCHA Enterprise invisible no deja validar sin captcha en headless: el envío vacío solo devuelve «Falló la validación del captcha» en rojo, sin validación nativa. Nueve campos para pedir información, y la respuesta no se pudo comprobar: promesa, no logro. Receta: nueve campos para informarse."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 698,
+      "fondo": "amarillo rgb(238,226,114), plano",
+      "contenido": "h1 «Camp Bennie» de 262,9 px (segundo h1 de la página), columnas con «Inscríbete hoy» y «Tarifas y ayuda financiera», «SÍGUENOS» con Instagram y Facebook, dirección de ejemplo «Calle de ejemplo, 123 / Woodstock, NY 12345» y newsletter con botón «Suscribirse» de 165×64 px.",
+      "medios": "logo de Squarespace de 24×24 px; los iconos sociales son enlaces de texto",
+      "comportamiento": "estático",
+      "interaccion": "«Inscríbete hoy» va a /#enroll; «Tarifas y ayuda financiera» a /rates-financial-aid; Instagram y Facebook a cuentas de Squarespace (no de Bennie); «Suscribirse» da error de captcha sin validar",
+      "textos": "«Camp Bennie» · «PARA FAMILIAS» · «Inscríbete hoy» · «Tarifas y ayuda financiera» · «SÍGUENOS» · «CONTACTO» · «Calle de ejemplo, 123 Woodstock, NY 12345» · «Suscríbete para recibir información sobre los últimos eventos y conocer todas las curiosidades de nuestro campamento de verano.» · «SUSCRIBIRSE»",
+      "porQueFunciona": "El pie son 698 px en el mismo amarillo con un segundo h1 de 262,9 px: la página tiene dos, y ninguno de los dos dice qué se vende. Columnas de «Inscríbete hoy» y «Tarifas y ayuda financiera», redes que apuntan a las cuentas de Squarespace y una dirección de ejemplo que en el DOM se lee «123Woodstock», pegada. El botón de 165×64 de la newsletter reproduce el error de captcha y nada más. Receta: ningún h1 dice qué se vende."
+    }
+  ],
+  "defectos": [
+    "El h1 es solo el nombre de la marca, y la página tiene dos h1 («Camp Bennie» en el héroe a 183 px y otro en el pie a 262,9 px). Ningún titular dice qué se vende.",
+    "Los programas son la parte que vende y su precio aparece solo como «desde 4200,00 €» sin desglosar qué incluye el precio.",
+    "29 de 94 pares de texto no llegan a 4,5:1 (medido). El rojo rgb(235,40,50) con blanco da 4,3:1 en «Inscríbete ahora» y «Saltar al contenido».",
+    "Metadatos vacíos: meta description null y og:image null; el title es «Camp Bennie» y el canonical apunta al dominio sin la ruta. JSON-LD con openingHours vacío.",
+    "Las fotos tienen alt vacío en 4 de 29 imágenes (las de manifiesto y vida), y el mismo archivo aparece hasta 9 veces en el DOM como duplicado oculto (0×0).",
+    "Los vídeos de fondo no tienen póster: la primera pantalla aparece sin imagen mientras carga el blob HLS.",
+    "La capa «¡Se ha agregado al carrito!» no se cierra con Escape (medido: sigue abierta) y no se comprobó que tenga botón de cierre accesible.",
+    "aria-expanded de «Programas» y «Acerca de» queda en \"false\" aunque el desplegable está abierto (medido tras clic físico).",
+    "Texto pegado: en el pie, «Calle de ejemplo, 123<br>Woodstock» se lee como «Calle de ejemplo, 123Woodstock» (sin espacio al copiar o leer el DOM).",
+    "Fuentes: Helvetica Neue se usa en 399 elementos sin @font-face declarada, y Averia Libre y Fragment Mono declaran caras que nunca se cargan (italic y 700).",
+    "reduced-motion no se respeta: los vídeos siguen corriendo con la preferencia emulada y la cabecera sigue ocultándose.",
+    "Formulario y newsletter no se pueden enviar en headless: el reCAPTCHA invisible da error de captcha sin mensaje claro al usuario.",
+    "Peso: 10,3 MB transferidos, de los que 2,06 MB son JS y 1,53 MB imágenes, para una página sin carruseles ni animación.",
+    "Redes sociales: Instagram y Facebook enlazan a las cuentas de Squarespace (instagram.com/squarespace), no a las de Camp Bennie."
+  ],
+  "queNosFalta": [
+    "Vídeo de fondo en el héroe con póster, bucle y carga progresiva. Nuestro generador solo sabe reveal-up y marquee: no tiene vídeo.",
+    "Un titular que promete algo concreto (en esta página el titular es solo la marca), con el manifiesto debajo. Nuestro titular llega a 6 rem y no tiene subtítulo de promesa.",
+    "Bloques de programa con selector de sesión, precio y CTA de compra directa. Nuestro generador no tiene interacciones ni carrito.",
+    "Cabecera que se oculta al bajar y reaparece al subir (transform de 0,14 s), sin cambio de fondo. Nuestro generador no tiene cabecera que se oculte.",
+    "Frase de transición a sangre sobre vídeo (la segunda sección del héroe) entre bloques de color plano. Nuestro generador no sabe alternar vídeo y color por sección."
+  ]
+}

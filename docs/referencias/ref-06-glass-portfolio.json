@@ -1,0 +1,301 @@
+{
+  "slug": "glass-portfolio",
+  "url": "https://glass-portfolio-v1.21st.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "portafolio",
+  "sectores": [
+    "despacho",
+    "neutro"
+  ],
+  "sectoresMotivo": "Portafolio personal de investigador con texto corrido, lista de experiencia y datos de contacto; encaja con despachos profesionales y perfiles de servicios que quieren mostrar trayectoria sin tono comercial.",
+  "composicion": {
+    "secciones": [
+      "hero con anillo de 8 círculos y firma",
+      "About",
+      "Selected work (galería horizontal de proyectos)",
+      "Experience (dl de fechas)",
+      "Elsewhere (carpetas 2x2)",
+      "Education (dl de fechas)"
+    ],
+    "rasgos": [
+      "columna única de 448 px centrada sobre fondo #f3f3f1",
+      "numeración 1-5 colgada a la izquierda del título de cada sección",
+      "separación entre secciones de 112 px (gap-28)",
+      "galería de proyectos en carril horizontal con scroll-snap, slide de 448 px y ancho de 100vw",
+      " ‘Elsewhere’ como 4 carpetas SVG con papeles apilados que suben al hover"
+    ],
+    "ritmo": "Alterna una columna de texto estrecha (448 px) con un carril de imagen a ancho completo que rompe la retícula; el fondo es uniforme (sin cambio de color entre secciones) y la densidad es baja, con grandes huecos verticales entre bloques."
+  },
+  "reticula": {
+    "columnas": 1,
+    "margenPx": 24,
+    "medidaCh": 47.3,
+    "densidad": "amplia",
+    "columnaPx": 448,
+    "medidaChDetalle": "448 px / 9.46875 px (ancho del glifo '0' en Inter 400 a 15 px) = 47.3 ch",
+    "separacionSeccionesPx": 112,
+    "nota": "medido en 1440x900: la columna arranca en x=489 y mide 448 px (--container-content: 448px, ancho util min(var(--container-content), calc(100% - 48px)))"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Inter (500)",
+      "cuerpo: Inter (400)"
+    ],
+    "tamanosPx": [
+      11,
+      14,
+      15,
+      16
+    ],
+    "razonDeEscala": 1.07,
+    "pesos": [
+      400,
+      500
+    ],
+    "tracking": "normal en el texto corrido; -0.15 px (≈ -0.01em) medidos solo en la etiqueta de carpeta a 15 px/500; titulares sin tracking explícito",
+    "medido": {
+      "h1 (firma)": "15 px / 400 / lh 24 px",
+      "h2 (titular de sección)": "15 px / 500 / lh 24 px / #171717",
+      "h3 (proyecto)": "15 px / 500 / lh 24 px",
+      "p (lede del hero)": "16 px / 400 / lh 24.8 px / #767676",
+      "p (cuerpo)": "15 px / 400 / lh 24 px / #555555",
+      "a (enlaces)": "15 px / 400",
+      "dt/dd (fechas)": "15 px / 400",
+      "botones de navegación": "14 px / 500 / lh 20 px",
+      "span de carpeta": "15 px / 500 / ls -0.15 px / lh 20 px",
+      "etiqueta pequeña": "11 px / 500 / lh 16 px"
+    },
+    "nota": "no hay ningún tamaño display: el mayor del sitio es 16 px (el lede). La escala real son cuatro pasos apretados 11/14/15/16 px, con 15 px como base y 1.07 de razón entre 15 y 16"
+  },
+  "color": {
+    "fondo": "#ffffff",
+    "tinta": "#171717",
+    "acentos": [],
+    "neutros": "escala de grises de cuatro pasos: #171717 para títulos, #555555 para texto base, #767676 para texto secundario y fechas, #f3f3f1 como fondo de escena y #e8e7e2 como fondo de previsualización de proyecto; sin acento cromático, el color lo aportan las imágenes",
+    "estrategia": "Monocromo cálido y neutro; toda la identidad visual depende del contenido fotográfico y de la firma manuscrita."
+  },
+  "detalle": [
+    "radio de 10 px en enlaces de carpeta; 8 px / 15 px en la carpeta frontal; 4 px medidos en la previsualización de proyecto (448x238 px, overflow hidden)",
+    "medido: la tarjeta de proyecto NO lleva box-shadow ni filter propios (box-shadow con las cuatro capas en rgba(0,0,0,0), filter none); su profundidad la da el marco #e8e7e2 con radio 4 px y overflow hidden",
+    "sombra de imagen flotante drop-shadow 0 8px 14px #18160f2e",
+    "medido: la navegación es una pastilla negra de 140x52 px, radio 28 px, con sombra 0 0 0 1px #ffffff14, 0 10px 32px -8px #00000066",
+    "carpetas con gradiente de 160° de #b5b4ae a #aaa9a3 a #969590, grano SVG fractalNoise con soft-light al 34 %",
+    "papeles de carpeta con borde 1px #ddddd7 y radio 8 px; líneas de texto simuladas de 4 px de alto con radio 99 px",
+    "bordes de sección con filete de 1 px #00000006 en la cabecera",
+    "medido: anillo de 8 imágenes circulares de 128x128 px (radio 50%) alrededor de una firma SVG de 122x33 px; el canvas de esfera mide 300x150 px de lienzo y queda en blanco en Chromium headless (sin contexto WebGL), así que su render no se pudo medir"
+  ],
+  "movimiento": {
+    "tipo": "scroll-driven",
+    "libreria": "ninguna: CSS nativo (document.getAnimations() reporta 4 animaciones en ejecución; gsap, Lenis, motion, Swiper y embla son undefined)",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "fundido de los bordes del carril horizontal (máscara por variable)",
+        "disparo": "scroll",
+        "propiedad": "--scroll-fade-s / --scroll-fade-e (keyframes scroll-fade-reveal-s / scroll-fade-reveal-e)",
+        "duracionMs": 1,
+        "curva": "linear",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "entrada de la pastilla de navegación y de sus paneles",
+        "disparo": "carga",
+        "propiedad": "opacity + translate (keyframes menu-arrive: opacity 0→1, translate 0 10px→0)",
+        "duracionMs": 400,
+        "curva": "ease (implícita, no declarada)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "levantada de las carpetas y sus papeles",
+        "disparo": "hover",
+        "propiedad": "transform",
+        "duracionMs": 360,
+        "curva": "cubic-bezier(0.2, 0.75, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cambio de color de enlaces y botones",
+        "disparo": "hover",
+        "propiedad": "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke",
+        "duracionMs": 140,
+        "curva": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "desplazamiento y escala de controles",
+        "disparo": "hover",
+        "propiedad": "transform, translate, scale, rotate",
+        "duracionMs": 200,
+        "curva": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "aparición de capas superpuestas",
+        "disparo": "hover",
+        "propiedad": "opacity, transform, translate",
+        "duracionMs": 140,
+        "curva": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "sombra de controles",
+        "disparo": "hover",
+        "propiedad": "box-shadow",
+        "duracionMs": 300,
+        "curva": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "retardoEntreMs": 0
+      }
+    ],
+    "nota": "no hay revelado de secciones medido en #work: medí opacidad y transform de las secciones antes y después de desplazarme 1100 px y siguen en opacity 1 / transform none. Los keyframes de scroll solo animan dos variables de máscara en los bordes del carril. Bajo prefers-reduced-motion el CSS anula scroll-behavior y las transiciones de .folder-paper/.folder-front, pero las 4 animaciones siguen contándose en ejecución",
+    "noMedido": "el canvas de la esfera del hero (300x150, sin WebGL en headless) y los estados hover, porque Chromium headless fuerza (hover:none)"
+  },
+  "queNosFalta": [
+    "galería horizontal con scroll-snap y carril a 100vw, con slides de 448 px que rompen la columna",
+    "contorno de imagen de proyecto sobre fondo de escena: previsualización de 448 px con marco #e8e7e2 y sombra flotante",
+    "numeración de sección (1-5) colgada en el margen izquierdo, fuera de la columna de lectura",
+    "fila de carpetas en rejilla 2x2 con papeles apilados rotados y grano SVG",
+    "anillo de imágenes circulares de 8 elementos alrededor de la firma como cabecera"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 26,
+      "aSangre": 10,
+      "enCaja": 16,
+      "porSeccion": {
+        "hero": 9,
+        "work": 14,
+        "experience": 3
+      },
+      "proporciones": [
+        "448x238 px (1.88:1) en las 5 diapositivas de proyecto",
+        "128x128 px (1:1) en las 8 texturas del anillo del hero",
+        "122x33 px en la firma SVG del hero",
+        "40x40 px en los dos logos de proyecto",
+        "6x16 px en la flecha de enlace externo"
+      ],
+      "tratamiento": "cada diapositiva es un compuesto: foto de fondo 448x238 px con object-fit cover a sangre y, encima, una captura de interfaz PNG con object-fit contain (403x214, 260x181, 251x185, 341x209, 251x185 px). Marco de 4 px de radio, fondo #e8e7e2, overflow hidden. Sin máscaras ni duotonos: las imágenes van a color completo",
+      "lazy": true,
+      "detalleLazy": "25 de 26 imágenes con loading=lazy; la única no diferida es la firma"
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "lightbox de imagen",
+      "donde": "cada diapositiva de 'Selected work'",
+      "detalle": "clic físico abre una capa fija inset-0 z-100 con cursor-zoom-out y la captura ampliada a 1100x583 px (y una segunda pieza a 990x525 px); no hay texto ni iframe, y se cierra con un botón"
+    },
+    {
+      "tipo": "carril horizontal con snap",
+      "donde": "'Selected work', uno por proyecto",
+      "detalle": "contenedor w-screen (1440 px de ancho visible) con overflow-x auto, scroll-snap-type x mandatory y scroll-snap-align start en cada diapositiva; 3 diapositivas en Prime Intellect y 2 en Hugging Face, todas de 448x238 px, gap 14 px, padding-left 496 px (= 50vw - 224px) y un espaciador final de 636 px. Sin flechas ni paginación: el ancho real de las 5 diapositivas es 2518 px (3) y 2056 px (2)"
+    },
+    {
+      "tipo": "menú de secciones",
+      "donde": "botón 'Sections' de 44x44 px en la pastilla inferior",
+      "detalle": "abre con clic físico un panel de 140x280 px con los cinco enlaces 1About, 2Work, 3Experience, 4Elsewhere, 5Education más 'Back'"
+    },
+    {
+      "tipo": "menú de contacto",
+      "donde": "botón 'Socials and email' de 44x44 px",
+      "detalle": "abre un panel de 140x280 px con X, GitHub, Spotify, Are.na y Email"
+    },
+    {
+      "tipo": "enlaces de proyecto",
+      "donde": "cabeceras de 'Selected work'",
+      "detalle": "enlace con logo de 40x40 px y flecha externa de 6x16 px; hover declarado como translate-x-px en el icono y -translate-y en el grupo, con transición de 200 ms"
+    },
+    {
+      "tipo": "hover de carpeta",
+      "donde": "'Elsewhere', 4 carpetas SVG",
+      "detalle": "declarado en CSS con transform 360 ms cubic-bezier(0.2,0.75,0.2,1) y transición anulada en .folder-paper/.folder-front bajo prefers-reduced-motion; no se pudo confirmar en vivo (ver noMedido)"
+    }
+  ],
+  "navegacion": {
+    "posicion": "no hay barra superior: es una pastilla negra flotante anclada al fondo del viewport, centrada, absolute bottom-[max(24px, env(safe-area-inset-bottom)+12px)] dentro de un envoltorio sticky bottom-0 h-0",
+    "alCargar": "aparece con la animación menu-arrive de 400 ms (opacity 0→1, translate 0 10px→0)",
+    "alDeslizar": "no cambia: medí posición, altura, fondo, sombra, transform y backdrop-filter a scrollY 0, 100, 600, 1417 (mitad) y 2835 (final), y subiendo de nuevo a mitad y 0; los nueve valores son idénticos (position absolute, 52 px de alto, fondo negro, transform none, sin backdrop-filter)",
+    "seccionActiva": "no medido: no encontré marca de sección activa en los enlaces del panel",
+    "hover": "no medido: Chromium headless fuerza (hover:none) y Emulation.setEmulatedMedia con hover:hover/pointer:fine no lo cambia (matchMedia devuelve false antes y después de navegar y al reintentar). Las transiciones de color de 140 ms sí están declaradas en el CSS",
+    "movil": "misma pastilla en 390x844: 140x52 px, radio 28 px, tres botones de 44x44 px (Home, Sections, Socials and email); el panel se abre a 140x280 px en x=125, y=540. No hay menú hamburguesa ni barra superior",
+    "cta": "no hay CTA de conversión; los enlaces de contacto del sitio (X, GitHub, Spotify, Are.na, Email) están dentro del segundo panel",
+    "alturaPx": 52,
+    "fondo": "#000000 con sombra 0 0 0 1px #ffffff14, 0 10px 32px -8px #00000066 y radio 28 px",
+    "ancho": "140 px (tres botones de 44 px con 4 px de padding)"
+  },
+  "secciones": [
+    {
+      "nombre": "Hero",
+      "alturaPx": 675,
+      "fondo": "#f3f3f1 (main), transparente en el header; el body es #ffffff",
+      "contenido": "anillo de 8 imágenes circulares de 128x128 px sobre un canvas de esfera de 300x150 px, firma SVG de 122x33 px en un h1 de 318x33 px y una frase lede de 16 px en #767676",
+      "medios": "8 texturas .webp de 128x128 px con radio 50% + firma SVG; el canvas queda en blanco en headless",
+      "comportamiento": "estático al hacer scroll: opacity 1 y transform none antes y después de desplazarse; el canvas no repinta (4 lecturas del mismo DataURL) y no tiene contexto WebGL",
+      "interaccion": "ninguna medida; el anillo no responde al ratón en lo que pude comprobar",
+      "textos": "Applied researcher at Prime Intellect. Exploring how language models reason, act, and learn.",
+      "porQueFunciona": "El hero renuncia al tamaño: la firma mide 122x33 px dentro de un h1 de 318x33 y el lede se queda en 16 px. La jerarquía la cargan las ocho texturas de 128x128 px en anillo, no la tipografía. Los 675 px y el fondo #f3f3f1 dan aire de portada de libro. Receta: renunciar al tamaño y cargar la jerarquía con texturas. Defecto: el canvas de 300x150 px quedó en blanco y el anillo no se rellena."
+    },
+    {
+      "nombre": "1 About",
+      "alturaPx": 176,
+      "fondo": "transparente sobre #f3f3f1",
+      "contenido": "un h2 de 15 px/500 con el número 1 colgado a -20 px del borde de la columna y dos párrafos de 15 px/400 en #555555",
+      "medios": "ninguno",
+      "comportamiento": "sin animación de entrada medida: no comprobé opacidad al entrar en esta sección; solo medí #work (opacity 1 y transform none antes y después de scroll de 1100 px)",
+      "interaccion": "ninguna",
+      "textos": "1About — I’m an applied researcher at Prime Intellect, working on reinforcement learning and language model agents.",
+      "porQueFunciona": "Dos párrafos de 15 px en #555555 dentro de la columna de 448 px, sin imagen ni titular grande: 176 px de alto bastan porque el h2 comparte tamaño con el cuerpo y solo lo separa el peso 500. El número 1 colgado a -20 px del borde aprovecha el margen en vez de gastar línea. Receta: numeración fuera de la caja y vacío a la izquierda haciendo de señal."
+    },
+    {
+      "nombre": "2 Selected work",
+      "alturaPx": 979,
+      "fondo": "transparente sobre #f3f3f1",
+      "contenido": "dos bloques de proyecto (Prime Intellect y Hugging Face), cada uno con logo de 40x40 px, h3 de 15 px/500, descripción corta y un carril horizontal de diapositivas de 448x238 px que rompe la columna a 100vw",
+      "medios": "14 imágenes: 5 fotos .jpg/.webp a sangre con object-fit cover y 5 capturas PNG en contain, más los 2 logos y 2 flechas",
+      "comportamiento": "el carril se desplaza en horizontal con scroll-snap x mandatory; el resto de la sección no se mueve ni cambia de opacidad al entrar",
+      "interaccion": "clic en una diapositiva abre un lightbox con la imagen a 1100x583 px; sin flechas ni arrastre confirmado (scrollLeft no se movió con asignación directa ni con rueda sintética de deltaX 400)",
+      "textos": "2Selected work — Prime Intellect, Reinforcement learning & environments; Hugging Face, Open models & evaluation",
+      "porQueFunciona": "El carril rompe la columna: diapositivas de 448x238 px con hueco de 14 px, relleno izquierdo de 496 px y ancho de 100vw, dentro de una sección de 979 px. Ahí se gasta el presupuesto de medios, 14 de las 26 imágenes, y el scroll-snap sustituye a las flechas. Receta: romper la columna con un carril a 100vw y scroll-snap. Defecto: el carril no se movió ni con rueda."
+    },
+    {
+      "nombre": "3 Experience",
+      "alturaPx": 208,
+      "fondo": "transparente sobre #f3f3f1",
+      "contenido": "una dl de tres filas con rejilla de 89 px para la fecha y el resto para el cargo, en 15 px/400",
+      "medios": "3 flechas SVG de 6x16 px, una por enlace",
+      "comportamiento": "no comprobé revelado al scroll en esta sección; solo medí #work",
+      "interaccion": "filas enlazadas con hover de color de 140 ms declarado",
+      "textos": "3Experience — 2025 – Now, Applied Researcher at Prime Intellect, San Francisco, CA; 2022 – 2025, Research Engineer at Hugging Face, Remote; 2020 – 2022, Machine Learning Engineer at Zalando, Berlin, DE",
+      "porQueFunciona": "Una lista de definiciones resuelve la trayectoria en 208 px: columna de fecha de 89 px fija y el cargo ocupando el resto, todo a 15 px/400. La retícula hace el trabajo de una tabla sin filetes ni tarjetas, y las flechas de 6x16 px indican salida. Receta: lista de definiciones con columna de fecha fija. Defecto: tres filas sin ningún apoyo visual."
+    },
+    {
+      "nombre": "4 Elsewhere",
+      "alturaPx": 442,
+      "fondo": "transparente sobre #f3f3f1",
+      "contenido": "rejilla 2x2 de cuatro carpetas SVG (X, GitHub, Spotify, Are.na) con papeles apilados, sobre una frase de 15 px",
+      "medios": "SVG en línea: carpetas con gradiente de 160° y grano fractalNoise al 34%, papeles con borde 1px #ddddd7",
+      "comportamiento": "sin movimiento al scroll medido; las carpetas solo declaran transición de transform de 360 ms",
+      "interaccion": "hover declarado (levantada del papel y de la carpeta) con transform 360 ms cubic-bezier(0.2,0.75,0.2,1), anulado bajo prefers-reduced-motion; no confirmado en vivo",
+      "textos": "4Elsewhere — A few other places I keep things on the internet.",
+      "porQueFunciona": "Cuatro carpetas en 2x2 ocupan 442 px sin una sola foto: degradado de 160° de #b5b4ae a #969590, grano fractalNoise al 34 % y papeles con borde de 1 px y radio 8 px. El SVG dibuja el objeto y ahorra todo el peso de medios. Receta: SVG con degradado y grano en vez de foto. Defecto: el hover de 360 ms está declarado, no medido."
+    },
+    {
+      "nombre": "5 Education",
+      "alturaPx": 148,
+      "fondo": "transparente sobre #f3f3f1",
+      "contenido": "una dl de dos filas con el mismo patrón de rejilla que Experience (fecha de 89 px + título y lugar)",
+      "medios": "ninguno",
+      "comportamiento": "no comprobado al scroll",
+      "interaccion": "ninguna",
+      "textos": "5Education — 2018 – 2020, Master’s in Computer Science, Machine Learning · Munich, DE; 2015 – 2018, Bachelor’s in Computer Science at LMU, Munich, DE",
+      "porQueFunciona": "Cierra con la misma lista de dos filas y la rejilla de 89 px de Experience, así que el patrón se repite sin coste y el visitante ya sabe leerlo. A 148 px es la sección más corta de la página y funciona como cola de datos. Receta: repetir la rejilla de 89 px sin coste. Defecto: repetir la estructura deja el bloque sin nada propio."
+    }
+  ],
+  "noMedido": [
+    "canvas de la esfera del hero: lienzo de 300x150 px sin contexto WebGL en Chromium headless, queda en blanco y no repinta (4 muestras idénticas)",
+    "estados hover: Chromium headless fuerza (hover:none) y la emulación de hover:hover no surte efecto, así que el levantado de carpetas y el subrayado de enlaces quedan como valores declarados en CSS, no medidos",
+    "desplazamiento real del carril: scrollLeft se queda en 0 tras asignarlo y tras una rueda sintética de deltaX 400",
+    "sección activa en el menú de navegación"
+  ]
+}

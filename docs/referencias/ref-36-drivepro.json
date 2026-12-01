@@ -1,0 +1,172 @@
+{
+ "slug": "drivepro",
+ "url": "https://demoxml.com/html/drivepro/",
+ "capturada": true,
+ "valoresMedidos": {
+  "url": "https://demoxml.com/html/drivepro/",
+  "titulo": "Drive Pro : Driving School PSD Template",
+  "plantilla": "HTML de autoescuela de Envato",
+  "viewports": "1440×900 y 390×844, Chromium 1255 por CDP",
+  "alturaPagina": "5.706 px en escritorio, 12.167 px en móvil",
+  "fondo": "rgb(255,255,255)",
+  "imagenes": "18 imágenes, 0 rotas; 0 iframes, 0 vídeos, 0 canvas, 0 svg",
+  "scripts": "9 scripts: jQuery 1.11.2, Bootstrap, jquery.inview, FlexSlider, Nivo-Lightbox, Google Maps API y 3 más",
+  "hojasEstilo": "22 hojas de estilo",
+  "favicons": "8 favicons declarados",
+  "metadatos": "0 meta description, 0 og:image, 0 og:title, 0 twitter:image",
+  "pruebaAnchoTexto": "Montserrat 320,44 px frente a 305,06 px de familia inexistente: delta +15,38, carga real. Open Sans 177,95 px frente a 177,95 px: delta 0, no carga",
+  "ctaPrincipal": "Join Now de 154×42 px, clase button white border, texto blanco de 15 px"
+ },
+ "tipoDePagina": {
+  "categoria": "Plantilla HTML comercial de autoescuela (Envato), en demo sobre demoxml.com",
+  "titulo": "Drive Pro : Driving School PSD Template",
+  "longitud": "5.706 px en escritorio y 12.167 px en móvil: página larga, de una sola columna y muchos bloques",
+  "estructura": "0 H1 y 0 H2; 7 H3 de sección de 24 px, 4 H4, 26 H5 y 3 H6",
+  "proposito": "Escaparate de plantilla: enseña bloques de diseño y estilos, no un sitio de autoescuela operativo",
+  "carencias": "0 meta description, 0 og:image, 0 og:title y 0 twitter:image, aunque declara 8 favicons",
+  "idiomaVisual": "Montserrat autoalojada en .otf (400, 700 y 300), azul rgb(0,43,94) y amarillo rgb(255,221,0) sobre blanco"
+ },
+ "funcion": {
+  "mostrar": {
+   "peso": "alto: es la función dominante de la página",
+   "evidencia": "5.706 px en escritorio y 12.167 px en móvil, 7 H3 de sección de 24 px con proporción 1,0, 18 imágenes, 0 rotas, y 22 hojas de estilo solo para vestir bloques"
+  },
+  "informar": {
+   "peso": "bajo: no hay jerarquía de contenido real",
+   "evidencia": "0 H1 y 0 H2 frente a 7 H3, 4 H4, 26 H5 y 3 H6; 2 H4 son relleno «Lorem ipsum…»; 0 meta description y 0 og:title"
+  },
+  "captarClientes": {
+   "peso": "medio sobre el papel, nulo en la práctica",
+   "evidencia": "7 botones, 6 son «Find Out More» y 1 «Join Now» de 154×42 px, pero los 7 tienen href=\"\" vacío: pulsado con ratón real, URL y título no cambian; de 87 enlaces, 60 tienen href=\"\" y 2 href=\"#\""
+  },
+  "vender": {
+   "peso": "bajo y estático: los precios no se pueden contratar",
+   "evidencia": "Precios fijos de 200, 350 y 400 dólares sin carrito ni pasarela; los 25 enlaces internos (.html) son la única navegación real: index.html ×6, blog.html ×4, about-us.html ×3, services.html ×3, contact-page.html ×3"
+  }
+ },
+ "textos": {
+  "recuento": "H1: 0 · H2: 0 · H3: 7 · H4: 4 · H5: 26 · H6: 3",
+  "h3": "7 titulares H3 de 24 px, interlineado 24 px (proporción 1,0), Montserrat 400 y mayúsculas. Literales: «Some Awesome Features» rgb(34,34,34), «Our Instrucotrs & Testers» rgb(255,255,255) con errata, «Courses We Offer» rgb(34,34,34), «Trusted By Thousands» rgb(255,255,255) y otros 3 del mismo estilo sin literal transcrito",
+  "h4": "4 H4: el titular del carrusel «Learn Safe and Get Your License» de 20 px en blanco y otros 2 con relleno «Lorem ipsum…»",
+  "h5yh6": "26 H5 y 3 H6, todos de apoyo a los bloques y por debajo de los 4 H4",
+  "cta": "7 botones: 6 con el texto «Find Out More» y el principal «Join Now» (154×42 px, clase button white border, texto blanco de 15 px). Todos con href=\"\" vacío: no navegan",
+  "enlaces": "87 enlaces: 60 con href=\"\" vacío, 2 con href=\"#\" y 25 internos .html"
+ },
+ "sectores": "Cuatro sectores claros. 1) Autoescuelas presenciales: el bloque «Courses We Offer» lista tres precios, 200, 350 y 400 dólares, y seis CTA «Find Out More» piden matriculación. 2) Academias de formación vial con instructores: la sección «Our Instrucotrs & Testers» se dedica a presentar al equipo docente en tarjetas. 3) Autoescuelas que venden confianza y legalidad: «Trusted By Thousands» va sobre foto con velo azul al 90 %, un recurso de prueba social, no de catálogo. 4) Estudios de plantillas o agencias que revenden la maqueta: el pie y el título PSD delatan que el producto es la plantilla, no la autoescuela. Los tres primeros son el negocio real. El cuarto es quien compra este HTML.",
+ "sectoresMotivo": "Sirve a autoescuelas y no a otros negocios por tres razones medidas. Primera: el contenido habla de cursos, instructores y testers, no de productos ni de reservas; no hay ficha de producto ni carrito. Segunda: los precios son tres tarifas de curso, 200, 350 y 400 dólares, en dólares y sin pasarela de pago; seis CTA no navegan porque el href está vacío, de modo que la plantilla vende presencia y llamada telefónica, no compra online. Tercera: toda la jerarquía es de folleto institucional, con un H3 por bloque y cero H1, cero H2; eso encaja con un negocio local que necesita colgar fotos de coches y caras, no con una tienda. Descarto gimnasios, clínicas y academias de idiomas: compartirían la retícula, pero no los cursos con precio fijo ni el equipo de instructores. Descarto también portales de comparación: no hay buscador ni filtros en 5.706 px.",
+ "composicion": "El orden son cinco bloques y un pie. 1) Carrusel `#homeslider`, 560 px, fondo blanco, cuatro fotos a sangre: abre con imagen y sin texto de titular, el peso emocional está aquí. 2) `.section white`, 834 px, el bloque más alto: titular «Some Awesome Features» y contenido; es el núcleo argumental. 3) `.section blue`, 776 px, velo rgb(0,43,94) a pantalla completa y titular en blanco: el corte de color más fuerte de la página. 4) `.section white`, 536 px, «Courses We Offer»: el bloque más bajo, aunque lleva los precios. 5) `.section transparent blue`, 746 px, foto `background02.jpg` con velo al 90 % y «Trusted By Thousands». El peso visual no está en el bloque más alto sino en el tercero: el azul pleno rompe la página en dos mitades. Lo que se repite es el esqueleto: `.section` + `.inner`, 72 px de padding vertical, titular H3 de 24 px y contenido debajo, cuatro veces seguidas. Lo que rompe el ritmo es el fondo: blanco, azul, blanco, foto-azul, tres fondos distintos en cuatro bloques. La cabecera, 250 px y `position: static`, se queda arriba y no acompaña.",
+ "reticula": "Contenedor `.container` de 1.170 px con 15 px de padding lateral; en un viewport de 1.440 px deja márgenes automáticos de 135 px por lado y 1.140 px de ancho útil. El párrafo más ancho mide 344 px y rinde 41,3 caracteres por línea con Montserrat de 14 px e interlineado de 24 px: una caja estrecha de columna, no de lectura larga, así que la página se lee en bloques cortos y no en texto corrido. Tipografía: H3 de sección 24 px / 24 px, proporción 1,0, peso 400, en mayúsculas; H4 del carrusel 20 px / 24 px en blanco; cuerpo 14 px / 24 px. Open Sans y Fira Sans están declaradas pero no cargan: importadas por http desde https, 0 bytes. Verticalmente, 5.706 px en escritorio y 12.167 px en móvil, con la cabecera bajando de 250 a 178 px y el menú de escritorio en `display: none`, sustituido por un botón «Menu»; en móvil la primera sección arranca en 658 px.",
+ "tipografia": "Los titulares usan Montserrat autoalojada en formato .otf. Carga tres pesos reales: Regular 400, Bold 700 y Light 300. Black 900 y Hairline 100 quedan en estado `unloaded`. El titular de sección H3 mide 24 px con interlineado de 24 px, proporción 1,0. Peso 400, todo en mayúsculas, color rgb(34,34,34) o blanco. El titular de carrusel H4 mide 20 px sobre 24 px, proporción 1,2, en blanco. El cuerpo va a 14 px con 24 px de interlineado. Open Sans y Fira Sans están declaradas en 14 reglas CSS pero no cargan nunca. Se piden con @import url(http://fonts.googleapis.com/…) dentro de style.css de una página https. La respuesta llega con estado 0 y 0 bytes. No hay ni una petición a gstatic. Prueba por ancho de la misma cadena «Handgloves AVATAR 123 il1I»: Montserrat da 320,44 px frente a 305,06 de una familia inexistente, delta +15,38, y eso confirma que carga de verdad. Open Sans da 177,95 frente a 177,95, delta 0, no carga. Otras familias declaradas y sin uso real son Helvetica Neue, Glyphicons Halflings, FontAwesome y flexslider-icon.",
+ "color": "El blanco rgb(255,255,255) es fondo del body y de dos secciones. El azul rgb(0,43,94) aparece como velo pleno en la sección de instructores y como rgba(0,43,94,0.9) sobre la foto de «Trusted By Thousands». El amarillo rgb(255,221,0) ocupa la franja superior de la cabecera. El texto general va en rgb(34,34,34). El blanco se repite sobre foto y sobre azul. El gris rgb(119,119,119) queda en el panel del menú móvil. No existe un color de marca saturado más allá del azul y del amarillo de la franja. Son tres colores de fondo, dos de texto y un acento.",
+ "detalle": [
+  "1. Cero H1 y cero H2 en la portada; los siete titulares son H3.",
+  "2. Errata visible en un titular: «Our Instrucotrs & Testers».",
+  "3. 60 de 87 enlaces llevan href=\"\" y el CTA principal también, sin destino.",
+  "4. Los 6 botones «Find Out More» son el mismo enlace vacío repetido.",
+  "5. Precios estáticos de 200, 350 y 400 dólares sin pasarela de pago.",
+  "6. Dos familias declaradas que no cargan y una tercera autoalojada que sí.",
+  "7. Solo 2 @keyframes en todo el sitio y 0 aplicados.",
+  "8. 0 animaciones medidas en reposo y 0 al hacer scroll.",
+  "9. background-attachment: fixed está en todas las secciones pero solo una tiene imagen.",
+  "10. Textos Lorem ipsum visibles en los H4 del carrusel.",
+  "11. 41,3 caracteres por línea en el párrafo más ancho.",
+  "12. El título dice «PSD Template» aunque la entrega real es HTML."
+ ],
+ "medios": "La página tiene 18 imágenes y 0 rotas. No hay ni un <video>, ni un <canvas>, ni un <svg>, ni un <picture>, ni un iframe: cero de cada uno. Se cargan 9 scripts: Google Maps API por triplicado, jQuery 1.11.2, Bootstrap, jquery.inview, FlexSlider, Nivo-Lightbox y scripts.js. También entran 22 hojas de estilo, de las que 6 son propias: bootstrap, font-awesome, flexslider, nivo-lightbox, tema nivo y style. Hay 8 favicons declarados. El carrusel monta 4 fotos, de slider01 a slider04.jpg, dentro de #homeslider de 1.440×560 px, con fundido de 600 ms. El lightbox Nivo está instalado pero no se abre en la portada.",
+ "interaccion": "El mecanismo principal es un carrusel FlexSlider sobre jQuery 1.11.2. El contenedor #homeslider mide 1.440×560 px y tiene 4 diapositivas en fundido, con animationSpeed declarado de 600 ms. El autoplay está declarado en 7.000 ms y medido en 6.998 y 7.001 ms en dos intervalos consecutivos, con media de 7.000 sobre 4 intervalos válidos; pauseOnHover está en false, así que pasar el ratón no detiene el ciclo. El carrusel tiene una flecha de navegación de 54×94 px situada en x = 1.413, pegada al borde derecho y sobresaliendo del contenedor; pulsada con clic real pasa de la diapositiva 2 a la 3. No hay contadores: 0 elementos con clase de contador y 0 números sueltos, y los únicos números de la página son precios estáticos. No hay widgets: 0 paneles, 0 pestañas, 0 acordeones, 0 filtros y 0 lightbox abierto en la portada. El CTA «Join Now» es un <a href=\"\"> vacío: pulsado, la URL y el título no cambian, así que no navega. El hover no se pudo confirmar en headless y queda como declarado, no confirmado en vivo. En móvil, la interacción propia del menú (apertura por toque, cierre solo por botón, ausencia de Escape) está descrita en navegacion.",
+ "movimiento": "La portada es estática en reposo. document.getAnimations() devuelve 0 animaciones en 5 muestras separadas 400 ms: la página está completamente quieta. Solo hay 2 @keyframes declarados en todo el sitio (progress-bar-stripes y fa-spin, con 3 usos en CSS) y ninguno se aplica en la portada. Al hacer scroll tampoco aparece ninguna animación: el máximo de animaciones vivas es 0. No hay animaciones al entrar en vista. El mecanismo declarado en js/scripts.js usa jquery.inview para animar .progress-bar y añadir .in a .alert, pero en la portada no existe ni una sola .progress-bar y las 4 .alert que hay miden 0×0 y ya llevan la clase .in de partida, así que el disparador nunca produce cambio visible. Lo único que se mueve es el parallax de un bloque. background-attachment: fixed está declarado en todas las .section, pero solo la sección «Trusted By Thousands» tiene imagen (background02.jpg, cover, 50 % 50 %). La prueba de píxeles entre dos scrolls de 120 px da 546 de 546 filas idénticas con fixed y solo 56 de 546 forzando scroll: el parallax es real, pero se limita a ese bloque. Transiciones CSS declaradas: 17 reglas de 0,25 s y 2 de 0,2 s ease-in-out, todas sobre hover o estado, no en carga. prefers-reduced-motion no tiene ninguna media query: con reduce emulado el comportamiento es idéntico, sin adaptación. El carrusel (7.000 ms) se detalla en interaccion.",
+ "navegacion": "La cabecera de escritorio es estática y no se comporta como barra fija. El <header> mide 250 px y computa position: static. Dentro, la barra de menú va a top 178 con 72 px de alto y fondo rgb(248,248,248); encima hay una franja amarilla rgb(255,221,0). No existe umbral de scroll: se midió a 0, 10, 50, 100, 300, 1.000 y 3.000 px, y al volver a 0, con 0 cambios de fondo, sombra, clase u opacidad. Además se muestreó píxel a píxel de 0 a 60 y de 60 a 0, con 61 muestras por recorrido, y tampoco hubo cambios. El top del header sigue el scroll 1:1 (−10, −50, −3.000) y vuelve a 0. No se pega, no se esconde, no cambia de fondo, no tiene sombra (none) ni filtro (none), y no hay ninguna regla position: sticky en el CSS. En móvil (390×844) el único disparador visible es un <a class=\"responsive-menu-open\"> de 59,5×120 px con el texto «Menu», en (315,58). Ese enlace no tiene aria-expanded, ni aria-controls, ni aria-label, ni role, ni tabindex: no anuncia su estado ni es alcanzable por teclado de forma fiable. El panel es fixed de 390×844 px, z-index 999, fondo blanco, color rgb(119,119,119) y padding 24 px, y entra de left: 390 a left: 0. Abre con clic de ratón y con toque. Duración de apertura: 250 ms por transitionend y 224 ms por muestreo de 57 fotogramas; el CSS declara all 0.25s ease. Mientras está abierto pone no-scroll al body y bloquea el scroll de fondo. El cierre falla por dos vías: el segundo toque en el mismo punto no cierra, porque el punto queda tapado por el panel (elementFromPoint devuelve un LI y no llega ningún evento), y Escape tampoco cierra, porque no hay handler de teclado. Solo cierra con su propio botón «Close» de 61×24 px en (335,36), y ese cierre tarda 240 ms medidos de 0 a 390.",
+ "secciones": [
+  {
+   "nombre": "#homeslider, carrusel de portada",
+   "alturaPx": {
+    "escritorio": 560
+   },
+   "fondo": "blanco con 4 fotos a sangre, slider01.jpg a slider04.jpg",
+   "contenido": "Top 250 en escritorio. 560 px de alto. En móvil arranca en 658, tras una cabecera de 178 px. 4 fotos a sangre con fundido de 600 ms y periodo de 7.000 ms. Titular H4 «Learn Safe and Get Your License». Textos Lorem ipsum visibles. Flecha de avance en x = 1.413.",
+   "porQueFunciona": "560 px con cuatro fotos a sangre, fundido de 600 ms y periodo medido de 7.000 ms con pauseOnHover en false. El titular es un H4 de 20 px, no un H1, y el carrusel arrastra textos Lorem ipsum visibles. Receta: el carrusel como apertura sin texto de venta. Defecto: una flecha de 54×94 px en x=1.413, sobresaliendo del borde de 1.440."
+  },
+  {
+   "nombre": ".section white, «Some Awesome Features»",
+   "alturaPx": {
+    "escritorio": 834
+   },
+   "fondo": "transparente: hereda el blanco del body. Declara background-attachment: fixed sin imagen",
+   "contenido": "Top 810. 834 px de alto. 72 px de padding. Titular H3 de 24 px «Some Awesome Features». Contenedor de 1.170 px con 1.140 px útiles. Párrafo más ancho de 344 px y 41,3 caracteres por línea.",
+   "porQueFunciona": "834 px, el bloque más alto del cuerpo, con 72 px de padding, contenedor de 1.170 px y un H3 de 24 px con interlineado de 24: proporción 1,0. El párrafo más ancho mide 344 px y rinde 41,3 caracteres por línea. Receta: el esqueleto section más inner con 72 px de aire. Defecto: una caja de 41 caracteres para un texto que no es de lectura corrida."
+  },
+  {
+   "nombre": ".section blue, «Our Instrucotrs & Testers»",
+   "alturaPx": {
+    "escritorio": 776
+   },
+   "fondo": "velo pleno rgb(0,43,94) sobre .inner",
+   "contenido": "Top 1.644. 776 px de alto. Titular en blanco sobre azul pleno. 72 px de padding. Errata en el propio titular.",
+   "porQueFunciona": "776 px de azul rgb(0,43,94) pleno sobre .inner, con el titular en blanco y 72 px de padding. Es el corte de color más fuerte de la página y el que parte el cuerpo en dos mitades. El titular dice «Our Instrucotrs & Testers», sin la t de Instructors. Receta: el bloque de color pleno como bisagra. Defecto: una errata en el titular más visible."
+  },
+  {
+   "nombre": ".section white, «Courses We Offer»",
+   "alturaPx": {
+    "escritorio": 536
+   },
+   "fondo": "blanco",
+   "contenido": "Top 2.420. 536 px de alto. Titular H3 de 24 px «Courses We Offer». 3 tarifas de 200, 350 y 400 dólares, estáticas y sin pasarela. 6 botones «Find Out More» con href vacío.",
+   "porQueFunciona": "536 px, el bloque más bajo de los cinco, y el que lleva el negocio: tres tarifas de 200, 350 y 400 dólares sin pasarela ni formulario de compra, y seis botones «Find Out More» con href vacío. Los siete CTA de la página no navegan. Receta: tres columnas de precio en un bloque corto. Defecto: el precio va en el bloque de menos superficie."
+  },
+  {
+   "nombre": ".section transparent blue, «Trusted By Thousands»",
+   "alturaPx": {
+    "escritorio": 746
+   },
+   "fondo": "imagen background02.jpg con attachment: fixed y cover, más velo rgba(0,43,94,0.9)",
+   "contenido": "Top 2.956. 746 px de alto. Titular en blanco sobre la foto velada. Única sección con imagen real entre las 5 que declaran attachment: fixed.",
+   "porQueFunciona": "746 px con background02.jpg en cover y attachment fixed bajo un velo rgba(0,43,94,0.9): única sección con imagen entre las cinco que declaran fixed y único parallax real de la página. La prueba de píxeles da 546 de 546 filas idénticas entre dos scrolls de 120 px. Receta: el parallax que de verdad se mueve. Defecto: cuatro secciones declaran el attachment sin tener imagen."
+  },
+  {
+   "nombre": "pie de página",
+   "alturaPx": {
+    "escritorio": 2004
+   },
+   "fondo": "hereda el cierre de la página hasta 5.706 px",
+   "contenido": "De 3.702 a 5.706 px. Cierra los 5 bloques anteriores. Sin H2 ni H1 de cierre.",
+   "porQueFunciona": "2.004 px de cierre, de 3.702 a 5.706, sin H2 ni H1 que lo abra y sin cambiar de fondo: hereda el blanco del final. Es el mayor de los seis bloques, por delante de los 834 px de Features. Receta: dejarlo blanco y no anunciarlo. Defecto: dos mil píxeles sin titular de cierre y sin jerarquía que diga dónde acaba la página."
+  }
+ ],
+ "defectos": [
+  "1. 0 H1 y 0 H2 en los 5.706 px: los titulares de sección son 7 H3 de 24 px.",
+  "2. 62 de los 87 enlaces no llevan a ningún sitio: 60 con href vacío y 2 con href «#».",
+  "3. Los 7 CTA tienen href vacío, incluido «Join Now»: ninguno navega ni envía.",
+  "4. 6 botones «Find Out More» con el mismo texto y href vacío: 6 destinos perdidos.",
+  "5. Errata en el titular «Our Instrucotrs & Testers»: falta la «t» de Instructors.",
+  "6. Open Sans y Fira Sans declaradas en 14 reglas y con 0 bytes descargados: se importan por http desde https.",
+  "7. Textos Lorem ipsum visibles en los H4 del carrusel.",
+  "8. Sin meta description, sin og:title, sin og:image y sin twitter:image: 0 de 4 metadatos sociales.",
+  "9. El title dice «PSD Template» aunque la entrega es HTML.",
+  "10. Precios de 200, 350 y 400 dólares estáticos: sin pasarela y sin formulario de compra.",
+  "11. 0 animaciones en toda la página y 2 @keyframes declarados de los que no se aplica ninguno.",
+  "12. background-attachment: fixed en 5 secciones y solo 1 tiene imagen: 4 lo declaran en el vacío.",
+  "13. 41,3 caracteres por línea en el párrafo más ancho: por encima del rango cómodo de 45 a 75.",
+  "14. El menú móvil no cierra con Escape ni con segundo toque, y no tiene aria-expanded ni aria-label.",
+  "15. La flecha del carrusel está en x = 1.413, pegada al borde de 1.440 px y sobresaliendo.",
+  "16. Cero contadores y cero widgets en la página entera.",
+  "17. Cabecera con position: static y 0 comportamiento ligado al scroll.",
+  "18. Botón «Menu» de 59,5×120 px: el doble de alto que ancho y más alto que la barra de 72 px.",
+  "19. El menú de escritorio pasa a display: none y el móvil queda en una cortina blanca de 390×844 px que tapa la página entera."
+ ],
+ "queNosFalta": [
+  "Parallax real por background-attachment: fixed: 546 de 546 filas idénticas entre dos scrolls de 120 px, frente a 56 de 546 forzando scroll.",
+  "Velo de color pleno sobre foto: rgba(0,43,94,0.9) sobre background02.jpg con cover, que el generador no emite.",
+  "Alternancia de fondos blanco, azul pleno, blanco y foto con velo, con el mismo esqueleto de 72 px de padding.",
+  "Esqueleto .section + .inner con 72 px de padding repetido en los 6 bloques.",
+  "Cortina móvil blanca de 390×844 px que entra de left 390 a left 0 en 224-250 ms y bloquea el scroll del fondo.",
+  "Carrusel de 4 fotos con fundido de 600 ms y periodo medido de 7.000 ms.",
+  "H1: esta página tiene 0 y el generador debe emitir siempre uno por página.",
+  "H2: aquí no existe ninguno; la jerarquía debe cerrarse H1, H2, H3 sin saltos.",
+  "CTA con destino real: aquí 7 de 7 tienen href vacío y no navegan.",
+  "Animaciones de entrada: aquí hay 0 y 2 @keyframes muertos que hay que aplicar o borrar.",
+  "Contadores: aquí hay 0 y el generador debe traerlos en el bloque de cifras.",
+  "Metadatos que aquí faltan: description, og:title, og:image y twitter:image.",
+  "Fuentes servidas en local: aquí se importan por http desde https y dejan 0 bytes.",
+  "Menú móvil con aria-expanded, aria-label y cierre por Escape y por segundo toque."
+ ]
+}

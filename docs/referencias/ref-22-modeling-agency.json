@@ -1,0 +1,497 @@
+{
+  "slug": "modeling-agency",
+  "url": "https://modeling-agency-website-template-for-claude-code-f-v1.21st.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing de una agencia de scouting de modelos (Spotted, Londres): una sola página de 16160 px con un open call semanal como única conversión, seis caras nuevas, cuatro historias de descubrimiento y un formulario de candidatura al final",
+  "funcion": {
+    "informar": "Informa con mucho texto y sin ningún desplegable que lo esconda: 10 secciones encadenadas con un h2 de 58 px cada una y cuerpo real debajo. El héroe ya lleva una ficha de datos en tres filas (WHEN / WHERE / BRING, 520×187 px) que responde cuándo, dónde y qué traer antes de que el visitante haga scroll. Después: seis fichas de caras con altura, barrio y dónde se les encontró; cuatro historias de descubrimiento de 340 px cada una con su párrafo; cuatro pasos del proceso con su explicación; la hoja de nueve pruebas del mes; cinco trabajos; una banda de tarifas comparadas (lo que otros cobran frente a lo que piden ellos, cuatro filas con importes en libras); cinco ciudades con su año de entrada; y seis preguntas frecuentes pensadas para menores y sus padres. Medido: 48 párrafos que suman 2.270 px de altura de texto sobre los 16.160 del documento.",
+    "captar": "Capta con una sola llamada en toda la página: la píldora amarilla «BOOK A THURSDAY SLOT» de 252×50 px en (34, 689) dentro del héroe, que es un ancla real a #contact (clic físico medido: scrollY 0 → 14521, hash #contact). El resto de la página no vuelve a pedir nada hasta el formulario del final: entre el píxel 900 y el 14.521 no hay ni un botón; solo un enlace de texto «Apply to join the board» en la cabecera del tablón. El formulario final tiene seis campos (nombre, edad, ciudad, email, enlace de fotos y casilla de tutor para menores) y responde con un mensaje en una región aria-live.",
+    "mostrar": "Mostrar es lo que más superficie ocupa después del texto: 25 fotografías, 21 de ellas de caras y cuerpos (retratos de estudio con fondo de color, pasarela, backstage, contacto), más una foto circular de 576×576 px en el héroe rodeada por un halo amarillo de 1005×1005 px. El tablón de caras es la pieza central: una columna de 708 px con los seis nombres a 66 px que se van apagando (color #575757) mientras una única caja de 616×702 px a la derecha cambia de retrato con un barrido circular de clip-path. Cero vídeo, cero canvas, cero iconos dibujados: todo el peso visual es fotografía y tipografía.",
+    "vender": "Vende un servicio gratuito y lo argumenta con precio: la banda amarilla de 937 px titula «No fees. Ever.» a 178,56 px y compara cuatro cargos que otros cobran (portfolio £450, registro £120, curso obligatorio, listado web £25/mes) con lo que ellos piden (gratis). No hay tarifas propias, ni planes, ni pasarela de pago: lo que se vende es la ausencia de coste y la salida del anonimato («Walk in unknown»), y la única transacción es rellenar la candidatura.",
+    "peso": "El reparto es: informar 45 %, mostrar 35 %, captar 12 %, vender 8 %. La página es un folleto editorial con una foto grande por pantalla más que una landing de conversión: 16.160 px (18 pantallas a 900 px) y exactamente dos puntos de acción, uno al principio y otro al final. La banda de precio es la más agresiva de la página y aun así no tiene botón propio."
+  },
+  "textos": {
+    "titular": "Walk in unknown. Walk out with your first test shoot.",
+    "gancho": "El titular es una promesa de transformación en dos tiempos y cinco palabras cada uno, 58 px en Pliant al 125 % de ancho con tracking −0,01 em, en tres líneas sobre negro: «Walk in unknown. Walk out with your first test shoot.» (673×184 px). No dice «agencia de modelos» ni «scouting»: dice lo que le pasa a quien entra. Lo que aterriza el negocio es la etiqueta amarilla de encima («• Open call, every Thursday», 13 px) y la ficha de tres filas de debajo, que responde las tres objeciones antes de que se formulen: cuándo (jueves de 2 a 6, sin cita), dónde (Studio 4, 1 Example Street, London E1 0AA) y qué traer («A clean face, plain clothes, and a parent if you are under 18»). El «unknown» del titular y el «no appointment needed» de la ficha son la misma idea dicha dos veces, y es la que quita el miedo.",
+    "cta": [
+      "BOOK A THURSDAY SLOT",
+      "Apply to join the board",
+      "SEND APPLICATION",
+      "Menu",
+      "Close",
+      "Home",
+      "About",
+      "Our faces",
+      "Shows",
+      "Contact us"
+    ],
+    "pruebaSocial": "No hay testimonios, ni estrellas, ni logos de clientes. La prueba social es el propio tablón: seis personas con nombre completo, altura y procedencia real («MAREN HOLT — 175 CM · PECKHAM · SPOTTED IN A RECORD SHOP»), cada una con su retrato de estudio, una etiqueta con su nombre sobre la foto y un pie que remite a la historia de cómo se la encontró. Y encima del tablón, una frase que hace el trabajo de una cifra: «Six faces we met this year. None of them had stood in front of a camera before; all of them are booking now.» Las cuatro historias de la sección siguiente (el autobús 38 a la 1:40, una tienda de discos, una parada de autobús nevada, la pista de baloncesto) convierten cada nombre en un relato con hora y barrio: es prueba social narrativa, no acreditativa. Las cinco ciudades con año («Paris — Women's shows · since 2019») hacen de cartera de clientes.",
+    "cierre": "Cierra con una banda de bandera: 45 celdas amarillas y crema de 91×91 px en una rejilla de 15 columnas (1372×274 px) que se encienden con un scale desde 0,4, y debajo, a la izquierda, el h2 «Apply to be spotted» a 58 px, la entradilla «Send two phone photos and a few details. A scout replies within ten working days, yes or no.» y una ficha de cuatro filas (STUDIO / OPEN CALL / PHONE / EMAIL) con las mismas reglas de 1 px del héroe; a la derecha, una tarjeta blanca de 722×524 px con el formulario y el botón negro «SEND APPLICATION». El remate del pie es la marca a 166,3 px en una sola línea y, debajo, «© 2026 Spotted Management Ltd. Registered in England.» con el crédito «Design: 8B»."
+  },
+  "sectores": [
+    "moda",
+    "servicios",
+    "neutro"
+  ],
+  "sectoresMotivo": "El negocio es puro sector moda —scouting y desarrollo de caras nuevas, pasarela, campañas, semanas de la moda en cinco capitales— y el material gráfico lo confirma: 21 de las 25 fotos son retratos de estudio con fondo de color, pasarela y backstage. Pero el esqueleto no es de moda: es el de una página de servicio con cita previa (héroe con ficha de horario y dirección, tablón de personas, cómo funciona en cuatro pasos, tarifas comparadas, red de sedes, preguntas frecuentes y formulario). Sirve igual para una clínica, una peluquería de autor o una escuela. Y la paleta es neutra de verdad: gris #ebebeb, negro #121212, blanco, un amarillo #f6cc48 y nada más; el color lo pone la fotografía, no la marca. El amarillo es el único gesto de sector (y funciona igual en una marca de energía o en un gimnasio).",
+  "composicion": {
+    "secciones": [
+      "Cabecera: barra fija de 1440×81 px transparente con una píldora blanca de 549×53 px (radio 8) a la izquierda con la marca y cinco enlaces, un filete negro de 545×1 px que estira el hueco central y tres píldoras amarillas de 30 px de alto (YouTube, TikTok, Instagram) a la derecha. La barra no tiene fondo propio: el fondo es la página",
+      "Héroe: 1440×900 px en negro #121212 a sangre, en dos columnas. Izquierda, bloque de 673×540 px en (34, 199): etiqueta amarilla, h1 de 673×184 px en tres líneas, ficha DL de 520×187 px con tres filas separadas por filetes de 1 px y píldora de 252×50 px. Derecha, escenario de 641×576 px en (765, 181) con un halo amarillo circular de 1005×1005 px por detrás y una foto circular de 576×576 px",
+      "Tablón de caras: 2485 px con padding 150/34. Cabecera a dos columnas (titular 944×61 px a la izquierda, párrafo de 380 px y enlace a la derecha), filete de 1 px a todo el ancho y después una rejilla de dos columnas: 708 px de nombres a 66 px apilados cada 306 px (seis filas de 70 px) y una caja sticky de 616×702 px a la derecha que repite el mismo retrato y lo cambia con un barrido circular al bajar",
+      "Dónde los encontramos: 1658 px, cuatro filas de 340 px en una rejilla de 4 columnas medidas (40 / 539,5 / 490,5 / 230 px, hueco 24): punto amarillo de 22×22, título de 41,76 px con su hora y barrio en 12 px versalitas, párrafo de 413 px y foto de 230×288 px pegada al borde derecho. Todas las filas llevan un filete de 1 px encima y el punto amarillo crece desde escala 0",
+      "Del descubrimiento a la firma: 1481 px en blanco puro, con un diagrama de 1372×1080 px: una diagonal SVG de esquina a esquina que se dibuja con clip-path y un punto amarillo de 26×26 px que la recorre, y cuatro pasos de 420×149 px escalonados en diagonal (x 256 → 833), cada uno con su rótulo STEP 1–4 en 12 px y su título de 58 px que pasa de opacidad 0,2 a 1 al llegar",
+      "Nueve pruebas este mes: 2610 px en negro con un escenario sticky de 1440×900 px dentro. A la izquierda titular de 58 px y párrafo de 393 px; a la derecha una hoja blanca de 662×721 px con nueve copias de 250×269 px que entran giradas −9°, a escala 1,12 y desplazadas, apilándose en una cuadrícula de contacto, más un trazo manuscrito SVG de 267×267 px que se pinta con stroke-dashoffset",
+      "Primeras pasarelas: 2405 px con el carril horizontal de 2480×600 px anclado en el viewport durante ~800 px de scroll. Cinco tarjetas de 600 px de alto (374 o 662 px de ancho) con radio 12, foto a sangre, etiqueta amarilla con punto arriba a la izquierda y pie blanco de 22 px abajo; el carril se desplaza exactamente sus 1108 px de desbordamiento",
+      "Sin tarifas: 937 px de amarillo #f6cc48 con un h2 de 178,56 px en una sola línea (1372×170 px), entradilla de 535 px, dos rótulos de columna de 662 px y cuatro filas de 66 px con rejilla de dos columnas (662/662, hueco 48): a la izquierda el cargo ajeno, a la derecha la respuesta de la agencia",
+      "Cinco ciudades: 1293 px en negro con cinco filas de 1440×167 px sin separación: el nombre de la ciudad a 138,24 px que se desplaza ±12 % al entrar, y a la derecha una píldora amarilla de 13 px con la especialidad y el año («Women's shows · since 2019») que entra desde −1175 px",
+      "Antes de entrar: 751 px con la cabecera sticky de 596 px a la izquierda (h2 de 58 px y párrafo de 372 px) y la lista de seis preguntas de 728×75 px a la derecha; cada fila se abre a 149 px con una transición de 400 ms",
+      "Candidatura: 1143 px con la bandera de 45 celdas (15 columnas de 91,47 px, 1372×274 px) encima, y debajo una rejilla de dos columnas (601,8 / 722,2 px, hueco 48): a la izquierda titular, entradilla y ficha de cuatro filas con filetes; a la derecha la tarjeta blanca de 722×524 px, radio 12 y padding 36, con seis campos en rejilla de 316/316 px",
+      "Pie: 496 px en negro con cuatro columnas (364,5 / 303,8 / 303,8 / 303,8 px, hueco 32), un filete blanco de 1372×1 px, la marca «SpottedMGMT» a 166,3 px en una línea de 1372×150 px y una fila base de 36 px con el copyright a 13 px"
+    ],
+    "rasgos": [
+      "La página se cuenta con una sola caja de foto que cambia: en el tablón hay seis retratos distintos pero una única caja sticky de 616×702 px que se queda quieta mientras los seis nombres pasan por delante, y el cambio no es un fundido sino un clip-path circular que se abre desde el centro (medido: circle(0%) → circle(14,5%) → circle(71%) → none en cuatro puntos de scroll). Es la misma idea que un carrusel, sin controles y sin botones",
+      "El amarillo #f6cc48 sólo aparece en tres sitios y siempre pequeño: la píldora del héroe (252×50), las tres pastillas sociales de la cabecera (30 px de alto) y las etiquetas de 31 px de la red de ciudades. Nunca es fondo de una sección entera salvo la banda de tarifas, donde el amarillo es el argumento («No fees. Ever.» a 178 px sobre amarillo es el grito de la página)",
+      "Toda la jerarquía se hace con escala tipográfica fluida y ancho variable, no con cajas: 178,56 px en la banda de tarifas, 166,3 en la firma del pie, 138,24 en las ciudades, 66 en los nombres, 58 en los titulares de sección, 41,76 en los títulos de historia, 16 de cuerpo, 12–13 en rótulos versalita con 0,72 px de tracking. Y el ancho de la fuente cambia con el nivel: los titulares van al 125 % de font-stretch, el cuerpo al 100 %",
+      "El filete de 1 px es el único recurso de separación de la página: las tres filas del héroe, las cuatro de la ficha de contacto, las seis del tablón, las cuatro de las historias, las cuatro de las tarifas y los dos rótulos de columna. No hay tarjetas con borde ni sombras en ningún sitio; la única tarjeta con fondo propio es la del formulario (blanca, radio 12, sobre el gris de la página)",
+      "Los dos diagramas —la diagonal de 1372×1080 px del método y la pila de nueve copias del desarrollo— son el mismo truco: contenido atado al scroll que se dibuja o se apila a medida que bajas, sin ningún botón. La diagonal además se recorre con un punto amarillo que hace de bolígrafo",
+      "El negro no es un color de marca sino el fondo de tres bandas alternas (héroe 900, desarrollo 2610, red 1293 y pie 496) que separan el gris de la página. El contraste de bandas —gris, blanco, negro, negro, amarillo, negro— es el ritmo real, más que los márgenes"
+    ],
+    "ritmo": "Cadencia larga y muy alterna: 900 → 2485 → 1658 → 1481 → 2610 → 2405 → 937 → 1293 → 751 → 1143 → 496 sobre 16.160 px (18 pantallas a 900 px). El orden de fondos es negro (héroe), gris, gris, blanco, negro, gris, amarillo, negro, gris, gris, negro: tres bandas oscuras y una amarilla repartidas para que ninguna sección clara dure más de 2.500 px seguidos. Las tres secciones con scroll atado (tablón 2485, desarrollo 2610, pasarelas 2405) suman 7.500 px, casi la mitad del documento, y en las tres el contenido se queda quieto en pantalla mientras el scroll lo atraviesa. La página no tiene ni un carrusel automático: todo el movimiento lo produce el dedo."
+  },
+  "reticula": {
+    "columnas": 2,
+    "margenPx": 34,
+    "medidaCh": 48,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "Una sola familia para todo: Pliant, servida desde Google Fonts con ocho declaraciones @font-face por subconjunto de unicode y una única cara variable (font-weight 400 600, font-stretch 100 % 125 %). document.fonts confirma «Pliant 400 600 100% 125% loaded» — la fuente declarada SÍ se sirve, con preconnect a fonts.gstatic.com y un preload del woff2 latino",
+      "El ancho variable se usa de verdad, no se declara y se olvida: los titulares van a font-stretch 125 %, el cuerpo al 100 % y hay un nivel intermedio al 112 % (medido: los tres valores aparecen en elementos vivos). Es la razón de que la misma familia sirva para un titular de 178 px y para un párrafo de 16 px sin cambiar de fuente",
+      "Pliant Fallback aparece en document.fonts con estado «error» en dos pesos: es la fuente métrica de reserva que genera el taller, no un archivo servido. En la práctica no se ve nunca porque la real carga con preload"
+    ],
+    "tamanosPx": [
+      178.56,
+      166.3,
+      138.24,
+      66,
+      58,
+      41.76,
+      22,
+      19,
+      18,
+      16,
+      15,
+      14,
+      13,
+      12,
+      10
+    ],
+    "razonDeEscala": 1.2,
+    "pesos": [
+      400,
+      500,
+      600
+    ],
+    "tracking": "Negativo y sólo en lo grande: −0,01 em en todos los titulares (que a 58 px son −0,58 y a 178,56 px son −1,79), −3,33 px en la firma del pie a 166,3 px y −0,19 px en la marca de 19 px. Y positivo en lo pequeño: 0,72 px (0,06 em) en las versalitas de 12 px del tablón, 0,52 px en el botón de 13 px, 0,24 px en las pastillas sociales de 12 px, 0,13 px en la etiqueta del héroe. Es decir: cuanto más grande, más apretado; cuanto más pequeño, más suelto y en mayúsculas. Los pesos son sólo tres y se reparten por función: 400 en todo el texto corrido y en los titulares, 500 en rótulos, botones y metadatos, 600 en la marca y en la firma gigante del pie. No hay 700 en ninguna parte. Los titulares llevan además word-spacing 0,08 em, un detalle raro que se nota en los huecos entre palabras de 58 px.",
+    "nota": "Una familia, tres anchos, tres pesos, quince tamaños y un sistema coherente: el ancho 125 % para lo grande, mayúsculas con tracking positivo para lo pequeño. La escala no es modular sino fluida por nivel —clamp(32px, 4.2vw, 58px) en los titulares de sección, 4.2vw para el resto— así que en 390 px el mismo titular baja a ~32 px sin media query. Lo único flojo son los pies de 10 px de la hoja de contacto (01 · HANA) y los metadatos de 12 px: por debajo de lo cómodo, aunque en versalitas espaciadas."
+  },
+  "color": {
+    "fondo": "#ebebeb (página, --color-1) · #ffffff (sección del método y tarjeta del formulario) · #121212 (héroe, desarrollo, red y pie, --color-2) · #f6cc48 (banda de tarifas y píldoras de acción, --color-3) · #d6d6d6 (cajas de carga de las fotos, --color-8)",
+    "tinta": "#121212 sobre claro · #ffffff sobre oscuro y sobre foto · #575757 (--color-5) para los nombres inactivos del tablón y el texto secundario · #a6a6a6 (--color-7) para los rótulos del pie sobre negro",
+    "acentos": [
+      "#f6cc48 (amarillo de acción: píldora «BOOK A THURSDAY SLOT», tres pastillas sociales, etiquetas de ciudad, puntos del tablón y de las historias, fondo de la banda de tarifas)",
+      "#fae49c (--color-6, crema: celdas alternas de la bandera de 45 celdas y disco del punto que recorre la diagonal del método)",
+      "rgba(18,18,18,…) y rgba(255,255,255,…) al 10–30 % para filetes sobre fondo, y #d6d6d6 como color de carga de cualquier foto antes de pintarse",
+      "El halo del héroe no es un color plano: es un radial amarillo con desenfoque que envuelve la foto circular y respira a escala 1,08 cada 6 s"
+    ],
+    "neutros": "Un eje claro de tres pasos muy cortos (#ebebeb página → #ffffff sección → #f6cc48 banda) y un eje oscuro de uno solo (#121212 en las cuatro bandas negras), sin grises intermedios de fondo. La escala de texto sí usa grises: #121212, #575757, #a6a6a6. Todo declarado en ocho variables --color-N y una --font-1 en :root; no hay modo oscuro ni media query de prefers-color-scheme (no aplica: la página ya alterna bandas).",
+    "estrategia": "Tres colores y la fotografía: gris de papel, negro de banda y un amarillo de señal, con el blanco como cuarto valor sólo en la tarjeta del formulario y en la sección del método. No hay un solo degradado decorativo; los únicos degradados son el halo radial del héroe y los velos sobre las fotos de las tarjetas de pasarela. La jerarquía se hace invirtiendo el fondo, no cambiando el color."
+  },
+  "detalle": [
+    "El barrido circular del tablón: #board .bd-photo:not(:first-child) con `animation-timeline: --board-names` y un rango calculado por elemento con variables: `animation-range: cover calc(100vh - var(--board-line) + (100% - 100vh) * (var(--i) - .25) / var(--n)) cover calc(100vh - var(--board-line) + (100% - 100vh) * (var(--i) + .2) / var(--n))`, con --board-line: 50vh (80vh en móvil). Keyframes: `board-photo-open { 0% { clip-path: circle(0% at 50% 50%) } 99.998% { clip-path: circle(75% …) } 100% { clip-path: none } }`, y sobre la img `board-photo-settle { 0% { scale: 1.22 } 100% { scale: 1 } }`. Medido en seis puntos de scroll: a 1000 px sólo la primera foto está abierta; a 1400 la segunda ya está en none y la tercera en circle(14,5 %); a 1800 la cuarta en circle(71 %); a 2200 la quinta abierta y la sexta en 0 %; a 2600 las seis abiertas",
+    "La diagonal del método: un SVG de 1372×1080 px en (34, 5295) con `method-svg-md-line-clippath` (clipPath inset(0% 0% 100%) → inset(0% 0% 0.01%) → none, `view-timeline: --method-t1 block`, rango `cover 38vh cover calc(100% - 62vh)`) y un punto de 26×26 px con `method-spot-translate` de `translate: -768.32px -1080px` a `0px`, es decir que el punto recorre exactamente la diagonal mientras la línea se dibuja debajo. Los cuatro pasos se encienden con `method-li-md-step-opacity { opacity: 0.2 → 1 }` y un rango escalonado por --i: `cover calc(2.5% + 25% * var(--i) + 35.5vh - 25vh * var(--i))`",
+    "La pila de copias del desarrollo: nueve FIGURE de 250×269 px con `--develop-pile-x: 210.5px` y `--develop-pile-y: 230.5px` en el estilo en línea, animadas con tres keyframes a la vez (`develop-frame-translate` con la curva de resorte, `develop-figure-dv-frame-rotate { rotate: −9deg → 0 }` y `develop-figure-dv-frame-scale { scale: 1.12 → 1 }`) y un rango que avanza 6,383 % por figura sobre la misma view-timeline --develop-t1, de modo que se apilan una detrás de otra mientras el escenario de 1440×900 px está sticky",
+    "El trazo manuscrito: un SVG de 267×267 px en (942, 6849) cuya `rect` anima `strokeDashoffset: 1px → 0px` con cubic-bezier(.45,0,.55,1) para que la firma se escriba sola, en el mismo escenario sticky que las nueve copias",
+    "Las reglas que crecen: 13 SPAN.m-rule de 1 px de alto con `motion-rule-scale { scale: 0 1 → 1 }` a 1100 ms y la curva de 41 paradas, disparadas por una clase .is-in puesta con IntersectionObserver (no por scroll-timeline: su timeline es la del documento). Cuatro van en las historias, ocho en la banda de tarifas y una en el pie",
+    "La revelación de línea: los titulares de sección viven en un `<span class=\"line\">` con overflow clip y un `<span class=\"line__in\">` con `animation: motion-rise-line-in-translate .95s var(--ease-power3-out) both paused` y `animation-delay: calc(0s + .08s * var(--i))`; el contenedor con .is-in le pone play-state running. Keyframes: `translate: 0 calc(110% + 0.132em)` → `0 0`. Medido: el texto está desplazado 0 px / 7,656 px (0,132 em de 58 px) antes de entrar y a 0 después. Al cargar sólo hay un .line__in en el documento (el del tablón) y pasan a diez al recorrer la página: los envoltorios los crea el propio JS. El h1 del héroe no lleva ninguno (0 animaciones medidas sobre él)",
+    "Las curvas de easing están escritas a mano como funciones linear() de 41 paradas: --ease-power3-out (salida suave, arranca en 0 y llega a 1), --ease-64ef59 (con sobrepaso hasta 1.2008 en el 55 %, un rebote real) y --ease-power2-inout / --board-ease. No hay ni un cubic-bezier de librería en las animaciones largas",
+    "El interruptor único de todo el movimiento: las 14 declaraciones `view-timeline`, las 9 `animation-timeline` y las 54 `animation-range` cuelgan del selector `[data-8b-live]`, un atributo que pone el JS del taller en <html> (medido: presente en carga, ausente con reduced-motion). Sin JS, la página sigue entera y quieta: verificado quitando el atributo — todo pasa a opacity 1, clipPath none y transform none y quedan 1 animación en lugar de 131",
+    "El velo de las tarjetas de pasarela: las fotos llegan en `grayscale(1) brightness(0.72)` y se encienden a color con `shows-img-m-card-img-filter` atado al scroll del carril, así que el color avanza de izquierda a derecha conforme el carril entra",
+    "La bandera del formulario: 45 SPAN.ct-cell de 91,4688×91,4688 px en una rejilla de 15 columnas que alterna #f6cc48 y #fae49c, cada una con `contact-span-ct-cell-scale { scale: 0.4 0 → 1 }` y cubic-bezier(.3333,1,.6667,1). Antes de entrar miden 37×0 px (escala 0,4 en horizontal y 0 en vertical): la banda sube como una persiana de cuadros",
+    "El nombre de ciudad que se desliza: `.nw-city` a 138,24 px con `network-span-m-text-3-translate`, `translate: −12% → 12%` (y dos elementos al revés, 12 % → −12 %), es decir que la palabra se desplaza dentro de su fila mientras la fila pasa por pantalla. La etiqueta amarilla de la misma fila entra desde −1175 px hasta 0",
+    "Foco accesible resuelto: `:focus-visible { outline: 2px solid #121212; outline-offset: 3px }` con la variante amarilla (#f6cc48) en las tres zonas oscuras (la capa del menú móvil, el héroe y las bandas de desarrollo y red). Nunca se quita el outline sin sustituirlo",
+    "Los metadatos están casi completos para ser una plantilla: title propio, description de una frase, og:type, og:title, og:description, twitter:card y favicon en SVG embebido como data URI. Falta og:image (apunta a `https://your-domain.example/preview.png`, marcado con data-8b-placeholder), og:url y canonical"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 25,
+      "aSangre": 5,
+      "enCaja": 20,
+      "porSeccion": {
+        "cabecera": 0,
+        "heroe": 1,
+        "board": 6,
+        "spotted": 4,
+        "method": 0,
+        "develop": 9,
+        "shows": 5,
+        "promise": 0,
+        "network": 0,
+        "faq": 0,
+        "contact": 0,
+        "pie": 0
+      },
+      "proporciones": [
+        "héroe: 576×576 px (1,00) circular, con radio 50 % y el halo amarillo de 1005 px por detrás; el archivo pedido es de 520×520, así que se muestra ampliado un 11 %",
+        "tablón: 616×702 px (0,88) en una caja sticky; los seis archivos son verticales de 570×855, 690×1226, 690×1033, 790×784, 690×1034 y 690×1035",
+        "historias: 230×288 px (0,80) al borde derecho de cada fila",
+        "desarrollo: nueve copias de 250×269 px (0,93) dentro de una hoja blanca de 662×721 px; los archivos son de 220×330, 390×219, 370×208, 210×315, 350×197… es decir, casi ninguno coincide con la proporción de la caja",
+        "pasarelas: tarjetas de 600 px de alto y 374 o 662 px de ancho (0,62 y 1,10); archivos de 570×855 y 870×696",
+        "cinco de las 25 van a sangre (las cinco tarjetas de pasarela, de 600 px de alto, que llenan toda la altura de su banda y se encadenan sin margen lateral entre ellas); la circular del héroe mide 576×576 px y va en caja, dentro de un escenario de 641×576"
+      ],
+      "tratamiento": "Todas son fotografías de stock de Unsplash servidas en caliente desde images.unsplash.com con parámetros de recorte en la URL (auto=format&fit=crop&w=NNN&q=60), sin ningún archivo local y sin srcset más allá del ancho pedido. La dirección de arte es coherente: retratos de estudio con fondo de color plano (teal, amarillo, rojo, gris) y luz cálida en el tablón, reportaje nocturno y de calle en las historias, pasarela y backstage en las tarjetas. Todas con object-fit cover, todas con width y height declarados (0 imágenes sin dimensiones), las 25 con alt descriptivo y útil —«Maren Holt, short red hair, against a teal wall», «A woman standing next to a bus stop on a snowy day»— y 24 con loading lazy (sólo la del héroe carga con prioridad). No hay máscaras ni degradados sobre las fotos salvo el velo negro al pie de las tarjetas de pasarela.",
+      "lazy": true
+    },
+    "canvas": {
+      "total": 0,
+      "contexto": "ninguno",
+      "tamanoCss": "0",
+      "donde": "no hay ni un canvas en la página; los dos diagramas (la diagonal del método y el trazo manuscrito) son SVG en línea animados con CSS",
+      "animacion": "no aplica",
+      "interaccion": "no aplica",
+      "accesible": "no aplica"
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "navegación por anclas reales, sin una sola muerta",
+      "donde": "Cinco enlaces de la píldora de cabecera y la marca, más el CTA del héroe y el enlace del tablón",
+      "detalle": "Los 33 <a> del documento tienen destino: 13 anclas internas únicas (#opening, #method, #board, #shows, #contact, #faq, #open-call), un tel:, un mailto: y cuatro externos. Cero `href=\"#\"` y cero anclas inexistentes (comprobado resolviendo cada hash contra el documento). Clic físico medido desde 0: Home → 0, About → 5044 (#method), Our faces → 900 (#board), Shows → 9135 (#shows), Contact us → 14521 (#contact), y el CTA del héroe → 14521 con la URL pasando a …/#contact. El salto es seco (scroll-behavior auto, sin suavizado) y el hash de la URL sí cambia, así que cada sección es enlazable",
+      "accesible": "Ningún elemento lleva aria-current (0 en todo el documento), así que la barra no dice en qué sección estás ni con el lector de pantalla ni visualmente. El foco visible sí está resuelto con outline de 2 px y desplazamiento 3, en negro sobre claro y en amarillo sobre las bandas oscuras"
+    },
+    {
+      "tipo": "preguntas frecuentes con <details> nativo",
+      "donde": "Seis filas de 728×75 px en la sección «Before you walk in», a la derecha de una cabecera sticky de 596 px",
+      "detalle": "Son <details>/<summary>, sin una línea de JavaScript. Clic físico en el summary: la fila pasa de 75 a 149 px (el párrafo mide 74 px), la lista de 451 a 525 px y el documento de 16.160 a 16.308. Hay una transición de 400 ms sobre la altura (medida como animación de 400 ms sin nombre, propiedad all). No son exclusivos: con dos abiertos la lista mide 598 px y el documento 16.308. Se cierran igual, con otro clic",
+      "accesible": "Nativo: el summary es enfocable, se abre con Enter y con Espacio, y el estado se anuncia solo. No hay aria-expanded manual porque no hace falta. La cabecera de la sección es sticky (top 110 px) y acompaña a la lista mientras se abren las seis"
+    },
+    {
+      "tipo": "formulario de candidatura con validación propia y mensaje en vivo",
+      "donde": "Tarjeta blanca de 722×524 px en (684, 14990): seis campos en rejilla de 316/316 px y botón negro de 200×46 px",
+      "detalle": "Es un <form class=\"ct-form\" action=\"#\" method=\"post\" novalidate> con campos name, age, city, email, photos (type url) y una casilla guardian. Enviar en vacío (clic físico) no dispara el aviso nativo —el form lleva novalidate— sino un mensaje propio en un <p class=\"ct-status\"> con aria-live=\"polite\": «Please fill in your name, age and email.». Rellenando con teclado real (Input.insertText) los seis campos y enviando: el mensaje pasa a «Thank you. A scout will reply within ten working days.» y los cinco campos de texto se vacían, sin cambiar de URL. No hay backend: el action es # y no sale ninguna petición, así que la candidatura no se envía a ningún sitio",
+      "accesible": "Bien: etiqueta visible por campo, type correcto (email, url), aria-live en el mensaje y el mensaje aparece en el sitio donde estaba el botón. Mal: ninguna etiqueta lleva for/id (los <label> envuelven al input, que es válido pero impide asociar por id) y el foco no se mueve al primer campo con error"
+    },
+    {
+      "tipo": "menú móvil a pantalla completa",
+      "donde": "Botón «Menu» de 60×30 px amarillo en (164, 20) a 390 px de ancho; capa #nv-overlay",
+      "detalle": "Cerrado: hidden, display none. Clic físico: la capa pasa a 390×844 px, fondo #121212 opaco, z-index 60, display grid, con la marca arriba a la izquierda, una píldora amarilla «Close» arriba a la derecha, cinco enlaces de 44 px de alto (Home 304, About 350, Our faces 396, Shows 443, Contact us 489) y las tres pastillas sociales abajo. aria-expanded pasa a true. Cierra con el botón Close (medido: vuelve a hidden y la barra a su estado normal), con Escape (medido) y al elegir un enlace (medido: salta a 13.370 y cierra). NO cierra al pulsar fuera de la capa (medido: sigue abierta) y NO bloquea el scroll de debajo: con la rueda mientras está abierta el documento se movió de 0 a 600 px",
+      "accesible": "aria-expanded correcto y aria-controls apuntando a la capa; el JS mueve el foco al botón Close al abrir y de vuelta a Menu al cerrar, y llama a motionKit.wheel.stop() —aunque la medición muestra que la rueda sigue moviendo la página—. Sin atrapamiento de foco: se puede tabular fuera de la capa"
+    },
+    {
+      "tipo": "scroll atado a la posición en tres secciones (sin botones ni carrusel)",
+      "donde": "Tablón (2485 px), desarrollo (2610 px) y pasarelas (2405 px)",
+      "detalle": "No hay controles en ninguna de las tres: ni flechas, ni puntos, ni arrastre, ni autoplay. Todo lo mueve el scroll vertical. En el tablón la caja de foto de 616×702 px es sticky y cambia de retrato con un clip-path circular. En desarrollo un escenario de 1440×900 px queda sticky a top 110 px (medido: su y en el viewport se mantiene en 110 entre scrollY 6.600 y 8.000) mientras las nueve copias se apilan. En pasarelas el carril de 2480 px se ancla a 150 px de altura durante ~800 px de scroll y se desplaza −1108 px, que es exactamente lo que sobresale del viewport (2480 − 1372 de margen). Comprobado que el carril se mueve de verdad y no es una imagen: translate medido a lo largo del recorrido",
+      "accesible": "El contenido horizontal de pasarelas no es accesible con teclado ni con lector de pantalla como lista desplazable: no hay tabindex, ni botones, ni role region con aria-label. Es decoración navegable sólo con el dedo. Las fotos llevan alt, así que el texto alternativo sí se lee"
+    },
+    {
+      "tipo": "hover: declarado en CSS, no confirmado en vivo",
+      "donde": "Píldoras de acción, enlaces de navegación e iconos sociales",
+      "detalle": "Chromium headless devuelve matchMedia('(hover: hover)') false, así que no se puede disparar. Declarado: .m-btn:hover y .m-btn-2:hover::before → transform scale(16) y color de texto invertido; .m-btn-3:hover::before → scale(7) con el texto a blanco; .m-link:hover → background-size 0 → 100% 1px, es decir un subrayado de 1 px que se dibuja de izquierda a derecha bajo el enlace; .m-icon:hover::before scale(1) y .m-icon:hover svg rotate(−45deg). Son ocho reglas de hover en total, todas de relleno o subrayado: ninguna mueve, escala ni desplaza un elemento de contenido"
+    },
+    {
+      "tipo": "lo que no hay",
+      "donde": "Toda la página",
+      "detalle": "Cero carruseles, cero lightbox, cero pestañas, cero acordeones JS (las FAQ son nativas), cero contadores animados, cero formularios modales, cero popups, cero vídeos y cero canvas. La página entera se recorre sin pulsar nada salvo el CTA del héroe y las seis preguntas"
+    }
+  ],
+  "movimiento": {
+    "tipo": "dos sistemas conviviendo: revelaciones de entrada disparadas por IntersectionObserver (titulares que suben enmascarados, filetes que crecen, puntos que escalan, un halo que respira) y, sobre todo, animación atada al scroll con view-timelines CSS con nombre (tablón, método, desarrollo, pasarelas, red y bandera del formulario). Cero librerías, cero rAF, cero carrusel automático",
+    "libreria": "ninguna de terceros: window.gsap, ScrollTrigger, Lenis, lenis, ScrollSmoother, motion, Swiper, Swup, three, jQuery, React y __NEXT_DATA__ son todos false. Lo que sí existe es una API propia del taller: window.motionKit = { live, box, set, measure, scene, track } y window.motionReady (objeto), más los atributos data-8b-live, data-8b-section, data-8b-motion y data-8b-placeholder que reparte el generador. Ocho <script> en línea (9.717 + 1.331 + 813 + 670 + 440 + 397 + 353 + 173 bytes) más el beacon de Cloudflare: ningún archivo JS de animación",
+    "reducedMotion": true,
+    "donde": "El bloque de movimiento está partido en tres capas del CSS: @layer scenes (las animaciones atadas al scroll), el bloque de las de entrada, y una guarda global `@media (prefers-reduced-motion: no-preference)` en la que vive todo. Además el JS no pone el atributo data-8b-live cuando el usuario pide menos movimiento, así que la capa de escenas tampoco se activa (medido: con reduce, data-8b-live = null). Lo único que se mueve sin tocar nada es el halo del héroe: verificado con cuatro fotogramas a 333 ms (scale 1,04038 → 1,04797 → 1,05520 → 1,06237)",
+    "efectos": [
+      {
+        "que": "revelación de línea de titular (diez líneas medidas tras recorrer la página; el h1 del héroe no la lleva)",
+        "disparo": "IntersectionObserver que pone .is-in en el contenedor y desbloquea el play-state",
+        "propiedad": "translate (0 calc(110% + .132em) → 0), dentro de un padre con overflow clip",
+        "duracionMs": 950,
+        "curva": "var(--ease-power3-out), función linear() de 41 paradas",
+        "retardoEntreMs": 80
+      },
+      {
+        "que": "filetes de 1 px que crecen (13 en la página)",
+        "disparo": "la misma clase .is-in",
+        "propiedad": "scale (0 1 → 1), origen a la izquierda",
+        "duracionMs": 1100,
+        "curva": "var(--ease-power3-out) linear() de 41 paradas",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "puntos amarillos de 22 px de las historias (4)",
+        "disparo": "la misma clase .is-in",
+        "propiedad": "scale (0 → 1)",
+        "duracionMs": 700,
+        "curva": "var(--ease-64ef59), linear() de 41 paradas que sobrepasa hasta 1,2008 (rebote)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "halo del héroe: entrada y respiración",
+        "disparo": "carga de la página",
+        "propiedad": "scale (0 → 1 en la entrada; 1 → 1,08 en el bucle)",
+        "duracionMs": 1200,
+        "curva": "cubic-bezier(.2,.7,.2,1) en la entrada; ease-in-out 6.000 ms infinite alternate en la respiración",
+        "retardoEntreMs": 1200
+      },
+      {
+        "que": "barrido circular de los seis retratos del tablón",
+        "disparo": "scroll (view-timeline --board-names, rango por --i/--n sobre 50vh)",
+        "propiedad": "clip-path (circle(0%) → circle(75%) → none) y, en la img, scale 1,22 → 1",
+        "duracionMs": "auto (atada al scroll)",
+        "curva": "la curva de resorte --board-ease / linear() de 41 paradas en el clip, cubic-bezier(.3333,1,.6667,1) en el zoom",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "diagonal del método: trazo, punto y encendido de los cuatro pasos",
+        "disparo": "scroll (view-timeline --method-t1, rango cover 38vh → 100% − 62vh)",
+        "propiedad": "clip-path inset(0 0 100%) → none · translate −768,32 −1.080 → 0 · opacity 0,2 → 1",
+        "duracionMs": "auto (atada al scroll)",
+        "curva": "linear en el trazo y el punto; linear en la opacidad de los pasos",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "apilado de las nueve copias del desarrollo",
+        "disparo": "scroll (view-timeline --develop-t1, 6,383 % de avance por figura)",
+        "propiedad": "translate + rotate(−9° → 0) + scale(1,12 → 1) en la figura; stroke-dashoffset 1 → 0 en el trazo; opacity/visibility/translate en la nota",
+        "duracionMs": "auto (atada al scroll)",
+        "curva": "linear() de 41 paradas en el translate, cubic-bezier(.65,0,.35,1) en el giro, (.3333,1,.6667,1) en la nota",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "carril horizontal de pasarelas y su color",
+        "disparo": "scroll (view-timeline del carril)",
+        "propiedad": "translate del carril 0 → −1.108 px y filter grayscale(1) brightness(.72) → normal en las cinco fotos",
+        "duracionMs": "auto (atada al scroll)",
+        "curva": "linear en los dos",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "ciudades que se deslizan y etiquetas que entran",
+        "disparo": "scroll (view-timeline de la red)",
+        "propiedad": "translate −12% → 12% (tres ciudades), 12% → −12% (dos), y translate −1.175 px → 0 en las cinco etiquetas",
+        "duracionMs": "auto (atada al scroll)",
+        "curva": "linear en las ciudades, cubic-bezier(.3333,1,.6667,1) en las etiquetas",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "bandera de 45 celdas del formulario",
+        "disparo": "scroll (view-timeline de la sección de contacto)",
+        "propiedad": "scale (0,4 0 → 1): primero se estira en horizontal y luego crece en altura",
+        "duracionMs": "auto (atada al scroll)",
+        "curva": "cubic-bezier(.3333,1,.6667,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "velo de las fotos de las historias",
+        "disparo": "scroll (view-timeline, rango cover 4vh → 50% − 2vh)",
+        "propiedad": "filter grayscale(1) brightness(.72) → grayscale(0) brightness(1)",
+        "duracionMs": "auto (atada al scroll)",
+        "curva": "linear",
+        "retardoEntreMs": 0
+      }
+    ],
+    "reducedMotionDetalle": "Con prefers-reduced-motion: reduce emulado (Emulation.setEmulatedMedia) y la página recargada: document.getAnimations() pasa de 131 en carga a 0, y ni una vuelve a aparecer tras recorrer los 16.160 px. El atributo data-8b-live no se pone en <html>. Comprobado elemento a elemento al final del recorrido: los seis .bd-photo a opacidad 1, las cuatro .sp-img a 1, las nueve .dv-frame a 1, las 45 .ct-cell a 1, las cinco .nw-tag a 1, .sh-track con translate none (el carril se ve entero, no desplazado), .md-step a 1 y .dv-note a 1; y sobre el héroe, .op-halo, .bd-photo, .sp-img, .dv-frame, .ct-cell y .m-rule todos con anim = none, transform none, clip-path none y filter none. Es de las pocas fichas de la serie en las que no queda ni un elemento oculto ni a medio animar con reduce: el contenido no depende del movimiento para existir",
+    "keyframesDeclarados": [
+      "33 @keyframes en total, todos con nombre generado por sección y efecto. Atados al scroll (view-timeline): board-photo-open, board-photo-settle, motion-develop-filter, method-svg-md-line-clippath, method-spot-translate, method-li-md-step-opacity, develop-frame-translate, develop-figure-dv-frame-rotate, develop-figure-dv-frame-scale, develop-svg-dv-mark-rect-strokedashoffset, develop-p-m-text-opacity, develop-p-m-text-visibility, develop-p-m-text-translate, shows-track-translate, shows-img-m-card-img-filter, network-span-m-text-3-translate, network-span-m-text-3-translate-2, network-tag-translate, contact-span-ct-cell-scale",
+      "De entrada (documento): motion-rise-line-in-translate (translate 0 calc(110%+.132em) → 0), motion-rule-scale (scale 0 1 → 1), motion-spot-scale (scale 0 → 1), opening-halo-in (scale 0 → 1) y opening-halo-breathe (scale 1 → 1,08)",
+      "Ocho @keyframes duermen en el CSS sin dueño: op-sweep, op-lift, op-fade, op-draw, op-slash, op-wipe, op-rise y op-open. Corresponden a clases (.op-sweep y compañía) que ya no existen en el documento: lo único que queda del héroe es .op-second, .op-copy, .op-label, .op-call-title, .op-details, .op-stage, .op-halo y .op-spot (medido con [class*=op-]). Son restos de una versión anterior del héroe"
+    ],
+    "transicionesClave": [
+      "#site-nav → transition transform .45s cubic-bezier(.2,.7,.2,1); la clase .is-hidden aplica translateY(−110 %) (medida en tránsito a −89,1 px y −88,75 px). Es la única transición de la cabecera: no hay fondo, ni sombra, ni altura que transicione",
+      ".fq-item (details) → transición de 400 ms sobre la altura al abrir y cerrar: medido como animación de 400 ms al pulsar el summary, con la fila pasando de 75 a 149 px",
+      "? .m-btn / .m-btn-2 / .m-btn-3 → ::before con transform scale(16) o scale(7) en hover: el relleno de la píldora es un círculo que se agranda, no un cambio de color",
+      ".m-link → background-image de 1 px con background-size 0 → 100% en hover: el subrayado se dibuja de izquierda a derecha",
+      "Los campos del formulario → borde de 1 px #121212 con foco visible de 2 px y offset 2; no cambian de color al escribir"
+    ]
+  },
+  "navegacion": {
+    "posicion": "fixed, top 0, a sangre 1440×81 px, z-index 50, pointer-events none en la barra y auto en sus hijos. No tiene fondo propio: lo que se ve son dos piezas flotantes —la píldora blanca de enlaces a la izquierda y las tres píldoras amarillas a la derecha— unidas por un filete negro de 1 px",
+    "alCargar": "visible en y 0 con transform none, fondo transparente, sin sombra y sin desenfoque. Izquierda: .nv-panel de 549×53 px en (34, 14), radio 8, fondo #ffffff, padding 9/12/9/18 y gap 30, con la marca «SpottedMGMT» a 19 px/600 en 134×35 px y cinco enlaces de 14 px/400 con gap 26. Centro: .nv-line de 545×1 px en #121212 que estira el hueco. Derecha: .nv-social de 242×30 px en (1164, 21) con YouTube 78×30, TikTok 68×30 e Instagram ~80×30, radio 999 y fondo #f6cc48. No hay animación de entrada: aparece ya compuesta",
+    "alDeslizar": "medido a 0, 1, 2, 4, 6, 8, 10, 12, 20, 40, 50, 60, 70, 80, 90, 100, 600, 2000, 8000, 14521 y 15260 y volviendo a 600, 500, 400, 300, 200, 150, 100, 50 y 0. Cambia UNA sola cosa: se oculta. A 80 px sigue visible y a 90 px ya lleva .is-hidden con translateY(−110 %) (medido −89,1 px a mitad de la transición). El disparo no es un umbral de posición sino de dirección: el JS acumula el desplazamiento y oculta cuando la suma hacia abajo supera 12 px con scrollY ≥ 80, y la deshace cuando la suma hacia arriba pasa de −12 px. Al subir vuelve en 0,45 s. El fondo NO cambia nunca en los 20 puntos muestreados: transparente, sin sombra, sin blur, misma altura (81 px) y mismos colores. La barra no se queda pegada con fondo al llegar a una banda oscura: la píldora blanca flota igual sobre el negro",
+    "seccionActiva": "no existe. Cero aria-current en todo el documento y ningún cambio de color, opacidad o subrayado en el enlace de la sección en la que estás. Como el desplazamiento es nativo y el hash sí cambia, el enlace del historial funciona, pero la barra no lo refleja",
+    "hover": "declarado, no confirmado en vivo (headless no activa :hover). .m-link:hover pasa background-size a 100% 1px (subrayado que se dibuja); .m-btn-3:hover::before escala 7 y el texto pasa a blanco; en móvil los enlaces de la capa cambian de color al pulsarlos, no al pasar por encima",
+    "movil": "a 390×844 la barra baja a 69 px (padding 12/16, gap 10) y la píldora blanca a 214×45 px en (16, 12) con la marca y un botón «Menu» de 60×30 px amarillo en x 164: los enlaces y las pastillas sociales desaparecen (display none). Al pulsar con clic físico se abre #nv-overlay a pantalla completa: 390×844 px, fondo #121212 opaco, z-index 60, display grid, con la marca arriba, una píldora amarilla «Close» arriba a la derecha, cinco enlaces de 44 px de alto alineados a la izquierda desde y 304 y las tres pastillas sociales al pie. aria-expanded pasa a true y el foco salta a Close. Cierra con Close, con Escape y al elegir un enlace; NO cierra al pulsar el fondo y NO bloquea el scroll (medido: la rueda movió la página de 0 a 600 con el menú abierto)",
+    "cta": "la barra no lleva botón de acción propio; la acción vive en el héroe (píldora amarilla de 252×50 px, 40 px por encima del borde inferior del pliegue). Lo más parecido a un CTA en la cabecera son las tres pastillas amarillas de redes, que no son perfiles sino las portadas de youtube.com, tiktok.com e instagram.com",
+    "alturaPx": 81,
+    "fondo": "transparente (rgba(0,0,0,0)) en todos los estados; las piezas visibles son #ffffff (píldora de enlaces) y #f6cc48 (pastillas sociales)",
+    "ancho": "a sangre (1440 px de barra) con el contenido en caja: píldora de 549 px a la izquierda y bloque social de 242 px a la derecha, separados por un filete flexible de 545 px"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 81,
+      "fondo": "transparente; píldora de enlaces en #ffffff (radio 8) y tres pastillas sociales en #f6cc48 (radio 999)",
+      "contenido": "Barra fija de 1440×81 px con padding 14/34 y display flex gap 18. Izquierda .nv-panel de 549×53 px en (34, 14): marca «SpottedMGMT» a 19 px/600 (134×35 px) y cinco enlaces de 14 px (Home 38, About 40, Our faces 63, Shows ~45, Contact us 66 px) con gap 26. Centro .nv-line de 545×1 px en #121212. Derecha .nv-social de 242×30 px en (1164, 21) con tres pastillas de 78, 68 y 80 px de ancho por 30 de alto a 12 px/500",
+      "medios": "ninguno: ni imágenes, ni iconos dibujados, ni logo en SVG. La marca es texto y las redes son texto dentro de pastillas",
+      "comportamiento": "Sin animación de entrada. Se oculta con translateY(−110 %) en 0,45 s cuando el scroll acumulado hacia abajo pasa de 12 px y scrollY ≥ 80 (visible a 80, oculta a 90), y vuelve al subir 12 px. El fondo, la altura y los colores no cambian en ningún punto del recorrido",
+      "interaccion": "Cinco anclas reales que saltan en seco y actualizan el hash (medido: 0, 5044, 900, 9135 y 14521 px). Tres enlaces externos a las portadas de YouTube, TikTok e Instagram. Ningún enlace indica la sección activa",
+      "textos": "SpottedMGMT · Home · About · Our faces · Shows · Contact us · YouTube · TikTok · Instagram",
+      "porQueFunciona": "Dos piezas flotantes sobre nada: píldora blanca de 549×53 con la marca a 19 px y cinco enlaces de 14, tres pastillas amarillas de 30 px de alto a la derecha y un filete negro de 545×1 estirando el hueco. Se esconde en 0,45 s cuando el scroll acumulado pasa de 12 px con scrollY ≥ 80 y vuelve al subir. Receta: esconderse al bajar y volver al subir. Defecto: cero aria-current en 16.160 px."
+    },
+    {
+      "nombre": "Héroe (open call)",
+      "alturaPx": 900,
+      "fondo": "#121212 a sangre, con un halo radial amarillo de 1005×1005 px (radio 50 %) por detrás de la foto circular",
+      "contenido": "Dos columnas. Izquierda, .op-copy de 673×540 px en (34, 199): etiqueta «• Open call, every Thursday» a 13 px/500 con punto amarillo de 11 px; h1 de 673×184 px en tres líneas a 58 px con tracking −0,58 px y ancho 125 %; ficha DL de 520×187 px con tres filas de 54, 54 y 79 px (DT de 90 px en versalitas 12 px #a6a6a6 y DD de 414 px en 16 px blanco), separadas por filetes de 1 px al 30 % de blanco; y píldora de 252×50 px en (34, 689). Derecha, .op-stage de 641×576 px en (765, 181) con el halo y una figura circular de 576×576 px",
+      "medios": "1 fotografía circular de 576×576 px (1:1) servida desde Unsplash a 520 px de ancho (se muestra ampliada un 11 %), object-fit cover, alt descriptivo «A new face photographed in warm studio light at the open call» y la única de la página sin loading lazy. Detrás, el halo: un círculo de 1005 px con degradado radial amarillo",
+      "comportamiento": "El halo entra a escala 0 → 1 en 1,2 s con cubic-bezier(.2,.7,.2,1) y después respira de 1 a 1,08 en 6.000 ms, ease-in-out, infinite alternate, con 1,2 s de retardo. Es lo único que se mueve solo: cuatro fotogramas separados 333 ms dan scale 1,04038 → 1,04797 → 1,05520 → 1,06237 con el reloj de la animación en 4.216, 4.550, 4.883 y 5.250 ms, es decir que crece de verdad y no es una animación declarada y parada. El texto del héroe no tiene animación de entrada (el h1 no lleva .line__in) y la foto no se mueve con el scroll",
+      "interaccion": "Un solo enlace: la píldora amarilla → #contact (clic físico medido: scrollY 0 → 14521, hash #contact). Nada más responde: no hay flecha de scroll, ni vídeo de fondo, ni controles sobre la foto",
+      "textos": "«Open call, every Thursday» / «Walk in unknown. Walk out with your first test shoot.» / «WHEN — Thursdays, 2 to 6 pm. No appointment needed.» / «WHERE — Studio 4, 1 Example Street, London E1 0AA» / «BRING — A clean face, plain clothes, and a parent if you are under 18.» / «BOOK A THURSDAY SLOT»",
+      "porQueFunciona": "El héroe ocupa 900 px de negro #121212 con la copia a la izquierda en 673×540 y la foto circular de 576×576 dentro de un halo de 1005 px que respira de escala 1 a 1,08 cada 6 s. El h1 de tres líneas a 58 px se queda corto para el escenario, y lo salva la ficha de 520×187 en tres filas de 54, 54 y 79 px que responde cuándo, dónde y qué traer. La píldora de 252×50 sí es ancla real: 0 → 14.521 px. Receta: la ficha de datos salva el escenario."
+    },
+    {
+      "nombre": "El tablón nuevo",
+      "alturaPx": 2485,
+      "fondo": "#ebebeb de la página; la caja de foto lleva #d6d6d6 de carga y las etiquetas de nombre negro al 70 %",
+      "contenido": "Padding 150/34. Cabecera de 1372×143 px: titular «The new board» de 944×61 px a 58 px a la izquierda, y a la derecha un párrafo de 380×115 px en 16 px #575757 más el enlace «Apply to join the board» a 16 px/500. Filete de 1 px a todo el ancho. Después una rejilla de dos columnas: .bd-names de 708×2034 px con seis filas de 70 px separadas 306 px (nombres a 66 px con tracking −0,66 px, el activo en #121212 con un punto amarillo de 22 px delante y el resto en #575757, y bajo cada nombre una línea de metadatos a 12 px/500 en versalitas con 0,72 px de tracking), y .bd-frame de 616×702 px sticky a la derecha con la foto y una etiqueta de nombre de 102×21 px abajo a la izquierda",
+      "medios": "6 fotografías de 616×702 px (0,88) en la misma caja sticky, todas con alt descriptivo («Kai Tanaka-Reid in a white shirt against a yellow wall») y loading lazy. Los archivos son verticales de 570×855 a 790×784",
+      "comportamiento": "Las seis fotos están apiladas en la misma caja y sólo una se ve: cada una se abre con un clip-path circular desde el centro (medido: circle(0 %) → circle(14,5 %) → circle(71 %) → none) mientras su img baja de escala 1,22 a 1. El rango de cada foto se calcula con --i y --n sobre un view-timeline compartido, así que el barrido avanza en sincronía con los nombres que pasan por la izquierda. La caja es sticky (medido a 2.533 px de y absoluto, se queda quieta en el viewport). Los filetes que separan las seis filas crecen de escala 0 a 1 en 1,1 s al entrar",
+      "interaccion": "La sección no tiene ni un control: ni flechas, ni puntos, ni clic sobre las caras. El único enlace es «Apply to join the board», que salta a #contact. El cambio de retrato lo produce sólo el scroll vertical",
+      "textos": "«The new board» / «Six faces we met this year. None of them had stood in front of a camera before; all of them are booking now.» / «Apply to join the board» / «Maren Holt — 175 CM · PECKHAM · SPOTTED IN A RECORD SHOP» / «Kai Tanaka-Reid — 186 CM · BETHNAL GREEN · SPOTTED ON COURT THREE» / «Noor Haddad — 176 CM · LEEDS · SPOTTED AT A BUS STOP IN THE SNOW» / «Theo Callan — 188 CM · GLASGOW · SPOTTED IN A GIG QUEUE» / «Ines Varga — 174 CM · BRISTOL · SPOTTED IN A LIBRARY» / «Joy Mensah — 172 CM · BRIXTON · SPOTTED AT A SUNDAY MARKET»",
+      "porQueFunciona": "El tablón ocupa 2.485 px para seis nombres a 66 px en una columna de 708, separados 306 px y apagados en #575757, mientras una caja sticky de 616×702 cambia de retrato con clip-path de circle(0 %) a 14,5 %, 71 % y none, con su img de escala 1,22 a 1. El rango de cada foto sale de --i y --n sobre una misma view-timeline: un carrusel sin botones. La fila activa marca con punto amarillo de 22 px. Receta: un carrusel sin botones atado al scroll."
+    },
+    {
+      "nombre": "Dónde los encontramos",
+      "alturaPx": 1658,
+      "fondo": "#ebebeb de la página, con filetes de 1 px entre filas y puntos amarillos de 22 px",
+      "contenido": "Padding 0/34/150. Cabecera de 1372×150 px con el titular «Where we found them» (944×61 px a 58 px) y a la derecha un párrafo de 380×74 px. Cuatro filas de 340 px en una rejilla de 4 columnas medidas (40 / 539,5 / 490,5 / 230 px, hueco 24, padding 26/0): punto amarillo de 22×22 px, título de 41,76 px (540×44 px) con la hora y el barrio en 12 px versalitas debajo (540×16 px), párrafo de 413×80 px en 16 px/24,8 y foto de 230×288 px al borde derecho",
+      "medios": "4 fotografías de 230×288 px (0,80) con object-fit cover, alt descriptivo y loading lazy; archivos de 220×343, 220×330, 220×308 y 220×330",
+      "comportamiento": "Cada punto amarillo crece de escala 0 a 1 en 700 ms con la curva de rebote (sobrepasa a 1,2008); los filetes de fila crecen de escala 0 a 1 en 1,1 s; y las cuatro fotos se encienden de grayscale(1) brightness(0,72) a color con un rango de scroll que va de 4vh a 50% − 2vh, así que el color entra de arriba abajo conforme bajas",
+      "interaccion": "Ninguna: la sección es contenido puro, sin un solo enlace, botón o control",
+      "textos": "«Where we found them» / «No casting websites, no paid listings. Our scouts walk the city and talk to people. Four of the places where it worked.» / «The 38 night bus — HACKNEY, 1:40 AM — Rae was reading on the top deck. Our scout left a card with the driver; Rae called two weeks later and walked in on the next Thursday.» / «A record shop — PECKHAM, SATURDAY — Maren was arguing about a B-side with the owner. Six months later she opened her first show in London.» / «A bus stop in the snow — LEEDS, JANUARY — Noor was waiting for the 49. We waited with her, missed ours, and her mother came to the open call the following week.» / «Court three — BETHNAL GREEN, AFTER SCHOOL — Kai was the tallest player on the court and the only one not showing off. He walked in Milan that summer.»",
+      "porQueFunciona": "El bloque ocupa 1.658 px y cuatro filas de 340 en rejilla 40 / 539,5 / 490,5 / 230 con hueco 24: un punto amarillo de 22 px que crece de escala 0 a 1 en 700 ms con sobrepaso a 1,2008, título de 41,76 con hora y barrio en 12 px versalitas, párrafo de 413 y foto de 230×288 pegada al borde. Las fotos se encienden de gris a color entre 4vh y 50 % − 2vh. Receta: las fotos se encienden de gris a color. Defecto: cero enlaces en la sección."
+    },
+    {
+      "nombre": "Del descubrimiento a la firma",
+      "alturaPx": 1481,
+      "fondo": "#ffffff puro, el único blanco de bandeja de la página; la diagonal y el punto en #121212 y #f6cc48",
+      "contenido": "Padding 150/34. Cabecera de 61 px: titular «From spotted to signed» (944×61 px a 58 px) y a la derecha un párrafo de 380×50 px. Debajo un diagrama de 1372×1080 px: SVG de la diagonal a todo el lienzo y cuatro pasos de 420×149 px escalonados en diagonal (x 256, 448, 641 y 833; y 5.355, 5.625, 5.895 y 6.165), cada uno con el rótulo «STEP 1–4» en 12 px #575757, el título a 58 px y un párrafo de 16 px",
+      "medios": "ninguno: no hay fotos. Todo el aparato gráfico son dos SVG (la diagonal y el punto) y texto",
+      "comportamiento": "La diagonal se dibuja con clip-path de inset(0 0 100 %) a none mientras un punto amarillo de 26×26 px la recorre de punta a punta (translate −768,32 −1.080 → 0); los cuatro pasos se encienden de opacidad 0,2 a 1 con rangos escalonados, de modo que en cada momento hay uno o dos legibles y el resto en gris muy claro (medido en la captura: STEP 1 y 2 legibles, STEP 3 y 4 al 20 %). Todo atado al scroll, sin botones",
+      "interaccion": "Ninguna: no hay enlaces ni controles. Los cuatro pasos no son pulsables",
+      "textos": "«From spotted to signed» / «Four steps, about two months, and nothing to pay at any point. You can stop after any step.» / «STEP 1 Spotted — A scout hands you a card, or you walk into the open call. That is the whole audition.» / «STEP 2 Test shoot — A free half-day with our photographer: plain light, no make-up, two or three looks.» / «STEP 3 Development — Six weeks of walking, posing and portfolio work at your pace, around school or a job.» / «STEP 4 First booking — We send you to clients who book new faces, and a booker stays on set for your first job.»",
+      "porQueFunciona": "El único bloque blanco de bandeja, 1.481 px, y cero fotografías: toda la pieza es un SVG de 1372×1080 cuya diagonal se dibuja con clip-path de inset(0 0 100 %) a none mientras un punto de 26×26 recorre los −768,32 × −1.080 px hasta cero. Cuatro pasos de 420×149 escalonados de x 256 a 833 se encienden de opacidad 0,2 a 1. Receta: contar un proceso con una línea y no con iconos."
+    },
+    {
+      "nombre": "Nueve pruebas este mes",
+      "alturaPx": 2610,
+      "fondo": "#121212 a sangre, con una hoja blanca de 662×721 px como único elemento claro de la banda",
+      "contenido": "Padding 0. Escenario sticky de 1440×900 px que se queda a top 110 px mientras la sección mide 2.610 px. A la izquierda titular «Nine test shoots this month» en dos líneas a 58 px blanco y un párrafo de 16 px al 70 %; a la derecha la hoja blanca de 662×721 px en (744, 6.635) con las nueve copias de 250×269 px apiladas en una cuadrícula de contacto y, encima, el trazo manuscrito «SPOTTED» en SVG de 267×267 px",
+      "medios": "9 fotografías de 250×269 px (0,93) dentro de la hoja, con alt descriptivo («A new face crouching and holding a silver necklace») y loading lazy. Los archivos son de 220×330, 370×208, 390×219, 350×197, 210×315 y 200×300: casi ninguno coincide con la proporción de su caja, así que el recorte es agresivo",
+      "comportamiento": "Las nueve copias no están colocadas: entran una detrás de otra giradas −9°, a escala 1,12 y desplazadas con --develop-pile-x/--develop-pile-y, y se van asentando en la cuadrícula conforme avanza el scroll (6,383 % de avance por figura sobre la misma view-timeline). El trazo SVG se escribe solo con stroke-dashoffset 1 → 0 y la nota de la izquierda aparece con opacidad, visibility y translate",
+      "interaccion": "Ninguna: no hay ampliación, ni clic, ni descripción al pasar el ratón. Las copias no son enlaces y no se abren",
+      "textos": "«Nine test shoots this month» / «Every new face gets a free half-day test with our photographer. This is the September sheet, one frame from each shoot.» / «01 · HANA / 02 · AMA / 03 · HANA / 04 · LUC / 05 · AMA / 06 · INES / 07 · INES / 08 · VERA / 09 · AMA»",
+      "porQueFunciona": "Las nueve pruebas ocupan 2.610 px con escenario sticky de 1440×900 a top 110 y una hoja blanca de 662×721 que es lo único claro de la banda. Las nueve copias de 250×269 entran giradas −9°, a escala 1,12 y desplazadas por variables, avanzando 6,383 % por figura hasta cuajar en hoja de contactos, mientras el trazo de 267×267 se escribe con stroke-dashoffset. Receta: cuajar las copias en hoja de contactos. Defecto: los archivos no cuadran con la caja."
+    },
+    {
+      "nombre": "Primeras pasarelas, primeras campañas",
+      "alturaPx": 2405,
+      "fondo": "#ebebeb de la página; las tarjetas llevan #d6d6d6 de carga y el pie de cada una un velo negro",
+      "contenido": "Padding 150/0. Cabecera de 97 px con el titular «First shows, first campaigns» a 58 px y a la derecha un párrafo de 380×50 px. Debajo el carril de 2480×600 px anclado a 150 px de altura: cinco tarjetas de 600 px de alto con radio 12 (dos de 374 px, dos de 662 px y una de 374), cada una con una etiqueta de 78×31 px arriba a la izquierda (punto amarillo y rótulo a 13 px) y el pie en blanco a 22 px abajo",
+      "medios": "5 fotografías a sangre de 600 px de alto con alt descriptivo («A model in an orange dress walking a runway») y loading lazy; archivos de 570×855 y 870×696",
+      "comportamiento": "El carril se desplaza 1.108 px de izquierda a derecha conforme bajas —exactamente lo que sobresale del viewport (2480 − 1.372 de márgenes)— mientras las tarjetas quedan ancladas a 150 px de altura durante ~800 px de scroll. Las cinco fotos llegan en grayscale(1) brightness(0,72) y recuperan el color con el avance, de izquierda a derecha",
+      "interaccion": "Ninguna: las tarjetas no son enlaces, no hay flechas, ni puntos, ni arrastre, ni ampliación. El carril sólo se mueve con el scroll vertical de la página",
+      "textos": "«First shows, first campaigns» / «Where the board walked and shot this season. Every one of these was somebody's first job.» / «Debut show — Maren Holt opens her first London show» / «First walk — Kai Tanaka-Reid in Milan men's week» / «Closing look — Noor Haddad closes a Paris show three months after the bus stop» / «Campaign — Ines Varga and Joy Mensah for an outerwear label» / «Editorial — Joy Mensah's first beauty story, shot in one afternoon»",
+      "porQueFunciona": "El carril de 2480×600 se ancla a 150 px de altura durante unos 800 px de scroll y se desplaza 1.108 px, justo lo que sobresale de 2.480 − 1.372. Cinco tarjetas de 600 px de alto, 374 o 662 de ancho y radio 12, con grayscale(1) brightness(0,72) que se resuelve a color de izquierda a derecha. Receta: desplazar el carril justo lo que sobresale. Defecto: con teclado no se recorre."
+    },
+    {
+      "nombre": "Sin tarifas",
+      "alturaPx": 937,
+      "fondo": "#f6cc48 a sangre, con el h2 y las columnas en #121212; los filetes de fila en #121212 al 20 %",
+      "contenido": "Padding 150/34. Titular «No fees. Ever.» de 1372×170 px a 178,56 px en una sola línea con tracking −1,79 px; entradilla de 535×84 px en 18 px/27,9; dos rótulos de columna de 662 px a 12 px versalitas con 0,72 px de tracking («WHAT OTHERS CHARGE FOR» y «WHAT WE ASK»); y cuatro filas de 1372×66 px con padding 20/0 en rejilla de dos columnas (662/662, hueco 48): a la izquierda el cargo ajeno con su importe, a la derecha la respuesta de la agencia",
+      "medios": "ninguno: cero fotos en la banda más grande de la página. Sólo texto y filetes",
+      "comportamiento": "Los ocho filetes de 1 px de la sección crecen de escala 0 a 1 en 1,1 s con 80 ms de escalonado al entrar en vista; el titular no se revela por líneas en esta sección (una sola línea de 178 px). Es la banda más quieta de la página",
+      "interaccion": "Ninguna: no hay selector de tarifa, ni enlace, ni botón. La comparación de precios es informativa y no lleva a ningún sitio; el CTA sigue estando 5.000 px más abajo",
+      "textos": "«No fees. Ever.» / «Some agencies make their money from new faces. We only earn when you do: a commission on bookings, and nothing before them.» / «WHAT OTHERS CHARGE FOR — WHAT WE ASK» / «A portfolio shoot, £450 — We shoot your test and pay for it.» / «A registration fee, £120 — Signing with us costs nothing.» / «A compulsory posing course — Coaching is free and optional.» / «A website listing, £25 a month — You go on the board when you are ready.»",
+      "porQueFunciona": "El bloque son 937 px del amarillo #f6cc48 con «No fees. Ever.» a 178,56 px en una sola línea de 1372×170 y tracking −1,79, cero fotos y ocho filetes que crecen en 1,1 s con 80 ms de escalonado. Cuatro filas de 66 px en rejilla 662/662 enfrentan el cargo ajeno con el propio. Receta: enfrentar el cargo ajeno con el propio. Defecto: no lleva botón: el CTA queda 5.000 px más abajo."
+    },
+    {
+      "nombre": "Cinco ciudades",
+      "alturaPx": 1293,
+      "fondo": "#121212 a sangre; nombres en blanco y etiquetas en #f6cc48",
+      "contenido": "Padding 150/0. Cabecera de 155 px con el titular «Five cities, one mother agency» a 58 px y un párrafo de 380×74 px. Cinco filas de 1440×167 px con padding 14/34 y gap 24: el nombre de la ciudad a 138,24 px (París 365 px de ancho, Nueva York 694 px) y a la derecha una píldora amarilla de 31 px de alto con la especialidad y el año («Women's shows · since 2019») a 13 px/500",
+      "medios": "ninguno: ni una foto ni un mapa. Las cinco ciudades son tipografía y etiquetas",
+      "comportamiento": "Cada nombre de ciudad se desliza dentro de su fila mientras la fila pasa por pantalla: tres de ellos de translate −12 % a 12 % y dos al revés, de 12 % a −12 % (medido a mitad de recorrido: París en 12 %, Milán en −12 %, Nueva York en 12 %). Las etiquetas amarillas entran desde −1.175 px hasta 0 con cubic-bezier(.3333,1,.6667,1)",
+      "interaccion": "Ninguna: las cinco filas no son enlaces, no hay mapa, ni horarios, ni forma de contactar con las sedes",
+      "textos": "«Five cities, one mother agency» / «We stay your mother agency and place you with partners abroad when you are ready to travel, never before.» / «Paris — Women's shows · since 2019» / «Milan — Men's week · since 2021» / «New York — Campaigns · since 2022» / «Seoul — Editorial · since 2024» / «Copenhagen — Fashion week · since 2025»",
+      "porQueFunciona": "Cinco ciudades ocupan 1.293 px en negro con cinco filas de 1440×167 sin separación: el nombre a 138,24 px se desliza dentro de su fila de translate −12 % a 12 %, alternando el signo, mientras la etiqueta amarilla de 31 px entra desde −1.175 px. La escala sola hace de imagen y por eso 1.293 px no pesan. Receta: la escala sola hace de imagen. Defecto: ninguna fila es enlace ni hay mapa."
+    },
+    {
+      "nombre": "Antes de entrar (FAQ)",
+      "alturaPx": 751,
+      "fondo": "#ebebeb de la página, sin banda propia; filetes de 1 px entre las seis preguntas",
+      "contenido": "Padding 150/34. Dos columnas: cabecera sticky de 596×129 px a la izquierda (h2 «Before you walk in» a 58 px y párrafo de 372×50 px, que se queda a top 110 px mientras la lista se abre) y lista de 728×451 px a la derecha con seis filas de 728×75 px cerradas, cada una con su pregunta a 16 px y el párrafo de respuesta dentro",
+      "medios": "ninguno",
+      "comportamiento": "Al abrir una pregunta la fila pasa de 75 a 149 px con una transición de 400 ms; la lista crece de 451 a 525 px y el documento de 16.160 a 16.308. Se pueden abrir varias a la vez (medido con dos: lista de 598 px, documento 16.308). La cabecera de la izquierda es sticky y acompaña a la lista",
+      "interaccion": "<details>/<summary> nativos: se abren y cierran con clic, con Enter y con Espacio, sin una línea de JavaScript. Con dos abiertas el documento crece 148 px",
+      "textos": "«Before you walk in» / «Questions we hear from applicants and their parents. Anything else, call the studio.» / «Do I need professional photos?» / «Is there an age or height limit?» / «I'm under 18. What do my parents need to do?» / «What happens at the open call?» / «How soon will I hear back?» / «Can I be with another agency too?»",
+      "porQueFunciona": "Las preguntas ocupan 751 px con cabecera sticky de 596 px a top 110 y seis filas de 728×75 que pasan a 149 px en 400 ms: el documento crece de 16.160 a 16.308, y con dos abiertas la lista mide 598 px, porque no son exclusivas. Son details nativos, sin una línea de JS: abren con Enter y con Espacio. Receta: details nativos sin una línea de JS. Defecto: «call the studio» no tiene enlace detrás."
+    },
+    {
+      "nombre": "Candidatura (contacto)",
+      "alturaPx": 1143,
+      "fondo": "#ebebeb de la página; bandera de 45 celdas en #f6cc48 y #fae49c; la tarjeta del formulario en #ffffff con radio 12",
+      "contenido": "Padding 150/34. Arriba la bandera de 1372×274 px: 45 celdas de 91,47×91,47 px en una rejilla de 15 columnas que alternan amarillo y crema. Debajo, rejilla de dos columnas (601,8 / 722,2 px, hueco 48): a la izquierda el h2 «Apply to be spotted» a 58 px en dos líneas, la entradilla de 16 px y una ficha de cuatro filas con filetes (STUDIO, OPEN CALL, PHONE, EMAIL) en el mismo patrón que la del héroe; a la derecha la tarjeta blanca de 722×524 px con padding 36, seis campos en rejilla de 316/316 px (etiqueta de 15–16 px y campo de 650×50 px con radio 8 y borde de 1 px #121212), la casilla de tutor de 20×20 px y el botón negro de 200×46 px con radio 999",
+      "medios": "ninguno: ni foto ni mapa en la sección de conversión. El único adorno es la bandera de celdas",
+      "comportamiento": "Las 45 celdas entran con scale(0,4 0) → 1 con cubic-bezier(.3333,1,.6667,1) atado al scroll: la banda se despliega como una persiana de cuadros (antes de entrar miden 37×0 px). El formulario no tiene animación propia; el foco pinta un contorno de 2 px",
+      "interaccion": "Formulario con validación propia y mensaje en aria-live: en vacío dice «Please fill in your name, age and email.» y con datos válidos «Thank you. A scout will reply within ten working days.» y vacía los campos. El action es # y no hay backend, así que no se envía nada. El teléfono es tel: y el correo mailto:",
+      "textos": "«Apply to be spotted» / «Send two phone photos and a few details. A scout replies within ten working days, yes or no.» / «STUDIO — Studio 4, 1 Example Street, London E1 0AA» / «OPEN CALL — Thursdays, 2 to 6 pm» / «PHONE — +44 20 0000 0000» / «EMAIL — scouting@spotted.example» / «FULL NAME / AGE / CITY / EMAIL / INSTAGRAM OR PHOTO LINK / I'm under 18 and a parent or guardian knows I'm applying.» / «SEND APPLICATION»",
+      "porQueFunciona": "La candidatura ocupa 1.143 px donde la bandera de 45 celdas de 91,47×91,47 en 15 columnas se despliega con scale(0,4 0) → 1 y alterna #f6cc48 con #fae49c. Debajo, tarjeta blanca de 722×524 con radio 12 y seis campos de 316, y a la izquierda la ficha de cuatro filas que repite el patrón del héroe. Receta: la bandera se despliega con scale. Defecto: el action es «#» y la candidatura no existe."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 496,
+      "fondo": "#121212 a sangre, con filete blanco de 1 px y la firma en blanco",
+      "contenido": "Cuatro columnas de 1372 px (364,5 / 303,8 / 303,8 / 303,8, hueco 32): lema de dos líneas a 16 px al 70 %, «AGENCY» con cuatro enlaces, «STUDIO» con dos enlaces, teléfono y correo, y «FOLLOW» con las tres pastillas amarillas. Debajo, filete de 1372×1 px y la marca «SpottedMGMT» a 166,3 px/600 con tracking −3,33 px en una sola línea de 1372×150 px. Cierra una fila base de 36 px con «© 2026 Spotted Management Ltd. Registered in England. · Design: 8B» y la dirección a 13 px",
+      "medios": "ninguno: ni logo en SVG, ni iconos. La marca del pie es texto a 166 px y las redes son pastillas de texto",
+      "comportamiento": "Estático: la única animación es el filete de 1 px que crece de escala 0 a 1 al entrar. La firma gigante no tiene revelación propia",
+      "interaccion": "Ocho enlaces internos válidos (#method, #board, #shows, #faq, #open-call y #contact), tel: y mailto:, y las tres pastillas a las portadas de YouTube, TikTok e Instagram. El enlace «8B» va a 8b.com, el taller de la plantilla. Ninguno lleva aria-current",
+      "textos": "«A scouting and development agency for new faces. London, since 2016.» / «AGENCY — About, Our faces, Shows, Questions» / «STUDIO — Open call, Apply, +44 20 0000 0000, scouting@spotted.example» / «FOLLOW — YouTube, TikTok, Instagram» / «SpottedMGMT» / «© 2026 Spotted Management Ltd. Registered in England. · Design: 8B» / «Studio 4, 1 Example Street, London E1 0AA»",
+      "porQueFunciona": "El pie ocupa 496 px en negro con cuatro columnas de 364,5 / 303,8 / 303,8 / 303,8 y hueco 32, la firma «SpottedMGMT» a 166,3 px con tracking −3,33 en una línea de 1372×150 y una base de 36 px a 13. El cierre es tipográfico y funciona. Receta: el cierre es tipográfico. Defecto: las columnas son h2 al nivel de los titulares de 58 px y el contacto es de relleno, con «Studio 4, 1 Example Street»."
+    }
+  ],
+  "defectos": [
+    "El formulario no envía nada: `<form action=\"#\" method=\"post\" novalidate>` sin manejador de red. Con datos válidos responde «Thank you. A scout will reply within ten working days.» y vacía los campos, lo que es peor que no responder: confirma una candidatura que no existe en ningún sitio. Todo el proceso de captación (la única conversión de la página) termina en un mensaje de cortesía local",
+    "Los datos de contacto son de relleno y se ven: teléfono «+44 20 0000 0000», correo «scouting@spotted.example» (el dominio .example está reservado por la RFC 2606 justo para esto) y dirección «Studio 4, 1 Example Street, London E1 0AA». Una agencia que pide a menores que se presenten con un tutor no puede publicar un teléfono que no existe",
+    "Los nueve enlaces de redes sociales apuntan a las portadas genéricas: https://www.youtube.com/, https://www.tiktok.com/ y https://www.instagram.com/, repetidos tres veces (cabecera de escritorio, capa móvil y pie). No son perfiles: quien pulsa Instagram sale de la página y aterriza en el feed de inicio de Instagram",
+    "La imagen de Open Graph es un marcador: `<meta property=\"og:image\" content=\"https://your-domain.example/preview.png\" data-8b-placeholder=\"og-image\">`. Al compartir el enlace no aparece ninguna imagen; el favicon también es un data URI de relleno marcado con data-8b-placeholder. Faltan además og:url y canonical, y `<meta name=\"generator\" content=\"8B Templates\">` delata la plantilla",
+    "La cabecera de las FAQ remata con «Anything else, call the studio.» y en todo el bloque no hay ni un enlace ni un teléfono pulsable (medido: 0 <a> dentro de #faq). La sección anuncia una segunda vía de contacto y no la ofrece: el tel: y el mailto: están 700 px más abajo, en la candidatura y en el pie",
+    "El pie cierra con tres <h2> («AGENCY», «STUDIO», «FOLLOW»), el mismo nivel que los titulares de sección de 58 px. La página tiene 1 h1, 12 h2 y 14 h3, y esos doce h2 incluyen tres rótulos de columna de pie de 12 px: quien navegue por encabezados oye «AGENCY» como si fuera una sección",
+    "La barra de navegación no dice nunca dónde estás: cero aria-current en todo el documento y ningún cambio visual en el enlace de la sección activa a lo largo de 16.160 px. Tampoco hay índice lateral ni barra de progreso",
+    "La barra se esconde a los 90 px de scroll y no vuelve hasta que subes 12 px. En un documento de 18 pantallas sin índice, la única forma de saltar de sección es volver arriba. Y como tampoco cambia de fondo, cuando estás en las bandas negras la píldora blanca flota sin contexto",
+    "El menú móvil no cierra al pulsar fuera de la capa (medido: sigue abierto) y no bloquea el scroll: con el menú abierto a pantalla completa la rueda movió la página de 0 a 600 px, así que al cerrar apareces en otro sitio. El JS llama a motionKit.wheel.stop() pero la medición muestra que no surte efecto",
+    "Dieciocho pantallas sin un solo punto de acción en el medio: entre el CTA del héroe (y 689) y el formulario (y 14.990) hay 14.300 px con dos únicos enlaces de texto («Apply to join the board», «Apply» del pie). Secciones tan vendibles como la banda de tarifas o las pasarelas no llevan ni un botón",
+    "Todas las fotos se sirven en caliente desde images.unsplash.com con parámetros en la URL (auto=format&fit=crop&w=NNN&q=60): no hay ni un archivo local, ni srcset, ni sizes. La del héroe se pide a 520 px y se muestra a 576 (ampliada un 11 %) y el tablón pide 570 px para una caja de 616×702, que además tiene otra proporción (0,88 frente a 0,67)",
+    "Metadatos tipográficos al límite: los pies de la hoja de contacto van a 10 px (01 · HANA) y los metadatos de las caras a 12 px en versalitas con 0,72 px de tracking. A 10 px no se lee en un móvil de 390 px sin ampliar",
+    "Ocho @keyframes sin dueño (op-sweep, op-lift, op-fade, op-draw, op-slash, op-wipe, op-rise, op-open) y sus reglas siguen en el CSS, pero ninguna clase con ese nombre existe en el documento (comprobado con [class*=op-]): son restos de una versión anterior del héroe que engordan una hoja ya de 52.781 caracteres",
+    "El h1 del héroe no tiene animación de entrada mientras los nueve titulares de sección sí la tienen (0 animaciones sobre el h1 frente a 10 líneas reveladas): la página empieza con su texto más importante ya puesto y luego revela los demás, al revés de lo que suele hacerse",
+    "La sección de pasarelas es inaccesible sin ratón: un carril de 2.480 px que sólo se mueve con el scroll vertical, sin tabindex, sin botones y sin role de región desplazable. Con teclado no se puede recorrer y con lector de pantalla se lee de golpe"
+  ],
+  "queNosFalta": [
+    "El barrido circular atado al scroll: seis fotos apiladas en una caja sticky de 616×702 px que se abren con `clip-path: circle(0% → 75% → none)` mientras su img baja de escala 1,22 a 1, con el rango de cada una calculado por variables (`cover calc(100vh - var(--board-line) + (100% - 100vh) * (var(--i) - .25) / var(--n))`). Nuestro generador sólo tiene scroll-snap y hover: ni una animación atada a la posición",
+    "La revelación de línea enmascarada: cada titular dentro de un `<span class=\"line\">` con overflow clip y un `.line__in` que sube desde `translate: 0 calc(110% + .132em)`, 950 ms, retardo 80 ms × --i, con play-state paused hasta que un IntersectionObserver pone .is-in. Nosotros tenemos reveal-up fijo y ningún enmascarado por línea ni retardo escalonado",
+    "Las curvas de easing escritas a mano como funciones linear() de 41 paradas, incluida una con sobrepaso real hasta 1,2008 (--ease-64ef59) y una de entrada/salida (--ease-power2-inout). No usamos más que curvas estándar",
+    "El diagrama de la diagonal: SVG de 1372×1080 px que se dibuja con clip-path de inset(0 0 100%) a none mientras un punto de 26×26 px lo recorre con `translate: −768,32px −1080px → 0px`, y cuatro bloques de texto escalonados que se encienden de 0,2 a 1. No tenemos ningún diagrama generado",
+    "El apilado de copias: nueve figuras de 250×269 px que entran giradas −9°, a escala 1,12 y desplazadas con --develop-pile-x/--develop-pile-y para acabar formando una hoja de contactos, más un trazo SVG que se escribe con stroke-dashoffset. Nuestro generador no compone collages ni dibuja trazos",
+    "El carril horizontal atado al scroll: 2480 px de pista en seis columnas que se desplaza exactamente su desbordamiento (−1108 px) mientras la banda se ancla 800 px, con las fotos pasando de gris a color de izquierda a derecha. No tenemos carril lateral ni desplazamiento horizontal por scroll",
+    "La tipografía de ancho variable: una sola familia (Pliant) con font-stretch 125 % en titulares, 112 % en un nivel intermedio y 100 % en el cuerpo, y word-spacing 0,08 em en los titulares. Nuestro generador declara familias estáticas y no usa el eje de ancho",
+    "La banda de precio comparada: titular de 178,56 px en una línea, dos rótulos de columna y cuatro filas de 66 px en rejilla 662/662 que enfrentan «lo que otros cobran» con «lo que pedimos». No tenemos componente de comparación de precio ni bandas de un color plano tan saturado como fondo de sección",
+    "El encendido por scroll de los cinco nombres de ciudad a 138,24 px, cada uno deslizándose dentro de su fila (translate ±12 %, en direcciones alternas) mientras su etiqueta amarilla entra desde −1175 px. No tenemos listas de sedes ni desplazamientos internos por elemento",
+    "El menú móvil a pantalla completa con la marca arriba, el botón Close en píldora, cinco enlaces de 44 px y las redes al pie, con aria-expanded, aria-controls y foco gestionado. Nuestro generador no produce navegación secundaria",
+    "La bandera de 45 celdas de 91,47×91,47 px en 15 columnas que se despliega con scale(0,4 0) → 1, con dos tonos del mismo amarillo alternados. No tenemos ningún patrón decorativo generado por rejilla",
+    "El halo radial de 1005×1005 px que envuelve la foto circular y respira a escala 1,08 cada 6 s en bucle alterno. Nuestra galería no tiene ni halos ni bucles infinitos"
+  ]
+}

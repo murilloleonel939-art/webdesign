@@ -1,0 +1,164 @@
+{
+  "slug": "ekobyte",
+  "url": "https://themeearth.com/tf/html/ekobyte/",
+  "capturada": true,
+  "valoresMedidos": "9.021 px de alto en 1440×900 y 16.228 px en 390×844, sobre 1.210 nodos de DOM. 8 hojas de estilo y 17 scripts: 1.103.639 B de CSS (style.css 329.900, fontawesome 509.793, bootstrap 194.914) y 287.950 B de JS; 76 recursos medidos, 0 fallidos. El servidor entrega 4.013 caracteres de texto visible sin JS y 4.705 renderizado: el delta son los clones de slick. Contenedor de 1.317 px con 62 px de margen izquierdo, 61 derecho y 13,5 de padding: 1.290 útiles; tres columnas de 429 px en feature-area; párrafo de 632 px a 61 caracteres por línea en 3 líneas. En 390: contenedor de 372 px (18 px, 4,6 % perdido), útil 345, párrafo de 363 px a 37 caracteres en 5 líneas, y 9 px de scroll horizontal (scrollWidth 399 sobre clientWidth 390) por la cabecera fija de 399 px. Tipografía: H1 69/500/75,9 con −1 px; H2 57/500/65; H3 24/500/24; H6 14,35/500/20,09; párrafo 18/400/36; menú 16/600; botón 16/600/17 con 0,6 px. En 390: H1 38/44 y H2 32/42. 61 imágenes, 0 sin alt, 2 con alt vacío, 20 valores distintos, 0 con srcset, 0 con loading, 0 con width/height. 0 vídeos, 0 iframes. 162 enlaces, 100 a \"#\". 11 secciones de 950/1368/995/416/1346/588/888/652/1046/956/682 px. 7 animaciones CSS en bucle, 121 keyframes declarados y 5 usados. 15 de 41 selectores muertos. 2 H1 y 0 H4.",
+  "tipoDePagina": "Plantilla comercial de ThemeEarth, «Ekobyte - IT Service & Technology HTML5 Template»: demo de escaparate para vender el tema, no la web de una empresa real. Todo el contenido es de relleno verificable —lorem ipsum en about y testimonios, «Databse Security» mal escrito en un H3, dos tarjetas de blog con el mismo titular— y el pie fecha 2023 tres veces. El SEO está en cero: meta description idéntica al título, 0 og:*, 0 twitter:card, sin canonical y sin JSON-LD, con lang=\"zxx\" que no declara idioma. Arrastra jQuery 2.2.4 junto a Bootstrap 5.2.3, 1 MB de CSS para 1.210 nodos y 287.950 B de JS del que 15 de 41 selectores no encuentran su elemento; el héroe nunca monta slick porque el DOM usa .te-slider-wrapper y el script busca .slider-wrapper. Promete carrusel, lightbox de vídeo y buscador, y solo entrega el desplegable por hover y dos carruseles acoplados.",
+  "funcion": {
+    "informar": "Apenas informa: de 11 secciones, tres son relleno puro. Testimonios y párrafo de about son lorem ipsum literal, y los 4 contadores (200+, 200K+, 500+, 400+) se reaniman en cada entrada sin fuente ni periodo. La información real son seis servicios, seis proyectos, seis fichas de equipo y tres entradas de blog, una duplicada: 4.013 caracteres sin JS sobre 9.021 px de alto.",
+    "captarClientes": "Sí intenta captar, con un CTA de 205×42 px en lima #E7F914 sobre tinta #14203A que da 13,84 de contraste, más un «Read More» en el héroe y otro botón en el pie. Falla en lo esencial: el único formulario, el newsletter, está inerte —sin name, sin id, sin required, sin action ni method— y al pulsar Submit la URL pasa a «?» sin confirmación.",
+    "mostrarYVender": "Muestra mucho y vende poco: 6 tarjetas de servicio de 429 px, 6 de portafolio filtrables, 6 fichas de equipo en 16 diapositivas y 3 artículos, pero 100 de 162 enlaces llevan a «#» y los 72 de redes del pie también, así que ningún camino de compra llega a destino. El filtro Isotope sí funciona (6 → 3 tarjetas, rejilla a 414 px).",
+    "pesoReal": "1.103.639 B de CSS y 287.950 B de JS para 1.210 nodos: 916 B de hoja por nodo. Font Awesome son 509.793 B para los iconos de las tarjetas, animate.css otros 71 KB con 116 de sus 121 keyframes sin usar, y DM Sans se descarga sin aplicarse a un solo elemento. Con 0 imágenes en srcset, 0 con loading y 0 con width/height, las 61 imágenes a 1× entran de golpe y sin reserva de hueco."
+  },
+  "textos": {
+    "h1": "Dos H1 y ninguno bien puesto. El principal, «We're The Best Tech Leading Company», a 69 px/500/75,9 con letter-spacing de −1 px en el héroe; el segundo es «12 Year's» dentro de about-us-area, en una sección de contenido y con el apóstrofo mal escrito, cuando tocaba un H2 o un párrafo. Comparten caja tipográfica y compiten por la jerarquía sin que ninguno la gane.",
+    "h2": "H2 a 57 px/500/65 con −1 px de letter-spacing y text-transform capitalize, en seis secciones. Además de titular secciones, llevan H2 los nombres del carrusel de equipo y las cuatro cifras de los contadores («200+», «200K+», «500+», «400+», Sakib Tamim, Bessie Coopero, Courtney Henry y siete más). Seis H2 meten un <br> para pegar dos frases, con «Our Working Process How We Do» como caso peor.",
+    "h3": "H3 a 24 px/500/24 sin interlineado añadido (1:1 exacto), en las tarjetas de servicio y los tres pasos del proceso: «Web Development», «App Development», «Databse Security» —con la errata dentro del propio titular—, «SEO Optimize», «Digital Marketing», «Product Design», «Generate Ideas», «Market Research» y «Product Create».",
+    "h4": "No existe: 0 H4 en las 11 secciones. La escala salta de H3 24 px a H5 20 px/500/36 y luego a H6 14,35/500/20,09 con letter-spacing de 0,359 px, dejando el nivel intermedio huérfano y sin rol visual asignado en toda la página.",
+    "formularioCTA": "Newsletter con un input type=email sin name, sin id, sin required, sin action y sin method, más un botón «Submit». Al pulsarlo la URL pasa a «?» y la página se recarga sin aviso. Los CTA son «Get A Quote» (lima #E7F914, 205×42, con flecha), «Read More» sobre azul con 3,79 de contraste y «Submit».",
+    "recuento": "2 H1 y 0 H4 documentados; 6 H2 llevan un <br> para pegar dos frases; 7 enlaces principales de menú y 17 subenlaces en 5 desplegables; 162 enlaces totales, 100 con href=\"#\"; 1 formulario, inerte; 4 contadores; 2 carruseles slick con 24 diapositivas entre reales y clones (16 y 8); 61 imágenes con solo 20 valores de alt distintos; 7 etiquetas de sección en mayúsculas a 13 px/600."
+  },
+  "sectores": "Plantilla multipropósito de servicios IT: el catálogo de secciones (servicios, portafolio, equipo, proceso, testimonios, contadores, blog) es el repertorio genérico de agencia tecnológica, sin adaptar a ningún cliente. Los seis servicios cubren desarrollo, infraestructura y marketing a la vez, sin elegir vertical. El portafolio clasifica por cliente ficticio (DataGuard, DataSense, ITConsult, ITStrategize) y no por tipo de trabajo, lo que confirma que el filtro se diseñó para lucirse y no para orientar. Los contadores prometen volumen de agencia grande y el proceso va de idea a producto en tres pasos. No hay un solo indicador de sector regulado: 0 menciones a certificaciones, 0 a cumplimiento y 0 a salud, banca o industria.",
+  "sectoresMotivo": "La prueba de que no hay foco sectorial está en el propio material. Primero, los cuatro filtros del portafolio son marcas inventadas de clientes, no categorías de industria: no se puede saber si un proyecto es retail, salud o industria. Segundo, el servicio de seguridad aparece como «Databse Security», con errata en el H3, lo que descarta una práctica real de ciberseguridad detrás. Tercero, los testimonios son lorem ipsum literal («There are many variations of passages of Lorem Ipsum…»), así que ningún sector tiene voz de cliente. Cuarto, los 4 contadores no citan fuente ni periodo y se reaniman en cada entrada con triggerOnce: false: son decoración numérica. Quinto, dos de tres tarjetas de blog repiten titular. Y sexto, el pie fecha 2023 tres veces.",
+  "composicion": "Once bloques verticales de 950 a 1.368 px, todos a ancho completo y sin alternancia de fondo salvo tres excepciones: héroe degradado, about en crema #F9F4F1 y blog con el mismo degradado de cielo. El reparto está roto: servicios (1.368), portafolio (1.346) y contadores (1.046) se comen 3.760 px de 9.021, el 41,7 %, mientras el proceso se queda en 888 y el equipo en 588. La retícula es de tres columnas iguales de 429 px en servicios y de seis tarjetas en 2×3, con el héroe partido entre texto e imagen SVG de 907×951. La lectura es de arriba abajo sin desvíos, pero hay dos solapes de caja reales: 210 px entre newsletter y about, y 655 px de contadores sobre testimonios por margin-top negativo. La densidad cae al final: blog 956 px para tres tarjetas y pie 682 px con enlaces casi todos a «#».",
+  "reticula": "Bootstrap 5.2.3 con contenedor de 1.317 px: 62 px de margen izquierdo, 61 derecho y 13,5 de padding dan 1.290 px útiles sobre 1.440. Las columnas usan col-lg-4 y col-md-6 con 12 px de padding interno, y feature-area mide 429 px útiles por columna. El párrafo del héroe ocupa 632 px y da 184 caracteres en 3 líneas: 61 caracteres por línea a 18/36 en Inter, dentro del rango legible de 45–75. En 390 el contenedor baja a 372 px sobre 390 (18 px, 4,6 % perdido) con 345 útiles, y el párrafo a 363 px y 37 caracteres por línea en 5 líneas: 37 queda por debajo del mínimo cómodo. Hay 9 px de scroll horizontal (scrollWidth 399 sobre clientWidth 390) y no viene del contenedor sino de .te-header-menu-area, fixed y de 399 px.",
+  "tipografia": "Dos familias: Inter en cuerpo y titulares, Spline Sans en menú. La prueba de tres anchos con canvas a 32 px sobre «Ekobyte Technology 2026» da Inter 395,22, familia inexistente 337,25 y sans-serif genérica 366,48: tres cifras distintas, luego Inter se carga y se aplica; la CSS de Google Fonts llega por https con estado 200 y 2.075 B. La escala sube de H6 14,35/500/20,09 a H1 69/500/75,9 con −1 px de tracking, y el H1 del contador va aparte a 45/700/54,9 con −0,8 px. Los 14,35 px de H6 son 0,897 rem, tamaño no redondeado que delata un clamp mal calculado. Saltos: 0 H4 y H3 a 24 px con interlineado 1:1 exacto, demasiado apretado para dos líneas.",
+  "color": "Cinco tintas sobre seis fondos. Azul primario #317EFE, lima de CTA #E7F914, titulares #14203A, cuerpo #131A2A, párrafo #335371, crema #F9F4F1 y rosa #FFF3F3 en servicios, con degradado de cielo #A0D7FE → #F6FBFF repetido en héroe y blog. Sin variables de tema: solo las de Bootstrap (--bs-primary #0d6efd), que no se usan. Pasan AA: H1 y H2 16,19; H3 sobre rosa 14,93; párrafo hero 17,37; #335371 sobre crema 7,35; CTA #14203A sobre lima 13,84; filtro inactivo 8,03; enlace de pie 4,59. Suspenden tres: blanco sobre #317EFE 3,79, #317EFE sobre blanco 3,79 y la etiqueta de 13 px en mayúsculas. Veredicto: coherente, arruinada por usar el azul como texto fino.",
+  "detalle": [
+    "1. El héroe no es carrusel: custom.js inicializa .slider-wrapper pero el DOM usa .te-slider-wrapper, así que slick no se monta, hay 0 .slick-initialized y solo quedan 4 animaciones CSS alrededor.",
+    "2. El párrafo del héroe está duplicado y cortado en el propio HTML: «We have been operating for over a decade providing tWe have been operating for over a decade providing top-notch», visible tal cual en 1440.",
+    "3. El sello de premio del héroe es el favicon a 80×80, y la fotografía principal es un SVG de 907×951 sin atributo alt, no un elemento de imagen: ni se indexa ni se describe.",
+    "4. Dos H1 compiten: el titular del héroe a 69 px y «12 Year's» dentro de about-us-area, con el apóstrofo mal escrito y en una sección que debería llevar H2.",
+    "5. Los contadores están marcados como H2: «200+», «200K+», «500+», «400+» y los nombres del equipo, de Sakib Tamim a Madaline Gibson, rompen la jerarquía del documento.",
+    "6. Los 4 contadores se reaniman en cada entrada de viewport (Waypoint con triggerOnce: false) en ~1.200 ms y sin sincronía: a 1.151 ms van 42/42/105/84 y a 1.461 ms 94/92/230/184.",
+    "7. El bloque de contadores lleva margin-top: -655 px y padding-top: 710 px: su caja invade 652 px de la sección anterior, con solape real de 655 px sobre testimonios.",
+    "8. Los cuatro botones externos llaman a .slick-prev y .slick-next, que casan con 2 elementos cada uno: un clic físico movió equipo y testimonios a la vez (3→4 y 0→1) sin autoplay cerca.",
+    "9. El autoplay declarado sin autoplaySpeed son 3.000 ms por defecto más speed: 1500, y lo medido son 4.502/4.503/4.505 ms: slick rearma el temporizador tras la transición.",
+    "10. El filtro Isotope reordena 6 tarjetas a 3 y baja la rejilla a 414 px, pero el manejador hace removeClass(\"active\") sobre todos los li del documento, no solo los del filtro.",
+    "11. El newsletter no tiene name, id, required, action ni method: al pulsar Submit la URL pasa a «?», la página se recarga y no aparece ni confirmación ni mensaje de error.",
+    "12. Quince de los 41 selectores de custom.js apuntan a nada, incluidos .slider-wrapper, .video-play (no hay lightbox), select.select_option y .header-top, causante del umbral de 2 px.",
+    "13. La cabecera fija pierde el fondo a los 2 px: el top pasa de 20 a 0 y .menu-wrapper de #FFFFFF a transparent, así que el menú se lee sobre el contenido (capturas y6250 y y7020).",
+    "14. En móvil hay dos navegaciones: el panel lateral de 350 px y un .mean-bar visible de 270×337 px cuyo botón .meanmenu-reveal está en display: none, así que no se puede plegar."
+  ],
+  "medios": "Solo fotografía: 0 vídeos, 0 iframes, 0 mapas y 0 audio en las 11 secciones. 61 imágenes, 0 sin atributo alt y 2 con alt vacío (blog/r1.jpg y blog/r2.jpg), pero la descripción está colapsada: 16 «team-member», 8 «user», 6 «portfolio», 4 «logo», 4 «icon», 3 «Shape», 3 «Icon», 3 «post» y 2 «Driven by innovation» suman 20 valores distintos para 61 archivos. Ninguna lleva srcset, ni loading, ni width/height: no hay versión retina ni reserva de hueco contra el CLS. 0 rotas y 76 recursos con 0 fallos. Las animaciones no usan medios: los 4 elementos decorativos del héroe son SVG y el movimiento va por CSS.",
+  "interaccion": "Cuatro cosas funcionan y tres no existen. Funcionan: el filtro Isotope (clic físico en DataGuard deja 3 tarjetas visibles y 3 en display:none, y la rejilla baja de 6 a 414 px); el botón de subir arriba (clic a y=3.000 lleva scrollY a 0 y baja la opacidad de 1 a 0,33); el botón de submit del newsletter, que recarga sin validar ni avisar; y los desplegables de menú, declarados por hover. No existen: 0 acordeones de contenido, 0 pestañas reales (los role=tab/tablist/tabpanel los inyecta slick en sus dots, no son pestañas), 0 lightbox —.video-play no existe y magnificPopup nunca se engancha—. Hay 1 formulario inerte, 4 contadores y 2 elementos .tilt-animate con tilt.jquery cargado, pero transform: none sin ratón: declarado, no confirmado. Tampoco hay forma de abrir el buscador: .te-search-form-wrapper está en el DOM y .te-search-btn no existe.",
+  "movimiento": "getAnimations() en reposo devuelve 7, todas CSS y todas running: MoveUpDown 2.000 ms, spin 6.000 ms en el texto circular, MoveLeftRight 2.000 ms, zoom-in-zoom-out 7.000 ms, ripple 4.000 ms en los 6 iconos de servicio, y MoveUpDown y spin en otras dos formas. Comprobado con 3 fotogramas a 0/300/600 ms: el sello del héroe gira de verdad y las formas se desplazan. Hay 121 @keyframes declarados y 5 usados, el 4 %: los 116 restantes son de animate.css, 71 KB servidos para usar 0 de sus animaciones. WOW.js está cargado con 0 elementos .wow, así que ninguna sección se revela al entrar, y animate.css va en v4 mientras WOW aún espera clases v3. Sin parallax: background-attachment es scroll en el 100 % de los elementos y los transform no dependen de scrollY. Con reduce emulado las 7 animaciones siguen en running.",
+  "navegacion": "El hallazgo del lote: el header mide 0 px y manda .te-header-menu-area, position: fixed, 100 px de alto, fondo #FFFFFF, radio de píldora 50 px y top: 20px. Al pasar de 2 px de scroll se añade te-sticky_menu: el top va de 20 a 0 y .menu-wrapper pasa de #FFFFFF a transparent, la cabecera queda en 85 px y el menú se lee sobre el contenido de debajo (y6250, y7020). Nunca se oculta al bajar ni vuelve al subir. Umbral barrido de 0 a 120 px en pasos de 2: 2 px bajando y 0 subiendo, porque custom.js mide .header-top, que no existe (0 elementos), y el umbral queda en scrollTop() > 0. Sin estado de sección activa: ningún enlace recibe .active ni aria-current y no hay scrollspy. Son 7 enlaces y 17 subenlaces en 5 desplegables en reposo display: block, opacity: 0 y visibility: hidden. El CTA «Get A Quote» es lima #E7F914, 205×42. En 390 la cabecera va fixed a top: 20px con 80 px y logo de 155×40, y el botón es un <a> de 19×22 px sin aria-expanded, sin aria-label y sin role. El panel lateral de 350 px abre de x=534 a x=48 en 0,3 s con cubic-bezier(0.785, 0.135, 0.15, 0.86); cierra con clic fuera, no con Escape, y no bloquea el scroll (scrollTo(0,400) deja scrollY en 400). Cerrado no lleva aria-hidden ni inert y sus enlaces siguen enfocables con Tab. Y hay una segunda navegación móvil: un .mean-bar visible de 270×337 px cuyo botón .meanmenu-reveal está en display: none, imposible de plegar.",
+  "secciones": [
+    {
+      "nombre": "slider-area (héroe)",
+      "alturaPx": 950,
+      "fondo": "degradado de cielo linear-gradient(#A0D7FE 0%, #F6FBFF 100%)",
+      "contenido": "SVG decorativo de 168×587, favicon de 80×80 usado como sello de premio, SVG de 907×951 con la fotografía sin alt, SVG de 138×481 y otro de 179×220, H1 «We're The Best Tech Leading Company», párrafo con el texto duplicado, enlace «Read More» a about.html y un tel: con «NEED HELP (208) 555-0112».",
+      "porQueFunciona": "El héroe mide 950 px y abre con un degradado de cielo de #A0D7FE a #F6FBFF; el H1 va a 69/500/75,9 con −1 px de tracking y el párrafo a 61 caracteres por línea. La foto es un SVG de 907×951 sin alt. Receta: degradado de cielo como marco del pliegue. Defecto: la cabecera fija de 100 px pierde el fondo a los 2 px porque mide .header-top, que no existe."
+    },
+    {
+      "nombre": "feature-area (servicios)",
+      "alturaPx": 1368,
+      "fondo": "blanco",
+      "contenido": "Etiqueta «LATEST SERVICE», H2 «Explore Our Best Premium Quality Service» y 6 tarjetas de 429 px con icono, H3 y párrafo: Web Development, App Development, Databse Security (con errata en el H3), SEO Optimize, Digital Marketing y Product Design. Los iconos llevan animación ripple de 4.000 ms en bucle.",
+      "porQueFunciona": "La rejilla de servicios ocupa 1.368 px, la sección más alta, con tres columnas de 429 px y seis tarjetas de icono, H3 a 24/500/24 e interlineado de 1:1 exacto. Con portafolio y contadores suma el 41,7 % del alto total. Receta: rejilla de servicios a tres columnas con icono animado. Defecto: el H3 de la tercera tarjeta dice «Databse Security», con la errata dentro del propio titular."
+    },
+    {
+      "nombre": "about-us-area",
+      "alturaPx": 995,
+      "fondo": "#F9F4F1",
+      "contenido": "Etiqueta «ABOUT US», H2 «We're Leading The Power Of Technology», párrafo lorem ipsum, una imagen, un H1 «12 Year's» (segundo H1 del documento y con el apóstrofo mal), H6 «years of experiences in this industry» y otra imagen.",
+      "porQueFunciona": "La sección about mide 995 px sobre crema #F9F4F1 y enfrenta texto e imágenes, con el párrafo en lorem ipsum literal. Su problema es de jerarquía: mete un H1 «12 Year's», con el apóstrofo mal, en una sección de contenido que pedía H2. Receta: bloque de presentación en crema alternado con el blanco. Defecto: dos H1 en el mismo documento y el contenido sin escribir."
+    },
+    {
+      "nombre": "newsletter-area",
+      "alturaPx": 416,
+      "fondo": "transparente con tarjeta lima y azul",
+      "contenido": "H2 «Subscribe To Our Newsletter», párrafo lorem, formulario con input type=email sin name, sin id, sin required, sin action y sin method, y botón «Submit». Al pulsar Submit la URL pasa a «?» y la página se recarga sin aviso.",
+      "porQueFunciona": "La franja de newsletter ocupa 416 px y monta una tarjeta lima y azul entre el about y el portafolio, con H2 propio y un párrafo breve. Es el único punto de captación intercalado y cuesta poco alto. Receta: CTA de captación en tarjeta intercalada entre bloques. Defecto: el formulario no tiene name, id, required, action ni method, y al pulsar Submit la URL pasa a «?» sin avisar."
+    },
+    {
+      "nombre": "portfolio-area",
+      "alturaPx": 1346,
+      "fondo": "blanco",
+      "contenido": "Etiqueta «LATEST PORTFOLIOS», H2 «Latest Completed Tech Portfolio Showcase», filtros All / DataGuard / DataSense / ITConsult / ITStrategize y 6 tarjetas. El filtro funciona: clic físico en DataGuard deja 3 visibles y 3 en display:none, con la rejilla a 414 px.",
+      "porQueFunciona": "El portafolio mide 1.346 px con seis tarjetas y cuatro filtros, y el filtro funciona de verdad: un clic en DataGuard deja tres tarjetas visibles y tres en display:none, con la rejilla bajando a 414 px. Se paga con 1.346 px para seis piezas. Receta: filtro Isotope que reordena la rejilla. Defecto: el manejador quita la clase active a todos los li del documento, no solo a los del filtro."
+    },
+    {
+      "nombre": "team-slider-area",
+      "alturaPx": 588,
+      "fondo": "blanco",
+      "contenido": "Etiqueta «OUR TEAM MEMBER», H2 «Meet Our Experience Professional IT Employee» y carrusel slick de 16 diapositivas (6 reales y 10 clones), 4 visibles, con los nombres marcados como H2. Flechas externas Previous/Next de 67×67 con href=\"#\"; las internas de slick están en display: none y no hay dots.",
+      "porQueFunciona": "El carrusel de equipo mide 588 px, la sección más baja, y monta 16 diapositivas slick con 4 visibles, con los nombres marcados como H2. Las flechas externas Previous y Next miden 67×67 y llevan href=«#». Receta: carrusel con flechas fuera del marco. Defecto: un clic físico movió equipo y testimonios a la vez, de 3 a 4 y de 0 a 1, porque los dos botones casan con ambos carruseles."
+    },
+    {
+      "nombre": "te-process-step-area",
+      "alturaPx": 888,
+      "fondo": "blanco",
+      "contenido": "Etiqueta «WORK PROCESS», H2 «Our Working Process How We Do» (dos frases pegadas por un <br>) y 3 pasos con H3: «Generate Ideas», «Market Research» y «Product Create».",
+      "porQueFunciona": "El proceso se queda en 888 px para tres pasos con H3 —«Generate Ideas», «Market Research» y «Product Create»— y un H2 que pega dos frases con un salto forzado: «Our Working Process How We Do». La sección respira y no gasta ni una imagen. Receta: proceso en tres pasos numerados con H3. Defecto: el titular llega sin verbo de enlace por culpa del <br> que une las dos frases."
+    },
+    {
+      "nombre": "testimonial-slider-area",
+      "alturaPx": 652,
+      "fondo": "blanco",
+      "contenido": "Etiqueta «TESTIMONIAL», H2 «Our Client's Review About Us», carrusel slick de 8 diapositivas (3 reales y 5 clones), 2 visibles y 3 dots visibles. El texto es lorem ipsum literal: «There are many variations of passages of Lorem Ipsum…» y «company's womas out.».",
+      "porQueFunciona": "Los testimonios ocupan 652 px con 8 diapositivas slick, 2 visibles y 3 dots visibles, y el texto es lorem ipsum literal: «There are many variations of passages of Lorem Ipsum». El patrón de prueba social paginada está bien resuelto y no gasta medios. Receta: testimonios con dots y dos por vista. Defecto: el contenido no se escribió nunca y arrastra la errata «company's womas out.»."
+    },
+    {
+      "nombre": "counter-up-area",
+      "alturaPx": 1046,
+      "fondo": "patrón de puntos gris",
+      "contenido": "4 contadores marcados como H2: «Winning award 200+», «Happy Clients 200K+», «Complete project 500+» y «Client review 400+». Reaniman en cada entrada (Waypoint con triggerOnce: false) en ~1.200 ms, sin sincronía: 4/4/10/8 a 900 ms y 200/200/500/400 a 2.100 ms. Lleva margin-top de −655 px.",
+      "porQueFunciona": "Los contadores ocupan 1.046 px sobre un patrón de puntos y llevan cuatro cifras marcadas como H2 —200+, 200K+, 500+ y 400+— que se reaniman en cada entrada de viewport en unos 1.200 ms y sin sincronía. La caja invade la sección anterior. Receta: contadores que se reaniman al entrar. Defecto: margin-top de −655 px y triggerOnce en false, con las cifras subidas a nivel de titular."
+    },
+    {
+      "nombre": "latest-posts-area",
+      "alturaPx": 956,
+      "fondo": "degradado de cielo #A0D7FE → #F6FBFF",
+      "contenido": "Etiqueta «LATEST BLOG», H2 «Recent Articles And News From Our Blog» y 3 tarjetas, dos de ellas seguidas con el mismo titular «Accelerating Your Digital Transformation».",
+      "porQueFunciona": "El blog mide 956 px y repite el degradado de cielo del héroe para cerrar la página, con tres tarjetas y H2 propio. Ese gesto de abrir y cerrar con el mismo cielo da unidad al conjunto sin costar recursos. Receta: degradado común que enmarca héroe y blog. Defecto: dos de las tres tarjetas, seguidas, llevan el mismo titular: «Accelerating Your Digital Transformation»."
+    },
+    {
+      "nombre": "footer",
+      "alturaPx": 682,
+      "fondo": "#131A2A",
+      "contenido": "Logo, texto, botón, redes sociales todas a «#», «Our Services», «Get Free Link», newsletter, «Recent Blog» y «2023» tres veces en el texto de copyright.",
+      "porQueFunciona": "El pie ocupa 682 px sobre #131A2A con logo, botón, newsletter, «Our Services», «Get Free Link» y «Recent Blog», y concentra la densidad de enlaces más alta de la página. Cierra el conjunto sin ganar altura de más. Receta: pie oscuro de cuatro columnas con newsletter. Defecto: las 72 redes sociales apuntan a «#», igual que 100 de los 162 enlaces, y fecha 2023 tres veces."
+    }
+  ],
+  "defectos": [
+    "1. Dos H1 en el documento: el titular del héroe y «12 Year's» dentro de about-us-area, con el apóstrofo mal escrito y en una sección de contenido que reclamaba un H2.",
+    "2. Cero H4 en todo el documento pero sí H5 y H6: la jerarquía salta de H3 24 px a H5 20/500/36 y deja un nivel huérfano en 11 secciones.",
+    "3. Los nombres de personas y las cifras de los contadores van marcados como H2: 200+, 200K+, 500+, 400+, Sakib Tamim, Bessie Coopero, Courtney Henry, Ronald Richards y compañía.",
+    "4. Seis H2 meten un <br> para pegar dos frases: «Our Working Process How We Do» es el caso peor de un titular que se lee como dos frases sin verbo de enlace.",
+    "5. 162 enlaces de los que 100 llevan a «#», y las 72 de redes sociales del pie también: la página no tiene ningún destino real de conversión.",
+    "6. La meta description es idéntica al título, hay 0 etiquetas og:*, 0 twitter:card, sin canonical y sin JSON-LD: la página no describe ni se describe a sí misma.",
+    "7. lang=\"zxx\" declara un idioma inexistente, así que ni lectores de pantalla ni buscadores pueden determinar el idioma del contenido en inglés.",
+    "8. El párrafo del héroe está duplicado y cortado en el HTML: «We have been operating for over a decade providing tWe have been operating for over a decade providing top-notch».",
+    "9. Errata en un titular de servicio: «Databse Security» en el H3 de la tercera tarjeta, y «company's womas out.» en los testimonios, y «12 Year's» con apóstrofo en el H1.",
+    "10. Lorem ipsum literal en about y en los testimonios, y dos de las tres tarjetas de blog con el mismo titular: el contenido no se ha escrito nunca.",
+    "11. El pie fecha 2023 tres veces, señal de abandono del material, en una plantilla que además se vende como vigente con Bootstrap 5.2.3 y jQuery 2.2.4.",
+    "12. Un único formulario y está inerte: sin name, sin id, sin required, sin action y sin method; al pulsar Submit la URL pasa a «?» y recarga sin validar ni avisar.",
+    "13. 15 de los 41 selectores de custom.js no existen, entre ellos .slider-wrapper (el héroe nunca monta slick), .video-play (no hay lightbox) y .te-search-btn (el buscador no abre).",
+    "14. 61 imágenes con solo 20 valores de alt distintos, 2 con alt vacío, 0 con srcset, 0 con loading y 0 con width/height: mala descripción y CLS sin reserva de hueco.",
+    "15. 1.103.639 B de CSS y 287.950 B de JS para 1.210 nodos, con 509.793 B en Font Awesome, 71 KB de animate.css sin usar y DM Sans descargada sin aplicarse a nada.",
+    "16. 121 @keyframes declarados y 5 usados: el 96 % del código de animación es peso muerto, y WOW.js está cargado con 0 elementos .wow y clases v3 contra animate.css v4.",
+    "17. La cabecera fija pierde el fondo a los 2 px de scroll y deja el menú ilegible sobre el contenido; la causa es que mide .header-top, que no existe.",
+    "18. Los cuatro botones externos mueven los dos carruseles a la vez, y el autoplay prometido de 3.000 ms se convierte en 4.502 ms reales por el rearme tras la transición.",
+    "19. Móvil con dos navegaciones solapadas, una de ellas un .mean-bar de 270×337 px imposible de plegar, panel que no cierra con Escape y no bloquea el scroll, y 9 px de scroll horizontal.",
+    "20. El filtro del portafolio hace removeClass(\"active\") sobre todos los li del documento; y el bloque de contadores invade 655 px de la sección anterior por margin-top: -655px."
+  ],
+  "queNosFalta": [
+    "Filtro de galería que reordene la rejilla de verdad: aquí Isotope pasa de 6 tarjetas a 3 y deja el contenedor en 414 px, y nuestro generador no tiene filtro alguno.",
+    "Botón de subir arriba con anillo de progreso SVG medido por strokeDashoffset (188,06 px a y=3.000): no tenemos equivalente ni indicador de avance de lectura.",
+    "Animaciones en bucle permanente sobre las formas del héroe: giro de 6 s, flotación de 2 s, desplazamiento lateral de 2 s y zoom de 7 s, con 7 animaciones simultáneas verificadas a 0/300/600 ms.",
+    "Sello circular de texto girando de verdad (circleType más spin de 6.000 ms, ángulo decreciente en matrix): hoy solo tenemos reveal-up y marquee como keyframes.",
+    "Cuatro contadores que se reaniman en cada entrada de viewport, con serie medida de 4/4/10/8 a 900 ms hasta 200/200/500/400 a 2.100 ms.",
+    "Cabecera en píldora de radio 50 px con fondo blanco a 20 px del borde y cambio de estado a los 2 px, reduciendo de 100 a 85 px de alto.",
+    "Degradado de cielo común que enmarca héroe y blog (#A0D7FE → #F6FBFF): un mismo cielo abriendo y cerrando la página, y no tenemos fondos degradados reutilizables.",
+    "Carrusel de equipo con 4 visibles y 16 diapositivas contando clones, y flechas externas de 67×67: no tenemos carrusel con flechas fuera del marco.",
+    "Franja de newsletter en tarjeta lima dentro de una sección de 416 px: un CTA de captación intercalado entre bloques, y nuestro generador solo tiene CTA final.",
+    "Bloque de pasos numerados con H3 («Generate Ideas», «Market Research», «Product Create») a 888 px: no hay plantilla de proceso en tres pasos.",
+    "Testimonios con dots visibles y 2 diapositivas por vista en 652 px: no tenemos patrón de prueba social paginada.",
+    "Rejilla de servicios a tres columnas de 429 px con icono animado ripple de 4.000 ms en cada tarjeta.",
+    "Héroe partido con imagen vectorizada de 907×951 en lugar de <img>: escala sin pérdida, pero nosotros no soportamos composición héroe-más-ilustración a esa escala.",
+    "Paleta con token de acento lima (#E7F914) que da 13,84 de contraste con la tinta #14203A: un acento así aún no está en nuestro sistema de color."
+  ]
+}

@@ -1,0 +1,389 @@
+{
+  "slug": "longhand-notes",
+  "url": "https://kedhar-components.pages.dev/#longhand-notes-landing/fountain",
+  "capturada": "2026-11-30",
+  "valoresMedidos": "Medido a 1440×900 con Chromium headless por CDP (un solo navegador, perfil /tmp/ref-longhand-notes-perfil, borrado). Alturas por getBoundingClientRect en página completa de 8771 px. Móvil 390×844 con clic físico en el menú. Capturas en .capturas/20261130-ref-18-longhand-notes/.",
+  "tipoDePagina": "landing de producto SaaS (cartas de agradecimiento escritas por robot) con demo interactiva en el primer pliegue, sin imágenes de stock: todo ilustración SVG y tipografía",
+  "funcion": "informar 30 % · captar 45 % · mostrar 15 % · vender 10 %. Peso de captar alto: el primer pliegue lleva un editor real con el botón «WRITE YOUR FIRST CARD», el formulario de muestras y cuatro CTAs repetidos; el precio se explica con un estimador que cambia en vivo y el cierre vuelve a «WRITE YOUR FIRST CARD».",
+  "textos": {
+    "titular": "Close the deal. Then + write.",
+    "titularNota": "h1 de dos líneas en Iowan Old Style 82,08 px (letter-spacing −2,052 px); el «+» es un trazo SVG dibujado con pathLength 1 que se traza al cargar.",
+    "ctas": [
+      "WRITE YOUR FIRST CARD",
+      "SEND THIS NOTE",
+      "REWRITE",
+      "SEND MY SAMPLES",
+      "Write on this card",
+      "Sign in",
+      "Sign up",
+      "Ask us for three free samples"
+    ],
+    "pruebaSocial": "Cuatro testimonios con nombre, cargo y empresa (Dana Whitfield, Head of Sales, Brightline Realty; Owen Park, Founder, Field & Fennel; Priya Raman, Development Director, Riverbend; Marcus Bell, Independent Financial Advisor). Cifras en texto: «Our reply rate tripled», «Repeat purchases are up a third», «Four hundred donor thank-yous used to take us two weeks».",
+    "cierre": "«The robots hold the pens. You keep the credit.» y, debajo, «WRITE YOUR FIRST CARD». Pie con cuatro columnas (PRODUCT, COMPANY, HELP) y «Every note on this page was written stroke by stroke.»"
+  },
+  "sectores": [
+    "servicios",
+    "neutro"
+  ],
+  "sectoresMotivo": "Software para agentes inmobiliarios, asesores financieros, tiendas online y fundaciones: vende un servicio de correo transaccional a clientes de B2B con ticket bajo por tarjeta. El esqueleto (editor en el pliegue, tres pasos, tarjetas, integraciones, precio por volumen, testimonios, FAQ, muestras) sirve a cualquier servicio que cobra por unidad y necesita demostrar el resultado antes de comprar.",
+  "composicion": {
+    "secciones": [
+      "Cabecera sticky de 72 px a ancho completo con fondo #f2f1ec al 88 % y blur 10 px",
+      "Héroe (header.lnh-hero) de 828 px sobre #f2f1ec con texto a la izquierda y escena SVG a la derecha: titular, CTA y dos líneas de nota",
+      "Editor (section.lnh-write) de 1459 px sobre blanco: cabecera «Keys in, / ink out.» y bloque de 1209 px con formulario a la izquierda y tarjeta escrita a la derecha",
+      "Cómo funciona (section.lnh-how) de 820 px sobre #f2f1ec: titular de dos líneas y tres pasos numerados 01/02/03",
+      "Tarjetas (section.lnh-cards) de 1052 px sobre blanco: titular, filtros de categoría (All / Business / Thank you / Celebration / Sympathy) y rejilla de tarjetas con volteo",
+      "Integraciones (section.lnh-int) de 898 px sobre #f2f1ec: selector de disparador a la izquierda y demostración a la derecha (tu CRM → buzón)",
+      "Precio (section.lnh-price) de 921 px sobre blanco: tres formatos de tarjeta, selector de volumen y estimador en vivo",
+      "Testimonios (section.lnh-quotes) de 792 px sobre #f2f1ec",
+      "Preguntas (section.lnh-faq) de 804 px sobre blanco",
+      "Muestras (section.lnh-samples) de 773 px sobre #23272b: formulario de correo y empresa",
+      "Pie (footer.lnh-foot) de 351 px sobre #f2f1ec"
+    ],
+    "rasgos": [
+      "Una sola columna de contenido de 1280 px centrada (.lnh-wrap) en todas las secciones, con cabeceras a la izquierda y cuerpo a la derecha en las secciones de dos columnas",
+      "Alternancia de fondo: blanco / #f2f1ec / blanco / #f2f1ec / blanco / #f2f1ec / blanco / #23272b (muestras) / #f2f1ec (pie)",
+      "Tres colores de marca: #1c1c1e (tinta), #2f5fe0 (acento azul del botón y del trazo del «+») y #f2f1ec (papel); el resto son grises de texto"
+    ],
+    "ritmo": "Secciones de 770 a 1460 px con cabeceras de 60 px de Iowan Old Style y párrafos de 17 px; el editor es la sección más alta (1459 px) porque lleva el formulario completo además de la tarjeta."
+  },
+  "reticula": {
+    "columnas": 12,
+    "margenPx": 80,
+    "medidaCh": 60,
+    "densidad": "media"
+  },
+  "tipografia": {
+    "familias": [
+      "titular y cabeceras: \"Iowan Old Style\" (serif del sistema macOS/iOS; en Windows/Linux cae a la siguiente de la pila) — medido: font-family resuelto a \"Iowan Old Style\"",
+      "cuerpo y controles: ui-sans-serif (pila del sistema) — medido en párrafos de 17 px",
+      "firma manuscrita: el texto de la tarjeta usa la fuente de escritura que dibuja los trazos de la escena (no es una fuente web: el texto se pinta como paths SVG)"
+    ],
+    "tamanosPx": [
+      82.08,
+      60,
+      20,
+      17,
+      15,
+      13
+    ],
+    "razonDeEscala": "no medido: la escala no es modular; se midieron 82,08 (h1) → 60 (h2) → 20 (rótulos) → 17 (cuerpo) → 15 y 13 (metadatos) sin razón constante",
+    "pesos": [
+      400,
+      600,
+      700
+    ],
+    "tracking": "h1 −2,052 px (−0,025 em) y h2 −1,2 px (−0,02 em); botones con letter-spacing amplio en mayúsculas (SEND MY SAMPLES, WRITE YOUR FIRST CARD en 12,5 px / 700)"
+  },
+  "color": {
+    "fondo": "#ffffff y #f2f1ec (papel)",
+    "tinta": "#1c1c1e",
+    "acentos": [
+      "#2f5fe0 (azul: botón principal, trazo del «+», resaltado de la nota)",
+      "#23272b (gris carbón: banda de muestras)",
+      "#5b5954 (texto secundario sobre claro, medido en párrafos)"
+    ],
+    "neutros": "#ffffff, #f2f1ec, #1c1c1e y grises cálidos (#5b5954 texto, líneas de 1 px con sombra del 12 %). Tokens --lnh-* definidos en el bloque del héroe: --lnh-paper #f2f1ec, --lnh-accent #2f5fe0, --lnh-card #ffffff; el resto de tokens no se resuelve en :root.",
+    "estrategia": "Papel cálido y tinta casi negra; un único color de acción (azul) que aparece en el botón primario, en el trazo del «+» y en el estado activo de los controles. Sin degradados medidos."
+  },
+  "detalle": [
+    "Botones .lnh-btn de 48 px de alto, padding 0 26 px, fondo azul, texto 12,5 px/700 en mayúsculas; al pasar el cursor sube 2 px con sombra azul (declarado, no confirmado en vivo)",
+    "Botón .lnh-btn-ghost: contorno interior de 1,5 px en la línea y fondo del papel al pasar (declarado, no confirmado en vivo)",
+    "Tarjetas .lnh-cardbox con gap 12 px y entrada animada lnh-in 0,5 s; cada tarjeta es un .lnh-fold con volteo de 180° en rotateY (transición 0,8 s cubic-bezier(.22,1,.36,1)); medido: al pulsar pasa a aria-pressed=\"true\" y la matriz3d queda en rotación de 180° en eje Y",
+    "Menú desplegable .lnh-menu: posición absoluta con top calc(100 % + 10 px), min-width 300 px, sombra de tema y transición opacity .18 s + transform .22 s",
+    "Fondo del pliegue: escena SVG del héroe con viewBox 0 −120 760 760 y ~180 trazos de escritura (paths) que se dibujan al escribir",
+    "Pie de cada sección con filete de 1 px y separador vertical; contadores como «83/220» en el campo del mensaje",
+    "Flecha .lnh-use: al pasar el cursor el icono se desplaza 3 px a la derecha (declarado, no confirmado en vivo)"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 0,
+      "aSangre": 0,
+      "enCaja": 0,
+      "porSeccion": {
+        "cabecera": 0,
+        "heroe": 0,
+        "temporada": 0,
+        "salas": 0,
+        "residentes": 0,
+        "pelicula": 0,
+        "relay": 0,
+        "revista": 0,
+        "entradas": 0,
+        "preguntas": 0,
+        "contacto": 0,
+        "pie": 0
+      },
+      "proporciones": [],
+      "tratamiento": "Cero <img> medidas en la página. Todo el apoyo visual son SVG inline: la escena del robot escribiendo en el héroe (viewBox 760×760), el brazo del editor (viewBox 600×340) y las ilustraciones de las tarjetas (viewBox 350×250). Hay 75 SVG en la página y 0 canvas.",
+      "lazy": "no aplica: no hay imágenes"
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "editor en vivo",
+      "donde": "Sección write: campos GREETING (input, 268 px de ancho), MESSAGE (textarea de 220 caracteres, contador 83/220), SIGN-OFF (input), HANDWRITING (Script / Casual / Playful), INK (3 botones), CARD (selector de tarjeta), PEN PACE (Brisk / Rush)",
+      "detalle": "Los campos vienen rellenos (Dear Ana & Theo, … Warmly, June). El texto de la tarjeta se escribe en el SVG trazo a trazo y el botón REWRITE reinicia la escritura. Medido: a 300 ms de intervalo el contador sigue en 83/220 y la escena no avanza sin interacción; la escritura automática no se pudo observar en headless (no medido: motivo — el avance depende de la entrada del usuario o de un temporizador que no se activó en 900 ms de muestreo)"
+    },
+    {
+      "tipo": "volteo de tarjeta",
+      "donde": "Sección cards: cada .lnh-fold",
+      "detalle": "Clic físico en la primera tarjeta («Chalk Hello»): aria-pressed pasa a true y la rotación queda en matrix3d con scale −1 en X y en Z (180°) a los 250 ms; a los 750 ms sigue igual. Al volver a pulsar no se midió (no medido: el segundo clic no se repitió tras confirmar el estado)"
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "Cabecera a 390×844: botón .lnh-burger de 40×40 en x 354",
+      "detalle": "Clic físico: aria-expanded pasa a true y el panel .lnh-menu se muestra a pantalla completa (captura 07-mobile-menu.png) con siete grupos de enlaces (How it works, Try it, Integrations con sus cuatro subenlaces, Card shop, Pricing, Company con tres subenlaces, Sign in) y botón SIGN UP azul de ancho completo abajo. Al segundo clic aria-expanded vuelve a false. Medido: la opacidad computada leída a 80/250/500 ms seguía en 0 (no medido: la lectura de opacidad no coincide con la captura, que sí muestra el panel)"
+    },
+    {
+      "tipo": "estimador de precio",
+      "donde": "Sección price: selector «HOW MANY CARDS» (List / 50+ / 250+ / 1,000+ con -10 %, -18 %, -25 %) y casilla «Stamp and mail them for me»",
+      "detalle": "Contenido visible en el volcado de texto: POSTCARD $3.15 per card, 250 × postcard $605.00, volume discount −18 %, postage $182.50, total $787.50, y la frase «Send 750 more and every card drops to $2.94.» Cambio por clic no medido (no medido: el selector no se pulsó en la sesión)"
+    },
+    {
+      "tipo": "muestras",
+      "donde": "Sección samples: campos «Work email» y «Company (optional)» y botón SEND MY SAMPLES",
+      "detalle": "Formulario de dos campos y botón; no medido el envío (no medido: no se rellenó para no enviar datos)"
+    },
+    {
+      "tipo": "anclas",
+      "donde": "Enlaces de la cabecera (How it works, Try it, Integrations, Card shop, Pricing, Company, Sign in, Sign up) y botones WRITE YOUR FIRST CARD (→ #write)",
+      "detalle": "El botón del héroe apunta a #write y el destino existe (sección lnh-write). No se midió el resto de destinos en esta sesión."
+    }
+  ],
+  "movimiento": {
+    "tipo": "keyframes CSS y transiciones en SVG; sin librería de animación (scroll y reveals por CSS, no por JavaScript de scroll)",
+    "libreria": "ninguna medida: window.gsap, ScrollTrigger, Lenis, Motion, Swiper, three, jQuery y React son todos false. Un bundle JS (index-Cd3leMkF.js) y un CSS (index-ClvzOV66.css + bloque en línea de 30902 caracteres).",
+    "reducedMotion": "4 bloques @media (prefers-reduced-motion) en las hojas de estilo; no se midió qué sustituyen en detalle (no medido: motivo — no se activó emulación de reduced motion en esta sesión)",
+    "donde": "17 animaciones activas en reposo: 2 lnh-march (dash de trayectorias, 40 s lineal), 2 lnh-plus (trazo del +), 1 lnh-blink (cursor, 1 s), 1 lnh-scribble (3,2 s), 1 lnh-bob (bamboleo 1,6 s), 8 lnh-in (entrada de tarjetas, 0,5 s), 2 lnh-flow (flujo de tubos, 1,4 s). Tras el recorrido completo quedaron 359 lnh-draw en estado finished/running (dibujo de trazos de escritura, 25–384 ms cada uno, con retardos escalonados hasta ~5,8 s).",
+    "efectos": [
+      {
+        "que": "dibujo de trazos de escritura (lnh-draw)",
+        "disparo": "carga y al escribir",
+        "propiedad": "stroke-dashoffset 1 → 0 y opacity 0 → 1",
+        "duracionMs": "25–384 (por trazo, medido en las animaciones del volcado)",
+        "curva": "linear, both",
+        "retardoEntreMs": "escalonado: cada trazo empieza tras el anterior (de 0 a ~5800 ms)"
+      },
+      {
+        "que": "entrada de tarjetas (lnh-in)",
+        "disparo": "carga de la sección",
+        "propiedad": "opacity 0 → 1 y translateY 10 px → 0",
+        "duracionMs": 500,
+        "curva": "linear (medido), both",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "dash de trayectorias del fondo del héroe (lnh-march)",
+        "disparo": "bucle infinito",
+        "propiedad": "stroke-dashoffset 0 → −320",
+        "duracionMs": 40000,
+        "curva": "linear, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "trazo del «+» del titular (lnh-plus)",
+        "disparo": "carga",
+        "propiedad": "stroke-dashoffset → 0",
+        "duracionMs": 500,
+        "curva": "linear, forwards",
+        "retardoEntreMs": "300 y 550"
+      },
+      {
+        "que": "cursor parpadeante (lnh-blink)",
+        "disparo": "bucle infinito",
+        "propiedad": "opacity 1 → 0 al 50 %",
+        "duracionMs": 1000,
+        "curva": "linear, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "bamboleo del brazo (lnh-bob)",
+        "disparo": "bucle infinito",
+        "propiedad": "rotate 0 → −7° → 0",
+        "duracionMs": 1600,
+        "curva": "linear, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "flujo de tubos (lnh-flow)",
+        "disparo": "bucle infinito",
+        "propiedad": "stroke-dashoffset 0 → −28",
+        "duracionMs": 1400,
+        "curva": "linear, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "volteo de tarjeta (.lnh-cover)",
+        "disparo": "clic o hover",
+        "propiedad": "transform rotateY(180°)",
+        "duracionMs": 800,
+        "curva": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "menú desplegable (.lnh-menu[data-open])",
+        "disparo": "clic en el botón",
+        "propiedad": "opacity (0,18 s ease) y transform (0,22 s cubic-bezier(.22,1,.36,1))",
+        "duracionMs": "180 / 220",
+        "curva": "ease / cubic-bezier(.22,1,.36,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "sombra de la cabecera al bajar (.lnh-nav)",
+        "disparo": "scroll",
+        "propiedad": "box-shadow 0 → 0 1 px rgba(28,28,30,.12) medido a 100 px",
+        "duracionMs": 300,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "titular de sección (.lnh-how h2) entra por scroll",
+        "disparo": "scroll (IntersectionObserver o similar: no medido el mecanismo)",
+        "propiedad": "translateY 18 px → 0 y opacity 0 → 1 (medido a 2300 px: translate 0 18 px, opacity 0; a 2700 px: opacity 1 y sin translate)",
+        "duracionMs": "no medido: motivo — no se muestreó el tiempo de la transición",
+        "curva": "no medido",
+        "retardoEntreMs": 0
+      }
+    ]
+  },
+  "navegacion": {
+    "posicion": "sticky (position: sticky; top 0; z-index 40) — medido: y = 0 en 0, 100, 600, 1800, 4000 y 8000 px de scroll",
+    "alCargar": "aparece en el sitio desde el inicio, sin animación de entrada declarada (no medido: la cabecera queda fija desde la primera pantalla)",
+    "alDeslizar": "no cambia de fondo ni de altura: siempre color-mix(paper 88 %) con blur 10 px y 72 px de alto. Solo cambia la sombra: 0 px a 0 scroll → 0 1 px rgba(28,28,30,.12) a partir de ~100 px (transición 0,3 s)",
+    "seccionActiva": "no medido: no aparece aria-current ni clase de sección activa en las lecturas",
+    "hover": "declarado, no confirmado en vivo: .lnh-link:hover::after con transform scaleX(1) (subrayado que se dibuja), .lnh-icon-btn:hover con fondo var(--lnh-soft)",
+    "movil": "botón .lnh-burger de 40×40 a la derecha; abre un panel .lnh-menu a pantalla completa con siete grupos de enlaces y subenlaces, y botón SIGN UP azul abajo; se cierra con el mismo botón (aria-expanded vuelve a false). Animación del panel: opacity .18 s y transform .22 s",
+    "cta": "botón SIGN UP con fondo azul en la cabecera de escritorio (96 px de ancho) y, en móvil, a ancho completo dentro del panel; el botón Sign in es un enlace de texto sin fondo",
+    "alturaPx": 72,
+    "fondo": "color-mix(#f2f1ec 88 %, transparente) con blur 10 px",
+    "ancho": "a sangre (1440 px) en escritorio; 390 px en móvil"
+  },
+  "secciones": [
+    {
+      "nombre": "Héroe (header.lnh-hero)",
+      "alturaPx": 828,
+      "fondo": "#f2f1ec de borde a borde",
+      "contenido": "dos columnas: texto a la izquierda (h1 de dos líneas, CTA y dos líneas de nota) y escena SVG a la derecha (robot escribiendo, viewBox 0 −120 760 760 con ~75 SVG en la página)",
+      "medios": "SVG inline: escena del robot, trayectorias de fondo (dos lnh-march), tubos y piezas de la escena; cero imágenes",
+      "comportamiento": "al cargar: el «+» se traza (lnh-plus, 0,3 y 0,55 s), las trayectorias de fondo se desplazan sin fin (40 s), el brazo bambolea (1,6 s) y el cursor parpadea (1 s)",
+      "interaccion": "botón WRITE YOUR FIRST CARD → #write y la flecha SVG decorativa",
+      "textos": "h1: «Close the deal. / Then + write.» — nota: «Thank-you notes for agents and advisors. / From $2.21 a card, stamped.» — rótulo de la escena: «HOLLIS REALTY | 220 ELM AVE»",
+      "porQueFunciona": "El héroe ocupa 828 px sobre papel #f2f1ec y ni una imagen: el héroe son 75 SVG inline y un h1 de 82,08 px con tracking −2,052 en dos líneas. El «+» del titular se traza al cargar en 0,3 y 0,55 s, el brazo del robot bambolea en 1,6 s y el cursor parpadea en 1 s. La nota pone el precio antes del scroll: «From $2.21 a card, stamped.». Receta: dibujar el producto en vez de fotografiarlo."
+    },
+    {
+      "nombre": "Editor (section.lnh-write)",
+      "alturaPx": 1459,
+      "fondo": "blanco",
+      "contenido": "cabecera de rótulo «Keys in,» y h2 «ink out.» con el brazo SVG; bloque de 1209 px: columna izquierda con formulario (GREETING, MESSAGE de 220 caracteres, SIGN-OFF, HANDWRITING, INK, CARD, PEN PACE) y columna derecha con la tarjeta escrita y su tiempo estimado «about 21 s by hand»",
+      "medios": "SVG del brazo escribiendo (viewBox 600×340) y la tarjeta como SVG con 180 trazos de escritura",
+      "comportamiento": "la tarjeta se escribe trazo a trazo (lnh-draw); cambiar cualquier campo (tinta, tarjeta, letra) reinicia la escritura; medido a 300 ms sin interacción: contador 83/220 fijo",
+      "interaccion": "campos editables (inputs y textarea rellenos), selectores de letra, tinta, tarjeta y ritmo, botones REWRITE y SEND THIS NOTE",
+      "textos": "rótulo «Keys in,» — h2 «ink out.» — «Type below and watch the arm write it as you go, with a real pen on real card. Change the hand, the ink or the card and it starts a fresh one.» — botones «REWRITE» y «SEND THIS NOTE»",
+      "porQueFunciona": "El editor ocupa 1459 px, la sección más alta, porque lleva el formulario entero al lado de la tarjeta: siete controles a la izquierda, con un MESSAGE de 220 caracteres y contador 83/220, y a la derecha la tarjeta que se escribe trazo a trazo, con «about 21 s by hand» de promesa. Receta: dejar probar el producto en el primer scroll. Defecto: sin tocar un campo la escritura no avanza."
+    },
+    {
+      "nombre": "Cómo funciona (section.lnh-how)",
+      "alturaPx": 820,
+      "fondo": "#f2f1ec",
+      "contenido": "h2 de dos líneas a 60 px y subtítulo; tres pasos numerados 01 / 02 / 03 en columnas, cada uno con título y párrafo de 17 px",
+      "medios": "0 imágenes ni SVG propios en esta sección (no medido el detalle de iconos)",
+      "comportamiento": "el titular entra por scroll: translateY 18 px → 0 y opacity 0 → 1 entre 2300 y 2700 px de scroll",
+      "interaccion": "ninguna",
+      "textos": "h2 «From keyboard to mailbox.» — «Handwritten outreach that scales like email, and lands like a letter from a friend.» — 01 «You type it» / 02 «A robot writes it» / 03 «We stamp and mail it»",
+      "porQueFunciona": "La sección de cómo funciona ocupa 820 px y tres pasos 01/02/03 con título y párrafo de 17 px: el h2 de 60 entra de translateY 18 y opacidad 0 a 0 entre los 2300 y los 2700 px de recorrido, y ahí acaba todo el aparato. La sección no gasta ni una imagen ni un icono y se lee como lista corta. Receta: medida de aire para explicar en tres golpes. Defecto: deja 820 px sin un solo control."
+    },
+    {
+      "nombre": "Tarjetas (section.lnh-cards)",
+      "alturaPx": 1052,
+      "fondo": "blanco",
+      "contenido": "h2 «Cards worth keeping.» con párrafo, filtros (All, Business, Thank you, Celebration, Sympathy) y rejilla de tarjetas con portada que se voltea (ocho tarjetas visibles en la medición: Chalk Hello, Thank You Bloom, WITH GRATITUDE, Coastline, Kraft Postmark, Big Congrats, Marigold Birthday, Quiet Stem, Welcome Sun)",
+      "medios": "ilustración SVG por tarjeta (viewBox 350×250) y dorso con texto; cero imágenes",
+      "comportamiento": "las tarjetas entran con lnh-in (0,5 s, translateY 10 px → 0); al pulsar una se voltea 180° en 0,8 s",
+      "interaccion": "volteo al clic (medido) y al pasar el cursor (declarado, no confirmado en vivo); filtros por categoría",
+      "textos": "h2 «Cards worth keeping.» — «Printed on heavy, uncoated stock that takes ink the way a pen expects. Hover or tap a card to turn it over.» — precio «from $2.21» y «Write on this card» en cada tarjeta",
+      "porQueFunciona": "Las tarjetas ocupan 1052 px con ocho tarjetas y cinco filtros de categoría. Cada tarjeta entra con lnh-in de 0,5 s desde translateY 10 y al pulsarla gira 180° en rotateY con 0,8 s y curva (.22,1,.36,1), confirmado en aria-pressed y en la matriz 3D. El dorso lleva contenido y el precio vive en cada tarjeta, «from $2.21». Receta: voltear para enseñar y no para adornar. Defecto: el filtrado no se midió."
+    },
+    {
+      "nombre": "Integraciones (section.lnh-int)",
+      "alturaPx": 898,
+      "fondo": "#f2f1ec",
+      "contenido": "dos columnas (minmax 0,9fr / 1,1fr): a la izquierda selector de disparador (A deal closes, A first order ships, A five-star review lands, You upload a list, You make one call) con su fuente (Your CRM, Your storefront, Your reviews, A spreadsheet, The API); a la derecha la demostración en tres nodos: YOUR CRM → PENPAL → MAILBOX con una nota de ejemplo «Hi Jordan…»",
+      "medios": "0 imágenes; diagrama tipográfico y tarjeta de muestra en texto",
+      "comportamiento": "no medido: no se cambió el disparador en la sesión",
+      "interaccion": "selector de disparador (no medido el cambio de estado)",
+      "textos": "h2 «Send from the tools you already use.» — «Pick a trigger and a template once. Every time it fires, a robot picks up a pen.» — «Merge fields fill in for every recipient. Written the same day, mailed within 24 hours.»",
+      "porQueFunciona": "Las integraciones ocupan 898 px en dos columnas de 0,9fr y 1,1fr: a la izquierda cinco disparadores con su origen, y a la derecha el diagrama en tres nodos, YOUR CRM → PENPAL → MAILBOX, con una nota de ejemplo encima. La idea se lee de un vistazo y no hay una sola imagen. Receta: la idea se lee de un vistazo sin una imagen. Defecto: el selector no se cambió y no consta que responda."
+    },
+    {
+      "nombre": "Precio (section.lnh-price)",
+      "alturaPx": 921,
+      "fondo": "blanco",
+      "contenido": "h2 «Price it out.» y subtítulo; tres formatos (Postcard 4×6 in $2.95, Flat card 5×7 in $3.45, Folded card 5×7 in $4.15); selector de volumen (1+ / 50+ / 250+ / 1,000+ con −10 %, −18 %, −25 %); estimador a la derecha con total",
+      "medios": "0 imágenes",
+      "comportamiento": "el estimador muestra el total en vivo al cambiar cantidad (no medido el cambio por clic)",
+      "interaccion": "selector de volumen, casilla de franqueo y formato de tarjeta (no medido el cambio de estado)",
+      "textos": "h2 «Price it out.» — «Pay per card, with no subscription. The more you send, the less each one costs.» — estimador: POSTCARD $3.15 per card, 250 × postcard $605.00, volume discount −18 %, postage $182.50, total $787.50 — «Send 750 more and every card drops to $2.94.» — CTA «WRITE YOUR FIRST CARD»",
+      "porQueFunciona": "El precio ocupa 921 px con tres formatos y un selector de volumen de cuatro tramos, 1+, 50+, 250+ y 1.000+, con −10, −18 y −25 %. El estimador escribe la cuenta entera: POSTCARD $3.15 per card, 250 × postcard $605.00, discount −18 %, postage $182.50, total $787.50, y remata con «Send 750 more and every card drops to $2.94.». Receta: enseñar el descuento como suma. Defecto: el recálculo no se midió."
+    },
+    {
+      "nombre": "Testimonios (section.lnh-quotes)",
+      "alturaPx": 792,
+      "fondo": "#f2f1ec",
+      "contenido": "h2 «Notes from our customers.» y cuatro testimonios en cuadrícula con cita, nombre, cargo y empresa",
+      "medios": "0 imágenes ni logos de cliente",
+      "comportamiento": "no medido: sin animación declarada en la lectura",
+      "interaccion": "ninguna",
+      "textos": "h2 «Notes from our customers.» — «Our reply rate tripled the month we switched to handwritten notes.» (Dana Whitfield, Head of Sales, Brightline Realty) — «Repeat purchases are up a third» (Owen Park, Founder, Field & Fennel) — «Four hundred donor thank-yous used to take us two weeks.» (Priya Raman, Development Director, Riverbend) — «Nobody believes a robot wrote it.» (Marcus Bell, Independent Financial Advisor)",
+      "porQueFunciona": "Los testimonios ocupan 792 px con cuatro citas que llevan nombre, cargo y empresa, de Dana Whitfield en Brightline Realty a Marcus Bell pasando por Owen Park y Priya Raman. Ni un logo, ni una captura, ni un enlace: el peso lo lleva la atribución y no la imagen. Las frases son de resultado, «our reply rate tripled» o «repeat purchases are up a third», y ninguna tiene fuente. Receta: la atribución y no la imagen. Defecto: cifras sin fuente."
+    },
+    {
+      "nombre": "Preguntas (section.lnh-faq)",
+      "alturaPx": 804,
+      "fondo": "blanco",
+      "contenido": "h2 «Questions, answered by hand.» con subtítulo «Still not sure? Ask us for three free samples.» y lista de siete preguntas con respuesta visible",
+      "medios": "0 imágenes",
+      "comportamiento": "no medido el comportamiento de apertura (no medido: las respuestas aparecen como texto visible en el volcado; no se pulsó ninguna)",
+      "interaccion": "no medido: no se comprobó si son acordeón o lista fija",
+      "textos": "h2 «Questions, answered by hand.» — preguntas: «Is it really written with a pen?», «Can the notes be in my own handwriting?», «How fast do notes go out?», «Can I send hundreds at once?», «What does it cost?», «Do you connect to my CRM or store?» — respuesta de ejemplo: «Yes. Every note is written by a robot holding a real ballpoint or gel pen, on real card stock.»",
+      "porQueFunciona": "Las preguntas ocupan 804 px con siete preguntas y la respuesta a la vista, sin acordeón medido. El subtítulo «Still not sure? Ask us for three free samples.» convierte el bloque en salida comercial en vez de callejón, y la primera respuesta es concreta hasta el detalle incómodo: escrita por un robot con bolígrafo real sobre cartulina real. Receta: responder con lo que asusta. Defecto: no consta que se puedan plegar."
+    },
+    {
+      "nombre": "Muestras (section.lnh-samples)",
+      "alturaPx": 773,
+      "fondo": "#23272b (gris carbón, banda oscura)",
+      "contenido": "h2 «See the ink before you buy.» con subtítulo «Three sample cards in your mailbox, written by the robots in your choice of hand.» y formulario de correo de trabajo y empresa (opcional) con botón SEND MY SAMPLES",
+      "medios": "0 imágenes ni SVG",
+      "comportamiento": "no medido",
+      "interaccion": "formulario de dos campos y botón; no se envió",
+      "textos": "h2 «See the ink before you buy.» — «Three sample cards in your mailbox, written by the robots in your choice of hand.» — campos «Work email», «Company (optional)» — botón «SEND MY SAMPLES»",
+      "porQueFunciona": "Las muestras ocupan 773 px sobre #23272b, la única banda oscura de la página y por tanto el único contraste que separa la captación del resto del documento. El h2 «See the ink before you buy.» y un formulario de dos campos, correo de trabajo y empresa opcional, piden lo mínimo antes de dar la prueba física, y SEND MY SAMPLES cierra la frase. Receta: cambiar la descarga por el objeto. Defecto: el envío no se probó."
+    },
+    {
+      "nombre": "Pie (footer.lnh-foot)",
+      "alturaPx": 351,
+      "fondo": "#f2f1ec",
+      "contenido": "cierre de marca «The robots hold the pens. You keep the credit.» y cuatro columnas de enlaces (PRODUCT, COMPANY, HELP) más la barra legal",
+      "medios": "0 imágenes",
+      "comportamiento": "estático, sin animación medida",
+      "interaccion": "enlaces: Features, Cards, Integrations, Pricing, Customer notes, Careers, Press, Questions, Free samples, Contact",
+      "textos": "«The robots hold the pens. You keep the credit.» — «© 2026 Penpal» — «Every note on this page was written stroke by stroke.»",
+      "porQueFunciona": "El pie mide 351 px, el bloque más corto, y aun así el que cierra la idea: «The robots hold the pens. You keep the credit.» pegado a un cuarto CTA, WRITE YOUR FIRST CARD, y debajo cuatro columnas de enlaces con sus rótulos. La barra legal añade «Every note on this page was written stroke by stroke», la única promesa del pie. Receta: el pie cierra la idea con el último CTA. Defecto: la promesa no se verificó."
+    }
+  ],
+  "defectos": [
+    "El menú móvil se lee con opacidad 0 y visibility hidden en las tres lecturas tras el clic, aunque la captura muestra el panel completo: el estado computado no coincide con el visual (no medido: causa; se anota la discrepancia)",
+    "El texto del pie dice «Every note on this page was written stroke by stroke», pero la escritura automática del héroe y del editor no se observó avanzar en 300 ms sin interacción; la promesa de escritura en vivo depende de que el visitante interactúe",
+    "La barra de testimonios no lleva logos ni cifras verificables: las frases de resultado («reply rate tripled», «repeat purchases up a third») no tienen fuente en la página",
+    "Doble CTA de idioma en la cabecera: «Sign in» como enlace de texto y «Sign up» como botón, con la misma acción de alta en el móvil (SIGN UP abajo)"
+  ],
+  "queNosFalta": [
+    "Un editor real dentro del primer pliegue: el formulario de texto que dibuja la tarjeta trazo a trazo, con contador y botón de reescritura (nuestro generador no tiene interacciones)",
+    "Tarjetas que se voltean al pulsar con transformación 3D rotateY 180° y dorso con contenido (nuestro generador solo tiene hover)",
+    "Estimador de precio con cambio en vivo: selector de volumen que recalcula total y descuento",
+    "Escena SVG animada con trazos que se dibujan (cientos de paths con stroke-dashoffset escalonado) — no tenemos motor de trazo de escritura",
+    "Menú móvil a pantalla completa con subenlaces agrupados y botón de alta anclado abajo",
+    "Ilustración de fondo con trayectorias que se desplazan en bucle (stroke-dashoffset infinito de 40 s)"
+  ]
+}

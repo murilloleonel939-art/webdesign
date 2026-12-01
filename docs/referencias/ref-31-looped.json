@@ -1,0 +1,233 @@
+{
+  "slug": "looped",
+  "url": "https://es.squarespace.com/plantillas/looped-fluid-demo-es",
+  "capturada": true,
+  "valoresMedidos": "Medido en vivo el 30-nov-2026 sobre la URL real de la demo, https://looped-fluid-demo-es.squarespace.com/ (la URL de la cola, https://es.squarespace.com/plantillas/looped-fluid-demo-es, es el envoltorio de squarespace.com). Escritorio 1440×900: 6.563 px de página (scrollHeight tras cargar todo; en la primera medición, con las imágenes perezosas aún sin cargar, marcaba 6.616). Móvil 390×844: 5.473 px de página. Chromium headless 1255 (Chrome/159.0.8154.6) por CDP directo con el WebSocket global de Node 24 (Target.createTarget + attachToTarget flatten) y perfil /tmp/ref-looped-perfil; barrido con scripts/matar-chrome.mjs antes y después. Badge «Crea un sitio como este» excluido: fixed, 281×76 px, en (1148,813)–(1429,889), a 11 px del borde inferior. No apareció ningún aviso de cookies: 0 elementos con texto Aceptar/consentimiento por encima de 0 px. La página no tiene H1 (0 elementos h1) ni en escritorio ni en móvil. Scripts de medición en /tmp/looped-med/*.mjs (paso1, paso2, paso3, nav-esc, dinamica, fade, anim, extras, movil, movil2, cta-rm, det, det2, peso, bytes). 20 capturas de viewport (10 por tamaño, en .capturas/20261130-ref-31-looped/), ninguna mayor de 1440×900 ni de 4000 px de lado. El hover está declarado en la hoja de estilos, no confirmado en vivo: dispatchMouseEvent mouseMoved sobre «Reservar ahora» y sobre el enlace «Citas» no cambió ningún valor computado.",
+  "tipoDePagina": "sitio de una sola página de un salón de belleza especializado en cabello rizado (Looped), plantilla de Squarespace 7.1 con editor Fluid Engine, versión española de la demo. 6.563 px de escritorio y 5.473 px de móvil, con cabecera absoluta sobre un héroe fotográfico a sangre, tres bloques de contenido (presentación con servicios en acordeón, cita del fundador y visita con calendario de citas incrustado) y pie oscuro. Vende servicios con reserva de cita y enlaza a una tienda en /shop, pero no hay ficha de producto ni precios en la página.",
+  "funcion": {
+    "informar": "medio: un párrafo de presentación de 480 px (dos líneas a 17 px), cuatro servicios en acordeón cerrado («Cortes de cabello rizado», «Consultas sobre hidratación», «Productos originales para el cuidado del cabello», «Estilismo para eventos y editorial») y una dirección de ejemplo con correo en el héroe. No hay horarios, precios ni duración de los servicios.",
+    "captar": "fuerte: el CTA «Reservar ahora» (botón pastilla de 522×61 px, fondo rgb(162,182,162)) está en el primer bloque de contenido, a 1.397 px del top, y la sección «¡Visítanos!» incrusta el calendario de Acuity en un iframe de 571×680 px. El enlace «Citas» aparece en la cabecera, en el menú móvil y en el pie.",
+    "mostrar": "medio: ocho fotografías de contenido (474×561, 570×619, 377×418, 474×525, 231×275, 377×418, 377×525 y 278×382 px) más una foto de fondo de héroe a sangre (1440×769). Ninguna galería, ningún carrusel y ningún vídeo: la imagen se usa como ambiente, no como catálogo.",
+    "vender": "débil: no hay precios, ni ficha de producto, ni carrito con contenido («Carrito (0)»). El enlace «Tienda» (/shop) y el carrito existen en la cabecera y en el pie, pero la página no vende nada por sí misma: todo pasa por el calendario de citas."
+  },
+  "textos": {
+    "titular": "Rizos definidos sin estrés",
+    "gancho": "Titular en H2 de 93,5 px (la página no tiene ningún H1) a 1.068 px del top, en la columna derecha (x=726, 570 px de ancho). Le sigue el párrafo «Looped es un salón especializado en el cabello que se riza, forma espirales, se ondea, se arremolina y forma bucles.» a 17 px, en dos líneas de 480 px.",
+    "ctas": [
+      "Reservar ahora (CTA del primer bloque, pastilla de 522×61 px, fondo rgb(162,182,162), tinta rgb(35,31,31), radio 300 px) → /appointments; pulsado en vivo y lleva a «Citas — Looped»",
+      "Citas (cabecera, menú móvil y pie) → /appointments",
+      "Tienda (cabecera, menú móvil y pie) → /shop",
+      "Carrito (0) (cabecera, texto, no botón) → /cart",
+      "«Seleccionar cita» dentro del iframe del calendario de Acuity (no se puede pulsar desde fuera: es otro origen)"
+    ],
+    "pruebaSocial": "una cita del fundador, «\"No domamos los rizos; los liberamos\". — Chase Nevins, fundador», en H3 de 51 px sobre el verde oscuro. No hay testimonios de clientas, ni logotipos, ni número de reseñas: el aval es la voz del propio dueño.",
+    "cierre": "«¡Visítanos!» en H2 de 93,5 px con el subtítulo «¡Comunícate con nosotros y da vida a tus rizos!» sobre terracota y el calendario de citas incrustado; el pie cierra con los enlaces «Citas» y «Tienda» en salvia y el logotipo «Looped» en grande (571×168 px)."
+  },
+  "sectores": [
+    "belleza",
+    "servicios",
+    "comercio-local"
+  ],
+  "sectoresMotivo": "Salón de peluquería especializado en cabello rizado: vende un servicio presencial y lo cobra por cita, no por catálogo. Se asigna «belleza» por el oficio y las fotos de producto (crema, peine, frasco), «servicios» porque la conversión es reservar una cita y el calendario de Acuity es el corazón de la sección «¡Visítanos!», y «comercio-local» porque la dirección física y el teléfono están en el héroe y toda la página empuja a ir o a reservar. No se asigna «tienda»: hay enlace a /shop y carrito, pero la página no muestra ni un producto con precio.",
+  "composicion": {
+    "patron": "héroe fotográfico a sangre con cabecera absoluta encima, alternancia de fondos planos (crema → verde oscuro → terracota → casi negro) y bloques asimétricos de retícula Fluid Engine con fotos de esquinas redondeadas (40 px) montadas a distinto nivel. Un CTA pastilla arriba, un acordeón de servicios y el calendario incrustado como cierre.",
+    "secciones": [
+      "Cabecera: absolute, 1440×184 px, fondo transparente, logotipo «Looped» como imagen de 390×115 px centrada en x=526 y a la altura de la vista; «Citas» y «Tienda» a 17 px en salvia a la izquierda (x=144 y x=219) y «Carrito (0)» a la derecha (x=1218).",
+      "Héroe: 769 px a sangre con foto de fondo (1440×682 natural, recorte cover) sobre rgb(49,56,50); solo lleva la dirección «123 Calle de ejemplo; Nueva York, NY 12345» y «correo@ejemplo.com» en crema, centrados al pie.",
+      "Presentación y servicios: 1.940 px en crema rgb(249,235,204); foto de 474×561 px a la izquierda (x=144), H2 de 93,5 px en tres líneas a la derecha (x=726), párrafo de dos líneas y CTA «Reservar ahora» de 522×61 px; debajo, H2 «Servicios» a 93,5 px sobre x=144 y cuatro filas de acordeón de 474×82 px.",
+      "Cita del fundador: 1.931 px en verde oscuro rgb(49,56,50); H3 de 51 px en crema a x=338 (764 px) y tres fotos escalonadas de 474×525, 231×275 y 377×418 px que se cruzan con el texto.",
+      "¡Visítanos!: 1.445 px en terracota rgb(184,105,61); H2 de 93,5 px y subtítulo de 17 px en crema, calendario de Acuity en iframe de 571×680 px y dos fotos más, una de ellas (278×382) sangrando por el borde izquierdo.",
+      "Pie: 477 px en casi negro rgb(35,31,31); enlaces «Citas» y «Tienda» a 15,27 px en salvia subrayados y logotipo «Looped» de 571×168 px abajo a la izquierda."
+    ],
+    "resumen": "6 bloques (cabecera, cuatro secciones y pie) en 6.563 px de escritorio y 5.473 de móvil; los bloques de contenido miden 769, 1.940, 1.931 y 1.445 px, así que la página respira más que una landing de recetas: es una plantilla de salón donde cada bloque es un cambio de color a pantalla completa. No hay precios, ni testimonios, ni carrusel."
+  },
+  "reticula": {
+    "columnas": "retícula Fluid Engine de 26 columnas. En el héroe las columnas computan 144 px + 24 columnas de 48 px + 144 px = 1.440 px exactos; en los bloques de contenido el primer carril mide 133 px y las columnas interiores 37,45 px. El contenido se alinea en franjas medidas: x=144 y x=726 en el bloque crema (foto a la izquierda, texto a la derecha), x=144 y x=919 en el verde oscuro, x=144 y x=435 en terracota; las fotos se salen a propósito de la franja (una empieza en x=0 y otra en x=629).",
+    "margenPx": "144 px a cada lado en escritorio: el contenido va de x=144 a x=1296, o sea 1.152 px de ancho (1.440 − 2×144). En móvil, 23 px: titulares y párrafos a x=23 con 343 px de ancho, y el cuerpo del texto a 16 px.",
+    "medidaCh": "párrafos a 17 px de «aktiv-grotesk» con interlineado de 20,4 px: 480 px ÷ 8,9 px por carácter ≈ 54 caracteres por línea (dos líneas); el párrafo de los servicios, 474 px ÷ 8,9 ≈ 53 caracteres (cuatro líneas); el de la cita no se mide (es un H3). En móvil: 343 px ÷ 8,6 ≈ 40 caracteres por línea a 16 px. Medido con el ancho real del texto sobre canvas y el rectángulo del párrafo.",
+    "densidad": "baja: bloques de 769 a 1.940 px con muy poco texto (dos párrafos en toda la página) y mucha foto. La página es un escaparate, no un folleto."
+  },
+  "tipografia": {
+    "familias": [
+      "Titulares (H2 y H3): Poppins 700 medido, con letter-spacing negativo (−4,675 px en H2 y −2,55 px en H3). Declarada y cargada una sola instancia de Poppins 700; otras cinco declaraciones de Poppins figuran como unloaded.",
+      "Cuerpo y navegación: aktiv-grotesk a peso 500 en 58 elementos (17 px/20,4 px), con aktiv-grotesk 700 también cargada. Es la familia del párrafo, del menú, del botón y de los enlaces del pie.",
+      "halyard-display (300 y 700) y Clarkson (4 elementos) aparecen cargadas y usadas en una minoría de nodos; squarespace-ui-font y social-icon-font declaradas y sin cargar."
+    ],
+    "escala": "H2 de 93,5 px con interlineado 92,0 px y letter-spacing −4,675 px (tres titulares); H3 de 51 px/56,3 px y −2,55 px (la cita); cuerpo 17 px/20,4 px; enlaces del pie 15,272 px/18,33 px. En móvil: H2 de 61,576 px/60,59 px y −3,079 px, H3 de 36,256 px/40,03 px y −1,813 px, cuerpo 16 px/19,2 px.",
+    "contraste": "ratios calculados con la fórmula WCAG sobre los colores computados: crema rgb(249,235,204) sobre verde rgb(49,56,50) 10,21:1; verde sobre crema 10,21:1; crema sobre el casi negro rgb(35,31,31) 13,81:1; tinta rgb(35,31,31) sobre el botón salvia rgb(162,182,162) 7,57:1; salvia sobre casi negro 7,57:1. El único par flojo es el de la sección terracota: crema sobre rgb(184,105,61) da 3,47:1, que pasa para el H2 de 93,5 px (texto grande) pero no llega al 4,5:1 que pide el subtítulo de 17 px."
+  },
+  "color": {
+    "fondo": "reparto medido por bloque con getComputedStyle del .section-background real: héroe rgb(49,56,50) (#313832) debajo de la foto de fondo; presentación y servicios rgb(249,235,204) (#f9ebcc, crema); cita del fundador rgb(49,56,50) (#313832, verde oscuro, el mismo del héroe); «¡Visítanos!» rgb(184,105,61) (#b8693d, terracota); pie rgb(35,31,31) (#231f1f, casi negro). El body computa rgb(249,235,204), así que la crema es el papel por defecto y cada bloque pinta su color encima.",
+    "tinta": "tinta oscura rgb(49,56,50) sobre crema (titulares) y rgb(35,31,31) en párrafos, botones y menú; tinta clara rgb(249,235,204) sobre verde oscuro, terracota y casi negro. Los enlaces del pie y del menú móvil van en salvia rgb(162,182,162).",
+    "acentos": "un solo acento real: el verde salvia rgb(162,182,162) (#a2b6a2), que se usa en el botón «Reservar ahora», en el enlace «Saltar al contenido», en el fondo del menú móvil y en los enlaces del pie. No hay más color de acento medido; el resto son los tres colores de bloque."
+  },
+  "detalle": [
+    "Las fotos llevan esquinas de 40 px de radio: no está en el img (computa 0 px) sino en el contenedor .fluid-image-container, con border-radius 40 px y overflow hidden. Es el detalle que más define el tono de la plantilla y el que más se copia mal.",
+    "La cita del fundador se monta encima de la foto: el H3 de 51 px empieza a 2.838 px y la imagen de 474×525 px a 3.212 px, así que el texto se apoya en el borde superior de la foto en vez de ir al lado.",
+    "Los titulares no aparecen de golpe: entran con clase preSlide y, al llegar a la vista, reciben slideIn y se animan 600 ms (opacidad de 0 a 1 y translateY de 82,8 px a 0) con un retardo de unos 153 ms. Las fotos suben 168 px y el contenedor del botón 18 px.",
+    "El héroe no tiene titular de texto: el peso lo lleva el logotipo «Looped» como imagen de 390×115 px (natural 904×266) y el único texto es la dirección de ejemplo y el correo, en crema y centrados al pie de la foto.",
+    "El acordeón de servicios abre en 120 ms sin transición visible (la fila pasa de 84 a 175 px de alto) y alterna aria-expanded entre false y true; el contenido abierto es «Corte en seco para mantener el patrón natural de tus rizos, mejorar la definición y crear la silueta que quieres.».",
+    "El calendario no es un formulario propio: es un iframe de 571×680 px del dominio squarespace-example-es.as.me (Acuity) con la tarjeta blanca «Seleccionar cita» y «VERIFICAR EL SALDO DEL CÓDIGO» dentro.",
+    "Una de las fotos de terracota sangra por el borde izquierdo (x=0, 278×382 px): el bloque no respeta el margen de 144 px a propósito, y en móvil ese desbordamiento no existe (scrollWidth 390 = clientWidth)."
+  ],
+  "medios": {
+    "videos": "ninguno: 0 elementos video y 0 fondos de vídeo en .section-background. La plantilla carga image-effect-liquid.js, image-effect-refracted-lines.js, image-effect-parallax.js y image-effect-film-grain.js, pero no hay ni canvas ni vídeo aplicado.",
+    "imagenes": {
+      "total": 13,
+      "fondoDeSeccion": "1 imagen de fondo, solo en el héroe: Looped-hero.jpg servida a 1500w (natural 1440×682), recortada a 1440×769 con object-fit cover y alt vacío.",
+      "contenido": "9 imágenes de contenido con alt vacío (portrait-03, Portrait-07, still-02, portrait-04, portrait-05, still-01, portrait-06, portrait-02 y el logotipo verde del pie Looped_Green.png), más 2 con alt «Looped» (el logotipo del héroe, duplicado desktop/móvil) y 1 con alt «Squarespace» (el icono del badge, que se excluye). Total: 10 de 13 sin texto alternativo.",
+      "carga": "las 13 cargan al recorrer la página entera en escritorio y en móvil (13 de 13 con naturalWidth > 0). Cinco arrancan con loading=lazy y naturalWidth 0 hasta que se baja.",
+      "peso": "1.387 KB de imágenes medidas con los bytes reales de los 11 archivos únicos: Looped-Portrait-07.jpg a 1500w 417 KB, still-02 a 1500w 375 KB, portrait-03 a 1500w 308 KB, Looped-hero.jpg a 1500w 101 KB, portrait-02 a 500w 85 KB (webp), portrait-05 32 KB, Looped_Green.png a 750w 23 KB, el logotipo PNG 15 KB y tres webp pequeños de 9–14 KB. Cuatro JPEG de 1500w suman 1.201 KB de los 1.387 totales."
+    },
+    "gifs": "ninguno detectado.",
+    "svg": "2 elementos svg, ambos de 0×0 px (el icono del carrito y el del badge). El logotipo del héroe y el del pie son imágenes raster (PNG/WebP), no vectores.",
+    "canvas": "0 elementos canvas en escritorio y en móvil.",
+    "carruseles": "ninguno: 0 nodos con .user-items-list-carousel, .sqs-gallery ni [data-gallery]; no hay diapositivas que avanzar ni autoplay que medir.",
+    "lightbox": "no hay galería ni lightbox en la página.",
+    "iframes": "1 iframe: el calendario de Acuity (https://squarespace-example-es.as.me/schedule.php?owner=…) de 571×680 px en la sección «¡Visítanos!», con fondo blanco propio.",
+    "peso": "84 recursos y 7.886 KB ya decodificados: 4.820 KB de JavaScript, 1.791 KB de hojas de estilo declaradas, 1.017 KB de imágenes y 258 KB de CSS suelto. Los cinco archivos más pesados son site.css?nocustom=true (1.259 KB), common-fae8d645b873c2f1-min.es-419.js (962 KB), common-vendors-d02a279bfbe62cc1 (824 KB), extract-css-moment-js-vendor (778 KB) y commerce-191629398a393260-min (700 KB). El tamaño transferido no se puede leer con exactitud porque las respuestas de imagen son de otro origen y van sin Timing-Allow-Origin (transferSize 0)."
+  },
+  "interaccion": [
+    {
+      "tipo": "acordeón de servicios",
+      "donde": "bloque crema, x=144, cuatro filas de 474×82 px desde 1.868 px",
+      "detalle": "pulsado en vivo con clic físico: la primera fila pasa de 84 a 175 px en 120 ms (sin transición apreciable) y aria-expanded pasa de false a true; el botón lleva aria-controls a dropdown-…-1. El panel abierto muestra el texto del servicio. Los otros tres siguen cerrados y no se abren solos."
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "390 px, botón de 47×37 px en (47,42)",
+      "detalle": "abre una cortina a pantalla completa (.header-menu con .header-menu-bg theme-bg--primary en salvia rgb(162,182,162), 390×844) que aparece por opacidad: 0,149 a 0 ms, 0,718 a 90, 0,942 a 180, 0,999 a 270 y 1 a 360 ms. Cierra con un segundo clic en el mismo botón (opacidad 1 → 0 y visibility hidden en 100 ms) y también con Escape. El botón no tiene aria-expanded, aria-controls ni aria-label: el estado del menú no se anuncia."
+    },
+    {
+      "tipo": "CTA de reserva",
+      "donde": "primer bloque, botón pastilla de 522×61 px",
+      "detalle": "pulsado en vivo: navega a /appointments y la pestaña pasa a «Citas — Looped» (carga completa, sin 404). El mismo destino tienen «Citas» de la cabecera, del menú móvil y del pie."
+    },
+    {
+      "tipo": "calendario incrustado",
+      "donde": "sección «¡Visítanos!», iframe de 571×680 px",
+      "detalle": "el widget de Acuity (squarespace-example-es.as.me) se carga dentro de un iframe blanco con «Seleccionar cita» y «VERIFICAR EL SALDO DEL CÓDIGO». No se puede pulsar desde fuera: es otro origen y quedaría fuera de la medición de esta ficha."
+    },
+    {
+      "tipo": "enlaces de tienda y carrito",
+      "donde": "cabecera y pie",
+      "detalle": "«Tienda» apunta a /shop y «Carrito (0)» a /cart con el contador a 0. Comprobados los href y el destino completo (https://looped-fluid-demo-es.squarespace.com/shop y /cart); no se navegó a ellos para no salir de la medición."
+    }
+  ],
+  "movimiento": {
+    "tipo": "entrada por scroll: cada titular y cada foto arranca con clase preSlide/preFade (opacidad 0) y, al entrar en la vista, recibe slideIn y se anima 600 ms con curva ease y fill backwards. No hay animaciones autónomas, ni bucles, ni parallax, ni movimiento ligado al scroll más allá de esa entrada.",
+    "videos": "ninguno.",
+    "cabecera": "absolute: se va con la página y no cambia de fondo, altura, sombra ni blur en y=0, 100, 600, 3.308 y 5.716 (su top pasa a −100, −600, −3.308 y −5.716, es decir, desaparece sin más). Al volver a subir tampoco reaparece nada.",
+    "animacionesCSS": "al entrar un bloque en la vista se ejecutan 9 animaciones a la vez (document.getAnimations()): opacidad y transform del H2 preSlide (translateY de 82,8 a 0 px), del párrafo preFade, del .fluid-image-animation-wrapper (168,4 px) y del .sqs-block-button-container (18,2 px). Todas de 600 ms, iteración 1, curva ease y fill backwards, con retardos escalonados de 153 a 195 ms. En reposo la página tiene 0 animaciones.",
+    "keyframesDeclarados": "1 solo @keyframes declarado y en uso: fonts-loading. El resto del movimiento son transiciones y animaciones por clase (slideIn, fadeIn), no keyframes propios de la plantilla.",
+    "reducedMotion": "no se respeta (medido): con prefers-reduced-motion: reduce emulado y la página recargada, matchMedia devuelve true, quedan 43 nodos con .preFade y, al entrar en la vista, se siguen disparando 8 animaciones de 600 ms; los H2 siguen a opacidad 0 hasta que el JS les pone slideIn.",
+    "hover": "declarado, no confirmado en vivo: la hoja tiene reglas :hover, pero dispatchMouseEvent mouseMoved sobre «Reservar ahora» y sobre «Citas» dejó fondo (rgb(162,182,162)), tinta (rgb(35,31,31)), color de enlace y opacidad idénticos antes y después.",
+    "fotogramas": "ocho muestras a 120 ms con la página quieta, arriba y a 2.000 px: ninguna posición, opacidad ni transform cambia y getAnimations() devuelve 0 en todas. El fondo del héroe no hace parallax: su top relativo es 0, −200, −400 y −700 px en y=0, 200, 400 y 700, con transform none y background-position 0% 0%, aunque la plantilla cargue image-effect-parallax.js.",
+    "transiciones": "duraciones y curvas medidas en los elementos con transición: 0,1 s opacidad linear; 0,4 s opacidad cubic-bezier(0.4,0,0.2,1); 0,25 s opacidad cubic-bezier(0.4,0,0.2,1); 0,25 s transform ease; 0,3 s opacidad ease-in y ease; 0,6 s transform/opacidad ease y cubic-bezier(0.4,0,0.2,1); 0,3 s con 0,14 s en background/padding/transform ease-in-out; y 0,25 s en transform+width con cubic-bezier(0.2,0.6,0.3,1)."
+  },
+  "navegacion": {
+    "posicion": "absolute, no sticky ni fixed: la cabecera se queda en la página y desaparece con el scroll. Medido: en y=0 su top es 0; en y=100, top −100; en y=600, top −600; en 3.308, top −3.308; en 5.716, top −5.716. z-index 10, encima del héroe.",
+    "alCargar": "entra con la página sobre el héroe, transparente y sin fondo propio; los elementos del menú llevan clase «preSlide slideIn», así que aparecen con la misma animación de entrada de 600 ms que el resto (opacidad + translateY). No hay barra de anuncios ni color de carga.",
+    "alDeslizar": "no cambia nada: en y=0, 100, 600, 3.308 y 5.716 el fondo sigue siendo rgba(0,0,0,0), la altura 184 px, sin sombra (boxShadow none), sin backdrop-filter, con el mismo logotipo de 390×115 px y los mismos colores de enlace. Al volver a subir, idéntico: no hay cabecera que reaparezca.",
+    "seccionActiva": "no hay marcado de sección activa: ningún enlace recibe clase active ni aria-current al bajar por la página.",
+    "hover": "declarado, no confirmado en vivo: con el ratón encima de «Citas» (dispatchMouseEvent mouseMoved) el color sigue en rgb(49,56,50), sin subrayado y con opacidad 1, igual que antes de moverlo.",
+    "movil": "en 390 px la cabecera mide 84 px y solo quedan el botón de hamburguesa (47×37 px, dos líneas, en 47,42), el logotipo centrado (imagen de 119 px de ancho, la única visible de las dos que hay en el DOM) y «(0)» del carrito en salvia a la derecha. El botón abre una cortina a pantalla completa: .header-menu con .header-menu-bg theme-bg--primary en salvia rgb(162,182,162), 390×844, entrada por opacidad en ~360 ms; dentro, «Citas» y «Tienda» a 33,15 px en tinta rgb(35,31,31). Cierra con un segundo clic (100 ms a invisible) y con Escape. Cuidado con el doble botón: el de .header-display-desktop mide 0×0 y el clic se pierde; hay que usar el visible, el de .header-display-mobile.",
+    "cta": "no tiene botón propio en la cabecera: «Carrito (0)» es un enlace de texto a /cart y los otros dos enlaces son «Citas» (/appointments) y «Tienda» (/shop). El CTA con forma de botón («Reservar ahora», pastilla salvia) vive en el cuerpo, a 1.397 px.",
+    "alturaPx": 184,
+    "fondo": "transparente, rgba(0,0,0,0), incluso al bajar; no hay cambio a color ni a blur",
+    "ancho": "a sangre: 1.440 px de ancho en escritorio y 390 en móvil"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 184,
+      "fondo": "transparente, rgba(0,0,0,0), absolute sobre el héroe (top 0, z-index 10); no pinta nada y deja ver la foto de detrás",
+      "contenido": "logotipo «Looped» como imagen de 390×115 px (natural 904×266) centrado en x=526; «Citas» (x=144) y «Tienda» (x=219) a 17 px en salvia rgb(249,235,204); «Carrito (0)» a 17 px a la derecha (x=1218); enlace «Saltar al contenido» fuera de pantalla (x=−15272) que sí es un botón pastilla de 225×47 px",
+      "medios": "2 imágenes de logotipo (la de escritorio de 390×115 y una copia de 0×0 para móvil); ningún icono svg visible",
+      "comportamiento": "absolute: se desplaza con la página y desaparece al bajar; sin cambio de fondo, altura ni sombra en ningún punto del recorrido",
+      "interaccion": "enlaces simples: Citas → /appointments, Tienda → /shop, Carrito → /cart. Hover declarado, no confirmado en vivo",
+      "textos": "Looped (imagen); Citas; Tienda; Carrito (0); Saltar al contenido",
+      "porQueFunciona": "184 px transparentes con el logotipo como imagen de 390×115 px centrada en x=526, «Citas» y «Tienda» a 17 px en x=144 y x=219 y «Carrito (0)» a x=1.218. En y=100 el top es −100 y desaparece sin más: no reaparece al subir. Receta: dejar que la cabecera se vaya y confiar en la foto. Defecto: 184 px de barra sin CTA y sin navegación en 6.563 px."
+    },
+    {
+      "nombre": "Héroe",
+      "alturaPx": 769,
+      "fondo": "foto de fondo en el .section-background (Looped-hero.jpg servida a 1500w, natural 1440×682, object-fit cover) sobre rgb(49,56,50) medido en el propio .section-background; a sangre, 1440×769 px, sin parallax",
+      "contenido": "bodegón fotográfico de productos capilares (peine de madera, tarro, frasco, piedra verde) y, al pie, la dirección «123 Calle de ejemplo; Nueva York, NY 12345» con «correo@ejemplo.com» en crema y líneas de 17 px; el titular no está aquí, lo lleva el logotipo de la cabecera",
+      "medios": "1 imagen de fondo (1500w, 101 KB) y el logotipo de la cabecera encima; sin vídeo",
+      "comportamiento": "estático: la foto no escala, no se mueve ni se oscurece al bajar (top relativo 0, −200, −400 y −700 en y=0, 200, 400 y 700; transform none)",
+      "interaccion": "ninguna dentro del bloque: 0 enlaces y 0 botones; solo el texto de contacto, que no es mailto ni tel",
+      "textos": "123 Calle de ejemplo; Nueva York, NY 12345; correo@ejemplo.com",
+      "porQueFunciona": "769 px de foto a sangre sobre rgb(49,56,50) con el bodegón de productos y, al pie, la dirección y «correo@ejemplo.com» en crema a 17 px. Cero enlaces y cero botones en todo el bloque, y la foto no hace parallax: su top relativo es 0, −200, −400 y −700 en y=0, 200, 400 y 700. Receta: el héroe como atmósfera muda. Defecto: la conversión empieza 1.397 px más abajo."
+    },
+    {
+      "nombre": "Presentación y servicios",
+      "alturaPx": 1940,
+      "fondo": "rgb(249,235,204) (#f9ebcc) medido en el .section-background del bloque completo; sin imagen de fondo (0 img dentro del .section-background)",
+      "contenido": "foto redondeada de 474×561 px a la izquierda (x=144, y=1082); H2 de 93,5 px «Rizos definidos sin estrés» en tres líneas a la derecha (x=726, 570 px); párrafo de dos líneas (480 px, 17 px) y CTA «Reservar ahora» de 522×61 px; debajo, H2 «Servicios» de 93,5 px (x=144, y=1656) y cuatro filas de acordeón de 474×82 px desde y=1868",
+      "medios": "3 imágenes: portrait-03 (474×561), Portrait-07 (570×619) y still-02 (377×418); sin vídeo ni iconos",
+      "comportamiento": "entrada por scroll: el H2 sube 82,8 px y aparece en 600 ms; la foto sube 168 px; el botón 18 px; retardos escalonados de 153–195 ms. El acordeón abre de 84 a 175 px en 120 ms",
+      "interaccion": "CTA «Reservar ahora» → /appointments (pulsado en vivo, lleva a «Citas — Looped»); acordeón de cuatro servicios con aria-expanded y aria-controls (pulsado en vivo)",
+      "textos": "Rizos definidos sin estrés; Looped es un salón especializado en el cabello que se riza, forma espirales, se ondea, se arremolina y forma bucles; Reservar ahora; Servicios; Cortes de cabello rizado; Consultas sobre hidratación; Productos originales para el cuidado del cabello; Estilismo para eventos y editorial",
+      "porQueFunciona": "1.940 px de crema rgb(249,235,204) con foto de 474×561 px de esquinas redondeadas a x=144 y el H2 de 93,5 px en tres líneas a x=726 sobre 570 px, 54 caracteres por línea a 17 px. El CTA pastilla mide 522×61 px con radio 300 y el acordeón abre la fila de 84 a 175 px en 120 ms con aria-expanded. Receta: esta mezcla de foto, titular y acordeón. Defecto: ningún servicio lleva precio ni duración."
+    },
+    {
+      "nombre": "Cita del fundador",
+      "alturaPx": 1931,
+      "fondo": "rgb(49,56,50) (#313832), el mismo verde oscuro del héroe, medido en el .section-background; sin imagen de fondo",
+      "contenido": "H3 de 51 px en crema «\"No domamos los rizos; los liberamos\".» en dos líneas (x=338, 764 px, y=2838) con el pie «Chase Nevins, fundador» a 17 px; tres fotos escalonadas de 474×525 (x=483), 231×275 (x=144) y 377×418 (x=919) que se cruzan con el texto",
+      "medios": "3 imágenes con alt vacío (portrait-04, still-01, portrait-05); sin vídeo",
+      "comportamiento": "estático salvo la entrada: el H3 sube 82,8 px y las fotos 168 px en 600 ms al llegar a la vista",
+      "interaccion": "ninguna: 0 enlaces y 0 botones en el bloque; la cita no es clicable",
+      "textos": "\"No domamos los rizos; los liberamos\".; Chase Nevins, fundador",
+      "porQueFunciona": "1.931 px en verde rgb(49,56,50) con una cita de 51 px en crema sobre 764 px a x=338 y tres fotos escalonadas de 474×525, 231×275 y 377×418 px que se cruzan con el texto: la mayor empieza en y=3.212 y el H3 en y=2.838. Receta: apoyar el titular en el borde de la foto. Defecto: 1.931 px y tres alt vacíos para una sola frase."
+    },
+    {
+      "nombre": "¡Visítanos!",
+      "alturaPx": 1445,
+      "fondo": "rgb(184,105,61) (#b8693d) medido en el .section-background, terracota; sin imagen de fondo",
+      "contenido": "H2 de 93,5 px en crema «¡Visítanos!» (x=144, y=4763), subtítulo de 17 px «¡Comunícate con nosotros y da vida a tus rizos!», el calendario de Acuity en un iframe blanco de 571×680 px (x=435, y=5000) y dos fotos más: 377×525 (x=919) y 278×382 (x=0, sangrando por el borde izquierdo)",
+      "medios": "1 iframe de Acuity (squarespace-example-es.as.me) y 2 imágenes con alt vacío (portrait-06, portrait-02)",
+      "comportamiento": "estático; el titular entra con slideIn de 600 ms. El calendario carga su propia interfaz dentro del iframe",
+      "interaccion": "el iframe es interactivo pero de otro origen: no se puede pulsar desde la medición externa. Único bloque con una herramienta real de conversión dentro",
+      "textos": "¡Visítanos!; ¡Comunícate con nosotros y da vida a tus rizos!; Seleccionar cita; VERIFICAR EL SALDO DEL CÓDIGO; Powered by acuity:scheduling",
+      "porQueFunciona": "1.445 px en terracota rgb(184,105,61) con H2 de 93,5 px en crema y un calendario de Acuity de 571×680 px dentro de un iframe blanco en (435,5000). El subtítulo de 17 px se queda en 3,47:1. Una foto de 377×525 px a x=919 y otra de 278×382 px que sangra por x=0. Receta: incrustar la reserva en el cierre. Defecto: la tarjeta blanca rompe la paleta y el subtítulo no pasa AA."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 477,
+      "fondo": "rgb(35,31,31) (#231f1f) medido en el .section-background, casi negro; el texto y los enlaces van en salvia rgb(162,182,162)",
+      "contenido": "enlaces «Citas» y «Tienda» a 15,27 px en salvia y subrayados (y=6137) y el logotipo «Looped» en imagen de 571×168 px abajo a la izquierda (x=144, y=6448); no hay dirección, ni teléfono, ni aviso legal",
+      "medios": "1 imagen: Looped_Green.png servida a 750w (natural 570×168) con object-fit contain y alt vacío",
+      "comportamiento": "estático, sin animación propia",
+      "interaccion": "Citas → /appointments y Tienda → /shop; nada más",
+      "textos": "Citas; Tienda; Looped (imagen)",
+      "porQueFunciona": "477 px en casi negro rgb(35,31,31) con «Citas» y «Tienda» a 15,27 px en salvia subrayados y el logotipo repetido en imagen de 571×168 px abajo a la izquierda. No hay dirección, ni teléfono, ni aviso legal, y el logotipo va sin alt. Receta: pie oscuro que repite la marca a tamaño de cartel. Defecto: dos enlaces y 477 px sin un solo dato de contacto."
+    }
+  ],
+  "defectos": [
+    "No hay H1: 0 elementos h1 en escritorio y en móvil. El titular más alto es un H2 de 93,5 px, así que la jerarquía de la página no tiene raíz.",
+    "Metadatos flojos (medidos): title «Looped» a secas, meta description ausente (null) y og:title «Looped»; og:image sí existe. Nada de ciudad, servicio ni propuesta en el título.",
+    "Contraste insuficiente en la sección terracota: crema rgb(249,235,204) sobre rgb(184,105,61) da 3,47:1. El H2 de 93,5 px pasa por ser texto grande, pero el subtítulo de 17 px «¡Comunícate con nosotros y da vida a tus rizos!» no llega al 4,5:1 mínimo.",
+    "10 de las 13 imágenes no tienen alt (el fondo del héroe, las ocho fotos de contenido y el logotipo del pie); solo el logotipo del héroe («Looped», duplicado) y el icono del badge lo llevan. Las fotos son el contenido principal de la página.",
+    "No se respeta prefers-reduced-motion: con la preferencia emulada y la página recargada, se siguen ejecutando 8 animaciones de 600 ms al entrar en la vista y los titulares siguen empezando en opacidad 0.",
+    "El contenido arranca invisible: 43 nodos con clase preFade y los H2 a opacidad 0 hasta que el JavaScript les pone slideIn. Si el JS no llega, media página no se ve.",
+    "Datos de contacto de ejemplo en el héroe: «123 Calle de ejemplo; Nueva York, NY 12345» y «correo@ejemplo.com», sin teléfono y sin mailto. No es información real y no hay aviso legal ni política de privacidad en el pie.",
+    "El botón de hamburguesa móvil no tiene aria-expanded, aria-controls ni aria-label (medido: los tres null): el estado del menú no se anuncia a un lector de pantalla, aunque sí se cierra con Escape.",
+    "Los enlaces del menú están triplicados en el DOM (cabecera de escritorio, cabecera móvil y cortina): el mismo «Citas» y el mismo «Tienda» aparecen tres veces como enlaces reales.",
+    "El héroe no tiene ni un enlace ni un botón (0 enlazables dentro del bloque): la primera pantalla enseña producto y una dirección de ejemplo, y la conversión no aparece hasta 1.397 px.",
+    "Peso desproporcionado para una página de cuatro bloques: 4 JPEG servidos a 1500w suman 1.201 KB de los 1.387 KB de imagen, y la página decodifica 7.886 KB de 84 recursos, de los que 4.820 son JavaScript.",
+    "El formulario no existe como tal: todo lo que capta datos es el iframe de Acuity de otro origen, así que ni la validación ni el envío se pueden comprobar desde la página, y el estilo del calendario (tarjeta blanca) rompe la paleta del sitio.",
+    "El hover no se pudo confirmar en vivo: mover el ratón sobre el CTA y sobre «Citas» no cambió fondo, tinta, subrayado ni opacidad. Queda declarado en la hoja de estilos, no comprobado en la página."
+  ],
+  "queNosFalta": [
+    "Fotos con esquinas de 40 px de radio metidas en un contenedor con overflow hidden: medido en .fluid-image-container (border-radius 40 px), no en el img. Nuestro generador solo tiene reveal-up y marquee, sin recorte redondeado.",
+    "Entrada escalonada por bloque: opacidad 0→1 y translateY de 82,8 px (titulares), 168,4 px (fotos) y 18,2 px (botones), 600 ms con curva ease y retardos de 153–195 ms entre elementos. Nuestro generador tiene un reveal-up único, sin escalonado por tipo de bloque.",
+    "Cuatro fondos planos a pantalla completa alternando crema, verde oscuro, terracota y casi negro, con fotos que sangran el margen (una empieza en x=0). Nuestro generador no cambia de color de bloque ni saca imágenes de la retícula.",
+    "Texto superpuesto a la foto: el H3 de la cita se apoya en el borde superior de la imagen de 474×525 px. Nuestra retícula coloca bloques en columnas separadas, no los solapa.",
+    "Cortina de menú móvil a pantalla completa con fondo de color propio (salvia rgb(162,182,162)) y entrada por opacidad en ~360 ms, más cierre por Escape. No lo tenemos.",
+    "Acordeón de servicios con aria-expanded y aria-controls, apertura en 120 ms y filas de 474 px de ancho. Nuestro generador no tiene acordeón.",
+    "Iframe de calendario de reservas (Acuity) incrustado en el bloque de cierre: nuestro generador no incrusta calendarios ni nada con origen propio.",
+    "CTA pastilla de 522×61 px con radio 300 px y fondo salvia, repetido en tres sitios (cabecera, cuerpo y pie): el botón ancho y redondeado a lo ancho de la columna es una receta que no tenemos."
+  ]
+}

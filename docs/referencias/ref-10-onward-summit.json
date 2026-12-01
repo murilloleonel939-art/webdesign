@@ -1,0 +1,443 @@
+{
+  "slug": "onward-summit",
+  "url": "https://kedhar-components.pages.dev/#onward-summit-template",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing",
+  "sectores": [
+    "despacho",
+    "neutro"
+  ],
+  "sectoresMotivo": "Es la invitación a un simposio de finanzas para CFO y controladores, así que el registro es despacho profesional; y el sistema —blanco, un azul corporativo de tres paradas y un único acento cítrico— es un esqueleto institucional que sirve igual para cualquier landing de servicios, de ahí neutro.",
+  "composicion": {
+    "secciones": [
+      "nav sticky de 56 px superpuesto al héroe (margin-bottom -56) en rejilla 1fr auto 1fr de 561/206/561 px, con la fecha y la ciudad centradas y un botón cítrico de 94,9 × 31 px",
+      "héroe de 900 px (100svh) centrado: campo de flechas ↗ en canvas y fondo degradado de siete paradas",
+      "On what to expect: tres columnas de 325,33 px con marca SVG de 76 px, título de 15 px y texto de 14,5 px",
+      "On the guest list: cuatro pastillas de rol de 26 px de alto y un párrafo de 790 px a 38/42,56 px",
+      "On the agenda: cabecera con píldora de guardado de 259,48 × 46 px, seis filtros y nueve filas de 73,39 px",
+      "On stage: ocho retratos en rejilla de 4 × 251 px con proporción 11/13 (296,63 px de alto)",
+      "On location: dos columnas de 430 y 602 px, mapa SVG de 340 px de alto y cuatro notas con filete superior",
+      "On your mind: acordeón de cinco preguntas sobre 860 px",
+      "banda a sangre de 1440 × 674,8 px con el formulario en tarjeta de 440 × 450,8 px",
+      "footer de 370,3 px que cierra con la palabra «Onward» a 330 px recortada a sangre"
+    ],
+    "rasgos": [
+      "un solo contenedor de 1088 px de contenido (wrap de 1200 con 56 px de padding) que arranca en x=176; nada rompe ese ancho salvo el héroe, la banda y el footer, que van a 1440",
+      "el eje de rejilla solo cambia de cuenta, nunca de sitio: 3 columnas de 325,33 → 1 párrafo de 790 → 9 filas → 4 columnas de 251 → 2 columnas de 430/602 → 1 columna de 860",
+      "el ritmo vertical es una constante de 120 px de padding-top por sección (140 px en el cierre) y ni un solo filete entre secciones: el blanco es el separador",
+      "el degradado del héroe aterriza en #ffffff, el mismo papel de la página, así que la primera sección no necesita fondo propio ni transición",
+      "las medidas de lectura no son una: la prosa de apoyo tope 460 px (29 ch), la respuesta de FAQ 680 px (43 ch) y el reclamo 790 px a 38 px (20 ch); la ficha toma 43 ch como medida de texto corrido"
+    ],
+    "ritmo": "Blanco continuo con dos únicas irrupciones a sangre, el héroe azul arriba y la banda azul profundo antes del pie; entre ellas todo vive en la misma columna de 1088 px y se separa solo por aire, con 120 px de respiración por sección, de modo que el cambio de densidad —tres columnas, luego un párrafo grande, luego nueve filas, luego cuatro retratos, luego un 5/7, luego un acordeón— es lo que marca el compás, no el color.",
+    "nota": "Discrepancias documentadas en el campo discrepancias: la marca es keel, el pie no tiene la palabra Onward a 330 px y la agenda no se abre con clic."
+  },
+  "reticula": {
+    "columnas": 4,
+    "margenPx": 176,
+    "medidaCh": 43,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Inter Tight 600 —declarada pero NO servida (no hay @font-face ni enlace a Google Fonts; la pila cae en ui-sans-serif/system-ui, que es lo que mide el titular)—",
+      "cuerpo: la misma pila con 400/450/500 y 550; el código de entrada del ticket usa ui-monospace/SF Mono/Menlo/Consolas"
+    ],
+    "tamanosPx": [
+      11,
+      11.5,
+      12,
+      12.5,
+      13,
+      13.5,
+      14,
+      14.5,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      24,
+      28,
+      38,
+      45,
+      72,
+      132,
+      330
+    ],
+    "razonDeEscala": 1.26,
+    "pesos": [
+      400,
+      450,
+      500,
+      550,
+      600
+    ],
+    "tracking": "No hay una escala única: entre 11 y 20 px la escalera va en pasos de 0,5 px (≈1,04), los titulares suben a 1,26 (19→24→28) y el registro display salta a 1,6 y 1,83 (45→72→132) hasta el cierre de 330 px. El tracking es negativo en todo lo grande y se abre solo en las etiquetas: -0,055em en el titular de 132 px (-7,26 px), -0,05em en el de 72, -0,035em en los h2 de 45, -0,028em en el reclamo de 38, -0,02em en filas y tagline, -0,015em en nombres, -0,01em en botones; a favor, +0,08em en los kickers en versalitas de 12 px y +0,06em en la etiqueta del contador. El 450 y el 550 son intermedios reales y dependen de una variable que aquí no llega a cargarse."
+  },
+  "color": {
+    "fondo": "#ffffff",
+    "tinta": "#0c0e13",
+    "acentos": [
+      "#e4f222 único acento cítrico: píldora de registro del nav (94,9 × 31 px), CTA del formulario (388 × 46 px), relleno del medidor de asientos y el punto «live» de 9 px",
+      "#2659d9 azul medio: color de las etiquetas de sesión, los iconos de nota, el filete de los chips activos y el 70 % del degradado de la banda",
+      "#06174a azul profundo: arranque del degradado del héroe y de la banda, fondo de los retratos y del pin del mapa",
+      "#a9c3f3 azul claro: parada del 74 % del héroe, agua y parque del mapa y final del degradado de la palabra del pie"
+    ],
+    "neutros": "No hay rampa de grises: una sola tinta #0c0e13 y un gris token #686c75 para todo el texto secundario, y el resto de neutros son mezclas declaradas en el propio CSS —color-mix del ink sobre el papel al 10, 12 y 13 % para filetes y anillos internos, color-mix del blanco al 10, 16 y 18 % sobre el azul para las celdas y la pista del medidor, y una niebla #e9f0fd como fondo de pastillas, etiquetas y mapa—.",
+    "estrategia": "Un monocromo azul de tres paradas que va del profundo #06174a al claro #a9c3f3 sobre blanco puro, con el texto en casi negro y un amarillo cítrico reservado exclusivamente a la acción, de modo que nunca decora nada y siempre significa «pulsa aquí»."
+  },
+  "detalle": [
+    "botones de 42 px de alto y radio 5 px; el de acento lleva dos sombras internas declaradas (inset 0 -1px rgba(0,0,0,.12) y 0 1px 2px rgba(0,0,0,.14)) que le dan canto de tecla; en la banda el CTA crece a 46 px",
+    "filetes de 1 px construidos con color-mix(ink 12 %, transparente) en las nueve filas de la agenda, el acordeón de FAQ y el cierre de la lista de notas, sin ningún borde en el resto de la página",
+    "retratos de 251 × 296,63 px (proporción 11/13) con radio 10 px, foto en grayscale(1) contrast(1.05) y un velo deep→mid en mix-blend-mode screen al 75 % de opacidad que se apaga a 0 en 0,6 s al pasar el ratón",
+    "panel de biografía de 10 px de inset inferior y lateral, radio 7 px, fondo blanco al 90 % con backdrop-filter blur(10px), que sube 10 px y aparece en 0,35 s solo en hover",
+    "mapa como SVG inline de viewBox 0 0 560 400 con calles de 2 px, avenidas de 7 y la autopista de 9, todo en blanco; el pin es un disco de 34 px con anillo de 4 px en blanco, sombra 0 8px 22px -6px y una onda que escala a 3,4 en 2,4 s",
+    "medidor de asientos de 6 px de alto y radio 3 px sobre pista blanca al 18 %, relleno cítrico al 71,7 % (301,34 de 420 px) con transición de ancho en 0,8 s",
+    "tarjeta del formulario de 440 px con radio 14 px, padding 26 y sombra 0 30px 80px -30px en azul profundo al 80 % más un anillo de 1 px en blanco al 30 %",
+    "campos de 42 px y radio 6 px sobre #f2f6fe con anillo interno de 1 px ink@13 %; al enfocar pasan a papel blanco con anillo de 1,5 px en azul medio y halo de 4 px al 16 %",
+    "chips de 26 px de alto y radio 4 px con anillo interno ink@13 %; el activo cambia a fondo #e9f0fd y anillo azul al 45 %, y los automáticos se recorren con una barra de 2 px animada en 7 s",
+    "etiquetas de sesión en píldora completa (radio 999 px), 11,5 px/500, padding 3/9, azul medio sobre #e9f0fd",
+    "nav que pasa de transparente con texto blanco a color-mix(papel 86 %, transparente) con filete de 1 px, backdrop-filter blur(14px) saturate(1.4) y transición de 0,35 s al hacer scroll",
+    "palabra del pie a 330 px con letter-spacing -21,45 px, line-height 0,74 y degradado #2659d9 → #a9c3f3 al 70 % → #ffffff recortado con background-clip:text, desbordando la caja de 1440 px sin barra horizontal (overflow-x: clip)"
+  ],
+  "movimiento": {
+    "tipo": "reveals + campo de flechas en canvas animado en continuo + despliegues de agenda y FAQ",
+    "libreria": "ninguna (sin gsap, motion, lenis, swiper, embla ni aos en window; sin clase lenis en html)",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "titular carácter a carácter (.ows-title-ch, 6 letras)",
+        "disparo": "carga",
+        "propiedad": "opacity 0→1, transform, filter blur(6px)→0",
+        "duracionMs": 1000,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 55
+      },
+      {
+        "que": "tagline por líneas (.ows-tag-line)",
+        "disparo": "carga",
+        "propiedad": "ows-rise-in: opacity, transform, filter",
+        "duracionMs": 1000,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 90
+      },
+      {
+        "que": "reclamo palabra a palabra (.ows-word, 29 palabras)",
+        "disparo": "carga",
+        "propiedad": "ows-word: opacity, transform translateY(.3em), filter blur(5px)→0",
+        "duracionMs": 700,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 18
+      },
+      {
+        "que": "filas de agenda al entrar (.ows-row, 9 filas)",
+        "disparo": "carga",
+        "propiedad": "ows-row-in: opacity, translateY(8px)",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 40
+      },
+      {
+        "que": "bloques .ows-rise (27)",
+        "disparo": "scroll",
+        "propiedad": "opacity 0→1, translateY(22px)→0",
+        "duracionMs": 800,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "campo de flechas en canvas 1440×900 (.ows-canvas)",
+        "disparo": "intervalo",
+        "propiedad": "pintado por frames: 7 de 7 huellas distintas en reposo; no confirmado si además responde al ratón",
+        "duracionMs": 0,
+        "curva": "no medido",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "pin del mapa (.ows-pin-pulse)",
+        "disparo": "intervalo",
+        "propiedad": "transform scale 1→3,4 y opacity .45→0",
+        "duracionMs": 2400,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "barra de chip automático (.ows-chip-bar)",
+        "disparo": "carga",
+        "propiedad": "scaleX 0→1",
+        "duracionMs": 7000,
+        "curva": "linear",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "retrato al hover (.ows-portrait-g)",
+        "disparo": "hover",
+        "propiedad": "transform scale(1.06) translateY(-4px) — declarado, no confirmado en vivo",
+        "duracionMs": 900,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "biografía del retrato (.ows-bio)",
+        "disparo": "hover",
+        "propiedad": "opacity 0→1, translateY(10px)→0 — declarado, no confirmado en vivo",
+        "duracionMs": 450,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "despliegue de fila de agenda (.ows-row-more)",
+        "disparo": "clic",
+        "propiedad": "grid-template-rows 0→96,4 px (altura 82→178 px); confirmado con clic real",
+        "duracionMs": 450,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 40
+      },
+      {
+        "que": "respuesta FAQ (.ows-faq-a)",
+        "disparo": "clic",
+        "propiedad": "grid-template-rows 0fr→1fr; confirmado con clic: 0→68,5 px",
+        "duracionMs": 450,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cruz de FAQ (.ows-faq-icon::after)",
+        "disparo": "clic",
+        "propiedad": "rotate 90°→0° (no confirmado el tránsito en vivo)",
+        "duracionMs": 400,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "medidor de asientos (.ows-meter i)",
+        "disparo": "carga",
+        "propiedad": "width 71,7 % (301,34 de 420 px) con transition 0,8 s",
+        "duracionMs": 800,
+        "curva": "cubic-bezier(.2,.8,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "nav al hacer scroll (.ows-nav[data-solid])",
+        "disparo": "scroll",
+        "propiedad": "background-color, color, box-shadow, backdrop-filter; activa entre 860 y 900 px",
+        "duracionMs": 350,
+        "curva": "transición CSS por defecto",
+        "retardoEntreMs": 0
+      }
+    ]
+  },
+  "queNosFalta": [
+    "el campo de flechas ↗ en canvas sobre una retícula de 13 × 13 px —111 × 69 glifos en 1440 × 900—, con el glifo de ~10 px pintado en #dbe6ff arriba y #3a6be0 abajo y el contraste modulado por bandas (120 en y≈300, 38 en y≈540 bajo el resplandor, 29 en y≈840 en la costura blanca)",
+    "el fondo del héroe como un solo degradado vertical de siete paradas —#06174a 0 %, 16 %, #2659d9 40 %, 60 %, #a9c3f3 74 %, 88 %, #ffffff 100 %— que termina exactamente en el papel de la página y disuelve el héroe en la sección siguiente sin costura ni filete, con una elipse radial del 34 % × 30 % al 50 %/47 % encima",
+    "el titular carácter a carácter: 132/129,36 px, peso 600, tracking -0,055em, cada letra con ows-rise-in de 1 s cubic-bezier(.2,.8,.2,1) y escalón de 55 ms partiendo de blur(6px)",
+    "el reclamo palabra a palabra a 38/42,56 px y peso 450 en color-mix(ink 58 %, papel) = #727376, con 18 ms de escalón, blur(5px)→0 y min-height de 4,4em para que el bloque no salte al cambiar de pestaña",
+    "la fila de agenda como rejilla de 118 px / 1fr / auto / 14 px con gap 18 y padding 18/6/18/4, filete ink@12 % y despliegue por grid-template-rows de 0fr a 1fr en 0,45 s, con 40 ms de escalón entre filas",
+    "el cierre con la palabra a 330 px (clamp 90→330, 23vw), -0,065em, line-height 0,74, cortada a sangre de 1440 px y con el degradado #2659d9 → #a9c3f3 al 70 % → #ffffff aplicado con background-clip:text"
+  ],
+  "medidoEn": "2026-11-29 en vivo, Chromium headless 1440×900 (y 390×844 para el menú); campos verificados con 2.ª pasada",
+  "discrepancias": [
+    "La marca del nav y del pie es «keel» (texto del pie: «© 2026 Keel Financial, Inc.»); la palabra del cierre sí es «Onward» a 330 px (.ows-foot-word, fs 330, letter-spacing −21,45 px), desbordando la caja de 1440 px.",
+    "Confirmado en vivo: el degradado del héroe tiene exactamente siete paradas (#06174a 0 %, 16 %, #2659d9 40 %, 60 %, #a9c3f3 74 %, 88 %, #ffffff 100 %) más la elipse radial 34 % × 30 % al 50 %/47 %.",
+    "Confirmado con clic real: la fila de agenda sí se abre (aria-expanded false→true, altura 82→178 px, grid-template-rows 0→96,4 px en 800 ms). Una primera medición la dio por cerrada por un fallo de posición del clic, no por el componente.",
+    "El campo de flechas del héroe (canvas 1440×900, cursor crosshair) cambia de píxeles entre muestras incluso en reposo (7 de 7 huellas distintas); no se pudo separar una respuesta al ratón de la animación continua. Las variables --ows-mx/--ows-my no están definidas en el héroe.",
+    "Las preguntas del acordeón FAQ son de una sola abierta a la vez; la primera viene abierta por defecto (clic en la segunda cierra la primera).",
+    "El menú móvil no existe: a 390×844 el nav muestra marca y «Register now» sin botón de menú (aria-expanded/aria-label no encontrados): no medido como menú.",
+    "Inter Tight: no servida. document.fonts vacío (0 fuentes cargadas por @font-face); la pila de la página empieza por «Inter Tight», Inter, Geist, cayendo a system-ui."
+  ],
+  "navegacion": {
+    "posicion": "sticky, top 0, z-index 40, altura 56 px con margin-bottom −56 (se superpone al héroe)",
+    "alCargar": "transparente, texto blanco, sin sombra ni blur (scroll 0, 100 y 600)",
+    "alDeslizar": "a partir de 860 px de scroll pasa a data-solid: fondo color-mix(papel 86 %), texto #0c0e13, sombra 0 1 px ink 9 %, backdrop-filter blur(14px) saturate(1.4); transición de 0,35 s",
+    "seccionActiva": "no hay indicador de sección activa",
+    "hover": "declarado, no confirmado en vivo: el nav no tiene reglas :hover propias",
+    "movil": "a 390×844 el nav tiene 56 px, grid 52,8 px / 301,3 px, muestra marca y «Register now»; no hay botón de menú: no medido como menú",
+    "cta": "«Register now» 94,9 × 31 px, fondo #e4f222, texto #0c0e13, radio 5 px, fuente 12,5 px",
+    "alturaPx": 56,
+    "fondo": "transparente en la parte alta; color-mix(#ffffff 86 %) con blur(14px) al deslizar",
+    "ancho": "1440 px, rejilla 561/206/561 px, padding 0 56 px"
+  },
+  "secciones": [
+    {
+      "nombre": "nav sticky",
+      "alturaPx": 56,
+      "fondo": "transparente → papel 86 % tras 860 px",
+      "contenido": "marca «keel», fecha y ciudad («November 12, 2026 New York») centradas, botón «Register now»",
+      "medios": "ninguno",
+      "comportamiento": "pasa a sólido con scroll",
+      "interaccion": "clic en «Register now»",
+      "textos": "keel · November 12, 2026 New York · Register now",
+      "porQueFunciona": "Rejilla de 561/206/561 px que deja la fecha y la ciudad en el centro exacto, con un botón de 94,9x31 px en #e4f222 que es lo único saturado de la parte alta. La nav se superpone al héroe con margen de -56 px y pasa a papel al 86 % con blur a partir de 860 px. Receta: el dato del evento como eje, no el logotipo. Defecto: en móvil no hay menú."
+    },
+    {
+      "nombre": "héroe",
+      "alturaPx": 900,
+      "fondo": "degradado de 7 paradas #06174a→#2659d9→#a9c3f3→#ffffff y elipse radial",
+      "contenido": "titular de 132 px, tagline y campo de flechas en canvas",
+      "medios": "canvas 1440×900 con pintado animado; sin vídeo ni imagen",
+      "comportamiento": "entrada del titular carácter a carácter (1 s + 55 ms por letra) y tagline por líneas (90 ms)",
+      "interaccion": "canvas con cursor crosshair; no confirmado que responda al ratón",
+      "textos": "Onward (titular: 6 letras separadas por .ows-title-ch)",
+      "porQueFunciona": "El titular de 132/129,36 px con tracking -0.055em entra letra a letra, seis letras con 55 ms de escalón y blur de 6 px, así que la animación dura más que el texto que revela. El degradado de siete paradas aterriza en #ffffff, el mismo papel de la sección siguiente, y no hay costura ni filete. El canvas de 1440x900 px repinta siempre y no se separó del ratón. Receta: degradado que aterriza en el papel siguiente. Defecto: el canvas repinta siempre."
+    },
+    {
+      "nombre": "On what to expect",
+      "alturaPx": 493,
+      "fondo": "papel #ffffff",
+      "contenido": "tres columnas de 325,33 px: Sharper finance, Calmer workflows, Systems that scale",
+      "medios": "tres SVG de icono; sin imágenes",
+      "comportamiento": "reveal de bloques con .ows-rise al entrar",
+      "interaccion": "iconos giran o se desplazan 5 px al hover (declarado, no confirmado)",
+      "textos": "On what to expect · Sharper finance · Calmer workflows · Systems that scale",
+      "porQueFunciona": "Tres columnas de 325,33 px con marca SVG de 76 px, título de 15 px y texto de 14,5 px: la diferencia entre título y cuerpo es medio punto y aun así jerarquiza, porque el icono carga el peso visual. A 493 px y sin fondo propio, la sección se separa del héroe solo con los 120 px de aire. El defecto es que 14,5 px es el mínimo legible del sistema. Receta: el icono carga el peso visual. Defecto: 14,5 px es el mínimo legible del sistema."
+    },
+    {
+      "nombre": "On the guest list",
+      "alturaPx": 401,
+      "fondo": "papel",
+      "contenido": "cuatro pastillas de rol (CFO, Controller, Head of procurement, Accountants) y párrafo de 38 px",
+      "medios": "ninguno",
+      "comportamiento": "palabra a palabra con 18 ms de escalón; chip automático con barra de 7 s",
+      "interaccion": "chips de rol seleccionables",
+      "textos": "On the guest list · CFO · Controller · Head of procurement · Accountants",
+      "porQueFunciona": "El párrafo de 790 px a 38/42,56 px y peso 450 es el reclamo más grande después del héroe, y las cuatro pastillas de rol de 26 px de alto le dan entrada sin ocupar línea propia. El min-height de 4,4em evita que el bloque salte al cambiar de pestaña, un detalle que casi nadie resuelve. A 401 px hace de puente entre el manifiesto y la agenda. Receta: pastillas de rol y min-height para que no salte."
+    },
+    {
+      "nombre": "On the agenda",
+      "alturaPx": 1014,
+      "fondo": "papel",
+      "contenido": "cabecera con «One room in the morning, three tracks after lunch», píldora de guardado 259×46 px, seis filtros y nueve filas de 73–82 px",
+      "medios": "ninguno",
+      "comportamiento": "filas entran con ows-row-in (40 ms de escalón)",
+      "interaccion": "clic en fila abre el detalle (aria-expanded true, 82→178 px); filtros Breaks/Keynote/Panel/Workshop/Roundtable filtran las filas (con Workshop: 9 → 2 filas visibles, activo «Workshop 2»); «Download .ics»",
+      "textos": "On the agenda · 0 sessions saved · Download .ics · All 9 · Breaks 2 · Keynote 2 · Panel 2 · Workshop 2 · Roundtable 1",
+      "porQueFunciona": "Nueve filas de 73 px con rejilla de 118 px / 1fr / auto / 14 px y filetes al 12 %: la agenda se lee como tabla y no como tarjetas, y por eso 1014 px no pesan. El filtro reduce de 9 a 2 filas y la fila abierta pasa de 82 a 178 px en 800 ms. La píldora de guardado de 259x46 px añade una acción sin abrir un modal. Receta: agenda como tabla con filtro que reduce filas."
+    },
+    {
+      "nombre": "On stage",
+      "alturaPx": 1003,
+      "fondo": "papel",
+      "contenido": "rejilla de 4 retratos de 251 × 296,63 px (proporción 11/13), ocho ponentes",
+      "medios": "ocho retratos SVG con gradiente #06174a→#2659d9 y 5 trazos; sin fotografías (img: 0)",
+      "comportamiento": "hover escala el retrato 1,06 y muestra biografía",
+      "interaccion": "hover y focus-visible en la tarjeta; bio aparece con opacity y translateY",
+      "textos": "On stage · Maya Okafor · Daniel Reyes · Priya Natarajan · Lena Fischer · Sam Whitaker · Aiko Tanaka · Jordan Blake · Elena Varga",
+      "porQueFunciona": "Ocho retratos de 251x296,63 px en proporción 11/13, en escala de grises con un velo azul en mix-blend screen al 75 % que se apaga en 0,6 s al pasar el ratón: el color aparece con la interacción y la foto no compite con la paleta. La biografía sube 10 px en 450 ms. Es la mejor receta de la página, aunque el hover no se confirmó en vivo. Receta: el color aparece al pasar el ratón. Defecto: el hover no se confirmó en vivo."
+    },
+    {
+      "nombre": "On location",
+      "alturaPx": 551,
+      "fondo": "papel",
+      "contenido": "dos columnas (430 y 602 px), mapa SVG de 560×400 con pin y cuatro notas",
+      "medios": "mapa SVG inline (53 svg en la página, este entre ellos)",
+      "comportamiento": "pin pulsa 3,4× en 2,4 s",
+      "interaccion": "mapa se desplaza con --ows-mx/--ows-my; no confirmado (vars vacías)",
+      "textos": "On location · Venue · Notas",
+      "porQueFunciona": "Dos columnas de 430 y 602 px: la información a la izquierda y el mapa SVG de 560x400 px a la derecha, con calles de 2 px y avenidas de 7. El pin de 34 px pulsa a 3,4 veces en 2,4 s y marca el punto sin cargar un mapa externo. Las cuatro notas con filete superior resuelven lo práctico. El arrastre del mapa se declaró pero no se confirmó. Receta: mapa SVG propio en vez de mapa externo. Defecto: el arrastre se declaró pero no se confirmó."
+    },
+    {
+      "nombre": "On your mind",
+      "alturaPx": 751,
+      "fondo": "papel",
+      "contenido": "acordeón de cinco preguntas sobre 860 px: Who is Onward for?, What does it cost?, Will sessions be recorded?, Can I bring a colleague?, Is there help with travel?",
+      "medios": "ninguno",
+      "comportamiento": "respuesta se despliega 0→68,5 px en 0,45 s; una abierta a la vez",
+      "interaccion": "clic abre/cierra; la primera viene abierta por defecto",
+      "textos": "On your mind · Who is Onward for? · What does it cost? · Will sessions be recorded? · Can I bring a colleague? · Is there help with travel?",
+      "porQueFunciona": "Cinco preguntas sobre 860 px, con la respuesta desplegando de 0 a 68,5 px en 450 ms y una sola abierta a la vez. La primera viene abierta por defecto: eso enseña el mecanismo sin pedir un clic y es la decisión correcta para un acordeón que casi nadie prueba. A 751 px es la última pausa antes de la banda de registro, y cumple. Receta: la primera pregunta abierta enseña el mecanismo."
+    },
+    {
+      "nombre": "banda Save your seat",
+      "alturaPx": 675,
+      "fondo": "radial 85 %/50 % + linear 160° de #06174a a #2659d9; canvas a 1440×675",
+      "contenido": "titular de 72 px, subtítulo, medidor de asientos 420 px al 71,7 %, formulario en tarjeta de 440×451 px",
+      "medios": "canvas de fondo 1440×675 (animado, no medido el patrón)",
+      "comportamiento": "medidor entra con transition width 0,8 s",
+      "interaccion": "cuatro campos (Full name, Work email, Company, Role) y select de rol; CTA «Request my seat»",
+      "textos": "Save your seat · Rooms stay small enough to actually talk, so seats are limited. · 113 of 400 seats left · 72% claimed · Request my seat · Free to attend. We confirm every seat within two business days.",
+      "porQueFunciona": "La banda de 1440x674,8 px pasa a azul profundo y ahí sí es a sangre: el contraste con el blanco continuo avisa de que se paga. El medidor de 420 px al 71,7 %, con 113 de 400 asientos, y la tarjeta de 440x451 px resuelven escasez y acción en un solo bloque. El canvas de fondo se anima sin que se haya medido el patrón. Receta: escasez y acción en un solo bloque. Defecto: el patrón del canvas no se midió."
+    },
+    {
+      "nombre": "footer",
+      "alturaPx": 370,
+      "fondo": "papel #ffffff",
+      "contenido": "marca «keel», enlaces (Agenda, Speakers, Venue, FAQ, Register), texto legal «© 2026 Keel Financial, Inc. Onward is free for confirmed guests.» y la palabra «Onward» a 330 px (.ows-foot-word) recortada a sangre",
+      "medios": "ninguno",
+      "comportamiento": "estático; la palabra grande desborda la caja de 1440 px y overflow-x es hidden (docW 1440, sin barra horizontal)",
+      "interaccion": "enlaces de ancla (Agenda, Speakers, Venue, FAQ, Register)",
+      "textos": "keel · Agenda · Speakers · Venue · FAQ · Register · © 2026 Keel Financial, Inc. Onward is free for confirmed guests. · Onward",
+      "porQueFunciona": "La palabra «Onward» a 330 px, con tracking de -21,45 px e interlínea 0,74, desborda la caja de 1440 px recortada con background-clip:text: el pie cierra por tamaño y no por listado de enlaces. Los cinco anclas quedan minúsculas al lado. Receta: una palabra como firma. Defecto: la marca dice «keel» y la palabra dice otra cosa."
+    }
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 0,
+      "aSangre": 0,
+      "enCaja": 0,
+      "porSeccion": {},
+      "proporciones": [],
+      "tratamiento": "sin imágenes raster; retratos como SVG de gradiente y trazos, proporción 11/13; mapa como SVG inline de 560×400",
+      "lazy": false
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "clic",
+      "donde": "FAQ (.ows-faq-q)",
+      "detalle": "acordeón: abre la respuesta 0→68,5 px en 450 ms; cerrar 68,5→0 px; una a la vez"
+    },
+    {
+      "tipo": "clic",
+      "donde": "fila de agenda (.ows-row-btn)",
+      "detalle": "abre el detalle: altura 82→178 px, grid-template-rows 0→96,4 px en 800 ms, aria-expanded true"
+    },
+    {
+      "tipo": "clic",
+      "donde": "filtros de agenda (.ows-chip)",
+      "detalle": "Workshop: el filtro reduce las filas visibles de 9 a 2 y marca aria-pressed=true"
+    },
+    {
+      "tipo": "clic",
+      "donde": "botón de fecha del nav (.ows-when)",
+      "detalle": "despliega .ows-when-cal (display flex); tras clic queda en 14 px de alto y sin texto visible; aria-expanded no se expone"
+    },
+    {
+      "tipo": "hover",
+      "donde": "retrato de ponente",
+      "detalle": "declarado, no confirmado en vivo (headless fuerza hover:none): escala 1,06 y biografía 0→1 en 450 ms"
+    },
+    {
+      "tipo": "hover",
+      "donde": "fila de agenda",
+      "detalle": "declarado, no confirmado en vivo: fondo color-mix(tint 70 %) en 250 ms y título translateX(4px) en 350 ms"
+    },
+    {
+      "tipo": "scroll",
+      "donde": "nav",
+      "detalle": "pasa a sólido entre 860 y 900 px de scroll; transición de 350 ms"
+    },
+    {
+      "tipo": "scroll",
+      "donde": "medidor de asientos",
+      "detalle": "relleno a 71,7 % (301,34 de 420 px) con transition 800 ms"
+    },
+    {
+      "tipo": "carga",
+      "donde": "titular del héroe",
+      "detalle": "entrada por letra con blur 6px→0 en ~600 ms"
+    },
+    {
+      "tipo": "input",
+      "donde": "formulario de la banda",
+      "detalle": "cuatro campos de 388×42 px y CTA «Request my seat» de 388×46 px; no se envió nada"
+    },
+    {
+      "tipo": "pointer",
+      "donde": "canvas del héroe",
+      "detalle": "cursor crosshair; cambia de píxeles en reposo; respuesta al ratón no confirmada"
+    }
+  ]
+}

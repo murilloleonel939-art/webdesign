@@ -1,0 +1,251 @@
+{
+  "slug": "gilden",
+  "url": "https://es.squarespace.com/plantillas/gilden-fluid-demo-es",
+  "capturada": true,
+  "valoresMedidos": "Medido en vivo el 30-nov-2026 sobre la URL real de la demo, https://gilden-fluid-demo-es.squarespace.com/, comprobada en la página de la plantilla: el iframe #template-preview-iframe de es.squarespace.com/plantillas/gilden-fluid-demo-es apunta a https://gilden-fluid-demo-es.squarespace.com/?nochrome=true (844,7×562 px en la página de la plantilla) y se midió el dominio directamente (200, canonical propio). Escritorio 1440×900 (5.196 px de página) y móvil 390×844 (3.618 px), con Emulation.setDeviceMetricsOverride en la MISMA sesión CDP; escritura de la ficha el mismo 30-nov-2026. Chromium headless 1255, perfil /tmp/ref-gilden-perfil, sin cookies (0 banners y 0 candidatos de aviso en el DOM, no hubo que cerrar nada). Badge «Crea un sitio como este» excluido de la medición: fixed, z-index 2000, 281×76 px, en (1148,813) en escritorio y en (98,757) en móvil. Scripts de medición en /tmp/gilden-med (p0 a p17), salidas out1–out16.json y capturas cap/. El hover no se midió en vivo (matchMedia('(hover: hover)') devuelve false en headless): declarado, no confirmado en vivo. Capturas solo de viewport (1440×900 y 390×844) o recortes de 1440×300; ninguna pasa de 4000 px de lado.",
+  "tipoDePagina": "sitio de una página de un fotógrafo de moda (Gilden) que promociona un curso, plantilla de Squarespace 7.1 con editor Fluid Engine, versión española de la demo. Son 5.196 px de escritorio y 3.618 px de móvil sobre negro plano absoluto: cinco secciones y ni una sola imagen de fondo de sección. El héroe pone el logotipo dibujado a 1.325×147 px en gris, un carrusel de tres fotos de 991×743 px con autoplay de ~3 s y tres oficios apilados; debajo, una banda marquee de 142 px que hace de H1; después un collage asimétrico de seis fotos numeradas del 01 al 06, una última foto de 991×610 px y un pie con el logo repetido. Sin vídeo, sin formularios, sin botones, sin precios y con 0 @keyframes en 124 hojas de estilo.",
+  "funcion": {
+    "informar": "casi nulo: no hay ni un párrafo de prosa en toda la página. Los 16 elementos <p> son los números 01 a 06 y etiquetas de una línea a 17,728 px. Lo único que se aprende es que el autor es «Fotógrafo / Creador de contenidos / Director de arte», que hay un «CURSO: KIT DE INICIO PARA FOTÓGRAFOS DE MODA» y seis pies de foto («Colin en outfit de pana», «Moda deportiva», «Outfit de rayas en la calle», «Plano americano», «Look vintage», «Tendencia de verano»). Ni una fecha, ni un precio, ni un dato de contacto.",
+    "captar": "el único mecanismo es la banda marquee: su HTML lleva data-link-to=\"/course-overview\" y toda la banda es clicable. No hay botón ni llamada a la acción escrita en ninguna parte; el CTA es un titular que se repite y se corta.",
+    "mostrar": "máximo y es la función real de la página: 8 fotografías de moda en 14 elementos <img>, con un carrusel de tres diapositivas de 991×743 px a todo el ancho útil, un collage de cinco formatos distintos (602×804, 713×465, 491×610, 435×562, 379×562) y un cierre de 991×610 px. Todo el peso visual está en la imagen; el texto es etiqueta.",
+    "vender": "nulo en la página: hay un curso anunciado y 0 precios, 0 carrito, 0 formularios y 0 botones. La venta se delega por completo a /course-overview (200, 241 KB), que está en otra página y no se mide aquí."
+  },
+  "textos": {
+    "titular": "«CURSO: KIT DE INICIO PARA FOTÓGRAFOS DE MODA»",
+    "gancho": "No hay titular de héroe: el hueco lo ocupa el logotipo de marca en imagen (GILDEN.png, 1.325×147 px pintado en gris sobre negro, object-fit contain, alt vacío). Lo más parecido a un gancho es el H2 de 38,464 px en Syne 700 que apila tres oficios en tres líneas («Fotógrafo», «Creador de contenidos» y «Director de arte», esta última en negrita), precedido de una etiqueta «QUIÉN SOY» de 17,728 px. El titular real (el del curso) no está en el héroe sino en la banda marquee de 142 px que va después, a 67,84 px, y llega cortado: a 1440 px se lee «CIO PARA FOTÓGRAFOS DE MODA» y en móvil «MODA • CURSO…». Ni una promesa, ni una cifra, ni un beneficio.",
+    "ctas": [
+      "banda marquee «CURSO: KIT DE INICIO PARA FOTÓGRAFOS DE MODA» de 1440×142 px, sin relleno ni borde, con data-link-to=\"/course-overview\" (todo el bloque es el enlace; /course-overview responde 200, 241 KB)",
+      "CURSO (cabecera, 54×27 px, texto blanco 17,728 px sin relleno, en x=85; a /course-overview, 200)",
+      "QUIÉN SOY (cabecera, 85×27 px, en x=174; a /about, 200, 148 KB)",
+      "CONTACTO (cabecera, 85×27 px, en x=279; a /contact, 200, 206 KB)",
+      "logotipo de la cabecera (184×20 px, en x=721; a /, 200)",
+      "QUIÉN SOY (etiqueta de 323×28 px sobre el H2 de oficios, en x=559; es un <p> que lleva a /about)",
+      "CURSO · ACERCA DE · CONTACTO (pie, 54×23, 86×23 y 85×23 px, subrayados; a /course-overview, /about y /contact, 200)",
+      "SQUARESPACE (pie, 113×23 px; a squarespace.com, externo)"
+    ],
+    "pruebaSocial": "ninguna: 0 testimonios, 0 logotipos de clientes, 0 cifras y 0 menciones de publicaciones. La autoridad se pretende por estilo (blanco y negro, tipografía de moda) y no por prueba.",
+    "cierre": "el pie (400 px) repite el logotipo a 880×107 px en gris sobre negro, con tres enlaces subrayados a la izquierda (CURSO, ACERCA DE, CONTACTO), tres iconos sociales de 20×20 px a la derecha y «HECHO CON SQUARESPACE» centrado con enlace a squarespace.com. No hay correo, teléfono, dirección ni formulario: el icono del sobre apunta a mailto:null."
+  },
+  "sectores": [
+    "moda",
+    "educacion"
+  ],
+  "sectoresMotivo": "Portafolio de fotografía de moda: las ocho fotos, los pies de foto («Colin en outfit de pana», «Look vintage», «Tendencia de verano») y el blanco y negro del héroe son de editorial de moda. Se añade «educacion» porque lo único que se vende y lo único que se enlaza es un curso de iniciación a la fotografía de moda («KIT DE INICIO PARA FOTÓGRAFOS DE MODA»), con la banda marquee entera apuntando a /course-overview. No hay «servicios» porque la página no ofrece sesiones, tarifas ni encargos en ningún momento.",
+  "composicion": {
+    "patron": "un solo color: negro rgb(0,0,0) en el body y en el .section-background de las cinco secciones, sin ninguna imagen de fondo (los cinco .section-background están vacíos, 0 hijos). La composición es un collage sobre negro: logotipo gigante, galería centrada, banda de texto, mosaico asimétrico de fotos y pie. Ninguna sección cambia de fondo, así que el ritmo lo marcan las fotos y el aire, no el color.",
+    "secciones": [
+      "Cabecera: absolute de 1440×113 px, transparente (rgba(0,0,0,0)), z-index 10, con una línea divisoria blanca de 1 px abajo. Tres enlaces a la izquierda en Source Sans Pro 17,728 px (CURSO en x=85, QUIÉN SOY en x=174, CONTACTO en x=279, todos a y=56), el logotipo GILDEN-1.png de 184×20 px centrado en (721,56) y tres iconos sociales de 20×20 px a la derecha (facebook en x=1292, instagram en x=1332, sobre en x=1372). Se va con la página: a 100 px de scroll su top es −100.",
+      "Héroe (0–1306 px, 1306 px): negro plano. Logotipo en imagen de 1.325×147 px en (58,160) en gris #2a2a2a aproximado (natural 1440×156, object-fit contain, alt vacío); carrusel de 991×743 px centrado en (225,279) con tres diapositivas superpuestas (natural 1000×750, alt «Stocksy_comp_4683025.jpg»); etiqueta «QUIÉN SOY» de 323×28 px en (559,1073); y H2 de 546×147 px en (447,1112) con los tres oficios en Syne 700 de 38,464 px, blanco, centrado.",
+      "Banda marquee (1306–1449 px, 142 px): negro plano con dos líneas blancas de 1 px arriba y abajo. H1 de 67,84 px en Syne 700 blanco sobre un SVG de 1440×95 px con textPath, más dos h1 añadidos por Squarespace (el de medida de 2025 px y el punto «•» de 31 px): tres H1 para un solo texto. Desplazado por diseño: el path arranca en x=−550, así que el titular se lee cortado por la izquierda.",
+      "Collage (1449–4091 px, 2642 px): negro plano con seis fotos numeradas y cinco anchos distintos. Arriba: foto 01 de 602×804 px en (58,1544) con el número en (669,1544), foto 02 de 713×465 px en (614,1641) con «02» en (1337,1641) y foto 03 de 491×610 px en (781,2416) con «03» en (1281,2416); a la izquierda, la lista «01 Colin en outfit de pana / 02 Moda deportiva / 03 Outfit de rayas en la calle» en Syne 38,464 px con números de 17,728 px en x=58 e y=2465, 2513 y 2562. Abajo: foto 04 de 435×562 px en (58,2756) con «04» en (503,2756), foto 05 de 379×562 px en (447,3095) con «05» en (836,3095) y, a la derecha, «04 Plano americano / 05 Look vintage / 06 Tendencia de verano» en (614,3822), (614,3870) y (614,3919).",
+      "Foto de cierre (4091–4796 px, 705 px): una sola imagen de 991×610 px centrada en (224,4138) con el número «06» en (1226,4138). 705 px de sección para una foto y 0 texto más.",
+      "Pie (4796–5196 px, 400 px): negro con línea blanca superior. Logotipo GILDEN.png de 880×107 px en gris en (280,4962), tres enlaces subrayados a la izquierda (CURSO en x=136 y=4976, ACERCA DE en x=136 y=5016, CONTACTO en x=136 y=5055) en 17,728 px, tres iconos sociales de 20×20 px en x=1272, 1304 y 1336 a y=5016 y «HECHO CON SQUARESPACE» centrado en (447,5120) con SQUARESPACE enlazado a squarespace.com en (769,5137)."
+    ],
+    "resumen": "seis bloques (cabecera, cuatro secciones y pie) en 5.196 px, todos sobre el mismo negro. El héroe concentra el 25 % de la altura (1306 px) para un logo, un carrusel y tres palabras; el collage otro 51 % (2642 px) con seis fotos; el cierre una foto (705 px) y el pie 400 px. No hay sección de precios, ni de servicios, ni de contacto, ni de prueba social."
+  },
+  "reticula": {
+    "columnas": "rejilla Fluid Engine de 26 columnas en las cinco secciones, con medidas distintas por sección: el héroe usa 46,5938 px de columna exterior + 24 columnas de 44,6562 px; el collage y la foto de cierre 47,5938 px + 24 de 45,6094 px; la banda marquee 57,5938 px + 24 de 55,1875 px. El contenido no ocupa la rejilla de forma regular sino por posiciones sueltas: el héroe coloca cuatro bloques en x=58 (logo 1325 px), x=225 (carrusel 991 px), x=559 (etiqueta 323 px) y x=447 (oficios 546 px); el collage usa once posiciones x distintas (58, 113, 447, 503, 558, 614, 669, 781, 836, 1281, 1337) con nueve anchos (46, 101, 103, 379, 435, 491, 602, 657, 713); la foto de cierre en x=224 con 991 px más el número en x=1226; y el pie en cinco posiciones (0, 58, 280, 447, 1226).",
+    "margenPx": "58 px es el margen del sistema (la página mide 1440 px y el contenido útil va de x=58 a 1412, 1354 px), y cada bloque se coloca más adentro: 225 px el carrusel, 447 px los oficios, 559 px la etiqueta, 113 px la lista de títulos y 0 px la banda marquee, que va a sangre. En móvil (390 px): 23 px de margen con 343 px de ancho útil, y los títulos del collage desplazados a x=68.",
+    "medidaCh": "el cuerpo va a 17,728 px de Source Sans Pro con letter-spacing de 0,35456 px y 23,0464 px de interlineado: el carácter medio mide 9,17 px, así que 323 px ≈ 35 caracteres y 546 px ≈ 59. No hay texto corrido que medir: la línea más larga de la página es la etiqueta «QUIÉN SOY» de 35 caracteres y el resto son números de dos cifras.",
+    "densidad": "extrema en imagen y casi nula en texto: 5.196 px de página con 8 fotografías y 18 palabras repartidas entre tres oficios, un nombre de curso y seis pies de foto. La sección del collage sola ocupa 2.642 px (51 % de la página) y la foto de cierre 705 px para una sola imagen."
+  },
+  "tipografia": {
+    "familias": [
+      "Syne (titulares): 26 elementos, siempre en peso 700. H1 de 67,84 px con interlineado de 94,976 px en la banda marquee, H2 de 38,464 px con 40,1103 px en los oficios y en los seis pies de foto, y 46,384 px en móvil. 9 @font-face declaradas (700 normal) servidas desde file.squarespace-cdn.com.",
+      "Source Sans Pro (cuerpo, etiquetas, navegación y menú móvil): 349 elementos, peso 400, 17,728 px con 23,0464 px de interlineado y letter-spacing de 0,35456 px; 33,15 px en el menú móvil, 54 px en la capa de menú de escritorio y 21,2736 px en los iconos. 20 @font-face declaradas (400 normal y 400 italic) desde el mismo CDN.",
+      "Helvetica Neue: sin @font-face, 1 elemento (el enlace «Saltar al contenido» a 14,272 px). Cae a la fuente del sistema.",
+      "Clarkson (4 elementos) y sans-serif (25) en restos de la interfaz de Squarespace."
+    ],
+    "escala": "67,84 / 38,464 / 33,15 / 21,2736 / 17,728 / 14,272 / 11 / 10 px en escritorio. En móvil: H1 46,384 px con 64,9376 px de interlineado, H2 29,1664 px con 30,4147 px y menú móvil 33,15 px. Los titulares llevan interlineado ajustado (0,98 del tamaño en el H2, 1,4 en el H1) y el cuerpo va a 1,3 con tracking positivo de 0,02 em.",
+    "contraste": "impecable por construcción: blanco rgb(255,255,255) sobre negro rgb(0,0,0) da 21:1 en los 53 pares de texto medidos con los colores computados. El único par por debajo de 4,5:1 es el subtítulo del badge de Squarespace (11 px en rgb(118,118,118) sobre rgb(14,14,14), 4,25:1), que está excluido. No hay ni un texto sobre foto, así que no hay que buscar la peor ratio: el peor caso real de la página es 21:1. El problema de contraste no está en el texto sino en los dos logotipos, que son imágenes grises (GILDEN.png) sobre negro y se quedan en torno a 1,6:1."
+  },
+  "color": {
+    "fondo": "negro rgb(0,0,0) y nada más: el body y los cinco .section-background dan exactamente rgb(0, 0, 0), y los cinco bloques .section-background están vacíos (0 hijos, background-image none), así que no hay ni una foto de fondo de sección en toda la página.",
+    "tinta": "blanco rgb(255,255,255) en 631 elementos (todo el texto visible) y negro rgb(0,0,0) en 114 (los del badge). Los grises rgb(128,128,128) en 3 elementos y rgb(118,118,118) en 1 son del badge de Squarespace.",
+    "acentos": "ninguno: 0 colores de acento en la página. No hay botones que rellenar, ni subrayados de color, ni un solo elemento con color propio; los enlaces del pie se subrayan con text-decoration blanca y los sociales con un SVG blanco. Los dos logotipos son PNG de un gris oscuro que se confunde con el fondo (el del héroe ocupa 1.325×147 px). El único gris con identidad propia es el rgba(175,175,175,0.1) de un borde."
+  },
+  "detalle": [
+    "El titular es una banda marquee de 142 px (1306–1449 px) construida con un SVG de 1440×95 px y un textPath cuyo path arranca en x=−550 con stroke-dasharray de «2025 67.84 31 67.84»: el texto va dibujado sobre la línea del path, no como texto normal, y por eso el recorte por la izquierda. El bloque entero es clicable (data-link-to=\"/course-overview\").",
+    "Ese marquee está inmóvil: 10 muestras cada 400 ms dan el mismo transform en el SVG (matrix(1,0,0,1,0,9.5)) y en el grupo del path (matrix(1,0,0,1,0,4.75)), strokeDashoffset 0px y 0 animaciones. La clase (Marquee, Marquee-display, Marquee-measure, Marquee-track) está puesta y el JS de Squarespace está cargado (website.components.scrolling.visitor.js, 8 KB), pero en la medición no arranca.",
+    "El héroe no tiene titular: el elemento más grande de la página es el logotipo en imagen de 1.325×147 px (el 92 % del ancho útil) pintado en gris sobre negro, con alt vacío y object-fit contain. La marca ocupa el sitio que en cualquier otro sitio ocuparía el H1.",
+    "El carrusel del héroe es una galería stacked de Squarespace (sqs-gallery-design-stacked): tres figuras de 991×743 px exactamente superpuestas en (225,279), con z-index 888/889 y opacidad cruzada. Cambia sola cada 2.910–3.145 ms (intervalos medidos: 3055, 2910, 3145), sin flechas (0), sin puntos (0) y sin ningún control: no se puede parar ni volver.",
+    "El collage rompe la retícula a propósito: seis fotos de cinco anchos (602, 713, 491, 435 y 379 px) que no comparten línea base ni columna, y la numeración va duplicada, una vez pegada a cada foto en 17,728 px y otra vez en la lista de títulos en Syne 38,464 px (01 a 03 arriba, 04 a 06 abajo, en lados opuestos).",
+    "La sección de cierre (4091–4796 px) es una sola foto de 991×610 px centrada en (224,4138) con el número «06» a su derecha en (1226,4138): 705 px de alto y 0 texto, el mismo esquema que una foto del collage pero aislada.",
+    "La cabecera mide 113 px, es absolute y transparente, y lleva una línea divisoria blanca de 1 px. Los tres enlaces pesan lo mismo que el cuerpo (17,728 px en Source Sans Pro, no en Syne): no hay jerarquía entre navegación y texto corriente, y el logotipo de 184×20 px va centrado, no a la izquierda.",
+    "Los iconos sociales son tres SVG en línea de 20×20 px en la cabecera, 25×25 en el menú móvil y 40×40 en el pie, y los tres apuntan a las cuentas de Squarespace (facebook.com/squarespace, instagram.com/squarespace); el del sobre lleva a mailto:null, literal, en los cuatro sitios donde aparece.",
+    "El pie repite el logotipo a 880×107 px en el mismo gris, con los tres enlaces subrayados y «HECHO CON SQUARESPACE» como firma del constructor, no del fotógrafo: la página se anuncia a sí misma como demo.",
+    "Las fotos del carrusel llevan alt con el nombre del archivo de la agencia («Stocksy_comp_4683025.jpg», «Stocksy_comp_1238725.jpg», «Stocksy_comp_4875860.jpg») y las ocho restantes llevan alt vacío: 11 de 14 imágenes sin descripción útil.",
+    "No hay un solo botón: 0 elementos con clase de botón de Squarespace y 0 bordes rellenos en toda la página. Todo lo clicable es texto subrayado, icono o la banda marquee."
+  ],
+  "medios": {
+    "videos": "ninguno: 0 elementos <video>, 0 iframes y 0 fondos de vídeo en escritorio y en móvil.",
+    "imagenes": {
+      "total": 14,
+      "fondoDeSeccion": "cero: los cinco .section-background están vacíos (0 hijos, background-image none) y ningún fondo de sección lleva foto. Todo el negro es plano y las fotos van como contenido.",
+      "contenido": "carrusel de 991×743 px con tres diapositivas (natural 1000×750, alt con el nombre del archivo); seis fotos de collage de 602×804, 713×465, 491×610, 435×562 y 379×562 px (natural 602×903, 713×1069 y resto sin decodificar al medir, alt vacío en todas); foto de cierre de 991×610 px (alt vacío); logotipo del héroe de 1.325×147 px (alt vacío, object-fit contain); logotipo del pie de 880×107 px servido desde otro CDN (static1.squarespace.com / 64eca907…); logotipo de la cabecera de 184×20 px (alt «Gilden») más una copia oculta de 0×0; y el logo de Squarespace de 24×24 px.",
+      "carga": "dos con loading=eager (los dos logotipos de cabecera) y el resto en auto o lazy; tres imágenes del collage seguían sin decodificar al medir (naturalWidth 0) y se resolvieron al bajar.",
+      "peso": "1.147 KB de imágenes de los 2.466 KB totales (46 %). Las más pesadas: una foto del carrusel de 320 KB, otra de 131 KB, una del collage de 103 KB y el sprite social-accounts.svg de 117 KB."
+    },
+    "gifs": "ninguno: 0 imágenes .gif en el DOM.",
+    "svg": "16 elementos svg, 10 visibles: el Marquee-svg de 1440×95 px con el textPath del titular, tres iconos sociales de 20×20 px en la cabecera, tres de 25×25 px en el menú móvil y tres de 40×40 px en el pie (los seis restantes son los mismos iconos en capas ocultas).",
+    "canvas": "0 elementos canvas.",
+    "carruseles": "uno, en el héroe: galería stacked de Squarespace con 3 diapositivas de 991×743 px exactamente superpuestas en (225,279), opacidad cruzada y autoplay. Medido con 60 muestras cada 200 ms: cuatro cambios de diapositiva activa con intervalos de 3055, 2910 y 3145 ms. Sin flechas (0 elementos de control), sin puntos (0) y sin pausa: el clic sobre la galería no navega ni detiene nada.",
+    "lightbox": "un contenedor de lightbox vacío en el DOM y ninguna galería que lo abra: no hay lightbox medible.",
+    "iframes": "ninguno (0 iframes en la página medida).",
+    "peso": "89 recursos y 2.466 KB transferidos: 999 KB de JavaScript en 56 ficheros, 1.147 KB de imágenes en 15, 160 KB de CSS en 12 hojas, 117 KB del sprite social y 43 KB de dos CSS en línea de componente. Los más pesados: una foto del carrusel 320 KB, common-…-min.es-419.js 253 KB, common-vendors 241 KB, otra foto 131 KB y site.css 110 KB. DOM listo a 1.713 ms y carga a 2.381 ms."
+  },
+  "interaccion": [
+    {
+      "tipo": "menú móvil",
+      "donde": "BUTTON.header-burger-btn de 47×37 px en (320,23), dentro de un contenedor de 50×37 px, en 390 px de ancho",
+      "detalle": "clic físico en (343,41): abre .header-menu fixed de 390×844 px con z-index 1, opacidad 1 y 6 enlaces visibles. Transición declarada: visibility 0,6 s y opacity 0,4 s, ambas cubic-bezier(0,4,0,0,2,1). Los enlaces son CURSO (100×33 px en 145,352), QUIÉN SOY (156×33 en 117,408) y CONTACTO (156×33 en 117,465), en Source Sans Pro 33,15 px blanco, más los tres iconos sociales de 25×25 px en y=781 (uno a mailto:null). El body queda con overflow hidden: la rueda de 600 px no mueve la página (scrollY 0 → 0, medido). Escape la cierra y devuelve el scroll (visibility hidden, opacidad 0, overflow visible). El clic dentro del panel no la cierra (medido: sigue visible con opacidad 1). El botón no expone aria-expanded (null antes y después) y el fondo de la capa es transparente (rgba(0,0,0,0)): se ve negro porque el body es negro."
+    },
+    {
+      "tipo": "carrusel con autoplay",
+      "donde": "galería del héroe, 991×743 px en (225,279)",
+      "detalle": "tres diapositivas superpuestas que se cruzan solas cada ~3 s (intervalos medidos 3055, 2910 y 3145 ms en 60 muestras de 200 ms). No hay controles: 0 botones, 0 flechas y 0 puntos dentro del bloque. El clic físico en el centro de la galería no navega (la URL se queda en /) ni pausa el carrusel. La transición del slide está declarada como «all 0s»: el fundido lo hace el JS cuadro a cuadro, no el CSS."
+    },
+    {
+      "tipo": "navegación",
+      "donde": "cabecera y pie",
+      "detalle": "cuatro clics físicos con destino comprobado: CURSO → /course-overview (200, 241 KB), QUIÉN SOY → /about (200, 148 KB), CONTACTO → /contact (200, 206 KB) y el logotipo → / (200). Todos los destinos responden 200; no hay 404 en la página. El enlace del pie «CURSO» no se pudo confirmar por clic (coordenada fuera del viewport sin desplazarse), pero su href es el mismo /course-overview que el de la cabecera."
+    },
+    {
+      "tipo": "banda marquee clicable",
+      "donde": "sección de 142 px entre el héroe y el collage",
+      "detalle": "el bloque entero lleva data-link-to=\"/course-overview\" y actúa como una sola llamada a la acción de 1440×142 px, sin relleno, sin borde y sin texto de botón. Es el único camino de conversión de la página."
+    },
+    {
+      "tipo": "iconos sociales y correo",
+      "donde": "cabecera (20×20 px), menú móvil (25×25 px) y pie (20×20 px)",
+      "detalle": "los tres apuntan a cuentas de Squarespace: facebook.com/squarespace, instagram.com/squarespace y mailto:null. El de correo aparece cuatro veces en el DOM y las cuatro con href=\"mailto:null\" literal, así que el clic abre un correo a la dirección «null»."
+    },
+    {
+      "tipo": "enlaces vacíos y sin formulario",
+      "donde": "collage y toda la página",
+      "detalle": "6 anclas con href vacío o \"#\" (entre ellas la que envuelve la foto de 602×804 px del collage, con cls «sqs-block-image-link»). No hay formularios (0 form), ni campos (0 input/textarea/select), ni acordeones, ni pestañas, ni teléfono."
+    }
+  ],
+  "movimiento": {
+    "tipo": "prácticamente ninguno: 0 animaciones CSS y 0 @keyframes en las 124 hojas accesibles. El único movimiento real es JavaScript: el carrusel del héroe, que cruza tres diapositivas cada ~3 s cambiando la opacidad, y 25 transiciones de componentes de interfaz (menú, hamburguesa, iconos). No hay revelados por scroll, ni paralaje, ni marquee en marcha.",
+    "videos": "ninguno.",
+    "cabecera": "absolute y transparente: se va con la página y no vuelve. Medido en y=0 (top 0), 100 (top −100), 600 (top −600), mitad (top −2343), final (top −4072) y subiendo a 3045 (top −3045). Sin cambio de fondo (rgba(0,0,0,0) en los seis puntos), sin sombra, sin blur y con transform none.",
+    "animacionesCSS": "0 animaciones en getAnimations() en todas las mediciones: al cargar, a 900, 1800, 2700, 3600 y 4500 px de scroll, y también con prefers-reduced-motion desactivado. El único cambio de estado observable es la opacidad de las diapositivas del carrusel, que no pasa por getAnimations() porque la hace el JS del componente.",
+    "keyframesDeclarados": "0 @keyframes en 124 hojas de estilo accesibles (12 hojas de otro origen no se pueden inspeccionar). Ni la página ni el badge de Squarespace declaran un solo fotograma clave.",
+    "reducedMotion": "no se respeta. Con prefers-reduced-motion: reduce emulado desde la carga, el carrusel del héroe sigue girando: seis muestras cada 1,2 s dan opacidades (0,98/0/0,05) → (1/0/0) → (0,81/0,22/0) → (0/1/0) → (0/1/0) → (0/0,04/0,99). Como no hay ninguna otra animación, la preferencia no tiene nada más que desactivar: el único movimiento de la página la ignora.",
+    "hover": "declarado, no confirmado en vivo: solo hay 6 reglas :hover en las hojas accesibles y las seis son del bloque de iconos sociales del pie (#block-fba7a1f0823f8ad970c3), cambiando background-color y fill con variables --si-bg-hover y --si-fill-icon-hover. Para los enlaces de navegación, el logotipo y la banda marquee no hay ninguna regla :hover. Hay además transiciones declaradas de 0,17 s en los iconos, 0,25 s en los enlaces del menú y 0,14 s en la cabecera que apuntan a cambios de estado no verificables en headless (matchMedia('(hover: hover)') devuelve false).",
+    "fotogramas": "medido con series largas en lugar de suponerlo. La banda marquee: 10 muestras cada 400 ms con transform constante en el SVG y en el grupo del path, strokeDashoffset 0px y dos capturas del mismo tramo que salen idénticas byte a byte. El carrusel: 60 muestras cada 200 ms con cuatro cambios de diapositiva activa y tres intervalos de 3055, 2910 y 3145 ms. El collage y el pie: tres muestras por tramo sin cambio de posición ni de opacidad. La foto del héroe no escala ni se desplaza.",
+    "transiciones": "25 elementos con transición declarada, todas de interfaz y ninguna de contenido: transform 0,14 s ease-in-out en la cabecera; opacity 0,1 s linear en el enlace «Saltar al contenido»; opacity 0,4 s en header-background; transform y width 0,25 s cubic-bezier(0,2,0,6,0,3,1) en los tres buns de la hamburguesa; transform 0,6 s en la lista y la carpeta del menú; opacity 0,25 s en los enlaces del menú; background-color y opacity 0,17 s ease-in-out más fill 0,17 s en los iconos sociales; y opacity 0,3 s en el logo de Squarespace."
+  },
+  "navegacion": {
+    "posicion": "absolute (ni sticky ni fixed): la cabecera se desplaza con la página desde el primer píxel",
+    "alCargar": "visible y transparente sobre el negro del héroe, sin fondo ni sombra, con una línea divisoria blanca de 1 px abajo; tres enlaces a la izquierda, el logotipo centrado y tres iconos a la derecha. Sin animación de entrada (0 animaciones al cargar): aparece ya montada.",
+    "alDeslizar": "no cambia nada: el fondo sigue en rgba(0,0,0,0), no hay sombra ni blur y el top es simplemente el negativo del scroll (−100 en y=100, −4072 al final). En 5.196 px de página no hay navegación persistente: pasados 113 px no queda menú de ningún tipo.",
+    "seccionActiva": "no existe: ninguna marca de sección actual, sin aria-current y sin resaltado. Los tres enlaces no cambian de estado al navegar.",
+    "hover": "declarado, no confirmado en vivo: ninguna regla :hover para los enlaces de la cabecera en las hojas accesibles (las 6 que hay son del bloque de iconos sociales del pie).",
+    "movil": "cabecera de 84 px con el logotipo de 276×30 px a la izquierda en (23,27) y la hamburguesa de doble línea (47×37 px) en (320,23); abre una capa fixed de 390×844 px con z-index 1, fondo transparente y los tres enlaces en Source Sans Pro 33,15 px blanco, centrados entre y=352 y y=498, más tres iconos de 25×25 px a y=781; bloquea el scroll del body y se cierra con Escape, pero no con un clic dentro; sin aria-expanded.",
+    "cta": "no hay botón propio: la cabecera solo tiene texto e iconos. El elemento más destacado es el logotipo centrado de 184×20 px, y la única llamada a la acción de la página es la banda marquee de 1440×142 px que va 1.306 px más abajo.",
+    "alturaPx": 113,
+    "fondo": "transparente (rgba(0, 0, 0, 0)) sobre el negro del héroe, con un borde inferior blanco de 1 px; nunca adquiere color.",
+    "ancho": "a sangre (1440 px en escritorio, 390 px en móvil), con el primer enlace a 85 px del borde y el último icono a 48 px del borde derecho."
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 113,
+      "fondo": "transparente (rgba(0,0,0,0)), absolute sobre el negro del héroe, z-index 10, con borde inferior blanco de 1 px; medido en los seis puntos de scroll: nunca cambia",
+      "contenido": "CURSO (54×27 px en 85,56), QUIÉN SOY (85×27 en 174,56) y CONTACTO (85×27 en 279,56) en Source Sans Pro 17,728 px blanco; logotipo GILDEN-1.png de 184×20 px centrado en (721,56) con alt «Gilden»; tres iconos sociales de 20×20 px en x=1292, 1332 y 1372 a y=56; enlace «Saltar al contenido» de 243×50 px fuera de pantalla (x=−14.272) que aparece al tabular",
+      "medios": "ninguno salvo los iconos: 3 SVG en línea de 20×20 px y 1 imagen de 184×20 px",
+      "comportamiento": "se va con la página (absolute, sin sticky); no entra nada animado, la barra está montada al cargar",
+      "interaccion": "los tres enlaces navegan a /course-overview, /about y /contact (200, medido con clic físico); el logotipo a / (200); los iconos a facebook.com/squarespace, instagram.com/squarespace y mailto:null",
+      "textos": "CURSO · QUIÉN SOY · CONTACTO · GILDEN",
+      "porQueFunciona": "113 px transparentes con línea blanca de 1 px abajo, tres enlaces a la izquierda en 17,728 px, logotipo de 184×20 px centrado y tres iconos de 20×20 px a la derecha. En y=100 el top ya es −100. Los enlaces pesan lo mismo que el cuerpo: no hay jerarquía entre navegación y texto. Receta: una línea de 1 px en vez de sombra. Defecto: cero CTA y navegación que se va con la página."
+    },
+    {
+      "nombre": "Héroe",
+      "alturaPx": 1306,
+      "fondo": "negro rgb(0,0,0) plano en el .section-background, vacío (0 hijos, sin background-image): no hay foto de fondo",
+      "contenido": "logotipo en imagen de 1.325×147 px en (58,160) en gris sobre negro (natural 1440×156, object-fit contain, alt vacío); carrusel de 991×743 px centrado en (225,279) con tres diapositivas superpuestas; etiqueta «QUIÉN SOY» de 323×28 px en (559,1073); H2 de 546×147 px en (447,1112) con «Fotógrafo / Creador de contenidos / Director de arte» en Syne 700 de 38,464 px blanco centrado, la última línea en negrita",
+      "medios": "3 fotos de 991×743 px del carrusel (natural 1000×750, loading auto, alt con el nombre del archivo) y 1 logotipo PNG de 1.325×147 px",
+      "comportamiento": "el carrusel cambia solo cada ~3 s con fundido cruzado de opacidad (sin controles); el resto es estático: 0 animaciones y la foto no escala ni se desplaza. El logotipo entra por debajo del carrusel en el eje vertical",
+      "interaccion": "el clic sobre la galería no navega ni pausa el carrusel (medido); la etiqueta «QUIÉN SOY» es un enlace a /about; el logotipo no es clicable",
+      "textos": "GILDEN · QUIÉN SOY · Fotógrafo · Creador de contenidos · Director de arte",
+      "porQueFunciona": "1.306 px negros con el logotipo en imagen de 1.325×147 px ocupando el sitio del titular, un gris de 1,6:1 sobre el fondo. El carrusel de 991×743 px superpone tres fotos y cambia cada 3.055, 2.910 y 3.145 ms sin flechas ni pausa, y sigue girando con reduced-motion. Abajo, tres oficios en Syne 700 de 38,464 px. Receta: la marca como única pieza grande. Defecto: movimiento sin control."
+    },
+    {
+      "nombre": "Banda marquee (titular del curso)",
+      "alturaPx": 142,
+      "fondo": "negro rgb(0,0,0) plano, con dos líneas blancas de 1 px arriba y abajo; el .section-background está vacío",
+      "contenido": "H1 de 67,84 px en Syne 700 blanco sobre un SVG de 1440×95 px con textPath y stroke-dasharray, más dos h1 generados por Squarespace (el de medida, de 2025 px de ancho, y el punto «•» de 31 px): tres H1 en el DOM para un solo texto. El path arranca en x=−550, así que a 1440 px se lee «CIO PARA FOTÓGRAFOS DE MODA» y el inicio del titular queda fuera",
+      "medios": "1 SVG con el texto dibujado sobre un path y 2 h1 ocultos de medida",
+      "comportamiento": "inmóvil: 10 muestras cada 400 ms con transform y dashoffset constantes y dos capturas del tramo idénticas byte a byte; los 0 @keyframes y los 0 getAnimations() lo confirman",
+      "interaccion": "todo el bloque es clicable por data-link-to=\"/course-overview\" (200, 241 KB): es el único camino de conversión de la página",
+      "textos": "CURSO: KIT DE INICIO PARA FOTÓGRAFOS DE MODA •",
+      "porQueFunciona": "142 px con dos líneas de 1 px arriba y abajo: un H1 de 67,84 px dibujado sobre un textPath de 1.440×95 px cuyo path arranca en x=−550, así que a 1.440 px se lee «CIO PARA FOTÓGRAFOS DE MODA». Diez muestras cada 400 ms dan el mismo transform: no se mueve. Receta: el textPath como titular que es también el enlace. Defecto: tres H1 y el nombre del curso siempre cortado."
+    },
+    {
+      "nombre": "Collage de fotos (01–06)",
+      "alturaPx": 2642,
+      "fondo": "negro rgb(0,0,0) plano; las seis fotos son bloques de imagen, no fondos",
+      "contenido": "foto 01 de 602×804 px en (58,1544) con «01» en (669,1544); foto 02 de 713×465 px en (614,1641) con «02» en (1337,1641); foto 03 de 491×610 px en (781,2416) con «03» en (1281,2416); lista «01 Colin en outfit de pana / 02 Moda deportiva / 03 Outfit de rayas en la calle» en Syne 38,464 px en x=113 con los números a 17,728 px en x=58; foto 04 de 435×562 px en (58,2756) con «04» en (503,2756); foto 05 de 379×562 px en (447,3095) con «05» en (836,3095); y «04 Plano americano / 05 Look vintage / 06 Tendencia de verano» en (614,3822-3919) con los números en x=558",
+      "medios": "5 fotos de 602×804, 713×465, 491×610, 435×562 y 379×562 px, todas con alt vacío y loading lazy; tres seguían sin decodificar al medir",
+      "comportamiento": "estático: 0 animaciones y sin transiciones de entrada; cada foto entra ya pintada, sin revelado",
+      "interaccion": "la foto 01 va envuelta en un enlace con href vacío (sqs-block-image-link); el resto no es clicable. No hay lightbox que abra ninguna de las cinco",
+      "textos": "01 · Colin en outfit de pana · 02 · Moda deportiva · 03 · Outfit de rayas en la calle · 04 · Plano americano · 05 · Look vintage · 06 · Tendencia de verano",
+      "porQueFunciona": "2.642 px, el 51 % de la página, con seis fotos de cinco anchos: 602×804, 713×465, 491×610, 435×562 y 379×562 px colocadas en once posiciones x distintas que no comparten línea base. Los títulos van en Syne 38,464 px con los números a 17,728 px, y la numeración aparece doce veces. Receta: collage asimétrico sobre negro. Defecto: cinco alt vacíos y una foto grande envuelta en un enlace sin href."
+    },
+    {
+      "nombre": "Foto de cierre (06)",
+      "alturaPx": 705,
+      "fondo": "negro rgb(0,0,0) plano",
+      "contenido": "una sola foto de 991×610 px centrada en (224,4138) y el número «06» de 46×28 px en (1226,4138), alineado con el borde superior de la imagen. Nada más: 705 px de sección",
+      "medios": "1 foto de 991×610 px (alt vacío, loading lazy)",
+      "comportamiento": "estático, sin animación ni transición",
+      "interaccion": "ninguna: no es clicable y no hay texto que enlazar",
+      "textos": "06",
+      "porQueFunciona": "705 px, el 14 % de la página, para una sola foto de 991×610 px centrada en (224,4138) y el número «06» de 46×28 px a su derecha. Sin texto, sin enlace y con alt vacío. El número alinea con el borde superior de la imagen y repite el esquema del collage. Receta: cerrar con una imagen sola cuando el resto es collage. Defecto: 705 px que no dicen qué hacer después."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 400,
+      "fondo": "negro rgb(0,0,0) plano con línea blanca de 1 px en el borde superior",
+      "contenido": "logotipo GILDEN.png de 880×107 px en gris en (280,4962); CURSO (54×23 px en 136,4976), ACERCA DE (86×23 en 136,5016) y CONTACTO (85×23 en 136,5055) subrayados en 17,728 px; tres iconos sociales de 20×20 px en x=1272, 1304 y 1336 a y=5016; «HECHO CON SQUARESPACE» de 546×28 px centrado en (447,5120) con SQUARESPACE enlazado a squarespace.com en (769,5137)",
+      "medios": "solo svg e imagen: 3 iconos de 20×20 px, 1 logotipo de 880×107 px servido desde otro CDN (static1.squarespace.com) y el logo de Squarespace de 24×24 px",
+      "comportamiento": "estático, sin animación propia",
+      "interaccion": "los tres enlaces van a /course-overview, /about y /contact (200) y los iconos a facebook.com/squarespace, instagram.com/squarespace y mailto:null; no hay correo, teléfono ni formulario",
+      "textos": "GILDEN · CURSO · ACERCA DE · CONTACTO · HECHO CON SQUARESPACE",
+      "porQueFunciona": "400 px en negro con línea blanca encima y el logotipo repetido a 880×107 px en el mismo gris de 1,6:1. Tres enlaces subrayados a x=136, tres iconos de 20×20 px a la derecha y «HECHO CON SQUARESPACE» centrado en (447,5120) con enlace al constructor. Receta: pie que repite la marca a escala menor. Defecto: el sobre lleva a mailto:null literal y no hay correo, teléfono ni dirección."
+    }
+  ],
+  "defectos": [
+    "Tres H1 para un solo texto y ninguno es un titular: el de la banda marquee (67,84 px) se duplica en un h1 de medida de 2025 px de ancho y en un h1 «•» de 31 px, todos generados por el componente Marquee. La página no tiene un H1 de héroe: el hueco lo ocupa un logotipo en imagen.",
+    "El titular del curso llega cortado y nunca se lee entero: el path del marquee arranca en x=−550, así que en 1440 px se lee «CIO PARA FOTÓGRAFOS DE MODA» y en móvil «MODA • CURSO…». Lo que da nombre al curso no aparece completo en ningún ancho medido.",
+    "El marquee está declarado pero inmóvil: 10 muestras cada 400 ms con transform y dashoffset constantes y dos capturas del mismo tramo idénticas byte a byte. Si el movimiento no arranca en un navegador real, esa banda es un titular fijo medio recortado; si arranca, la medición no lo puede confirmar.",
+    "Cero llamadas a la acción con forma de botón: 0 botones, 0 bordes rellenos y 0 elementos destacados en 5.196 px. Lo único que lleva a la venta es la banda marquee, que es texto que se mueve (o debería) lejos de la primera pantalla.",
+    "El elemento más grande de la página tiene el peor contraste: el logotipo del héroe ocupa 1.325×147 px con un gris que se queda en torno a 1,6:1 sobre el negro, y el del pie repite el problema a 880×107 px. El texto, en cambio, va a 21:1 en los 53 pares medidos.",
+    "Cuatro enlaces mailto:null en el DOM (cabecera, menú móvil, pie y capa de menú de escritorio): el icono del sobre abre un correo a la dirección «null», literal. La dirección de contacto no existe.",
+    "Los tres iconos sociales apuntan a las cuentas de Squarespace (facebook.com/squarespace, instagram.com/squarespace), no a las del fotógrafo: la página no da ni una vía de contacto real, que es lo que se le pide a un portafolio.",
+    "Seis anclas con href vacío o \"#\", entre ellas la que envuelve la foto de 602×804 px del collage con clase «sqs-block-image-link»: la imagen más grande bajo el héroe parece clicable y no lleva a ninguna parte.",
+    "11 de 14 imágenes sin alt útil: ocho con alt vacío (entre ellas las seis del collage, la foto de cierre y el logotipo del héroe) y tres con el nombre del archivo de la agencia («Stocksy_comp_4683025.jpg», «Stocksy_comp_1238725.jpg», «Stocksy_comp_4875860.jpg»).",
+    "prefers-reduced-motion no se respeta: con la preferencia emulada, el carrusel del héroe sigue cambiando de diapositiva (seis muestras con opacidades distintas cada 1,2 s). Es el único movimiento de la página y la ignora por completo.",
+    "El carrusel no tiene ningún control: 0 flechas, 0 puntos y 0 botones. Las tres fotos del héroe se suceden solas cada ~3 s y no se puede volver a la anterior ni pararlas; el clic encima tampoco las pausa (medido).",
+    "Menú móvil con tres defectos medidos: el fondo de la capa es transparente (rgba(0,0,0,0)) y solo se ve negro porque el body lo es; el botón no expone aria-expanded (null antes y después de abrir); y el clic dentro del panel no lo cierra (solo Escape). Además el badge de la demo (281×76 px en 98,757) tapa los tres iconos sociales del menú, que van a y=781.",
+    "Cabecera absolute en una página de 5.196 px: pasados 113 px de scroll no queda navegación de ningún tipo (top −100 en y=100 y −4072 al final, medido). Volver al menú exige subir hasta arriba.",
+    "Sin una sola vía de contacto en la página: 0 formularios, 0 campos, 0 teléfono, 0 dirección y 0 correo válido. CONTACTO es un enlace a otra página de 206 KB, y la etiqueta «QUIÉN SOY» del héroe también manda fuera.",
+    "Cero información de venta: el curso no tiene precio, ni fecha, ni duración, ni programa, ni una sola línea de descripción en la página. Un titular de 8 palabras y una banda de 142 px es toda la propuesta.",
+    "Metadatos flojos: title «Gilden», meta description vacía (\"\"), og:description null y og:title que repite el nombre de la marca; og:image existe pero apunta a la versión 1500w del logotipo, no a una foto.",
+    "La sección de cierre dedica 705 px a una sola foto de 991×610 px con un número al lado, sin texto ni enlace: es el 14 % de la página ocupado por una imagen que no dice nada de lo que hay que hacer después.",
+    "Peso alto para lo que se ve: 2.466 KB (999 KB de JavaScript en 56 ficheros y 1.147 KB de imágenes) para una página sin vídeo, sin animaciones y con un solo componente interactivo (el carrusel). El sprite social-accounts.svg pesa 117 KB para pintar tres iconos de 20 px.",
+    "La numeración va duplicada y en lados opuestos: cada foto lleva su número en 17,728 px pegado al borde superior derecho, y el mismo número vuelve en la lista de títulos, de modo que 01 a 06 aparece doce veces en una página de seis fotos."
+  ],
+  "queNosFalta": [
+    "Logotipo como héroe: una imagen de 1.325×147 px al 92 % del ancho útil, en gris sobre negro, ocupando el sitio del titular. Nuestro generador siempre pone texto; no tiene marca en imagen a escala de titular.",
+    "Carrusel de héroe con autoplay: tres diapositivas de 991×743 px superpuestas en el mismo punto que se cruzan cada ~3 s por JS, sin controles. Nuestro generador no tiene carrusel de ningún tipo.",
+    "Banda marquee como titular: 144 px de alto con un H1 de 67,84 px dibujado sobre un textPath SVG y el bloque entero clicable. Nuestro generador solo tiene reveal-up y marquee de texto corriendo con keyframes, no texto sobre path ni desplazamiento por dasharray.",
+    "Collage de cinco anchos: seis fotos de 602, 713, 491, 435 y 379 px colocadas en once posiciones x distintas que se solapan en vertical sin compartir línea base. Nuestro generador solo compone rejillas regulares.",
+    "Tipografía de dos familias con papeles rígidos: Syne 700 en los titulares y Source Sans Pro 400 en todo lo demás, con tracking positivo de 0,02 em en el cuerpo, y una sola escala (67,84 para el H1, 38,464 para el H2, 17,728 para todo lo demás).",
+    "Estética de un solo color: negro absoluto en el 100 % de la superficie, con 0 imágenes de fondo de sección y 0 colores de acento. Nuestro generador siempre pinta acento en botones, y aquí no hay botones.",
+    "Numeración como sistema de diseño: los números 01 a 06 en 17,728 px pegados a cada foto, repetidos en una lista de títulos en Syne 38,464 px. Nuestro generador no tiene numeración de piezas.",
+    "Cero llamadas a la acción explícitas: la conversión es una banda de texto de 1440×142 px sin relleno. Nuestro generador no concibe un CTA sin caja."
+  ]
+}

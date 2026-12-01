@@ -1,0 +1,544 @@
+{
+  "slug": "art-gallery",
+  "url": "https://art-gallery-website-template-for-cursor-free-html--v1.21st.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing",
+  "funcion": {
+    "informar": "Explica una institución inventada (Nocturna, kunsthalle con horario nocturno) en diez bloques encadenados: horario y hechos de portada, seis citas de la temporada con fecha y sala, las cuatro salas del edificio, cinco residentes, la película del mes, los ocho pases internacionales del mismo film, tres notas de la revista interna, las tres entradas y cinco preguntas prácticas. Cada bloque repite un patrón de rótulo en versalitas a la izquierda (OCTOBER – DECEMBER 2026, IN RESIDENCE THIS WINTER, AROUND THE WORLD, CURATOR'S NOTE · 8 MIN, TICKETS AND PASSES, BEFORE YOU COME) y titular grande a la derecha.",
+    "captar": "No hay formulario en la portada ni popup: la captación es una cadena de anclas internas. Dos CTA en el héroe (círculo azul «GET A PASS →» y enlace subrayado «SEE THE SEASON»), un «BOOK» por cada una de las seis citas, «DETAILS» en la primera, «BOOK A SEAT» junto a la película, tres «ASK FOR…» en las notas y tres botones de precio al final; el único formulario real (nombre, email, pregunta) está en el bloque de contacto, al lado de dirección, horario, email y teléfono.",
+    "mostrar": "Enseña un edificio con fotografías de stock oscuras, y lo hace con la propia página: el héroe es un degradado coral que respira sobre negro con cinco estrellas de 62,9 px girando; la ventana de programa es un arco de 302,39×368,31 px que cambia de foto seis veces según la fila que pasa; las salas son un mosaico 337,03/293,08/293,08 px con separación de 1 px por el que un foco coral de 46 vw recorre las cuatro fotos en mix-blend-mode screen; la película es una sola foto de 1440×900 que empieza recortada a inset(27,78 %) y se abre a sangre mientras la retícula de líneas de 1 px se va en siete celdas; y los residentes son cinco retratos de 187,19×249,58 px en arco, uno por fila de 322,58 px.",
+    "vender": "Vende con precio y sin fricción: tres tarjetas de 430,08×570,5 px con fondo blanco, coral y azul claro (One Night €14 a visit, Night Pass €12 a month, Patron €40 a month), cada una con tres viñetas separadas por aire y un botón negro; el gancho comercial va delante del precio («Entry is free before 22:00») y el cierre de venta es el formulario de contacto, no un carrito.",
+    "peso": "Mostrar domina con diferencia: 3240 px de salas (3,6× el viewport, con escenario sticky de 900 px) y 2520 px de película, ambos resueltos como escenas de scroll, más los 2022,61 px de residentes con tipografía animada. Informar va detrás pero es lo más largo en número de bloques (temporada, pases, notas, preguntas). Vender ocupa sólo 1138,72 px y captar es una cadena de anclas: cero campos en portada, cero popup."
+  },
+  "textos": {
+    "titular": "Lights down at nine.\nEyes open till two.",
+    "gancho": "Promete un museo que abre cuando los demás cierran: dos líneas de 90,72 px, la primera en peso 230 (fina) y la segunda en 760 (negrita), con el mismo tracking de −2,7216 px, que convierten un horario en un eslogan. La entradilla lo aterriza: «Four rooms, a projection hall and a walled garden open when the city's museums close».",
+    "cta": [
+      "GET A PASS →",
+      "SEE THE SEASON",
+      "DETAILS",
+      "BOOK",
+      "PLAN A VISIT",
+      "BOOK A SEAT",
+      "ASK FOR THE NOTE",
+      "ASK FOR IT",
+      "BUY A TICKET",
+      "JOIN",
+      "BECOME A PATRON",
+      "SEND"
+    ],
+    "pruebaSocial": "Ninguna en el sentido habitual: cero testimonios, cero logos, cero cifras de visitantes. La confianza se construye con señales de programación real — seis citas fechadas (FRI 16 OCT · 00:00 … FRI 11 DEC · 22:00), cinco residentes con nombre y oficio, un film con año y duración (2026 · 92 minutes), ocho salas asociadas con su huso (Auckland UTC+13 … Los Angeles UTC−7), notas firmadas por el comisario y la línea «Photographs from earlier seasons» bajo el arco del programa.",
+    "cierre": "Pie negro de 599 px: firma «Nocturna» a 258,545 px de ancho completo (--len:8, line-height 0,9, tracking 0), cuatro columnas separadas por filetes de 1 px al 24 % (NOCTURNA con la dirección, OPEN con horario y última entrada 01:30, VISIT con cuatro enlaces, FOLLOW con Instagram y Newsletter) y barra legal de 66,7 px con «© 2026 Nocturna Kunsthalle · Design: 8B»."
+  },
+  "sectores": [
+    "hosteleria",
+    "neutro"
+  ],
+  "sectoresMotivo": "Un local cultural con horario nocturno, bar de jardín y entradas de €12–40: el mismo esqueleto sirve a una sala de conciertos, un club, un restaurante de cena larga o cualquier negocio que venda una noche, y la paleta negro/blanco/coral/azul claro no compromete a ningún gremio.",
+  "composicion": {
+    "secciones": [
+      "Cabecera: barra fija de 925,2×72 px anclada a la derecha desde 35,75 vw, blanca, con filete de 1 px arriba e izquierda, casa de 34 px, punto coral de 22 px, cuatro enlaces de 15 px y botón MENU negro de 72×72 px pegado al borde derecho",
+      "Héroe (opening) de 900 px = 100 svh: carril de 140,39 px (9,75 vw) con «ART AFTER DARK» girado 180° a 98,57 px, y a la derecha rejilla de 374,391/397,438/527,781 px (26 vw / 27,6 vw / resto) con fondo #101014, resplandor coral de 1140,46 px y cinco estrellas de 62,9 px; titular de dos líneas, párrafo de 382,7 px, círculo azul de 129,6 px, enlace de 150 px y franja de tres hechos de 115 px",
+      "Temporada (programme) de 1840,31 px sobre blanco: cabecera 514,797/925,203 px con rótulo y h2 de 77,76 px; cuerpo con ventana sticky de 512 px (arco de 302,39×368,31 px) a la izquierda y seis filas de 925,2×234 px a la derecha, con punto coral de 22 px sobre el divisor",
+      "Salas (rooms) de 3240 px = 360 svh sobre #101014: escenario sticky de 1440×900 px, introducción de 514,8 px con h2, párrafo y botón blanco de 438,9×50 px, y mosaico de 337,03/293,08/293,08 px con hueco de 1 px y foco coral de 46 vw",
+      "Residentes (artists) de 2022,61 px sobre blanco: cabecera de 409,7 px y cinco filas de 1440×322,58 px separadas por filete, con nombre de 129,6 px y retrato en arco de 187,19×249,58 px",
+      "Película (screening) de 2520 px sobre #101014: escenario sticky de 1440×900 px con foto a sangre que se abre desde inset(27,78 %), retícula 1fr/1,6fr/1fr de siete celdas con filetes de 1 px al 24 %, título de 80,64 px que escala 1,5 y siete datos de 27,36 px",
+      "Pases internacionales (relay) de 1121 px sobre blanco: cabecera de 434,3 px y pista de ocho columnas de 180×556 px con nombres en vertical, husos de 12 px y la línea coral de 3 px que barre el ancho",
+      "Revista (journal) de 927,94 px sobre #c6ddf7: rejilla 514,797/462,594/462,609 px con arco de 456,76×639,45 px, nota del comisario y dos notas con miniatura circular de 76 px; debajo, franja de 85 px con cinco estrellas de 28 px",
+      "Entradas (pass) de 1138,72 px sobre #101014: cabecera de 409,7 px y tres tarjetas de 430,08×570,5 px con hueco de 2,6 vw, fondo blanco/coral/azul y botón negro de 50 px",
+      "Preguntas (faq) de 936,05 px sobre blanco: rejilla 140,391/374,391/925,219 px con «BEFORE YOU COME» vertical a 80,64 px, h2 de 54,72 px y cinco acordeones nativos de 850,3×81,5 px",
+      "Contacto de 765,5 px sobre blanco: 514,797/925,203 px, disco azul claro de 777,6 px (54 vw) detrás del titular de 92,16 px, formulario de 760 px en dos columnas y lista de dirección, horario, email y teléfono en cuatro filas de 95,4 px",
+      "Pie de 599 px sobre #101014: firma de 258,545 px, cuatro columnas de 514,797/308,391/308,406/308,391 px y barra legal con filetes al 24 %"
+    ],
+    "rasgos": [
+      "El esqueleto real es de dos columnas: 35,75 vw (514,8 px exactos a 1440) + 1fr, repetido en temporada, residentes, pases, preguntas y pie. Encima se subdivide en tres (26 vw / 27,6 vw / resto en el héroe y en la franja de hechos), en tres iguales de 430,08 px con hueco 2,6 vw (entradas) y en ocho iguales de 180 px (relay). Todos los huecos internos son padding de 2,6 vw = 37,44 px; no hay contenedor centrado ni ancho máximo en ningún bloque",
+      "El filete de 1 px #101014 es el sistema entero: bordes entre secciones, entre columnas, bajo cada fila de programa y residentes, en la cabecera fija (arriba e izquierda) y en las celdas de la película. Sobre fondo oscuro el mismo filete va al 24 % (color-mix(in srgb, #ffffff 24%, transparent))",
+      "El mosaico de salas consigue la separación de 1 px sin gap ni border: el contenedor .rm-plan pinta .rm-line (blanco al 24 %) y las cuatro figuras tapan todo menos una rejilla de 1 px, con grid-template-columns 1,15fr 1fr 1fr y filas 1fr 1fr",
+      "Las líneas horizontales de las filas no usan border-bottom sino background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat — el mismo truco que dibuja el subrayado de los enlaces (0 % → 100 % con transition .5s cubic-bezier(.7,0,.2,1))",
+      "El arco es el único motivo de la página y es un token: --radius-1: 999px 999px 0 0 aplicado en .m-arch, que reaparece en el arco del programa (aspect-ratio 133/162), en los cinco retratos (3/4) y en la nota de la revista (3/4,2). Cero esquinas redondeadas en el resto del sitio: botones, tarjetas e imágenes en caja van a 0 px",
+      "Los tamaños de titular no vienen de una escala sino del número de letras: cada palabra larga lleva --len en línea (14 para «ART AFTER DARK», 10 para nombres de artista, 15 para «BEFORE YOU COME», 8 para «Nocturna») y la regla calcula min(9vw, (100vw − 21,2vw) / (var(--len) × 0,64)) para que entre siempre"
+    ],
+    "ritmo": "Cadencia larga y alternada sobre 16011 px: 900 → 1840,31 → 3240 → 2022,61 → 2520 → 1121 → 927,94 → 1138,72 → 936,05 → 765,5 → 599. Cambia de banda cuatro veces (blanco, #101014, blanco, #101014, blanco, #c6ddf7, #101014, blanco, #101014) y las dos secciones más largas (salas y película) son escenas sticky de 900 px que se comen todo el scroll sobrante. El aire no es un valor fijo sino svh: 14 svh arriba y 6 svh abajo en cada cabecera de sección (126 px / 54 px a 900 de alto), y las filas de programa y residentes miden 26 svh y 322,58 px."
+  },
+  "reticula": {
+    "columnas": 8,
+    "margenPx": 37.44,
+    "medidaCh": 52,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: \"Pliant\", \"Pliant Fallback\", Arial, sans-serif — servida sí (variable 200-900 con font-stretch 110 %, woff2 de fonts.gstatic.com, 6 reglas @font-face por subset, cargada en document.fonts)",
+      "cuerpo: \"Host Grotesk\", \"Host Grotesk Fallback\", Arial, sans-serif — servida sí (variable 400-600, woff2 de fonts.gstatic.com, 2 reglas @font-face, cargada)",
+      "Ambas van acompañadas de una cara de respaldo con métricas corregidas (@font-face local(\"Arial\") con size-adjust 100,8 %/103,3 %/104 % y ascent-override), de modo que el salto al fallback no mueve la línea"
+    ],
+    "tamanosPx": [
+      258.55,
+      129.6,
+      98.57,
+      90.72,
+      80.64,
+      77.76,
+      54.72,
+      43.2,
+      37.44,
+      36,
+      34.56,
+      32,
+      27.36,
+      24.48,
+      22,
+      21.6,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11
+    ],
+    "razonDeEscala": 1.25,
+    "pesos": [
+      230,
+      280,
+      400,
+      500,
+      600,
+      760,
+      860
+    ],
+    "tracking": "Un solo tracking negativo para display: −0,03em en el titular (−2,7216 px a 90,72), −0,02em en el texto de 34 px, −0,01em en el de 22 px, y 0 en la firma del pie y en el carril vertical. Al revés, el texto menudo va muy abierto: +0,09em en versalitas de 12 px (rótulos, botones, etiquetas de campo) y +0,1em en el botón MENU de 11 px. Pesos: Pliant en 230 (titular, carril, firma), 280 (h3 de 34 px), 600 (precio y nombres de tarjeta) y 760/860 (la negrita del sistema: segunda línea del titular, apellidos de artista, firma). Host Grotesk en 400 (cuerpo), 500 (15 px), 600 (botones y rótulos). No hay escala modular: los saltos medidos entre pies de texto son 11→12→13→14→15→16→17 (≈1,09) y entre display 27,36→36→43,2→54,72→77,76→90,72 (1,12 a 1,42, media 1,25); cada tamaño sale de un clamp con vw o de la variable --len, así que la «razón 1,25» es una media, no una serie."
+  },
+  "color": {
+    "fondo": "#ffffff",
+    "tinta": "#101014",
+    "acentos": [
+      "#f0654a (coral: punto de la cabecera, punto del programa, relleno del botón en hover, resplandor del héroe, foco que recorre las salas, línea del relay, fondo de la tarjeta Night Pass)",
+      "#c6ddf7 (azul claro: círculo GET A PASS, disco del contacto, banda entera de la revista, fondo de la tarjeta Patron)",
+      "#a9abb6 (gris claro del texto secundario sobre oscuro)",
+      "#5a5b64 (gris del texto secundario sobre claro)"
+    ],
+    "neutros": "Blanco #ffffff y negro #101014 en campos planos de borde a borde, sin ningún gris de fondo intermedio. Los únicos tonos intermedios son los textos (#5a5b64 sobre claro, #a9abb6 sobre oscuro) y los filetes, que sobre negro bajan al 24 % con color-mix y sobre blanco van a tinta plena.",
+    "estrategia": "Dos colores planos que se alternan por secciones completas (nunca dentro de la misma banda) y tres acentos usados como señal, no como decoración: el coral siempre marca un punto que se mueve o un borde que avanza, el azul claro siempre es una superficie pulsable o una banda de descanso, y no hay un solo degradado salvo los dos resplandores radiales del héroe y del foco."
+  },
+  "detalle": [
+    "Filete de 1 px #101014 en todo: bordes de sección (border-top en #programme y #contact), divisor vertical a 35,75 vw, fondo de cada fila, cabecera fija con border-bottom y border-left, y las siete celdas de la película con border-width 0 1px 1px 0 / 0 0 1px 0 / 0 0 1px 1px … según su data-area",
+    "Arco: border-radius 999px 999px 0 0 (token --radius-1) con overflow hidden y la imagen en object-fit cover; el arco del programa mide 302,39×368,31 px (aspect-ratio 133/162), los retratos 187,19×249,58 px (3/4) y el de la revista 456,76×639,45 px (3/4,2)",
+    "Resplandor del héroe: .op-glow de 36 vw (1140,46 px) con aspect-ratio 1 centrado en left calc(var(--op-b) + var(--op-c)/2 − 18vw), top calc(100% − 20vw); dentro, .op-glow__light circular con radial-gradient(closest-side, coral al 62 %, coral al 22 % en el 52 %, transparente) animado 6,5 s en alternate",
+    "Estrellas: SVG de 28 px (m-stars) escalados a 62,9 px en el héroe por transform matrix(2.3) y a 28 px en las franjas de la revista y de las preguntas; giran 360° en 16 s lineales",
+    "Mosaico de salas: contenedor con grid-template-columns 1,15fr 1fr 1fr, filas 1fr 1fr y background del filete; las figuras lo tapan dejando exactamente 1 px. La primera ocupa las dos filas (337,03×900) y la cuarta las dos columnas derechas (587,16×449,5)",
+    "Pie de foto de sala: caja negra sin radio, padding 14 px 18 px 16 px, ancho máximo 92 %, pegada a left 0 / bottom 0, con el nombre en 22 px Pliant 600 y el oficio en 14 px #a9abb6",
+    "Foco de las salas: círculo de 46 vw con radial-gradient coral al 72 %, mix-blend-mode screen y opacidad 0→1→0, que se traslada a cuatro posiciones (variables --rooms-lamp-x0/x1/x2 y y0/y1/y2) siguiendo las cuatro fotos",
+    "Punto del programa: 22×22 px en #f0654a, left calc(35,75vw − 11px), top calc(6svh − 4px), y keyframes con mesetas para que salte de fila en fila: 0 → 26vh → 26vh → 52vh → 52vh → 78vh → 78vh → 104vh → 104vh → 130vh en los porcentajes 13,04 / 21,74 / 34,78 / 43,48 / 56,52 / 65,22 / 78,26 / 86,96 / 100",
+    "Línea del relay: span absoluto de 3×560 px en #f0654a con translate hasta 99,766 vw; cada columna de 180 px lleva encima .rl-night (negro) con clip-path inset(0 100% 0 0) que se abre a inset(0) y la ciudad cambia de color con --rl-t (color-mix del blanco por --rl-t)",
+    "Botones: .m-btn cuadrado de 50 px de alto, padding 0 24, radio 0, fondo #101014 con un ::before coral al 100 % de inset recortado por clip-path inset(0 0 0 100%) (barrido de izquierda a derecha en .55 s); .m-btn-2 circular de 129,6 px (clamp(110px, 13vw, 176px), aspect-ratio 1) en azul claro con barrido radial circle(0% → 142% at 100% 50%) en .6 s; .m-btn-3 invertido (blanco sobre negro) con el mismo barrido coral",
+    "Enlaces: .m-link en 13 px/600 con versalitas y +0,09em, separación 14 px e icono SVG de 16 px que rota −135° en hover; el subrayado es un background de 1 px que pasa de 0 % a 100 % de ancho",
+    "Campos del formulario: sólo línea inferior de 1 px currentColor, 48 px de alto (112 el textarea), 17 px de texto, etiqueta en 12 px/600 versalitas +0,09em",
+    "Signo del acordeón: .fq-sign de 18×18 px dibujado con dos barras de 1,5 px (::before horizontal y ::after vertical) cuyo ::after rota de 90° a 0° en .4 s cubic-bezier(.7,0,.2,1) — el + se convierte en − sin cambiar de icono",
+    "Disco del contacto: 54 vw (777,6 px) en #c6ddf7, border-radius 50 %, posición absoluta left 40 vw / top 4 svh, z-index −1, bajo un titular de 92,16 px y detrás del formulario; la sección lleva isolation:isolate y overflow:clip"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 19,
+      "aSangre": 1,
+      "enCaja": 18,
+      "porSeccion": {
+        "cabecera": 0,
+        "heroe": 0,
+        "temporada": 6,
+        "salas": 4,
+        "residentes": 5,
+        "pelicula": 1,
+        "relay": 0,
+        "revista": 3,
+        "entradas": 0,
+        "preguntas": 0,
+        "contacto": 0,
+        "pie": 0
+      },
+      "proporciones": [
+        "133/162 (arco del programa, 302,39×368,31 px)",
+        "3/4 (cinco retratos de 187,19×249,58 px)",
+        "3/4,2 (arco de la revista, 456,76×639,45 px)",
+        "16/9 (foto de la película, 1440×900 px a sangre)",
+        "1/1 (dos miniaturas circulares de 76 px en la revista)",
+        "original 1,5 (337,03×900, 293,08×449,5 y 587,16×449,5 en el mosaico de salas)"
+      ],
+      "tratamiento": "Cero vídeo, cero canvas y 33 SVG. Las 19 fotografías son de stock de Unsplash (nombres photo-<id>), todas en object-fit: cover con object-position 50 % 50 % (50 % 55 % en la de la película) y sin filtro ni máscara de color: el ambiente nocturno viene de las propias fotos. La máscara de arco (999px 999px 0 0) y el círculo al 50 % son las dos únicas formas; el resto son rectángulos a caja. Los 33 SVG son las estrellas de 8 puntas (5 en el héroe, 5 en la franja de la revista, 3 en la columna de preguntas), la casa del logotipo y las flechas de los enlaces.",
+      "lazy": true
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "acordeón nativo",
+      "donde": "Preguntas (faq), cinco <details> de 850,3×81,5 px con summary de padding 26 px 0",
+      "detalle": "Clic físico en la primera pregunta: pasa de 82 px a 161 px y el párrafo se lee completo («Yes, Thursday to Sunday. Last entry is at 01:30; the rooms close at 02:00 and the garden bar ten minutes earlier.»). La sección NO crece (936,05 px antes y después) porque el padding inferior de 108 px absorbe las respuestas. El signo + gira a − con .4 s cubic-bezier(.7,0,.2,1). No se cierran entre sí: tras abrir la segunda quedan dos abiertas (161 + 161 px), porque los <details> no llevan atributo name."
+    },
+    {
+      "tipo": "formulario con estado",
+      "donde": "Contacto, .ct-form de 760 px en rejilla 1fr 1fr con gap 26 px 2,6 vw",
+      "detalle": "Tres campos obligatorios (name text, email email, message textarea) con línea inferior de 1 px y el botón SEND de 83,1×50 px dentro del grid. Con los tres rellenos checkValidity() da true y el envío no navega: vacía los tres campos y muestra .ct-status (role=\"status\", oculto hasta entonces) con «Thank you. We answer before the next evening opens.» en display block. Con message vacío el navegador bloquea el envío (el campo es required) y no aparece nada."
+    },
+    {
+      "tipo": "menú móvil a pantalla completa",
+      "donde": "Cabecera a 390×844: botón MENU de 56×56 px en x 335",
+      "detalle": "Clic físico: aria-expanded pasa a true y aparece .nav-overlay de 391×847 px sobre #101014 con una sola columna de siete enlaces a 34 px (Tonight, The season, The rooms, Residents, Midnight screening, Night Pass, Visit and contact), botón CLOSE de 56×56 px arriba a la derecha y, abajo, un aside con «OPEN TONIGHT / Thursday – Sunday, 21:00 – 02:00 / Example Street 1, Rotterdam». Las tres lecturas a 150 ms dan el mismo estado (opacidad 1, transform none): no hay animación de entrada declarada."
+    },
+    {
+      "tipo": "anclas internas",
+      "donde": "Cabecera, héroe, filas de programa, salas, película, revista, entradas y pie",
+      "detalle": "Todo el sitio navega por hash, con destino real y existente: GET A PASS → #pass (clic físico: scrollY 12572), SEE THE SEASON → #programme, DETAILS → #screening, los seis BOOK → #pass, PLAN A VISIT y BUY A TICKET y JOIN y BECOME A PATRON → #contact, ASK FOR… → #contact, y en el pie The season/The rooms/Night Pass/Questions → #programme/#rooms/#pass/#faq. Los únicos enlaces externos son Instagram (instagram.com) y la firma 8B (8b.com); email y teléfono son mailto: y tel: reales."
+    },
+    {
+      "tipo": "cabecera que se esconde",
+      "donde": "Barra fija de 925,2×72 px",
+      "detalle": "Bajando, a partir de ~600 px de scroll, toma la clase is-hidden y se va con transform translateY(−102 %) = −73,44 px en .55 s cubic-bezier(.7,0,.2,1); subiendo vuelve a 0. Medido: bajando a 1400 → y = −73,44 (is-hidden); subiendo a 700 → y = 0. No cambia fondo, sombra ni desenfoque en ningún punto del recorrido: es siempre blanca opaca."
+    },
+    {
+      "tipo": "sin respuesta al clic",
+      "donde": "Filas del programa y mosaico de salas",
+      "detalle": "Las seis filas de programa no son enlaces: sólo su botón BOOK lo es, y los seis apuntan al mismo #pass, así que la cita elegida no viaja al destino. Las cuatro figuras de sala (337,03×900 y 293,08×449,5 px) tampoco responden al clic ni tienen enlace: el mosaico es un dibujo con pies de foto."
+    },
+    {
+      "tipo": "hover declarado, no confirmado en vivo",
+      "donde": "Botones, enlaces, botón MENU y preguntas",
+      "detalle": "Headless fuerza hover:none, así que se lee del CSS dentro de @media (hover: hover): .m-btn y .m-btn-3 → color a tinta y ::before de clip-path inset(0 0 0 100 %) a inset(0), .55 s cubic-bezier(.7,0,.2,1) (el coral entra barriendo desde la izquierda); .m-btn-2 → color a blanco y círculo de 0 % a 142 % at 100 % 50 % en .6 s; .m-link y .m-link-2 → background-size de 0 % a 100 % 1 px en .5 s y el icono rota −135°; .m-iconbtn::before → resplandor radial coral de opacidad 0 a 1 y translateY 40 % a 0 en .45 s/.6 s; .fq-item:hover .m-text-8 → subrayado que se dibuja."
+    }
+  ],
+  "movimiento": {
+    "tipo": "scroll-driven nativo (animation-timeline) + reveals de una pasada, sin librería",
+    "libreria": "ninguna: window.gsap, ScrollTrigger, Lenis, Motion, Swiper, embla, AOS, three, locomotive, jQuery, Alpine, Vue y React son todos false. Un único script externo y una decena de <script data-8b-part> en línea (motion-gate, section-script:nav, section-script:opening…). Cero ScrollTimeline por JS y cero scroll-timeline de scroll(): las 65 animaciones atadas al scroll usan ViewTimeline sobre ocho timelines con nombre declaradas en la sección (view-timeline: --programme-t1/--rooms-t1/--screening-t1/--relay-t1/--pass-t1/--contact-t1/--artists-item/--motion-turn block, con view-timeline-inset: 0).",
+    "reducedMotion": true,
+    "donde": "Ocho timelines de vista por sección más tres animaciones infinitas en DocumentTimeline (resplandor, estrellas) y una clase is-in por IntersectionObserver para los titulares. Todo el movimiento de scroll está envuelto en @media (prefers-reduced-motion: no-preference) y además condicionado a [data-8b-live], atributo que el script pone si CSS.supports('animation-timeline: view()') es cierto.",
+    "efectos": [
+      {
+        "que": "entrada del titular del héroe, línea a línea (op-up)",
+        "disparo": "carga",
+        "propiedad": "translate (0 28px → 0) y opacity (0 → 1)",
+        "duracionMs": 900,
+        "curva": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "retardoEntreMs": 120
+      },
+      {
+        "que": "entrada de todos los h2 por línea (motion-rise, clase is-in)",
+        "disparo": "scroll",
+        "propiedad": "translate (0 60% → 0) y clip-path (inset(0 0 100%) → inset(0 0 −20%))",
+        "duracionMs": 1000,
+        "curva": "cubic-bezier(0.16, 1, 0.3, 1); medido en la primera línea del h2 de temporada: 48,30 % a +60 ms, 7,37 % a +310 ms, 0 a +1010 ms",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "reglas horizontales que se dibujan (motion-rule-backgroundsize, 13 elementos)",
+        "disparo": "scroll",
+        "propiedad": "background-size (0 % 1px → 100 % 1px)",
+        "duracionMs": 1100,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "resplandor coral del héroe que respira (op-breathe)",
+        "disparo": "intervalo",
+        "propiedad": "transform (translate −3vw,1.5vw scale .9 → 4vw,−2.5vw scale 1.1)",
+        "duracionMs": 6500,
+        "curva": "ease-in-out, infinito, direction alternate",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cinco estrellas del héroe girando (op-spin)",
+        "disparo": "intervalo",
+        "propiedad": "rotate (0 → 360deg)",
+        "duracionMs": 16000,
+        "curva": "linear, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cambio de foto del arco del programa según la fila (5 imágenes, una por cita)",
+        "disparo": "scroll",
+        "propiedad": "clip-path (inset(100% 0 0) → inset(0)) y scale (1.18 → 1)",
+        "duracionMs": 0,
+        "curva": "dura el tramo de scroll declarado en animation-range (una ventana por fila: 11,67 %+273px→21,67 %+183px, 28,33 %+123px→38,33 %+33px, 45 %−27px→55 %−117px, 61,67 %→71,67 %, 78,33 %→88,33 %); medido a scroll 1800: imágenes 2, 3 y 4 ya en inset(0%) escala 1, la 5 en 2,03 % y la 6 en inset(100%)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "punto coral que baja de fila en fila en el programa",
+        "disparo": "scroll",
+        "propiedad": "translate (0 → 26vh → 52vh → 78vh → 104vh → 130vh, con mesetas)",
+        "duracionMs": 0,
+        "curva": "linear() propio --ease-power2-inout (39 paradas); medido a scroll 1800: translate 0 933,05px (cuatro filas)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "foco coral que recorre las cuatro salas",
+        "disparo": "scroll",
+        "propiedad": "translate (entre cuatro posiciones), opacity (0 → 1 → 1 → 0) y visibility",
+        "duracionMs": 0,
+        "curva": "cubic-bezier(0.45, 0, 0.55, 1) en la opacidad y --ease-power1-inout (41 paradas) en el recorrido, sobre animation-range cover 100vh → cover calc(100% − 100vh)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "velo negro que se levanta de cada sala al pasar (4 velos escalonados)",
+        "disparo": "scroll",
+        "propiedad": "opacity (0,9 → 0) y visibility",
+        "duracionMs": 0,
+        "curva": "cubic-bezier(0.3333, 1, 0.6667, 1); medido a scroll 4100: veils 0/hidden, 0/hidden, 0,153/visible, 0,9/visible",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "peso de los nombres de residentes que se intercambia (230 ↔ 760) y retrato que cruza",
+        "disparo": "scroll",
+        "propiedad": "font-weight y translate del retrato (45% → −45%)",
+        "duracionMs": 0,
+        "curva": "keyframes 0 % 230 → 50 % 760 → 100 % 230; medido: fila 1 a scroll 6100 = 759,75/230, a 6600 = 272,5/717,25, a 7000 = 230/760, a 7400 las tres filas ya en 230/760",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "foto de la película que se abre a sangre",
+        "disparo": "scroll",
+        "propiedad": "clip-path (inset(27.78%) → inset(0))",
+        "duracionMs": 0,
+        "curva": "scroll 1:1 con el tramo declarado; medido a scroll 9200: inset(0,261598 %), es decir prácticamente abierta",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "título de la película que cae y crece",
+        "disparo": "scroll",
+        "propiedad": "translate (hasta la altura del escenario × 0,86) y scale (1 → 1,5)",
+        "duracionMs": 0,
+        "curva": "lineal sobre el tramo; medido a scroll 9200: translate 76,1px 646,1px y scale 1,4974",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "siete celdas de la retícula de la película que se van volando",
+        "disparo": "scroll",
+        "propiedad": "translate (−100,69 %/−100,802 %, 100,686 %/−100,802 %, ±100,69 % 0, 0 100,794 %…) y border-bottom-color → transparent",
+        "duracionMs": 0,
+        "curva": "lineal sobre el tramo; medido a scroll 9200 las siete ya en su posición final y la primera con borde transparente",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "noche que barre las ocho columnas del relay",
+        "disparo": "scroll",
+        "propiedad": "clip-path de .rl-night (inset(0 100% 0 0) → inset(0)), --rl-t (0 → 1, que tiñe el nombre de blanco) y translate de la línea coral (0 → 99,766vw)",
+        "duracionMs": 0,
+        "curva": "lineal sobre el tramo; medido a scroll 11100: línea en x 1245,3 px, siete columnas ya abiertas y la octava en inset(0% 100% 0% 0%), --rl-t = 1,1,1,1,1,1,1,0; la línea se apaga en el 95,24 % del recorrido",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "abanico de las tres tarjetas de entrada que se endereza",
+        "disparo": "scroll",
+        "propiedad": "translate y rotate (rotate de −7deg → 0; traslación desde 108,812 %)",
+        "duracionMs": 0,
+        "curva": "lineal sobre el tramo; medido a scroll 12400: 29,31 %/−1,886°, 0px 2,69px/0,808°, −29,24 % 5,39px/2,424°; a 12650 casi asentadas; a 12800 las tres en 0 % y 0deg con 430,1 px de ancho",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "disco azul del contacto que sube y crece",
+        "disparo": "scroll",
+        "propiedad": "translate (0 60% → 0) y scale (0,42 → 1)",
+        "duracionMs": 0,
+        "curva": "linear sobre el tramo; medido a scroll 14700: ya en translate 0 0% y scale 1 con 777,6 px",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "arco de la revista que se descubre y su foto que se asienta (op-arch / motion-arch-*)",
+        "disparo": "carga",
+        "propiedad": "clip-path (inset(40% 0 0) → inset(0)) del contenedor y scale (1,22 → 1) + translate (6% → 0) de la imagen",
+        "duracionMs": 1200,
+        "curva": "cubic-bezier(0.2, 0.7, 0.2, 1) en el arco y 1400 ms en la imagen",
+        "retardoEntreMs": 100
+      },
+      {
+        "que": "signo del acordeón que pasa de + a −",
+        "disparo": "clic",
+        "propiedad": "transform rotate (90deg → 0deg) de la barra vertical",
+        "duracionMs": 400,
+        "curva": "cubic-bezier(0.7, 0, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cabecera que se va al bajar y vuelve al subir",
+        "disparo": "scroll",
+        "propiedad": "transform translateY (0 → −102 %)",
+        "duracionMs": 550,
+        "curva": "cubic-bezier(0.7, 0, 0.2, 1)",
+        "retardoEntreMs": 0
+      }
+    ],
+    "reducedMotionDetalle": "No existe ningún bloque @media (prefers-reduced-motion: reduce): las tres media queries del sitio son «no-preference», así que con la preferencia emulada en DevTools las animaciones simplemente no se declaran. Medido con reduce: document.getAnimations() devuelve 0 (de 121 en normal), el titular queda con opacidad 1 y sin clip, las estrellas y el resplandor sin animación, el punto del programa en su fila 1, los velos a opacidad 0 y la línea del relay invisible. Todo el contenido sigue legible, pero las escenas se quedan en su estado «antes»: la foto de la película permanece recortada a inset(27,78 %) para siempre y el arco del programa no cambia de foto. Ocho view-timeline-inset: 0 completan el conjunto.",
+    "keyframesDeclarados": [
+      "57 @keyframes en 26 bloques <style>: op-breathe, op-spin, op-arch, op-up, op-disc, op-settle",
+      "motion-rise, motion-turn-rotate, motion-rule-backgroundsize, motion-arch-clippath, motion-arch-img-scale, motion-arch-img-translate",
+      "programme-div-m-arch-img-clippath, programme-div-m-arch-img-scale, programme-span-pg-dot-translate-d/-m",
+      "rooms-div-rm-lamp-opacity/-visibility/-translate, rooms-span-rm-veil-opacity/-visibility",
+      "artists-span-ar-first-fontweight, artists-span-m-text-4-b-fontweight, artists-figure-m-arch-translate",
+      "screening-div-sc-cell-translate-d/-m y las variantes -2 a -7, screening-figure-sc-still-clippath-d/-m, screening-screening-title-translate-d/-m, screening-screening-title-scale-d/-m, screening-div-sc-cell-borderbottomcolor",
+      "relay-span-rl-line-translate-d/-m, relay-span-rl-line-opacity/-visibility, relay-span-rl-night-clippath-d/-m, relay-li-rl-city---rl-t",
+      "pass-article-m-surface-translate-d/-m, pass-article-m-surface-rotate, contact-div-ct-disc-translate, contact-div-ct-disc-scale"
+    ],
+    "transicionesClave": [
+      "--ease-power1-inout y --ease-power2-inout: dos funciones linear() propias de 41 y 39 paradas que aproximan curvas de potencia (la misma familia que power1.inOut de GSAP) y se usan en los recorridos largos de scroll",
+      ".m-btn / .m-btn-3 → transition: color .35s ease, y ::before con clip-path .55s cubic-bezier(.7, 0, .2, 1)",
+      ".m-btn-2 → color .35s ease y ::before con clip-path .6s cubic-bezier(.7, 0, .2, 1)",
+      ".m-link / .m-link-2 → background-size .5s cubic-bezier(.7, 0, .2, 1); .m-link__icon → transform .5s cubic-bezier(.7, 0, .2, 1)",
+      ".m-iconbtn::before → opacity .45s ease y transform .6s cubic-bezier(.2, .7, .2, 1)",
+      "#nav .nav-bar → transform .55s cubic-bezier(.7, 0, .2, 1)",
+      ".fq-sign::before/::after → transform .4s cubic-bezier(.7, 0, .2, 1)",
+      ".fq-item summary .m-text-8 → background-size .5s cubic-bezier(.7, 0, .2, 1)"
+    ]
+  },
+  "navegacion": {
+    "posicion": "fixed, top 0, right 0, left 35,75 vw (514,8 px a 1440), 72 px de alto, 925,2 px de ancho, z-index 50; fondo blanco opaco con border-bottom y border-left de 1 px #101014 (sin radio). No cubre el carril izquierdo de 140,39 px del héroe, que queda blanco bajo ella.",
+    "alCargar": "visible en y 0, transform none, fondo rgb(255,255,255), box-shadow none y backdrop-filter none. Contenido de izquierda a derecha: logotipo de casa SVG de 34×34 px en x 553,23, punto coral de 22 px en x 609,23, y a la derecha los cuatro enlaces (Programme 80,78 / Rooms 47,5 / Artists 44,11 / Contact 54,09 px, 15 px/400, separados por clamp(20px,3,4vw,54px)) más el botón MENU de 72×72 px pegado al borde derecho en x 1368.",
+    "alDeslizar": "medido a scroll 0, 100, 600, mitad (8000), final (15111) y volviendo a mitad y a 0. Hasta 100 px: y 0, transform none. A partir de ~600 px bajando: clase is-hidden y transform matrix(1,0,0,1,0,−73,44) (translateY −102 %), que es exactamente su altura; sigue oculta a mitad y al final. Subiendo: vuelve a transform none con .55 s cubic-bezier(.7,0,.2,1). El fondo NO cambia en ningún punto: blanco opaco, sin sombra ni desenfoque, del primer píxel al último.",
+    "seccionActiva": "no hay: ninguno de los cuatro enlaces lleva aria-current ni cambia de color, opacidad o subrayado a lo largo de los 16011 px. El hash que queda en la URL tras pulsar un CTA (#pass, #programme…) sí identifica el bloque, pero la barra no lo refleja.",
+    "hover": "declarado, no confirmado en vivo (headless fuerza hover:none): los cuatro .m-link-2 dibujan subrayado de 1 px con background-size 0 % → 100 % en .5 s cubic-bezier(.7,0,.2,1); el botón MENU enciende un resplandor radial coral (radial-gradient closest-side) con opacity .45s y transform .6s, y el logotipo no tiene estado propio.",
+    "movil": "a 390×844 la barra baja a 56 px de alto y se ancla a left 44 px (--nav-left: 44px), quedando 347 px de ancho; el logotipo pasa a 28 px y el punto a 16 px, los cuatro enlaces de escritorio desaparecen (display none) y el MENU de 56×56 px se va al extremo derecho en x 335. Al pulsarlo se abre un overlay de 391×847 px (100 % del viewport) en #101014 con los siete enlaces a 34 px y el aside de horario abajo; el CLOSE de 56×56 px ocupa la esquina superior derecha en el mismo sitio que el MENU.",
+    "cta": "no hay botón de compra en la barra: el único elemento de acción es el MENU. El CTA principal vive en el héroe como círculo azul de 129,6 px («GET A PASS →», clamp(110px, 13vw, 176px) con aspect-ratio 1) y como enlace subrayado de 150×28 px («SEE THE SEASON» con flecha SVG de 16 px).",
+    "alturaPx": 72,
+    "fondo": "blanco #ffffff opaco en todo el recorrido, con filete inferior y lateral izquierdo de 1 px #101014; sin transparencia, sin backdrop-filter y sin sombra",
+    "ancho": "925,2 px a 1440 (de 35,75 vw al borde derecho); 347 px a 390 (de 44 px al borde)"
+  },
+  "secciones": [
+    {
+      "nombre": "Héroe (opening)",
+      "alturaPx": 900,
+      "fondo": "blanco en el carril izquierdo de 140,39 px y #101014 (op-s2__ground) en los 1299,61 px restantes; encima, resplandor coral de 1140,46 px centrado en la base y cinco estrellas de 62,9 px",
+      "contenido": "rejilla de 140,391/1 299,61 px. Carril izquierdo con «ART AFTER DARK» a 98,5714 px, weight 230 (con «ART» y «DARK» en 860), writing-mode vertical-rl y rotate(180deg), dentro de un contenedor sticky de 100 svh. A la derecha, rejilla 374,391/397,438/527,781 px: h1 de 90,72 px en dos líneas (la primera 230, la segunda 760) con 180 px de padding superior, párrafo de 382,7×102,4 px, círculo azul de 129,6×129,6 px y enlace de 150 px; al pie, franja de tres hechos de 115 px con filete superior al 26 %",
+      "medios": "0 imágenes y 5 SVG (las estrellas de 8 puntas). El «fondo» es un radial-gradient coral de 62 % → 22 % en el 52 % → transparente, sobre el negro plano",
+      "comportamiento": "el resplandor respira en 6,5 s alternate (translate −3vw,1,5vw scale .9 → 4vw,−2,5vw scale 1,1) y las cinco estrellas giran 360° en 16 s lineales, cada una a una altura distinta (y 126, 108, 162, 117 y 180 px) para que no se lean en fila. El titular entra línea a línea con op-up (0,9 s, la segunda con 120 ms de retardo). El carril izquierdo se queda pegado (sticky top 0, altura 100 svh) y su tipografía no se mueve en todo el recorrido",
+      "interaccion": "«GET A PASS →» salta a #pass (medido: scrollY 12572) y «SEE THE SEASON» a #programme. Los tres hechos de la franja inferior no son enlaces",
+      "textos": "«ART AFTER DARK» (carril). Titular: «Lights down at nine. / Eyes open till two.». Entradilla: «Nocturna is a kunsthalle that keeps night hours. Four rooms, a projection hall and a walled garden open when the city's museums close, and stay open while you still want to look.». CTA: «GET A PASS →» y «SEE THE SEASON». Hechos: «THURSDAY – SUNDAY / 21:00 – 02:00», «EVERY FRIDAY / Midnight screening», «BEFORE 22:00 / Free entry»",
+      "porQueFunciona": "Un carril de 140,39 px gira «ART AFTER DARK» a 98,57 px en vertical y se queda pegado a 100 svh mientras el resto sube: no se mueve en 16011 px. A la derecha, h1 de 90,72 en dos líneas, la primera en peso 230 y la segunda en 760, sobre #101014 con resplandor coral de 1140,46 px que respira en 6,5 s. Cinco estrellas de 62,9 giran en 16 s a alturas distintas para que no se lean en fila. Receta: un carril vertical fijo que no se mueve."
+    },
+    {
+      "nombre": "Temporada (programme)",
+      "alturaPx": 1840.31,
+      "fondo": "blanco, con filete superior de 1 px sobre el héroe y filete inferior bajo la cabecera",
+      "contenido": "cabecera de 434,3 px en dos columnas 514,797/925,203 px: a la izquierda el rótulo «OCTOBER – DECEMBER 2026» alineado abajo (padding 14 svh 2,6vw 6svh) y a la derecha h2 de 850,328 px en dos líneas de 77,76 px más un párrafo de 540,8 px. Cuerpo de 1404 px: ventana de 514,797 px con arco de 302,39×368,31 px centrado y sticky (top calc(50svh − 15vw) = 234 px), y lista de seis filas de 925,2×234 px en rejilla 184 px / 493,328 px / 86,609 px con column-gap 2,6 vw",
+      "medios": "6 imágenes apiladas dentro del mismo arco (302,39×368,31 px, aspect-ratio 133/162, radius 999 999 0 0), una por cita, más la leyenda «Photographs from earlier seasons» en 14 px",
+      "comportamiento": "las seis fotos están superpuestas y cada una se descubre al llegar su fila: clip-path de inset(100% 0 0) a inset(0) y scale de 1,18 a 1, con una ventana de scroll por fila escalonada cada 16,67 % del recorrido. Medido a scroll 1800: la 2, la 3 y la 4 ya abiertas, la 5 en inset(2,03 %) y la 6 aún tapada. El punto coral de 22 px salta de fila en fila en mesetas de 26 vh (medido 933,05 px a scroll 1800, cuatro filas). La ventana no se mueve del todo: está en sticky a 234 px del borde superior",
+      "interaccion": "cada fila lleva un enlace de 28 px de alto: «DETAILS» en la primera (→ #screening) y «BOOK» en las seis (todas → #pass, sin distinguir la cita). La fila en sí no es clicable",
+      "textos": "Rótulo «OCTOBER – DECEMBER 2026». H2: «Six nights / to stay up for». Entradilla: «The rooms are open on every other night as well. These are the ones that change them: a film, two bodies on the floor, a garden of glass, a walk with the lights off.». Filas: «FRI 16 OCT · 00:00 — Headlights — Midnight screening · Projection Hall — DETAILS», «SAT 24 OCT · 22:00 — Floorwork — Performance by Ruben Hale · The Long Hall», «THU 5 NOV · 21:00 — Glass Garden — Installation opening · Amber Hall», «FRI 13 NOV · 23:00 — Red Silk — Aerial performance · The Red Room», «SAT 28 NOV · 21:30 — Walk in the Dark — Torch-lit late view · The Stone Corridor», «FRI 11 DEC · 22:00 — Duet for Two Lamps — Dance · The Long Hall»",
+      "porQueFunciona": "Cabecera de 434,3 px en 514,797/925,203 y seis filas de 925,2×234 en rejilla 184/493,328/86,609 con hueco 2,6 vw: el rótulo hace de columna. La ventana de 514,797 se queda sticky a 234 px y sus seis fotos de 302,39×368,31 se descubren por clip-path con scale de 1,18 a 1. El punto coral de 22 px salta en mesetas de 26 vh. Receta: el rótulo hace de columna. Defecto: los seis BOOK apuntan al mismo #pass."
+    },
+    {
+      "nombre": "Salas (rooms)",
+      "alturaPx": 3240,
+      "fondo": "#101014 de borde a borde (360 svh de alto, con escenario sticky de 900 px)",
+      "contenido": "escenario de 1440×900 px en dos columnas 514,797/925,203 px. Izquierda: h2 de 438,9 px en dos líneas, párrafo de 14 px en #a9abb6 y botón blanco de 438,9×50 px, todo alineado abajo (padding 12 svh 2,6vw 8 svh) con filete vertical al 24 %. Derecha: mosaico de 925,2×900 px en grid 1,15fr 1fr 1fr × 1fr 1fr con hueco de 1 px — cuatro fotos de 337,03×900, 293,08×449,5, 293,08×449,5 y 587,16×449,5 px",
+      "medios": "4 imágenes en object-fit cover con pie de foto en caja negra (padding 14 px 18 px 16 px, ancho máximo 92 %) pegado a la esquina inferior izquierda de cada figura, más un foco radial coral de 46 vw en mix-blend-mode screen",
+      "comportamiento": "todo el bloque es una escena de 2340 px de scroll sobre un escenario que no se mueve: un foco coral de 46 vw recorre las cuatro fotos (translate entre --rooms-lamp-x0/x1/x2 e y0/y1/y2, opacidad 0 → 1 → 0, cubic-bezier(0.45,0,0.55,1)) y cada foto lleva un velo negro que se levanta cuando el foco llega, escalonado por --i. Medido a scroll 4100: foco en translate 432,715px −106,25px con opacidad 1 y blend screen; velos en 0/hidden, 0/hidden, 0,153/visible, 0,9/visible",
+      "interaccion": "«PLAN A VISIT» de 438,9×50 px → #contact. Las cuatro figuras y sus pies de foto no responden al clic",
+      "textos": "H2: «Four rooms, / one long night». Entradilla: «The building was a printing house. Its four rooms keep their own light after dark, and every visit walks through all of them.». Botón: «PLAN A VISIT». Pies: «Amber Hall — Late views and performances», «The Red Room — One installation a season», «The Stone Corridor — Sculpture under one skylight», «The Long Hall — Paintings hung for low light»",
+      "porQueFunciona": "Escena de 3240 px, 360 svh, sobre escenario sticky de 1440×900: el scroll no mueve nada, sólo enciende. El mosaico usa grid 1,15fr 1fr 1fr con hueco de 1 px y cuatro fotos de 337,03×900, 293,08×449,5 y 587,16×449,5, así que la separación es el hueco y no el borde. Un foco coral de 46 vw en mix-blend screen recorre las cuatro y levanta su velo. Receta: la separación es el hueco y no el borde. Defecto: ninguna figura responde al clic."
+    },
+    {
+      "nombre": "Residentes (artists)",
+      "alturaPx": 2022.61,
+      "fondo": "blanco, con filete inferior bajo la cabecera y bajo cada una de las cinco filas",
+      "contenido": "cabecera de 409,7 px en 514,797/925,203 px con el rótulo «IN RESIDENCE THIS WINTER» y h2 de dos líneas más párrafo de 540,8 px. Cinco filas de 1440×322,58 px en rejilla 1134,75 px / 187,188 px (column-gap 3 vw) con padding 4 svh 2,6vw: nombre de 129,6 px en dos spans (nombre y apellido), oficio de 14 px en #5a5b64 y retrato en arco de 187,19×249,58 px",
+      "medios": "5 retratos en blanco y negro de 187,19×249,58 px (aspect-ratio 3/4, radius 999 999 0 0) en object-fit cover",
+      "comportamiento": "el peso de cada nombre se intercambia mientras la fila cruza la pantalla: .ar-first va de 230 a 760 y .ar-last de 760 a 230 (keyframes 0 % / 50 % / 100 %), de modo que «Tomas Reyl» se lee con el nombre fino y el apellido grueso al entrar y al revés al salir. Los retratos cruzan de translate 45 % a −45 %. Medido: a scroll 6100 la primera fila en 759,75/230; a 6600 en 272,5/717,25; a 7000 en 230/760; a 7400 las tres primeras ya fijas en 230/760",
+      "interaccion": "ninguna: las filas no son enlaces ni tienen hover declarado",
+      "textos": "Rótulo «IN RESIDENCE THIS WINTER». H2: «Five artists / who work at night». Entradilla: «Each resident has a key to the building and a room after closing. Each one chooses a Friday film and opens the studio for one evening.». Filas: «Ines Varga — Photographer · long exposures of empty rooms», «Tomas Reyl — Light artist · the Red Room this season», «Oumar Diallo — Painter · portraits by lamplight», «Lev Aranda — Filmmaker · Headlights, 16 October», «Ruben Hale — Choreographer · Floorwork, 24 October»",
+      "porQueFunciona": "Cinco filas de 1440×322,58 en rejilla 1134,75/187,188 con hueco 3 vw: el nombre de 129,6 px ocupa el ancho y el retrato de 187,19×249,58 en arco cierra el margen. El peso se intercambia con el scroll, 230 y 760, y se invierte al salir: medido 759,75/230 a 6100 y 272,5/717,25 a 6600. Receta: animar font-weight y no el tamaño. Defecto: ninguna fila es enlace."
+    },
+    {
+      "nombre": "Película (screening)",
+      "alturaPx": 2520,
+      "fondo": "#101014 de borde a borde, con escenario sticky de 1440×900 px",
+      "contenido": "foto a sangre de 1440×900 px (object-position 50 % 55 %) con un degradado negro del 55 % hacia abajo; encima, retícula absoluta de 1fr/1,6fr/1fr en tres filas con siete celdas de 400×250, 640×250, 400×250, 400×400, 400×400, 400×250, 640×250 y 400×250 px, cada una con filetes de 1 px al 24 % según su data-area. Título de 80,64 px en la celda central superior y datos de 27,36 px en las esquinas",
+      "medios": "1 imagen a sangre (la única de la página) y ningún SVG propio",
+      "comportamiento": "la foto arranca recortada a inset(27,78 %) — un 44 % central — y se abre a inset(0) mientras el título cae hasta la altura del escenario × 0,86 y crece de escala 1 a 1,5, y las siete celdas se van volando fuera de la retícula (translate ±100,69 % / ±100,794 %) con su borde inferior pasando a transparente. Medido a scroll 9200: clip inset(0,26 %), título en translate 76,1px 646,1px con scale 1,4974, las siete celdas ya fuera y la primera con borde transparente",
+      "interaccion": "«BOOK A SEAT» de 137,4×50 px → #pass. El resto de celdas no responde al clic",
+      "textos": "«Headlights», «MIDNIGHT SCREENING / Friday 16 October», «A FILM BY LEV ARANDA / 2026 · 92 minutes», «PROJECTION HALL / Ground floor», «DOORS 23:30 / Film at 00:00», «A woman walks the same country road every night until a car stops. Shot entirely by headlight, with no other lamp on set.», «FREE WITH THE NIGHT PASS / €9 at the door»",
+      "porQueFunciona": "La película dedica 2520 px a abrir una sola foto de 1440×900, la única a sangre. Arranca recortada a inset(27,78 %), un 44 % central, y se abre mientras el título de 80,64 cae a la altura del escenario × 0,86 y crece hasta scale 1,5 (medido 1,4974 a 9200). Las siete celdas de la retícula 1fr/1,6fr/1fr se van volando con translate de ±100,69 %. Receta: abrir la foto con inset mientras el título crece. Defecto: con movimiento reducido se queda recortada."
+    },
+    {
+      "nombre": "Pases internacionales (relay)",
+      "alturaPx": 1121,
+      "fondo": "blanco, con filetes superior e inferior de 1 px en la pista",
+      "contenido": "cabecera de 434,3 px en 514,797/925,203 px con el rótulo «AROUND THE WORLD» y h2 de dos líneas; pista de 558 px con ocho columnas iguales de 180×556 px separadas por filetes de 1 px, cada una con el nombre de la ciudad en vertical (writing-mode vertical-rl + rotate 180°, 40 px) arriba y el huso en 12 px abajo; pie de 128,7 px con la frase del próximo pase",
+      "medios": "0 imágenes y 0 SVG: todo tipografía y filetes",
+      "comportamiento": "una línea coral de 3×560 px atraviesa las ocho columnas de 0 a 99,766 vw y, a su paso, cada columna descubre un bloque negro (.rl-night) que pasa de clip-path inset(0 100% 0 0) a inset(0) y tiñe de blanco el nombre de la ciudad mediante --rl-t (0 → 1). Medido a scroll 11100: línea en x 1245,3 px con opacidad 1, siete columnas ya abiertas, la octava aún en inset(0% 100% 0% 0%) y --rl-t = 1,1,1,1,1,1,1,0. La línea se apaga en el 95,24 % y desaparece al 100 %",
+      "interaccion": "ninguna: las ocho columnas no son enlaces",
+      "textos": "Rótulo «AROUND THE WORLD». H2: «One film, / eight midnights». Entradilla: «On the last Friday of each month the same film starts at midnight in eight partner halls, one time zone after another, following the night west around the world.». Ciudades y husos: «Auckland UTC+13», «Tokyo UTC+9», «Delhi UTC+5:30», «Istanbul UTC+3», «Rotterdam UTC+1», «Lisbon UTC+0», «New York UTC−4», «Los Angeles UTC−7». Pie: «Next relay: Friday 30 October, starting in Auckland at 11:00 Rotterdam time.»",
+      "porQueFunciona": "Pista de 558 px con ocho columnas de 180×556 separadas por filetes de 1 px: cero imágenes, cero SVG, sólo tipografía y husos de 12 px. Una línea coral de 3×560 barre de 0 a 99,766 vw y a su paso cada columna descubre un bloque negro por clip-path y tiñe su nombre con --rl-t; medido a 11100, siete abiertas y la octava sin abrir. Receta: contar un orden con una línea. Defecto: ninguna columna es enlace."
+    },
+    {
+      "nombre": "Revista (journal)",
+      "alturaPx": 927.94,
+      "fondo": "#c6ddf7 (banda entera de borde a borde), con filetes de 1 px #101014 entre columnas",
+      "contenido": "rejilla 514,797/462,594/462,609 px con áreas «feat head head / feat ftext notes / stars stars stars»: arco de 456,76×639,45 px en la izquierda, h2 de dos líneas en la cabecera de 376,2 px, nota del comisario con subrayado «ASK FOR THE NOTE», y dos notas de 233,4 px en rejilla 76 px / 293,734 px con miniatura circular de 76 px",
+      "medios": "3 imágenes: el arco grande de 456,76×639,45 px y dos miniaturas circulares de 76×76 px (border-radius 50 %)",
+      "comportamiento": "el arco entra con clip-path de inset(40% 0 0) a inset(0) en 1,2 s, y su foto se asienta con scale 1,22 → 1 y translate 6 % → 0 en 1,4 s; debajo, la franja de 85 px con cinco estrellas de 28 px separadas por flex space-evenly cierra la sección",
+      "interaccion": "tres enlaces de 28 px de alto: «ASK FOR THE NOTE» (386 px) → #contact y dos «ASK FOR IT» (110 px) → #contact",
+      "textos": "H2: «Close / your eyes». Entradilla: «Notes from the night staff, the residents and the visitors who stay until closing.». Nota principal: «CURATOR'S NOTE · 8 MIN — What the eye does after midnight — In low light the eye gives up on detail and starts reading shapes. Our curator on why some work only shows itself late, and why we never light a painting brighter than a candle in the next room. — ASK FOR THE NOTE». Secundarias: «The last lamp — Every night the last lamp is switched off by hand. A short portrait of the person who does it. — ASK FOR IT», «Morning in the Long Hall — What the rooms look like at six, when the shutters open and the paintings get their daylight back. — ASK FOR IT»",
+      "porQueFunciona": "Única banda de color: #c6ddf7 a lo largo de 927,94 px con filetes de 1 px entre las tres columnas 514,797/462,594/462,609. El arco de 456,76×639,45 entra de inset(40 % 0 0) a inset(0) en 1,2 s y su foto se asienta con scale 1,22 a 1 en 1,4 s. Dos notas de 233,4 con miniatura circular de 76 caben sin tarjeta. Receta: el arco entra de inset y la foto se asienta. Defecto: los tres ASK FOR llevan al mismo #contact."
+    },
+    {
+      "nombre": "Entradas (pass)",
+      "alturaPx": 1138.72,
+      "fondo": "#101014 de borde a borde, con filetes al 24 % en la cabecera",
+      "contenido": "cabecera de 409,7 px en 514,797/925,203 px, y fila de tres tarjetas .m-surface / .m-surface-2 / .m-surface-3 de 430,078×570,5 px (min-height 58 svh) con gap 2,6 vw y padding 9 svh 2,6vw 14 svh; cada tarjeta lleva título de 36 px, precio de 32 px con la unidad en 16 px separado por filete inferior, tres viñetas con separación de 10 px y un botón negro de 50 px",
+      "medios": "0 imágenes: sólo fondo plano y el asterisco de 12 px que precede a cada viñeta",
+      "comportamiento": "las tres tarjetas entran como un abanico que se endereza: rotate de −7deg a 0 y translate desde 108,812 %, cada una con su propio desplazamiento, hasta quedar planas y alineadas a 430,1 px. Medido a scroll 12400: 29,31 %/−1,886°, 0px 2,69px/0,808° y −29,24 % 5,39px/2,424°; a 12650 casi asentadas; a 12800 las tres en 0 % y 0deg",
+      "interaccion": "tres botones que van todos a #contact: «BUY A TICKET» (145×67 px medido en pleno abanico), «JOIN» (80×54 px) y «BECOME A PATRON» (180×77 px). No cambian el precio ni abren nada: son anclas",
+      "textos": "Rótulo «TICKETS AND PASSES». H2: «One evening, / or every one». Entradilla: «Entry is free before 22:00. After that, come for a night or carry the Night Pass and stop thinking about tickets until spring.». Tarjetas: «One Night — €14 a visit — All four rooms until 02:00 / A seat at the Friday screening, if one is free / The garden bar — BUY A TICKET», «Night Pass — €12 a month — Every night, Thursday to Sunday / A reserved seat at every screening / One guest each month — JOIN», «Patron — €40 a month — Everything in the Night Pass / Walks in the dark with the curators / Studio evenings with the residents — BECOME A PATRON»",
+      "porQueFunciona": "Tres tarjetas de 430,078×570,5 con hueco 2,6 vw, min-height 58 svh y el color repartido entre blanco, coral y azul claro. Cada una lleva título de 36, precio de 32 con la unidad a 16 y botón negro de 50. Entran como abanico que se endereza, de rotate −7° a 0 y traslación desde 108,812 %: a 12400 van por 29,31 % y −1,886°; a 12800, por 0 y 430,1 px. Receta: entrar como abanico que se endereza. Defecto: los tres botones son anclas."
+    },
+    {
+      "nombre": "Preguntas (faq)",
+      "alturaPx": 936.05,
+      "fondo": "blanco, con filetes verticales a 140,391 y 514,797 px y uno horizontal bajo cada pregunta",
+      "contenido": "rejilla de tres columnas 140,391 / 374,391 / 925,219 px. Carril izquierdo con «BEFORE YOU COME» a 80,64 px en vertical; columna media de 298,5 px con h2 de 54,72 px, párrafo de 14 px y tres estrellas de 28 px abajo; columna derecha con cinco <details> de 850,3×81,5 px (summary de 26 px de padding), pregunta de 30 px en Pliant 280 y signo de 18 px",
+      "medios": "3 SVG (las estrellas de la columna media); 0 imágenes",
+      "comportamiento": "cada respuesta está cerrada a 82 px y se abre a 161 px; la sección no cambia de alto (936,05 px en todos los estados) porque el padding inferior de 108 px absorbe hasta cinco respuestas. El + del signo se convierte en − girando su barra vertical de 90° a 0°",
+      "interaccion": "sí: clic físico en la primera abre «Yes, Thursday to Sunday. Last entry is at 01:30; the rooms close at 02:00 and the garden bar ten minutes earlier.»; tras abrir la segunda quedan las dos abiertas (no se cierran entre sí)",
+      "textos": "Carril: «BEFORE YOU COME». H2: «Questions / for the night». Entradilla: «Anything else: ask at the door, or write to us before the evening.». Preguntas: «Is it really open until two?», «Do I need a ticket for the Friday screening?», «Is the building accessible?», «Can I bring children?», «Can I take photographs?»",
+      "porQueFunciona": "Rejilla 140,391/374,391/925,219 con «BEFORE YOU COME» a 80,64 en vertical: el carril hace de índice sin gastar titular. Cinco details de 850,3×81,5 pasan de 82 a 161 px al abrirse y la sección no se mueve, 936,05 en todos los estados, porque 108 px de relleno inferior absorben las respuestas. El signo gira de 90° a 0° en 0,4 s. Receta: el carril hace de índice sin gastar titular. Defecto: sin atributo name se abren los cinco."
+    },
+    {
+      "nombre": "Contacto",
+      "alturaPx": 765.5,
+      "fondo": "blanco con filete superior de 1 px, un disco azul claro de 777,6 px detrás del titular y cuatro filetes horizontales en la lista de datos",
+      "contenido": "rejilla 514,797/925,203 px. Izquierda: cuatro filas de 95,4 px (ADDRESS, HOURS, EMAIL, PHONE) alineadas abajo, con la etiqueta en 12 px versalitas y el valor en 27,36 px. Derecha: h2 de 92,16 px de dos líneas en 815,766 px y formulario de 760 px en rejilla 1fr 1fr con gap 26 px 2,6 vw; el campo de pregunta ocupa las dos columnas (760×131,6 px) y el botón SEND de 83,1×50 px va debajo",
+      "medios": "0 imágenes y 0 SVG: el disco es un border-radius 50 % con background #c6ddf7 en posición absoluta (left 40 vw, top 4 svh, z-index −1)",
+      "comportamiento": "el disco sube y crece (translate 0 60% → 0 y scale 0,42 → 1) mientras el titular entra línea a línea; medido a scroll 14700, el disco ya está en scale 1 y 777,6 px. La sección lleva overflow:clip e isolation:isolate para que el disco no se salga",
+      "interaccion": "formulario funcional del lado del cliente: los tres campos son required, el envío no navega, vacía los campos y muestra el aviso «Thank you. We answer before the next evening opens.» en el párrafo .ct-status con role=\"status\". Email y teléfono son enlaces mailto: y tel: reales",
+      "textos": "Datos: «ADDRESS — Example Street 1, 3000 AA Rotterdam», «HOURS — Thursday – Sunday, 21:00 – 02:00», «EMAIL — hello@nocturna.example», «PHONE — +31 10 000 0000». H2: «Come late. / Stay later.». Campos: «YOUR NAME», «EMAIL», «YOUR QUESTION», botón «SEND»",
+      "porQueFunciona": "El contacto ocupa 765,5 px con un disco azul de 777,6 px, 54 vw, que sube y crece de scale 0,42 a 1 detrás del titular de 92,16, con overflow:clip e isolation:isolate para que no se salga. La izquierda lleva cuatro filas de 95,4 con etiqueta en 12 y valor en 27,36; la derecha, un formulario de 760 en dos columnas. Es la única pieza que responde: valida, vacía y contesta en role=status. Receta: el disco crece detrás y no se sale del marco."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 599,
+      "fondo": "#101014 de borde a borde, con filetes al 24 % sobre las columnas y sobre la barra legal",
+      "contenido": "firma «Nocturna» de 258,545 px (min(24vw, (100vw − 5,2vw) / (8 × 0,66)), line-height 0,9, padding 7 svh 2,6vw 2svh) en un solo span con peso 760; cuatro columnas de 514,797 / 308,391 / 308,406 / 308,391 px y barra legal de 66,7 px",
+      "medios": "0 imágenes y 0 SVG",
+      "comportamiento": "estático: el pie no tiene ninguna animación ni sticky",
+      "interaccion": "cuatro enlaces internos de 28 px (The season → #programme, The rooms → #rooms, Night Pass → #pass, Questions → #faq), Instagram → instagram.com, Newsletter → mailto: con asunto, y la firma «8B» → 8b.com",
+      "textos": "Firma: «Nocturna». Columnas: «NOCTURNA — A kunsthalle with night hours. / Example Street 1, 3000 AA Rotterdam», «OPEN — Thursday – Sunday / 21:00 – 02:00, last entry 01:30», «VISIT — The season / The rooms / Night Pass / Questions», «FOLLOW — Instagram / Newsletter». Legal: «© 2026 Nocturna Kunsthalle · Design: 8B»",
+      "porQueFunciona": "Sobre #101014, la firma «Nocturna» resuelve 258,545 px con la fórmula --len: 8 letras por 0,66 y line-height 0,9, en peso 760. Cuatro columnas de 514,797/308,391/308,406/308,391 con filetes al 24 % y barra legal de 66,7 ordenan horario, visita y seguimiento sin una imagen. El tamaño deducido del número de letras se copia. Receta: el tamaño deducido del número de letras. Defecto: el pie no repite precio ni compra."
+    }
+  ],
+  "defectos": [
+    "No hay ningún bloque @media (prefers-reduced-motion: reduce): las tres media queries del sitio son «no-preference», así que al pedir movimiento reducido las animaciones no se sustituyen, simplemente no existen. Medido con reduce: 0 animaciones (de 121) y todo el contenido legible, pero las escenas se quedan congeladas en su estado «antes» — la foto de la película permanece recortada a inset(27,78 %) para siempre (una ventana del 44 % central en una sección de 2520 px) y el arco del programa no cambia nunca de foto",
+    "CSS muerto de un héroe que no está en el DOM: #opening .op-s1, .op-card, .op-head, .op-photo, .op-exp, .op-glowc y .op-veil (con sus áreas de rejilla, su arco de 133/162 y la animación op-arch) se declaran enteros y ninguna de esas clases aparece en el marcado, que sólo contiene .op-rail y .op-s2",
+    "Los cinco <details> del FAQ no llevan atributo name: se pueden abrir todos a la vez (medido: dos abiertos, 161 px + 161 px) y el acordeón no cierra la respuesta anterior, con lo que la lista deja de caber en el patrón de 936,05 px si se abren las cinco",
+    "Todo el movimiento de scroll depende de [data-8b-live], atributo que pone un script tras comprobar CSS.supports('animation-timeline: view()'): sin JavaScript, con un navegador sin soporte o en el primer fotograma, cada escena muestra su estado inicial (punto en la fila 1, arco en la foto 1, velos puestos, foto de la película recortada, tarjetas de entrada en abanico a −7°)",
+    "Los seis botones BOOK de la temporada apuntan todos al mismo #pass: la cita que el visitante eligió no viaja al destino, y el único DETAILS es el de la primera fila, así que las otras cinco no tienen ficha",
+    "La cabecera se esconde a partir de ~600 px de scroll y no deja ningún sustituto: sin indicador de sección, sin progreso, sin aria-current en los cuatro enlaces y sin botón de compra, la única forma de volver al menú es subir",
+    "Las 19 imágenes son stock de Unsplash servidas desde images.unsplash.com con loading=\"lazy\" en todas, incluida la foto de 1440×900 que llena un viewport entero en la sección de la película; en la primera medición once de ellas tenían naturalWidth 0"
+  ],
+  "queNosFalta": [
+    "Animación de scroll nativa sin una línea de JavaScript de scroll: ocho timelines con nombre declaradas en la sección (view-timeline: --rooms-t1 block, --screening-t1, --relay-t1, --programme-t1, --pass-t1, --contact-t1, --artists-item, --motion-turn) y 65 animaciones atadas con animation-timeline + animation-range en porcentajes y vh. Cero GSAP, cero ScrollTrigger, cero IntersectionObserver por frame",
+    "La variable --len: el número de letras de cada palabra entra en línea (--len:14 para «ART AFTER DARK», 8 para «Nocturna») y la regla calcula el tamaño con min(9vw, (100vw − 21,2vw) / (var(--len) × 0,64)), de modo que un titular de una sola línea siempre llena su caja exactamente, sin tamaños a mano por palabra",
+    "El arco como único motivo y como token: --radius-1: 999px 999px 0 0 reutilizado en el arco del programa (302,39×368,31, aspect 133/162), en los cinco retratos (187,19×249,58, 3/4) y en el arco de la revista (456,76×639,45, 3/4,2), mientras el resto del sitio va a 0 px de radio",
+    "La escena de la película: una sola foto que empieza recortada a inset(27,78 %), se abre a inset(0) mientras su título cae y pasa de escala 1 a 1,5, y las siete celdas de una retícula 1fr/1,6fr/1fr con filetes de 1 px al 24 % se van volando fuera con translate ±100,69 %/±100,794 % y el borde inferior a transparente",
+    "El relay de ocho columnas de 180 px: una línea coral de 3 px barre 0 → 99,766 vw y, a su paso, cada columna descubre un bloque negro por clip-path inset(0 100% 0 0) → inset(0) y cambia el color de su nombre con --rl-t (color-mix del blanco por la variable), apagándose en el 95,24 %",
+    "El peso tipográfico como propiedad animada por el scroll: los nombres de los residentes intercambian font-weight 230 ↔ 760 entre el nombre y el apellido según la fila cruza la pantalla, con el retrato cruzando de translate 45 % a −45 %",
+    "Dos funciones de easing propias escritas como linear() de 39 y 41 paradas (--ease-power2-inout, --ease-power1-inout) que reproducen power2.inOut y power1.inOut sin ninguna librería, usadas en todos los recorridos largos de scroll"
+  ]
+}

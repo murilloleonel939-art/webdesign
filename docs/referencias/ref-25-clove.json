@@ -1,0 +1,350 @@
+{
+  "slug": "clove",
+  "url": "https://es.squarespace.com/plantillas/clove-fluid-demo-es",
+  "capturada": true,
+  "valoresMedidos": "URL medida: https://clove-fluid-demo-es.squarespace.com/ . Es el destino del iframe #template-preview-iframe de la página de plantilla (verificado en vivo: src=\"https://clove-fluid-demo-es.squarespace.com/?nochrome=true\"). Se midió el dominio sin el parámetro nochrome para no perder partes del diseño. De squarespace.com no se midió nada de la barra ni del menú de plantillas. El badge flotante de Squarespace («Crea un sitio como este», fixed en 1133,813, 281×76 px, con enlace a es.squarespace.com/templates/clove-fluid-demo-es y un <img alt=\"Squarespace\"> de 24×24) sí aparece en el dominio desnudo: se excluye de todas las cuentas de composición, medios, textos e interacción. No apareció aviso de cookies ni capa de consentimiento. Valores medidos en una única sesión de Chromium 1255 headless por CDP, con Emulation.setDeviceMetricsOverride a 1440×900 y 390×844 en la misma sesión, perfil /tmp/ref-clove-perfil y barrido de procesos con scripts/matar-chrome.mjs antes y después. Altura del documento: 7.426 px en escritorio y 11.203 px en móvil.",
+  "tipoDePagina": "clínica de salud mental (Clove Therapy, plantilla de Squarespace 7.1 con editor Fluid Engine, versión española de la demo): una sola página de 7.426 px con cabecera absolute transparente, hero con foto de interior, presentación y enfoque, bloque de espacio seguro, mapa de Google Maps con sede, especialidades en cuatro tarjetas, equipo en cuatro tarjetas, testimonio, blog con cuatro artículos, llamada a contactar y pie. 0 vídeo, 0 canvas, 0 animaciones CSS en uso",
+  "funcion": {
+    "informar": "Informa bastante y en tono de consulta: presentación del colectivo, enfoque de la atención, modalidad presencial y a distancia con la sede en Manhattan, cuatro especialidades (Terapia, Psiquiatría, Asesoramiento, Acupuntura) y cuatro profesionales con su credencial. El reparto de profesionales es la información más concreta de la página.",
+    "captar": "Capta con dos botones de reserva que llevan a /get-started («reservar cita» de la cabecera, y «Reservar una consulta» de 429×68 px en (498, 6877) al final) y con «Más información» de 429×68 px en (498, 1521) que lleva a /about. No hay formulario, ni suscripción, ni teléfono: toda la captación es un salto a otra URL.",
+    "mostrar": "Mostrar lo justo: el hero (1.425×992 px a sangre), la foto del espacio seguro (594×581 px) y el mapa (649×660 px) son el peso visual. Las tarjetas de especialidades, equipo y blog usan fotos pequeñas (297×398 px y 319×226 px) y no son el centro.",
+    "vender": "Vende la confianza, no el precio: el equipo con credenciales, el mapa de la sede y el testimonio de una clienta («Gracias a Clove, encontré un terapeuta con el que conecté…», h3 de 47,6 px, firma «— LUISA H., CLIENTA DE CLOVE»). No hay precio, ni garantía, ni seguro aceptado.",
+    "peso": "Reparto aproximado y no medido como tal: informar 40 %, mostrar 25 %, captar 20 %, vender 15 %. Es una web de consulta: informa quién atiende, dónde y cómo, y deja la reserva al final. Ningún bloque tiene carrusel, lightbox ni vídeo."
+  },
+  "textos": {
+    "titular": "Presentamos Clove, un colectivo de profesionales de la salud mental.",
+    "gancho": "El titular es un h2 de 68 px/83,776 px en adonis-web, blanco, alineado a la izquierda, de 649 px de ancho en (58, 393), sobre la foto de interior del hero. Dice el qué (colectivo de profesionales) y el para quién (salud mental) en una sola frase y no promete nada: ni precio, ni tiempo de espera, ni resultado. La frase de apoyo es «Obtén atención accesible y personalizada de salud mental, ya sea en persona o de forma remota». La página no tiene h1: el primer encabezado es un h2.",
+    "cta": [
+      "reservar cita (cabecera, /get-started)",
+      "Más información (/about)",
+      "Más información ×3 (/about, /services, /team)",
+      "Leer más ×4 (/blog/…)",
+      "Reservar una consulta (/get-started)"
+    ],
+    "pruebaSocial": "Una sola: el testimonio «Gracias a Clove, encontré un terapeuta con el que conecté, cuyos servicios respondían a m…» (h3 de 47,6 px en (223, 5098)), firmado «— LUISA H., CLIENTA DE CLOVE». Sin estrellas, sin número de clientes, sin logos de aseguradoras. La prueba de autoridad son las credenciales de los profesionales (doctora en Psicología, doctora en Medicina, doctor, médica naturópata).",
+    "cierre": "Cierra con el h2 «Contacta con Clove hoy mismo» (68 px en (58, 6758)) y el botón «Reservar una consulta» de 429×68 px en (498, 6877), que lleva a /get-started. Después el pie de 297 px con «Mantente en contacto», «¿Tienes preguntas?», enlace «Contáctanos», «Acerca de», «Servicios», «Equipo», «Nuestro enfoque» y «Hecho con Squarespace». No hay horario escrito en el texto, ni teléfono, ni dirección fuera del mapa."
+  },
+  "sectores": [
+    "salud",
+    "servicios"
+  ],
+  "sectoresMotivo": "Es una clínica de salud mental con equipo de profesionales, cita previa y sede física con mapa: la estructura (presentación del equipo, especialidades, testimonio, reserva) es la de un servicio profesional con consulta. Encaja en salud y en servicios de consulta en general. No es comercio: no hay producto, carrito ni precio.",
+  "composicion": {
+    "secciones": [
+      "Cabecera: 1.425×105 px en absolute en (0,0), transparente (rgba 0,0,0,0), con enlace «Saltar al contenido» oculto en x −15.272, la marca «Clove Therapy» en (58, 32) a 32,3 px, los enlaces Acerca de (296), Servicios (393), Equipo, Blog, Contacto (618) a 17 px, y «reservar cita» como botón de 200×62 px en (1168, 22) con fondo #d4967d. En móvil 84 px y burger de 50×37 px",
+      "Hero: foto de interior de 1.425×992 px a sangre en (0,0), eager, con el h2 de 68 px en un bloque de 649 px en (58, 393). Padding lateral de 58 px. Ningún botón ni enlace en el hero",
+      "Presentación y enfoque: h2 «Nuestro enfoque» de 68 px en (223, 1087), 980 px de ancho, color #3f4a49 y el párrafo «Somos un grupo de psicólogos y psiquiatras con doctorados…». Botón «Más información» de 429×68 px en (498, 1521) con fondo #d4967d",
+      "Espacio seguro: foto de 594×581 px en (58, 1779), lazy, y a la derecha h2 «Te proporcionamos un espacio seguro para relajarte» de 68 px en (773, 1858), 594 px de ancho, con su párrafo",
+      "Opciones presenciales y a distancia: a la izquierda h2 «Opciones presenciales y a distancia» de 68 px en (58, 2490), 539 px de ancho, con el párrafo «Nuestro consultorio está muy bien ubicado en Manhattan…». A la derecha mapa de Google Maps de 649×660 px en (718, 2529), con 17 teselas de 256×256 px de maps.googleapis.com",
+      "Especialidades: cuatro tarjetas de 246 px de ancho en (99 / 426 / 753 / 1081, 3735) con foto de 246×185 px en (99, 3524) y h2 de 27,2 px. Cada una con botón «Más información» (201×68 px en (612, 3839) para Servicios)",
+      "Equipo: cuatro tarjetas de 297 px de ancho en (58 / 395 / 733 / 1070, 4663) con foto de 297×398 px en y4242 y h2 de 27,2 px con nombre y credencial. Botón «Más información» de 221×74 px en (602, 4833) para Equipo",
+      "Testimonio: h3 de 47,6 px en (223, 5098), 980 px de ancho, con la cita y la firma «— LUISA H., CLIENTA DE CLOVE»",
+      "Blog: h2 «Nuestro blog» de 68 px en (58, 5711), 1.310 px de ancho, y cuatro tarjetas de 319 px en (58 / 388 / 718 / 1048) con foto de 319×226 px en y5908 y h4 de 27,2 px en y6145 y y6182. «Leer más» de 66×22 px en y6295 con color #d4967d",
+      "Contacto: h2 «Contacta con Clove hoy mismo» de 68 px en (58, 6758), 1.310 px de ancho, y botón «Reservar una consulta» de 429×68 px en (498, 6877), con fondo #d4967d",
+      "Pie: 1.425×297 px en la parte inferior de la página. Con «Mantente en contacto», «¿Tienes preguntas?», «Contáctanos» (498, 7247), «Acerca de» (938, 7184), «Nuestro enfoque» (1158, 7184), «Reservar cita» (1158, 7273) y «Hecho con Squarespace» (139, 7247) con enlace a squarespace.com"
+    ],
+    "rasgos": [
+      "Fondo blanco en todo el documento (body rgb 255,255,255; html y section transparentes) y una única banda oscura: la foto de interior del hero, a sangre, sin velo. El resto de la página es blanco con texto en gris carbón #3f4a49 en los h2 y párrafos y en blanco sobre la foto del hero",
+      "Retícula medida: las secciones de texto se alinean en x58 (margen de 58 px), x223 (980 px de ancho), x498 (botones) y x773 (594 px). Las tarjetas de especialidades van en x99/426/753/1081 (246 px) y las de equipo en x58/395/733/1070 (297 px). Las tarjetas de blog van en x58/388/718/1048 (319 px). La página no tiene una rejilla de 12 columnas declarada: las posiciones se derivan del editor Fluid Engine",
+      "Tipografía de un solo tono: adonis-web para todos los h2 y h3 (68 px, 47,6 px y 27,2 px) y para el cuerpo. Google Sans, Roboto, Pontano Sans y Squarespace UI para la plataforma, el mapa y el pie. Sin mayúsculas en los titulares ni tracking en los h2; los botones de la cabecera sí van en mayúsculas en el pie",
+      "Un solo color de acento: #d4967d (rgb 212,150,125) en los botones «reservar cita», «Más información» (×3) y «Reservar una consulta», y en el texto «Leer más» (×4) y en el enlace «Squarespace» del pie. Texto blanco sobre los botones de acento",
+      "Fotografía de personas y de interior: el hero es un interior cálido, los retratos del equipo son de cabeza y busto en proporción 0,75 y las fotos del blog son escenas cotidianas. No hay ilustración, icono de marca ni logo de la clínica (la marca es texto)"
+    ],
+    "ritmo": "Cadencia de texto y foto alternadas sobre fondo blanco: 105 (cabecera) → 992 (hero a sangre) → 384 (enfoque) → 581 (espacio seguro) → 660 (mapa) → 502 (especialidades) → 502 (equipo) → 423 (testimonio) → 455 (blog) → 175 (contacto) → 297 (pie). El hero es la única banda oscura; no hay alternancia de color de fondo entre secciones. En móvil la página sube a 11.203 px porque las rejillas pasan a una columna."
+  },
+  "reticula": {
+    "columnas": 4,
+    "margenPx": 58,
+    "medidaCh": 60,
+    "densidad": "media"
+  },
+  "tipografia": {
+    "familias": [
+      "adonis-web (familia de display de Squarespace; la plantilla no declara @font-face propia): 400 normal y 400 italic declaradas y cargadas («loaded»); 700 normal y 700 italic declaradas pero «unloaded». Es la familia de los h2, h3 y del cuerpo",
+      "Google Sans / Google Sans Text (400, 500, 700): familia de la plataforma en la cabecera y el pie. Casi todas sus caras declaradas quedan «unloaded»; solo Google Sans Text 400 se usa",
+      "Roboto (300, 400, 500, 700): fuente del mapa de Google Maps. La 400 normal es la única «loaded»",
+      "Pontano Sans (400 y 700): iconos y pie de la plataforma. La 400 normal es «loaded», la 700 «unloaded»"
+    ],
+    "tamanosPx": [
+      68,
+      47.6,
+      32.3,
+      27.2,
+      20.4,
+      18.7,
+      17,
+      15.272,
+      10
+    ],
+    "razonDeEscala": 2.5,
+    "pesos": [
+      400,
+      500,
+      700
+    ],
+    "tracking": "Normal en los h2 y h3 y en el cuerpo. Los botones y el texto de cabecera usan mayúsculas en el pie y en el botón «reservar cita» con 0,34 px (0,02 em) de tracking a 17 px. El interlineado del titular de 68 px es 83,776 px (1,23); el de los h2 de sección es el mismo.",
+    "nota": "Una familia de display para todo el contenido y dos de plataforma (Google Sans y Roboto para el mapa). La escala de contenido tiene tres niveles de encabezado (68, 47,6 y 27,2 px) más el cuerpo, de modo que los h2 de sección y el titular del hero son del mismo tamaño y solo cambia la posición. La 700 de adonis-web no está cargada, así que los encabezados se ven con el peso 400."
+  },
+  "color": {
+    "fondo": "blanco #ffffff en el body y en todo el documento (html y section transparentes) · negro en el hero (foto de interior a sangre) · rgb(14,14,14) en el badge flotante de Squarespace (excluido de la cuenta) · rgb(232,234,237) en un elemento de la plataforma y rgb(245,245,245) en el mapa",
+    "tinta": "gris carbón #3f4a49 (rgb 63,74,73) en los h2 de sección, en los h2 de tarjeta, en el h3 del testimonio y en el h4 del blog · negro #000000 en el texto de los controles del mapa · blanco #ffffff sobre el hero y sobre los botones de acento",
+    "acentos": [
+      "#d4967d (rgb 212,150,125): único acento, en los botones «reservar cita», «Más información» (×3), «Reservar una consulta» y en el texto «Leer más» (×4) y el enlace «Squarespace» del pie",
+      "El blanco sobre #d4967d da un contraste de aproximadamente 2,6:1 (cálculo a partir de la luminancia relativa, no medido con herramienta). Por debajo del mínimo AA de 4,5:1 para texto normal de 17 px",
+      "Sin color de estado (error, éxito, foco) propio de la plantilla"
+    ],
+    "neutros": "Blanco como fondo de página, gris carbón #3f4a49 como tinta de los encabezados y del cuerpo, negro #000000 en los controles del mapa. Los grises de fondo son rgb(232,234,237) y rgb(245,245,245) en elementos de plataforma. Todo declarado en las variables de Squarespace y ninguna @media (prefers-color-scheme).",
+    "estrategia": "Blanco y gris carbón con un solo acento cálido: la página se lee como una hoja de consulta, con la foto del hero como única banda oscura y el coral #d4967d reservado a los botones de reserva y a los «Leer más»."
+  },
+  "detalle": [
+    "La cabecera es un bloque absolute de 1.425×105 px sin fondo al cargar y sin cambio al bajar (fondo rgba 0,0,0,0 en todo el recorrido medido a 0, 100, 600, mitad, final y al subir). No se oculta ni se encoge: se mueve con la página. Sus transiciones declaradas son background 0,3 s ease-in-out, padding 0,14 s y transform 0,14 s con 0,14 s de retardo, pero no se activan porque la cabecera no cambia de estado",
+    "El hero no tiene velo ni degradado declarado: la foto de interior es oscura de origen y el titular blanco se lee sobre ella",
+    "No hay animación de entrada ni reveal por scroll: getAnimations() devuelve 0 en la carga, al bajar hasta la última sección y al volver arriba. Los 3 fotogramas a 300 ms de separación por bloque (21 bloques) dan un solo hash distinto en todos: ninguna sección se mueve sola",
+    "El mapa de Google Maps es el único elemento interactivo complejo: 17 teselas de 256×256 px cargadas de maps.googleapis.com al entrar en vista, dos controles de zoom, un selector de unidad («2 km» que alterna entre unidades), el enlace «Términos» y «Notificar un problema de Maps». Carga la API de Maps con un script de 105 KB",
+    "No existe galería, carrusel ni lightbox en el DOM: 0 elementos con clase de carrusel, slider o slide, y la única clase «gallery» es la del componente de mapa",
+    "Foco y teclado: el enlace «Saltar al contenido» (#page) entra al tabular. No se redefine :focus-visible: queda el contorno por defecto del navegador. No se midió el recorrido completo por teclado",
+    "No hay formulario: 0 <form>, 0 <input>, 0 <textarea>, 0 <select> en el documento medido. La captación es enlace a /get-started o /about",
+    "Peso medido: 110 recursos, 454 KB transferidos y 2.266 KB de cuerpo sin comprimir. Los mayores: common-*.js de 258 KB, common-vendors de 247 KB, una imagen de 219 KB, otra de 114 KB, la hoja de estilos versionada de 112 KB, la API de Google Maps de 105 KB y el sprite social-accounts.svg de 119 KB. 39 <script> en el documento",
+    "Metadatos: título «Clove Therapy», lang es-ES. No se midieron meta description ni Open Graph (el <head> no se consultó en la medición en vivo; no se afirma nada sobre ellos)"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 36,
+      "aSangre": 1,
+      "enCaja": 35,
+      "porSeccion": {
+        "cabecera": 0,
+        "hero": 1,
+        "presentacion": 0,
+        "espacioSeguro": 1,
+        "mapa": 17,
+        "especialidades": 4,
+        "equipo": 4,
+        "testimonio": 0,
+        "blog": 4,
+        "contacto": 0,
+        "pie": 1
+      },
+      "proporciones": [
+        "hero: 1.425×992 px (1,44) a sangre, archivo de 1.440×960 (1,50) con object-fit cover: recorte vertical del 4 %. Eager, la única imagen de la página sin lazy",
+        "espacio seguro: 594×581 px (1,02) en caja, archivo de 594×594 (1,00). Lazy",
+        "especialidades: 246×185 px (1,33) en caja, archivos de 505×270 (1,87). Lazy",
+        "equipo: 297×398 px (0,75) en caja, archivos de 330×439 y 330×440 (0,75). Las cuatro son retratos de personas y se recortan igual. Lazy",
+        "blog: 319×226 px (1,41) en caja, archivos de 319×239 (1,33). Lazy",
+        "mapa: 17 teselas de 256×256 px (1,00) de maps.googleapis.com, no del diseño sino del componente de mapa, más el logo de Google de 66×26 px",
+        "pie: icono de Squarespace de 24×32 px (cover-page) y 4 SVG de iconos sociales de 0×0 px en el DOM"
+      ],
+      "tratamiento": "Fotografía de interior y de personas servida por el CDN de Squarespace (images.squarespace-cdn.com) con srcset de 100w a 1500w. Tres registros: el interior cálido del hero, retratos de cabeza y busto de los profesionales (proporción 0,75) y escenas cotidianas del blog. Todas las imágenes de la plantilla tienen alt=\"\" salvo el logo de Google del mapa, así que el contenido visual no se describe en ningún sitio. 33 de las 36 imágenes llevan loading=\"lazy\". El CDN sirve JPEG en todos los casos (no se observan WebP ni AVIF)",
+      "lazy": true
+    },
+    "canvas": {
+      "total": 0,
+      "contexto": "ninguno",
+      "tamanoCss": "0",
+      "donde": "no hay canvas en la página; el mapa de Google se pinta con teselas en <img>"
+    },
+    "gif": 0,
+    "svg": 5,
+    "iframe": 0
+  },
+  "interaccion": {
+    "tipo": "navegación de enlaces con recarga completa y mapa arrastrable: sin formularios, sin carruseles, sin lightbox y sin elementos que cambien al pasar el ratón o al hacer clic, salvo el menú móvil y los controles del mapa",
+    "hover": "declarado, no confirmado en vivo: 8 reglas :hover en el CSS, de las cuales 6 son de los iconos sociales del bloque de lista y 2 de los controles del mapa de Google. Los botones de acento, las tarjetas y los enlaces de la cabecera no tienen regla :hover propia",
+    "clic": "«Leer más» de la primera tarjeta del blog medido con clic físico: la página pasa de / a /blog/how-changing-your-morning-routine con el título «Esta rutina matutina mejorará tu estado de ánimo — Clove Therapy»",
+    "teclado": "Tab entra al enlace «Saltar al contenido» (#page). No se probó el resto del recorrido por teclado",
+    "menuMovil": "a 390×844 el botón burger (50×37 px en (341,6; 41,9)) abre el menú con clic físico: body con overflow hidden y aparecen Acerca de (y261), Servicios (y325), Equipo (y388), Blog (y452), Contacto (y516) y el botón «reservar cita» (y742). Escape devuelve el body a overflow visible, así que el cierre por teclado funciona. El botón burger no expone aria-expanded",
+    "alCargar": "sin animación: la página entra ya compuesta, con el hero visible en el primer fotograma",
+    "carrusel": "no existe en la página",
+    "lightbox": "no existe en la página"
+  },
+  "movimiento": {
+    "tipo": "prácticamente ninguno: 0 animaciones CSS en uso (getAnimations() devuelve 0 en la carga, al bajar y al volver), 0 @keyframes propios en uso, 0 reveal por scroll, 0 vídeo, 0 GIF. Lo único que se mueve es el fundido de las imágenes con carga diferida y los controles del mapa",
+    "libreria": "ninguna de animación: window.gsap, ScrollTrigger, Lenis, Swiper, THREE, motion, anime, lottie, Splide, Flickity, AOS, Alpine y Barba son todos false. Hay el núcleo de Squarespace (window.Squarespace y YUI, ambos true) y 39 <script> de la plataforma, sin librería de movimiento detectada en sus URL",
+    "keyframes": {
+      "declarados": 2,
+      "enUso": 0,
+      "nombres": [
+        "fonts-loading (de la plataforma)",
+        "_gm454 (del mapa de Google)"
+      ]
+    },
+    "transiciones": {
+      "total": 10,
+      "tipos": [
+        "background 0,3 s ease-in-out, padding 0,14 s ease-in-out, transform 0,14 s ease-in-out con 0,14 s de retardo (cabecera; declarada, sin efecto medido)",
+        "opacity 0,9 s ease (81 elementos: fundido de imágenes con carga diferida)",
+        "opacity 0,1 s linear (8 elementos)",
+        "opacity 0,2 s linear (16 elementos)",
+        "transform y width 0,25 s cubic-bezier(0.2,0.6,0.3,1) (6 elementos: controles del mapa)",
+        "transform 0,6 s cubic-bezier(0.4,0,0.2,1) (3 elementos: cortina del menú móvil)",
+        "opacity 0,25 s cubic-bezier(0.4,0,0.2,1) (5 elementos)",
+        "background-color y opacity 0,17 s ease-in-out (2 elementos: iconos sociales)",
+        "fill 0,17 s ease-in-out (4 elementos: iconos sociales)",
+        "opacity 0,4 s cubic-bezier(0.4,0,0.2,1) (1 elemento)"
+      ]
+    },
+    "reducedMotion": {
+      "medido": "emulado prefers-reduced-motion: reduce con Emulation.setEmulatedMedia; matchMedia devuelve true. Con la emulación getAnimations() sigue en 0, la cabecera no cambia y la sección de contenido no se mueve: 1 hash distinto en 4 capturas separadas 900 ms. No hay @media (prefers-reduced-motion) propio en el CSS medido",
+      "valoracion": "no hay nada que anular porque nada se mueve; la página cumple reduced motion por ausencia de movimiento, no por una regla de respeto"
+    }
+  },
+  "navegacion": {
+    "posicion": "absolute en (0,0), 1.425×105 px en escritorio (84 px en móvil). No es fija: se mueve con el documento y queda arriba del todo al volver",
+    "alCargar": "visible en y0, 105 px de alto, background rgba(0,0,0,0), sin sombra, sin desenfoque y sin animación de entrada. La marca y los enlaces aparecen ya compuestos sobre el hero",
+    "alDeslizar": "medido a 0, 100, 600, mitad (3.263 px) y final (6.526 px), y subiendo a mitad, 600, 100 y 0. En ningún punto cambian altura, padding, fondo (rgba 0,0,0,0 en todo el recorrido), posición ni transform: la cabecera se va con la página (top −100, −600, −3.263 y −6.526 px)",
+    "seccionActiva": "no existe: ningún enlace cambia de estilo según la sección en la que estés. La página es de navegación completa (no anclas), así que cada enlace recarga el sitio",
+    "hover": "declarado, no confirmado en vivo: los enlaces de la cabecera no tienen regla :hover propia y el botón «reservar cita» tampoco. No se puede confirmar en headless",
+    "movil": "a 390×844 la cabecera baja a 84 px: marca a la izquierda y burger de 50×37 px en (341,6; 41,9) a la derecha. El menú se abre con clic físico como una cortina sobre la página con cinco enlaces y el botón «reservar cita» al final (y742), con body en overflow hidden mientras está abierto. La cortina entra con transform 0,6 s cubic-bezier(0.4,0,0.2,1) y se cierra con Escape",
+    "cta": "lleva un botón propio «reservar cita» de 200×62 px en (1168, 22) con fondo #d4967d y texto blanco a 15,272 px. Es el único botón de la cabecera y comparte el color de acento de la página",
+    "alturaPx": 105,
+    "fondo": "transparente (rgba 0,0,0,0) en todo el recorrido medido. En móvil, 84 px sin fondo propio",
+    "ancho": "a sangre (1.425 px de barra en escritorio, 390 px en móvil) con el contenido en la caja de 1.310 px: marca a la izquierda en x58 y enlaces repartidos a la derecha"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 105,
+      "fondo": "rgba(0, 0, 0, 0) en todo el recorrido medido; no cambia al bajar",
+      "contenido": "absolute de 1.425×105 px. Enlace «Saltar al contenido» oculto (#page), marca «Clove Therapy» a la izquierda (32,3 px), enlaces Acerca de, Servicios, Equipo, Blog y Contacto a 17 px, y botón «reservar cita» de 200×62 px con fondo #d4967d. En móvil 84 px con burger de 50×37 px",
+      "medios": "ninguno: la marca es texto y no hay logo en imagen",
+      "comportamiento": "sin animación de entrada ni de scroll. No cambia de fondo ni de posición al bajar o subir",
+      "interaccion": "enlaces a rutas reales (/about, /services, /team, /blog, /contact, /get-started) y el carrito a /cart con contador a 0. Ningún enlace marca la sección activa",
+      "textos": "Clove Therapy · Acerca de · Servicios · Equipo · Blog · Contacto · reservar cita · 0 (carrito)",
+      "porQueFunciona": "La cabecera son 105 px en absolute, no fija: medido a 0, 100, 600, 3.263 y 6.526 px de scroll, el fondo sigue en rgba(0,0,0,0) y la barra se va con la página. Marca de texto a 32,3 px, cinco enlaces de 17 y una píldora de 200×62 en #d4967d que es el único botón. En una página de 7.426 px, el visitante pierde la navegación en cuanto sale del primer pliegue, y no hay menú que lo compense. Receta: una sola píldora como único botón."
+    },
+    {
+      "nombre": "Hero",
+      "alturaPx": 992,
+      "fondo": "foto de interior a sangre de 1.425×992 px sobre fondo negro, object-fit cover. Sin velo ni degradado declarado",
+      "contenido": "bloque de texto de 649 px en (58, 393) con h2 «Presentamos Clove, un colectivo de profesionales de la salud mental.» a 68 px/83,776 px en blanco, alineado a la izquierda, y el párrafo de apoyo «Obtén atención accesible y personalizada de salud mental, ya sea en persona o de forma remota»",
+      "medios": "1 fotografía a sangre de 1.440×960 px servida a 1.425×992 (1,44), eager, alt vacío, object-fit cover",
+      "comportamiento": "estático: 0 animaciones sobre el h2, el párrafo y la foto al cargar. La foto no tiene paralaje ni zoom al scroll",
+      "interaccion": "ninguna en el hero: ni botón ni enlace. La captación empieza en la sección siguiente",
+      "textos": "«Presentamos Clove, un colectivo de profesionales de la salud mental.» · «Obtén atención accesible y personalizada de salud mental, ya sea en persona o de forma remota»",
+      "porQueFunciona": "El héroe son 992 px de foto de interior a sangre, recortada un 4 % sobre un archivo de 1440×960, con el texto en un bloque de 649 px a (58, 393) y un h2 de 68/83,776 en blanco que se lee sin velo porque la foto es oscura de origen. Cero animaciones, cero paralaje y cero botones: el hero no pide nada. La captación empieza 500 px más abajo, y ese silencio es deliberado aunque cuesta un primer pliegue. Receta: el silencio del héroe como decisión."
+    },
+    {
+      "nombre": "Presentación y enfoque",
+      "alturaPx": 384,
+      "fondo": "blanco (color de página)",
+      "contenido": "h2 «Nuestro enfoque» de 68 px en (223, 1087) con 980 px de ancho y color #3f4a49; párrafo «Somos un grupo de psicólogos y psiquiatras con doctorados y ofrecemos atención a…». Botón «Más información» de 429×68 px en (498, 1521) con fondo #d4967d",
+      "medios": "ninguno",
+      "comportamiento": "estática: 0 animaciones al entrar en vista",
+      "interaccion": "«Más información» → /about (enlace verificado en la lista de enlaces de la página; no pulsado con clic físico en esta sección)",
+      "textos": "«Nuestro enfoque» · «Somos un grupo de psicólogos y psiquiatras con doctorados y ofrecemos atención a…» · «Más información»",
+      "porQueFunciona": "La presentación son 384 px en blanco con el h2 de 68 px a (223, 1.087) sobre 980 px de ancho —el mismo tamaño que el titular del hero, solo cambia la posición— y una píldora de 429×68 centrada en x498. Sin imagen, la sección vive del aire y del carbón #3f4a49 sobre blanco. El acento cálido del botón lleva texto blanco y da unos 2,6:1: el precio de un coral bonito. Receta: mismo tamaño, otra posición. Defecto: el coral con texto blanco se queda corto."
+    },
+    {
+      "nombre": "Espacio seguro",
+      "alturaPx": 581,
+      "fondo": "blanco (color de página)",
+      "contenido": "dos columnas: foto de 594×581 px en (58, 1779) y bloque de 594 px en (773, 1858) con h2 «Te proporcionamos un espacio seguro para relajarte» a 68 px y el párrafo «Todas nuestras sesiones se llevan a cabo en el entorno relajado de nuestro consultorio…»",
+      "medios": "1 fotografía de 594×581 px (1,02) en caja, archivo de 594×594, lazy, alt vacío",
+      "comportamiento": "estática; el fundido de la imagen (opacity 0,9 s ease) es la única transición",
+      "interaccion": "ninguna",
+      "textos": "«Te proporcionamos un espacio seguro para relajarte» · «Todas nuestras sesiones se llevan a cabo en el entorno relajado de nuestro consultorio…»",
+      "porQueFunciona": "El espacio seguro son 581 px en dos columnas: foto de 594×581 —proporción 1,02, casi cuadrada— a la izquierda y bloque de 594 px a la derecha con h2 de 68. La única transición es el fundido de 0,9 s de la carga diferida, que aquí es más visible que en el resto porque la imagen es grande y cuadrada. Una foto, un titular, un párrafo: el patrón de dos columnas sin tarjeta ni borde es lo reutilizable. Receta: dos columnas sin tarjeta ni borde."
+    },
+    {
+      "nombre": "Opciones presenciales y a distancia (mapa)",
+      "alturaPx": 660,
+      "fondo": "blanco (color de página)",
+      "contenido": "dos columnas: bloque de texto de 539 px en (58, 2490) con h2 «Opciones presenciales y a distancia» a 68 px y el párrafo «Nuestro consultorio está muy bien ubicado en Manhattan…»; a la derecha un mapa de Google Maps de 649×660 px en (718, 2529)",
+      "medios": "mapa de Google Maps (17 teselas de 256×256 px de maps.googleapis.com, logo de Google de 66×26 px, controles de zoom y de unidades), sin imagen propia",
+      "comportamiento": "el mapa carga teselas al entrar en vista y se puede arrastrar y hacer zoom con sus controles; el bloque de texto es estático",
+      "interaccion": "controles del mapa (zoom, selector de unidad, «Términos» y «Notificar un problema de Maps» a Google); el texto no tiene enlace",
+      "textos": "«Opciones presenciales y a distancia» · «Nuestro consultorio está muy bien ubicado en Manhattan…» · «Datos del mapa» · «Términos» · «Notificar un problema de Maps»",
+      "porQueFunciona": "Las opciones ocupan 660 px con el texto en 539 px y un mapa de Google de 649×660 en (718, 2.529): 17 teselas de 256×256, dos controles de zoom, selector de unidades, «Términos» y un script de 105 KB. Ubicar la sede en el cuerpo es una decisión rara y buena. Lo que no se hereda: el mapa mete marca ajena, enlaces a Google y sus propios controles en medio de una página de una sola tipografía. Receta: ubicar la sede en el cuerpo."
+    },
+    {
+      "nombre": "Especialidades",
+      "alturaPx": 310,
+      "fondo": "blanco (color de página)",
+      "contenido": "cuatro tarjetas de 246 px de ancho en (99 / 426 / 753 / 1081, 3735): foto de 246×185 px en y3524 y h2 de 27,2 px con el nombre (Terapia, Psiquiatría, Asesoramiento, Acupuntura). Cada una con botón «Más información» de 201×68 px (en (612, 3839) para Servicios) o 221×74 px (en (602, 4833) para Equipo) según el bloque",
+      "medios": "4 fotografías de 246×185 px (1,33) en caja, archivos de 505×270, lazy, alt vacío",
+      "comportamiento": "estática: 0 animaciones y 0 efecto de hover confirmado",
+      "interaccion": "«Más información» → /services (medido en la lista de enlaces; no pulsado con clic físico)",
+      "textos": "«Terapia» · «Psiquiatría» · «Asesoramiento» · «Acupuntura» · «Más información»",
+      "porQueFunciona": "Cuatro tarjetas de 246 px en x99/426/753/1.081 con foto de 246×185 salida de archivos de 505×270, es decir proporción 1,87 metida en una caja de 1,33: el recorte se come los bordes. El nombre va como h2 de 27,2, el mismo nivel que los titulares de sección de 68, y un solo «Más información» de 201×68 sirve a las cuatro. La especialidad se anuncia y no se explica. Receta: cuatro tarjetas con un solo enlace. Defecto: el recorte se come los bordes."
+    },
+    {
+      "nombre": "Equipo",
+      "alturaPx": 500,
+      "fondo": "blanco (color de página)",
+      "contenido": "cuatro tarjetas de 297 px de ancho en (58 / 395 / 733 / 1070, 4663): foto de 297×398 px en y4242 y h2 de 27,2 px con nombre y credencial: Tai Schell (doctora en Psicología), Larissa O’Connor (doctora en Medicina), Emmett Marsh (doctor) y Lana Vargas (médica naturópata, acupunturista con licencia)",
+      "medios": "4 retratos de 297×398 px (0,75) en caja, archivos de 330×439 y 330×440, lazy, alt vacío",
+      "comportamiento": "estática: 0 animaciones y 0 efecto de hover confirmado",
+      "interaccion": "«Más información» → /team (enlace verificado en la lista de enlaces; no pulsado con clic físico)",
+      "textos": "«Tai Schell, doctora en Psicología» · «Larissa O’Connor, doctora en Medicina» · «Emmett Marsh, doctor» · «Lana Vargas, médica naturópata, acupunturista con licencia» · «Más información»",
+      "porQueFunciona": "El equipo son 500 px y cuatro fichas de 297 px en x58/395/733/1.070 con retratos de 297×398 que sí coinciden con sus archivos de 330×439, recortados igual. Nombre y credencial a 27,2 px: es el dato más concreto de la página y el que vende la confianza. Ninguna ficha enlaza ni despliega biografía, y las cuatro imágenes llevan alt vacío, así que una doctora en Psicología no se anuncia a quien no ve. Receta: la credencial es el dato que vende."
+    },
+    {
+      "nombre": "Testimonio",
+      "alturaPx": 423,
+      "fondo": "blanco (color de página)",
+      "contenido": "h3 de 47,6 px en (223, 5098), 980 px de ancho, con la cita «Gracias a Clove, encontré un terapeuta con el que conecté, cuyos servicios respondían a m…» y la firma «— LUISA H., CLIENTA DE CLOVE»",
+      "medios": "ninguno",
+      "comportamiento": "estática",
+      "interaccion": "ninguna",
+      "textos": "«Gracias a Clove, encontré un terapeuta con el que conecté, cuyos servicios respondían a m…» · «— LUISA H., CLIENTA DE CLOVE»",
+      "porQueFunciona": "El testimonio son 423 px y solo un h3 de 47,6 px sobre 980 px de ancho con la cita y la firma en mayúsculas. Ni retrato, ni logo, ni enlace al caso: el peso lo lleva la frase. La prueba social aparece sin carrusel —una sola voz, no tres deslizables— y esa renuncia es la receta. Funciona porque no compite con nada: la sección anterior acaba en cuatro retratos y esta no tiene ni uno. Receta: una sola voz y no tres deslizables."
+    },
+    {
+      "nombre": "Blog",
+      "alturaPx": 455,
+      "fondo": "blanco (color de página)",
+      "contenido": "h2 «Nuestro blog» a 68 px en (58, 5711) y cuatro tarjetas de 319 px de ancho en (58 / 388 / 718 / 1048): foto de 319×226 px en y5908 y h4 de 27,2 px en y6145/6182 con «Leer más» de 66×22 px en y6295 y color #d4967d. Títulos: «Esta rutina matutina mejorará tu estado de ánimo», «Cómo tomarse un día libre que ayude a tu salud mental», «Ejercicios para cambiar tus pensamientos ansiosos» y «Guía de meditación para principiantes»",
+      "medios": "4 fotografías de 319×226 px (1,41) en caja, archivos de 319×239 (1,33), lazy, alt vacío",
+      "comportamiento": "estática: 0 animaciones",
+      "interaccion": "«Leer más» ×4 a los artículos de /blog/…: el primero medido con clic físico, funciona (título «Esta rutina matutina mejorará tu estado de ánimo — Clove Therapy»)",
+      "textos": "«Nuestro blog» · «Esta rutina matutina mejorará tu estado de ánimo» · «Cómo tomarse un día libre que ayude a tu salud mental» · «Ejercicios para cambiar tus pensamientos ansiosos» · «Guía de meditación para principiantes» · «Leer más» ×4",
+      "porQueFunciona": "El blog son 455 px con cuatro tarjetas de 319 px en x58/388/718/1.048, foto de 319×226 desde archivos de 319×239 y h4 de 27,2 al mismo tamaño que los h2 de tarjeta. El «Leer más» de 66×22 va en #d4967d sobre blanco, unos 2,6:1, y es el único enlace de texto de la página. Los cuatro destinos son artículos reales: el primero se pulsó y abre con su propio título. Enlazar de verdad es lo que se copia. Receta: enlazar a artículos reales."
+    },
+    {
+      "nombre": "Contacto",
+      "alturaPx": 175,
+      "fondo": "blanco (color de página)",
+      "contenido": "h2 «Contacta con Clove hoy mismo» a 68 px en (58, 6758), 1.310 px de ancho, y botón «Reservar una consulta» de 429×68 px en (498, 6877) con fondo #d4967d",
+      "medios": "ninguno",
+      "comportamiento": "estática",
+      "interaccion": "«Reservar una consulta» → /get-started (enlace verificado en la comprobación de mismo origen: 200)",
+      "textos": "«Contacta con Clove hoy mismo» · «Reservar una consulta»",
+      "porQueFunciona": "El contacto son 175 px, el bloque más corto: h2 de 68 sobre 1.310 px de ancho y una píldora de 429×68 centrada. Dos elementos y una frase. Toda la conversión de la página depende de este salto a /get-started, y el contraste es que no hay formulario, ni teléfono, ni correo en 7.426 px: la cita previa se delega y el que duda no tiene dónde escribir. Receta: toda la conversión en un salto."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 297,
+      "fondo": "blanco (color de página), sin fondo propio",
+      "contenido": "1.425×297 px: «Mantente en contacto», «¿Tienes preguntas?» con enlace «Contáctanos» (498, 7247), «Acerca de» (938, 7184), «Nuestro enfoque» (1158, 7184), «Reservar cita» (1158, 7273) y «Hecho con Squarespace» con «Squarespace» enlazado a squarespace.com (139, 7247). Iconos sociales de Instagram y Facebook",
+      "medios": "ninguno: iconos sociales SVG en el DOM y un icono de Squarespace de 24×32 px",
+      "comportamiento": "estática; los iconos sociales tienen transición fill 0,17 s ease-in-out",
+      "interaccion": "enlaces a /contact, /about, /our-approach, /get-started y a squarespace.com, instagram.com/squarespace y facebook.com/squarespace",
+      "textos": "«Mantente en contacto» · «¿Tienes preguntas?» · «Contáctanos» · «Acerca de» · «Nuestro enfoque» · «Reservar cita» · «Hecho con Squarespace» · «Squarespace»",
+      "porQueFunciona": "El pie son 297 px sin fondo propio, con «Mantente en contacto» y «¿Tienes preguntas?» sobre un enlace de contacto, más dos columnas de rutas y la firma de la plataforma. El pie hace de segunda llamada, que es más de lo que hace el resto. Los iconos sociales están en el DOM a 0×0 medidos y llevan transición de fill de 0,17 s: existen para el lector de pantalla y no para el ojo. Receta: el pie hace de segunda llamada."
+    }
+  ],
+  "defectos": [
+    "No hay h1: el titular del hero es un h2 de 68 px y la primera jerarquía de la página es h2. Las cuatro tarjetas de especialidades y las cuatro de equipo son h2 de 27,2 px al mismo nivel que los titulares de sección, el titular de la cita es un h3 y los títulos del blog son h4 con el mismo tamaño que los h2 de tarjeta. La estructura de encabezados no describe la página",
+    "Los enlaces «Más información» de las tarjetas de servicio y equipo son idénticos (tres veces «Más información» para tres destinos distintos), y un lector de pantalla no distingue cuál es cuál",
+    "Las imágenes de la plantilla tienen alt=\"\" (35 de 36 sin texto alternativo; el único con alt es el logo de Google del mapa). Las fotos de profesionales y de servicios no se describen en ningún sitio",
+    "Fuentes declaradas y no servidas: adonis-web 700 normal y 700 italic quedan «unloaded», así que los encabezados que se pretenden en negrita se ven con el 400. Google Sans y Google Sans Text 700 y 500 aparecen declaradas en decenas de entradas de @font-face sin cargarse; ninguna de ellas se usa en el contenido de la clínica",
+    "El mapa de Google Maps carga su script con una clave de API pública visible en la URL del script del documento, y el widget muestra el enlace «Notificar un problema de Maps» y «Términos» con la marca de Google sin ningún control de la clínica",
+    "Sin formulario ni canal directo en la propia página: no hay <form>, ni teléfono, ni correo. Toda la captación depende de que el visitante vaya a /get-started, lo que es correcto para una clínica con cita previa pero deja la página sin alternativa de contacto dentro de ella",
+    "Contraste insuficiente en los botones de acento: blanco sobre #d4967d da aproximadamente 2,6:1 (cálculo por luminancia relativa, no medido con herramienta), por debajo del mínimo AA de 4,5:1 para texto normal de 17 px. Afecta a «reservar cita», «Más información» ×3 y «Reservar una consulta»",
+    "Los «Leer más» del blog van en color #d4967d sobre fondo blanco, que da un contraste aproximado de 2,6:1 y no llega a AA para texto de 17 px",
+    "Sin metadatos verificados: no se midieron meta description, og:description ni og:image; no se afirma nada sobre ellos",
+    "La cabecera está en position absolute y se va con la página al bajar: en una página de 7.426 px, el visitante que baja pierde los enlaces de navegación en cuanto sale del primer pliegue"
+  ],
+  "queNosFalta": [
+    "El hero de foto a sangre con el titular de 68 px sobre la foto oscura, sin velo ni degradado: nuestro generador pone el titular en una caja con fondo propio, no sobre una foto",
+    "La rejilla de profesionales en retrato (cuatro tarjetas de 297×398 px con nombre y credencial debajo). Nuestra galería es scroll-snap con hover, no una cuadrícula de equipo",
+    "El mapa de Google Maps embebido con sus propios controles de zoom y unidades, que carga teselas al entrar en vista. No generamos mapas",
+    "El testimonio como h3 de 47,6 px con firma en mayúsculas, a 980 px de ancho. Nuestro generador no tiene bloque de cita con firma",
+    "Las cuatro tarjetas de blog de 319 px con foto de 319×226 px y enlace «Leer más». No tenemos rejilla de artículos",
+    "La cabecera absolute con «reservar cita» como único botón de acción y el resto de enlaces sin fondo. Nuestras cabeceras son estáticas o fijas",
+    "El menú móvil como cortina sobre la página con cinco enlaces y el botón de reserva al final (abre con clic físico en 390×844 px, cierra con Escape). No generamos navegación secundaria",
+    "Un único acento cálido (#d4967d) para los botones de reserva y los «Leer más», con el resto de la página en blanco y gris carbón. Nuestro generador no tiene una paleta de acento por función",
+    "El pie de bloques con «Mantente en contacto», «¿Tienes preguntas?» y enlace de contacto. No generamos pies con llamada a la acción propia"
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "slug": "socialwelfare",
+  "url": "https://demoxml.com/html/socialwelfare/",
+  "capturada": "2026-11-30T15:00:00Z",
+  "valoresMedidos": "Medido en vivo el 30-nov-2026 sobre la URL limpia https://demoxml.com/html/socialwelfare/ (sin ?storefront=envato-elements; el parámetro se quitó y la demo responde 200 igual). En la página medida NO aparece ninguna barra ni badge de Envato (consulta de elementos con «envato» en clase o id: 0), así que no hubo nada que excluir. Escritorio 1440×900: página de 1440×5330 px (scrollHeight), sin desbordamiento horizontal. Móvil 390×844: página de 390×9985 px. Chromium 1255 headless por CDP, perfil temporal nuevo por pasada, sin cookies ni avisos. Todas las capturas son de viewport (1440×900 y 390×844, ninguna de más de 900 px de alto lógico: las móviles salen 780×1688 por deviceScaleFactor 2). El hover no se confirma en vivo (headless: matchMedia('(hover:hover)') es false); lo que la hoja declara va marcado como «declarado, no confirmado en vivo». Las medidas en bruto quedan en /tmp/socialwelfare-med/ (secciones.txt, nav.txt, mov.txt, medios.txt, defensas.txt, counters2.txt, flex-muestras.txt, owl.txt, fuentes.txt, popup.txt, reduce.txt) y los scripts en /tmp/socialwelfare-med/m*.mjs. Capturas en .capturas/20261130-ref-33-socialwelfare/ (11 de escritorio, 12 de móvil).",
+  "tipoDePagina": "portada de una plantilla HTML5 de Envato para ONG y recaudación de fondos (Social Welfare, autor M_Adnan), hecha con Bootstrap 3, jQuery 1.11.0 y seis plugins encadenados (FlexSlider, Owl Carousel, Waypoints, Isotope, noUiSlider, Magnific Popup) más un countdown. Una sola página de 5.330 px en escritorio y 9.985 px en móvil con 13 bloques: barra superior de contacto, cabecera con logo y botón de donación, menú amarillo, banner en carrusel de dos fotos, tarjeta de evento con cuenta atrás, widget de donación con deslizador, tres causas, «How Can You Help?», contadores, donantes, blog, testimonios, franja de cifra y pie de cuatro columnas. No hay tienda real ni carrito: los enlaces de Shop, Cart y Checkout apuntan a otras páginas de la plantilla.",
+  "funcion": {
+    "informar": "medio: una frase de manifiesto en el banner («Give a helping hand to those who need it!»), tres causas con una línea de relleno cada una, un bloque de servicios con cinco iconos y un blog de dos entradas. Nada explica qué hace la ONG de verdad: no hay cifras de impacto verificables ni memoria.",
+    "captar": "fuerte y por todas partes: DONATE NOW en la cabecera (183×42 px), un widget de donación con deslizador de $0 a $100 y el importe «$25» en H1, tres botones «Donate Now» en las causas, «JOIN NOW!» para hacerse donante, «DONATE NOW!» al pie y un popup «MAKE A DONATION» con datos de tarjeta. Siete llamadas a donar en 5.330 px.",
+    "mostrar": "medio: tres fotos de causas de 360×202 px, tres avatares de 131×131 px de donantes, un carrusel de tres testimonios idénticos y una franja de contadores (4512 / 1024 / 5234 / 77614) sobre una foto oscurecida.",
+    "vender": "débil: no hay precios ni producto. El menú enlaza a Shop, y el mega-menú a Cart y Checkout, pero son páginas de la plantilla, no una tienda conectada; el popup de donación pide número de tarjeta sin pasarela ni validación."
+  },
+  "textos": {
+    "titular": "Give a helping hand to those who need it! — H1 de 40 px en Montserrat, mayúsculas, blanco, en dos líneas de 55 px de interlineado y 403 px de ancho; aparece DOS veces porque cada uno de los dos slides del banner lleva el mismo H1 (medido: 2 elementos en y=359).",
+    "gancho": "«Volunteers do not Necessarily have the Time, They Just have the Heart.» — párrafo de 18 px en Lora cursiva bajo el titular, con mayúsculas aleatorias («Necessarily», «Time», «They», «Heart») y una raya amarilla de separación de 181×3 px.",
+    "ctas": [
+      "DONATE NOW (cabecera, 183×42 px, fondo #303030, abre el popup de donación)",
+      "LEARN MORE (banner, 181×46 px, borde blanco de 1 px sin relleno, con icono fa-caret-right; href=\"#.\")",
+      "DONATE NOW! (barra de donación, 335×42 px, amarillo #ecc731, texto #232323)",
+      "Donate Now ×3 (tarjetas de causa, 145×39 px, amarillo, 12 px)",
+      "Learn More (bloque «How Can You Help?», 197×40 px, amarillo, con cuadro negro de flecha)",
+      "JOIN NOW! (caja «Become Donator», 179×42 px)",
+      "Read More ×2 (blog, 158×30 px)",
+      "DONATE NOW! (pie, 145×39 px, solo borde amarillo)",
+      "SEND DONATION y SUBMIT DETAILS (botones dentro de los dos popups)"
+    ],
+    "pruebaSocial": "tres capas: contadores (4.512 causas, 1.024 voluntarios, 5.234 donantes, 77.614 niños salvados, todos inventados y con erratas en la etiqueta), «Latest Donaters» con tres fichas idénticas en el cargo («Nikan Manager, Sydney») y donaciones de $1052, $252 y $1052, y tres testimonios que repiten el mismo párrafo en latín firmado por «William Smith (new world marketing director)».",
+    "cierre": "franja blanca con «27,514» en H1 amarillo y «We are Really Proud of Our Kind ❤ Voluntaries.» en H2 de 30 px, seguida del pie de cuatro columnas (Keep in touch, Useful links, Latest tweets, Donations) con dirección, teléfono y correo de ejemplo.",
+    "totalH": "4 H1 (2 iguales en el banner, «$25» del widget y «27,514» de la franja), 4 H2 («Recent Causes», «Latest Donaters», «Fresh From The Blog», «We are Really Proud of Our Kind Voluntaries.»), 1 H3 («WHAT Our Donaters Say»), 1 H4 («Become Donator»), 1 H5 «All Pages» en el mega-menú y 9 H6 (6 de sección y 3 de firma de testimonio)."
+  },
+  "sectores": ["ong", "donaciones", "comercio-local"],
+  "sectoresMotivo": "Es la portada de una ONG: el objetivo declarado es que el visitante done (siete llamadas a donar y un formulario de tarjeta). Se asigna «ong» por el contenido (causas, voluntarios, donantes) y «donaciones» por la mecánica (deslizador de importe, importe preseleccionado de $25, cuota mensual o única). Se añade «comercio-local» solo por lo que la plantilla arrastra —menú Shop y mega-menú con Cart y Checkout— y no porque mida una tienda: no hay ni un precio, ni un botón de añadir al carrito, ni un carrito visible en la portada.",
+  "composicion": {
+    "secciones": [
+      "Barra superior de 45 px en #303030: frase de gancho, teléfono y correo en texto plano.",
+      "Cabecera de 112 px en blanco: logo de 222×54 px con el nombre y el subtítulo, y botón DONATE NOW de 183×42 px a la derecha.",
+      "Menú de 62 px en amarillo #ecc731, a sangre, con 8 enlaces en Lato 12 px mayúsculas.",
+      "Banner de 670 px: carrusel de 2 fotos a sangre (1440×695) con el mismo titular en las dos y flechas de 40×40 px en los bordes.",
+      "Barra de donación de 256 px dentro del contenido: tarjeta blanca en dos mitades, evento con cuenta atrás a la izquierda y widget de donación con deslizador a la derecha.",
+      "Causas de 784 px: titular centrado con raya amarilla y tres tarjetas de 390×438 px.",
+      "«How Can You Help?» de 660 px en blanco: titular de 55 px, párrafo, botón y panel crema con cinco iconos; foto de un voluntario que sangra por la derecha fuera de la caja.",
+      "Contadores de 341 px: foto de niños oscurecida con velo rgba(54,54,54,0.9) y cuatro cifras amarillas con icono.",
+      "Donantes de 573 px en #f7f8f9: tres fichas con avatar circular y una caja «Become Donator» amarilla.",
+      "Blog de 674 px en blanco: una entrada grande de 555×364 y dos pequeñas de 165×153.",
+      "Testimonios de 462 px: mitad izquierda con papel texturado y cita, mitad derecha con foto en blanco y negro; tres puntos.",
+      "Franja de cifra de 217 px en blanco: «27,514» en H1 amarillo y el titular de voluntarios.",
+      "Pie de 432 px en #232323 con cuatro columnas y franja de copyright de 50 px en #1c1c1c."
+    ],
+    "resumen": "13 bloques en 5.330 px de escritorio (9.985 px en móvil): 45 + 174 + 670 + 3.977 de contenido + 432 de pie. El reparto de fondos alterna blanco, #f7f8f9 y dos fotos con velo, y remata en negro; el amarillo #ecc731 solo aparece en el menú, los botones y los contadores. Cinco bloques son tarjetas en rejilla de Bootstrap dentro de una caja de 1.170 px (135 px de margen a cada lado)."
+  },
+  "reticula": {
+    "columnas": "Bootstrap 3 de 12 columnas dentro de una caja de 1.170 px que empieza en x=135 (medido: el .container mide 1.170×… y su x es 135, o sea 135 px de margen en una ventana de 1.440). Causas: tres col-sm-4 de 390 px en x=135, 525 y 915, todas de 438 px de alto, con imagen de 360×202 px. Donantes y blog: dos col-md-6 de 585 px en x=135 y 720. Barra de donación: un ul.row de 1.170×256 px con col-md-6 (585, evento), col-md-2 .amount (195, el «$25») y col-md-4 (390, widget). Pie: dos col-md-6 de 585 px, la izquierda en panel #242424 más oscuro. En móvil todo pasa a una columna: menú y tarjetas ocupan 360 px en x=15.",
+    "margenPx": "135 px a cada lado en escritorio (1.440 − 1.170 = 270, mitad por lado). En móvil, 15 px: los li del menú y las tarjetas miden 360 px dentro de 390.",
+    "medidaCh": "medido con el ancho real del texto y el ancho medio de carácter por canvas: titular del banner 403 px ÷ 19,58 px por carácter (mayúsculas de 40 px) ≈ 21 caracteres por línea; párrafo cursiva del banner 403 px ÷ 8,31 ≈ 49; párrafo de tarjeta de causa 300 px ÷ 6,43 ≈ 47; párrafo de «How Can You Help?» 360 px ÷ 6,43 ≈ 56; párrafo del pie 263 px ÷ 6,43 ≈ 41; subtítulo de sección centrado 855 px ÷ 7,35 ≈ 116 (una sola línea). Todos por debajo de 75 salvo el subtítulo de sección, que es una línea corta y no un texto de lectura.",
+    "densidad": "media-baja: bloques de 217 a 784 px con mucha foto y poco texto (una línea de relleno por causa, dos entradas de blog con extracto de una frase)."
+  },
+  "tipografia": {
+    "familias": [
+      "Declaradas y NO cargadas: Lora (400/700 y cursivas), Lato (100–900) y Montserrat (400/700), pedidas por <link> a http://fonts.googleapis.com desde una página https. Medido: las tres peticiones del CSS de Google devuelven 0 KB y 0 ms, y document.fonts solo tiene una familia cargada (FontAwesome, 56 KB de woff2 local). Comprobación por anchos: la pila «Montserrat, sans-serif» mide exactamente igual que «sans-serif» (736,1 px para la frase del titular a 40 px) y «Lora, serif» igual que «serif» (300,9 px a 18 px) → en la demo real TODO el texto se pinta con la sans y la serif del sistema, no con las tres familias del diseño.",
+      "Por lo tanto el titular computa «Montserrat, sans-serif» 40 px, pero lo que se ve es la sans por defecto; los párrafos computan «Lato, sans-serif» 14–16 px y también caen a la sans del sistema; las citas computan «Lora, serif» y se pintan en la serif del sistema.",
+      "Iconos: FontAwesome cargado desde fonts/fontawesome-webfont.woff2 (56 KB); Glyphicons de Bootstrap declarado pero sin usar (unloaded)."
+    ],
+    "escala": "banner H1 40 px / 55 px de interlineado en mayúsculas; «How Can You Help?» 55 px en un span; H2 de sección 30 px con peso 200 (muy fino) y 37 px de interlineado; H3 24 px; H4 20 px; H5 18 px; H6 14 px (y 12 px en la firma del testimonio); párrafo de banner 18 px / 24 px; párrafos de sección 14–16 px / 24 px; menú 12 px; botones 11–14 px; H1 «27,514» 40 px en peso 700 amarillo.",
+    "contraste": "titulares #222/#232323 sobre blanco o #f7f8f9; texto #777 y #aaa sobre blanco (gris claro, bajo); blanco sobre las fotos del banner y de los testimonios, sin velo oscuro en el banner: el titular blanco se apoya en la zona clara de la foto; sobre el pie #232323 el texto va en #aaa y #e8e8e8. No se calculó el ratio exacto."
+  },
+  "color": {
+    "fondo": "reparto medido elemento a elemento, no deducido: blanco rgb(255,255,255) en 22 elementos (body, cabecera, banner, «How Can You Help?», blog, franja de la cifra y las tarjetas). Amarillo rgb(236,199,49) = #ecc731 en 14 elementos (barra de menú, los hr de subrayado, los botones .btn y los botones de formulario). rgb(247,248,249) = #f7f8f9 en el bloque .content y en la sección de donantes. rgb(35,35,35) = #232323 en el pie. rgb(28,28,28) = #1c1c1c en la franja de copyright. rgb(48,48,48) = #303030 en la barra superior y en el botón de la cabecera. rgb(36,36,36) en el panel izquierdo del pie. Dos fotos de fondo con velo: counter-bg.jpg bajo rgba(54,54,54,0.9) y testi-bg.jpg (papel texturado) sin velo. Hay además un amarillo casi idéntico, rgb(236,199,48) = #ecc730, usado en un solo elemento (el «27,514»): un desvío de un punto sobre el #ecc731 del resto.",
+    "tinta": "texto #333333 en 59 elementos (el más usado), #232323 en 34, #777777 en 28, #aaaaaa en 26, blanco en 18, #212121 en 16 (menú), #222222 en 6 (H2), #757575 en 5, #cccccc en 5, #ecc731 en 4 y #e8e8e8 en 4 (pie).",
+    "acentos": "un solo acento: el amarillo #ecc731 para lo que se puede pulsar (menú, botones, subrayados, iconos de los contadores) y para las cifras. El resto son grises y blanco; no hay un segundo color de marca, ni degradados, ni sombras de color: la única sombra medida en botones es la del .btn de la cabecera, que es plana (#303030 sobre blanco)."
+  },
+  "detalle": [
+    "El banner es un FlexSlider de dos fotos con la MISMA frase en los dos slides: no cambia el mensaje al pasar, solo la foto. Medido con 24 muestras cada 500 ms: cambia a los 7.387 ms y a los 13.460 ms, o sea cada 6,073 s con un fundido de ~500 ms («slideshowSpeed: 6000», «animationSpeed: 500», «animation: fade» en main.js).",
+    "Las flechas del banner están a los lados de la foto (40×40 px en x=20 y x=1.380, y=525) y son cuadros #303030 con chevrón blanco; los dos puntos están en absolute, 40 px POR DEBAJO del banner, así que se apoyan en la barra de donación, no sobre la foto.",
+    "El widget de donación es el elemento más «de producto» de la página: importe en H1 («$25»), deslizador noUiSlider de 324×8 px en x=936 y=970 con marcas $0/$10/$25/$50/$75/$100, dos pestañas (monthly donation en amarillo, single donation en negro) y un botón amarillo de 335×42 px.",
+    "Las dos pestañas de donación son decorativas: al pulsar «single donation» el color no cambia (sigue «monthly donation» en rgb(236,199,49) y «single donation» en rgb(35,35,35)). Y al pulsar sobre la pista del deslizador a 250 px del inicio el importe sigue siendo «$25»: el widget no responde a ese clic.",
+    "La cuenta atrás del evento está agotada: el HTML la inicializa con date '01/01/2016 12:00:00' (main.js) y en pantalla da «00 days 00 hours 00 minutes 00 seconds» en cuatro cuadros amarillos de 42 px.",
+    "Las cinco filas de «How Can You Help?» (Media, Become Volunteer, Make a Gift, Send Donation, Give Helping Hand) son un panel crema rgba a sangre parcial con iconos PNG de 25×22 px; el titular «How Can You Help?» NO es un encabezado, es un <span class=\"big-text font-lora\"> de 55 px.",
+    "La foto del voluntario con el cartel «DONATIONS WELCOME» es un PNG transparente de 360×560 px (natural 422×656) que sobresale de su columna y se sale de la caja blanca por la derecha: el recorte está hecho en la imagen, no con object-fit.",
+    "Los contadores de la franja oscura no son cifras fijas: se rellenan al entrar en vista (antes de bajar, los cuatro están vacíos) y suben de 0 a 4.512 / 1.024 / 5.234 / 77.614 en unos 5 s.",
+    "Los tres donantes tienen el mismo cargo «Nikan Manager, Sydney» y las donaciones se repiten ($1052, $252, $1052): la prueba social está rellenada con la misma plantilla de ficha.",
+    "El popup de donación es un Magnific Popup en línea que se abre con zoom (#make-donation, 620 px de ancho útil): pide nombre del proyecto, importe, datos personales y DATOS DE TARJETA (titular, número, CVV, válido desde y hasta) sin pasarela.",
+    "El pie imita una estructura de cuatro columnas con títulos en H6 mayúsculas y raya corta, con un formulario de correo de un campo y un botón cuadrado amarillo de 40×40 px con una flecha."
+  ],
+  "medios": {
+    "videos": "ninguno: 0 elementos <video> y 0 iframes en todo el documento (consulta directa). No hay reproductor ni vídeo de fondo.",
+    "imagenes": "22 imágenes, 22 SIN ALT (todas con alt=\"\"): logo.png 222×54, top-bar-icon.png 22×21, nav-image.png 909×450 pero con caja de 0×0 (oculta), slider-1.jpg y slider-2.jpg de 1440×695 (natural 1920×926), event-img.jpg 195×185, tres case-img 360×202, cinco iconos help-icon de 25×22, donate-img.png 360×560 (natural 422×656), tres avatares de 131×131, blog-1.jpg 555×364, dos blog de 165×153 y feed-img.png 556×462. No hay carga diferida: 0 atributos loading y todas las imágenes ya están descargadas al cargar, sin recorrer la página (medido antes y después de bajar 5.500 px: 22 las dos veces).",
+    "gifs": "ninguno.",
+    "svg": "0 elementos svg: todos los iconos son fuente (FontAwesome) o PNG (las cinco filas de ayuda y el corazón del logo).",
+    "canvas": 0,
+    "carruseles": "dos. (1) Banner: FlexSlider .flex-banner, 2 slides de 1440×695, fundido, autoplay de 6.000 ms con 500 ms de transición, dos flechas de 40×40 px visibles y dos puntos de 20 px; sin botón de pausa (0 .flex-pauseplay). (2) Testimonios: Owl Carousel .testi-slides con 3 elementos de 555×163 px, uno visible, autoplay de 5.000 ms declarado con animateOut 'fadeOut', 3 puntos de 10×20 px y flechas .owl-prev/.owl-next con display:none (0×0, no se pueden pulsar).",
+    "lightbox": "sí, dos popups en línea de Magnific Popup: #make-donation (formulario de donación, 10 campos) y #volunteer («Become A volunteer», 6 campos). El primero se abrió de verdad con clic y se cerró con Escape y con la X; el contenido mide 1.424×753 px de caja envolvente y el diálogo real unos 620 px de ancho.",
+    "iframes": "ninguno (0 iframes): no hay mapa, ni reproductor, ni captcha, ni calendario incrustado.",
+    "peso": "53 recursos y 2.538 KB transferidos: 1.953 KB de imágenes, 105 KB de JavaScript, 48 KB de CSS y 431 KB del resto (fuentes y HTML). Los más pesados: nav-image.png 486 KB (¡una imagen que no se ve!), feed-img.png 354 KB, counter-bg.jpg 324 KB, slider-1.jpg 302 KB, slider-2.jpg 302 KB, donate-img.png 266 KB, blog-1.jpg 66 KB y fontawesome-webfont.woff2 56 KB. Los cinco archivos de imagen más grandes suman 2.034 KB de los 2.538 KB totales: el 80 % del peso es foto sin comprimir ni servir a medida."
+  },
+  "interaccion": [
+    {
+      "tipo": "popup de donación (Magnific Popup en línea)",
+      "donde": "botón DONATE NOW de la cabecera (183×42 px en x=1.106, y=80)",
+      "detalle": "clic real a (1198, 101): se abre #make-donation con fondo rgb(11,11,11) a pantalla completa (1440×900) y el formulario encima con los importes $10/$25/$50/$75/$100/OTHERS (el $25 activo en amarillo), nombre y apellidos, correo, teléfono y datos de tarjeta. Bota con Escape (medido: tras la tecla, .mfp-wrap desaparece) y tiene botón X. NO bloquea el scroll del fondo (el body sigue con overflow visible), así que la página de detrás se desplaza.",
+      "href": "#make-donation"
+    },
+    {
+      "tipo": "carrusel del banner",
+      "donde": "#banner, 1440×670 px",
+      "detalle": "autoplay medido con dos cambios (6,073 s de intervalo) y fundido de ~500 ms; dos flechas de 40×40 px en x=20 y x=1.380 y dos puntos con html «1» y «2». No hay botón de pausa ni se probó arrastre táctil en escritorio."
+    },
+    {
+      "tipo": "carrusel de testimonios",
+      "donde": "sección .testi, 555×163 px",
+      "detalle": "3 elementos, autoplay medido con dos cambios separados 6,092 s y fundido de ~1 s (opacidades 0,6286 → 0,0936 en 405 ms). Los 3 puntos son cuadros de 10×20 px; pulsar el tercero con el tercero ya activo no cambia nada (no hay más que 3). Las flechas .owl-prev/.owl-next existen en el DOM pero con display:none y 0×0, así que no hay forma de pasar de testimonio con el ratón."
+    },
+    {
+      "tipo": "contadores numéricos",
+      "donde": "sección .don-counter (341 px, foto con velo)",
+      "detalle": "4 contadores que arrancan al entrar la sección en el viewport (waypoint): de vacío a 4.512 / 1.024 / 5.234 / 77.614 en ~4,9–5,0 s, en pasos de ~180 cada 200 ms y sin easing apreciable. Se recorrieron 5.500 px de página y vuelta: no se reinician al volver a pasar."
+    },
+    {
+      "tipo": "widget de donación",
+      "donde": "barra de donación, mitad derecha",
+      "detalle": "deslizador noUiSlider de 324×8 px (x=936, y=970) con pomo en x=1.064 y seis marcas; el importe se refleja en un H1 («$25»). Clic sobre la pista a 250 px del inicio: el importe NO cambia (siguió en «$25» y el pomo donde estaba). Pestañas monthly/single: al pulsar «single donation» no cambia ni el color ni el estado (monthly sigue en amarillo)."
+    },
+    {
+      "tipo": "acordeón / filtros",
+      "donde": "no hay en la portada",
+      "detalle": "0 acordeones y 0 filtros visibles. La hoja y main.js traen Isotope con .filter li a para la galería, pero el contenedor .portfolio-wrapper .items no existe en esta página, así que no se inicializa nada."
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "390×844",
+      "detalle": "toque en la hamburguesa (li.showhide de 360×60 con span.icon.fa.fa-bars): el nav amarillo se despliega de 60 a 396 px en ~131 ms y entran 9 filas de 42 px; segundo toque lo cierra; Escape NO lo cierra; sin aria-expanded ni aria-controls ni aria-label."
+    },
+    {
+      "tipo": "formularios",
+      "donde": "pie (newsletter), popup de donación y popup de voluntario",
+      "detalle": "3 formularios y NINGUNO tiene action ni method (los tres devuelven null). Newsletter: 1 input type=text required con placeholder «Email Address» (no es type=email). Donación: 10 inputs, con los campos de nombre, apellido, correo y teléfono DUPLICADOS. Voluntario: 6 campos sin action. No se envió ninguno para no escribir en una demo."
+    }
+  ],
+  "movimiento": {
+    "tipo": "dos carruseles en autoplay (banner con fundido de 6 s y testimonios con fadeOut de 5 s), cuatro contadores que arrancan al entrar en vista y tres barras de progreso que se animan en 200 ms. Cero efectos ligados al scroll: no hay WOW.js (typeof WOW undefined), ni AOS (0 elementos [data-aos]), ni un solo elemento .wow, ni animaciones con timeline distinto de DocumentTimeline.",
+    "videos": "ninguno.",
+    "cabecera": "la cabecera no se mueve sola: es position relative, 174 px (112 de cabecera + 62 de menú), y se va con la página. No hay ningún elemento fijo en todo el documento (consulta de position:fixed → lista vacía).",
+    "animacionesCSS": "en reposo, con la página quieta y sin hacer scroll, se mide UNA animación activa al cargar: fadeOut del carrusel de testimonios (1000 ms, 1 iteración, estado running). 24 muestras cada 500 ms confirman que lo único que se mueve sin tocar nada es el fundido entre slides de los dos carruseles.",
+    "keyframesDeclarados": "80 @keyframes distintos en las 9 hojas del documento, procedentes de animate.css (bounce, flash, pulse, rubberBand, shake, swing, tada, wobble, bounceIn*, bounceOut*, fadeIn*, fadeOut*, lightSpeedIn/Out, rotateIn/Out, slideIn*/Out*, hinge, rollIn/Out, zoomIn/Out*, rightEnd, topEnd, leftEnd, bottomEnd), más progress-bar-stripes de Bootstrap y fadeOut de Owl. Ninguno se aplica por scroll: la clase animate.css que se usa en vivo es el fadeOut del carrusel.",
+    "reducedMotion": "medido con Emulation.setEmulatedMedia({prefers-reduced-motion: 'reduce'}) y recarga: la página carga con 0 animaciones activas, pero el carrusel de testimonios SIGUE rotando solo (pasó del elemento 1 al 2 a los 12,5 s) y el banner mantiene su autoplay de 6 s. Traducción: el modo de movimiento reducido no se respeta; no hay ninguna media query ni guardián en main.js que lo mire.",
+    "hover": "declarado, no confirmado en vivo: la hoja tiene reglas :hover para .btn, los enlaces del menú y las tarjetas, y aparece un amarillo alternativo rgb(229,193,47) = #e5c12f en 4 elementos que es el tono de hover declarado. En headless matchMedia('(hover:hover)') es false y Emulation.setEmulatedMedia no lo cambia.",
+    "fotogramas": "banner: 24 muestras cada 500 ms; cambio de slide a t=7.387 y t=13.460 ms con opacidad intermedia 0,4356/0,5644 (fundido). Testimonios: 26 muestras cada 400 ms; cambio a t=6.322 y t=12.414 ms con opacidades 0,6286 → 0,0936 → 1 y la animación fadeOut de 1.000 ms en el DOM. Contadores: 70 muestras cada 200 ms, de vacío a las cuatro cifras finales en ~4,9 s sin easing.",
+    "transiciones": "duraciones declaradas y medidas: fundido del banner 500 ms (animationSpeed), fundido de testimonios 1.000 ms (animateOut fadeOut), desplegado del menú móvil 100 ms por elemento (slideDown de jQuery en own-menu.js), barras de progreso 200 ms, popup de donación con removalDelay de 300 ms y la clase my-mfp-zoom-in; el menú computa transition: all."
+  },
+  "navegacion": {
+    "posicion": "estatico, aunque la clase diga lo contrario: el <header class=\"sticky\"> computa position: relative y no se pega. No hay barra fija ni oculta-y-vuelve; la página no tiene ni un elemento con position: fixed.",
+    "alCargar": "entra con la página, sin animación propia: arriba la barra #303030 de 45 px, debajo la cabecera blanca de 112 px con el logo de 222×54 px y el botón DONATE NOW de 183×42 px, y debajo el menú amarillo de 62 px, todo ello dentro de un header de 174 px desde y=45.",
+    "alDeslizar": "no cambia nada, y por eso el menú desaparece: medido a scroll 0/60/100/150/200/300/600/1.400/3.000/4.448 y a la vuelta, la cabecera mantiene top absoluto 45, 174 px de alto, fondo rgb(255,255,255), z-index 999 y sombra none en todos los puntos. A 200 px de scroll el menú amarillo ya está en top −43 (fuera de pantalla) y no vuelve al subir. No hay cambio de color, ni de altura, ni de logo, ni blur.",
+    "seccionActiva": "solo en el marcado inicial: el li de HOME lleva class=\"active\" fija en el HTML; no hay scrollspy ni marca que siga la sección en la que estás (0 listeners de scroll medidos sobre el menú).",
+    "hover": "declarado, no confirmado en vivo: los enlaces del menú y el botón tienen :hover en la hoja (amarillo alternativo #e5c12f), y los li con submenú muestran un indicador fa-angle-right; el hover real no se puede confirmar en headless.",
+    "movil": "hamburguesa dentro del propio menú: un li.showhide de 360×60 px con un span.title vacío y un span.icon.fa.fa-bars, sin aria-expanded, sin aria-controls, sin aria-label y sin role (medido atributo a atributo: null). Al tocarlo, la barra amarilla se despliega en el sitio de 60 a 396 px en ~131 ms (muestras 12 ms→68 px, 50→330, 92→395, 131→396; slideDown de 100 ms por elemento en own-menu.js) y aparecen 9 filas de 42 px en x=15; no hay cortina ni panel lateral ni fondo oscuro: es un acordeón dentro de la misma barra. Segundo toque: cierra (396 → 60). Escape: NO cierra (sigue en 396 px). El submenú Home abre un panel blanco de 360×30 px con Home 2 y Home 3. elementFromPoint en el centro de la hamburguesa devuelve SPAN.icon.fa.fa-bars: no hay hamburguesa duplicada de 0×0.",
+    "cta": "sí, botón propio y destacado: DONATE NOW de 183×42 px, fondo #303030 y texto blanco, alineado a la derecha de la cabecera, visible en escritorio (x=1.106) y en móvil (centrado bajo el logo, 183×42 px). Es el único botón sólido de la página: el resto son amarillos.",
+    "alturaPx": 174,
+    "fondo": "dos capas: cabecera blanca rgb(255,255,255) de 112 px y menú amarillo rgb(236,199,49) de 62 px; la barra de encima (45 px) es rgb(48,48,48)",
+    "ancho": "a sangre (1.440 px de ancho en escritorio, 390 en móvil), con el contenido alineado a la caja de 1.170 px en x=135"
+  },
+  "secciones": [
+    {
+      "nombre": "Barra superior de contacto",
+      "alturaPx": 45,
+      "fondo": "rgb(48,48,48) = #303030, medido en .top-bar; ancho 1.440 (en móvil 91 px porque el texto pasa a dos líneas)",
+      "contenido": "frase «No one has Ever Become Poor from Giving!» con un icono de manos a la izquierda y, a la derecha, «Phone: (01) 800 433 633» y «Mail: Info@example.com»",
+      "medios": "un PNG de 22×21 px (top-bar-icon.png) y un icono de fuente",
+      "comportamiento": "estática, no sticky; desaparece al bajar",
+      "interaccion": "ninguna: 0 enlaces en la barra, el teléfono y el correo son texto plano (sin tel: ni mailto:)",
+      "textos": "No one has Ever Become Poor from Giving! · Phone: (01) 800 433 633 · Mail: Info@example.com",
+      "porQueFunciona": "45 px en #303030 con una frase de gancho, un icono de 22×21 px y teléfono y correo en texto plano. Cero enlaces en la barra: ni tel: ni mailto:, así que los dos datos son decorativos. Receta: una franja de 45 px para contacto antes de la cabecera. Defecto: datos que se ven y no se pueden pulsar."
+    },
+    {
+      "nombre": "Cabecera (logo + donar)",
+      "alturaPx": 112,
+      "fondo": "rgb(255,255,255), medido en header.sticky (el header completo mide 174 = 112 + 62 del menú)",
+      "contenido": "logo de 222×54 px con el icono de manos y corazón, el nombre Social Welfare y el subtítulo «Welfare Charity Foundation»; botón DONATE NOW de 183×42 px alineado a la derecha en x=1.106",
+      "medios": "logo.png 222×54 px",
+      "comportamiento": "estática, sin animación de entrada; el botón abre el popup de donación",
+      "interaccion": "botón DONATE NOW (Magnific Popup en línea); clic en el logo lleva a index.html",
+      "textos": "Social Welfare · Welfare Charity Foundation · donate now",
+      "porQueFunciona": "112 px en blanco con el logo de 222×54 px —icono, nombre y subtítulo en la misma imagen— y un botón DONATE NOW de 183×42 px a x=1.106 que abre el popup de donación. Es el único botón sólido: el resto son amarillos. Receta: la llamada a donar a la derecha de la marca. Defecto: el nombre de la ONG solo existe como PNG, sin texto."
+    },
+    {
+      "nombre": "Menú amarillo",
+      "alturaPx": 62,
+      "fondo": "rgb(236,199,49) = #ecc731 a sangre, con la lista en la caja de 1.170 px desde x=150",
+      "contenido": "8 enlaces (HOME, CAUSES, EVENTS, SHOP, GALLERY, BLOG, PAGES, CONTACT) en Lato 12 px, peso 700, mayúsculas, rgb(33,33,33); HOME con submenú (Home 2, Home 3) y PAGES con mega-menú de 18 enlaces",
+      "medios": "ninguno (los indicadores son iconos de fuente)",
+      "comportamiento": "no sticky: se va con la página a partir de 157 px de scroll",
+      "interaccion": "8 enlaces + 20 más en submenús (28 en total dentro de .ownmenu); en móvil la hamburguesa despliega el bloque de 60 a 396 px",
+      "textos": "HOME · CAUSES · EVENTS · SHOP · GALLERY · BLOG · PAGES · CONTACT",
+      "porQueFunciona": "62 px de amarillo #ecc731 a sangre con ocho enlaces de 12 px en mayúsculas dentro de la caja de 1.170 px. No es sticky: a 157 px de scroll ya está fuera y no vuelve. El amarillo no reaparece hasta los botones, las rayas y las cifras. Receta: una barra de color pleno como único elemento saturado. Defecto: 28 destinos de menú para una portada sin una sola sección propia."
+    },
+    {
+      "nombre": "Banner en carrusel",
+      "alturaPx": 670,
+      "fondo": "rgb(255,255,255) en la sección, con la foto del slide ocupando 1.440×695 px (más alta que la sección: se recorta); no hay color de fondo visible, manda la imagen",
+      "contenido": "dos slides con la misma frase (H1 de 40 px en mayúsculas, raya amarilla de 181×3 px, párrafo cursiva de 18 px y botón LEARN MORE) y flechas de 40×40 px a los lados",
+      "medios": "slider-1.jpg y slider-2.jpg de 1.920×926 px (302 KB cada una), servidas a 1.440×695",
+      "comportamiento": "autoplay de 6.000 ms con fundido de 500 ms (medido 6,073 s entre cambios); el texto está en el tercio derecho en el slide 1 y en el tercio izquierdo en el slide 2",
+      "interaccion": "dos flechas de 40×40 px y dos puntos de 20 px; sin botón de pausa; el botón LEARN MORE lleva a «#.»",
+      "textos": "Give a helping hand to those who need it! · Volunteers do not Necessarily have the Time, They Just have the Heart. · LEARN MORE",
+      "porQueFunciona": "670 px de carrusel con dos fotos de 1.440×695 px y la misma frase en los dos slides: cambia la imagen, no el mensaje. Autoplay medido cada 6,073 s con fundido de 500 ms, flechas de 40×40 px en los bordes y ningún botón de pausa. Receta: flechas pegadas al borde de la foto. Defecto: repetir el titular duplica el H1 y no añade información."
+    },
+    {
+      "nombre": "Barra de donación con evento y deslizador",
+      "alturaPx": 256,
+      "fondo": "rgb(255,255,255) en una tarjeta de 1.170×256 px (ul.row.white-bg.enevtii) que flota sobre el gris #f7f8f9 del contenido",
+      "contenido": "mitad izquierda: «upcomming events» en párrafo de 14 px mayúsculas, foto de 195×185 px, «Education for every children», fecha «MAY 14, 2015 3.00 PM», dirección «CONFERENCE HALL, 12 MARC STREET, AFRICA.» y cuenta atrás de cuatro cuadros amarillos. Mitad derecha: «$25» en H1 de 40 px, «Could pay for a day out for 4 young carers in need of a break.», pestañas monthly/single, deslizador con marcas de $0 a $100 y botón DONATE NOW! de 335×42 px",
+      "medios": "event-img.jpg 195×185 px; deslizador noUiSlider de 324×8 px",
+      "comportamiento": "estática salvo la cuenta atrás, que está agotada y muestra 00 days 00 hours 00 minutes 00 seconds",
+      "interaccion": "clic en la pista del deslizador: el importe NO cambia (siguió en $25); clic en «single donation»: no cambia el estado de las pestañas; DONATE NOW! lleva a «#.»",
+      "textos": "upcomming events · Education for every children · MAY 14, 2015 3.00 PM · CONFERENCE HALL, 12 MARC STREET, AFRICA. · 00 days 00 hours 00 minutes 00 seconds · $25 · Could pay for a day out for 4 young carers in need of a break. · monthly donation · single donation · DONATE NOW!",
+      "porQueFunciona": "256 px en una tarjeta blanca de 1.170 px partida en dos: evento con foto de 195×185 px y cuenta atrás a cero desde 2016, y widget con «$25» en H1 de 40 px, deslizador de 324×8 px y botón de 335×42 px. El clic en la pista no cambia el importe. Receta: el importe como titular. Defecto: controles que no responden y un contador agotado hace diez años."
+    },
+    {
+      "nombre": "Recent Causes",
+      "alturaPx": 784,
+      "fondo": "transparente sobre el gris rgb(247,248,249) = #f7f8f9 del bloque .content (la sección no pinta fondo propio)",
+      "contenido": "H2 «Recent Causes» de 30 px centrado con raya amarilla debajo, subtítulo «Our charity helps those people who have no hope» y tres tarjetas blancas de 390×438 px, cada una con foto de 360×202 px, círculo de porcentaje (63 %, 42 %, 70 %), línea «Donation: 53,458/$87,609», título de causa y párrafo en latín",
+      "medios": "tres case-img de 360×202 px (356×200 naturales)",
+      "comportamiento": "estática; los porcentajes son circulares con borde amarillo y número dentro",
+      "interaccion": "un botón Donate Now de 145×39 px por tarjeta, los tres con href=\"#.\" (no llevan a ninguna causa)",
+      "textos": "Recent Causes · Our charity helps those people who have no hope · Donate For Child Education · Donate For Drinking Water · Donate For Homeless People · Donation: 53,458/$87,609 · Totam rem aperiam, eaque ipsa quae ab illosa inventore veritatis et quasi. · Donate Now",
+      "porQueFunciona": "784 px sobre #f7f8f9 con H2 de 30 px centrado, raya amarilla y tres tarjetas de 390×438 px en x=135, 525 y 915. Cada una lleva foto de 360×202 px, aro de porcentaje, «Donation: 53,458/$87,609» y un botón de 145×39 px que no lleva a ninguna causa. Receta: el aro de porcentaje sobre la foto. Defecto: párrafos en latín y tres botones sin destino."
+    },
+    {
+      "nombre": "How Can You Help?",
+      "alturaPx": 660,
+      "fondo": "rgb(255,255,255) en la sección, con dos capas dentro: un rectángulo gris claro detrás del titular y un panel crema detrás de la lista de iconos",
+      "contenido": "titular de 55 px en dos líneas («HOW» / «CAN YOU HELP?») con raya amarilla, párrafo de 14 px, botón LEARN MORE de 197×40 px con cuadro negro de flecha, lista de cinco filas con icono (Media, Become Volunteer, Make a Gift, Send Donation, Give Helping Hand) y foto de un voluntario con el cartel «DONATIONS WELCOME» que sangra por la derecha",
+      "medios": "donate-img.png de 360×560 px (422×656 natural, PNG transparente) y cinco help-icon de 25×22 px",
+      "comportamiento": "estática; el titular es un span.big-text, no un encabezado",
+      "interaccion": "botón Learn More con href=\"#.\"; la lista no es clicable (0 enlaces en las cinco filas)",
+      "textos": "How Can You Help? · Enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea cmodo consequat. Duis aute irure dolor in reprehenderit inas voluptate velit esse cillum... · LEARN MORE · Media · Become Volunteer · Make a Gift · Send Donation · Give Helping Hand",
+      "porQueFunciona": "660 px con un titular de 55 px que no es encabezado sino un span, párrafo de 14 px, botón de 197×40 px y cinco filas de icono de 25×22 px sobre panel crema. Un PNG transparente de 360×560 px (natural 422×656) se sale de la caja por la derecha. Receta: la foto que rompe el margen. Defecto: jerarquía falsa y cinco filas que no son enlaces."
+    },
+    {
+      "nombre": "Contadores con foto de fondo",
+      "alturaPx": 341,
+      "fondo": "imagen counter-bg.jpg con velo oscuro rgba(54,54,54,0.9) encima (medido en .don-counter y su .overlay): el fondo real es foto casi tapada",
+      "contenido": "cuatro columnas con icono amarillo (corazón, grupo, pulgar, cara sonriente), cifra grande amarilla y etiqueta en mayúsculas: 4.512 causas, 1.024 voluntarios, 5.234 donantes, 77.614 niños",
+      "medios": "counter-bg.jpg de fondo (324 KB); iconos de fuente FontAwesome",
+      "comportamiento": "las cifras suben de 0 al valor final en ~5 s cuando la sección entra en pantalla (waypoint, una sola vez)",
+      "interaccion": "ninguna: no hay enlaces ni botones",
+      "textos": "4512 · NO OF CAUSES SOLVED · 1024 · VOLUNTEERS HAVE · 5234 · ACHIVED DONATORS · 77614 · SAVED CHILDRENS",
+      "porQueFunciona": "341 px de foto tapada con velo rgba(54,54,54,0.9) y cuatro cifras amarillas que suben de 0 a 4.512, 1.024, 5.234 y 77.614 en unos 5 s al entrar en vista, en pasos de 180 cada 200 ms. No se reinician al volver a pasar. Receta: cifras que solo cuentan una vez. Defecto: números inventados y con erratas en la etiqueta."
+    },
+    {
+      "nombre": "Latest Donaters",
+      "alturaPx": 573,
+      "fondo": "rgb(247,248,249) = #f7f8f9 (el mismo gris que el bloque de causas)",
+      "contenido": "H2 «Latest Donaters» con subtítulo, tres fichas con avatar circular de 131×131 px, nombre, cargo «Nikan Manager, Sydney» y «Donated : $1052 / $252 / $1052», y a la derecha una caja blanca «Become Donator» con H4 de 20 px, raya amarilla, párrafo en latín y botón JOIN NOW! de 179×42 px",
+      "medios": "tres avatar de 131×131 px (135×135 naturales)",
+      "comportamiento": "estática",
+      "interaccion": "botón JOIN NOW! con href=\"#.\"",
+      "textos": "Latest Donaters · Our charity helps those people who have no hope · Chris Binva · Jenny Rose · Benny Doe · Nikan Manager, Sydney · Donated : $1052 · Donated : $252 · Become Donator · JOIN NOW!",
+      "porQueFunciona": "573 px en #f7f8f9 con tres avatares circulares de 131×131 px, el mismo cargo «Nikan Manager, Sydney» en las tres fichas y donaciones de $1052, $252 y $1052. A la derecha, caja blanca «Become Donator» con botón de 179×42 px. Receta: la caja lateral de captación dentro del bloque de prueba social. Defecto: tres fichas clonadas convencen menos que una sola."
+    },
+    {
+      "nombre": "Fresh From The Blog",
+      "alturaPx": 674,
+      "fondo": "rgb(255,255,255), medido en section.blog",
+      "contenido": "H2 «Fresh From The Blog» con subtítulo y dos entradas en columnas de 585 px: una grande con foto de 555×364 px y otra con dos miniaturas de 165×153 px; cada una con fecha, título y extracto",
+      "medios": "blog-1.jpg 555×364 px, blog-2.jpg y blog-3.jpg de 165×153 px",
+      "comportamiento": "estática",
+      "interaccion": "dos botones Read More de 158×30 px con href=\"#.\"",
+      "textos": "Fresh From The Blog · Our charity helps those people who have no hope · Read More",
+      "porQueFunciona": "674 px en blanco con dos columnas de 585 px: una entrada con foto de 555×364 px y otra con dos miniaturas de 165×153 px, cada una con fecha, título y extracto. Dos botones Read More de 158×30 px sin destino. Receta: una entrada grande junto a dos pequeñas en la misma fila. Defecto: un blog de dos entradas en una portada de 5.330 px."
+    },
+    {
+      "nombre": "Testimonios en carrusel",
+      "alturaPx": 462,
+      "fondo": "imagen testi-bg.jpg (papel texturado claro) en la mitad izquierda y foto en blanco y negro de 556×462 px en la mitad derecha; la sección no pinta color propio",
+      "contenido": "H3 «WHAT Our Donaters Say» de 24 px, comillas decorativas, cita en cursiva de 3 líneas, firma «WILLIAM SMITH (NEW WORLD MARKETING DIRECTOR)» en H6 de 12 px y tres puntos de paginación",
+      "medios": "testi-bg.jpg de fondo y feed-img.png de 556×462 px (354 KB)",
+      "comportamiento": "Owl Carousel con 3 testimonios idénticos, uno visible, autoplay de 5.000 ms con fadeOut de 1 s (medido 6,092 s entre cambios)",
+      "interaccion": "tres puntos de 10×20 px (el tercero con anillo); las flechas existen pero están en display:none con 0×0, así que no se pueden pulsar",
+      "textos": "WHAT Our Donaters Say · Cum sociis natoque penatibus et magnis dis Morbi nunc odio gravida at cursus. parturient salos montes ascetur ridiculus. mus. Null dui. Fusce feugiat male suada odio. Morbi nunc odio gravida at cursus. · WILLIAM SMITH (NEW WORLD MARKETING DIRECTOR)",
+      "porQueFunciona": "462 px partidos en dos mitades: papel texturado con la cita en cursiva y foto en blanco y negro de 556×462 px. Owl Carousel con tres testimonios idénticos, cambio medido cada 6,092 s y flechas en display:none, así que solo se pasa con tres puntos de 10×20 px. Receta: el corte vertical entre foto y papel. Defecto: carrusel sin control y tres citas que dicen lo mismo."
+    },
+    {
+      "nombre": "Franja de la cifra",
+      "alturaPx": 217,
+      "fondo": "rgb(255,255,255) en section.proud",
+      "contenido": "«27,514» en H1 de 40 px, peso 700, amarillo rgb(236,199,48), y debajo «We are Really Proud of Our Kind ❤ Voluntaries.» en H2 de 30 px con un icono de corazón amarillo entre palabras",
+      "medios": "ninguno (el corazón es un icono de fuente)",
+      "comportamiento": "estática",
+      "interaccion": "ninguna: no hay enlaces ni botones",
+      "textos": "27,514 · We are Really Proud of Our Kind ❤ Voluntaries.",
+      "porQueFunciona": "217 px en blanco con «27,514» en H1 de 40 px y amarillo rgb(236,199,48), un tono que se desvía un punto del #ecc731 del resto, más el titular de voluntarios en H2 de 30 px. Sin enlace ni botón. Receta: una sola cifra como cierre antes del pie. Defecto: el cuarto H1 de la página es un número suelto con un amarillo casi igual al de marca."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 432,
+      "fondo": "rgb(35,35,35) = #232323, con el panel izquierdo en rgb(36,36,36) y la franja de copyright (50 px) en rgb(28,28,28) = #1c1c1c",
+      "contenido": "cinco iconos sociales en cuadros de 40×40 px, columna «KEEP IN TOUCH» con dirección (44 New Design Street, Melbourne 005), teléfono y correo, y formulario de un campo «Email Address» con botón cuadrado amarillo de 40×40 px; «USEFUL LINKS» con 6 enlaces; «LATEST TWEETS» con un párrafo en latín, un enlace y una fecha; «DONATIONS» con 4 enlaces y un botón DONATE NOW! de borde amarillo; y «Copyright © 2015 social welfare. All Rights Reserved.»",
+      "medios": "ninguno",
+      "comportamiento": "estática",
+      "interaccion": "formulario de correo sin action (1 input type=text required), 20 enlaces y un botón de envío de 40×40 px",
+      "textos": "KEEP IN TOUCH · Address : 44 New Design Street, Melbourne 005 · Phone : (01) 800 433 633 · Email : info@Example.com · Email Address · USEFUL LINKS · About Us · Meet The Team · Volunteers · Service Provided · Latest News · Contact Us · LATEST TWEETS · 3.00 PM, 24 May 2015 · DONATIONS · How to Donate · Donation List · Recent Causes · FAQ · DONATE NOW! · Copyright © 2015 social welfare. All Rights Reserved.",
+      "porQueFunciona": "432 px en #232323 con panel izquierdo en #242424 y cuatro columnas: cinco iconos de 40×40 px, dirección y teléfono de ejemplo, seis enlaces, un tuit de 2015 y un botón de donar de borde amarillo. El formulario pide «Email Address» en un input de texto. Receta: pie de cuatro columnas con títulos en mayúsculas. Defecto: datos de plantilla y un correo sin mailto:."
+    }
+  ],
+  "defectos": [
+    "Cuatro H1 en 5.330 px, y ninguno sirve de titular de página: dos son la misma frase por duplicado (una por slide del banner, ambas en y=359), uno es el importe «$25» del widget (y=940) y otro la cifra «27,514» de la franja (y=4.710). Los buscadores y los lectores de pantalla reciben cuatro raíces, dos de ellas un número.",
+    "Títulos que no son encabezados: «How Can You Help?» es un <span class=\"big-text font-lora\"> de 55 px y «upcomming events» un <p> de 14 px en mayúsculas. La jerarquía visual no coincide con la del documento.",
+    "Las 22 imágenes de la página tienen alt=\"\" (22 de 22, medido una a una): logo, fotos de causas, avatares, blog y foto del voluntario. Ninguna aporta texto alternativo.",
+    "Meta description igual al título («Social Welfare - Charity & Non-Profit HTML5 Template») y sin og:image (null): la tarjeta al compartir sale sin imagen y con texto de plantilla.",
+    "44 enlaces con href=\"#.\" (los dos LEARN MORE, los tres Donate Now de las causas, Learn More, JOIN NOW!, los dos Read More, los del pie…) más 2 con href=\"#\". Ningún enlace de la página es un mailto: y el correo aparece como texto plano dos veces con dominio de ejemplo (Info@example.com, info@Example.com).",
+    "Cuenta atrás caducada: el script la inicializa con date '01/01/2016 12:00:00' y en pantalla da 00 days 00 hours 00 minutes 00 seconds. Lleva diez años a cero y sigue ocupando el sitio más visible de la tarjeta del evento.",
+    "Fechas de 2015 por todas partes: «Copyright © 2015», el tuit del pie «3.00 PM, 24 May 2015» y el evento «MAY 14, 2015 3.00 PM».",
+    "Cuatro erratas en textos que se ven: «ACHIVED DONATORS», «SAVED CHILDRENS», «WHAT Our Donaters Say» y «We are Really Proud of Our Kind Voluntaries.», más «upcomming events» con dos emes.",
+    "Relleno en latín: 4 coincidencias de lorem ipsum en el texto visible (las tres causas comparten el mismo «Totam rem aperiam, eaque ipsa quae ab illosa inventore veritatis et quasi.», el bloque de ayuda lleva «Enim ad minim veniam…» y el tuit del pie «Eaque ipsa quae ab illo inventore veris quasi…»).",
+    "Las tres pestañas/controles que invitan a pulsar no hacen nada: el deslizador de donación no cambia el importe al pulsar la pista, «single donation» no se activa, y el carrusel de testimonios no tiene flechas utilizables (display:none, 0×0).",
+    "Tres formularios y ninguno tiene action ni method (los tres devuelven null): el envío no tiene destino. El del pie pide «Email Address» en un input type=text (no type=email) con required, así que solo comprueba que no esté vacío. El popup de donación tiene los campos de nombre, apellido, correo y teléfono DUPLICADOS (10 inputs) y pide datos de tarjeta sin pasarela.",
+    "La tipografía del diseño no llega: las tres hojas de Google Fonts se piden por http:// desde una página https y devuelven 0 KB (no se descarga ni un archivo de Lora, Lato ni Montserrat). Comprobado por anchos: «Montserrat, sans-serif» mide lo mismo que «sans-serif» y «Lora, serif» lo mismo que «serif». La demo se pinta entera con las fuentes del sistema.",
+    "prefers-reduced-motion se ignora: con la preferencia emulada la página carga sin animaciones, pero el carrusel de testimonios siguió rotando solo (elemento 1 → 2 a los 12,5 s) y el banner mantiene su autoplay de 6 s.",
+    "El header lleva class=\"sticky\" y computa position: relative: el menú se va con la página a partir de 157 px de scroll y no vuelve al subir. En una portada de 5.330 px (9.985 en móvil) el visitante se queda sin navegación a la primera pasada de rueda y no hay ningún elemento fijo que la sustituya (0 position:fixed en todo el documento).",
+    "Peso desproporcionado para lo que se ve: 2.538 KB, de los que 1.953 son imágenes y 486 KB son nav-image.png, una imagen de 909×450 px que está con caja de 0×0 y no se muestra nunca (el 19 % del peso total en un archivo invisible). Las otras cuatro fotos grandes suman 1.548 KB y se sirven sin srcset ni tamaño adaptado.",
+    "El popup de donación no bloquea el scroll del fondo (body con overflow visible): con el formulario abierto la página de detrás se sigue desplazando.",
+    "La hamburguesa móvil no tiene ni aria-expanded, ni aria-controls, ni aria-label, ni role, y su span.title está vacío: no hay nombre accesible. Tampoco cierra con Escape (medido: sigue abierta)."
+  ],
+  "queNosFalta": [
+    "Un widget de donación de verdad: importe en H1, deslizador noUiSlider con marcas de $0 a $100 y un pomo que se arrastra, chips de importe ($10/$25/$50/$75/$100/Others) y dos pestañas de cuota. Nuestro generador no tiene ni deslizador ni grupos de importe. Aviso medido: en esta plantilla el deslizador y las pestañas están de adorno (el clic en la pista no cambia el importe), así que lo que hay que copiar es la pieza, no su comportamiento.",
+    "Un banner en carrusel de dos fotos a sangre con fundido de 500 ms, autoplay de 6 s, flechas de 40×40 px pegadas a los bordes y puntos fuera de la foto (absolute, 40 px por debajo). Nuestro generador solo tiene reveal-up y marquee: no hay carrusel con autoplay.",
+    "Un carrusel de testimonios con fadeOut de 1 s y paginación de puntos, dentro de un bloque partido en dos mitades (papel texturado + foto a sangre por la derecha).",
+    "Contadores que arrancan al entrar en vista y llegan al valor final en ~5 s, con icono amarillo y etiqueta en mayúsculas sobre una foto oscurecida con velo rgba(54,54,54,0.9).",
+    "Un popup en línea de donación con cabecera amarilla, X de cierre, zoom de entrada y cierre con Escape (Magnific Popup). Nuestro generador no genera modales.",
+    "Un bloque «cómo ayudar» con tarjeta de fondo crema y cinco filas de icono + texto, más un PNG transparente de 360×560 px (natural 422×656) que sangra el margen y se sale de la caja: el recorte viene hecho en la imagen, no con object-fit.",
+    "Una tarjeta de evento con cuenta atrás de cuatro cuadros amarillos (aquí caducada, pero la pieza es reutilizable) y un porcentaje circular de recaudación dentro de cada tarjeta de causa.",
+    "Un bloque de donantes con avatar circular de 131×131 px superpuesto a la tarjeta y una caja lateral de captación (H4 + raya + párrafo + JOIN NOW!).",
+    "Un pie de cuatro columnas con títulos H6 en mayúsculas, raya corta, iconos sociales en cuadros de 40×40 px y formulario de correo con botón cuadrado amarillo de 40×40 px.",
+    "Lo que NO hay que copiar: la cabecera con class sticky que no es sticky, los cuatro H1 (dos iguales y dos numéricos), los 44 href=\"#.\", la cuenta atrás a cero desde 2016, las Google Fonts por http que no cargan y el 486 KB de nav-image.png que nunca se ve."
+  ]
+}

@@ -1,0 +1,432 @@
+{
+  "slug": "farmhub",
+  "url": "https://farmhub-agriculture-farming-react-js-template-v1.21st.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing",
+  "sectores": [
+    "comercio",
+    "neutro"
+  ],
+  "sectoresMotivo": "Es una landing agrifood con rejilla de productos con precio y botón de compra (encaja en comercio), y el resto es una landing de servicios B2B genérica que no tiene hueco en la lista, de ahí neutro.",
+  "composicion": {
+    "secciones": [
+      "Héroe (banner) de 871 px con padding 185 arriba y 110 abajo sobre background-image hero1-bg.jpg a 50 % 50 % sin cover: etiqueta de sección, titular H1 «Plowing the earth / harvesting hope» en dos pesos, entradilla y botón «View More» (navega a /about), con imagen hero1.png de 576x576 px en caja (natural 522x522, escalada 1,10x) en la mitad derecha",
+      "Sobre nosotros (about) de 773 px sobre blanco y 120 px de padding vertical: etiqueta «Our About», titular «Bringing natures bounty to your plate», imagen de 546x546 px (caja 533x533), dos barras de progreso (70 % y 80 %, barra amarilla #fdd61f sobre pista gris) y botón «Read More» que navega a /about",
+      "Galería (gallery) de 1447 px sobre verde muy claro #eff3ed y 120 px de padding: etiqueta «OUR GALLARY» (sic), titular en dos líneas, botón «View all Project» que navega a /gallery y rejilla asimétrica de 5 imágenes en dos filas (770x441 px arriba)",
+      "Contadores (counter) de 181 px sin padding propio: cuatro cifras en tarjetas blancas de radio 20 px que cabalgan el límite entre dos fondos (200+, 300k+, 100+, 900+), con icono SVG y etiqueta; las cifras cuentan de 0 al valor final en 2 s con easeOutExpo al entrar en pantalla",
+      "Servicios (service) de 562 px sobre blanco con 120 px arriba y 0 abajo: titular «Harvesting dreams one crop at a time» y tres tarjetas separadas por filete vertical de 1 px #e9efe5, sin sombra, con iconos SVG de línea verde y «Read More» que navega a /service-details",
+      "Testimonios (testimonial) de 763,14 px con 120 px de padding: carrusel Swiper de 3 diapositivas con avatar de 40x40 px, nombre «Haney Cooper» repetido en las tres, cita entre comillas e imagen testimonial.png; autoplay 2000 ms, transición 1300 ms, sin flechas ni puntos",
+      "Características (service-feature) de 872 px sobre blanco con 0 arriba y 120 abajo: titular «Nourishing the world from seed to table», cuatro botones de filtro (All, Fresh, Organic, Vegetables) y rejilla de tarjetas de producto de 413x243 px con imagen, título, precio y «Add To Chart» (6 en All, 4 en cada filtro)",
+      "Formulario (who-section) de 819,19 px en verde bosque #1f4e3d a sangre completa con 120 px de padding: titular «Nourishing world from seed to table», formulario «Leave message» con botón «Submit Now» amarillo y tres imágenes decorativas",
+      "Vídeo (feature-video) de 442 px: imagen feature-vid.jpg de 1290x442 px dentro de un contenedor de 1314 px (no es background-image) y botón de reproducción de 100x100 px centrado en (720, 350) que abre un modal a pantalla completa con el iframe de YouTube -hTVNidxg2s",
+      "Blog de 888,58 px sobre blanco con 120 px arriba y 0 abajo: titular «Cultivating a sustainable future for all», tres tarjetas de artículo con imagen y «Read More» que navega a /blog-details, más dos elementos decorativos de zanahoria",
+      "Logos (sponsor-branding) de 202 px sin fondo propio: tira de 5 logos (sp1 a sp5) duplicados hasta 10 diapositivas en un Swiper con autoplay de 2000 ms y transición de 1300 ms",
+      "Boletín (subscrbie-section) de 380,19 px sin padding medido: titular «Subscribe to our newsletter», párrafo de apoyo y formulario con campo de email de 310x50 px (radio 0, borde 1 px verde) y botón de 46x46 px amarillo con icono de flecha; el pie se monta 173 px encima",
+      "Pie (footer) de 669 px en verde bosque #1f4e3d a sangre completa con footer-wheat.png: tres columnas de enlaces (Service, Link, Contact), logo claro y línea de copyright; es el último bloque y cierra el documento"
+    ],
+    "rasgos": [
+      "titular H1 a 80 px con tracking -2.5 px y dos pesos en la misma frase: 700 en «Plowing the earth» y 300 en «harvesting hope»",
+      "filete verde de 5 px de alto y 362 px de ancho bajo la segunda línea del titular (pseudo ::before de span.harves)",
+      "rejilla de galería asimétrica: 743/524 px en la fila de arriba y 387/428/428 px en la de abajo, con 24 px de separación",
+      "etiqueta de sección en Mali 20 px verde #2ab939 encima del titular Noto Serif 50 px/400 en #1f4e3d",
+      "contador en tarjeta blanca de radio 20 px, 36x60 px de relleno y sombra rgba(42,185,57,.1) 0 10px 30px, cabalgando el límite entre dos fondos",
+      "botones píldora de radio 100 px, texto 15 px con letter-spacing 3 px y relleno 18/30/19 px",
+      "bloque who-we-are verde bosque #1f4e3d a sangre completa con formulario de campos radio 100 px translúcidos",
+      "ilustraciones de línea verde de trazo fino (zanahoria, col, mano con planta) que se salen del contenedor y solapan los márgenes",
+      "tarjetas de servicio con filete vertical de 1 px #e9efe5 separando icono y texto, sin sombra",
+      "footer del mismo verde que el bloque oscuro, con trazos de trigo en el fondo y filete horizontal rgba(255,255,255,.2)"
+    ],
+    "ritmo": "blanco → verde muy claro #eff3ed (galería y contadores) → blanco, con un único bloque verde bosque #1f4e3d a sangre a dos tercios de página que enlaza con el footer; todas las secciones llevan exactamente 120 px de relleno vertical (el hero 185/110) y las densidades alternan: rejilla de imágenes a 24 px de hueco, luego rejilla de producto a 24 px, luego banda oscura con dos columnas anchas."
+  },
+  "reticula": {
+    "columnas": 12,
+    "margenPx": 75,
+    "medidaCh": 60,
+    "densidad": "normal"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Noto Serif",
+      "cuerpo: Montserrat",
+      "etiquetas de sección: Mali"
+    ],
+    "tamanosPx": [
+      80,
+      50,
+      24,
+      20,
+      16,
+      15,
+      14
+    ],
+    "razonDeEscala": 1.6,
+    "pesos": [
+      "700 titular H1, H4 y cifras del contador",
+      "300 tramo final del H1",
+      "400 titular H2 y cuerpo",
+      "500 navegación",
+      "600 submenús y precios"
+    ],
+    "tracking": "se aprieta el titular (-2.5 px a 80 px) y se abre todo lo clicable: 27 elementos a 15 px con letter-spacing 3 px; el cuerpo va sin tracking y con interlínea 1.6"
+  },
+  "color": {
+    "fondo": "#ffffff",
+    "tinta": "#191919",
+    "acentos": [
+      "#2ab939",
+      "#fdd61f"
+    ],
+    "neutros": "tintados en verde, nunca gris puro: #e9efe5 (texto claro sobre oscuro), #6d756d (gris del cuerpo, verde desaturado), #eff3ed (fondo alterno de sección); el verde bosque #1f4e3d hace de tinta sobre fondos claros",
+    "estrategia": "dos verdes con roles fijos (bosque #1f4e3d para bloques, titulares y texto sobre oscuro; lima #2ab939 para etiquetas, iconos y botones) más un amarillo #fdd61f de acento escaso, todo sobre blanco con un solo bloque oscuro a sangre."
+  },
+  "detalle": [
+    "radios medidos: 100 px píldora en 13 elementos, 20 px en 22 (tarjetas, imágenes de galería, contador), 10 px en 30, 4 px en 5",
+    "sombras solo tres y todas suaves: rgba(42,185,57,.1) 0 10px 30px en tarjetas, rgba(0,0,0,.2) 0 0 10px en elementos flotantes, rgba(0,0,0,.15) 0 3px 3px residual",
+    "filetes de 1 px #e9efe5 en 13 elementos, horizontales y verticales, como separador en vez de sombra",
+    "filete verde de 5 px bajo el titular y filete blanco rgba(255,255,255,.2) en el footer",
+    "iconos de línea verde de trazo fino, sin relleno, dentro de tarjetas blancas",
+    "campos de formulario con radio 100 px y relleno verde translúcido sobre el bloque oscuro",
+    "trazo de trigo y hojas como fondo del footer y manchas de hojas sueltas en el bloque de contacto",
+    "ilustraciones vegetales de línea verde colocadas fuera del contenedor, en los márgenes"
+  ],
+  "movimiento": {
+    "tipo": "reveals",
+    "libreria": "css (animate.css-style y clase .wow con fadeIn*) + Swiper para carruseles; sin gsap, motion, lenis, embla, splide ni keen-slider en los scripts servidos",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "titular hero",
+        "disparo": "carga",
+        "propiedad": "opacity+transform (fadeInUp)",
+        "duracionMs": 500,
+        "curva": "ease-in-out (valor medido: ease)",
+        "retardoEntreMs": 0,
+        "estimado": false,
+        "detalle": "Animación fadeInDown medida de 0.5 s ease-in-out sobre el hero, y la clase .wow aplica fadeInUp (15 nodos), fadeInDown (11), fadeInLeft (9), fadeInRight (1) con duración 0 s en el computed style en el momento de la medición: las reveals de .wow no se dispararon hasta entrar en viewport, así que sus duraciones medidas son las del CSS, no las del disparo."
+      },
+      {
+        "que": "bloques al entrar en viewport",
+        "disparo": "scroll",
+        "propiedad": "opacity+transform (fadeInUp/Down/Left/Right)",
+        "duracionMs": 500,
+        "curva": "ease",
+        "retardoEntreMs": 0,
+        "estimado": true,
+        "detalle": "Clase .wow con fadeIn* (36 nodos) y data-wow-delay entre 0.3 s y 0.9 s. La duración de 500 ms es estimada (el CSS del fadeIn no se leyó tras el disparo). Los retardos son los de atributo, no medidos en reproducción."
+      },
+      {
+        "que": "marquee de logos",
+        "disparo": "intervalo",
+        "propiedad": "transform",
+        "duracionMs": 25000,
+        "curva": "linear",
+        "retardoEntreMs": 0,
+        "estimado": true,
+        "detalle": "Animaciones marqueeLeft/marqueeRight de 25 s lineales e infinitas definidas en la hoja de estilos. NO verificado: no se localizó ningún nodo del DOM que las aplique, así que no se puede afirmar que la página las use."
+      },
+      {
+        "que": "carrusel de testimonios y logos",
+        "disparo": "intervalo",
+        "propiedad": "transform (translate)",
+        "duracionMs": 1300,
+        "curva": "ease (Swiper por defecto)",
+        "retardoEntreMs": 2000,
+        "estimado": false,
+        "detalle": "Autoplay cada 2000 ms, transición de 1300 ms. Se mide con el índice pasando de 0 a 1 en ~2 s."
+      },
+      {
+        "que": "preloader y spinners",
+        "disparo": "carga",
+        "propiedad": "transform",
+        "duracionMs": 1000,
+        "curva": "linear",
+        "retardoEntreMs": 0,
+        "estimado": false,
+        "detalle": "swiper-preloader-spin 1 s linear infinito; placeholder-glow 2 s ease-in-out. Solo mientras carga, no son motivo de diseño."
+      }
+    ]
+  },
+  "queNosFalta": [
+    "Titular H1 a 80 px con tracking -2.5 px mezclando peso 700 y 300 en la misma frase, con filete verde de 5 px y 362 px de ancho bajo la segunda línea.",
+    "Rejilla de galería con dos filas de anchos distintos en la misma sección: 743/524 px arriba y 387/428/428 px abajo, 24 px de hueco y radio 20 px.",
+    "Contador dentro de tarjeta blanca de radio 20 px que cabalga el límite entre dos fondos, con cifra Noto Serif 50 px/700 y etiqueta 16 px.",
+    "Ilustraciones de línea verde de trazo fino colocadas fuera del contenedor, solapando los márgenes laterales de la sección.",
+    "Etiqueta de sección en una tercera familia manuscrita (Mali 20 px) encima del titular serif, y no en versalitas del mismo serif.",
+    "Relleno vertical idéntico de 120 px en todas las secciones y botones píldora de radio 100 px con texto de 15 px y letter-spacing 3 px."
+  ],
+  "medios": {
+    "videos": [
+      {
+        "donde": "video (feature-video): bloque de 1440x442 px tras «Formulario». No usa background-image: dentro hay un <img> feature-vid.jpg de 1290x442 px (natural 1290x442) en un contenedor de 1314 px. Un único botón .video-popup circular de 100x100 px centrado en (720, 350).",
+        "esModalDeVideo": true,
+        "reproductor": "iframe de YouTube (www.youtube.com/embed; no es youtube-nocookie)",
+        "id": "-hTVNidxg2s",
+        "urlIframe": "https://www.youtube.com/embed/-hTVNidxg2s?autoplay=1&cc_load_policy=1&controls=1&disablekb=0&enablejsapi=0&fs=1&iv_load_policy=1&loop=0&rel=0&showinfo=1&start=0&wmode=transparent&theme=dark&mute=0",
+        "enElDomAlCargar": "no: al cargar hay 0 iframes y ningún .modal-video. El componente (react-modal-video) devuelve null cerrado y monta el iframe al pulsar: medido 0 → 1 iframe con clic físico.",
+        "seCargaAlAbrir": "sí: 0 peticiones a youtube.com antes del clic y 1 después (Network.requestWillBeSent). El iframe entra en el mismo fotograma en que aparece el modal (primera muestra: existe=true, ifr=1, opacidad 0).",
+        "tamanoPx": "iframe renderizado 820x461 px (16:9; el wrap lleva padding-bottom 56,25 %) dentro de .modal-video-movie-wrap de 820x461 px; los atributos width=460 height=230 quedan sobreescritos por el CSS (position absolute, 100 %x100 %). Modal .modal-video de 1440x900 px, position fixed, z-index 1000000, fondo rgba(0,0,0,0.5).",
+        "atributos": {
+          "src": "//www.youtube.com/embed/-hTVNidxg2s?autoplay=1&cc_load_policy=1&controls=1&disablekb=0&enablejsapi=0&fs=1&iv_load_policy=1&loop=0&rel=0&showinfo=1&start=0&wmode=transparent&theme=dark&mute=0",
+          "width": "460 (sobreescrito a 820 px)",
+          "height": "230 (sobreescrito a 461 px)",
+          "frameborder": "0",
+          "allow": "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture",
+          "allowfullscreen": "presente",
+          "tabindex": "-1",
+          "title": "no tiene",
+          "loading": "no tiene"
+        },
+        "parametros": {
+          "autoplay": "1",
+          "mute": "0 (no silenciado)",
+          "loop": "0",
+          "controls": "1",
+          "rel": "0",
+          "fs": "1",
+          "cc_load_policy": "1",
+          "iv_load_policy": "1",
+          "disablekb": "0",
+          "enablejsapi": "0",
+          "start": "0",
+          "theme": "dark",
+          "wmode": "transparent",
+          "showinfo": "1"
+        },
+        "autoplay": true,
+        "loop": false,
+        "muted": false,
+        "poster": false,
+        "aSangre": false,
+        "otrosVideos": "ninguno: 0 etiquetas <video>, 0 iframes y 1 solo botón .video-popup en toda la página (medido); tampoco hay mapa incrustado."
+      }
+    ],
+    "imagenes": {
+      "total": 61,
+      "aSangre": 0,
+      "enCaja": 61,
+      "porSeccion": {
+        "hero": 1,
+        "cabecera": 4,
+        "sobreNosotros": 4,
+        "galeria": 5,
+        "contadores": 4,
+        "servicios": 3,
+        "testimonios": 9,
+        "caracteristicas": 6,
+        "bloqueVerde": 3,
+        "blog": 5,
+        "marcas": 10,
+        "footer": 2,
+        "otras": 9
+      },
+      "proporciones": [
+        "1:1",
+        "0.88:1 (vertical)",
+        "0.81:1",
+        "0.87:1",
+        "1.19:1",
+        "1.69:1",
+        "4.65:1 (logo)",
+        "2.92:1 (vídeo)"
+      ],
+      "tratamiento": "ninguno: sin máscaras (mask-image none en las 61 imágenes), sin clip-path, sin filter, sin degradado en la imagen ni en sus padres y sin box-shadow; 18 de 61 llevan border-radius (20 px en galería y tarjetas) y object-fit fill en las 61. Todas son marcadores de posición grises, no fotografías: color dominante medido por canvas rgb(188,188,188) al 97 % en feature1.jpg, 97 % en gl1.jpg, 98 % en blog1.jpg y 99 % en hero1.png. El fondo del hero sí es background-image hero1-bg.jpg a 50% 50%, tamaño auto, sin cover.",
+      "lazy": false
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "carrusel",
+      "donde": "testimonios (sección testimonial)",
+      "detalle": "Swiper, 3 diapositivas, modo slide horizontal, autoplay 2000 ms (medido: el índice avanza de 0 a 1 en ~2 s; transform -1732px → -1484px), transición 1300 ms, loop activo. Sin flechas ni puntos (bullets 0, nav false). Sin grabCursor, arrastre por defecto de Swiper. Sin scroll-snap."
+    },
+    {
+      "tipo": "carrusel",
+      "donde": "logos (sponsor-branding, brand-slider)",
+      "detalle": "Swiper, 10 diapositivas, modo slide horizontal, autoplay 2000 ms, transición 1300 ms, sin paginación ni flechas. Mismo patrón que testimonios."
+    },
+    {
+      "tipo": "contador",
+      "donde": "contadores (counter-section)",
+      "detalle": "Cuatro cifras (200+, 300k+, 100+, 900+) en elementos strong dentro de .count, con react-countup: el valor final ya está en el DOM y el conteo arranca de 0 al entrar la sección en pantalla (con la página en scroll 0 las cuatro marcan 0). Curva declarada en el bundle: easeOutExpo = h*(1-Math.pow(2,-10*u/x))*1024/1023+f, con duration 2 s. Muestreo a 60 fps: 0 → 11 en 67 ms, 22, 32, 41, 50, 59, 67, 74, 81, 88, 94, 100 en 251 ms (la mitad de 200), 158 en 501 ms, 179 en 701 ms, 196 en 1,2 s y 200/300/100/900 exactos en 1971 ms. Ajuste contra easeOutExpo: error medio 0,19 unidades en 69 muestras. El paso por fotograma arranca en +11 y baja a +1."
+    },
+    {
+      "tipo": "filtro",
+      "donde": "características (service-feature-section, .filter-btns)",
+      "detalle": "Cuatro botones (All, Fresh, Organic, Vegetables) sin atributo data-filter; la clase mixitup-control-active se mueve al pulsado. Cambian la rejilla de verdad: All 6 tarjetas → Fresh 4 → Organic 4 → Vegetables 4 → All 6. Fresh deja Tomato (feature1, $ 1200), Kales (feature6, $ 45), Tomato (feature7, $ 120) y otra vez Kales (feature6, $ 45); Organic deja Meat (feature2, $ 80), Corning (feature5, $ 80), Meat (feature8, $ 80) y otra vez Corning (feature5, $ 80); Vegetables deja Blossomed (feature3, $ 45), Egg (feature4, $ 44) y esas dos repetidas. Hay duplicados en los datos originales (feature6 y feature5 se repiten). Sin animación: el intercambio ocurre entre dos fotogramas (~16 ms), sin opacidades ni transformaciones intermedias; la rejilla mide 510 px en los cuatro estados y cada tarjeta 413x243 px."
+    },
+    {
+      "tipo": "hover",
+      "donde": "tarjetas y botones",
+      "detalle": "Transiciones medidas: transform 0.2 s y 0.3 s ease-out, opacity 0.1-0.3 s, color/background 0.15 s. No se verificó un hover con transformación explícito en las tarjetas."
+    },
+    {
+      "tipo": "modal-video",
+      "donde": "vídeo (feature-video, botón .video-popup de 100x100 px)",
+      "detalle": "El clic físico abre un .modal-video fijo de 1440x900 px (z-index 1000000, fondo rgba(0,0,0,0.5), role=dialog, tabindex -1; el atributo aria-modal está escrito como area-modal) con el iframe de YouTube -hTVNidxg2s inyectado en ese momento. Apertura animada 0,3 s ease-out (@keyframes modal-video, opacidad 0→1, y modal-video-inner, translateY 100px→0): medido a 60 fps, la opacidad pasa por 0,09 / 0,18 / 0,26 / 0,34 / 0,42 / 0,49 / 0,56 / 0,80 / 0,96 y el wrap de 100 px a 4,5 px en ~300 ms. Cierre: funciona la X (35x35 px, aria-label «Close the modal by clicking here», top 0 y right -45 px, en 1140,219) y el clic en el fondo (la capa .modal-video lleva cursor pointer); Escape NO cierra, ni con el foco dentro del modal ni en el body (medido dos veces: el modal sigue abierto). El cierre es instantáneo, sin animación de salida: modal e iframe desaparecen en 20–25 ms y la clase modal-video-effect-exit del CSS no llega a aplicarse (en el fotograma anterior la clase sigue siendo modal-video y la opacidad 1). No hay bloqueo de scroll: con el modal abierto window.scrollBy(0,300) desplaza 300 px y body sigue en overflow «hidden auto», igual que sin modal. El foco no vuelve al botón: al cerrar, activeElement es BODY. El iframe se descarga al cerrar (0 iframes en el DOM)."
+    },
+    {
+      "tipo": "sticky",
+      "donde": "cabecera",
+      "detalle": "header position absolute, top 0, altura 124 px, z-index 1: no es sticky. Hay botón scrollToTop fixed (solo visible en md+) y offcanvas fixed. Sin barra pegada al hacer scroll."
+    }
+  ],
+  "navegacion": {
+    "posicion": "absoluta en la parte superior (position absolute, top 0, altura 124 px, z-index 1). Al bajar pasa a fija (position fixed, top 0) con la clase «sticky». No es una barra pegada desde el primer momento: se queda en su sitio hasta unos 250–300 px de scroll.",
+    "alCargar": "transparente (rgba(0,0,0,0)), sin sombra ni desenfoque, 124 px de alto, con logo de 40 px de alto y 4 imágenes dentro. Sin animación de entrada medida: aparece en el primer fotograma.",
+    "alDeslizar": "medido con scroll 0, 100, 200, 300, 400, 500, 550, 600, 650, 700, 800 y de vuelta a 600 y 400. Entre 200 y 300 px cambia de absoluta a fija: la altura pasa de 124 a 89 px y el fondo de transparente a rgba(31,78,61,.976). Desde 400 px en adelante queda en 88 px, fondo rgb(31,78,61) (opacidad 1), sin sombra (box-shadow none) y sin desenfoque (backdrop-filter none); el logo mantiene 40 px. Con 100 ms de intervalo partiendo de 0 a 620 px: 124→121,9→114,6→104,5→98,2→93,3 px de altura y el fondo sube de 0 a 0,06, 0,26, 0,54, 0,72 y 0,85 de alfa, con translateY de -20 px a 0. La transición dura unos 500 ms con una curva de desaceleración (medida a 100 ms de intervalo, no ajustada). Al subir no revierte a transparente: se queda en rgb(31,78,61) hasta el inicio de la página.",
+    "seccionActiva": "no marca la sección actual: no hay aria-current, ni clase activa en los enlaces, ni resaltado al cambiar de bloque. Los enlaces no cambian de estilo al desplazarse.",
+    "hover": "declarado, no confirmado en vivo (headless fuerza hover:none y no se puede emular). En las reglas de estilo: transiciones de color y fondo de 0,15 s en enlaces y botones. Los destinos existen como rutas (/about, /service, /gallery, /blog, /contact…); el único id en la página es #header-sticky, #mobile-menu y #root. Varios enlaces del menú apuntan a \"/\" (Home 01, Service, Projects, Blog, Pages) en vez de a una sección, por lo que no existe comprobación de sección activa.",
+    "movil": "a 390x844 la barra cambia: el menú de escritorio desaparece (.main-menu d-none d-xl-block con 0x0 px) y queda solo una hamburguesa <i class=fas fa-bars> de 26x30 px en (352,33). Al pulsarla con clic físico (365,48) se abre un panel lateral (offcanvas) que entra desde la derecha. Medido a 4 muestras de 100 ms y luego con requestAnimationFrame: al abrir, el panel pasa de x=470 (fuera de pantalla) a x=90 en unos 450 ms con curva ease-in-out (muestras 4, 98, 205, 297, 397, 498, 597 y 697 ms: x 470, 470, 470, 431, 316, 178, 99, 90). Ancho del panel 300 px, altura 844 px, posición fija; sobre la página aparece una capa de fondo (offcanvas__overlay) de opacidad 0,8. Al cerrar con la X (offcanvas__close en 710,20 px, 40x40) vuelve a x=470 en unos 450 ms con la misma curva (x 90, 90, 116, 221, 361, 453, 470). La transición declarada es de 0,45 s en transform y opacidad."
+  },
+  "secciones": [
+    {
+      "nombre": "Hero (banner)",
+      "alturaPx": 871,
+      "fondo": "imagen de fondo hero1-bg.jpg (background-image) sin cover, colocada a 50 % 50 %; no tiene color plano propio. Altura 871 px (padding 185 px arriba y 110 px abajo).",
+      "contenido": "titular h1 «Plowing the earth» y «harvesting hope» en dos pesos; etiqueta de sección; párrafo de entradilla; botón «View More». La tarjeta visual ocupa la mitad derecha del bloque con una imagen de 576x576 px en caja (natural 522x522: está escalada 1,10x, no sin escalar).",
+      "medios": "1 imagen (hero1.png) y 0 SVG. Ningún vídeo ni fondo animado.",
+      "comportamiento": "entrada del titular (fadeInDown de 0,5 s, clase wow) al cargar; no hay animación en bucle en esta sección. Medido en el primer fotograma: el titular ya está en su sitio, así que la entrada es rápida y no bloquea la lectura.",
+      "interaccion": "sólo el botón «View More» (href literal /about; con clic físico navega a /about, medido). Ningún otro control.",
+      "textos": "«Plowing the earth» / «harvesting hope»; «View More»",
+      "porQueFunciona": "Reparto de mitad texto y mitad imagen, sostenido por la asimetría de pesos: 700 en «Plowing the earth» y 300 en «harvesting hope» a 80 px con tracking -2.5 px, más un filete verde de 5 px y 362 px de ancho que cierra la segunda línea. Los 185 px de aire arriba frente a los 110 de abajo empujan el bloque al borde inferior, y la entrada de 0,5 s no frena la lectura. Receta: mitad texto y mitad imagen con asimetría de pesos."
+    },
+    {
+      "nombre": "Sobre nosotros (about)",
+      "alturaPx": 773,
+      "fondo": "blanco #ffffff, padding 120 px arriba y abajo",
+      "contenido": "etiqueta «Our About» (el texto literal sale como «OUR ABOUT»); titular «Bringing natures bounty to your plate»; párrafo de la izquierda con imagen de 546x546 px, dos barras de progreso medidas (Pure And Organic 70 %, Healthy Food 80 %, barra amarilla #fdd61f sobre pista gris) y botón «Read More» de color amarillo. Hay 11 tarjetas en total entre las barras y los elementos decorativos.",
+      "medios": "4 imágenes (choose-man.png, f-food.png, l-food.png, t-food.png) y 0 SVG; los iconos circulares son imágenes PNG. Ninguna fotografía real: las imágenes muestran marcadores grises con medidas (546x546), así que la maqueta usa placeholders.",
+      "comportamiento": "las barras de progreso están fijas en su valor medido (70 % y 80 %); no se animan en bucle. No se midió una animación de llenado al entrar en viewport.",
+      "interaccion": "botón «Read More» (href literal /about; con clic físico navega a /about, medido). Ningún otro control.",
+      "textos": "«Our About»; «Bringing natures bounty to your plate»; «Pure And Organic 70%»; «Healthy Food 80%»; «Read More»",
+      "porQueFunciona": "El titular serif de 50 px se apoya en una imagen cuadrada de 546 px y en dos barras de progreso que traducen el discurso en cifra: 70 % y 80 % en amarillo #fdd61f sobre pista gris. Es el patrón imagen-izquierda/texto-derecha sin variación respecto al hero, y las barras quedan fijas en su valor, sin llenado animado, así que ilustran y no prueban nada. Receta: barras de progreso como cifra. Defecto: quedan fijas, sin llenado: ilustran y no prueban."
+    },
+    {
+      "nombre": "Galería (gallery)",
+      "alturaPx": 1447,
+      "fondo": "verde muy claro #eff3ed (rgb(239,243,237)), padding 120 px arriba y abajo",
+      "contenido": "etiqueta «OUR GALLARY» (con la falta de ortografía del original); titular «Bringing natures bounty to your plate» en dos líneas; rejilla de 5 imágenes con dos filas: arriba 770x441 px y 490x441 px; abajo las restantes; botón «View all Project».",
+      "medios": "5 imágenes (gl1.jpg a gl5.jpg), 0 SVG, sin tratamiento visual. Las imágenes son placeholders grises con medidas (770x441, 490x441).",
+      "comportamiento": "estática: sin animación en bucle medida. Las dos clases de animación de la sección (.wow) se disparan al entrar en viewport con fadeIn.",
+      "interaccion": "botón «View all Project» (href literal /gallery; con clic físico navega a /gallery, medido). Las imágenes no son enlaces.",
+      "textos": "«OUR GALLARY»; «Bringing natures bounty to your plate»; «View all Project»",
+      "porQueFunciona": "La galería salta a 1447 px de alto y a verde #eff3ed para una rejilla de anchos distintos, 770/490 arriba y tres piezas abajo con 24 px de hueco: la irregularidad evita la retícula de plantilla y aguanta el peso sin titulares intermedios. Es la sección más alta de la página, y la etiqueta «OUR GALLARY» arrastra la errata del original. Receta: rejilla de anchos distintos sin titulares. Defecto: la etiqueta arrastra la errata del original."
+    },
+    {
+      "nombre": "Contadores (counter)",
+      "alturaPx": 181,
+      "fondo": "transparente sobre el blanco de la página, sin padding propio (0 px arriba y abajo); la tarjeta blanca cabalga el límite entre dos fondos",
+      "contenido": "cuatro cifras en tarjetas: «200+» (equipo), «300k+» (premios), «100+» (proyectos) y «900+» (reseñas de clientes). Cada cifra con su etiqueta: «+Team member», «k+Winning award», «+Complete project», «+Client review».",
+      "medios": "4 SVG en forma de icono (count1.svg a count4.svg) y 0 imágenes.",
+      "comportamiento": "las cifras cuentan de 0 al valor final al entrar en pantalla. Medido con lecturas tras el scroll: 158 → 195 → 200 para la primera (≈1,2 s), 237 → 293 → 300 para la de 300k+ y 79 → 98 → 100 y 711 → 879 → 900 para las otras dos. Duración 2 s con easing easeOutExpo (declarado en el bundle y confirmado con muestreo a 60 fps: 0 → 200 en 1971 ms).",
+      "interaccion": "ninguna.",
+      "textos": "«200+» «+Team member»; «300k+» «k+Winning award»; «100+» «+Complete project»; «900+» «+Client review»",
+      "porQueFunciona": "Los contadores miden 181 px y cero relleno propio: cuatro tarjetas blancas de radio 20 px cabalgan el límite entre dos fondos y convierten una pausa en un punto de tensión. La cifra serif a 50 px/700 tarda 2 s en llegar de 0 al valor con easeOutExpo: el conteo da carácter de dato vivo, aunque la etiqueta «k+Winning award» delata el relleno de plantilla. Receta: tarjetas que cabalgan dos fondos y conteo easeOutExpo. Defecto: la etiqueta delata la plantilla."
+    },
+    {
+      "nombre": "Servicios (service)",
+      "alturaPx": 562,
+      "fondo": "blanco #ffffff, padding 120 px arriba y 0 abajo",
+      "contenido": "titular «Harvesting dreams one crop at a time» y tres tarjetas de servicio separadas por un filete vertical de 1 px #e9efe5 entre icono y texto; sin sombra.",
+      "medios": "3 SVG (count1.svg, wheat-sesh.svg, smart-flower.svg) y 0 fotografías. Los iconos son líneas verdes de trazo fino.",
+      "comportamiento": "estática: sin animación en bucle. Las tarjetas entran con el disparo de .wow al entrar en viewport.",
+      "interaccion": "las tres tarjetas no son enlaces, pero cada una lleva un «Read More» (href literal /service-details) que con clic físico navega a /service-details.",
+      "textos": "«Harvesting dreams one crop at a time»",
+      "porQueFunciona": "Tres tarjetas separadas solo por un filete vertical de 1 px #e9efe5, sin sombra, con iconos de línea verde de trazo fino: la sección se apoya en el aire y en el filete en vez de en cajas, y por eso 562 px se leen ligeros. El titular de 50 px carga toda la jerarquía porque las tarjetas no llevan ni cifra ni apoyo visual propio. Receta: filete vertical en vez de cajas. Defecto: las tarjetas no llevan cifra ni apoyo propio."
+    },
+    {
+      "nombre": "Testimonios (testimonial)",
+      "alturaPx": 763.14,
+      "fondo": "transparente sobre el blanco de la página, padding 120 px arriba y abajo",
+      "contenido": "carrusel Swiper de testimonios con 3 diapositivas; cada una con avatar de 40x40 px, nombre (Haney Cooper, repetido en las tres), cita con comillas y la imagen de cabecera testimonial.png. Hay 11 tarjetas en total contando las citas y los avatares.",
+      "medios": "8 imágenes (testimonial.png, re1.png y 3 comillas quote-left.svg) y 1 imagen flower-badge.png; 0 vídeos.",
+      "comportamiento": "el carrusel avanza solo cada 2000 ms con una transición de 1300 ms (modo slide horizontal, loop activo). Medido: transform -866 px en la diapositiva 1 y pasa a -1182 px en la 2 (a ~2 s) y a -1641 px a 2,5 s; el índice de diapositiva activa cambia de 1 a 2.",
+      "interaccion": "carrusel con arrastre por defecto de Swiper; sin flechas ni puntos. Sin cambio de estado al hacer clic en las tarjetas (no son enlaces).",
+      "textos": "«Haney Cooper» (x3)",
+      "porQueFunciona": "El carrusel de tres diapositivas avanza cada 2000 ms con una transición de 1300 ms, sin flechas ni puntos: no se puede detener ni saber cuántas quedan, y el nombre «Haney Cooper» se repite en las tres, así que la prueba social pierde credibilidad justo donde más se juega. Los 763 px de alto amortiguan el efecto con aire. Receta: amortiguar con mucho aire. Defecto: sin flechas, ni puntos, ni pausa, y el mismo nombre en las tres.",
+      "medicion": "alturaPx 763 (medida 763,14); top 3834, bottom 4597. Se solapa 24 px con «Características» (top 4573): el bloque de características empieza antes de que acabe el de testimonios."
+    },
+    {
+      "nombre": "Características (service-feature)",
+      "alturaPx": 872,
+      "fondo": "blanco #ffffff, padding 0 px arriba y 120 px abajo",
+      "contenido": "titular «Nourishing the world from seed to table» y botones de filtro (All, Fresh, Organic, Vegetables) sobre una rejilla de 6 imágenes de producto (feature1.jpg a feature6.jpg); 7 tarjetas en total.",
+      "medios": "6 imágenes (feature1.jpg a feature6.jpg) y 0 SVG. Placeholders grises con medidas.",
+      "comportamiento": "el filtro sí cambia la rejilla: 6 tarjetas en All y 4 en cada uno de los otros tres botones; el intercambio es instantáneo, sin animación (medido con clic físico y muestreo a 60 fps).",
+      "interaccion": "4 botones de filtro (All, Fresh, Organic, Vegetables): medido con clic físico, 6 → 4 → 4 → 4 → 6 tarjetas. El filtro cambia la lista de productos y repite imágenes (feature6 dos veces en Fresh, feature5 dos veces en Organic).",
+      "textos": "«Nourishing the world from seed to table»; «All»; «Fresh»; «Organic»; «Vegetables»",
+      "porQueFunciona": "Cuatro filtros (All, Fresh, Organic, Vegetables) cambian la rejilla de 6 a 4 tarjetas de 413x243 px en un solo fotograma, sin transición: la respuesta es inmediata pero seca, y los duplicados —feature6 y feature5 repetidos— rompen la lectura de catálogo. El hueco de 24 px mantiene la densidad de la galería, de modo que ambas se reconocen como la misma familia. Receta: igualar el hueco de la galería. Defecto: el filtro cambia sin transición, con duplicados."
+    },
+    {
+      "nombre": "Formulario (who-section)",
+      "alturaPx": 819.19,
+      "fondo": "verde bosque #1f4e3d (rgb(31,78,61)) a sangre completa, padding 120 px arriba y abajo",
+      "contenido": "titular «Nourishing world from seed to table» (sin el artículo «the» del titular de características) y formulario «Leave message» con botón «Submit Now» (amarillo). Hay 3 imágenes decorativas.",
+      "medios": "3 imágenes (hand-planp900.svg, wheath-p900.svg, who-element.png) y 0 vídeos.",
+      "comportamiento": "estática. No hay animación en bucle medida en esta sección.",
+      "interaccion": "formulario de contacto «Leave message» con botón «Submit Now». No enviado en la prueba (sin datos).",
+      "textos": "«Nourishing world from seed to table»; «Leave message»; «Submit Now»",
+      "porQueFunciona": "El formulario es el único bloque a sangre en verde bosque #1f4e3d y llega a dos tercios de página para cortar trece secciones de blanco y verde claro; los 819 px y sus 120 px de relleno le dan peso de cierre intermedio. El titular repite casi palabra por palabra el de características, y esa cercanía textual desaprovecha el mejor contraste cromático de la página. Receta: sangre oscura como cierre intermedio. Defecto: el titular repite el de características.",
+      "medicion": "alturaPx 819 (medida 819,19); top 5445, bottom 6264."
+    },
+    {
+      "nombre": "Vídeo (feature-video)",
+      "alturaPx": 442,
+      "fondo": "sin background-image (none): el bloque es una imagen <img> feature-vid.jpg de 1290x442 px dentro de un contenedor de 1314 px, en una sección de 1440x442 px. No es un fondo a ancho completo.",
+      "contenido": "un único botón de reproducción circular de 100x100 px centrado en (720,350) dentro del bloque, sobre la imagen de fondo.",
+      "medios": "1 imagen de fondo (feature-vid.jpg) y 1 vídeo de YouTube en un modal: https://www.youtube.com/embed/-hTVNidxg2s (autoplay=1). El vídeo no está en la página; se carga solo al pulsar el botón.",
+      "comportamiento": "el vídeo no arranca solo. Al pulsar el botón (clic físico) se abre la capa modal-video a pantalla completa (1440x900 px, opacidad 1, visible) con el iframe de YouTube y autoplay=1.",
+      "interaccion": "botón de reproducción (video-popup, 100x100 px) → abre el modal con el iframe de YouTube -hTVNidxg2s. Cierra con la X y con clic en el fondo; Escape no cierra; sin bloqueo de scroll (ver interaccion).",
+      "textos": "ninguno visible en el bloque; el botón no tiene texto.",
+      "porQueFunciona": "Una banda de 442 px con una imagen de 1290 px dentro de un contenedor de 1314 px y un botón de 100x100 px centrado: es un respiro de una sola línea visual entre dos secciones densas, y funciona porque no pide nada más que un clic. El iframe se inyecta al pulsar —0 peticiones a youtube.com antes—, aunque el modal no cierra con Escape ni bloquea el scroll. Receta: vídeo inyectado al pulsar. Defecto: no cierra con Escape ni bloquea el scroll."
+    },
+    {
+      "nombre": "Blog",
+      "alturaPx": 888.58,
+      "fondo": "blanco #ffffff, padding 120 px arriba y 0 abajo",
+      "contenido": "titular «Cultivating a sustainable future for all» y tres tarjetas de artículo con imagen (blog1.jpg, blog2.jpg, blog3.jpg) y elementos decorativos de zanahoria (carrort-elemet-line.png y carrot-element-cricle.png).",
+      "medios": "5 imágenes (3 fotos de artículo y 2 decorativas) y 0 SVG. Las fotos son placeholders grises.",
+      "comportamiento": "estática: sin animación en bucle medida. Las tarjetas entran con .wow al entrar en viewport.",
+      "interaccion": "tres «Read More» (href literal /blog-details) que con clic físico navegan a /blog-details. Las imágenes de las tarjetas no son enlaces.",
+      "textos": "«Cultivating a sustainable future for all»",
+      "porQueFunciona": "El blog son tres tarjetas con imagen y un «Read More» que apunta las tres veces a /blog-details: la simetría de 888 px sirve para bajar el tono después del vídeo, pero la ausencia de fecha, autoría o categoría deja el bloque como hueco de plantilla. Los dos elementos de zanahoria decorativos son lo único que lo distingue de la rejilla de servicios. Receta: simetría que baja el tono. Defecto: sin fecha ni autoría, y los tres enlaces al mismo sitio.",
+      "medicion": "alturaPx 889 (medida 888,58); top 6706, bottom 7595."
+    },
+    {
+      "nombre": "Logos (sponsor-branding)",
+      "alturaPx": 202,
+      "fondo": "transparente sobre el blanco, padding 120 px arriba y 0 abajo",
+      "contenido": "tira de 5 logos (sp1 a sp5) que se duplican en el DOM hasta 10 diapositivas Swiper.",
+      "medios": "10 imágenes (sp1.png a sp5.png, cada una repetida 2 veces) y 0 SVG.",
+      "comportamiento": "carrusel Swiper con autoplay cada 2000 ms y transición de 1300 ms. Medido: transform -528 px en la diapositiva 1 y -624 px en la 2 a ~2 s, -764 px a 2,5 s; avanza de forma continua.",
+      "interaccion": "ninguna: los logos no son enlaces; sin flechas ni paginación.",
+      "textos": "ninguno (sólo los logos sp1–sp5).",
+      "porQueFunciona": "La banda de logos mide 202 px de tira con cinco logos duplicados hasta diez diapositivas en un Swiper que avanza cada 2000 ms, la misma cadencia que los testimonios: la repetición del recurso es un dato, no un descuido, y confirma que el carrusel es el único mecanismo de movimiento de la página. Al no ser enlaces, la banda solo decora y no acredita nada. Receta: duplicar logos y repetir la cadencia. Defecto: no son enlaces: solo decora."
+    },
+    {
+      "nombre": "Boletín (subscrbie-section)",
+      "alturaPx": 380.19,
+      "fondo": "transparente sobre el blanco de la página, sin padding medido",
+      "contenido": "titular h2 «Subscribe to our newsletter», párrafo de apoyo y formulario con campo de email de 310x50 px (radio 0, borde 1 px verde #1f4e3d, fondo transparente) y botón de envío de 46x46 px (fondo amarillo #fdd61f, radio 20 px) con icono de flecha.",
+      "medios": "0 imágenes y 0 SVG medidos (el icono de flecha es un elemento de fuente); no medido.",
+      "comportamiento": "estática. El botón no cambia de estado al pulsarlo sin email (la respuesta visible no cambió).",
+      "interaccion": "campo de email «Enter Your Email» y botón de envío. Al pulsar sin email no hay mensaje de validación ni cambio visible; el formulario no tiene action.",
+      "textos": "«Subscribe to our newsletter»; «It is a long established fact that a reader will be distracted…»; «Enter Your Email»",
+      "porQueFunciona": "El boletín se monta con el pie 173 px encima y sin relleno propio medido, así que el bloque no tiene cuerpo: el campo de 310x50 px de radio 0 rompe con las píldoras de 100 px del resto y el botón amarillo de 46x46 px queda como único gesto. Al pulsar sin email no hay validación ni mensaje, y el formulario no tiene action. Receta: una línea pegada al pie. Defecto: sin action ni validación, y el campo rompe las píldoras.",
+      "medicion": "alturaPx 380 (medida 380,19); top 7987, bottom 8367. Se solapa 173 px con el pie (top 8194): el pie se monta sobre el boletín. Entre el logo (bottom 7797) y el boletín (top 7987) hay 190 px sin bloque."
+    },
+    {
+      "nombre": "Pie (footer)",
+      "alturaPx": 669,
+      "fondo": "verde bosque #1f4e3d (rgb(31,78,61)) a sangre completa, con imagen de fondo footer-wheat.png",
+      "contenido": "tres columnas de enlaces (Service, Link, Contact), logo claro logo-light.png, icono de trigo de fondo y una línea de copyright.",
+      "medios": "2 imágenes (logo-light.png y footer-wheat.png) y 1 SVG.",
+      "comportamiento": "estática. No hay animación medida en el pie.",
+      "interaccion": "enlaces del pie a las páginas del sitio (no medidos uno a uno).",
+      "textos": "«Service»; «Link»; «Contact»",
+      "porQueFunciona": "El pie cierra con el mismo verde bosque #1f4e3d del bloque de formulario, así que la página vuelve al tono de su ecuador y se lee como un libro que se cierra. Los 669 px se reparten en tres columnas y un trazo de trigo con filete blanco al 20 %: el verde repetido da coherencia, pero las columnas «Service» y «Link» no le dicen nada al visitante. Receta: repetir el verde del ecuador. Defecto: las dos últimas columnas no dicen nada.",
+      "medicion": "alturaPx 669; top 8194, bottom 8863 (es el último bloque y cierra el documento)."
+    }
+  ]
+}

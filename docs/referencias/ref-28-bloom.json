@@ -1,0 +1,278 @@
+{
+  "slug": "bloom",
+  "url": "https://es.squarespace.com/plantillas/bloom-fluid-demo-es",
+  "capturada": true,
+  "valoresMedidos": "Medido en vivo el 30-nov-2026 sobre la URL real de la demo, https://bloom-fluid-demo-es.squarespace.com/, comprobada en la página de la cola: el iframe #template-preview-iframe apunta a https://bloom-fluid-demo-es.squarespace.com/?nochrome=true (1275×848 px) y se midió el dominio directamente (responde 200; canonical del propio dominio). Escritorio 1440×900 (6167 px de página) y móvil 390×844 (7137 px), con Emulation.setDeviceMetricsOverride en la MISMA sesión CDP; escritura de la ficha el mismo 30-nov-2026. Chromium headless 1255, perfil /tmp/ref-bloom-perfil, sin cookies (0 avisos de cookies en el DOM). Badge «Crea un sitio como este» excluido de la medición: fixed, z-index 2000, 281×76 px, en (1148,813) en escritorio y en (98,757) en móvil. Scripts de medición en /tmp/bloom-med (p0 a p15), salidas out1–out16.json. El hover no se midió en vivo (declarado, no confirmado en vivo). Capturas solo de viewport (1440×900 y 390×844); ninguna pasa de 4000 px de lado.",
+  "tipoDePagina": "sitio de una sola página de una asesoría de negocios (Bloom Coaching), plantilla de Squarespace 7.1 con editor Fluid Engine, versión española de la demo. Son 6167 px de escritorio y 7137 px de móvil, con cabecera absoluta y ocho bloques alternos negro/crema: héroe con foto a sangre, manifiesto con retrato, cuatro obstáculos sobre foto en caja, tres planes de membresía con precio, banda de suscripción, tres testimonios escalonados, cierre con foto y pie. Sin vídeo, sin formularios y sin carruseles: 0 @keyframes en 127 hojas de estilo y todo el movimiento son transiciones de entrada.",
+  "funcion": {
+    "informar": "medio: el manifiesto de un párrafo (501 px de ancho) explica el origen del negocio; los cuatro obstáculos van en una línea de texto cada uno y los planes en dos líneas de descripción. No hay datos duros (años, número de clientes, resultados) en ninguna parte.",
+    "captar": "fuerte: «Unirme ahora» aparece cinco veces (cabecera, héroe como «Únete ahora», dos planes y cierre), «Empezar» en el plan gratuito y «Ver los programas» en la banda de suscripción. Todo apunta a /join o a la creación de cuenta.",
+    "mostrar": "alto: cuatro de las ocho secciones llevan foto de fondo (héroe 1440×815, obstáculos 1354×508 en caja, suscripción 1440×579 y cierre 1440×594) más un retrato de 501×804 y tres fotos de testimonios (671×430, 444×270 ×2).",
+    "vender": "alto en apariencia y nulo en la práctica: hay tres planes con precio (Gratis, 39 €/mes, 429 €/año) y bloques de producto reales, pero el botón de la tarjeta de pago lleva a /account/login/create (crear cuenta) y el contador del carrito se queda en 0 (medido con clic físico)."
+  },
+  "textos": {
+    "titular": "Toma el control de tu negocio",
+    "gancho": "H1 de 109,04 px en Raleway 500, blanco, centrado en dos líneas (1012×204 px) sobre foto de fondo, con un subrayado dibujado a mano de color amarillo (svg TextShape-node de 120×128 px, trazo de 10,9 px, rgb(248,199,97)) bajo la palabra «tu». La promesa es imperativa y no lleva cifras; el complemento está en el botón «Únete ahora».",
+    "ctas": [
+      "Unirme ahora (cabecera, 154×52 px, amarillo rgb(248,199,97), a /join; /join responde 200)",
+      "Únete ahora (héroe, 216×69 px, amarillo, a /join)",
+      "Leer más (manifiesto, 216×69 px, negro, a /about; 200)",
+      "Evalúa las membresías y los paquetes de clases (enlace de texto de 469×25 px, a /join)",
+      "Empezar (plan gratuito, 137×59 px, negro, a /beginners-guide-to-business; 200)",
+      "Unirme ahora (×2, planes de 39 €/mes y 429 €/año, botones de producto de 173×59 px: llevan a /account/login/create)",
+      "Ver los programas (banda de suscripción, 273×69 px, amarillo, a /programs; 200)",
+      "Noticias e historias de éxito (testimonios, 330×69 px, negro, a /press; 200)",
+      "Únete ahora (cierre, 330×69 px, amarillo, a /programs)",
+      "Iniciar sesión (href=\"#\", pero el JS lo manda a /account/login, medido)"
+    ],
+    "pruebaSocial": "tres testimonios con nombre, cargo, foto y cita entre comillas: Shirley L. (propietaria de una pequeña empresa), Maddie (contable) y Molly S. (ejecutiva). Es la prueba social más sólida de la serie: nombre + oficio + foto + cita de 30 a 45 palabras. No hay cifras ni logotipos.",
+    "cierre": "«Pongamos en marcha tu negocio» (segundo H1, 109,04 px) con «Te acompañaremos a cada paso del camino.» y botón amarillo «Únete ahora» de 330×69 px; el pie solo repite la marca, tres enlaces y «Asesoramiento personalizado para empresas», sin correo, teléfono ni formulario."
+  },
+  "sectores": ["servicios", "educacion"],
+  "sectoresMotivo": "Asesoría de negocio que vende acompañamiento en formato de membresía (39 €/mes o 429 €/año) con un paquete gratuito de entrada: el esqueleto es el de un servicio profesional con planes, no el de una tienda. Se añade «educacion» porque el producto real son clases en línea, cursos de formación y sesiones, con un plan gratuito como anzuelo. El tono es de consultoría, el mecanismo de venta es de suscripción.",
+  "composicion": {
+    "patron": "ocho secciones en alternancia estricta negro/crema: negro con foto (héroe), crema, negro con foto en caja, crema, negro con foto a sangre, crema, negro con foto a sangre, crema (pie). Ninguna sección comparte fondo con la anterior.",
+    "secciones": [
+      "Cabecera: absolute de 1440×104 px, transparente, con marca «BLOOM COACHING» en Raleway 800 de 22,64 px en (43,38), cuatro enlaces en miller-display 15,728 px entre x=561 y x=881, «Iniciar sesión» en (1120,40) y CTA amarillo «Unirme ahora» de 154×52 px en (1243,26). Se va con la página: a 100 px de scroll su top es −100.",
+      "Héroe (0–815 px, 815 px): foto a sangre de 1440×815 (natural 1440×960, cover, alt vacío) sobre negro; H1 de 109,04 px centrado en (214,385) de 1012×204 px, subrayado amarillo dibujado a mano en (440,474) de 120×128 px y botón «Únete ahora» de 216×69 px en (612,666).",
+      "Manifiesto (815–1809 px, 994 px): crema rgb(235,234,223) plano; H2 de 69,296 px en (157,1099) de 501×363 px, párrafo de 501 px, botón «Leer más» de 216×69 px en (157,1545) y retrato de 501×804 px en (782,1151) a la derecha.",
+      "Supera tus obstáculos (1809–2403 px, 594 px): negro con foto EN CAJA de 1354×508 px en (43,1852) —43 px de margen, no a sangre—; H2 blanco de 69,296 px centrado en (86,1980) de 1267×73 px y cuatro columnas de 309 px en x=86, 406, 726 y 1045, cada una con H4 de 20,912 px y párrafo de 47 px de alto.",
+      "Elige tu punto de partida (2403–3074 px, 671 px): crema; H3 de 39,92 px centrado en (43,2496) de 1354×45 px, enlace de texto de 469×25 px en (486,2555) y tres tarjetas de 330 px en x=100, 555 y 1010, cada una con bloque de texto de 330×189 px y bloque de botón de 330×109 px.",
+      "Suscripción (3073–3652 px, 579 px): negro con foto a sangre de 1440×579 px; H3 blanco de 39,92 px en (43,3288) de 671×135 px y botón amarillo «Ver los programas» de 273×69 px en (43,3469).",
+      "Testimonios (3652–5315 px, 1663 px): crema; H3 de 39,92 px centrado en (43,3773) de 1354×45 px y tres testimonios escalonados en vertical: foto de 671×430 px en (43,4117) con nombre en (43,3933) y cita de 671×47 px; foto de 444×270 px en (953,4269) con nombre en (953,4134) y cita de 444 px; foto de 444×270 px en (271,4790) con nombre en (271,4655) y cita de 444 px. Cierra con el bloque «Sigue inspirándote…» y botón de 330×69 px en (953,4891).",
+      "Cierre (5315–5909 px, 594 px): negro con foto a sangre de 1440×594 px (object-position 72,8% 54,4%); segundo H1 de 109,04 px en (214,5478) de 1012×204 px, subrayado amarillo en (646,5567) y botón amarillo de 330×69 px en (555,5758).",
+      "Pie (5909–6167 px, 258 px): crema con «BLOOM COACHING», tres enlaces, «Asesoramiento personalizado para empresas» y tres iconos sociales de 40×40 px en x=1170, 1202 y 1234 (a 6080 px)."
+    ],
+    "resumen": "nueve bloques (cabecera, siete secciones y pie) en 6167 px. La alternancia negro/crema es la retícula emocional: cuatro secciones oscuras con foto y cuatro claras planas, sin sección de precios separada (los planes van dentro del bloque 3) ni formulario de contacto."
+  },
+  "reticula": {
+    "columnas": "rejilla Fluid Engine de 26 columnas en las ocho secciones (32,19 px de columna exterior + 24 columnas de 45,86 px con separación, sobre 1354 px de ancho útil). El contenido no usa las 26 a la vez: el héroe y el cierre van en una columna de 1012 px centrada (x=214); el manifiesto en dos (texto 501 px en x=157, foto 501 px en x=782); los obstáculos en cuatro de 309 px en x=86, 406, 726 y 1045 (320 px de paso, 11 px de separación); los planes en tres de 330 px en x=100, 555 y 1010 (455 px de paso, 125 px de separación); la banda de suscripción en una de 671 px a x=43; los testimonios en un mosaico escalonado de dos anchos (671 y 444 px) que no comparte línea base; y el pie en dos franjas (x=43 y x=1180).",
+    "margenPx": "43 px es el margen del sistema (la página mide 1440 px y el contenido útil va de x=43 a 1397), pero cada bloque coloca su contenido más adentro según las columnas que ocupe: 214 px en el héroe y el cierre, 157 px en el manifiesto, 86 px en las cuatro columnas de obstáculos y 100 px en las tarjetas de precio. En móvil, 390 px: texto e imágenes a x=23 con 343 px de ancho (23 px de margen), y la foto en caja de la sección de obstáculos a x=12 con 367 px.",
+    "medidaCh": "párrafos medidos a 15,728 px de miller-display con 7,08 px por carácter y 23,592 px de interlineado: 501 px ≈ 71 caracteres por línea (manifiesto), 330 px ≈ 47 (descripción de los planes), 309 px ≈ 44 (los cuatro obstáculos), 671 px ≈ 95 (cita de Shirley) y 444 px ≈ 63 (citas de Maddie y Molly). Calculado con el ancho real del texto medido sobre canvas y el rectángulo del párrafo.",
+    "densidad": "baja en texto y alta en aire: 6167 px de página para unos 300 caracteres de prosa en el manifiesto y 47 px de alto de párrafo por obstáculo. La sección de testimonios sola ocupa 1663 px (27 % de la página) con 3 citas."
+  },
+  "tipografia": {
+    "familias": [
+      "miller-display (serif de cuerpo y navegación): usada en 387 elementos, entre ellos los enlaces de la cabecera a 15,728 px, los párrafos a 15,728 px, las etiquetas de cargo y la navegación móvil a 33,15 px. Su @font-face no aparece en las hojas accesibles (12 hojas de otro origen no se pueden leer) pero la familia se sirve y pinta: document.fonts.check('15px miller-display') da true y el texto se ve en serif.",
+      "Raleway (titulares y botones): H1 de 109,04 px en peso 500, H2 de 69,296 px en 500, H3 de 39,92 px en 500, H4 de 20,912 px en 500, marca «BLOOM COACHING» en peso 800 a 22,64 px y botones en peso 700 a 14 px. 25 @font-face declaradas (500, 700 y 800, normal e italic) con woff2 servidos desde file.squarespace-cdn.com; 3 caras descargadas y el resto en estado unloaded.",
+      "Helvetica Neue: sin @font-face, usada en 18 elementos (los botones de cabecera y el enlace «Saltar al contenido», 14 px). Cae a la fuente del sistema.",
+      "Clarkson (4 elementos) y monospace (2) en restos de la interfaz de Squarespace."
+    ],
+    "escala": "109,04 / 69,296 / 39,92 / 34,6 / 23,592 / 22,64 / 20,912 / 19,184 / 17,3 / 15,728 / 14 / 11 / 10 px en escritorio. En móvil: H1 69,704 px, H2 46,41 px, H3 29,192 px, cuerpo 15,013 px. Interlineado de los titulares a 0,936 del tamaño (102,061 px para el H1 de 109,04).",
+    "contraste": "la página no acierta en la cabecera: el texto blanco va sobre la foto del héroe y, muestreando los píxeles reales de la captura (1440×900) fuera de los trazos de texto, el blanco da 2,01:1 de mediana en la franja de los enlaces «Acerca de / Programas / Prensa / Contacto», 1,83:1 en «Iniciar sesión» y 3,85:1 en el logo. El H1 blanco da 6,55:1 de mediana sobre la foto pero 1,91:1 en el 10 % más claro de la zona que ocupa. Los pares planos sí pasan: negro sobre crema 17,37:1, blanco sobre negro 21:1, negro sobre amarillo 13,33:1."
+  },
+  "color": {
+    "fondo": "dos colores y ninguna excepción: crema rgb(235,234,223) en el body y en las cuatro secciones claras (manifiesto, precios, testimonios y pie) y negro rgb(0,0,0) en las cuatro oscuras, siempre con foto encima (héroe con 1440×815; obstáculos con 1354×508 en caja; suscripción con 1440×579; cierre con 1440×594). El negro es el color declarado del .section-background y la foto la tapa.",
+    "tinta": "blanco rgb(255,255,255) en las secciones oscuras y en toda la cabecera; negro rgb(0,0,0) en las claras. El pie vuelve a negro sobre crema.",
+    "acentos": "un único acento, amarillo rgb(248,199,97), en los cinco botones principales, en el subrayado dibujado del H1 y en el foco del enlace «Saltar al contenido». Los botones secundarios son negros con texto blanco (rgb(0,0,0) / rgb(255,255,255)) y radio 0 px en todos los casos (medido: border-radius 0px en los nueve botones)."
+  },
+  "detalle": [
+    "El titular lleva un subrayado dibujado a mano: un svg de 120×128 px con trazo de 10,9 px en rgb(248,199,97) bajo la palabra «tu», con clases TextShape-node, colocado en (440,474) del héroe y repetido en el cierre en (646,5567). Es el único adorno gráfico de la página y no se anima (0 animaciones propias).",
+    "Alternancia binaria: negro con foto / crema plano, repetida cuatro veces. La tercera foto (obstáculos) va en caja de 1354×508 px con 43 px de margen en vez de a sangre: el único bloque con foto que no llega al borde.",
+    "Los tres planes no son tarjetas: no hay borde, ni fondo, ni sombra, ni radio (medido: border 0px none, background rgba(0,0,0,0), radius 0px en los tres bloques). La separación la da el hueco de 125 px entre columnas de 330 px.",
+    "El mosaico de testimonios rompe la retícula a propósito: la primera foto mide 671×430 px y arranca en x=43 y=4117; la tercera (Maddie) va a x=953 y=4269 y la segunda (Molly) a x=271 y=4790. Ninguna comparte línea base con las otras y las anchuras alternan 671 y 444 px.",
+    "Los planes tienen bloques de producto reales de Squarespace: el título y el precio del producto («Membresía mensual», «39,00 € Cada mes», «Membresía anual», «429,00 € Cada año») existen en el DOM pero con clase «hide» y tamaño 0×0; lo que se ve es texto plano de la plantilla («39 €/mes», «429 €/año — Recibe 1 mes gratis»).",
+    "La cabecera tiene 104 px de alto y 6 elementos a la vista, con el CTA amarillo separado del resto por 250 px de aire: la marca a la izquierda, los cuatro enlaces al centro-izquierda (x=561 a 881) y «Iniciar sesión» + CTA a la derecha (x=1120 y 1243). No hay icono de carrito visible (el carrito flotante está display:none y el enlace /cart mide 0×0)."
+  ],
+  "medios": {
+    "videos": "ninguno: 0 elementos <video> en el escritorio y en el móvil, y ningún fondo de vídeo. Todo el movimiento de imagen es foto fija.",
+    "imagenes": {
+      "total": 9,
+      "fondoDeSeccion": "4 fotos como .section-background: héroe 1440×815 px (natural 1440×960, cover, object-position 50% 50%), obstáculos 1354×508 px (natural 1440×960, cover, en caja con 43 px de margen), suscripción 1440×579 px y cierre 1440×594 px (object-position 72,8% 54,4%). Las cuatro con alt vacío.",
+      "contenido": "retrato de 501×804 px en el manifiesto (alt «Retrato de una mujer empresaria informar en una oficina con muchas plantas») y tres fotos de testimonios de 671×430, 444×270 y 444×270 px (alt correcto en las tres: propietaria, madre trabajando y grupo en un taller). Logo de Squarespace de 24×24 px en el pie.",
+      "carga": "la del héroe con loading=eager; las demás con loading=lazy (la de la suscripción y las de testimonios no habían decodificado aún al medir: naturalWidth 0).",
+      "peso": "1.139 KB de imágenes, el 46 % de la página. Las más pesadas: una foto de testimonio de 377 KB, la de obstáculos de 225 KB, la de suscripción de 198 KB y la del héroe de 169 KB."
+    },
+    "gifs": "ninguno detectado.",
+    "svg": "9 elementos svg: 2 subrayados dibujados de 120×128 px visibles (héroe y cierre), 3 iconos sociales de 40×40 en el pie, el sprite social-accounts.svg (117 KB), el logo-light.svg de 24×24 y 3 iconos de 0×0 (carrito y búsqueda) ocultos.",
+    "canvas": "0 elementos canvas.",
+    "carruseles": "ninguno: 0 carruseles, 0 diapositivas y 0 flechas. El contador de «galería» marca 12 clases con gallery/slide pero son restos del CSS de Squarespace sin uso.",
+    "lightbox": "1 contenedor .gallery-lightbox vacío en el DOM y ninguna galería que abrir: no hay lightbox medible.",
+    "iframes": "2 iframes de 0×0 (rastreadores de Squarespace) y ninguno visible.",
+    "peso": "74 recursos y 2.487 KB transferidos: 955 KB de JavaScript, 1.139 KB de imágenes, 159 KB de CSS, 117 KB de fuentes y 117 KB de otros. Los más pesados: una foto de testimonio 377 KB, common-…-min.es-419.js 252 KB, common-vendors 241 KB, la foto de obstáculos 225 KB, site.css 110 KB. DOM listo a 1.595 ms y carga a 1.838 ms."
+  },
+  "interaccion": [
+    {
+      "tipo": "menú móvil",
+      "donde": "burguer de 47×37 px en (320,23), en 390 px de ancho",
+      "detalle": "clic físico: abre .header-menu fixed de 390×844 px (z-index 1) con la marca en negro y una X en (343,42); 5 enlaces en miller-display 33,15 px en negro (Acerca de 128,230; Programas 123,302; Prensa 150,374; Contacto 134,446; Iniciar sesión 104,518) y CTA «Unirme ahora» de 210×64 px con fondo negro en (90,757). Transición declarada: visibility 0,6 s cubic-bezier(0,4,0,0,2,1) y opacity 0,4 s. El body queda con overflow hidden: la rueda de 600 px no mueve la página (scrollY 600 → 600, medido). Escape la cierra y devuelve el scroll (medido: 0 enlaces visibles, overflow visible). El clic dentro del panel no la cierra. El botón no tiene aria-expanded (null)."
+    },
+    {
+      "tipo": "compra de membresía",
+      "donde": "tarjetas «Membresía mensual» (39 €/mes) y «Membresía anual» (429 €/año)",
+      "detalle": "botones de producto de 173×59 px con clase join-button. Clic físico en el de 39 €/mes: navega a /account/login/create (crear cuenta) y el contador del carrito se queda en «0» (medido antes y después). No añade al carrito: exige cuenta de miembro. La página no tiene formularios propios (0 form, 0 campos)."
+    },
+    {
+      "tipo": "enlace de cuenta",
+      "donde": "«Iniciar sesión» de la cabecera (86×24 px)",
+      "detalle": "el href es \"#\" (3 anclas de la página lo usan) pero el JS de Squarespace intercepta: clic físico → /account/login (medido, 200, redirige a /?authenticationPath=%2Flogin). Sin JavaScript el enlace no lleva a ninguna parte."
+    },
+    {
+      "tipo": "navegación y enlaces de sección",
+      "donde": "cabecera, manifiesto, planes, suscripción, testimonios y pie",
+      "detalle": "todos los destinos responden 200: /about (227 KB), /programs (1,5 MB), /press (172 KB), /contact (1,1 MB), /join (978 KB), /beginners-guide-to-business (1,4 MB), /cart (112 KB) y /account/login (1,5 MB). No hay enlaces rotos ni 404."
+    },
+    {
+      "tipo": "iconos sociales",
+      "donde": "pie, a 6080 px",
+      "detalle": "tres iconos de 40×40 px que apuntan a cuentas de Squarespace, no de Bloom: facebook.com/squarespace, instagram.com/squarespace y linkedin.com/company/squarespace."
+    },
+    {
+      "tipo": "sin carruseles, sin formularios, sin lightbox",
+      "donde": "toda la página",
+      "detalle": "0 formularios, 0 campos, 0 captcha, 0 acordeones, 0 pestañas, 0 contadores y 0 carruseles medidos; el único elemento con estado es el menú móvil."
+    }
+  ],
+  "movimiento": {
+    "tipo": "entradas por scroll: todo el movimiento son transiciones CSS disparadas por clase (preSlide slideIn y preFade fadeIn) cuando el bloque entra en vista, más la envoltura de imagen (fluid-image-animation-wrapper) que entra con opacidad y desplazamiento. Nada se mueve solo, nada se repite y no hay ni un fotograma clave.",
+    "videos": "ninguno.",
+    "cabecera": "absolute y transparente: se va con la página y no vuelve. Medido en y=0 (top 0), 100 (top −100), 600 (top −600), mitad (top −2703), final (top −4826) y subiendo a 3000 (top −3000). Sin cambio de fondo, sin sombra, sin blur y sin transform propio.",
+    "animacionesCSS": "0 animaciones en reposo (héroe tras 5 s quieto: 0; final de página tras 5 s: 0) y hasta 23 transiciones simultáneas en el instante en que un bloque entra en pantalla. Todas de 600 ms, easing «ease», 1 iteración, con retardos escalonados por elemento: 0 s el título de cabecera, 8,2 ms, 16,4 ms, 24,7 ms… 49,3 ms los enlaces de la cabecera, 197,3 ms y 205,5 ms los primeros bloques del héroe, 452 ms y 460 ms los de testimonios, ~501 ms en móvil. La imagen entra desde translateY de 241 px (héroe) o 108,8 px (manifiesto), y los textos desde 13,5 a 61,2 px. Tres fotogramas a 300 ms lo confirman: opacidad 0 → 0,23 → 0,94 → 0,99 con transform de 108,77 px → 83,73 px → 6,50 px → 0,17 px.",
+    "keyframesDeclarados": "0 @keyframes en 127 hojas de estilo accesibles (12 hojas de otro origen no se pueden inspeccionar). El badge de Squarespace tampoco usa keyframes: no hay ni uno en la página.",
+    "reducedMotion": "se respeta a medias. Con prefers-reduced-motion: reduce emulado desde la carga, los elementos del héroe están ya en opacidad 1 (0 animaciones: el reveal inicial no ocurre), pero al bajar se siguen disparando transiciones de 600 ms con retardo de 197 y 205 ms (medidas 2 al entrar en el tramo de 4400 px). Se asientan en 0 al terminar.",
+    "hover": "declarado, no confirmado en vivo: solo hay 6 reglas :hover en las hojas accesibles y las seis son del icono social de Squarespace (variables --si-bg-hover y --si-fill-icon-hover); para botones y enlaces de navegación no aparece ninguna regla :hover, aunque hay transiciones declaradas de 0,1 s y 0,17 s en opacidad y color de fondo que apuntan a un cambio de estado.",
+    "fotogramas": "medido con tres muestras a 300 ms en seis puntos (0, 700, 1500, 2000, 2600, 3000, 3400, 3700, 4400, 4900 y 5300 px): en reposo las tres muestras son idénticas (0 animaciones, mismas posiciones y misma opacidad 1), y solo cambian durante los 600 ms siguientes a entrar en un bloque. La foto de fondo del héroe no se mueve ni escala: 1440×815 px con transform none en y=0, 200, 400 y 700.",
+    "transiciones": "duraciones declaradas en el CSS: 0,1 s (opacidad), 0,14 s (transform y padding de la cabecera), 0,17 s (color de fondo y relleno), 0,25 s (transform y anchura), 0,3 s (fondo), 0,4 s (opacidad) y 0,6 s (transform y opacidad del reveal), más 0,6 s de visibility en el menú móvil."
+  },
+  "navegacion": {
+    "posicion": "absolute (ni sticky ni fixed): la cabecera se desplaza con la página desde el primer píxel",
+    "alCargar": "visible y transparente sobre la foto del héroe, con los enlaces entrando en cascada por preSlide slideIn (retardos de 0 a 49,3 ms, 600 ms de duración); sin fondo, sin sombra y sin línea divisoria",
+    "alDeslizar": "no cambia nada: el fondo sigue en rgba(0,0,0,0), no hay sombra ni blur y el top es simplemente el negativo del scroll (−100 en y=100, −4826 al final). La única forma de volver al menú es subir hasta arriba: en 6167 px de página no hay navegación persistente",
+    "seccionActiva": "no existe: ninguna marca de sección actual, sin aria-current y sin resaltado",
+    "hover": "declarado, no confirmado en vivo (sin reglas :hover para los enlaces en las hojas accesibles)",
+    "movil": "burguer de 47×37 px en (320,23) sobre cabecera de 84 px; abre una capa fixed de 390×844 px con fondo crema del body, la marca y la X en negro, 5 enlaces en miller-display 33,15 px centrados (de 230 a 518 px de alto) y el CTA «Unirme ahora» de 210×64 px con fondo negro en (90,757); bloquea el scroll del body y se cierra con Escape",
+    "cta": "«Unirme ahora» de 154×52 px en (1243,26), fondo amarillo rgb(248,199,97), texto negro de 14 px en Helvetica Neue, radio 0, a /join; es el único elemento de la barra con relleno propio",
+    "alturaPx": 104,
+    "fondo": "transparente (rgba(0, 0, 0, 0)) sobre la foto del héroe; nunca adquiere color",
+    "ancho": "a sangre (1440 px en escritorio, 390 px en móvil), con la marca a 43 px del borde"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 104,
+      "fondo": "transparente (rgba(0,0,0,0)), absolute sobre la foto del héroe; z-index 10",
+      "contenido": "marca «BLOOM COACHING» en Raleway 800 de 22,64 px en (43,38) de 248×26 px; cuatro enlaces en miller-display 15,728 px (Acerca de 561, Programas 654, Prensa 752, Contacto 823, todos a y=39); «Iniciar sesión» de 86×24 px en (1120,40) con href=\"#\"; CTA amarillo de 154×52 px en (1243,26); enlace «Saltar al contenido» de 190×52 px fuera de pantalla (x=−14000) que aparece al tabular",
+      "medios": "ninguno: solo texto",
+      "comportamiento": "se va con la página (absolute, sin sticky); los enlaces entran con preSlide slideIn de 600 ms y retardos de 0 a 49 ms",
+      "interaccion": "clic en la marca (/) y en los cuatro enlaces (200 OK); «Iniciar sesión» navega a /account/login; el CTA va a /join",
+      "textos": "BLOOM COACHING · Acerca de · Programas · Prensa · Contacto · Iniciar sesión · Unirme ahora",
+      "porQueFunciona": "104 px transparentes con seis piezas: marca de 22,64 px, cuatro enlaces de 15,728 px entre x=561 y x=881, «Iniciar sesión» de 86×24 px que apunta a «#» y CTA amarillo de 154×52 px separado 250 px del resto. El blanco sobre la foto da 2,01:1 de mediana en esos enlaces. Receta: separar el CTA con aire, no con borde. Defecto: navegación que no se lee desde el primer píxel."
+    },
+    {
+      "nombre": "Héroe",
+      "alturaPx": 815,
+      "fondo": "negro rgb(0,0,0) con foto a sangre de 1440×815 px (natural 1440×960, object-fit cover, object-position 50% 50%, alt vacío) en el .section-background; medido: la foto no escala ni se desplaza al hacer scroll (transform none en y=0, 200, 400 y 700)",
+      "contenido": "H1 «Toma el control de tu negocio» de 109,04 px en Raleway 500, blanco, centrado, dos líneas de 102,061 px de interlineado en un bloque de 1012×204 px en (214,385); subrayado dibujado a mano de 120×128 px con trazo amarillo de 10,9 px en (440,474); botón «Únete ahora» de 216×69 px amarillo en (612,666)",
+      "medios": "1 foto de fondo a sangre de 1440×815 px (169 KB, loading eager, alt vacío); 1 svg decorativo de 120×128 px",
+      "comportamiento": "estático: en reposo 0 animaciones y la foto no se mueve; al cargar, el titular y el botón entran con preSlide slideIn de 600 ms y retardo de ~197 ms",
+      "interaccion": "un solo CTA, «Únete ahora» → /join; ni el titular ni la foto son clicables (0 enlaces en el resto del bloque)",
+      "textos": "Toma el control de tu negocio · Únete ahora",
+      "porQueFunciona": "815 px de foto a sangre con el H1 de 109,04 px en dos líneas de 102,061 px dentro de un bloque de 1.012×204 px en (214,385) y un subrayado dibujado de 120×128 px con trazo de 10,9 px. Un solo CTA amarillo de 216×69 px. La foto no se mueve ni escala en y=0, 200, 400 y 700. Receta: el subrayado a mano como única decoración. Defecto: 1,91:1 en la zona clara de la foto."
+    },
+    {
+      "nombre": "Manifiesto",
+      "alturaPx": 994,
+      "fondo": "crema rgb(235,234,223) plano, sin imagen de fondo (el .section-background no contiene ningún img)",
+      "contenido": "H2 de 69,296 px en (157,1099) de 501×363 px, párrafo de 501 px y 71 caracteres por línea con «Después de años de experiencia personal y profesional, fundamos Bloom Coaching…», botón negro «Leer más» de 216×69 px en (157,1545) y retrato de 501×804 px en (782,1151)",
+      "medios": "1 foto de contenido de 501×804 px (alt descriptivo correcto, loading auto)",
+      "comportamiento": "la foto y el titular entran con preSlide slideIn desde translateY 108,8 px, 600 ms y retardo de 205 ms; el resto es estático",
+      "interaccion": "«Leer más» → /about (200, 227 KB)",
+      "textos": "Estamos a tu disposición para ayudarte a alcanzar el éxito · «Después de años de experiencia personal y profesional, fundamos Bloom Coaching para ayudar a que las personas y los equipos conviertan los negocios de sus sueños en realidad…» · Leer más",
+      "porQueFunciona": "994 px de crema rgb(235,234,223) con dos columnas de 501 px: texto a x=157 y retrato de 501×804 px a x=782. El H2 de 69,296 px ocupa 501×363 px y el párrafo da 71 caracteres por línea. «Leer más» es negro, no amarillo. Receta: un párrafo largo solo se sostiene a 71 caracteres y con una foto al lado. Defecto: 994 px para dos bloques y un botón."
+    },
+    {
+      "nombre": "Supera tus obstáculos",
+      "alturaPx": 594,
+      "fondo": "negro rgb(0,0,0) con foto EN CAJA de 1354×508 px en (43,1852): 43 px de margen a cada lado y 43 px desde el borde superior, no a sangre (natural 1440×960, cover, alt vacío)",
+      "contenido": "H2 blanco de 69,296 px centrado en (86,1980) de 1267×73 px y cuatro columnas de 309 px en x=86, 406, 726 y 1045, cada una con H4 de 20,912 px y un párrafo de 47 px de alto (44 caracteres por línea): Identifica tu punto de partida / Haz realidad tus ideas / Vende tu visión / Amplía tu negocio",
+      "medios": "1 foto de fondo en caja de 1354×508 px (225 KB, loading lazy, alt vacío)",
+      "comportamiento": "textos e imagen entran con la misma transición de 600 ms al entrar en vista; sin movimiento propio",
+      "interaccion": "ninguna: 0 enlaces y 0 botones en el bloque",
+      "textos": "Supera tus obstáculos · Identifica tu punto de partida · ¿Cuál es el primer paso para crear un negocio? No es tan difícil como crees · Haz realidad tus ideas · Vende tu visión · Amplía tu negocio",
+      "porQueFunciona": "594 px con foto en caja de 1.354×508 px y 43 px de margen: el único bloque con imagen que no llega al borde. Encima, H2 blanco de 69,296 px en 1.267×73 px y cuatro columnas de 309 px con paso de 320 y hueco de 11, cada una con H4 de 20,912 px y un párrafo de 47 px de alto. Receta: cuatro carriles estrechos sobre foto. Defecto: 44 caracteres por línea y cero enlaces en el bloque."
+    },
+    {
+      "nombre": "Elige tu punto de partida (planes)",
+      "alturaPx": 671,
+      "fondo": "crema rgb(235,234,223) plano; las tres tarjetas no tienen fondo propio (medido rgba(0,0,0,0) en las tres)",
+      "contenido": "H3 de 39,92 px centrado en (43,2496) de 1354×45 px, enlace de texto de 469×25 px en (486,2555) y tres tarjetas de 330 px en x=100, 555 y 1010: «Guía de negocios para principiantes / Gratis» con botón «Empezar» de 137×59 px; «Membresía mensual / 39 €/mes» con botón de producto «Unirme ahora» de 173×59 px; «Membresía anual / 429 €/año — Recibe 1 mes gratis» con su botón de 173×59 px",
+      "medios": "ninguno: cero imágenes en la sección de precios",
+      "comportamiento": "los tres bloques entran escalonados con retardos de 8 a 50 ms; los botones son de producto y abren el flujo de cuenta",
+      "interaccion": "«Empezar» → /beginners-guide-to-business; los dos «Unirme ahora» → /account/login/create (medido: el carrito se queda en 0)",
+      "textos": "Elige tu punto de partida · Evalúa las membresías y los paquetes de clases · Guía de negocios para principiantes · Gratis · Membresía mensual · 39 €/mes · Membresía anual · 429 €/año — Recibe 1 mes gratis · Empezar · Unirme ahora",
+      "porQueFunciona": "671 px con tres tarjetas de 330 px separadas por 125 px de aire y sin borde, fondo ni radio: la separación la hace el hueco. Cada una lleva bloque de texto de 330×189 px y bloque de botón de 330×109 px. El H3 mide 39,92 px, menos que el H2 de las secciones. Receta: planes sin caja, aire en vez de filete. Defecto: los botones de 39 € y 429 € llevan a crear cuenta y el carrito se queda en 0."
+    },
+    {
+      "nombre": "Banda de suscripción",
+      "alturaPx": 579,
+      "fondo": "negro rgb(0,0,0) con foto a sangre de 1440×579 px (alt vacío, loading lazy, 198 KB)",
+      "contenido": "H3 blanco de 39,92 px en (43,3288) de 671×135 px y botón amarillo «Ver los programas» de 273×69 px en (43,3469), los dos alineados a la izquierda",
+      "medios": "1 foto de fondo a sangre de 1440×579 px",
+      "comportamiento": "entrada con la transición común de 600 ms; sin paralaje ni movimiento de la foto",
+      "interaccion": "«Ver los programas» → /programs (200, 1,5 MB)",
+      "textos": "Recibirás acceso ilimitado a todo nuestro conjunto de programas cuando te suscribas. · Ver los programas",
+      "porQueFunciona": "579 px de foto a sangre con dos piezas alineadas a x=43: H3 blanco de 39,92 px en 671×135 px y botón amarillo de 273×69 px. Una frase y una salida, nada más. Receta: la banda de una sola promesa funciona si el titular cabe en 135 px y el botón va debajo sin centrar. Defecto: usa el mismo H3 de 39,92 px que planes y testimonios, así que no se distingue de ellos."
+    },
+    {
+      "nombre": "Testimonios",
+      "alturaPx": 1663,
+      "fondo": "crema rgb(235,234,223) plano; las tres fotos son bloques de imagen, no fondos",
+      "contenido": "H3 de 39,92 px centrado en (43,3773) de 1354×45 px y tres testimonios escalonados en un mosaico de dos anchos: Shirley L. (nombre en 43,3933; cargo «Propietaria de una pequeña empresa» en 441,3908; foto de 671×430 px en 43,4117; cita de 671×47 px en 43,4460), Maddie (nombre en 953,4134; foto de 444×270 px en 953,4269; cita de 444 px en 953,4469) y Molly S. (nombre en 271,4655; cargo «Ejecutiva» en 555,4629; foto de 444×270 px en 271,4790; cita de 444 px en 271,4990). Cierra con «Sigue inspirándote con noticias, historias y consejos útiles» y botón negro de 330×69 px en (953,4891)",
+      "medios": "3 fotos de personas (671×430, 444×270 y 444×270 px) con alt descriptivo correcto",
+      "comportamiento": "cada pieza entra por separado con retardos de 452 a 460 ms; sin carrusel, sin desplazamiento y sin lightbox",
+      "interaccion": "«Noticias e historias de éxito» → /press (200, 172 KB); las fotos no son clicables",
+      "textos": "Testimonios de nuestros clientes · Shirley L. · Propietaria de una pequeña empresa · «Fue difícil para mí decidir cómo empezar mi propio negocio, pero Bloom Coaching me simplificó mucho el proceso con una guía paso a paso» · Molly S. · Ejecutiva · Maddie · Contable · Sigue inspirándote con noticias, historias y consejos útiles · Noticias e historias de éxito",
+      "porQueFunciona": "1.663 px, el 27 % del total, para tres citas en mosaico de dos anchos: la primera foto de 671×430 px con la cita a 671 px (95 caracteres por línea) y las otras dos de 444×270 px (63 caracteres). Ninguna comparte línea base y el botón negro de 330×69 px cae en (953,4891). Receta: escalonar en vertical para que se lea como columna. Defecto: el nombre del cliente pesa lo mismo que el título."
+    },
+    {
+      "nombre": "Cierre",
+      "alturaPx": 594,
+      "fondo": "negro rgb(0,0,0) con foto a sangre de 1440×594 px (natural del CDN a 1500w, cover, object-position 72,8% 54,4%, alt vacío)",
+      "contenido": "segundo H1 «Pongamos en marcha tu negocio» de 109,04 px en (214,5478) de 1012×204 px, subrayado dibujado de 120×128 px en (646,5567), línea «Te acompañaremos a cada paso del camino.» y botón amarillo «Únete ahora» de 330×69 px en (555,5758)",
+      "medios": "1 foto de fondo a sangre y 1 svg decorativo",
+      "comportamiento": "entrada con la transición común; la foto no se mueve",
+      "interaccion": "«Únete ahora» → /programs (200)",
+      "textos": "Pongamos en marcha tu negocio · Te acompañaremos a cada paso del camino. · Únete ahora",
+      "porQueFunciona": "594 px con el segundo H1 de 109,04 px en (214,5478), el mismo subrayado de 120×128 px en (646,5567) y un botón amarillo de 330×69 px a /programs. La foto se recorta con object-position 72,8 % 54,4 % para no tapar la cara. Receta: repetir el gesto del héroe para cerrar el círculo. Defecto: dos H1 del mismo tamaño con mensajes distintos dejan la página sin raíz."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 258,
+      "fondo": "crema rgb(235,234,223) plano, el mismo de las secciones claras",
+      "contenido": "«BLOOM COACHING» en la franja izquierda (x=43) con los enlaces Programas, Prensa y Contacto (x=1180) y «Asesoramiento personalizado para empresas»; tres iconos sociales de 40×40 px en x=1170, 1202 y 1234 a 6080 px; logo de Squarespace de 24×24 px",
+      "medios": "solo svg: 3 iconos sociales de 40×40 px y el logo de Squarespace de 24×24 px",
+      "comportamiento": "estático, sin animación propia",
+      "interaccion": "enlaces a /programs, /press y /contact (200) e iconos a facebook.com/squarespace, instagram.com/squarespace y linkedin.com/company/squarespace; no hay correo, teléfono ni formulario",
+      "textos": "BLOOM COACHING · Programas · Prensa · Contacto · Asesoramiento personalizado para empresas",
+      "porQueFunciona": "258 px en la misma crema de las secciones claras, con la marca a x=43, tres enlaces a x=1180 y tres iconos de 40×40 px en x=1.170, 1.202 y 1.234. «Asesoramiento personalizado para empresas» es lo único que explica el negocio. Receta: pie de dos franjas sin línea divisoria. Defecto: los iconos llevan a cuentas de Squarespace y no hay correo, teléfono ni formulario."
+    }
+  ],
+  "defectos": [
+    "Dos H1 en la misma página: el del héroe y el del cierre miden lo mismo (109,04 px) y dicen cosas distintas («Toma el control de tu negocio» y «Pongamos en marcha tu negocio»). La jerarquía además se salta: el manifiesto y los obstáculos son H2 (69,296 px), pero «Elige tu punto de partida», la banda de suscripción, «Testimonios de nuestros clientes» y hasta el nombre de cada cliente son H3 de 39,92 px: el nombre de una persona pesa lo mismo que el título de la sección.",
+    "Texto blanco sobre foto sin velo: medido por muestreo de píxeles de la captura, los enlaces de la cabecera dan 2,01:1 de mediana (1,83:1 en «Iniciar sesión» y 3,85:1 en el logo) y el H1 baja a 1,91:1 en el 10 % más claro de la foto que tiene detrás. Ningún tercio de la página lleva degradado ni capa oscura.",
+    "Cuatro de las nueve imágenes tienen alt vacío, y son justo las cuatro fotos de fondo de sección (héroe, obstáculos, suscripción y cierre).",
+    "Metadatos flojos: title «BLOOM COACHING», meta description vacía (\"\") y og:image null (medido); el og:title repite el nombre de la marca.",
+    "La compra no compra: los botones «Unirme ahora» de los planes de 39 €/mes y 429 €/año llevan a /account/login/create, no al carrito, y el contador del carrito se queda en 0 tras el clic físico. Para pagar hay que crear cuenta antes, y no se avisa en ninguna parte.",
+    "El precio real del producto está oculto: en el DOM existen «39,00 € Cada mes» y «429,00 € Cada año» con clase hide y tamaño 0×0; lo que se lee es texto plano («39 €/mes», «429 €/año — Recibe 1 mes gratis») que no está enlazado al producto.",
+    "«Iniciar sesión» tiene href=\"#\": sin JavaScript no lleva a ninguna parte (hay 3 anclas con href=\"#\" en la página). El destino real (/account/login) lo pone el JS.",
+    "El botón del menú móvil no expone estado: aria-expanded es null antes y después de abrir, y el foco no se gestiona. El panel tampoco se cierra con clic dentro (el clic cae sobre la propia capa) y solo responde a Escape.",
+    "En móvil el badge de la demo («Crea un sitio como este», 281×76 px en (98,757), fixed con z-index 2000) tapa casi por completo el CTA «Unirme ahora» del menú (210×64 px en (90,757)). Es un artefacto de la demo, pero deja el menú móvil sin su llamada a la acción.",
+    "Cabecera absolute en una página de 6167 px: pasados 104 px de scroll no queda navegación de ningún tipo (top −100 en y=100 y −4826 al final, medido). Volver al menú exige subir hasta arriba.",
+    "Sin formulario ni vía de contacto en la página: 0 formularios y 0 campos; el pie no tiene correo, teléfono ni dirección, solo «Asesoramiento personalizado para empresas» y tres enlaces. El contacto queda como una página aparte de 1,1 MB.",
+    "Los iconos sociales del pie apuntan a las cuentas de Squarespace (facebook.com/squarespace, instagram.com/squarespace, linkedin.com/company/squarespace), no a las de Bloom.",
+    "El mosaico de testimonios rompe la retícula sin motivo: tres fotos de dos anchos (671 y 444 px) en tres alturas distintas (y=4117, 4269 y 4790) que no comparten línea base; en 390 px la sección ocupa 1798 px.",
+    "Peso alto para lo que hace: 2.487 KB (955 KB de JavaScript, 1.139 KB de imágenes) para una página sin vídeo, sin carruseles y con un único tipo de animación (transiciones de entrada), con 0 @keyframes.",
+    "prefers-reduced-motion se cumple solo al cargar: con la preferencia emulada el reveal inicial no ocurre, pero al bajar se siguen disparando transiciones de 600 ms (medidas 2 en el tramo de 4400 px).",
+    "Las fuentes no están todas a la vista: 25 @font-face de Raleway declaradas con solo 3 woff2 descargados, y la del cuerpo (miller-display, 387 elementos) no aparece en las hojas accesibles (12 hojas de otro origen no se pueden leer), así que no se puede comprobar que se sirva."
+  ],
+  "queNosFalta": [
+    "Titular por encima de nuestro máximo: el H1 mide 109,04 px (6,81 rem) con interlineado de 102,061 px, y nuestro generador corta en 6 rem. Además va en dos líneas centradas sobre una foto con object-fit cover, no como texto sobre color.",
+    "Subrayado dibujado a mano bajo una palabra del titular: svg de 120×128 px con trazo de 10,9 px en el color de acento, colocado en coordenadas absolutas del bloque y repetido en el cierre. Nuestro generador no tiene marcas gráficas sobre el texto.",
+    "Alternancia de fondos con foto por sección: cuatro secciones oscuras con foto (una de ellas en caja con 43 px de margen) intercaladas con cuatro planas de crema. Nuestro generador solo tiene reveal-up y marquee y no compone fondos fotográficos por sección.",
+    "Entradas escalonadas de verdad: transiciones de 0,6 s con retardos crecientes por elemento (0, 8, 16, 25, 33, 41, 49 ms en la cabecera; hasta ~500 ms en móvil) y desplazamientos distintos por tipo de bloque (241 px la imagen, 13,5 a 61,2 px los textos). Nuestro generador tiene 2 keyframes reveal-up sin escalonado por elemento.",
+    "Menú móvil a pantalla completa con bloqueo de scroll y cierre con Escape: capa fixed de 390×844 px con los enlaces en serif a 33,15 px y el CTA al pie. Nuestro generador no tiene menú móvil ni estados de teclado.",
+    "Planes con precio por tarjeta y CTA de producto que abre el flujo de cuenta (/account/login/create): nuestro generador no tiene precios, ni bloques de producto, ni flujo de compra.",
+    "Mosaico de testimonios de dos anchos (671 y 444 px) escalonado en vertical con nombre, cargo, foto y cita: nuestro generador solo hace rejillas regulares.",
+    "Cuatro columnas de beneficios de 309 px con H4 de 20,912 px bajo un titular centrado sobre foto: nuestro generador no tiene listas de cuatro columnas con titular sobre imagen."
+  ]
+}

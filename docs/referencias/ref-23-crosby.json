@@ -1,0 +1,387 @@
+{
+  "slug": "crosby",
+  "url": "https://crosby-fluid-demo-es.squarespace.com/",
+  "capturada": true,
+  "valoresMedidos": "Medido en vivo el 30-nov sobre la URL real de la plantilla, https://crosby-fluid-demo-es.squarespace.com/ , que es el documento al que apunta el iframe de la ficha en es.squarespace.com/plantillas/crosby-fluid-demo-es (el envoltorio tenía 2 iframes y un src a crosby-fluid-demo-es.squarespace.com/?nochrome=true). Se midió el dominio desnudo, sin el parámetro nochrome, para no perder partes del diseño. De squarespace.com NO se midió nada: ni la barra, ni el botón «Empezar con este diseño», ni el menú de plantillas. En el dominio desnudo queda un único resto de Squarespace, un enlace flotante fijo de 281×76 px en (1148, 813) que dice «Crea un sitio como este · Prueba gratuita. Acceso instantáneo.» con el logo de Squarespace, más un <img alt=\"Squarespace\"> de 24×24; los dos se excluyen de todas las cuentas de composición, medios y textos. No apareció ningún aviso de cookies ni capa de consentimiento (0 coincidencias visibles de [class*=cookie], [class*=consent] y [class*=truste]). Todo lo que sigue son valores medidos: 1440×900 para escritorio y 390×844 para móvil con Emulation.setDeviceMetricsOverride en la MISMA sesión, sin abrir un segundo navegador.",
+  "tipoDePagina": "tienda de plantas de interior y macetas (Crosby, plantilla de Squarespace 7.1 con editor Fluid Engine, versión española de la demo): una sola página de 5.473 px con seis bloques comerciales encadenados —héroe fotográfico a sangre, tres productos, banda de ambiente, diario con dos artículos, captación de correo y tarjeta de regalo— y un pie de 360 px. 10 imágenes, 0 vídeo, 0 canvas, 0 animaciones CSS",
+  "funcion": {
+    "informar": "Informa poco y muy concentrado: 6 titulares y 5 párrafos en 5.473 px. Lo que informa está todo en el héroe (un h1 de dos líneas a 64 px que dice qué vende: «Plantas y macetas / para el hogar») y en las tres fichas de producto, donde el nombre va a 35,2 px y el único dato es el precio implícito en el botón «Comprar». Los dos artículos del diario son el único texto de verdad: un h3 de 35,2 px y un párrafo de 19,2 px de dos líneas cada uno, 594 px de ancho. No hay ficha técnica, ni guía de cuidados, ni página de envíos en el cuerpo; todo eso vive en /our-story y /journal, fuera de esta página.",
+    "captar": "Capta con dos llamadas y ninguna a mitad de página: el botón «Comprar ahora» del héroe (292×63 px en (574, 543), fondo #a8a6a1, texto blanco, radio 0) y el campo de correo con su botón «Suscribirse» (288×72 px + 142×64 px) a 4.013 px. Entre uno y otro hay 3.470 px con tres botones «Comprar» de producto y dos «Leer más» que llevan fuera, no a convertir. La tarjeta de regalo cierra con un tercer botón grande (342×63 px) que también va a /shop. No hay popup, ni barra de descuento, ni temporizador, ni prueba social de ningún tipo.",
+    "mostrar": "Mostrar es el motor real de la página: 3 de las 6 secciones de contenido son fotografía a sangre (héroe 1440×900, banda 1440×594, fondo de la newsletter 1440×594) y otras dos son productos y tarjeta de regalo en caja. La fotografía manda porque es la que sostiene el tono: bodegones de plantas en macetas color hueso sobre fondo negro, iluminación de estudio, sin una sola persona. Seis de las diez imágenes son esas fotos; dos son GIF animados de 594×396 (2,07 MB y 2,54 MB) que hacen de vídeo de producto y son lo único que se mueve en toda la página.",
+    "vender": "Vende con un solo mecanismo y sin fricción: el botón. Los seis botones son cuadrados, planos, de un solo color y sin icono, y todos apuntan a /shop o a la ficha del producto. No hay precios escritos en la página (se ven en la ficha), ni comparativa, ni garantía, ni envío gratis, ni reseñas: la confianza la pone la fotografía, no el texto. La tarjeta de regalo es el único producto argumentado, con cuatro líneas de texto a 19,2 px («Las plantas son obsequios tan considerados como las flores y duran mucho más…»).",
+    "peso": "El reparto medido es: mostrar 45 %, vender 25 %, captar 18 %, informar 12 %. Es un escaparate, no un folleto: 5.473 px (6,1 pantallas a 900 px), 6 titulares, 5 párrafos de 1–4 líneas y 6 botones. De los 5.473 px, 2.088 son fotografía a sangre y 1.060 son fichas de producto; el texto ocupa menos de 250 px de alto en total. La página no tiene ni un desplegable, ni una pestaña, ni un carrusel: nada que esconda o dosifique contenido."
+  },
+  "textos": {
+    "titular": "Plantas y macetas / para el hogar",
+    "gancho": "El titular es un h1 de 64 px en Orpheus Pro, dos líneas centradas de 1.200 px de ancho en (120, 360), sobre la foto a sangre. Dice el qué y el para quién en seis palabras y no promete nada: ni precio, ni envío, ni «descubre». Lo que hace el trabajo de gancho no es el texto sino la imagen detrás —un bodegón de siete plantas en macetas de color hueso sobre fondo negro, iluminado como un anuncio de perfume— y el contraste tan bajo entre el texto y la foto oscura. El contenido textual del h1 está partido en dos <span> sin espacio entre ellos: el textContent medido es «Plantas y macetaspara el hogar», así que un lector de pantalla lee «macetaspara» de corrido. El resto de titulares siguen el mismo registro de frases cortas y sin verbo de venta: «Favoritos de los fans», «El diario», «¿Estás buscando flores?», «¿En busca de suculentas?», «Crecen tan rápido.», «Un regalo verde».",
+    "cta": [
+      "Comprar ahora",
+      "Comprar",
+      "Comprar",
+      "Comprar",
+      "Leer más",
+      "Leer más",
+      "Suscribirse",
+      "Comprar tarjeta de regalo",
+      "Tienda",
+      "Nuestra historia",
+      "Diario",
+      "Contacto"
+    ],
+    "pruebaSocial": "No hay ninguna, y el hueco se nota: cero testimonios, cero estrellas, cero número de clientes, cero logos, cero «visto en». Lo más parecido es el rótulo «Favoritos de los fans» que titula la rejilla de tres productos —una afirmación de popularidad sin una sola prueba detrás— y el contador del carrito, que arranca en «0» y es visible en la cabecera con aria-label «0 artículos en el carrito». La autoridad la pone la propia plataforma: el pie dice «Hecho con Squarespace» con enlace a squarespace.com, y hay un enlace flotante de Squarespace en la esquina inferior derecha.",
+    "cierre": "Cierra en tres tiempos. Primero la banda de la newsletter (594 px, fondo fotográfico a sangre): h2 «Crecen tan rápido.» a 35,2 px, entradilla «No te pierdas nada. Regístrate para recibir noticias y actualizaciones.» y una única línea de formulario con el campo de correo y el botón «Suscribirse» en el mismo gris que todo lo demás. Después la sección de tarjeta de regalo (841 px, panel #a8a6a1): foto de 544×651 px a la izquierda, h2 «Un regalo verde» a 44,8 px, el único párrafo largo de la página (123 px de alto) y el botón blanco «Comprar tarjeta de regalo». Y al final el pie de 360 px en #38383b: «Crosby» a 35,2 px, «Hecho con Squarespace» subrayado, tres iconos sociales de 20×20 y dos columnas de enlaces con subrayado (Tienda, Nuestra historia, Diario, Contacto). No hay cierre comercial: ni condiciones, ni envíos, ni medios de pago, ni teléfono, ni dirección."
+  },
+  "sectores": [
+    "comercio",
+    "neutro"
+  ],
+  "sectoresMotivo": "El negocio es comercio minorista puro —plantas de interior y macetas con carrito, ficha de producto y tarjeta de regalo— y la estructura lo delata: rejilla de producto con botón por tarjeta, banda de marca y captación de correo, cero contenido de servicio. Pero el esqueleto sirve para cualquier tienda pequeña de objeto fotogénico (cerámica, velas, café de especialidad, perfumería de autor) y la paleta no tiene nada de verde: negro #000000, carbón #38383b y un greige #a8a6a1, con blanco solo en los botones. Ni una hoja de color, ni un icono botánico. Por eso entra también en «neutro»: lo único que dice «planta» es la fotografía, y cambiando las diez imágenes la misma página vende zapatillas o joyas. No es «hostelería» (no hay carta, ni reserva, ni horario) ni «despacho» (no hay casos ni equipo).",
+  "composicion": {
+    "secciones": [
+      "Cabecera: 1440×102 px fija, transparente sobre la foto del héroe, con la marca «Crosby» a la izquierda en (58, 32) a 19 px de Orpheus, los cuatro enlaces del menú centrados (Tienda 52 px en x538, Nuestra historia 118 en x616, Diario 48 en x760, Contacto 69 en x834, todos a 19,2 px) y a la derecha tres iconos sociales de 20×20 en x1203/1248/1294 con 45 px entre ellos más el icono de carrito con el «0» en (1343, 39)",
+      "Héroe: 1440×900 px a sangre con foto de bodegón y velo negro del propio fondo (#000000), padding-top 102,391 px para despejar la cabecera. Un solo bloque de 1.200 px centrado: h1 a 64 px/78,848 px en dos líneas (1.200×158 px en (120, 360)) y botón de 292×63 px en (574, 543), fondo #a8a6a1 sin radio",
+      "Favoritos de los fans: 1440×1.060 px sobre #38383b. El titular es un <p> de 44,8 px (1.200×72 px en (120, 995)) y debajo una rejilla de 3 columnas de 386,66 px con 20 px de hueco en x120/527/933: foto de 387×517 px, nombre a 35,2 px (46 px de alto, salvo el segundo, que ocupa dos líneas y 91 px) y botón «Comprar» de 130×58 px centrado. Las tres tarjetas miden 682, 728 y 682 px de alto porque el botón va debajo del título y no alineado con el de las otras dos",
+      "Banda de ambiente: 1440×594 px con una foto a sangre (Header_04_008-copy.jpg, servida a 1500w) y ni un carácter encima. Es la sección más barata y la que más pesa en el ritmo: separa la rejilla de producto del diario sin decir nada",
+      "El diario: 1440×1.123 px sobre el panel greige #a8a6a1. h2 «El diario» a 44,8 px centrado (1.200×58 px en (120, 2698)), dos GIF de 594×394 px en (120, 2845) y (726, 2845) con 12 px de hueco, h3 a 35,2 px en (120, 3287) y (726, 3287), párrafo de 594×61 px a 19,2 px en y3366 y botón blanco «Leer más» de 191×63 px centrado en cada columna en y3471",
+      "Newsletter: 1440×594 px con foto de textura a sangre y una columna de 848 px centrada. h2 «Crecen tan rápido.» a 35,2 px en (296, 3796), entradilla a 19,2 px en y3854, campo de correo de 288×72 px en (576, 3925) y botón «Suscribirse» de 142×64 px debajo, en (649, 4013)",
+      "Un regalo verde: 1440×841 px sobre #a8a6a1 en dos columnas. Izquierda foto de 544×651 px en (120, 4366); derecha bloque de 494 px en x776: h2 a 44,8 px en y4550 (494×58 px), párrafo de 494×123 px a 19,2 px en y4624 y botón blanco de 342×63 px en y4771",
+      "Pie: 1440×360 px sobre #38383b. A la izquierda «Crosby» como h3 de 35,2 px en (120, 5201), debajo «Hecho con Squarespace» a 19,2 px con el enlace subrayado en y5280 y los tres iconos sociales de 20×20 con 12 px de hueco en y5359. A la derecha dos columnas de enlaces a 19,2 px subrayados en x978 (Tienda 5201, Nuestra historia 5232) y x1180 (Diario 5201, Contacto 5232)"
+    ],
+    "rasgos": [
+      "Tres únicos colores de fondo en toda la página y todos planos: #000000 (héroe y banda), #38383b (productos y pie) y #a8a6a1 (diario y tarjeta de regalo). No hay un solo degradado de diseño, ni sombra, ni radio: los seis botones tienen border-radius 0 px y ninguna tarjeta tiene borde. La jerarquía se hace alternando el panel de fondo, no cambiando el color del texto, que es blanco en las seis secciones",
+      "La fotografía va a sangre o no va: las tres bandas de 900, 594 y 594 px ocupan el 100 % del ancho y no llevan márgenes, mientras que el producto y la tarjeta de regalo van en caja con 120 px de margen. La rejilla del editor Fluid Engine tiene 26 columnas medidas (2 de 109,062 px en los bordes y 24 de 39,453 px dentro, gap 11 px), de modo que el contenido útil siempre mide 1.200 px en x120–1320",
+      "El tipo lo hace todo y el color no ayuda: Orpheus Pro (serif de display) en los seis titulares y en los botones, Adobe Garamond Pro en el texto. Ni una mayúscula, ni una versalita, ni un tracking abierto: los titulares van con letter-spacing normal y los enlaces del pie con subrayado clásico. La página entera se lee como una revista, no como una tienda",
+      "Los dos GIF son el sustituto barato del vídeo: 594×394 px cada uno, GIF89a con extensión de bucle NETSCAPE y 98 fotogramas, 2.073.425 y 2.541.357 bytes. Van en caja, con 12 px de separación, y son lo único que se mueve solo en los 5.473 px. Al lado, el mismo bodegón que la foto del héroe pero en movimiento",
+      "No hay prácticamente chrome de interfaz: sin breadcrumbs, sin filtros, sin etiquetas de «nuevo», sin descuentos tachados, sin selector de cantidad. El carrito es un icono de 25×25 px con un número. Todo lo que no es foto o titular se ha quitado"
+    ],
+    "ritmo": "Cadencia corta y alterna: 102 → 900 → 1.060 → 594 → 1.123 → 594 → 841 → 360 sobre 5.473 px (6,1 pantallas a 900 px). Los fondos se alternan negro / carbón / negro / greige / negro / greige / carbón, de modo que nunca hay dos bandas del mismo color seguidas. El patrón es siempre el mismo: banda visual, banda de texto, banda visual. Las tres bandas fotográficas (900, 594 y 594) suman 2.088 px, el 38 % del documento. En móvil la página sube a 6.729 px porque la rejilla de producto pasa de tres columnas a una (2.171 px para tres fichas) y el diario apila los dos artículos (1.348 px)."
+  },
+  "reticula": {
+    "columnas": 3,
+    "margenPx": 120,
+    "medidaCh": 62,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "Orpheus Pro (serif de display) para los seis titulares, los botones y los enlaces de la cabecera y el pie: 4 @font-face declaradas y las 4 en estado «loaded» en document.fonts (400 normal, 400 italic, 500, 700). Servida desde Typekit (use.typekit.net) con un único enlace de hoja de estilos y preconnect a p.typekit.net",
+      "Adobe Garamond Pro para todo el texto corrido y para los enlaces de los menús: 5 @font-face (400, 700, 400 italic, 700 italic) todas «loaded». Es el 87 % de los elementos con texto (228 de 261) y aparece a 19,2 px en el cuerpo, 23,04 px en un nivel intermedio y 54 px en los enlaces del menú móvil",
+      "Clarkson aparece en el CSS de Squarespace, no en la plantilla: se aplica a 4 elementos del chrome de la plataforma (el aviso «Bloque de newsletter» a 12 px y el rótulo «Crea un sitio como este» del badge a 14 y 11 px) y no tiene ni una @font-face propia, así que cae al Helvetica del sistema. No la usa ninguna parte del diseño"
+    ],
+    "tamanosPx": [
+      64,
+      46.384,
+      44.8,
+      35.2,
+      33.15,
+      23.04,
+      19.2,
+      17.6,
+      16,
+      14.272,
+      12,
+      11
+    ],
+    "razonDeEscala": 1.27,
+    "pesos": [
+      400,
+      500,
+      700
+    ],
+    "tracking": "Normal en todo, que en esta plantilla es una decisión y no un olvido: ni los titulares de 64 px ni los de 44,8 px llevan letter-spacing, y los botones van a 17,6 px con 0,704 px (0,04 em) de tracking, el único positivo de la página. Los enlaces del menú móvil, a 33,15 px, van con tracking normal y color blanco. Los pesos están repartidos por función: 400 en cuerpo, titulares y párrafos; 500 en botones y en la marca «Crosby» de la cabecera; 700 no aparece en ningún elemento visible y solo está declarado en las caras de Typekit. El interlineado es el rasgo fuerte: 1,23 en el h1 (78,848/64), 1,30 en los h2 de 35,2 px (45,73/35,2), 1,60 en el cuerpo (30,72/19,2) y 1,33 en los h3 (46,9/35,2).",
+    "nota": "Dos familias, tres pesos y doce tamaños, pero solo cuatro decisiones reales: 64 px para el h1, 44,8 px para los titulares que quieren sonar a cabecera de revista («El diario», «Un regalo verde», «Favoritos de los fans»), 35,2 px para los titulares de contenido y 19,2 px para todo el cuerpo. El escalón de 23,04 px existe pero se usa 8 veces y no se ve. Todos los tamaños son fluidos por debajo de 1.200 px sin media query: el h1 baja de 64 a 46,384 px en 390 px de ancho y los h2 de 35,2 a ~25,5 px. Lo flojo es que el nivel de 44,8 px se aplica a un <p> («Favoritos de los fans») y a dos h2, así que la escala no coincide con la jerarquía semántica."
+  },
+  "color": {
+    "fondo": "#000000 en el héroe y en la banda del diario (--section-background de esas dos secciones) · #38383b en la rejilla de producto y en el pie (el color de página declarado en --siteBackgroundColor, hsla(240, 2,6 %, 22,5 %)) · #a8a6a1 en el diario y en la tarjeta de regalo · #ffffff sólo en los dos botones de la página que son blancos («Leer más» ×2 y «Comprar tarjeta de regalo»)",
+    "tinta": "#ffffff en el 100 % del texto de la página, sobre los tres fondos, sin ninguna excepción medida · el blanco sobre #a8a6a1 da un contraste de 2,1:1 y el blanco sobre #38383b de 11:1, así que la mitad de los párrafos de la página («El diario» y «Un regalo verde») no llegan a AA",
+    "acentos": [
+      "#a8a6a1 (hsla(42,86, 3,87 %, 64,51 %)) es el único acento y hace cinco trabajos a la vez: fondo de dos secciones, fondo de los cuatro botones principales, color del texto de los botones blancos, color de la marca del carrito y color del enlace «Hecho con Squarespace»",
+      "#a8a6a1 es también --accent-hsl, --safeLightAccent-hsl y --safeDarkAccent-hsl: el tema tiene un solo acento, sin variante clara ni oscura",
+      "Los tres iconos sociales son SVG en blanco puro y el contador del carrito hereda el blanco; no hay ningún color de estado (ni error, ni éxito, ni foco) propio de la plantilla"
+    ],
+    "neutros": "Tres pasos planos y muy separados: negro #000000, carbón #38383b y greige #a8a6a1, con el blanco sólo como tinta y como fondo de tres botones. No hay grises intermedios de fondo ni de texto: el texto secundario es el mismo blanco que el primario, y la jerarquía se resuelve con tamaño y posición, nunca con opacidad. Todo declarado en variables de Squarespace (--siteBackgroundColor, --headingLargeColor, --headingMediumColor, --paragraphMediumColor, --primaryButtonBackgroundColor, --accent-hsl) y ninguna @media (prefers-color-scheme).",
+    "estrategia": "Monocromo de estudio: la página es un expositor negro y gris cálido donde sólo entra color por la fotografía —verdes apagados de hoja, rosas y huesos de las macetas—, y ni siquiera ahí se fuerza: las fotos están hechas sobre fondo negro para fundirse con la banda. El único contraste fuerte de la página es el icono de Instagram azul del chrome de Squarespace, que rompe la paleta. Al invertir el orden de las bandas la página respira sin cambiar un solo color de marca."
+  },
+  "detalle": [
+    "La cabecera es la única pieza con comportamiento propio de toda la plantilla. Al cargar: position fixed, 1440×102 px, background rgba(0,0,0,0) (transparente sobre la foto) y padding-top 0. Al bajar: recibe la clase .shrink, el padding baja de 102,391 a 97 px (medido 84 px en móvil) y el fondo pasa a rgb(0,0,0). Si se sigue bajando se oculta con transform: matrix(1,0,0,1,0,-97) —medido −56,2 px a scrollY 100, −96,6 px a 588 y −97 px estable a partir de ahí— y vuelve con la misma transición al subir. La transición declarada es «background 300ms ease-in-out, padding 140ms ease-in-out, transform 140ms ease-in-out 140ms»: el transform lleva 140 ms de retardo para que primero se encoja y después se esconda",
+    "El truco del que cuelga el héroe: la sección tiene padding-top 102,391 px, exactamente la altura de la cabecera, para que el h1 y el botón no queden debajo de la barra. La foto no lleva velo ni degradado: es oscura de origen (filtro none, opacidad 1) y el contraste del texto sale de la propia foto, con object-position 54,0012 % 57,6538 %",
+    "Los dos GIF del diario son lo único que se mueve de verdad y sin interacción: GIF89a de 2.073.425 y 2.541.357 bytes, con extensión de bucle NETSCAPE2.0 y 98 extensiones de control gráfico (98 fotogramas) cada uno. Medido en vivo: cuatro capturas del viewport separadas 900 ms en esa sección dan cuatro hashes distintos, con y sin prefers-reduced-motion emulado",
+    "La carga diferida se ve: 9 de las 10 imágenes llevan loading=\"lazy\" (sólo la del héroe es eager) y las que entran lo hacen con una transición de opacity 0,3 s ease declarada en el propio IMG (medida: transition-property opacity, 0.3s, ease). Los GIF no tienen ni póster ni respaldo en vídeo, así que hasta que cargan dejan un hueco negro",
+    "El formulario de la newsletter es un único <form method=post> con action a la propia URL y un solo campo: <input type=email name=email id=email-yui_3_17_2_1_1558652237178_10054-field> de 288×72 px, con placeholder «Correo electrónico» y sin atributo required. No tiene etiqueta visible: la única <label> existente está asociada por for/id pero se pinta fuera del flujo (va envuelta como texto oculto), así que el campo depende del placeholder. La sección arrastra además un <div class=\"sqs-blockStatus-box-title\"> que dice «Bloque de newsletter» y un aviso de editor («Este formulario de suscripción a la newsletter necesita una opción de almacenamiento…»): están en el DOM pero medidos con display block y altura 0, no se ven",
+    "Los iconos sociales no son de la plantilla: son SVG en línea (18 <svg> en el documento) de squarespace.com, con color de relleno blanco y una transición de background-color y opacity de 0,17 s ease-in-out. Los tres apuntan a instagram.com/squarespace, facebook.com/squarespace y twitter.com/squarespace, no a perfiles de Crosby",
+    "La rejilla del editor es una rejilla CSS de verdad: grid-template-columns con 26 pistas (109,062px 39,4531px ×24 109,062px) y gap 11 px, y 8 filas de 25,7969 px en el héroe. Por eso los bloques se pueden colocar en cualquier punto de la retícula con coordenadas enteras, y por eso los márgenes laterales no son padding sino las dos pistas anchas",
+    "El `tweak-fixed-header-style-scroll-back` y el `tweak-transparent-header` del <body> son los dos interruptores que activan el comportamiento de la cabecera; el resto de los 200 y pico tweaks del body son de blog, portfolio, eventos y tienda y no tienen efecto en esta página. El body también declara `tweak-global-animations-animation-type-none`, que es la razón medida de que la página no tenga ni una animación de entrada",
+    "Foco y teclado: hay un enlace «Saltar al contenido» de 187×55 px colocado en x −14987 que entra al tabular con opacity 0,1 s linear, y el menú móvil se abre y se cierra con el botón, no con el teclado (el botón no lleva aria-expanded). Los estilos de :focus-visible no están redefinidos por la plantilla: se queda el outline por defecto del navegador",
+    "Peso medido: 75 recursos y 1.832 KB de transferencia, de los cuales 1.184 KB son JavaScript (253 KB de common-*.js, 241 KB de common-vendors, 187 KB de commerce y 69 KB de common-vendors-stable) y sólo 183 KB de imágenes según PerformanceResourceTiming. Los dos GIF (4,6 MB reales) no aparecen en esa cuenta porque el CDN no envía Timing-Allow-Origin y transferSize queda a 0: el peso real de la página pasa de 6,4 MB",
+    "Los metadatos están a medias: <title>Crosby</title>, lang es-ES, canonical correcto, og:type website, og:title «Crosby», twitter:card summary, favicon por defecto de Squarespace y un JSON-LD mínimo de tipo WebSite con url y name. Faltan meta description (vacía), og:description, og:image, y no hay Organization, ni Product, ni BreadcrumbList"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 10,
+      "aSangre": 3,
+      "enCaja": 7,
+      "porSeccion": {
+        "cabecera": 0,
+        "heroe": 1,
+        "favoritos": 3,
+        "banda": 1,
+        "diario": 2,
+        "newsletter": 1,
+        "tarjetaRegalo": 1,
+        "pie": 0
+      },
+      "proporciones": [
+        "héroe: 1440×900 px (1,60) a sangre, archivo de 1440×960 servido a 1500w y mostrado a 900 de alto: se recorta un 6 % por abajo. object-fit cover, object-position 54 % 57,65 %",
+        "productos: tres de 387×517 px (0,75) en caja; los archivos son 466×621, 466×622 y 466×700, es decir el tercero tiene otra proporción (0,67 frente a 0,75) y se recorta distinto que los otros dos",
+        "banda: 1440×594 px (2,42) a sangre, archivo 1440×960 (1,50): recorte vertical del 38 %, el más agresivo de la página",
+        "diario: dos GIF de 594×394 px (1,51) en caja, archivos de 594×396 (1,50). Los dos son bodegones en movimiento de una flor y una suculenta sobre fondo negro",
+        "newsletter: 1440×594 px (2,42) a sangre como fondo de sección, archivo 1440×960",
+        "tarjeta de regalo: 544×651 px (0,84) en caja, archivo 544×696 (0,78), con el texto «GIFT CARD» quemado en la propia imagen",
+        "la décima imagen es el logo de Squarespace de 24×24 px del badge flotante: no es del diseño y se excluye"
+      ],
+      "tratamiento": "Fotografía de estudio propia servida por el CDN de Squarespace (images.squarespace-cdn.com) con srcset de 100w a 1500w y atributo sizes con la fórmula de columnas de la plantilla, sin archivos locales. Dirección de arte coherente y muy cerrada: bodegones de plantas en macetas de color hueso sobre fondo negro, luz lateral cálida, sin personas y sin fondo de color. Nueve de las diez imágenes tienen alt=\"\" (sólo el logo de Squarespace lleva alt), así que el contenido visual no se describe en ningún sitio. Todas con width y height calculados por el componente y 9 de 10 con loading=\"lazy\". El CDN sirve JPEG en todos los casos (no hay WebP ni AVIF en las peticiones), con el parámetro format=1500w o format=500w según el ancho pedido",
+      "lazy": true
+    },
+    "canvas": {
+      "total": 0,
+      "contexto": "ninguno",
+      "tamanoCss": "0",
+      "donde": "no hay ni un canvas ni un elemento .sqs-shader en toda la página; el único movimiento de imagen lo producen dos GIF animados",
+      "animacion": "no aplica",
+      "interaccion": "no aplica",
+      "accesible": "no aplica"
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "navegación de página completa, sin anclas ni sección activa",
+      "donde": "Cuatro enlaces en la cabecera (Tienda, Nuestra historia, Diario, Contacto) repetidos en el menú móvil y en el pie",
+      "detalle": "Los 44 <a> del documento apuntan a rutas reales del sitio: /shop, /our-story, /journal, /contact-us, /cart y las fichas /shop/p/pencil-plant, /shop/p/alocasia y /shop/p/lily. Cero href=\"#\" y cero anclas internas (la única que empieza por # es el «Saltar al contenido» → #page). Clic físico medido en «Tienda» de la cabecera: de / a /shop con title «Tienda — Crosby». La navegación no tiene estado activo: 0 elementos con aria-current en todo el documento y ningún cambio de color, peso o subrayado en el enlace de la sección actual",
+      "accesible": "Hay enlace de salto y cuatro <nav>; los enlaces no llevan aria-label pero sí texto. El menú móvil no expone aria-expanded ni aria-controls en el botón (medidos null en los dos botones burger): sólo cambia dos <span class=\"visually-hidden\"> con «Abrir menú» y «Cerrar menú»"
+    },
+    {
+      "tipo": "botones de compra: seis, todos navegan, uno de los «Leer más» está muerto",
+      "donde": "Héroe (292×63 px), tres fichas de producto (130×58 px), dos «Leer más» (191×63 px) y la tarjeta de regalo (342×63 px)",
+      "detalle": "Clic físico con clic en el centro y comprobación de elementFromPoint (los seis con «punto limpio», es decir el botón era el elemento superior). Resultados medidos: «Comprar ahora» → /shop (Tienda — Crosby); «Comprar» 1 → /shop/p/pencil-plant (Cactus lápiz — Crosby); «Comprar» 2 → /shop/p/alocasia (Alocasia — Crosby); «Comprar tarjeta de regalo» → /shop; icono de carrito → /cart; logo → /. Y el fallo: el primer «Leer más» apunta a /journal/is-it-flowers-youre-after-sepwr, que devuelve HTTP 404 y renderiza «No pudimos encontrar la página que buscabas» — clic físico verificado. El segundo «Leer más» (/journal) sí funciona. Ningún botón abre modal, añade al carrito desde la página ni cambia de estado",
+      "accesible": "Son <a> con href, así que funcionan con teclado y con lector de pantalla; el foco se queda en el outline por defecto del navegador porque la plantilla no redefine :focus-visible"
+    },
+    {
+      "tipo": "formulario de newsletter de una línea, sin respuesta visible",
+      "donde": "Sección de 594 px, campo de 288×72 px en (576, 3925) y botón de 142×64 px en (649, 4013)",
+      "detalle": "Un solo campo <input type=email> sin required y un <button type=submit>. Clic físico en «Suscribirse» con el campo vacío: no aparece ningún aviso, ni nativo ni propio, y la página no cambia. Después de escribir «prueba@ejemplo.com» con Input.insertText y volver a pulsar: el campo se vacía y la URL sigue en / —no hay mensaje de confirmación visible ni cambio de sección—. El action del form es la propia URL con method=post, así que la suscripción no llega a ningún servicio configurado (Squarespace lo marca en el editor con «necesita una opción de almacenamiento», texto que existe en el DOM pero no se ve)",
+      "accesible": "El campo tiene <label for> asociada y type=email correcto; el botón no tiene etiqueta accesible propia pero su texto «Suscribirse» sirve. Al no haber región aria-live, cualquier respuesta sería invisible para un lector de pantalla"
+    },
+    {
+      "tipo": "menú móvil a pantalla completa (cortina), con clic físico",
+      "donde": "Botón burger de 47×37 px en (23, 23) a 390 px de ancho; capa .header-menu de 390×844 px",
+      "detalle": "Cerrado: .header-menu con display flex, visibility hidden y opacity 0. Clic físico en (46, 41): la capa pasa a 390×844 px con el fondo #38383b (.header-menu-bg theme-bg--primary), los cuatro enlaces alineados al centro a 33,15 px en Adobe Garamond Pro blanco (Tienda 57 px de alto en y312, Nuestra historia en y368, Diario en y425, Contacto en y481) y el body toma overflow hidden, así que la rueda no mueve la página (medido: scrollY 0 tras un evento de rueda de 300 px). La transición declarada es «visibility 0.6s cubic-bezier(0.4,0,0.2,1), opacity 0.4s cubic-bezier(0.4,0,0.2,1)». Cierra con Escape (medido: visibility hidden, opacity 0) y con un segundo clic en el mismo punto (medido). No hay animación por elemento: los cuatro enlaces aparecen juntos con el fundido de la capa",
+      "accesible": "Mal: el botón no tiene aria-expanded, ni aria-controls, ni aria-label (los tres medidos null), y el foco se queda en el burger al abrir. A favor: el menú sí bloquea el scroll de debajo y se cierra con Escape"
+    },
+    {
+      "tipo": "hover: declarado en el CSS, no confirmado en vivo",
+      "donde": "Botones, enlaces de menú y los tres iconos sociales",
+      "detalle": "Chromium headless devuelve matchMedia('(hover: hover)') false y no se puede disparar. Declarado y leído del CSS: .sqs-block-button-element:hover { background-color: var(--list-section-simple-button-background-color); color: var(--list-section-simple-button-text-color) } — y las variables medidas valen hsla(42,86,3,87 %,64,51 %) y blanco, exactamente los mismos valores que el estado normal, así que el hover de los botones no produce ningún cambio visible. .header-menu-nav-item:hover a { opacity: 0.9 } (sólo en el menú móvil), .header-nav-folder-item a:hover::after { transform: scaleX(1) } (sólo para desplegables, que esta página no tiene) y los iconos sociales con una transición de background-color y opacity de 0.17 s. Los enlaces de la cabecera no tienen regla :hover propia",
+      "accesible": "No aplica: ningún hover es la única vía a nada"
+    },
+    {
+      "tipo": "lo que no hay",
+      "donde": "Toda la página",
+      "detalle": "Cero carruseles, cero lightbox, cero galería ampliable (las fotos de producto y los GIF no abren nada), cero acordeones, cero pestañas, cero contadores animados, cero popups, cero chat, cero buscador visible y cero vídeo. En 5.473 px el usuario sólo puede hacer tres cosas: pulsar un botón que navega, escribir en un campo o abrir el menú en móvil"
+    }
+  ],
+  "movimiento": {
+    "tipo": "prácticamente ninguno: 0 animaciones CSS al cargar en toda la página, ni un @keyframes en uso y ningún reveal por scroll. Lo único que se mueve es la cabecera (una transición de tres propiedades al bajar y subir), los dos GIF animados del diario y el fundido de 0,3 s de las imágenes con carga diferida",
+    "libreria": "ninguna de animación: window.gsap, ScrollTrigger, Lenis, Swiper, THREE, motion, ScrollMagic y LocomotiveScroll son todos false. Lo que sí hay es el núcleo de Squarespace (window.Squarespace, YUI, ImageLoader) y 22 <script> de la plataforma, de los que 1.184 KB son JavaScript (253 KB common-*.js, 241 KB common-vendors, 187 KB commerce, 69 KB common-vendors-stable, 49 KB del componente de newsletter)",
+    "reducedMotion": false,
+    "donde": "El CSS declara 11 bloques @media (prefers-reduced-motion: reduce) en las dos hojas de la plataforma (site.css 2, static.css 1 más los que van dentro de componentes) y ninguno toca un elemento de esta plantilla: cubren el acordeón, los formularios de envío, los curso-item, el panel de filtros de producto y .background-image-fx. Verificado en vivo con Emulation.setEmulatedMedia: matchMedia devuelve true y la cabecera sigue con su transición declarada (background 0.3s, padding 0.14s, transform 0.14s) y sigue ocultándose al bajar (medido: transform matrix(1,0,0,1,0,-80,59) y clase .shrink). Los GIF siguen reproduciéndose: cuatro capturas separadas 900 ms dan cuatro hashes distintos también con reduce",
+    "efectos": [
+      {
+        "que": "cabecera que se encoje y se esconde al bajar (y vuelve al subir)",
+        "disparo": "scroll; la clase .shrink la pone el JS de Squarespace y el transform lo aplica la regla del tweak-fixed-header-style-scroll-back",
+        "propiedad": "background-color (transparente → #000000), padding (102,391 → 97 px) y transform (0 → translateY −97 px)",
+        "duracionMs": 300,
+        "curva": "ease-in-out en las tres; el transform lleva 140 ms de retardo para esperar al padding",
+        "retardoEntreMs": 140
+      },
+      {
+        "que": "menú móvil a pantalla completa",
+        "disparo": "clic en el burger; cambio de clase en el header",
+        "propiedad": "visibility (0,6 s) y opacity (0,4 s) de la capa, más transform en .header-menu-nav-list (0,6 s)",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "fundido de entrada de las imágenes con carga diferida",
+        "disparo": "carga del archivo (loading=lazy al acercarse el viewport)",
+        "propiedad": "opacity",
+        "duracionMs": 300,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "dos GIF animados en bucle infinito (98 fotogramas cada uno)",
+        "disparo": "carga de la página, sin interacción; extensión NETSCAPE2.0 de bucle",
+        "propiedad": "el contenido del GIF (no es una animación CSS: no aparece en getAnimations)",
+        "duracionMs": "indefinido (bucle)",
+        "curva": "no aplica",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "iconos sociales y buns del burger",
+        "disparo": "hover (no confirmado en vivo) y cambio de estado al abrir el menú",
+        "propiedad": "background-color y opacity en los iconos; transform y width en .top-bun y .bottom-bun",
+        "duracionMs": 170,
+        "curva": "ease-in-out en los iconos, cubic-bezier(0.2, 0.6, 0.3, 1) en las rayas del burger",
+        "retardoEntreMs": 0
+      }
+    ],
+    "reducedMotionDetalle": "Con prefers-reduced-motion: reduce emulado no cambia nada medible: document.getAnimations() sigue en 0 (en esta plantilla ya vale 0 sin reduce, porque el body trae tweak-global-animations-animation-type-none), la cabecera mantiene su transición de background 0.3s / padding 0.14s / transform 0.14s y se sigue ocultando al bajar, y los GIF siguen animando (4 hashes distintos en 4 capturas, con y sin reduce, en la misma sesión). Los 11 bloques @media (prefers-reduced-motion: reduce) del CSS no cubren ni la cabecera, ni el menú, ni las imágenes. Es la ficha con menos movimiento de la serie y, aun así, la única que no respeta la preferencia del usuario en lo poco que mueve",
+    "keyframesDeclarados": [
+      "En el documento sólo hay 1 @keyframes accesible a la API: `fonts-loading`, inyectado por Squarespace. Las otras 72 hojas de estilo son de otro origen y no se pueden leer por cssRules",
+      "Leídos del CSS servido: site.css declara 30 @keyframes y static.css 27. Los de la plantilla son tmpl-anim-fade-up, tmpl-anim-fade-scale-up, tmpl-anim-fade-stretch-up, tmpl-anim-clip-vertical-up y tmpl-anim-clip-horizontal-left (3 usos cada uno, animation-name) más underlineSlideIn/underlineSlideOut; el resto son de la plataforma (loading-indicator-*, plyr-*, gallery-image-enter-*, portfolio-index-background-image-mask--*, keyframes-spinner, shake-three, show-confirmation…) y están atados a componentes que esta página no usa: vídeo, galería, portfolio y formularios",
+      "Ninguno de los 57 se ejecuta en esta página: el body declara `tweak-global-animations-animation-type-none`, que es la variante del tema que apaga las cinco animaciones de entrada. Con animation-type-flex el mismo HTML animaría el subrayado de todos los enlaces"
+    ],
+    "transicionesClave": [
+      "#header → transition: background 0.3s ease-in-out, padding 0.14s ease-in-out, transform 0.14s ease-in-out 0.14s. Es la única transición de la página que se dispara con el scroll",
+      ".header-announcement-bar-wrapper → transition: padding 0.14s ease-in-out (la otra mitad del encogido)",
+      ".header-menu / .header-menu-nav-list → visibility 0.6s y transform 0.6s cubic-bezier(0.4,0,0.2,1), opacity 0.4s cubic-bezier(0.4,0,0.2,1)",
+      ".top-bun y .bottom-bun del burger → transform y width 0.25s cubic-bezier(0.2,0.6,0.3,1): las dos rayas se juntan en la X",
+      "los IMG con carga diferida → opacity 0.3s ease; el input de la newsletter → background y border 0.3s ease-out; los iconos sociales → background-color y opacity 0.17s ease-in-out"
+    ]
+  },
+  "navegacion": {
+    "posicion": "fixed, top 0, a sangre 1440×102 px al cargar (84 px en móvil), z-index 2, fondo transparente para dejar ver la foto del héroe. Se encoje a 97 px y se oculta al bajar. La marca está a la izquierda en (58, 32) y el menú va centrado, no pegado a la marca: los cuatro enlaces ocupan x538–903 con 26 px de separación y a la derecha quedan los iconos sociales y el carrito",
+    "alCargar": "visible en y0 con transform none, 102 px de alto, background rgba(0,0,0,0), sin sombra, sin desenfoque y sin animación de entrada: aparece ya compuesta sobre la foto. Es la única sección de la página que no tiene fondo propio; el fondo es la fotografía del héroe",
+    "alDeslizar": "medido a 0, 100, 600, 900, 1.500, 2.000, 2.736, 3.000, 3.700, 4.370, 5.000 y al final (5.473 solicitados = 4.573 reales, el máximo) y subiendo a 4.000, 2.000, 600, 100 y 0. Cambian tres cosas, todas a la vez: aparece la clase .shrink, el fondo pasa de transparente a #000000 y el padding-top baja de 102,391 a 97 px; y si se sigue bajando se va con transform translateY(−97 px), medido a medio camino en −56,2 px a scrollY 100 y estabilizado en −96,6/−97 px a partir de 588. Al subir vuelve en 0,14 s con 0,14 s de retardo, ya con fondo negro. Detalle medido: al volver al principio la barra se queda con fondo negro y 97 px, no recupera la transparencia en los 900 ms de espera. No hay blur, ni sombra, ni cambio de logo, ni de tamaño de letra en ningún punto",
+    "seccionActiva": "no existe: 0 elementos con aria-current en todo el documento y ningún cambio visual en el enlace de la sección en la que estás. Tampoco hay índice lateral, ni barra de progreso, ni migas. Como la página es de navegación completa (no anclas), cada enlace recarga el sitio y el subrayado del estado activo tampoco aparece en la página de destino medida",
+    "hover": "declarado, no confirmado en vivo: los enlaces de la cabecera no tienen regla :hover propia; el botón del menú móvil cambia el color de los enlaces a opacity 0,9 (.header-menu-nav-item:hover a) y los iconos sociales transicionan background-color y opacity en 0,17 s. Los cuatro <a> del menú de escritorio se quedan sin cambio alguno: pasar el ratón por «Tienda» no produce nada",
+    "movil": "a 390×844 la barra baja a 84 px y se reorganiza en una sola fila: burger de 47×37 px en (23, 23) con dos rayas de 35×1 px, marca «Crosby» centrada en x156 a 31 px de alto, y a la derecha el icono de carrito de 39×25 px con el «0». Los cuatro enlaces y los tres iconos sociales desaparecen. Al pulsar el burger con clic físico se abre una cortina de 390×844 px con fondo #38383b, los cuatro enlaces centrados a 33,15 px (57 px de alto cada fila, de y312 a y538) y visibility/opacity en 0,6/0,4 s cubic-bezier(0.4,0,0.2,1). Cierra con Escape y con un segundo clic; el body pasa a overflow hidden mientras está abierta. El botón no expone aria-expanded",
+    "cta": "la barra no lleva botón de acción: su único añadido comercial es el icono de carrito con el contador, de 25×25 px y 9 px de número. La acción vive en el héroe, 543 px más abajo (botón de 292×63 px centrado), así que en el primer pliegue el usuario ve marca, cuatro enlaces, tres iconos y carrito, y nada que vender",
+    "alturaPx": 102,
+    "fondo": "transparente al cargar; #000000 opaco en cuanto se hace scroll (primero rgba(0,0,0,0.58) en el tránsito medido a scrollY 100) y también al volver arriba tras haber bajado. En móvil, el fondo de la cortina es #38383b",
+    "ancho": "a sangre (1440 px de barra, 390 px en móvil) con el contenido en caja de 1.324 px: marca a la izquierda con 58 px de margen, menú centrado y bloque social más carrito a la derecha hasta x1382"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 102,
+      "fondo": "rgba(0, 0, 0, 0) al cargar (la foto del héroe se ve por debajo); #000000 en cuanto hay scroll. En móvil, 84 px y sin fondo propio",
+      "contenido": "fixed de 1440×102 px con padding 0. Marca «Crosby» en (58, 32) a 19 px/500 de Orpheus Pro (95×38 px), menú centrado con «Tienda» 52 px en x538, «Nuestra historia» 118 en x616, «Diario» 48 en x760 y «Contacto» 69 en x834, todos a 19,2 px/400 de Garamond con 26 px de separación. A la derecha, tres iconos sociales de 20×20 px en x1203, 1248 y 1294 (45 px entre ellos) y el carrito de 39×25 px en (1343, 39) con el contador «0» a 9 px",
+      "medios": "ninguno: ni logo en imagen ni iconos de la marca. La marca es texto y los tres iconos son SVG en línea de Squarespace (instagram-unauth, facebook-unauth, twitter-unauth), de 20×20 px y relleno blanco",
+      "comportamiento": "Sin animación de entrada. Al bajar recibe .shrink: fondo a #000000, padding de 102,391 a 97 px y, si se sigue bajando, transform translateY(−97 px) (medido −56,2 px a scrollY 100 y −96,6 px a 588). Vuelve al subir en 0,14 s con 0,14 s de retardo. Transición declarada: background 300 ms, padding 140 ms, transform 140 ms con 140 ms de retardo, todas ease-in-out",
+      "interaccion": "Cuatro enlaces a rutas reales (/shop, /our-story, /journal, /contact-us) que recargan el sitio, tres enlaces externos a las portadas de Instagram, Facebook y Twitter de Squarespace y el icono de carrito a /cart. Clic físico medido en «Tienda»: de / a /shop. Ningún enlace marca la sección activa (0 aria-current) y ninguno tiene hover propio",
+      "textos": "Crosby · Tienda · Nuestra historia · Diario · Contacto · 0 (carrito) · iconos con aria-label instagram-unauth, facebook-unauth y twitter-unauth",
+      "porQueFunciona": "La cabecera son 102 px transparentes sobre la foto que se encojen a 97 y se van con translateY(−97): medido −56,2 px a scrollY 100 y −96,6 a 588. Tres transiciones encadenadas —background 300 ms, padding 140 ms, transform 140 ms con 140 ms de retardo— para que primero encoja y después se esconda. Receta: encoger y después esconder, encadenado. Defecto: no recupera la transparencia y se queda negra."
+    },
+    {
+      "nombre": "Héroe",
+      "alturaPx": 900,
+      "fondo": "#000000 con una fotografía a sangre de 1440×900 px encima (bodegón de plantas en macetas hueso sobre fondo negro), object-fit cover y object-position 54 % 57,65 %. Sin velo, sin degradado y sin filtro: el contraste lo pone la foto",
+      "contenido": "Padding-top 102,391 px (la altura exacta de la cabecera) y un único bloque de 1.200 px centrado en x120. h1 «Plantas y macetas / para el hogar» a 64 px/78,848 px con tracking normal, en dos líneas de 1.200×158 px en (120, 360), color blanco y align center. Justo debajo, el botón «Comprar ahora» de 292×63 px en (574, 543): fondo #a8a6a1, texto blanco a 17,6 px/500 con 0,704 px de tracking, radio 0 y sin borde",
+      "medios": "1 fotografía a sangre de 1440×900 px (1,60) servida a 1500w desde el CDN de Squarespace con srcset de 100w a 1500w; el archivo es de 1440×960, así que se recorta un 6 % por abajo. alt vacío, loading eager (la única de la página que no es lazy)",
+      "comportamiento": "completamente estático: 0 animaciones sobre el h1, sobre el botón y sobre la foto al cargar (medido con tres fotogramas separados 300 ms: transform none, scale none y 0–1 animaciones en toda la página). La foto no tiene paralaje ni zoom al scroll: su transform se queda en none durante todo el recorrido. Lo único que cambia es la cabecera encima",
+      "interaccion": "Un solo enlace: «Comprar ahora» → /shop (verificado con clic físico: / → /shop, title «Tienda — Crosby»). La foto y el titular no son enlazables y no hay flecha de scroll ni indicador de que la página siga",
+      "textos": "«Plantas y macetaspara el hogar» (así, sin espacio entre los dos <span> en el DOM: en pantalla se lee en dos líneas, «Plantas y macetas» / «para el hogar») · «Comprar ahora»",
+      "porQueFunciona": "El héroe son 900 px de foto a sangre con un padding-top de 102,391 px, exactamente la altura de la cabecera, y un titular de 64/78,848 en dos líneas centrado sobre 1.200 px, sin caja y sin velo: el contraste lo pone la imagen. El botón de 292×63 en #a8a6a1, radio 0 y tracking 0,704 px es el único gesto. Que el archivo sea 1440×960 y se muestre a 900 recorta un 6 % y nadie lo nota. Receta: el contraste lo pone la imagen, sin velo."
+    },
+    {
+      "nombre": "Favoritos de los fans (rejilla de producto)",
+      "alturaPx": 1060,
+      "fondo": "#38383b a sangre (el color de página declarado en --siteBackgroundColor), sin filetes ni tarjetas: las tres fichas flotan sobre el gris carbón",
+      "contenido": "El titular es un <p> de 44,8 px/71,68 px en (120, 995) de 1.200×72 px, centrado. Debajo, una rejilla de 3 columnas de 386,66 px con 20 px de hueco en x120, 527 y 933: foto de 387×517 px (foto arriba, de y1137 a y1654), nombre a 35,2 px/45,73 px en y1684 de 387 px de ancho, y botón «Comprar» de 130×58 px centrado en y1761 (el segundo, en y1807, porque su título ocupa dos líneas y 91 px en vez de 46). Las tres fichas miden 682, 728 y 682 px de alto",
+      "medios": "3 fotografías en caja de 387×517 px (0,75) con object-fit cover, alt vacío y loading lazy; los archivos son 466×621, 466×622 y 466×700, así que la tercera tiene otra proporción y se recorta distinto. Ninguna tiene hover, zoom ni segunda imagen",
+      "comportamiento": "estático: 0 animaciones al entrar en vista y 0 animaciones al pasar el ratón declaradas con efecto real (la regla :hover del botón intercambia dos variables que valen exactamente lo mismo que el estado normal). Las fotos no tienen revelado ni movimiento",
+      "interaccion": "Tres botones «Comprar» de 130×58 px, uno por ficha, con destino a la ficha del producto (medido con clic físico: /shop/p/pencil-plant, title «Cactus lápiz — Crosby» y /shop/p/alocasia, title «Alocasia — Crosby»). La foto y el nombre no son enlazables: sólo el botón. No hay añadir al carrito desde aquí, ni selector de variante, ni precio escrito",
+      "textos": "«Favoritos de los fans» · «Lil' Guys» · «Declaraciones más importantes» · «Poco mantenimiento» · «Comprar» ×3",
+      "porQueFunciona": "La rejilla ocupa 1.060 px sobre #38383b con el titular de sección resuelto como <p> de 44,8 px, más grande que los tres nombres de producto a 35,2. Rejilla de 386,66 px con hueco 20, foto de 387×517 y botón de 130×58 centrado debajo del nombre. Receta: resolver el titular de sección como p. Defecto: las fichas miden 682, 728 y 682 px y el precio no se escribe."
+    },
+    {
+      "nombre": "Banda de ambiente a sangre",
+      "alturaPx": 594,
+      "fondo": "#000000 con una fotografía a sangre de 1440×594 px encima (bodegón de plantas y macetas en un interior oscuro)",
+      "contenido": "Un solo elemento: la foto de 1440×594 px a sangre, sin texto, sin botón y sin margen. Es la sección más grande de la página en proporción a lo que dice, que es nada",
+      "medios": "1 fotografía a sangre de 1440×594 px (2,42) servida a 1500w; el archivo es de 1440×960 (1,50), así que se recorta el 38 % de la altura, el recorte más agresivo de la página. alt vacío y loading lazy",
+      "comportamiento": "estática: ni animación, ni paralaje, ni fundido. Sirve sólo de respiradero entre la rejilla de producto y el diario",
+      "interaccion": "ninguna: la imagen no es enlazable y no tiene lightbox",
+      "textos": "(ninguno)",
+      "porQueFunciona": "La banda son 594 px de fotografía y ni un carácter: el archivo es 1440×960, se muestra a 2,42 de proporción y se lleva un recorte vertical del 38 %, el más agresivo de la página. El alt está vacío y la imagen no es enlazable ni abre nada. Receta: la sección más barata sostiene el ritmo. Defecto: el alt está vacío y no abre nada."
+    },
+    {
+      "nombre": "El diario",
+      "alturaPx": 1123,
+      "fondo": "#a8a6a1 a sangre (el greige de marca), el primer cambio de panel fuerte de la página",
+      "contenido": "h2 «El diario» a 44,8 px/71,68 px centrado en (120, 2698) de 1.200×58 px. Debajo, dos columnas de 594 px con 12 px de hueco: GIF de 594×394 px en (120, 2845) y (726, 2845), h3 a 35,2 px en y3287 («¿Estás buscando flores?» 594×47 px y «¿En busca de suculentas?»), párrafo a 19,2 px/30,72 px de 594×61 px en y3366 y botón blanco «Leer más» de 191×63 px centrado en cada columna en y3471",
+      "medios": "2 GIF animados de 594×394 px (1,51), archivos de 594×396, servidos por el CDN como .gif: 2.073.425 y 2.541.357 bytes, GIF89a con bucle NETSCAPE2.0 y 98 fotogramas cada uno. Son bodegones en movimiento (una flor blanca sobre maceta rosa y una suculenta) sobre fondo negro. alt vacío y loading lazy: hasta que cargan dejan un hueco negro de 594×394 px",
+      "comportamiento": "es la única sección con movimiento propio y es por los GIF, no por CSS: bucle infinito sin pausa ni control. Medido en vivo: cuatro capturas del viewport separadas 900 ms dan cuatro hashes distintos, también con prefers-reduced-motion emulado. El resto de la sección es estático",
+      "interaccion": "Dos botones «Leer más» de 191×63 px: el segundo (/journal) funciona y el primero apunta a /journal/is-it-flowers-youre-after-sepwr, que devuelve HTTP 404 y renderiza «No pudimos encontrar la página que buscabas» (verificado con clic físico). Los GIF no son enlazables y no amplían",
+      "textos": "«El diario» · «¿Estás buscando flores?» · «Las plantas con flores son hermosas, pero requieren un poco más de trabajo que las plantas sin flores. Aprende a mantenerlas felices.» · «¿En busca de suculentas?» · «Si tienes un alféizar soleado, puedes plantar suculentas. Estas plantas bellas y resistentes son fáciles de cuidar.» · «Leer más» ×2",
+      "porQueFunciona": "El diario ocupa 1.123 px en greige #a8a6a1, el primer cambio de panel fuerte. Dos GIF de 594×394 —2.073.425 y 2.541.357 bytes, 98 fotogramas, bucle NETSCAPE— con 12 px de hueco son todo el movimiento de la página, y cuatro capturas separadas 900 ms dan cuatro hashes distintos. El bloque funciona como revista. Receta: dos GIF como todo el movimiento. Defecto: blanco sobre #a8a6a1 da 2,1:1 de contraste y un «Leer más» da error 404."
+    },
+    {
+      "nombre": "Newsletter",
+      "alturaPx": 594,
+      "fondo": "#000000 con una fotografía de textura a sangre de 1440×594 px encima (Texture_12_003), tan oscura que el texto blanco se lee sin velo",
+      "contenido": "Una columna de 848 px centrada en x296. h2 «Crecen tan rápido.» a 35,2 px/45,73 px en (296, 3796) de 848×42 px, entradilla a 19,2 px en (296, 3854) de 848×31 px, campo de correo de 288×72 px en (576, 3925) y botón «Suscribirse» de 142×64 px en (649, 4013): fondo #a8a6a1, texto blanco a 16 px, sin radio",
+      "medios": "1 fotografía a sangre de 1440×594 px (2,42) usada como fondo de sección, archivo de 1440×960, alt vacío y loading lazy",
+      "comportamiento": "estática, salvo el fundido de 0,3 s de la foto al cargar. El campo tiene transición de background y border de 0,3 s ease-out al enfocar. No hay animación de la banda ni del botón",
+      "interaccion": "Formulario de una línea: <input type=email> sin required, con placeholder «Correo electrónico» y label oculta, más <button type=submit>. Clic físico con el campo vacío: ningún aviso, nada cambia. Escribiendo «prueba@ejemplo.com» y volviendo a pulsar: el campo se vacía y la URL sigue en / sin mensaje de confirmación visible. El form hace post a la propia URL y no hay servicio de almacenamiento conectado",
+      "textos": "«Crecen tan rápido.» · «No te pierdas nada. Regístrate para recibir noticias y actualizaciones.» · placeholder «Correo electrónico» · «Suscribirse»",
+      "porQueFunciona": "El newsletter son 594 px de textura a sangre y una columna de 848 px centrada: h2 de 35,2, entradilla de 19,2, campo de 288×72 sin required y botón de 142×64 debajo. Con el campo vacío no pasa nada; con un correo escrito el campo se vacía y la URL sigue en «/», sin mensaje ni región aria-live. En el DOM viven además dos textos de editor a altura 0. Receta: columna centrada de 848 px. Defecto: captar sin confirmar."
+    },
+    {
+      "nombre": "Un regalo verde (tarjeta de regalo)",
+      "alturaPx": 841,
+      "fondo": "#a8a6a1 a sangre, con la foto de la tarjeta a la izquierda",
+      "contenido": "Dos columnas: foto de 544×651 px en (120, 4366) y bloque de 494 px en x776 con h2 «Un regalo verde» a 44,8 px/58 px en (776, 4550), el párrafo más largo de la página a 19,2 px/30,72 px de 494×123 px en (776, 4624) y botón blanco «Comprar tarjeta de regalo» de 342×63 px en (776, 4771), con texto en #a8a6a1 a 17,6 px",
+      "medios": "1 fotografía en caja de 544×651 px (0,84) con el texto «GIFT CARD» quemado en la imagen en serif blanco. Archivo de 544×696 (0,78), alt vacío y loading lazy. No hay imagen de producto real ni muestra de la tarjeta",
+      "comportamiento": "estática: 0 animaciones, ningún efecto al entrar en vista y ningún hover con cambio real en el botón",
+      "interaccion": "Un botón «Comprar tarjeta de regalo» de 342×63 px → /shop (medido con clic físico: /shop, title «Tienda — Crosby»). No lleva a la ficha de la tarjeta sino a la tienda entera. La foto no es enlazable",
+      "textos": "«Un regalo verde» · «Las plantas son obsequios tan considerados como las flores y duran mucho más. Con una tarjeta de regalo, puedes alegrar la casa, la oficina o el dormitorio de alguien con una planta de su elección. ¡Hay varios precios y la enviaremos en forma gratuita!» · «Comprar tarjeta de regalo» · «GIFT CARD» (en la imagen)",
+      "porQueFunciona": "El regalo ocupa 841 px en dos columnas con foto de 544×651 —«GIFT CARD» quemado en la imagen— y bloque de 494 px: h2 de 44,8, el párrafo más largo de la página a 19,2/30,72 y botón blanco de 342×63. Es el único producto argumentado, con cuatro líneas de texto, y aun así el botón va a /shop y no a la ficha. Receta: el único producto argumentado. Defecto: el botón va a /shop y el blanco sobre #a8a6a1 se queda en 2,1:1."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 360,
+      "fondo": "#38383b a sangre, el mismo carbón de la rejilla de producto; sin filetes ni bordes",
+      "contenido": "Cuatro zonas en 1.200 px de ancho. Izquierda (x120): «Crosby» como h3 a 35,2 px/47 px en (120, 5201) de 796×47 px, «Hecho con Squarespace» a 19,2 px en (120, 5280) con «Squarespace» subrayado y enlazado, y tres iconos sociales de 20×20 px con 12 px de hueco en y5359. Derecha: dos columnas de enlaces a 19,2 px y 31 px de alto, subrayados, en x978 («Tienda» en y5201, «Nuestra historia» en y5232) y x1180 («Diario» en y5201, «Contacto» en y5232)",
+      "medios": "ninguno: ni logo, ni iconos dibujados de la marca, ni imágenes. Los tres iconos son SVG en línea de Squarespace. No hay mapa, ni foto, ni sello de pago",
+      "comportamiento": "estático: 0 animaciones. Los enlaces llevan subrayado permanente (text-decoration) y no tienen transición ni hover propio declarado",
+      "interaccion": "Seis enlaces: cuatro internos que duplican el menú (/shop, /our-story, /journal, /contact-us), el enlace «Squarespace» a squarespace.com en pestaña nueva (es el único target=\"_blank\" del diseño junto con los sociales) y los tres iconos sociales a las portadas de Instagram, Facebook y Twitter. No hay teléfono, ni correo, ni dirección, ni aviso legal, ni privacidad",
+      "textos": "«Crosby» · «Hecho con Squarespace» · «Tienda» · «Nuestra historia» · «Diario» · «Contacto»",
+      "porQueFunciona": "El pie son 360 px sobre el mismo carbón #38383b de la rejilla, con «Crosby» como h3 de 35,2 y dos columnas de enlaces subrayados a 19,2 en x978 y x1180 que duplican el menú. Receta: el cierre limpio con la firma. Defecto: sin teléfono ni correo ni aviso legal."
+    }
+  ],
+  "defectos": [
+    "El primer «Leer más» del diario está muerto: apunta a /journal/is-it-flowers-youre-after-sepwr, que devuelve HTTP 404 y pinta «No pudimos encontrar la página que buscabas. Esto puede ser porque: hay un error en la URL que escribiste…». Comprobado con clic físico: el botón de 191×63 px es el elemento superior en su punto y navega al 404. El slug del artículo está en inglés y con el sufijo de Squarespace (…-sepwr) mientras el sitio está en español: es un contenido borrado o renombrado sin actualizar el enlace",
+    "El botón de la newsletter no confirma nada: con el campo vacío no hay aviso (el input no tiene required, así que la validación nativa no salta) y con un correo escrito el campo se vacía y la URL sigue en / sin ningún mensaje visible ni región aria-live. Un usuario no puede saber si se ha suscrito o no. Además la sección arrastra en el DOM los textos de editor «Bloque de newsletter» y «Este formulario de suscripción… necesita una opción de almacenamiento»: no se ven (altura 0 medida), pero se sirven en el HTML",
+    "Nueve de las diez imágenes tienen alt=\"\": las tres fotos de producto, la banda, los dos GIF, el fondo de la newsletter, la tarjeta de regalo y el héroe. Sólo el logo de Squarespace lleva alt. En una página que es un 45 % fotografía, ningún lector de pantalla puede decir qué se está vendiendo, y los dos GIF —que son el contenido de los artículos— tampoco",
+    "Sin meta description (vacía), sin og:description, sin og:image y sin og:url efectiva de marca (og:url apunta al dominio de demo). Al compartir el enlace no sale ni imagen ni texto. El JSON-LD es un WebSite con url y name: no hay Organization, ni Product, ni ItemList, ni BreadcrumbList, así que los tres productos no existen para un buscador",
+    "Jerarquía de encabezados rota en tres puntos: 1 h1, 6 h2 y 3 h3, donde los títulos de los productos («Lil' Guys», «Declaraciones más importantes», «Poco mantenimiento») son h2 al mismo nivel que «El diario» o «Un regalo verde», mientras el rótulo de la propia sección («Favoritos de los fans») es un <p> de 44,8 px, más grande que esos h2; y el «Crosby» del pie es un h3 dentro de un pie sin h2 padre. Navegando por encabezados se oye una estructura que no es la visual",
+    "El h1 está partido en dos <span> sin espacio: el textContent es «Plantas y macetaspara el hogar». Visualmente no se nota porque son dos líneas, pero un lector de pantalla y cualquier extractor de texto leen «macetaspara»",
+    "Los cuatro botones principales de la página no tienen hover visible: la regla .sqs-block-button-element:hover cambia background-color y color a var(--list-section-simple-button-background-color) y var(--list-section-simple-button-text-color), y esas dos variables valen en este tema exactamente los mismos valores que el estado normal (#a8a6a1 y blanco). El CSS tiene el hook, pero el tema lo deja sin efecto. Los enlaces de la cabecera de escritorio tampoco tienen ninguna regla :hover",
+    "El botón del menú móvil no expone aria-expanded, ni aria-controls, ni aria-label: medidos null en los dos botones burger del documento. Sólo hay dos <span class=\"visually-hidden\"> con «Abrir menú» y «Cerrar menú», así que un lector de pantalla no anuncia si el menú está abierto o cerrado, y el foco se queda en el burger al abrir la cortina",
+    "Dos GIF de 2,07 MB y 2,54 MB (4,6 MB) para 594×394 px: el 72 % del peso real de la página en dos animaciones de producto, sin póster, sin respaldo en vídeo, sin loading progresivo y sin respetar prefers-reduced-motion. Llegan como GIF porque Squarespace los sube así; convertidos a MP4/WebM de 5 s pesarían una décima parte",
+    "La página no respeta prefers-reduced-motion: emulado reduce, matchMedia devuelve true y la cabecera sigue animando su fondo, su padding y su transform (medido −80,59 px al bajar) y los GIF siguen en bucle (4 hashes distintos en 4 capturas). Los 11 bloques @media (prefers-reduced-motion: reduce) del CSS cubren acordeón, formularios, curso y filtros de producto, ninguno de los elementos que se mueven aquí",
+    "Contraste insuficiente en las dos secciones claras: texto blanco #ffffff sobre #a8a6a1 da 2,1:1, por debajo del mínimo AA de 4,5:1 para texto normal. Afecta al titular «El diario», a los dos h3 y a los dos párrafos del diario, al h2 y al párrafo de la tarjeta de regalo, y al texto de los tres botones blancos (que usan #a8a6a1 sobre blanco, el mismo 2,1:1). Es la decisión estética más arriesgada de la plantilla y la que peor envejece",
+    "Los tres botones «Comprar» no están alineados: los de la primera y la tercera ficha van en y1761 y el de la segunda en y1807, porque el título «Declaraciones más importantes» ocupa dos líneas y el botón va debajo del título en el flujo. La fila de botones queda rota, y las tres fichas miden 682, 728 y 682 px",
+    "La cabecera se esconde a los 100 px de scroll y sólo vuelve al subir, en una página de 5.473 px sin índice, sin anclas y sin estado activo: en cuanto bajas, la única forma de cambiar de sección es volver arriba. Y al volver al principio no recupera la transparencia (medido: fondo #000000 y 97 px tras regresar a 0), así que la foto del héroe pierde su primer plano limpio",
+    "Cero prueba social y cero información operativa: ni precio, ni plazo de envío, ni devoluciones, ni medios de pago, ni dirección, ni teléfono, ni correo, ni aviso legal. En una tienda que pide un correo y una tarjeta de regalo, la página no dice ni quién está detrás ni cuándo llegará el pedido",
+    "El peso de plataforma desproporcionado: 1.832 KB medidos con 1.184 KB de JavaScript para una página con 0 animaciones, 0 carruseles y 0 interacciones. Se carga el módulo de commerce completo (187 KB), dos bundles de vendors (241 + 69 KB) y un bundle common de 253 KB, más 49 KB del componente de newsletter, para mostrar seis botones y un campo de correo"
+  ],
+  "queNosFalta": [
+    "La cabecera transparente sobre la foto que se encoje y se esconde: al cargar 102 px sin fondo sobre la imagen, al bajar 97 px con fondo #000000 y después translateY(−97 px), con tres transiciones distintas encadenadas (background 300 ms, padding 140 ms, transform 140 ms + 140 ms de retardo) y el mismo comportamiento a la vuelta. Nuestro generador sólo tiene cabeceras estáticas",
+    "El héroe de 900 px con foto a sangre y el titular y el botón centrados encima, ambos de 1.200 px de ancho y sin caja, sin velo ni degradado: el contraste lo pone la foto. Nuestro generator pone titular de hasta 6rem con su caja, no un texto suelto sobre una imagen",
+    "El sistema de tres paneles planos que se alternan sin dos del mismo color seguidos (negro #000000 → carbón #38383b → negro → greige #a8a6a1 → negro → greige → carbón). Nosotros no tenemos paleta de fondos por sección ni sabemos alternarlos por ritmo",
+    "El GIF animado en bucle como sustituto del vídeo: 594×394 px, 98 fotogramas, bucle NETSCAPE2.0, dos de ellos en la misma sección con 12 px de hueco. Nuestro generador no tiene ni vídeo ni imagen animada; sólo reveal-up y marquee",
+    "La rejilla de producto de tres columnas iguales (386,66 px, hueco 20) con foto de 387×517 px, título debajo y botón de 130×58 px centrado en cada ficha. Nuestra galería es scroll-snap con hover, no una retícula de producto",
+    "El formulario de captación en una sola línea sobre una foto a sangre: h2 de 35,2 px, entradilla de 19,2 px, campo de 288×72 px y botón de 142×64 px, todo en 848 px centrados. No tenemos formularios de correo generados",
+    "La pareja tipográfica serif de display + serif de texto (Orpheus Pro + Adobe Garamond Pro) con interlineado 1,23 en el h1 y 1,60 en el cuerpo, y los titulares a 44,8 px como nivel intermedio entre el h1 y los h2. Nuestro generador declara una sola familia y una escala más corta",
+    "El botón cuadrado de un solo color sin radio, sin borde, sin icono y sin sombra (292×63, 130×58, 191×63, 142×64 y 342×63 px según el sitio), con tracking positivo de 0,704 px. Nuestros botones son todos iguales de forma y anchura",
+    "El menú móvil como cortina a pantalla completa: 390×844 px, fondo del panel, cuatro enlaces centrados a 33,15 px en filas de 57 px, visibility/opacity en 0,6/0,4 s y scroll del body bloqueado. Nuestro generador no produce navegación secundaria",
+    "La banda a sangre sin texto de 594 px como respiradero entre dos secciones de contenido. No tenemos secciones puramente visuales sin copy",
+    "Los tres iconos sociales SVG en línea con transición de background-color y opacity de 0,17 s repartidos en cabecera y pie. No generamos iconos sociales",
+    "Nada de lo que la página hace bien depende de JavaScript propio: 0 animaciones, 0 @keyframes en uso y 0 librerías. Copiar su paleta, su retícula y su escala es barato; lo que no sabemos hacer es la única cosa que la hace viva —los dos GIF en bucle— y lo que le sobra es 1.184 KB de JS de plataforma para no mover nada"
+  ]
+}

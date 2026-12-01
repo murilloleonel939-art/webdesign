@@ -1,0 +1,355 @@
+{
+  "slug": "craft-beer",
+  "url": "https://craft-beer-product-landing-page-template-v2.21st.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing",
+  "sectores": [
+    "hosteleria",
+    "comercio"
+  ],
+  "sectoresMotivo": "Es comercio porque la página vende un producto en formatos concretos —on tap, 650 ml, 330 ml, lata de 500 ml— con su ficha técnica de ABV 6,4 % / IBU 52 / OG 1.062 y botón de compra repetido; y es hostelería porque todo el aparato de marca es de bar: taproom con dirección en Koregaon Park, maridaje con chilli chicken, «hear it from our brewmaster», y una paleta nocturna de local cerrado con lámpara ámbar.",
+  "composicion": {
+    "secciones": [
+      "barra sticky de altura 0 con raíl de 64 px: logo «TOOFAN / BREWING CO.» en x=100 y=12 (Yatra One 30 px + Mukta 8 px/700 con tracking .42em), píldora BUY BEER de 107,23 × 35,5 px a la derecha y dos iconos de 24 × 24 en y=22 y y=64",
+      "héroe de 711 px (.79 × 100svh): h1 en dos líneas nowrap de 178,56 px (12,4vw) —MONSOON en crema, SEASON IPA en ámbar con margin-top .04em— y sello circular SVG de 108 px girando sobre x=339",
+      "details: rejilla de 472,34 / 253,44 / 311,03 px con gap 57,6 (4vw); a la izquierda «Monsoon season» en Kalam 24 px, INDIA PALE ALE a 80 px, prosa de 340 px y BUY NOW de 115 × 37,5; a la derecha caja de 311,03 × 444,25 px con ABV/IBU/OG",
+      "feel: la palabra CHATKARA a 230,4 px (16vw) a sangre; debajo rejilla de 345,59 / 362,92 / 357,11 con gap 43,2 (3vw): miniatura de vídeo 16/9 de 345,59 × 194,39, la prosa de cata a 18 px/500 y STYLE con dos párrafos de 14 px",
+      "flav: sección de altura fija 1215 px (1,35 × 100svh) con tres manchas absolutas de 215 / 215 / 270 px y el vaso de 330 px rotado -14°",
+      "line: «Availability: / YEAR ROUND» a 80 px centrado y cinco envases alineados por la base sobre una pista de 396 px (.44 × 100svh), con gap 86",
+      "recipe: rejilla 62 % / 1fr con gap 72 → foto de 714,23 × 476,16 (3/2) y COLD PINT. HOT CHILLI. a 52 px",
+      "footer de 277,5 px sobre #0b1115: TOOFAN a 130 px, tres líneas de contacto y el aviso legal tras un filete"
+    ],
+    "rasgos": [
+      "un solo contenedor de 1152 px de contenido (tb-in de max-width 1240 con 44 px de padding) que arranca en x=176, y fuera de él solo tres cosas van a sangre: el raíl de 64 px a la izquierda, la palabra CHATKARA de 1376 px y las manchas",
+      "no hay márgenes entre secciones: el hueco medido entre las siete secciones es 0 px; todo el aire es padding inferior propio y está atado a la altura del viewport —180 px (.20h) en details, 198 (.22h) en feel, 144 (.16h) en line, 162 (.18h) en recipe— con dos secciones de altura fija (.79h el héroe, 1,35h la de manchas)",
+      "la retícula cambia de cuenta sin cambiar de eje: 3 columnas 1fr/22 %/27 % → 1 párrafo grande a sangre → 30 %/1fr/31 % → 3 manchas absolutas en % del ancho útil → 5 envases flex → 62 %/1fr → flex del pie",
+      "el display es el que manda en el ancho: el h1 no cabe en una línea y se parte en dos de 12,4vw que se solapan (caja de 160,7 px para un cuerpo de 178,56 px, line-height .9) y CHATKARA a 16vw mide 1376 px, más ancho que el contenedor de 1152",
+      "las medidas de lectura son cuatro y todas cortas: 340 px (44 ch) del intro a 16 px, 357 px (45 ch) de la cata a 18 px, 357 px (53 ch) del style a 14 px y 300 px (39 ch) del pie de receta; ninguna prosa pasa de 360 px de ancho"
+    ],
+    "ritmo": "Nocturno continuo sin una sola costura: las siete secciones se tocan (hueco 0) y el compás lo marca el padding inferior atado al viewport —.20h, .22h, luego una sección de altura fija 1,35h con las manchas flotando, .16h, .18h—, así que la densidad sube y baja por lo que aparece en el ancho y no por el fondo: tres columnas estrechas, de golpe una palabra de 1376 px, luego tres manchas dispersas en el ancho completo, luego cinco envases alineados por la base, luego un 62/38 con una foto grande. La única irrupción de color de fondo de toda la página es el #0b1115 algo más oscuro del pie."
+  },
+  "reticula": {
+    "columnas": 3,
+    "margenPx": 176,
+    "medidaCh": 44,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Yatra One 400 —servida y cargada (Google Fonts, document.fonts confirma Yatra One 400 loaded), pila \"Yatra One\", Georgia, serif; es la voz de todo el display: TOOFAN, MONSOON SEASON IPA, CHATKARA, STYLE, los nombres de las manchas y la palabra del pie—",
+      "cuerpo: Mukta 400/500/700/800 —servida y cargada; 400 para la prosa, 500 para el párrafo de cata, 700 para botones y la versalita del logo, 800 para las etiquetas ABV/IBU/OG y el sello—",
+      "acento: Kalam 400 en cursiva de pincel (tb-script) para los cuatro kickers «Monsoon season», «Hear it from our brewmaster», «Availability:», «Recipes»; el enlace declara Kalam 400 y 700 pero solo se descarga el 400"
+    ],
+    "tamanosPx": [
+      8,
+      10.2,
+      10.5,
+      11,
+      11.5,
+      12,
+      12.5,
+      13,
+      14,
+      14.5,
+      15,
+      16,
+      17,
+      18,
+      19,
+      23,
+      24,
+      26,
+      30,
+      40,
+      52,
+      80,
+      130,
+      178.56,
+      230.4
+    ],
+    "razonDeEscala": 1.54,
+    "pesos": [
+      400,
+      500,
+      700,
+      800
+    ],
+    "tracking": "Dos escalas distintas y ninguna razón única: el texto corrido sube con pasos de 0,5 px (8 → 10,5 → 11 → 11,5 → 12 → 12,5 → 13 → 14 → 14,5 → 15 → 16 → 17 → 18 → 19, razones de 1,03 a 1,08), y el display va en saltos de 1,54 que se repiten dos veces (26 → 40 y 52 → 80) más un salto de 1,62 (80 → 130); los tramos de 1,30 y de 1,29 a 1,37 (40 → 52, y 130 → 178,56 → 230,4) no son escala sino dos coeficientes de vw distintos, 4vw y 16vw, y la razón 1,54 es la que se repite. El tracking es prácticamente cero y el display se aprieta solo por line-height: .005em en todo el display (.tb-stamp), .03em en el logo, .42em en la versalita BREWING CO., .22em en las etiquetas ABV/IBU/OG, .08em en las píldoras y .1em en la versalita de cada envase. Detalle medido: en el héroe ese .005em se congela en 0,08 px porque el em se resuelve en el h1 (16 px) y el tamaño de 178,56 px vive en los spans hijos, así que el titular grande va sin tracking mientras el h2 de 80 px sí lleva 0,4 px y CHATKARA 1,152 px."
+  },
+  "color": {
+    "fondo": "#111a20",
+    "tinta": "#efe5cf",
+    "acentos": [
+      "#f2a91d haldi, ámbar de la casa: la segunda línea del h1, CHATKARA, STYLE, la palabra TOOFAN del pie, la píldora BUY BEER, las cifras del sello, las versalitas de envase y el relleno de la mancha superior",
+      "#2f6a45 tulsi, verde de la mancha central (relleno del blob y del icono)",
+      "#6e3f1c gud, marrón de jaggery de la mancha derecha",
+      "#93a5ad mist, gris azulado de las 11,5 px que subtitulan ABV/IBU/OG y del aviso legal del pie"
+    ],
+    "neutros": "No hay rampa de grises: hay una crema #efe5cf que se usa en cuatro opacidades como si fueran cuatro tintas distintas —1 para titulares y prosa de cata, .86 para el intro, .80 para la prosa secundaria y las etiquetas de envase, .78 para el bloque STYLE— más el gris mist #93a5ad para los subtítulos. Los filetes salen de la misma crema con alfa: .82 para el borde de la caja de datos y los filetes internos, .12 y .14 para los dos filetes del pie. El segundo fondo es #0b1115 (night-2) y solo aparece en el pie, en la caja de datos al 55 % y en el hueco de vídeo y foto.",
+    "estrategia": "Un nocturno de dos negros —#111a20 con un resplandor radial #1a2731 que sube desde el borde superior— donde la crema hace de tinta, un único ámbar #f2a91d se queda con toda la acción y el énfasis, y dos tonos de despensa (verde tulsi y marrón gud) existen solo dentro de las tres manchas como semáforo de sabores."
+  },
+  "detalle": [
+    "lluvia monzónica sobre toda la página: repeating-linear-gradient a 103° con dos rayas —transparente 0–31 px, rgba(190,214,226,.07) 31–32, transparente 32–57, rgba(190,214,226,.045) 57–58—, background-size 180 × 900 px, opacity .55 y animación de 9 s lineal infinita que desplaza el fondo a −200px 900px",
+    "raíl de 64 px a la izquierda con dos filetes verticales: 2 px en rgba(239,229,207,.82) a left 58 y 1 px a left 63 con opacidad .5, ambos con 14 px de inset arriba y abajo, altura = 100svh; los iconos de 24 × 24 (trazo 1,7) cuelgan en x=18",
+    "caja de datos de 311,03 × 444,25 px: borde 1 px rgba(239,229,207,.82), radio 22 px, padding 38/38/34, fondo rgba(11,17,21,.55) y grid de 28 px de hueco; cada fila es grid auto/1fr con 18 px de hueco, filete superior de 1 px y 10 px de padding-top",
+    "cero box-shadow en toda la página: la profundidad la dan cuatro drop-shadow de filtro —10px 16px 14px negro@.55 en los cinco envases, 18px 26px 24px en el envase que viaja, 26px 30px 26px en el vaso y un doble 0 0 46px ámbar@.32 + 16px 22px 20px negro@.55 en el envase estático de movimiento reducido—",
+    "resplandor trasero del envase: ::before que es un disco del 330 % del ancho del envase con radial-gradient(closest-side, ámbar .36, ámbar .12 al 45 %, transparente al 72 %), como una botella alzada contra la ventana",
+    "manchas de sabor: cajas de 215 / 215 / 270 px con el SVG al 172 % desplazado a −36 % / −36 % (369,8 y 464,39 px), viewBox 0 0 200 200 y un solo path de 260 puntos cuyo radio es 58 × (1 + .09 sen 2θ + .06 sen 3θ + .035 sen 7θ + .02 sen 13θ) más 8 púas gaussianas (el 60 % a 90° ± 1,1 rad, largo 16–50, sigma .03–.075) y 4 gotas sueltas de 1,4–4,4 px; la mancha ámbar invierte la tinta a #0b1115",
+    "titular dentro de la mancha: Yatra One 17 px a line-height 1,05 con filete inferior de 1 px en currentColor y display inline-block, y prosa de 12,5 px/1,38 al 80 % del ancho de la caja",
+    "miniatura de vídeo de 345,59 × 194,39 px (16/9): radio 16, fondo #0b1115, botón de 48 px circular ámbar centrado con margen −24 y hover a 1,12 en .25 s; la imagen escala 1,04 en .6 s cubic-bezier(.2,.7,.2,1)",
+    "foto de receta de 714,23 × 476,16 px (proporción 3/2) con radio 22 y overflow clip; la imagen va al 110 % de alto para poder deslizarse dentro de la máscara",
+    "píldoras: radio 999 px, 35,5 px de alto, padding 9/22/7, 13 px/700, tracking .08em y mayúsculas; BUY BEER en ámbar con tinta #0b1115 y BUY NOW en crema, y al hover se intercambian (ámbar → crema, crema → ámbar) en .2 s",
+    "envases: pista de 396 px (.44 × 100svh) con las cinco piezas apoyadas en la base y escalas .92 / 1 / .8 / .6 / .78 sobre 346 px, 86 px de hueco, etiqueta de 50 px con el nombre a 13 px/@80 % y la versalita en ámbar 11 px/700 con .1em",
+    "sello: SVG de 120 × 120 con tres círculos (r 57 de filete 2,4; r 53 de filete 1; r 35 de filete 1,6), el texto montado en textPath a 10,2 px/800 con tracking 2 y el trazo de nube-rayo dentro; 108 px en escritorio y 78 px en móvil",
+    "foco visible: outline 2 px en ámbar con offset 3 px, el único estado de teclado que la página declara"
+  ],
+  "movimiento": {
+    "tipo": "scroll-driven con JS propio (sin librería) + keyframes CSS de la lluvia",
+    "libreria": "ninguna. window.gsap y window.ScrollTrigger son undefined. El JS va en el bundle index-C6N6-x9z.js y escribe transform inline (translate3d + scale) en .tb-bottle; no hay @keyframes salvo tb-rain",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "envase .tb-bottle-spin: rotación de 24° a 0°",
+        "disparo": "scroll",
+        "propiedad": "transform: matrix (rotate)",
+        "duracionMs": 0,
+        "curva": "lineal por scroll (medido: 24° en y=0, 21,2° en 80, 15,5° en 240, 9,8° en 400, 4,1° en 560, 0° en 720)",
+        "retardoEntreMs": 0,
+        "medido": "confirmado: 24° → 0° en los primeros 720 px de scroll (~0,80 × 900 px de viewport; el brief decía 0,75)"
+      },
+      {
+        "que": "envase vuela al hueco de la lista de formatos (.slot)",
+        "disparo": "scroll",
+        "propiedad": "transform: translate3d + scale; posición en documento",
+        "duracionMs": 0,
+        "curva": "interpolada por scroll (medido: escala 0,85 a y≈2900, 0,44 a 3200, 0,36 a 3500; x 658 → 701)",
+        "retardoEntreMs": 0,
+        "medido": "confirmado: aterriza en x=701, top=3873, 68,4×256 px = slot 68,36×256,03; queda fijo desde y≈3500"
+      },
+      {
+        "que": "sello circular gira",
+        "disparo": "scroll",
+        "propiedad": "transform: rotate",
+        "duracionMs": 0,
+        "curva": "lineal por scroll",
+        "retardoEntreMs": 0,
+        "medido": "confirmado: 0° → 84° (y 300) → 168° (y 600) → 200° (y 900), luego fijo a 200°"
+      },
+      {
+        "que": "vaso entra y se asienta (-14°)",
+        "disparo": "scroll",
+        "propiedad": "transform: translate(%) rotate",
+        "duracionMs": 0,
+        "curva": "interpolada por scroll",
+        "retardoEntreMs": 0,
+        "medido": "confirmado: inicio translate(-30%,40%) rotate(-30°) en y=0; sigue rotando; asentado en translate(0%,-6%) rotate(-14°) desde y≈3100"
+      },
+      {
+        "que": "foto de receta: máscara y desplazamiento",
+        "disparo": "scroll",
+        "propiedad": "clip-path inset + transform translateY",
+        "duracionMs": 0,
+        "curva": "interpolada por scroll",
+        "retardoEntreMs": 0,
+        "medido": "confirmado: clip-path inset(14% 10%) fijo en CSS; la imagen pasa de translate Y -9% a -3,3% con el scroll; medido en tramo final"
+      },
+      {
+        "que": "lluvia monzónica",
+        "disparo": "intervalo",
+        "propiedad": "background-position",
+        "duracionMs": 9000,
+        "curva": "linear infinite",
+        "retardoEntreMs": 0,
+        "medido": "confirmado: keyframes tb-rain 100% background-position -200px 900px, duración 9 s"
+      },
+      {
+        "que": "revelado de textos (kickers, titulares, etiquetas)",
+        "disparo": "scroll",
+        "propiedad": "opacity + translate (data-rise)",
+        "duracionMs": 900,
+        "curva": "power3.out según el brief; en vivo no es GSAP: opacity 0 → 1 y translate en estilo inline",
+        "retardoEntreMs": 80,
+        "medido": "parcial: opacidad 0 → 1 medida al entrar (Style 0 → 1, Cold pint 0 → 1); curva y 46 px de translate declarados, no confirmados al píxel"
+      },
+      {
+        "que": "hover de botones y miniatura de vídeo",
+        "disparo": "hover",
+        "propiedad": "background, color, transform",
+        "duracionMs": 250,
+        "curva": "ease (CSS)",
+        "retardoEntreMs": 0,
+        "medido": "declarado, no confirmado en vivo: .tb-buy y .tb-btn 0,2 s; .tb-play scale 1,12 en .25 s; .tb-video img scale 1,04 en .6 s cubic-bezier(.2,.7,.2,1)"
+      }
+    ]
+  },
+  "queNosFalta": [
+    "el envase que hace dos trabajos con un solo scroll: rotación 24° → 0° con scrub .6 en los primeros .75 de viewport y luego un segundo tramo (x, y y escala hasta 68,36 × 256,03 px) que lo deja justo en el hueco de la lista de formatos, sobre una pista de 400vh con sticky de 100svh y recálculo en refreshInit",
+    "la lluvia monzónica como textura viva y no como imagen: repeating-linear-gradient a 103° con dos rayas de 32 y 58 px de período, alfas .07 y .045, baldosa de 180 × 900 px, opacidad .55 y desplazamiento lineal de −200px 900px cada 9 s",
+    "las manchas de sabor generadas por semilla: 260 puntos en un path cerrado con radio 58 modulado por cuatro armónicos (.09/.06/.035/.02 en 2θ, 3θ, 7θ y 13θ) más 8 púas gaussianas de 16–50 px y 4 gotas de 1,4–4,4 px, dibujadas al 172 % de la caja y desbordadas a −36 %",
+    "el raíl de navegación de 64 px montado sobre una barra sticky de altura 0: dos filetes verticales (2 px y 1 px al 50 %) con 14 px de inset, iconos colgando en x=18 y el logo en x=100, un chrome permanente que no ocupa ni un píxel de alto de documento",
+    "la foto que se abre por máscara: clip-path de inset(14 % 10 % 14 % 10 %) a inset(0 0 0 0) con scrub .5 mientras la imagen, al 110 % de alto, se desliza de yPercent −9 a 0 dentro del mismo recorte",
+    "la escala vertical atada al viewport en vez de a tokens: paddings inferiores de .20h / .22h / .16h / .18h y dos secciones de altura fija (.79h el héroe, 1,35h la de manchas), con las secciones tocándose a 0 px y un display de 12,4vw y 16vw que se sale del contenedor de 1152 px"
+  ],
+  "medidoEnVivo": {
+    "fecha": "2026-11-29",
+    "viewport": "1440x900",
+    "nota": "Medido por DevTools Protocol en Chromium headless. Hover no medido en vivo (headless = hover:none); se anota desde CSS."
+  },
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 10,
+      "aSangre": 0,
+      "enCaja": 10,
+      "porSeccion": {
+        "hero": 1,
+        "feel": 1,
+        "flav": 1,
+        "line": 5,
+        "recipe": 1,
+        "footer": 0
+      },
+      "proporciones": [
+        "267×1000 (envase, avif)",
+        "1000×562 (miniatura de vídeo 16/9)",
+        "714×524 (foto de receta, 3/2 con clip)"
+      ],
+      "tratamiento": "Imágenes AVIF en data URI (medidas en la página). Envases con drop-shadow de filtro; miniatura y receta con radio y object-fit: cover. Ninguna a sangre salvo el fondo de rain. La foto de receta usa clip-path inset(14% 10%) y el img al 110% de alto.",
+      "lazy": true
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "clic",
+      "donde": "BUY BEER (barra sticky) → ancla #buy",
+      "detalle": "píldora ámbar #f2a91d, texto #0b1115, 107,23 × 35,5 px; hover a crema #efe5cf en .2 s (hover declarado, no confirmado en vivo)"
+    },
+    {
+      "tipo": "clic",
+      "donde": "BUY NOW (detalles, 115 × 37,5 px) → ancla #buy",
+      "detalle": "fondo crema; hover a ámbar en .2 s (declarado). Tamaño medido en vivo"
+    },
+    {
+      "tipo": "clic",
+      "donde": "3 × READ MORE en la caja de datos de detalles → #abv, #ibu, #og",
+      "detalle": "un enlace por fila de la tabla ABV/IBU/OG; sin estado hover propio declarado"
+    },
+    {
+      "tipo": "clic",
+      "donde": "READ MORE de receta → #recipes",
+      "detalle": "enlace de texto dentro de la sección de receta"
+    },
+    {
+      "tipo": "clic",
+      "donde": "logo TOOFAN BREWING CO. → #top",
+      "detalle": "ancla al inicio; el logo está en x=100 y=12 sobre la barra sticky de altura 0"
+    },
+    {
+      "tipo": "clic",
+      "donde": "miniatura de vídeo de feel → #video",
+      "detalle": "es un enlace, no un reproductor: la página no tiene ningún <video> (0 medidos). Botón de play de 48 px ámbar, margen −24; hover del play scale 1,12 en .25 s y de la imagen 1,04 en .6 s cubic-bezier(.2,.7,.2,1) (declarado)"
+    },
+    {
+      "tipo": "clic",
+      "donde": "botón Menu a 390 × 844",
+      "detalle": "icono .tb-icon en x=18 y=17; pulsado con clic físico (mousePressed+mouseReleased) NO abre ningún panel: 0 elementos fijos nuevos, 0 aria-expanded. No medido / sin menú visible"
+    },
+    {
+      "tipo": "foco",
+      "donde": "todo el documento",
+      "detalle": "outline 2 px ámbar (#f2a91d) con offset 3 px en :focus-visible; único estado de teclado declarado"
+    }
+  ],
+  "navegacion": {
+    "posicion": "fija (sticky top 0) con altura 0 px en el flujo; los controles salen en absolute dentro de un raíl de 64 px",
+    "alCargar": "sin fondo, sin sombra, transparente (rgba(0,0,0,0)); el raíl .tb-rail ocupa 900 px de alto (100svh) con dos filetes en 58 px y 63 px",
+    "alDeslizar": "sin cambio medido en position/top/transform/background/box-shadow/backdrop-filter/opacity en y = 0, 100, 600, 2000, 2600, 4300: siempre sticky, top 0, altura 0, transform none, sin fondo, sin sombra, opacidad 1",
+    "seccionActiva": "no hay indicador de sección activa en la barra (no medido ningún cambio de clase ni de color)",
+    "hover": "declarado, no confirmado en vivo: .tb-buy cambia fondo a crema; .tb-icon sin cambio declarado",
+    "movil": "a 390 × 844: el raíl 390 px, el logo en x=52, el botón Menu en x=18 y=17 y Search en x=0. Al pulsar Menu con clic físico no aparece panel nuevo (medido)",
+    "cta": "BUY BEER (píldora ámbar) → ancla #buy; el logo TOOFAN BREWING CO. → #top",
+    "alturaPx": 0,
+    "fondo": "transparente; el fondo de la página es #111a20 y el pie #0b1115",
+    "ancho": "el logo y la píldora están sobre el contenedor de 1440 px; el raíl de 64 px a la izquierda"
+  },
+  "secciones": [
+    {
+      "nombre": "héroe",
+      "alturaPx": 711,
+      "fondo": "#111a20 con resplandor radial #1a2731 desde arriba",
+      "contenido": "h1 de dos líneas MONSOON / SEASON IPA a 178,56 px, sello circular de 108 px y el envase de 24° girando",
+      "medios": "1 envase AVIF 267×1000 (la imagen estática .tb-static se oculta en escritorio)",
+      "comportamiento": "el sello gira 200° con el scroll; el envase se endereza de 24° a 0° en los primeros 720 px",
+      "interaccion": "ninguna de clic; el envase es decorativo",
+      "textos": "h1 «MONSOON / SEASON IPA»",
+      "porQueFunciona": "El titular de 178,56 px (12,4vw) se parte en dos líneas nowrap que se solapan: la caja mide 160,7 px para ese cuerpo con line-height .9, así que MONSOON y SEASON IPA se tocan y el display manda sobre el contenedor de 1152 px. El envase se endereza de 24° a 0° en los primeros 720 px de scroll y el sello de 108 px gira hasta 200°. Los 711 px de alto son .79h: el presupuesto se gasta en aire. Receta: display que manda sobre el contenedor."
+    },
+    {
+      "nombre": "detalles",
+      "alturaPx": 658,
+      "fondo": "#111a20 sin separación con el héroe (hueco 0 px)",
+      "contenido": "columna de kicker «Monsoon season» (Kalam 24 px), INDIA PALE ALE a 80 px, intro de 340 px y caja de datos ABV/IBU/OG",
+      "medios": "ninguno",
+      "comportamiento": "reveal de texto al entrar (opacidad 0 → 1); la caja de datos es estática",
+      "interaccion": "3 × READ MORE (anclas #abv, #ibu, #og) y BUY NOW (#buy); hover de BUY NOW declarado",
+      "textos": "kicker «Monsoon season»; h2 «INDIA PALE ALE»; CTA «BUY NOW»; «READ MORE» ×3 en las filas ABV/IBU/OG",
+      "porQueFunciona": "Rejilla de 472,34 / 253,44 / 311,03 px con 57,6 de hueco: la prosa se queda en 340 px (44 caracteres) y a su derecha la caja de 311,03 × 444,25 px lleva borde de 1 px crema al .82 y fondo al 55 %. Las filas ABV 6,4 %, IBU 52 y OG 1.062 se leen como ficha técnica y no como adorno, con el peso 800 en las etiquetas. El relleno inferior es .20h, atado al viewport y no a un token. Receta: ficha técnica en vez de adorno."
+    },
+    {
+      "nombre": "feel",
+      "alturaPx": 1043,
+      "fondo": "#111a20 (hueco 0 px con detalles)",
+      "contenido": "palabra CHATKARA a 230,4 px (16vw) a sangre; miniatura de vídeo 16/9; prosa de cata a 18 px; bloque STYLE con dos párrafos",
+      "medios": "1 miniatura 1000×562 en 345,59 × 194,39 (lazy)",
+      "comportamiento": "reveal al entrar; la miniatura tiene zoom en hover (declarado)",
+      "interaccion": "la miniatura es un enlace a #video con botón de play (clic); hover declarado",
+      "textos": "palabra «CHATKARA»; kicker «Hear it from our brewmaster»; «STYLE»",
+      "porQueFunciona": "La palabra CHATKARA a 230,4 px (16vw) mide 1376 px y desborda el contenedor de 1152: por eso el tramo respira y no se lee como prosa. Debajo, tres columnas de 345,59 / 362,92 / 357,11 con hueco 43,2 y la miniatura 16/9 de 345,59 × 194,39 px con botón de 48 px. Aquí se ahorra todo: la página no tiene ni un vídeo y la miniatura es un enlace a #video. Receta: una sola palabra gigante que desborda. Defecto: el enlace de vídeo no lleva a ninguna parte."
+    },
+    {
+      "nombre": "flav (manchas de sabor)",
+      "alturaPx": 1215,
+      "fondo": "#111a20; tres manchas absolutas de 215, 215 y 270 px con relleno ámbar, tulsi y gud",
+      "contenido": "tres manchas con nombre de sabor y el vaso de 330 px rotado -14°",
+      "medios": "1 vaso lazy 286×165 en el DOM, SVG y manchas generados por path",
+      "comportamiento": "las manchas aparecen con escala .55 → 1 y rotación; el vaso se asienta a -14° con el scroll",
+      "interaccion": "ninguna de clic",
+      "textos": "nombres de sabor en Yatra One 17 px dentro de cada mancha",
+      "porQueFunciona": "La sección mide 1215 px fijos (1,35h) y lleva tres manchas absolutas de 215 / 215 / 270 px generadas por path, más un vaso de 330 px que se asienta a -14°. El ámbar, el verde tulsi y el marrón gud hacen de semáforo de sabor y ahí se gasta la única variación cromática de la página. Receta: el path por armónicos. Defecto: la sección no tiene un solo control que la haga servir."
+    },
+    {
+      "nombre": "line (formatos)",
+      "alturaPx": 696,
+      "fondo": "#111a20 (hueco 0 px con flav)",
+      "contenido": "«Availability: / YEAR ROUND» a 80 px centrado y cinco envases de 650 ml, 330 ml, lata 500 ml, en una pista de 396 px",
+      "medios": "5 imágenes (envase/lata/tirador) lazy; el envase en vuelo es el 2.º y se mueve",
+      "comportamiento": "el envase volador aterriza en el hueco (68,36 × 256,03 px, x=701, top=3873) y queda fijo; los cinco envases suben 60 px con stagger .07 s",
+      "interaccion": "ninguna de clic",
+      "textos": "kicker «Availability:»; h2 «YEAR ROUND»",
+      "porQueFunciona": "«YEAR ROUND» a 80 px centrado y cinco envases alineados por la base sobre una pista de 396 px (.44h) con 86 de hueco y escalas .92 / 1 / .8 / .6 / .78. El envase que giró en el héroe vuela hasta aquí y aterriza en 68,36 × 256,03 px en x=701: un solo objeto hace dos trabajos con un mismo scroll. La etiqueta de 50 px con el formato a 13 px resuelve la ficha sin tabla. Receta: un objeto haciendo dos trabajos con el mismo scroll."
+    },
+    {
+      "nombre": "recipe",
+      "alturaPx": 638,
+      "fondo": "#111a20 (hueco 0 px con line)",
+      "contenido": "rejilla 62 % / 1fr con foto de receta 714 × 524 y título COLD PINT. HOT CHILLI.",
+      "medios": "1 foto 1000px lazy, proporción 3/2 con clip-path inset(14% 10%)",
+      "comportamiento": "la foto se abre de clip inset(14% 10%) a inset(0) con scroll; la imagen pasa de -9% a 0 en Y",
+      "interaccion": "READ MORE como enlace a #recipes",
+      "textos": "kicker «Recipes»; h2 «COLD PINT. HOT CHILLI.»",
+      "porQueFunciona": "Rejilla 62 % / 1fr con hueco 72 y foto de 714,23 × 476,16 px (3/2) que se abre de clip-path inset(14 % 10 %) a inset(0) mientras la imagen, al 110 % de alto, se desliza de -9 % a 0. El titular COLD PINT. HOT CHILLI. a 52 px queda pequeño al lado de la foto y eso es lo correcto: aquí manda el plato. El READ MORE es el único enlace del bloque y no lleva a ninguna receta. Receta: aquí manda el plato. Defecto: el enlace final no lleva a receta."
+    },
+    {
+      "nombre": "footer",
+      "alturaPx": 278,
+      "fondo": "#0b1115 con filete superior de 1 px (rgba crema .12)",
+      "contenido": "TOOFAN a 130 px, tres líneas de contacto y aviso legal",
+      "medios": "ninguno",
+      "comportamiento": "estático",
+      "interaccion": "«nada» (sin enlaces propios medidos más allá del ancla del logo en la barra)",
+      "textos": "«TOOFAN»; «BREWING CO.»; «READ MORE» en lista",
+      "porQueFunciona": "Sobre #0b1115, el segundo negro de la página, TOOFAN a 130 px ocupa el ancho y el bloque se lee como firma. Los filetes al .12 y .14 y el aviso legal en mist #93a5ad mantienen el tono. Los 277,5 px son justos, pero no hay un solo enlace propio medido más allá del ancla del logo: un pie sin navegación deja la marca sin salida. Receta: el pie como firma tipográfica. Defecto: un pie sin navegación deja la marca sin salida."
+    }
+  ]
+}

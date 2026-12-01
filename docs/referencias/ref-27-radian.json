@@ -1,0 +1,248 @@
+{
+  "slug": "radian",
+  "url": "https://es.squarespace.com/plantillas/radian-fluid-demo-es",
+  "capturada": true,
+  "valoresMedidos": "Medido en vivo el 30-nov-2026 sobre la URL real de la demo, https://radian-fluid-demo-es.squarespace.com/ (la página de la cola es el envoltorio de squarespace.com; el iframe #template-preview-iframe no aparece en la página de la cola, así que se midió el dominio de la demo directamente y responde 200). Escritorio 1440×900 (1440×6707 de página, 6707 px de alto en scrollHeight) y móvil 390×844 (390×7416 de página). Chromium headless 1255, perfil temporal, sin cookies ni aviso de cookies visible. Badge «Crea un sitio como este» excluido: fixed, 281×76 px, a 11 px del borde inferior. Medido con scripts en /tmp/ref27.mjs y /tmp/ref27b.mjs; huecos cerrados el mismo 30-nov-2026 con /tmp/ref27c.mjs, /tmp/ref27d.mjs y /tmp/ref27e.mjs (fondos computados de cada .section-background, márgenes, columnas, tres muestras a 300 ms del carrusel y del fondo, y peso de recursos). Capturas solo de viewport (1440×900 y 390×844); ninguna supera 4000 px. El hover no se midió en vivo (declarado, no confirmado en vivo).",
+  "tipoDePagina": "sitio de una sola página de un estudio de arquitectura y diseño de espacios (Radian), plantilla de Squarespace 7.1 con editor Fluid Engine, versión española de la demo. Mide 6.707 px de escritorio y 7.416 px de móvil, con cabecera fija-absoluta, once bloques de contenido y pie con formulario de contacto. No vende producto ni tiene vídeo: es una plantilla de portafolio con casos de estudio y captación de proyectos.",
+  "funcion": {
+    "informar": "medio: el manifiesto del héroe, tres casos de estudio con párrafo corto, bloque «Servicios» con tres listas y bloque «Acerca de» con dirección y datos.",
+    "captar": "fuerte en el bloque «¡Construyamos juntos!» (990 px de alto) con formulario de cinco campos y botón «Enviar».",
+    "mostrar": "fuerte: tres casos de estudio con imagen grande, galería en carrusel y bloque de clientes por año.",
+    "vender": "débil: no hay precios ni carrito real; solo enlace al carrito en la cabecera (/cart, sin producto)."
+  },
+  "textos": {
+    "titular": "Radian crea espacios para el futuro para seres humanos creativos y considerados.",
+    "gancho": "Titular en H3 de 51,56 px (no H1) en la primera sección a 905 px de la página, tono de manifiesto sin cifras ni promesa concreta.",
+    "ctas": [
+      "Leer más (×3 casos de estudio, enlazan a /cultural-center, /greenspacing, /float-house)",
+      "Enviar (botón del formulario de «¡Construyamos juntos!»)",
+      "Crea un sitio como este · Prueba gratuita (badge de Squarespace, excluido de la medición)"
+    ],
+    "pruebaSocial": "bloque «Clientes» con listas por año (2024: Cliente A–E; 2023: Cliente F–…), nombres genéricos sin logotipos.",
+    "cierre": "«¡Construyamos juntos!» y pie con dirección, correo y teléfono de muestra."
+  },
+  "sectores": ["servicios", "arquitectura"],
+  "sectoresMotivo": "Estudio de arquitectura que vende diseño de espacios a clientes que buscan proyecto. La estructura es la de un portafolio con casos de estudio y formulario de contacto, no la de una tienda. Se asigna «servicios» porque el objetivo final es que escriban para encargar un proyecto.",
+  "composicion": {
+    "secciones": [
+      "Cabecera: absolute, 1425×60 px, fondo transparente, sin cambio al bajar; el logo «Radian» y el carrito (/cart) son los únicos enlaces visibles en 390 px.",
+      "Héroe/manifiesto: sección de 1326 px a sangre; el titular H3 de 51,56 px empieza a 905 px del top.",
+      "Proyectos: H2 de 77,48 px a 1326 px del top, lista de tres casos en carrusel de 586 px.",
+      "Explora: H2 a 2247 px; bloque de caso «The Cultural Center» de 601 px.",
+      "Greenspacing: bloque de 387 px.",
+      "The Float House: bloque de 390 px.",
+      "Clientes: H2 a 3601 px; listas 2024 y 2023 en 594 px.",
+      "¡Construyamos juntos!: 990 px con formulario de cinco campos y botón «Enviar».",
+      "Acerca de / Servicios / Ubicaciones / Reconocimiento: 959 px sobre fondo oscuro, texto claro (rgb 250), H2 y H4 a 34,28 px.",
+      "Pie: 661 px con dirección, correo y teléfono de muestra (correo@ejemplo.com, (555) 555-5555)."
+    ],
+    "resumen": "12 bloques (cabecera, nueve secciones y pie) en 6.707 px; los casos de estudio se reparten en tres bloques de 387–601 px; no hay sección de precios ni de testimonios."
+  },
+  "reticula": {
+    "columnas": "retícula Fluid Engine de 26 columnas, pero el contenido se alinea en tres franjas de x. En los tres bloques de caso: x=43 (título y texto), x=497 (segunda columna de texto, 373 px) y x=952 (imagen, 430 px); el H2 «Explora» y el H2 «Clientes» ocupan 998 px desde x=43. En el bloque oscuro las franjas son x=43 (texto, 495 px), x=606 y x=999. Corregido tras medir: las listas de servicios van en DOS columnas de 383 px (Servicios y Ubicaciones a x=606; Reconocimiento y Clientes a x=999), no en tres.",
+    "margenPx": "43 px a cada lado en escritorio: la página mide 1425 px (1440 menos 15 de barra) y el contenido va de x=43 a 1382, es decir 1339 px de ancho (1425 − 2×43). En móvil, 390 px: titulares y párrafos a x=23–24 con 342–343 px de ancho, o sea 23 px de margen.",
+    "medidaCh": "párrafos de caso: 373 px ÷ 7,60 px por carácter ≈ 49 caracteres por línea (fuente de 17 px e interlineado de 22,1 px). Párrafos anchos del héroe y de «¡Construyamos juntos!»: 720 px ÷ 7,6 ≈ 93–95 caracteres. Listas del bloque oscuro: 383 px ≈ 49 caracteres. Medido con el ancho real del texto sobre canvas y el rectángulo del párrafo.",
+    "densidad": "baja: bloques de altura generosa (387–990 px) y poco texto por bloque."
+  },
+  "tipografia": {
+    "familias": [
+      "Titulares (H2, H3, H4): computado como Helvetica Neue / Arial, peso 400 (medido).",
+      "Halyard Display y Pragmatica Web: declaradas en @font-face y cargadas (estado loaded), pero los titulares medidos no las usan. Párrafos medidos: «Helvetica Neue», Arial, sans-serif a 17 px con 22,1 px de interlineado y peso 400 (29 elementos), 15,27 px (9 elementos) y 25,64 px (6 elementos); un solo elemento de la página usa pragmatica-web, a 17 px y peso 300. Los campos del formulario también computan Helvetica Neue a 17 px.",
+      "squarespace-ui-font y social-icon-font: declaradas y sin cargar (unloaded)."
+    ],
+    "escala": "H2 77,48 px en los titulares de sección; H3 51,56 px en el manifiesto; H4 34,28 px en los pies de lista del bloque oscuro.",
+    "contraste": "titulares negros sobre blanco (rgb 0,0,0 sobre transparente = fondo blanco) y titulares claros (rgb 250) sobre el bloque oscuro. No se calculó el ratio exacto."
+  },
+  "color": {
+    "fondo": "reparto medido, no «blanco en la mayoría»: seis secciones en rgb(255,255,255) (héroe, H2 «Proyectos», lista de proyectos, Explora, Greenspacing y The Float House), una en rgb(250,250,250) («Clientes»), una en rgb(220,220,220) («¡Construyamos juntos!») y dos en rgb(0,0,0) («Acerca de / Servicios / Ubicaciones / Reconocimiento» y el pie). El body es rgb(250,250,250), así que el papel de la página no es blanco puro: cada sección pinta su color encima.",
+    "tinta": "negro rgb(0,0,0) en titulares y texto; claro rgb(250,250,250) en el bloque oscuro.",
+    "acentos": "ninguno: medido que el único elemento con fondo propio es el botón «Saltar al contenido», blanco rgb(255,255,255) con texto negro y radio de 6,8 px, y que los enlaces visibles computan negro rgb(0,0,0) sin subrayado (uno solo subrayado). El énfasis lo da el tamaño de la tipografía, no el color."
+  },
+  "detalle": [
+    "Titular de manifiesto en H3 de 51,56 px en el primer bloque; el H2 de sección mide 77,48 px. La jerarquía dice «titular grande, sección grande» sin H1.",
+    "El carrusel de «Proyectos» usa la clase user-items-list-carousel y no avanza solo: diez muestras en 2,7 s dan las mismas posiciones, así que el movimiento depende solo de las dos flechas de 60×60 px.",
+    "Los tres casos de estudio enlazan a páginas separadas (/cultural-center, /greenspacing, /float-house) con el mismo CTA «Leer más».",
+    "Bloque «Clientes» en listas por año con nombres genéricos (Cliente A–F), sin logotipos.",
+    "Pie con formulario de contacto de cinco campos en el bloque «¡Construyamos juntos!»; la acción del formulario apunta a la misma página (/)."
+  ],
+  "medios": {
+    "videos": "ninguno (0 elementos video en el DOM).",
+    "imagenes": "13 imágenes; 1 sin alt; 2 con src vacío.",
+    "gifs": "ninguno detectado.",
+    "svg": "7 elementos svg: 2 visibles de 36×36 px (las flechas del carrusel en escritorio) y 5 de 0×0 px (icono del carrito, flechas móviles e iconos ocultos). El único svg con archivo propio es logo-light.svg, de 24×24 px.",
+    "canvas": 0,
+    "carruseles": "1 carrusel de «Proyectos» (user-items-list-carousel, 586 px de alto) con diapositivas de 639×427 px separadas 659 px y dos flechas de 60×60 px; sin autoplay (tres muestras a 300 ms y diez en 2,7 s sin un solo cambio de posición).",
+    "lightbox": "no hay galería con lightbox medido.",
+    "iframes": "un reCAPTCHA invisible de Google (solo para el formulario) y un iframe sin src.",
+    "peso": "92 recursos y 2.040 KB transferidos (7.396 KB ya decodificados): 1.441 KB de JavaScript, 166 KB de CSS, 201,6 KB de imágenes y 231,4 KB de otros (fuentes y recaptcha). Los cinco más pesados: recaptcha__en.js 353 KB, common-fae8d645b873c2f1-min.es-419.js 253 KB, common-vendors 241 KB, Radian-hero.jpg?format=1500w 156 KB y site.css?nocustom=true 111 KB. Las 13 imágenes suman 201,6 KB porque van servidas a medida (1500w y 750w)."
+  },
+  "interaccion": [
+    {
+      "tipo": "menú de navegación",
+      "donde": "cabecera, en escritorio",
+      "detalle": "los enlaces de la cabecera son solo «Radian» y el carrito; no hay menú desplegable medido."
+    },
+    {
+      "tipo": "formulario de contacto",
+      "donde": "bloque «¡Construyamos juntos!»",
+      "detalle": "cinco campos (Nombre, Apellido, Correo, Asunto, Mensaje) con etiqueta «(obligatorio)»; ningún campo tiene el atributo required (medido). Envío real no probado: no se pulsó «Enviar» en vivo para no mandar datos a una demo."
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "390 px",
+      "detalle": "el botón de hamburguesa (clase hide-burger) mide 0×0 y display:none; no hay botón visible para abrir el menú. No medido: no hay menú móvil que abrir."
+    }
+  ],
+  "movimiento": {
+    "tipo": "transiciones de entrada (fadeIn) por bloque; no hay animaciones ligadas al scroll (0 animaciones con timeline distinto de DocumentTimeline y 0 view-timeline) ni de hover confirmadas en vivo.",
+    "videos": "ninguno.",
+    "cabecera": "fija en su posición absoluta; no cambia de fondo ni de altura al bajar.",
+    "animacionesCSS": "9 transiciones CSS activas al cargar (getAnimations), todas de 900 ms con iteraciones 1: clases preFade fadeIn en bloques de texto y las dos imágenes con fluid-image-animation-wrapper.",
+    "keyframesDeclarados": "1 @keyframes declarado (fonts-loading), sin animación activa medida.",
+    "reducedMotion": "con prefers-reduced-motion: reduce pasa de 9 animaciones a 0 tras cargar (medido).",
+    "hover": "declarado, no confirmado en vivo: la hoja de estilos tiene reglas :hover en botones y enlaces.",
+    "fotogramas": "medido con tres muestras a 300 ms sobre el carrusel de «Proyectos»: no cambia absolutamente nada. Las tres dan las mismas posiciones (x = 43, 702 y 1361 px, separadas 659 px), scrollLeft 0 y transform matrix(1, 0, 0, 1, 0, 0) en las diapositivas, con opacidad 1. Ampliado a diez muestras en 2,7 s: idéntico. No hay autoplay; el carrusel solo avanza con las dos flechas de 60×60 px. El fondo tampoco se mueve: la sección del héroe no tiene imagen de fondo y sus tres muestras dan rgb(255,255,255) con el mismo tamaño de foto (1339×751 px).",
+    "transiciones": "duraciones de transición medidas: 0,1 s, 0,14 s, 0,15 s, 0,25 s, 0,3 s, 0,4 s, 0,6 s y 0,9 s."
+  },
+  "navegacion": {
+    "posicion": "absolute (no sticky, no fixed): la cabecera se mueve con la página; en y=100 está en top −100 px, en y=600 en top −600 px (medido).",
+    "alCargar": "aparece con el resto de la página, transparente, sin transición medida.",
+    "alDeslizar": "no cambia: fondo rgba(0,0,0,0), sin sombra ni blur en y=0, 100, 600, 3353 y 6707 (medido).",
+    "seccionActiva": "no hay marcado de sección activa medido.",
+    "hover": "declarado, no confirmado en vivo.",
+    "movil": "en 390 px solo quedan el logo y el carrito; el botón de menú está oculto (display:none) y no hay menú que abrir.",
+    "cta": "no tiene botón propio en la cabecera; el carrito es un enlace simple.",
+    "alturaPx": 60,
+    "fondo": "transparente (sin color)",
+    "ancho": "a sangre (1425 px de ancho en escritorio)"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 60,
+      "fondo": "transparente, absolute sobre el héroe",
+      "contenido": "logo «Radian», enlace «Saltar al contenido», carrito (/cart)",
+      "medios": "ninguno",
+      "comportamiento": "no sticky; se desplaza con la página",
+      "interaccion": "clic en logo y carrito (enlaces simples)",
+      "textos": "Radian; carrito",
+      "porQueFunciona": "60 px transparentes en absolute: en y=100 su top es −100 y en y=600 es −600, y el fondo sigue en rgba(0,0,0,0) en las cinco muestras. Dos enlaces, marca y carrito, ninguno con relleno, y cero marca de sección activa. En 390 px el botón de menú mide 0×0 y display:none, así que no hay menú que abrir. Receta: barra mínima que no compite con la foto. Defecto: dejarla sin destino visible."
+    },
+    {
+      "nombre": "Héroe / manifiesto",
+      "alturaPx": 1326,
+      "fondo": "rgb(255,255,255) medido en el .section-background de la sección completa; la sección NO tiene imagen de fondo (el .section-background no contiene ningún img): la foto del héroe es un bloque de imagen de 1339×751 px, natural 1440×960, con recorte cover y 43 px de margen a cada lado",
+      "contenido": "titular H3 de 51,56 px a 905 px del top, imágenes del héroe",
+      "medios": "imágenes fijas; sin vídeo",
+      "comportamiento": "entrada con fadeIn de 900 ms en bloques de texto",
+      "interaccion": "ninguna: 0 enlaces y 0 botones dentro del bloque (ni el titular ni la foto de 1339×751 px son clicables), así que lo único que se hace aquí es hacer scroll",
+      "textos": "Radian crea espacios para el futuro para seres humanos creativos y considerados.",
+      "porQueFunciona": "1.326 px de blanco con el titular a 905 px del top: un H3 de 51,56 px, no un H1, y cero enlaces y cero botones en todo el bloque. La foto va como bloque de 1.339×751 px, natural 1.440×960 con recorte cover y 43 px de margen, no como fondo de sección. Receta: dejar que la imagen cargue el peso y que el texto respire 905 px. Defecto: 1.326 px de recorrido sin una sola salida."
+    },
+    {
+      "nombre": "Proyectos",
+      "alturaPx": 800,
+      "fondo": "rgb(255,255,255) en las dos secciones contiguas que forman el bloque: la del H2 «Proyectos» (80 px) y la de la lista (720 px); 80 + 720 = los 800 px",
+      "contenido": "H2 «Proyectos» a 77,48 px y carrusel de tres casos de 586 px",
+      "medios": "imágenes de casos de estudio",
+      "comportamiento": "carrusel user-items-list-carousel con dos flechas de 60×60 px; sin autoplay (medido: diez muestras en 2,7 s sin un solo cambio de posición)",
+      "interaccion": "«Leer más» por caso",
+      "textos": "Proyectos; The Cultural Center (Nueva York, 2024); Greenspacing (Copenhague, 2022); The Float House",
+      "porQueFunciona": "800 px que son dos secciones pegadas: 80 del H2 de 77,48 px y 720 de la lista. El carrusel enseña diapositivas de 639×427 px separadas 659 px en x=43, 702 y 1.361, y no avanza solo: diez muestras en 2,7 s dan las mismas posiciones. Lo mueven dos flechas de 60×60 px, sin puntos. Receta: carrusel quieto con flechas grandes. Defecto: tres casos sin una línea que los resuma."
+    },
+    {
+      "nombre": "Explora",
+      "alturaPx": 601,
+      "fondo": "rgb(255,255,255) medido en el .section-background; la imagen del caso es un bloque de 430×310 px a la derecha (x=952), no un fondo",
+      "contenido": "H2 «Explora», bloque de caso The Cultural Center",
+      "medios": "imagen de caso",
+      "comportamiento": "entrada con fadeIn",
+      "interaccion": "«Leer más»",
+      "textos": "Explora; The Cultural Center; «Restauración de interiores de un espacio amado para la expresión…»",
+      "porQueFunciona": "601 px en blanco con tres franjas medidas: texto a x=43, segunda columna de 373 px a x=497 y foto de 430×310 px a x=952. El H2 «Explora» ocupa 998 px y la columna de 373 px da unos 49 caracteres por línea a 17 px. Receta: tres carriles fijos que no cambian entre bloques. Defecto: «Leer más» es el único verbo, repetido igual en los tres casos."
+    },
+    {
+      "nombre": "Greenspacing",
+      "alturaPx": 387,
+      "fondo": "rgb(255,255,255) medido en el .section-background; imagen del caso de 430×347 px a la derecha (x=952)",
+      "contenido": "caso de estudio con párrafo corto",
+      "medios": "imagen",
+      "comportamiento": "entrada con fadeIn",
+      "interaccion": "«Leer más»",
+      "textos": "Greenspacing; «Plataforma de observación creada con materiales reciclados…»",
+      "porQueFunciona": "387 px, el bloque más corto de la página, con la misma retícula que el anterior: texto a x=43 y foto de 430×347 px a x=952. El párrafo corre en 373 px, unos 49 caracteres por línea. Entra con el fadeIn de 900 ms que comparten todas las piezas. Receta: un caso se cuenta en 387 px si la foto mide 430 de ancho. Defecto: misma estructura y mismo «Leer más» para tres proyectos distintos."
+    },
+    {
+      "nombre": "The Float House",
+      "alturaPx": 390,
+      "fondo": "rgb(255,255,255) medido en el .section-background; imagen del caso de 430×310 px a la derecha (x=952)",
+      "contenido": "caso de estudio con párrafo corto",
+      "medios": "imagen",
+      "comportamiento": "entrada con fadeIn",
+      "interaccion": "«Leer más»",
+      "textos": "The Float House; «Espacio flotante para inspirar la admiración y proteger nuestro ecosistema…»",
+      "porQueFunciona": "390 px para cerrar la serie de casos: foto de 430×310 px a x=952 y texto a x=43, exactamente la retícula de los dos bloques anteriores. Tres alturas distintas —601, 387 y 390 px— para el mismo tipo de contenido, así que el ritmo lo decide el largo del párrafo y no el diseño. Receta: reutilizar el carril sin redibujarlo. Defecto: 601 px para el primero y 390 para el último sin motivo."
+    },
+    {
+      "nombre": "Clientes",
+      "alturaPx": 594,
+      "fondo": "rgb(250,250,250) (#fafafa): un paso más gris que el blanco puro de las secciones anteriores",
+      "contenido": "H2 «Clientes» a 77,48 px y listas por año (2024: Cliente A–E; 2023: Cliente F–…)",
+      "medios": "ninguno",
+      "comportamiento": "estática",
+      "interaccion": "ninguna",
+      "textos": "Clientes; 2024; 2023; Cliente A–F (genéricos)",
+      "porQueFunciona": "594 px en rgb(250,250,250), un paso más gris que el blanco puro de las secciones anteriores, con H2 de 77,48 px y dos listas por año. Sin imagen, sin enlace y sin interacción: es el único bloque del cuerpo sin medio. Receta: bajar el fondo un paso para separar sin dibujar línea. Defecto: nombres genéricos, Cliente A a F, que no prueban nada a nadie."
+    },
+    {
+      "nombre": "¡Construyamos juntos!",
+      "alturaPx": 990,
+      "fondo": "rgb(220,220,220) (#dcdcdc), gris medio: la única sección gris del cuerpo de la página",
+      "contenido": "H2 y texto de invitación con formulario de cinco campos",
+      "medios": "ninguno",
+      "comportamiento": "formulario con reCAPTCHA invisible",
+      "interaccion": "formulario; botón «Enviar»",
+      "textos": "¡Construyamos juntos!; «Desde el desarrollo del concepto hasta la construcción, estamos lis…»; Nombre, Apellido, Correo electrónico, Asunto, Mensaje; Enviar",
+      "porQueFunciona": "990 px en rgb(220,220,220), el único gris medio del cuerpo, con formulario de cinco campos —Nombre, Apellido, Correo, Asunto, Mensaje— y botón «Enviar». Los campos llevan la etiqueta «(obligatorio)» pero ninguno tiene el atributo required, y la acción apunta a la propia página. Receta: reservar el gris más denso para el bloque que pide algo. Defecto: prometer obligatoriedad que el HTML no aplica."
+    },
+    {
+      "nombre": "Acerca de / Servicios / Ubicaciones / Reconocimiento",
+      "alturaPx": 959,
+      "fondo": "oscuro, texto claro (rgb 250)",
+      "contenido": "H2 «Acerca de», listas de servicios (Diseño sostenible, Espacios híbridos, Renovación + restauración), listas de ubicaciones y reconocimiento",
+      "medios": "ninguno",
+      "comportamiento": "estática",
+      "interaccion": "ninguna medida",
+      "textos": "Acerca de; Servicios; Diseño sostenible; Espacios híbridos; Renovación + restauración; Ubicaciones; Reconocimiento",
+      "porQueFunciona": "959 px sobre negro con texto rgb(250,250,250) y dos escalas: H2 de 77,48 px y pies de lista en H4 de 34,28 px. Las listas van en dos columnas de 383 px, Servicios y Ubicaciones a x=606 y Reconocimiento y Clientes a x=999, con la presentación en 495 px a x=43. Receta: el fondo oscuro como bisagra antes del pie. Defecto: cuatro bloques de datos y ni un solo enlace."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 661,
+      "fondo": "rgb(0,0,0) (#000000), el mismo negro que la sección «Acerca de» que va justo encima; el texto del pie computa rgb(250,250,250)",
+      "contenido": "«Servicios de arquitectura y diseño de espacios», correo de muestra y teléfono de muestra",
+      "medios": "ninguno",
+      "comportamiento": "estática",
+      "interaccion": "ninguna: 0 enlaces y 0 botones; el correo y el teléfono van como texto plano, sin mailto: ni tel:",
+      "textos": "Servicios de arquitectura y diseño de espacios; correo@ejemplo.com; (555) 555-5555",
+      "porQueFunciona": "661 px en negro con texto rgb(250,250,250), el mismo negro de la sección anterior, así que las dos suman 1.620 px de un solo bloque visual. Cero enlaces y cero botones: el correo y el teléfono van como texto plano, sin mailto: ni tel:, y son de muestra. Receta: pie alto que continúa el negro del bloque oscuro. Defecto: 661 px de cierre sin una sola salida."
+    }
+  ],
+  "defectos": [
+    "No hay H1: el titular del héroe es un H3 de 51,56 px y las secciones son H2; la jerarquía de la página no tiene raíz.",
+    "Título de página «Radian» y meta description vacía (medido); no hay og:image (null).",
+    "Datos de contacto de muestra en el pie y en el formulario: correo@ejemplo.com y (555) 555-5555. No es información real.",
+    "Campos marcados «(obligatorio)» sin atributo required: el formulario no bloquea el envío vacío (medido).",
+    "La acción del formulario apunta a la propia página (/): no hay destino de envío real.",
+    "Una imagen sin alt y dos con src vacío (medido).",
+    "Las fuentes declaradas Halyard Display y Pragmatica Web se cargan, pero los titulares computan Helvetica Neue/Arial: las fuentes declaradas no se usan en los titulares medidos.",
+    "Bloque «Clientes» con nombres genéricos (Cliente A–F): prueba social sin valor.",
+    "En móvil no hay menú: solo logo y carrito visibles, sin enlaces a las secciones."
+  ],
+  "queNosFalta": [
+    "Un bloque de casos con galería de imágenes que avance en carrusel con autoplay y transición (nuestro generador solo tiene galería scroll-snap con hover).",
+    "Un menú móvil con hamburguesa y panel: aquí no existe, y en escritorio la cabecera es transparente y se desplaza con la página, algo que nuestro generador no sabe hacer.",
+    "Formulario con reCAPTCHA invisible: nuestro generador no genera captcha ni validación de campos requeridos.",
+    "Bloque de imagen de 1339×751 px (natural 1440×960, recorte cover) dentro de un héroe de 1326 px: nuestro generador solo tiene reveal-up y marquee, no una imagen de ese tamaño con object-fit. Comprobado que NO es foto de fondo (la sección no tiene img en el .section-background) y que NO escala al hacer scroll: el ancho se queda en 1339 px en y=0, 200, 400, 700 y 1000, con transform none. La página carga image-effect-parallax.js, pero no se aplica a esta imagen."
+  ]
+}

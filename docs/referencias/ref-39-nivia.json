@@ -1,0 +1,178 @@
+{
+  "slug": "nivia",
+  "url": "https://nivia-nextjs.vercel.app/?storefront=envato-elements",
+  "capturada": true,
+  "valoresMedidos": "Documento de 11.465 px en escritorio (1440×900) y 19.407 px en móvil (390×844). Se sirve en 181.375 bytes sin JS, con el H1 ya en el HTML del servidor, e hidrata a los 388 ms con 77 imágenes y 175 enlaces, estable en 8 muestras hasta 2,2 s. 33 scripts y 1 sola hoja de estilo con 3.908 reglas. Jerarquía rota: 7 H1 (titular más 6 precios), 15 H2 con 2 duplicados y 4 usados como FAQ, 11 H3, 0 H4 y 7 H6 abriendo el orden. Bootstrap 5, 12 columnas: contenedor de 1.440 con max-width 1503 y padding 12 → 1.416 útiles; en 390 → 366; canal de 24 px. Párrafo de 637 px a 18/28 px, 64 caracteres por línea en escritorio y 366 px con 37 caracteres en móvil. Urbanist por next/font, pesos 200–700; prueba de ancho a 40 px: 532,59 px frente a 513,80 de una familia inexistente, 18,79 px de diferencia. Escala 1440: H1 72/82/500, H2 48/57/600, H3 22/28/700, párrafo 18/28/400; en 390 H1 52/62 y H2 30/42. Paleta #191919, #2b2c2d, #1e1e1e, #ffffff, #eceef2, #898a8a, #5a5b5b y acento #c5ff41, todo en duro, sin custom properties. Header fijo de 94 px y z-index 123 que añade la clase stick con fondo #2b2c2d entre 101 y 110 px de scroll. 77 imágenes (51 PNG, 26 SVG), 0 vídeos, 41 SVG inline, 71 alt idénticos. 96 @keyframes, 18 .wow, 3 animaciones activas en reposo. 4 formularios inertes y 84 de 175 enlaces con href=«#». 13 secciones medidas.",
+  "tipoDePagina": "Plantilla comercial multipropósito para startups SaaS, hecha en Next.js App Router sobre React, Bootstrap 5, Swiper, WOW.js y react-fast-marquee. No es un producto: se sirve desde una demo bajo el parámetro storefront de Envato, y el título lo declara —«Nivia - Multipurpose Startup SaaS Nextjs Template»—. Promete analítica con dashboard, métricas, comunidad y planes de pago, y entrega su superficie visual: héroe oscuro, tres niveles de precio, testimoniales y carrusel de noticias. Le falta en lo técnico lo que separa una maqueta de un sitio operativo: sin meta description, sin og:image ni og:title, ninguna compartición lleva tarjeta; a un H1 legítimo lo acompañan seis H1 de precio; ningún formulario tiene name, required ni label; los dos campos de correo son type=text; no hay srcset, loading ni next/image en un proyecto Next; y prefers-reduced-motion no se respeta.",
+  "funcion": {
+    "informar": "Informar ocupa el eje del relato: el héroe enuncia el titular y lo respalda con 4 tarjetas de capacidad, 3 bloques de servicio, 3 pasos y 4 preguntas frecuentes. Pero el contenido es genérico de plantilla —el párrafo de Preparing habla de un estudio fundado en 1999—, así que informa de forma decorativa: 15 H2 y 11 H3 sin datos verificables, sin cifras propias y con dos titulares duplicados.",
+    "captarClientes": "Captar se juega en tres gestos: los badges de Google Play y App Store, el CTA «Get Started» del header —175×52 px en #c5ff41 con href=«#»— y el bloque «Join our community». Los tres están vacíos: el CTA no lleva a formulario, los badges no enlazan a tienda y el campo es type=text sin name ni required, así que enviarlo vacío no da error. La intención queda dibujada en 84 enlaces muertos de 175.",
+    "mostrarYVender": "Mostrar y vender se resuelve en pricing, 1.011 px: tres tarjetas con precio de 56 px —$99/$1.188, $199/$2.388 y $399/$4.788— y botón «Get started» con href=«#». Es el bloque de más peso visual, pero carece de conmutador mensual/anual y sin condiciones; los seis importes van como H1 y compiten con el titular. Testimonios y cifras de confianza (469k, 25k+, 756+, 100+) sostienen la venta sin fuente.",
+    "pesoReal": "Manda mostrar y vender. La página dedica 1.011 px a precios y 909 px a testimoniales, y convierte los seis importes en H1 a 56 px: la jerarquía semántica se subordina al escaparate comercial. Captar queda dibujado pero inerte e informar sirve de relleno con duplicados. La decisión es explícita: impresionar con superficie oscura y acento lima #c5ff41 y empujar al plan, sin camino real de alta."
+  },
+  "textos": {
+    "h1": "Siete H1. El primero, el único legítimo, es el titular del héroe: «Get the insights you need to improve your business», a 72 px/82 px con peso 500 en escritorio y 52/62 en móvil. Los otros seis son precios de la tabla de pricing a 56 px/600 (36 px en móvil): $99, $1.188, $199, $2.388, $399 y $4.788. El titular no lleva salto de línea; el párrafo que lo acompaña ocupa 3 líneas en 1440.",
+    "h2": "Quince H2 a 48 px/57 px/peso 600, en móvil 30/42. Textos propios: «Track the progress towards objectives with key results», «Preparing For Your Success,<br>We Provide Truly Prominent IT Solutions» repetido en dos secciones, «Just 3 simple and quick steps to have a<br>perfect automatic money making system», «Discover insights across all your data with Nivia Platform», «See why we are trusted the world over», «Ready to Get Started? Don't Worry, We'll Keep You Under Budget», «Do you have any questions?» y «Latest News Stories». Dos duplicados exactos y cuatro usados como FAQ.",
+    "h3": "Once H3 a 22 px/28 px/peso 700. En tarjetas: «Intuitive Dashboard», «Engagement Analysis», «Advanced Security» y «Weekly Email Reports»; en Our track 2: «Discover your best and worst performing audiences» y «Keep your team in the loop». Además «Here's Why Our Customers Love Us», etiqueta de testimonios, va como H3 y no como H2, y los títulos de las 6 tarjetas de noticias también son H3.",
+    "h4": "No existe: 0 H4 en todo el documento. La escala salta de H3 a H6, y los H6 son los 7 ítems del menú del header que aparecen antes del primer H1. El orden real es H6, H6, H6, H6, H6, H6, H6, H1, H2, H3, H6, H1, H1: la numeración no describe la estructura de la página.",
+    "formularioCTA": "Literales: «Get Started» en el header (18/600, padding 14px 25px, 175×52, fondo #c5ff41, texto #191919, radio 8 px); «Subscribe» y «Learn More» en Our track 2 y en Discover; «How It Works»; «Get started» tres veces en pricing con href=«#»; «Learn More» en cada tarjeta de noticias; «Join our community» con campo de correo y «Subscribe». Botón pequeño a 14/500 con padding 9px 25px. Ningún campo lleva label ni placeholder medido.",
+    "recuento": "7 H1, 15 H2 (2 duplicados literales, 4 como pregunta de FAQ), 11 H3, 0 H4, 7 H6. 3.908 reglas CSS en 1 hoja. 33 scripts. 77 imágenes (51 PNG, 26 SVG), 41 SVG inline, 0 vídeos, 0 iframes, 0 canvas. 4 formularios, 0 con name, 0 con required, 2 campos de correo con type=text. 175 enlaces: 84 con href=«#», 90 rutas internas, 0 externos. 3 Swiper, 2 marquesinas, 4 contadores, 1 acordeón, 13 secciones."
+  },
+  "sectores": "Deduce tres sectores por contenido medido. Primero, SaaS de analítica y business intelligence: el titular promete insights, cuatro tarjetas hablan de «Intuitive Dashboard», «Engagement Analysis» y «Weekly Email Reports», y Discover menciona «insights across all your data». Segundo, agencia y servicios IT: la sección oscura lista «Content Marketing», «Business Reform», «IT Management», «Infrastructure Plan» y «Firewall Advance», y el párrafo de Preparing se presenta como estudio de diseño web independiente fundado en 1999. Tercero, consultoría y formación en publicidad digital: las cuatro FAQ preguntan por campañas de Facebook, costes de publicidad, ubicación de Google Ads y elección de palabras clave. Serviría además como plantilla para startups y apps móviles, por los badges de Google Play y App Store y los tres niveles de precio en dólares.",
+  "sectoresMotivo": "El sector primario es SaaS de analítica porque las cuatro tarjetas de Our track y los dos bloques de Our track 2 describen funciones de producto —dashboard, análisis de engagement, informes semanales, comparación de audiencias—, y el héroe muestra una captura de dashboard a todo el ancho del contenedor. Agencia e IT entran por prueba literal: cinco H5 con nombre de servicio y un párrafo que se define como estudio de diseño web con historia desde 1999, texto que no encaja con un producto de analítica y delata el origen multipropósito. Publicidad digital entra por las cuatro preguntas del acordeón, todas sobre Facebook Ads y Google Ads. Quedan fuera comercio electrónico —sin carrito, sin ficha, sin precio unitario, con 0 imágenes de producto—, educación reglada y sector público: no hay cursos, matrícula ni trámite. Sin mecanismos de contacto: 0 enlaces externos, 0 mailto, 0 tel.",
+  "composicion": "Trece bandas en un solo eje vertical, sin rejilla asimétrica ni solapamiento: todo apila héroe, franja, bloque, bloque. Orden: héroe oscuro (0–1087) → logos blanco (1087–1229) → Our track blanco (1229–1953) → Preparing 2 blanco (1953–2863) → Our track 2 blanco (2863–3852) → Preparing 3 oscura (3853–4973) → How it work blanco (4973–6074) → Discover blanco (6074–6841) → Why trusted oscura (6961–7222) → pricing blanco (7222–8233) → FAQs gris #eceef2 (8233–8940) → Testimonials oscura (8940–9849) → Latest news blanca (9849–10925). La alternancia se rompe dos veces: cuatro bandas blancas seguidas entre 1229 y 3852, y dos oscuras separadas por pricing, con un hueco de 120 px entre Discover y Why trusted que no pertenece a ninguna sección. Nada separa con filete ni cambio de contenedor: solo el fondo. La franja de logos de 142 px hace de bisagra entre héroe y cuerpo.",
+  "reticula": "Bootstrap 5 de 12 columnas en flex. El contenedor mide 1.440 px con max-width 1503 y padding 0 12px, así que el ancho útil es 1.416 en escritorio; en 390 el contenedor es 390 con 12 px de padding y deja 366. El canal efectivo es 24 px: la fila compensa con -12px y cada columna aporta 12px. Las columnas usadas son col-lg-8, col-lg-6, col-lg-4 y col-lg-3, de modo que la página reparte 2, 3 y 4 piezas por fila sin rejilla propia. El párrafo se limita a 637 px —no al ancho de su columna— con 18/28 px: entran 64 caracteres por línea y el texto ocupa 3 líneas en 1440. En 390 el párrafo hereda los 366 px y baja a 37 caracteres por línea en 5 líneas. La página crece de 11.465 a 19.407 px en móvil, un 69 % más, y no produce desbordamiento horizontal.",
+  "tipografia": "Una sola familia para todo el documento: Urbanist, servida por next/font desde el propio dominio en /_next/static/media/01af0fc7b4278e65-s.p.woff2, más uicons-regular-rounded.866b86e7.woff2 para los iconos; pesos 200 a 700. La prueba de ancho decide el asunto: el texto «Handgloves 0123456789 AVWa» a 40 px mide 532,59 px con la familia declarada y 513,80 con una inexistente, 18,79 px de diferencia, luego el fichero carga de verdad. `document.fonts.check` devuelve true igual y no sirve como prueba. La escala en 1440 es H1 72/82/500, H2 48/57/600, H3 22/28/700, H5 26/31/600, H6 20/26/500, párrafo 18/28/400, pequeño 14/24; el botón va a 14/500 y el CTA del header a 18/600. En 390 el H1 cae a 52/62 y el H2 a 30/42, pero los precios solo bajan a 36/47. El ratio H1/H2 es 1,5, con letter-spacing normal y text-transform none en todos los niveles: la jerarquía se logra solo con tamaño y peso.",
+  "color": "Ocho valores en duro, sin custom properties en :root: negro #191919 en las cuatro bandas oscuras; #2b2c2d en header y botón flotante; #1e1e1e en el megamenú; blanco #ffffff en siete bandas; #eceef2 en FAQs; dos grises de texto, #898a8a y #5a5b5b; y el acento #c5ff41, para el CTA. Contrastes: blanco sobre #191919 17,58 (AAA); #c5ff41 sobre #191919 14,86 (AAA); #191919 sobre el botón lima 14,86; blanco sobre #2b2c2d 13,99; #191919 sobre #eceef2 15,14; #5a5b5b sobre blanco 6,81 (AA). Fallan dos: #898a8a sobre blanco da 3,46 y no llega a AA en texto normal, y #5a5b5b sobre #191919 da 2,58, par de los párrafos de la banda oscura 5. Veredicto: contraste alto, arruinado por dos grises de cuerpo.",
+  "detalle": [
+    "1. El header añade la clase stick y pasa de fondo transparente a #2b2c2d entre 101 y 110 px de scroll, con transition computada de 0 s: el cambio es instantáneo, sin fundido, y el alto sube de 94 a 95 px.",
+    "2. Los seis importes de pricing son H1 a 56 px/600, de modo que la página tiene siete H1 y el titular del héroe pierde autoridad semántica frente a la tabla de precios.",
+    "3. Los 4 contadores de Why trusted se leen como sufijo antes de entrar: solo aparecen «k» y «+» sin número, y la serie completa llega en unos 1,2 s (300 ms: 164k/9k+/265+/35+; 600: 305k/16k+/491+/65+; 900: 446k/24k+/718+/95+).",
+    "4. Los dos carruseles de 2 diapositivas arrancan parados en la segunda, con translate3d(-726px), y no se mueven en 42 muestras durante 20,7 s: el usuario nunca ve la primera.",
+    "5. Las flechas del carrusel de testimonios están en visibility:hidden, en (1.329, 9.180) y (1.386, 9.180): ocupan espacio y son inalcanzables.",
+    "6. El carrusel de noticias usa las clases swiper-button-next-testimonials, resto de un copiar y pegar entre secciones que nadie renombró.",
+    "7. El botón de volver arriba, 60×60 circular en #2b2c2d y posición (1.350, 810), está visible incluso sobre el héroe, donde no hay nada que remontar.",
+    "8. El panel móvil mide 380×844, arranca en x=10 y no bloquea el scroll: con el panel abierto la rueda llevó la página de 0 a 800 px.",
+    "9. El overlay .body-overlay-1 de 390 px con z-index 997 queda por debajo del panel (1006), así que no se puede tocar y el cierre depende del clic fuera.",
+    "10. Aria-expanded del acordeón vale siempre «false», incluso con el panel abierto: un lector de pantalla anuncia colapsado lo que está desplegado.",
+    "11. El buscador del header es un <a> sin href y al pulsarlo navega a / y pierde el parámetro ?storefront=envato-elements con el que se abrió la demo.",
+    "12. La marquesina de logos mueve 20 piezas a 32 s lineales e infinitos, unos 100 px/s medidos (15–16 px por cada 300 ms), con pausa en hover declarada.",
+    "13. WOW.js deja 18 elementos con visibility:hidden al cargar y, tras recorrer la página, 8 quedan con animation-name:none (animate.css v4 contra CSS v3) y 10 con duration 0 s: ninguna entrada se anima.",
+    "14. El héroe pinta el fondo con div.banner-inner-top de 1440×991 mientras la section es transparente y el body blanco: el color de la banda no está en el elemento que la delimita."
+  ],
+  "medios": "Cero vídeo, cero iframe, cero canvas y cero mapas en 11.465 px: todo se apoya en imagen estática y SVG inline, 41 de ellos. Hay 77 imágenes, 51 PNG y 26 SVG, todas del propio dominio y ninguna rota, pero sin srcset, sin loading lazy o eager, sin fetchpriority y sin next/image en un proyecto Next: se descargan al ritmo del navegador. El alt está desatendido: ningún alt vacío, seis imágenes sin atributo y 71 con el mismo «Nivia», solo 2 valores para 77 piezas. Los carruseles son tres Swiper de 2, 2 y 6 diapositivas; los dos primeros no avanzan y el tercero salta 482 px cada 10,1 s. Dos marquesinas de 20 logos a 100 px/s cierran el aparato.",
+  "interaccion": "Cuatro mecanismos responden de verdad y el resto decora. El acordeón de FAQ usa Bootstrap collapse con 4 preguntas: la primera abre con 112 px de respuesta, el clic cierra (la sección pasa de 707 a 608 px) y otro clic reabre. Los 4 contadores arrancan al entrar y terminan en unos 1,2 s. El botón de volver arriba, 60×60, devuelve de 6.000 a 0. El carrusel de noticias avanza solo y sus flechas responden. Lo demás está muerto: 4 formularios, 3 con action=«#» y 1 con action nulo, ninguno con name, required ni label, los dos campos de correo en type=text; enviar vacío no da error, no hay :invalid y la URL no cambia. Cero pestañas, cero lightbox, cero filtros. El buscador del header es un <a> sin href que al pulsarlo navega a / y pierde el ?storefront=envato-elements, y hay un <button> sin texto ni aria-label. De 175 enlaces, 84 son href=«#».",
+  "movimiento": "En reposo hay 3 animaciones corriendo: blur-move sobre .blur-bg a 10 s lineales e infinitos, y dos scroll de 32 s en las marquesinas, todas CSS y en running. Fotogramas a 300 ms: marquesina de x −158 a −173 y −189, resplandor de (512,−489) a (505,−489) y (506,−453), y carrusel de noticias desplazándose. Frente a esas 3 reales hay 96 @keyframes declarados y 18 elementos .wow que no animan nada: al cargar están en visibility:hidden, y tras recorrer la página 8 quedan con animation-name:none por llevar animate.css v4 contra el CSS v3 cargado, y 10 tienen animation-duration:0 s porque les falta .animated. Ninguna entrada dura más de 0 s. Cero will-change y cero parallax: los 3 translate3d son pistas de Swiper. prefers-reduced-motion no se respeta: con reduce emulado siguen las 3 animaciones.",
+  "navegacion": "<header class=«header sticky-bar»>, fixed, top:0, z-index 123, 94 px de alto (95 con stick) y 1.440 px de ancho. Al cargar va transparente sobre el héroe oscuro con texto blanco, y el CTA «Get Started» de 175×52 en #c5ff41 con texto #191919, radio 8 px, cierra el extremo derecho en x=1.240 con href=«#». El umbral está medido entre 101 y 110 px: a 100 transparente, a 110 ya con stick, que aplica fondo #2b2c2d y sombra rgba(0,0,0,0.05) 0 8px y deja el alto en 95 px. No se oculta al bajar, no reaparece al subir, no encoge el logo ni cambia el texto, y la transition computa 0 s. Sin estado de sección activa: el único .active es «Home» y lo sigue siendo a 10.295 px. Menú Home, About, Services, Pages, Blog y Contact a 20/400 con padding 37px 18px; «Pages» es href=«#». El megamenú (#1e1e1e sobre #2b2c2d) está oculto a 0×0: declarado, no confirmado. Las 194 reglas :hover son declaradas: matchMedia('(hover:hover)') da false en headless. En móvil el header baja a 68 px y el burger de 24 px centra en (351,33); abre con toque y el body recibe mobile-menu-active. El panel mide 380×844, blanco, z-index 1006, pegado a x=10, y anima 0.25s cubic-bezier(0.645,0.045,0.355,1). El overlay de 390 px (z-index 997) queda debajo del panel. Cierra con clic fuera y con el burger convertido en burger-close; no con Escape, y no bloquea el scroll: la rueda llevó la página de 0 a 800 px. Dentro, 42 enlaces.",
+  "secciones": [
+    {
+      "nombre": "Hero",
+      "alturaPx": 1087,
+      "fondo": "#191919",
+      "contenido": "Pastilla «New · AI analytics 3.0 →», H1 «Get the insights you need to improve your business» a 72/82/500, párrafo de 3 líneas a 18/28, badges de Google Play y App Store y captura del dashboard. 5 imágenes y 1 SVG; fondo pintado por div.banner-inner-top de 1440×991 sobre section transparente. Sin .wow; dentro, .blur-bg.blur-move con animación de 10 s lineal e infinita.",
+      "porQueFunciona": "El héroe de 1.087 px va en #191919 con una pastilla «New · AI analytics 3.0», H1 de 72/82/500, párrafo de tres líneas a 18/28, badges de Google Play y App Store y una captura de dashboard. El fondo lo pinta un div de 1.440×991 sobre la sección transparente. Receta: captura de producto como prueba en el pliegue. Defecto: el CTA del header y los badges llevan href=«#»."
+    },
+    {
+      "nombre": "Franja de logos",
+      "alturaPx": 142,
+      "fondo": "#ffffff",
+      "contenido": "Marquesina infinita de 20 logos en 2 .rfm-marquee con scroll 32 s linear infinite, ítem de 160 px, ≈100 px/s medidos (15–16 px por 300 ms). Pausa en hover declarada. Lleva .wow animate__fadeIn, que no llega a animar.",
+      "porQueFunciona": "La franja de logos mide 142 px en blanco y monta una marquesina de veinte piezas en dos contenedores con scroll de 32 s lineales e infinitos, ítem de 160 px y unos 100 px/s medidos. Es la bisagra entre el héroe oscuro y el cuerpo, y cuesta 142 px de altura. Receta: marquesina de logos a velocidad constante. Defecto: la pausa en hover va declarada, no confirmada."
+    },
+    {
+      "nombre": "Our track",
+      "alturaPx": 724,
+      "fondo": "#ffffff",
+      "contenido": "H2 centrado «Track the progress towards objectives with key results» y 4 tarjetas con imagen y H3: «Intuitive Dashboard», «Engagement Analysis», «Advanced Security» y «Weekly Email Reports». 5 imágenes.",
+      "porQueFunciona": "Our track ocupa 724 px en blanco con H2 centrado y cuatro tarjetas de imagen y H3: «Intuitive Dashboard», «Engagement Analysis», «Advanced Security» y «Weekly Email Reports». Reparte cuatro funciones en col-lg-3 sin rejilla propia y deja respirar el titular a 48/57/600. Receta: cuatro capacidades en tarjeta con H3. Defecto: 71 de 77 imágenes comparten el alt «Nivia»."
+    },
+    {
+      "nombre": "Preparing 2",
+      "alturaPx": 910,
+      "fondo": "#ffffff",
+      "contenido": "H2 con <br> («Preparing For Your Success,<br>We Provide Truly Prominent IT Solutions»), párrafo de estudio fundado en 1999 y 3 tarjetas ilustradas con H5: «Easy Control Panel», «Details Reporting», «Sales Comparison».",
+      "porQueFunciona": "Preparing 2 mide 910 px en blanco con un H2 partido por <br> —«Preparing For Your Success, / We Provide Truly Prominent IT Solutions»—, un párrafo que se presenta como estudio fundado en 1999 y tres tarjetas con H5: «Easy Control Panel», «Details Reporting» y «Sales Comparison». Receta: párrafo de historia junto a tres apoyos. Defecto: el H2 se repite literal en la banda 6."
+    },
+    {
+      "nombre": "Our track 2",
+      "alturaPx": 989,
+      "fondo": "#ffffff",
+      "contenido": "H2, párrafo, dos bloques con H3 («Discover your best and worst performing audiences», «Keep your team in the loop») y botones «Subscribe» y «Learn More». 9 imágenes y 2 SVG. Formulario de newsletter con type=text.",
+      "porQueFunciona": "Our track 2 ocupa 989 px en blanco con H2, párrafo, dos bloques con H3 —«Discover your best and worst performing audiences» y «Keep your team in the loop»— y los botones «Subscribe» y «Learn More». Nueve imágenes y dos SVG sostienen dos ideas en una sola banda. Receta: dos bloques de beneficio con H3 propio. Defecto: el newsletter es type=text, sin name y sin required."
+    },
+    {
+      "nombre": "Preparing 3",
+      "alturaPx": 1120,
+      "fondo": "#191919",
+      "contenido": "H2 en blanco, el mismo texto con <br> que la banda 3, y 5 tarjetas de servicio con H5 e icono: «Content Marketing», «Business Reform», «IT Management», «Infrastructure Plan» y «Firewall Advance». 0 imágenes y 6 SVG.",
+      "porQueFunciona": "Preparing 3 mide 1.120 px en #191919 y repite el H2 de la banda 4 en blanco, con cinco tarjetas de servicio e icono: «Content Marketing», «Business Reform», «IT Management», «Infrastructure Plan» y «Firewall Advance». La banda oscura separa los servicios del paso a paso sin gastar fotografía. Receta: cinco servicios en tarjeta oscura con H5. Defecto: repetir el titular exacto de otra sección."
+    },
+    {
+      "nombre": "How it work + comunidad",
+      "alturaPx": 1101,
+      "fondo": "#ffffff",
+      "contenido": "H2 «Just 3 simple and quick steps to have a<br>perfect automatic money making system», 3 pasos numerados («1 Signup for Service», «2 Research Development», «3 Sales Earning»), botón «How It Works» y bloque «Join our community» con campo de email type=text, action=«#» y sin required.",
+      "porQueFunciona": "El bloque de pasos mide 1.101 px en blanco con H2 partido por <br>, tres pasos numerados —«Signup for Service», «Research Development», «Sales Earning»— y el bloque «Join our community» con un campo de correo. El orden numerado hace de guion sin necesidad de iconos. Receta: tres pasos numerados más captación de correo. Defecto: el campo es type=text, sin name y sin required."
+    },
+    {
+      "nombre": "Discover",
+      "alturaPx": 767,
+      "fondo": "#ffffff",
+      "contenido": "Tarjeta interior #191919 de 684×737. H2 «Discover insights across all your data with Nivia Platform», texto, Swiper de 2 diapositivas de 696 px y botones «Subscribe» y «Learn More». El carrusel no avanza y no tiene flechas ni puntos; queda parado en la segunda, con translate3d(-726px).",
+      "porQueFunciona": "Discover ocupa 767 px en blanco con una tarjeta interior de 684×737 en #191919 que contiene H2, texto, un Swiper de dos diapositivas de 696 px y los botones «Subscribe» y «Learn More». La tarjeta oscura dentro de banda clara concentra la mirada en una sola pieza. Receta: tarjeta oscura de alto fijo sobre fondo claro. Defecto: el carrusel arranca en la segunda y no se mueve."
+    },
+    {
+      "nombre": "Why trusted",
+      "alturaPx": 261,
+      "fondo": "#191919",
+      "contenido": "H2 «See why we are trusted the world over» y 4 cifras con etiqueta: 469k, 25k+, 756+ y 100+. Sin .wow; los contadores tardan ~1,2 s en llegar y antes solo muestran el sufijo (k, +) sin número.",
+      "porQueFunciona": "Why trusted mide 261 px en #191919 con H2 «See why we are trusted the world over» y cuatro cifras —469k, 25k+, 756+ y 100+— que llegan en unos 1,2 s; antes de entrar solo se leen el sufijo «k» y el «+». La banda corta da un respiro de una línea entre dos bloques largos. Receta: cuatro cifras en banda de 261 px. Defecto: ninguna cifra dice de qué es."
+    },
+    {
+      "nombre": "Pricing",
+      "alturaPx": 1011,
+      "fondo": "#ffffff",
+      "contenido": "H2 «Ready to Get Started? Don't Worry, We'll Keep You Under Budget», párrafo de oferta y 3 tarjetas cuyos precios son H1 a 56/600 (36 en móvil): $99/$1.188 Basic, $199/$2.388 Professional y $399/$4.788, con botones «Get started» href=«#». Sin conmutador mensual/anual. 15 SVG y 0 imágenes.",
+      "porQueFunciona": "Pricing ocupa 1.011 px en blanco con H2, párrafo de oferta y tres tarjetas de $99/$1.188, $199/$2.388 y $399/$4.788, importes a 56/600 en escritorio y 36 en móvil, con botones «Get started». Es el bloque comercial más alto y el que decide la página entera. Receta: tres planes con importe grande y botón. Defecto: los seis importes son H1 y los botones van a «#»."
+    },
+    {
+      "nombre": "FAQs",
+      "alturaPx": 707,
+      "fondo": "#eceef2",
+      "contenido": "H2 «Do you have any questions?», etiqueta «Frequently Asked Questions» y acordeón Bootstrap de 4 preguntas sobre Facebook Ads y Google Ads. La primera respuesta abre con 112 px; el clic cierra y la sección baja a 608 px. aria-expanded siempre «false».",
+      "porQueFunciona": "Las FAQ miden 707 px sobre #eceef2, el único gris de fondo, con H2 «Do you have any questions?» y un acordeón Bootstrap de cuatro preguntas sobre Facebook Ads y Google Ads; la primera abre con 112 px y el clic reduce la sección de 707 a 608. Receta: acordeón de cuatro preguntas con respuesta de 112 px. Defecto: aria-expanded vale siempre «false»."
+    },
+    {
+      "nombre": "Testimonials",
+      "alturaPx": 909,
+      "fondo": "#191919",
+      "contenido": "H3 «Here's Why Our Customers Love Us», Swiper de 2 testimonios de 696 px parado en el segundo y flechas con visibility:hidden en (1.329, 9.180) y (1.386, 9.180). Etiqueta «Testimonials». 13 imágenes.",
+      "porQueFunciona": "Testimonials ocupa 909 px en #191919 con H3 «Here's Why Our Customers Love Us», un Swiper de dos testimonios de 696 px parado en el segundo y flechas en visibility:hidden en (1.329, 9.180) y (1.386, 9.180). Trece imágenes y ninguna fuente de los datos. Receta: testimonios en banda oscura con etiqueta. Defecto: el titular baja a H3 y las flechas no se pueden usar."
+    },
+    {
+      "nombre": "Latest news",
+      "alturaPx": 1076,
+      "fondo": "#ffffff",
+      "contenido": "H2 «Latest News Stories» y Swiper de 6 tarjetas de 452 px con imagen, fecha, título y «Learn More». Es el único carrusel que avanza solo: 482 px por paso cada ~10,1 s. Flechas visibles en (1.329, 10.027) y (1.386, 10.027), con clases swiper-button-next-testimonials.",
+      "porQueFunciona": "Latest news mide 1.076 px en blanco con H2 «Latest News Stories» y un Swiper de seis tarjetas de 452 px con imagen, fecha, título y «Learn More»: es el único carrusel que avanza, 482 px cada 10,1 s. Cierra la página con la única pieza viva. Receta: carrusel de seis noticias con control visible. Defecto: las flechas llevan clases swiper-button-next-testimonials."
+    }
+  ],
+  "defectos": [
+    "1. Siete H1 en un documento: el titular del héroe más los seis precios de la tabla. La jerarquía semántica queda invertida y los importes compiten en peso con la promesa principal.",
+    "2. Sin meta description, sin og:image y sin og:title: al compartir el enlace no hay título, descripción ni imagen, y la vista previa sale vacía en cualquier red o mensajería.",
+    "3. Los 4 formularios son inertes: 3 con action=«#» y 1 con action nulo, ninguno con name, required ni label, y enviar vacío no produce error ni cambio de URL.",
+    "4. Los dos campos de correo son type=text y no type=email: el navegador no valida nada y no aparece :invalid, así que se acepta cualquier cadena como dirección.",
+    "5. Las cuatro cifras de confianza llegan sin fuente: 469k, 25k+, 756+ y 100+ no dicen de qué, y antes de entrar la sección solo muestra «k» y «+» sin número.",
+    "6. Los dos carruseles de 2 diapositivas arrancan en la segunda, con translate3d(-726px), y no se mueven en 42 muestras durante 20,7 s: la primera diapositiva es inalcanzable.",
+    "7. Las flechas del carrusel de testimonios están en visibility:hidden en (1.329, 9.180) y (1.386, 9.180): ocupan sitio, se pueden tabular y no responden.",
+    "8. Se cargan 194 reglas :hover y ninguna animación de entrada real: WOW.js deja 18 elementos en visibility:hidden y luego los resuelve con duration 0 s (8 con animation-name:none).",
+    "9. Contradicción de versiones de animate.css: el marcado usa clases v4 y el CSS cargado es v3, de modo que las 8 entradas con prefijo animate__ nunca se ejecutan.",
+    "10. Prefers-reduced-motion no se respeta: con reduce emulado siguen las 3 animaciones en curso, y las 5 reglas reduce del tema solo afectan a .form-control, .form-select y .form-switch.",
+    "11. El panel móvil no bloquea el scroll: con el panel abierto la rueda llevó la página de 0 a 800 px, así que el menú se desplaza con el contenido de detrás.",
+    "12. El panel móvil no cierra con Escape y su overlay de 390 px, con z-index 997, queda por debajo del panel (1006): no se puede tocar y el único cierre es el clic fuera.",
+    "13. Aria-expanded del acordeón vale siempre «false», incluso con el panel desplegado: un lector de pantalla anuncia cerrado lo que está abierto.",
+    "14. El buscador del header es un <a> sin href: al pulsarlo navega a / y pierde el ?storefront=envato-elements con el que se abrió la página.",
+    "15. Hay un <button> sin texto y sin aria-label —la lupa en móvil— y cero elementos con role en todo el documento, sin skip link y sin aria-live.",
+    "16. De 175 enlaces, 84 apuntan a «#» y los 90 internos no salen del dominio: cero externos, cero target=«_blank», cero mailto y cero tel en toda la página.",
+    "17. 77 imágenes sin srcset, sin loading, sin fetchpriority y sin next/image en un proyecto Next, y 71 comparten el alt «Nivia»: solo 2 valores distintos.",
+    "18. El header no tiene estado de sección activa: .active sigue en «Home» a 10.295 px, y el cambio a stick ocurre con transition de 0 s, sin fundido.",
+    "19. Ruido de plantilla a la vista: «John Smith / You have 4 new messages» en el menú móvil, «Copyright 2023 © Nivia. Designed by AliThemes.» en el pie y clases swiper-button-next-testimonials en el carrusel de noticias.",
+    "20. El párrafo de texto secundario de la banda oscura usa #5a5b5b sobre #191919, ratio 2,58: incumple AA y tampoco llega a AA en texto grande."
+  ],
+  "queNosFalta": [
+    "Marquesina infinita de logos: 20 piezas, ítem de 160 px, scroll 32 s lineales e infinitos y ≈100 px/s medidos. Nuestro marquee existe pero no fija velocidad por pieza ni pausa en hover.",
+    "Resplandor que se mueve solo: .blur-bg.blur-move con animación CSS de 10 s lineal e infinita sobre el héroe. No tenemos ninguna capa decorativa en bucle ajeno al scroll.",
+    "Contadores que se leen como sufijo antes de entrar: el DOM trae «k» y «+» sin número y la cifra completa llega en ~1,2 s (300/600/900/1.200 ms). No tenemos contadores animados.",
+    "Header transparente sobre héroe oscuro que pasa a #2b2c2d entre 101 y 110 px, con alto de 94 a 95 px y transition 0 s. Nuestro header no tiene umbral ni estado stick.",
+    "Panel móvil de 380×844 con cubic-bezier(0.645, 0.045, 0.355, 1) a 0.25 s, cierre por clic fuera y overlay con z-index inferior al panel. No emitimos panel lateral.",
+    "Formato de precio como H1 a 56 px/600: la plantilla subordina la semántica al importe. Podríamos emitirlo como variante controlada del bloque de precios.",
+    "Alternancia claro/oscuro con dos bandas oscuras consecutivas separadas por pricing, y una franja de 142 px de logos como bisagra. Nuestro generador alterna de forma estricta.",
+    "Acordeón de FAQ con respuesta abierta de 112 px y colapso que reduce la sección de 707 a 608 px. No tenemos acordeón; el cambio de altura es la prueba de que funciona.",
+    "Megamenú declarado (0×0 en reposo) con panel #1e1e1e y caja #2b2c2d. No tenemos megamenú, y aquí conviene medirlo antes de copiarlo.",
+    "Acento único #c5ff41 reservado a CTA y acentos sobre superficie #191919, con 14,86 de ratio. Nuestra paleta no fija un acento exclusivo por token semántico.",
+    "Escala tipográfica de una sola familia con ratio H1/H2 de 1,5, H1 de 72 px y letter-spacing normal. Nuestro titular máximo es 6rem (~96 px) y aquí sobra altura.",
+    "Tres tiempos de carrusel distintos en la misma página: dos parados en la última diapositiva y uno que avanza 482 px cada 10,1 s, todos Swiper. Solo tenemos galería con scroll-snap.",
+    "Prueba de carga real de fuente por ancho de texto: 532,59 px contra 513,80 px con familia inexistente. Nuestro generador no verifica que el woff2 se aplique.",
+    "Mecanismo de cierre móvil por clic en coordenada fuera del panel (x=4) conviviendo con el burger convertido en burger-close. No emitimos ninguno de los dos."
+  ]
+}

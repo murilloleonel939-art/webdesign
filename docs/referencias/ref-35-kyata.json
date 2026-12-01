@@ -1,0 +1,196 @@
+{
+ "slug": "kyata",
+ "url": "https://htmlbeans.com/html/kyata-multipurpose/homepage.html",
+ "capturada": "2026-12-01",
+ "valoresMedidos": "Portada de 7.700 px en escritorio (1440×900) y 12.442 px en móvil (390×844), sin desbordamiento horizontal.\n3 H1 de 72 px en escritorio y 34 px en móvil; 7 H2 y 15 H3, uno de los H2 con texto vacío en el hero.\nTipografía: cuerpo Roboto 14 px / 24,92 px; H2 Poppins 30 px / 34 px peso 600; párrafo Roboto 16 px / 28 px rgb(153,153,153).\nPaleta de fondos: rgb(249,249,249) ×13, rgb(27,27,27) ×12, rgb(238,238,238) ×12, rojo rgb(235,44,37) ×11, rgb(10,10,10) ×8, blanco ×6.\nColor de texto: blanco ×127, rgb(153,153,153) ×55, amarillo rgb(255,215,0) ×55 en estrellas, rgb(27,27,27) ×47.\nSecciones en escritorio (top/alto): hero 0/900, About 900/1.060, Services 1.960/653, Skills 2.613/579, Works 3.595/1.048.\nSiguen Testimonials 4.793/795, Twitter 5.588/493 con overlay al 60 %, Blog 6.081/806 y pie 7.614/86.\n237 enlaces y solo 3 con href=\"#\"; 2 formularios y 0 campos required; 11 testimonios que repiten 2 nombres.",
+ "tipoDePagina": "Es una plantilla HTML5 «multipurpose» de Envato (htmlbeans.com): una demo comercial de agencia creativa, no la web de una empresa real.\n1. El título es «Kyata | Multipurpose HTML5 Template» y no hay meta description, og:image ni favicon.\n2. Los 3 H1 son reclamos de venta de plantilla: «GROW YOUR DIGITAL BUSINESS», «START NOW WITH OUR TEMPLATE», «GREAT WAYS TO START YOUR TEMPLATE».\n3. Los 11 testimonios repiten «Vera Duncan / PayPal Inc.» y «Bryce Vaughn / Google Inc.» sobre lorem ipsum real.\n4. No hay sección de precios ni de compra en la portada: la venta ocurre en htmlbeans.com, fuera de la página.",
+ "funcion": {
+  "informar": "Peso alto de escaparate de servicios, aunque informa poco: los 7 H2 titulan bloques genéricos («CREATIVE AGENCY», «GET YOUR SERVICES», «AWESOME SKILLS», «FEATURED PROJECTS», «OUR CLIENTS», «OUR LATEST NEWS»). Los 11 testimonios son lorem ipsum real y repiten solo 2 nombres, así que no aportan dato verificable. Hay 237 enlaces, pero el contenido de secciones no concreta oferta, plazos ni precios: 0 secciones de precios. Nota: 5 sobre 10.",
+  "captar clientes": "Peso bajo. El único CTA del hero es «learn more», de 154×50 px y rojo rgb(235,44,37), con href=\"javascript:void(0);\": no navega. Los 2 formularios no tienen ni un campo required y uno usa action=\"#\". El único enlace que funciona es «contact us», que abre contact-us.html en pestaña nueva. No hay captura de lead operativa en la portada: 0 formularios válidos. Nota: 2 sobre 10.",
+  "mostrar": "Peso alto, es la función que de verdad cumple. La portada demuestra la plantilla: hero a sangre de 900 px con 3 diapositivas (3 H1 de 72 px), 9 secciones medidas de 579 a 1.060 px y bloque de Skills. La paleta es coherente y repetida: blanco ×6, rgb(249,249,249) ×13, negro rgb(27,27,27) ×12 y rojo rgb(235,44,37) ×11. Se apoya en 22 capturas y 9 ficheros de medidas. Nota: 7 sobre 10.",
+  "vender": "Peso medio y mal resuelto dentro de la página. Se vende una plantilla, pero no hay sección de precios, ni botón de compra, ni carrito: 0. El CTA que debería vender, «learn more», no navega (href=\"javascript:void(0);\") y el hero repite 3 H1 de 72 px con el mismo mensaje. La conversión real se delega en htmlbeans.com, fuera de la portada. Nota: 4 sobre 10."
+ },
+ "textos": {
+  "titular": "GROW YOUR DIGITAL BUSINESS",
+  "h1Literales": [
+   "GROW YOUR DIGITAL BUSINESS",
+   "START NOW WITH OUR TEMPLATE",
+   "GREAT WAYS TO START YOUR TEMPLATE"
+  ],
+  "h2Literales": [
+   "About Us / CREATIVE AGENCY",
+   "Our Services / GET YOUR SERVICES",
+   "Our Skills / AWESOME SKILLS",
+   "Our Works / FEATURED PROJECTS",
+   "Testimonials / OUR CLIENTS",
+   "Our Blog / OUR LATEST NEWS"
+  ],
+  "textoCta": "learn more",
+  "numeroDeH1": 3,
+  "numeroDeH2": 7,
+  "numeroDeH3": 15,
+  "notaDeConteo": "3 H1 (los dos últimos son diapositivas del mismo hero), 7 H2 contando el vacío del hero y 15 H3. El único CTA del hero mide 154×50 px y no navega; el único enlace operativo es «contact us»."
+ },
+ "sectores": [
+  "Agencias creativas y estudios de diseño: la sucesión Works (1.048 px, 9 miniaturas de 370×270) y Blog (806 px, 3 tarjetas de 370 px) funciona como escaparate de portafolio.",
+  "Consultoría tecnológica y servicios B2B: About (1.060 px), Services (653 px, 3 tarjetas de 370 px) y Skills (579 px, barras de progreso) describen método y capacidad.",
+  "Formación, academias y coaching: Testimonials (795 px, 11 diapositivas de 555 px) y el bloque Twitter (493 px) aportan prueba social de terceros.",
+  "Estudios de arquitectura e interiorismo: el hero de 900 px a sangre y 40 imágenes cargadas sostienen una portada de proyecto visual."
+ ],
+ "sectoresMotivo": "La plantilla sirve a quien vende criterio y casos, no producto: mide 7.700 px de portada y no tiene ni una sección de precios.\nEl eje es el par Works (1.048 px, 9 miniaturas de 370×270) y Blog (806 px, 3 tarjetas de 370 px), que solo se aprovecha si hay portafolio que enseñar.\nServices (653 px, 3 tarjetas de 370 px) y Skills (579 px, barras de progreso) hablan de capacidad y método, así que encajan con consultoría y estudios, no con retail.\nTestimonials (795 px, 11 diapositivas de 555 px) y el bloque Twitter (493 px, overlay al 60 %) dan prueba social de terceros, típica de servicios profesionales.\nQuedan fuera e-commerce (sin carrito ni precios), medios (el Blog son 3 tarjetas de 370 px, no un archivo) y SaaS (sin tabla de planes ni registro).\nEl hero de 900 px a sangre exige foto potente: favorece a estudios visuales y penaliza a negocios sin material propio.",
+ "composicion": {
+  "orden": "Nueve bloques en 7.700 px de escritorio: hero 0/900, About 900/1.060, Services 1.960/653, Skills 2.613/579, Works 3.595/1.048, Testimonials 4.793/795, Twitter 5.588/493, Blog 6.081/806 y pie: 3 newsDescript de 140 px + footerArea 7.614/86.",
+  "funcion": "Hero presenta con foto a sangre; About explica con imagen de 370 px; Services vende con 3 tarjetas de 370 px; Skills prueba con barras; Works demuestra con 9 miniaturas filtradas por Isotope; Testimonials avala con 11 diapositivas de 555 px; Twitter cierra con una cita al 60 %; Blog nutre con 3 tarjetas de 370 px.",
+  "pesoVisual": "El peso visual está delante: hero 900 px, About 1.060 px y Works 1.048 px suman 3.008 px, el 39 % de los 7.700 px. Detrás se desinflan Services (653 px) y Twitter (493 px).",
+  "repeticion": "Se repite el HEADER interno de 95-105 px con antetítulo y titular de 30 px en mayúsculas siete veces, y el ancho de 370 px en 3 tarjetas de Services, 9 miniaturas de Works, 3 tarjetas de Blog y la imagen de About.",
+  "ruptura": "Rompen el ritmo cuatro golpes: el hero de 900 px, Services en rgb(249,249,249) como único bloque gris, la franja roja cHBlock de 221 px rgb(235,44,37) solo en móvil y el pie oscuro de 86 px."
+ },
+ "reticula": "Contenedor `.container` de 1.200 px de ancho con viewport de 1.440 px: quedan 120 px de margen a cada lado. En móvil, con 390 px de viewport, el contenedor ocupa los 390 px completos y el padding lateral del contenido es de 15 px, así que el texto útil baja a 360 px. El párrafo más ancho mide 1.170 px con Roboto de 18 px e interlineado de 22 px: 131 caracteres por línea a 8,93 px por carácter, muy por encima del rango legible de 45 a 75. En móvil ese mismo párrafo mide 360 px con Roboto de 14 px e interlineado de 20 px: 52 caracteres por línea, dentro de lo aceptable. Las columnas internas de About y Services no devolvieron nodos al consultar las clases de columna, de modo que el gutter entre ellas queda sin cifra en esta ficha y no se le asigna ningún valor. El ritmo vertical se apoya en clases de Bootstrap 4 (py-12 py-md-15 py-xl-19), con saltos de 12, 15 y 19 unidades según breakpoint.",
+ "tipografia": {
+  "familias": "1. Dos familias reales: Poppins para titulares y Roboto para cuerpo. 2. Los iconos van con Font Awesome 5.8.2.",
+  "tamanos": "3. El H1 mide 72 px en escritorio y 34 px en móvil, siempre en mayúsculas. 4. El H2 es Poppins de 30 px, interlineado 34 px y peso 600. 5. El cuerpo es Roboto de 14 px con interlineado de 24,92 px. 6. El párrafo es Roboto de 16 px sobre 28 px en rgb(153,153,153).",
+  "carga": "7. Las dos familias se piden por Google Fonts con display=swap. 8. Cargan de verdad, no caen en la fuente de reserva.",
+  "prueba": "9. Se midió la misma cadena de texto con cada familia. 10. Poppins dio 1.196,08 px. 11. Roboto dio 1.073,16 px. 12. La inexistente y la serif de reserva dieron 1.001,33 px. 13. Tres anchos distintos confirman que las fuentes se aplicaron.",
+  "medida": "14. El ancho de medida en caracteres no consta en las mediciones de esta tanda."
+ },
+ "color": {
+  "fondos": "1. Fondos por frecuencia: rgb(249,249,249) ×13. 2. rgb(27,27,27) ×12. 3. rgb(238,238,238) ×12. 4. Rojo rgb(235,44,37) ×11. 5. rgb(10,10,10) ×8. 6. rgb(239,239,239) ×7. 7. Blanco rgb(255,255,255) ×6.",
+  "usos": "8. Los grises claros rellenan secciones, el rgb(27,27,27) es el fondo oscuro del pie. 9. rgba(27,27,27,0.6) es el velo del bloque de Twitter y rgb(31,31,31) aparece ×1.",
+  "textos": "10. Textos: blanco ×127. 11. rgb(153,153,153) ×55. 12. Amarillo rgb(255,215,0) ×55, las estrellas de los testimonios. 13. rgb(27,27,27) ×47. 14. Negro ×7. 15. Azul rgb(0,123,255) ×6, enlace por defecto de Bootstrap. 16. rgba(27,27,27,0.4) ×1 y rojo ×1.",
+  "acento": "17. Hay un solo acento de marca: el rojo rgb(235,44,37), con 11 apariciones. 18. El amarillo es funcional, exclusivo de las estrellas. 19. El azul rgb(0,123,255) es un resto del framework sin depurar."
+ },
+ "detalle": [
+  "1. 95 @keyframes definidos en CSS y solo 1 en uso (fadeInLeft, en 6 elementos): el resto es peso muerto.",
+  "2. Un h2 con texto vacío en el hero.",
+  "3. Las 40 imágenes llevan alt, pero 39 repiten \"image description\"; solo el logo dice \"Kyata\".",
+  "4. img09 a img16 son de 480×480 y se muestran a 65 px en unas partes y a 360 px en otras.",
+  "5. img18 e img19 son de 90×90 y se repiten seis veces.",
+  "6. Los avatares img38 a img40 son de 50×50 mostrados a 48 px.",
+  "7. La franja roja cHBlock solo existe en móvil, a 8.244×221 px.",
+  "8. Dos formularios y ninguno tiene un solo campo required.",
+  "9. 237 enlaces y solo 3 con href=\"#\".",
+  "10. Sin meta description, sin og:image y sin favicon.",
+  "11. La página carga un token de acceso de Instagram en claro dentro de una URL de API.",
+  "12. Los 11 testimonios repiten solo 2 nombres con lorem ipsum real."
+ ],
+ "medios": {
+  "imagenes": "1. 40 imágenes en total. 2. Las 40 cargan: 0 rotas y 0 en blanco. 3. Todas tienen alt, pero genérico: 39 con \"image description\" y solo el logo con \"Kyata\".",
+  "componentes": "4. 0 video en reposo, 0 canvas y 0 iframe. 5. No hay lightbox. 6. Dos carruseles slick: el del hero, 3 diapositivas con fade, 2 flechas y 3 puntos; el de clientes, 11 diapositivas con 4 puntos y 0 flechas. 7. El portafolio se filtra con Isotope.",
+  "peso": "8. Imágenes 278.522 B. 9. JS 136.086 B. 10. CSS 323.950 B. 11. Enlaces 63.154 B. 12. Otros 1.303 B.",
+  "desperdicio": "13. img09 a img16 son de 480×480 para mostrarse a 65 px o a 360 px. 14. img18 e img19 son de 90×90 repetidas seis veces. 15. Los avatares img38 a img40 son de 50×50 mostrados a 48 px."
+ },
+ "interaccion": "Dos carruseles slick. El del hero tiene 3 diapositivas con `fade:true`, 3 puntos y 2 flechas, con autoplay declarado de 3.000 ms y speed 1.000; medido da intervalos de 3.977 y 4.035 ms porque slick suma el speed al temporizador. El de clientes tiene 11 diapositivas, 4 puntos y 0 flechas con las mismas opciones, e intervalos medidos de 4.052 y 3.960 ms. Ambos son infinitos y con pauseOnHover. Los contadores son 4, con cifras 525, 1.200, 14 y 525: suben de 0 a su cifra en 2.091 y 2.097 ms con 402 mutaciones cada uno, arrancan al entrar en vista y se reinician en cada reentrada (1.608 mutaciones la primera vez, 6.312 tras salir y volver). El filtro de portafolio usa Isotope. El CTA principal del hero, «learn more», mide 154×50 px y es rojo rgb(235,44,37), pero su href es javascript:void(0): pulsado con ratón real no navega, no abre nada y no cambia ni la URL ni el título. «contact us» sí abre contact-us.html en pestaña nueva con target _blank. El hover está declarado pero no se confirmó en vivo, porque en headless matchMedia de hover devuelve false.",
+ "movimiento": "Hay 95 `@keyframes` definidos y solo se usa 1: `fadeInLeft`, aplicado a 6 elementos `.wow` con retardo de 0,6 s y animation-name none hasta que entran en vista. En reposo la página corre 0 animaciones propias; solo hay transiciones de slick en el hero de 1.000, 800 y 500 ms con ease, donde el H1 arranca en translateY de −85,5 y −152,8 px hasta 0. Al entrar en vista se disparan 12 animaciones inmediatas y 23 después en Skills y Works, todas `fadeInLeft`, con desplazamientos laterales y un translateY observado de 0 a −7,7 px. No hay parallax: 0 elementos con background-attachment fixed, todas las imágenes de fondo van en scroll, ninguna usa transform y su offset no cambia entre muestras. La preferencia de movimiento reducido se ignora: con reduce emulado y recarga siguen corriendo las 6 animaciones de `fadeInLeft`; el CSS solo anula transiciones de .form-control, .btn, .fade y .collapsing.",
+ "navegacion": "El header mide 76 px y es position absolute dentro de `.sticky-wrap`, que a scroll 0 es static y mide 0 px. A partir de scrollY ≥ 10 el JS añade la clase `fixed-position` al envoltorio, este pasa a fixed y el header queda en top 0. Se pega: comprobado en 0, 100, 300, 1.000 y 3.000 px y al volver a 0. El fondo es transparente rgba(0,0,0,0) en las seis muestras, tanto en el header como en la barra `.navbar`: no cambia de color en ningún punto del scroll, y tampoco aparecen sombra (none), blur (none) ni transición de fondo (0 s). El borde inferior es de 1 px rgba(238,238,238,0.1). No se esconde ni se desplaza porque nunca cambia. En móvil, a 390×844, el botón `#navBarOpener` mide 26×26 px en (289,16), con aria-label Toggle navigation, aria-controls navBarOpener y aria-expanded de false a true. Abre un panel desplegable de 390×246 px en top 59 px con fondo rgb(27,27,27): apertura en 321 ms y 10 fotogramas, cierre de 246 a 0 en unos 330 ms. Cierra con un segundo toque, pero Escape no lo cierra; el aria-controls apunta al propio botón y no al panel.",
+ "secciones": [
+  {
+   "nombre": "Hero (bannerSec)",
+   "alturaPx": "900 en escritorio con top 0; 844 en móvil con top 0",
+   "fondo": "Imagen de fondo a sangre, sin capa de color encima",
+   "contenido": "Contiene 3 H1 de 72 px y el CTA «learn more». Dos de los H1 son diapositivas del mismo hero. Hay un <h2> con texto vacío. El CTA no navega porque apunta a javascript:void(0). El carrusel del hero usa fade y no tiene parallax.",
+   "porQueFunciona": "900 px de foto a sangre sin capa de color y tres H1 de 72 px en mayúsculas, dos de ellos diapositivas del mismo carrusel. El CTA «learn more» mide 154×50 px en rojo rgb(235,44,37) y apunta a javascript:void(0). Slick con fade suma el speed al temporizador: 3.977 y 4.035 ms medidos. Receta: el rojo reservado al botón. Defecto: tres H1 y un CTA que no navega."
+  },
+  {
+   "nombre": "About (abUsSec)",
+   "alturaPx": "1.060 en escritorio con top 900; 2.002 en móvil con top 844",
+   "fondo": "Transparente, hereda el blanco del body",
+   "contenido": "Dos columnas de texto e imagen. En móvil la sección crece de 1.060 a 2.002 px porque las columnas se apilan. El texto hereda el color del body, así que el fondo efectivo es blanco.",
+   "porQueFunciona": "1.060 px heredando el blanco del body con dos columnas de texto e imagen de 370 px. En móvil crece a 2.002 px porque las columnas se apilan. La sección no pinta fondo propio: el efectivo es el del body. Receta: la imagen de 370 px como ancla del carril. Defecto: mil píxeles para explicar quién es la agencia sin un solo dato comprobable."
+  },
+  {
+   "nombre": "Services (ourSec bg-light)",
+   "alturaPx": "653 en escritorio con top 1.960; 1.091 en móvil con top 2.846",
+   "fondo": "rgb(249,249,249) medido en escritorio y en móvil",
+   "contenido": "3 tarjetas de 370 px de ancho en escritorio. Es la única sección de contenido con fondo gris propio. En móvil las tarjetas se apilan y la sección pasa de 653 a 1.091 px.",
+   "porQueFunciona": "653 px en rgb(249,249,249), el único bloque de contenido con fondo gris propio de los nueve, con tres tarjetas de 370 px y un encabezado de antetítulo más titular de 30 px. En móvil sube a 1.091 px al apilarse. Receta: un solo gris para marcar la sección que se vende. Defecto: el gris se gasta en un bloque que no lleva precio ni destino."
+  },
+  {
+   "nombre": "Skills",
+   "alturaPx": "579 en escritorio con top 2.613; 662 en móvil con top 3.937",
+   "fondo": "Blanco",
+   "contenido": "Barras de progreso con contadores. El contador va de 0 a la cifra en unos 2.100 ms y produce 402 mutaciones. Se reinicia en cada reentrada a la sección.",
+   "porQueFunciona": "579 px en blanco con barras de progreso y cuatro contadores de 525, 1.200, 14 y 525 que suben de 0 a su cifra en unos 2.091 ms con 402 mutaciones cada uno, y se reinician al volver a entrar. Receta: el reinicio en cada reentrada, que nuestro generador no hace. Defecto: cifras sin unidad ni contexto que no dicen qué se mide."
+  },
+  {
+   "nombre": "Works",
+   "alturaPx": "1.048 en escritorio con top 3.595; 3.380 en móvil con top 4.864",
+   "fondo": "Blanco",
+   "contenido": "9 miniaturas de 370×270 con filtro Isotope. En móvil la rejilla se apila y la sección sube a 3.380 px. img09 a img16 son de 480×480 y se muestran a 65 px y a 360 px.",
+   "porQueFunciona": "1.048 px con nueve miniaturas de 370×270 px filtradas por Isotope. Varias imágenes de 480×480 px se muestran a 65 px en un sitio y a 360 en otro, y en móvil la rejilla se apila hasta 3.380 px. Receta: la rejilla de tres columnas con filtro. Defecto: servir 480 px para pintar 65 y triplicar la altura en móvil."
+  },
+  {
+   "nombre": "Testimonials",
+   "alturaPx": "795 en escritorio con top 4.793; 624 en móvil con top 8.465",
+   "fondo": "Blanco",
+   "contenido": "Carrusel slick de 11 diapositivas de 555 px. El autoplay declarado es de 3.000 ms, pero el periodo real medido ronda 4.000 ms porque suma los 1.000 ms de speed. Los 11 testimonios llevan lorem ipsum real.",
+   "porQueFunciona": "795 px con carrusel slick de once diapositivas de 555 px, cuatro puntos y ninguna flecha. El autoplay declarado es de 3.000 ms pero el periodo real ronda 4.000 porque suma los 1.000 de la transición. Once testimonios en latín que repiten dos nombres. Receta: la diapositiva ancha de 555 px. Defecto: prueba social falsa por duplicado y sin control manual."
+  },
+  {
+   "nombre": "Twitter (twitHolder)",
+   "alturaPx": "493 en escritorio con top 5.588; 358 en móvil con top 9.089",
+   "fondo": "Blanco con velo rgba(27,27,27,0.6)",
+   "contenido": "Bloque de tuit con velo oscuro encima. El widget de YouTube de la página se declara con widgetapi y no tiene ningún iframe, así que no pinta nada.",
+   "porQueFunciona": "493 px en blanco bajo un velo rgba(27,27,27,0.6) para un bloque de tuit. El widget de YouTube se declara con widgetapi y no tiene ningún iframe, así que el reproductor no llega a pintarse y el hueco queda sin contenido propio. Receta: el velo oscuro sobre blanco como bisagra antes del blog. Defecto: una sección que depende de un widget que no carga."
+  },
+  {
+   "nombre": "Blog",
+   "alturaPx": "806 en escritorio con top 6.081; 1.607 en móvil con top 9.447",
+   "fondo": "Blanco",
+   "contenido": "3 tarjetas de 370 px de ancho. img18 e img19 son de 90×90 y se repiten seis veces entre las tarjetas. En móvil se apilan y la sección dobla su alto.",
+   "porQueFunciona": "806 px con tres tarjetas de 370 px, cada una con imagen, fecha, título y extracto. Dos imágenes de 90×90 px se repiten seis veces entre las tarjetas y en móvil el bloque dobla su alto hasta 1.607 px. Receta: tres tarjetas del mismo ancho que la rejilla de trabajos. Defecto: reciclar dos miniaturas de 90 px en seis huecos distintos."
+  },
+  {
+   "nombre": "Aside customerService (solo móvil)",
+   "alturaPx": "265 en móvil con top 4.599; no existe en escritorio",
+   "fondo": "Blanco",
+   "contenido": "Bloque aside que solo aparece en móvil, entre Skills y Works. Aporta 265 px que el escritorio no tiene. Es el único hueco reservado por breakpoint además de la franja roja.",
+   "porQueFunciona": "265 px que solo existen en móvil, entre Skills y Works: el escritorio no reserva ese hueco y el móvil suma la sección entera. Es uno de los dos únicos bloques que la página crea por breakpoint. Receta: contenido que aparece solo en pantalla estrecha. Defecto: altura que no está prevista en la retícula de escritorio y que el visitante de escritorio nunca ve."
+  },
+  {
+   "nombre": "Franja roja cHBlock (solo móvil)",
+   "alturaPx": "221 en móvil con top 8.244; no existe en escritorio",
+   "fondo": "rgb(235,44,37)",
+   "contenido": "Franja de color de un solo uso en toda la página y solo en móvil, entre Works y Testimonials. Es el único rojo de bloque del sitio: el resto es blanco o rgb(249,249,249).",
+   "porQueFunciona": "221 px de rojo rgb(235,44,37) en móvil, entre Works y Testimonials, y ni un píxel en escritorio. Es el único bloque rojo pleno de la página: el rojo de marca aparece once veces, pero como acento y no como fondo. Receta: una franja de color de un solo uso y en un solo breakpoint. Defecto: el color de marca solo se usa como fondo donde no se puede comparar."
+  },
+  {
+   "nombre": "Pie (newsDescript y footerArea)",
+   "alturaPx": "footerArea 86 en escritorio con top 7.614; total de página 7.700 en escritorio y 12.442 en móvil",
+   "fondo": "Blanco",
+   "contenido": "3 bloques newsDescript de 140 px más el footerArea de 86 px. El pie cierra la página sin cambiar de fondo. El total de 12.442 px en móvil casi duplica los 7.700 px de escritorio.",
+   "porQueFunciona": "140 px por cada uno de los tres bloques de cierre más un footerArea de 86 px, todo en blanco: el pie no cambia de fondo al final de una página de 7.700 px. En móvil el total llega a 12.442 px, casi el doble. Receta: cerrar sin cambiar de color y dejar que el último bloque haga de pie. Defecto: 86 px para rematar sin titular ni jerarquía de cierre."
+  }
+ ],
+ "defectos": [
+  "1. Sin meta description, sin og:image y sin favicon.",
+  "2. 3 H1 en la misma portada, los tres de 72 px; dos son diapositivas del mismo hero.",
+  "3. Un <h2> con texto vacío dentro del hero.",
+  "4. 237 enlaces en la página y 3 de ellos con href=\"#\".",
+  "5. 2 formularios: uno con action=\"#\" y otro sin action; ninguno tiene un solo campo required.",
+  "6. 39 de las 40 imágenes usan alt=\"image description\" genérico; solo el logo dice «Kyata».",
+  "7. img09 a img16 son de 480×480 y se muestran a 65 px y a 360 px, con un factor de reducción enorme.",
+  "8. img18 e img19 son de 90×90 y se repiten seis veces.",
+  "9. Los avatares img38 a img40 son de 50×50 mostrados a 48 px.",
+  "10. Lorem ipsum real en los 11 testimonios, que repiten solo 2 nombres: «Vera Duncan / PayPal Inc.» y «Bryce Vaughn / Google Inc.».",
+  "11. El CTA principal no navega: apunta a javascript:void(0).",
+  "12. 95 @keyframes definidos y solo 1 usado (fadeInLeft).",
+  "13. prefers-reduced-motion ignorado: las 6 animaciones de fadeInLeft siguen activas con reduce emulado.",
+  "14. Párrafo de 131 caracteres por línea en escritorio, por encima de una medida legible.",
+  "15. La página carga un token de acceso de Instagram en claro dentro de la URL de una API.",
+  "16. widgetapi de YouTube declarado sin ningún iframe: el reproductor no llega a pintarse.",
+  "17. El menú móvil mide 390×246 px y no cierra con Escape.",
+  "18. No hay sección de precios ni de contacto utilizable."
+ ],
+ "queNosFalta": [
+  "Receta de nav fija por umbral: a 10 px de scroll el envoltorio pasa a position fixed, sin sombra y sin cambiar de fondo. El generador no tiene umbral de fijación configurable.",
+  "Receta de contadores que se reinician en cada reentrada: de 0 a la cifra en unos 2.100 ms y 402 mutaciones. El generador los dispara una sola vez.",
+  "Receta de periodo real de carrusel: autoplaySpeed más speed, 3.000 + 1.000 = unos 4.000 ms medidos. El generador declara 3.000 y no suma la transición.",
+  "Receta de cabecera de sección repetida: bloque header interno de 95 a 105 px con antetítulo y titular en mayúsculas de 30 px, el mismo esquema siete veces. El generador no la tiene.",
+  "Receta de franja de color de un solo uso solo en móvil: cHBlock de 221 px en rgb(235,44,37). El generador no tiene bloques que existan en un solo breakpoint.",
+  "Receta de aside por breakpoint: customerService ocupa 265 px solo en móvil. El generador no reserva huecos entre secciones según el ancho.",
+  "Al generador le sobra el parallax: aquí el hero usa fade puro y no hay parallax en ninguna sección.",
+  "Al generador le falta un aviso de secretos en URLs: esta página expone un token de Instagram en claro dentro de una llamada de API.",
+  "Al generador le falta validar alt duplicado: aquí 39 de 40 imágenes repiten «image description».",
+  "Al generador le falta limitar H1 y H2 vacíos: aquí hay 3 H1 y un h2 sin texto."
+ ]
+}

@@ -1,0 +1,512 @@
+{
+  "slug": "teal-treasury",
+  "url": "https://kedhar-components.pages.dev/#teal-treasury-landing",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "saas",
+  "funcion": {
+    "informar": "Explica un producto de tesorería para fondos: una sola cuenta operativa, una de money market y una bóveda, con cobertura FDIC de hasta $125M, reporte unificado y una cuota anual única de $5k. Cada sección tiene un rótulo de una palabra en el carril izquierdo (Benefits, Features, Pricing, FAQ) que ordena la lectura.",
+    "captar": "Dos botones repetidos en todos los puntos de decisión (\"Get started\" y \"Contact sales\") más un tercer enlace suave en el bloque oscuro (\"Learn more about networked banking\"). No hay formulario ni campo de email en portada: la captación es salto a producto o a ventas.",
+    "mostrar": "Enseña un panel de tesorería simulado dentro de un bisel de dispositivo de 1032x620 px (panel lateral de 208 px con cuentas y saldos, sparkline SVG, fichas de cuenta, libro de movimientos y barra de reparto), un recorrido sticky de tres pasos con escenario que cambia de capa, una calculadora de cobertura con matriz de 50 columnas de puntos (un punto = un banco) y barras comparativas de coste. Todo es vector: 78 SVG y 0 imágenes.",
+    "vender": "Vende con precio visible y comparado: $5k al año frente a $22.200/año si se paga por entidad, con barras de proporción en la tarjeta de comparación, una línea de addon (money market premium y línea de crédito al coste del servicio) y la nota de que el precio es por familia de fondos.",
+    "peso": "Mostrar domina: 2236 px de demo sticky más un héroe de 1086,7 px construido alrededor del dashboard simulado. Vender va inmediatamente detrás (901,8 px de sección oscura con calculadora de ahorro) e informar se resuelve en párrafos cortos de 15 px. Captar es lo más liviano: dos botones y ningún formulario."
+  },
+  "textos": {
+    "titular": "Treasury—centralized capital management",
+    "gancho": "Promete una sola pantalla en vivo para abrir, operar y reportar todas las cuentas de un fondo, con la raya del titular partiendo la frase en dos (\"Treasury\" en dorado) como si fuera una cuenta contable. La entradilla lo aterriza: \"operating cash, money market funds and FDIC-swept vaults\".",
+    "cta": [
+      "Get started",
+      "Contact sales",
+      "Add accounts",
+      "Learn more about networked banking"
+    ],
+    "pruebaSocial": "Tres cifras contadas al entrar en pantalla, con filete de 1 px encima: \"0K — Portfolio investments tracked\", \"$0B — Capital on the ledger\" y \"0K — Investors and LPs served\". En la captura quedan en 0K/$0B/0K porque el contador arranca al hacer scroll (y el guion de movimiento reducido no lo completa); no se han podido leer los valores finales.",
+    "cierre": "Pie de 704,8 px en seis columnas (Get started, For startups, For investors, For fund managers, Resources), barra legal con tres enlaces y redes, un aviso que declara que la compañía es inventada y que las cifras de seguro son ilustrativas, y debajo la firma \"Vaultline\" de 273,6 px en relleno degradado que sube letra a letra."
+  },
+  "sectores": [
+    "despacho",
+    "neutro"
+  ],
+  "sectoresMotivo": "Un producto financiero de gestión profesional: el tono de papel cálido, tinta petróleo y cifras tabuladas sirve igual a un despacho, una gestoría o cualquier servicio B2B de confianza.",
+  "composicion": {
+    "secciones": [
+      "Cabecera sticky de 64 px: marca, Products desplegable, Pricing, Resources, Sign in y píldora Get started, con barra de progreso dorada de 2 px pegada al borde inferior",
+      "Héroe de 1086,7 px centrado (padding 72 px arriba): titular de 92/92 px en dos líneas, entradilla de 17/26,35 px en 560 px y dos CTA de 44 px; detrás, retícula de 64 px y resplandor lila; debajo, bisel de 1032x620 px con el panel de tesorería y dos tarjetas de flujo flotantes",
+      "Beneficios de 590,8 px: rejilla 200/912 px con hueco 40, rótulo con punto dorado a la izquierda, párrafo de 32/41,6 px en 820 px y tres cifras de 60 px separadas por filetes",
+      "Features de 2236,1 px sobre banda #edece4: escenario sticky de 606x520 px (581,7x499,2 al 96 % en reposo, top 190 px) frente a tres pasos de 466,09x648 px numerados 01-03, más contador \"01 / 03\" dentro del escenario",
+      "Cobertura de 912,6 px: h2 de 52 px en 780 px, cuatro apoyos de 288 px con icono de 40 px, y tarjeta calculadora de 1152x316,9 px con control de 461,33 px y matriz de puntos de 576,67 px",
+      "Precio de 901,8 px en #0c2f35 con resplandor dorado: cifra de 76 px, cuatro líneas de 55,5 px con filetes al 12 % y tarjeta comparativa de 820x184,75 px",
+      "FAQ de 977,4 px: h2 de 52 px y lista UL de 860 px con nueve preguntas y nota de contacto",
+      "Cierre de 440 px: tarjeta degradada de 1152x360 px con radio 44 px y grano; texto en 520 px y CTA píldora que cambia de ancho",
+      "Bloque oscuro de 556 px (\"Looking for a venture operating account?\"): tarjeta de 1152x396 px, rejilla 676/340 px con hueco 40 y dibujo de anillos de 340x300 px",
+      "Recursos de 554,8 px: h2 de 34 px y cuatro tarjetas de 276x284 px con miniatura de 276x170 px",
+      "Pie de 704,8 px: seis columnas (212,94 + 5x163,81, hueco 24), barra legal de 70 px, aviso de 11 px en 980 px y firma de 273,6 px"
+    ],
+    "rasgos": [
+      "Contenedor de 1200 px con 24 px de relleno interior: columna útil de 1152 px, márgenes de 144 px a cada lado a 1440 px. La rejilla de dos columnas es 200 px (carril de rótulos) + 40 px de hueco + 912 px (contenido), y el bloque de features es 606 + 80 + 466,09 px",
+      "Héroe: la retícula de fondo son dos linear-gradient de 1 px #e2e0d6 con background-size 64px 64px, recortada a 560 px de alto; encima, radial-gradient(closest-side) de #cdc8f6 al 70 % que se apaga al 72 %, en una caja de 1100x640 px",
+      "El dispositivo es un bisel de 1032x620 px con radio 22 px y degradado 160° de #1b1f22 a #0b0d0e que envuelve un panel blanco de 1012x600 px y radio 13 px; dentro, carril de 208 px en #f8f7f3 y contenido de 804 px. Dos tarjetas de 332x87,19 px (radio 12) cuelgan a -36 px del borde",
+      "Precio: tarjeta comparativa de 820x184,75 px con radio 14 px, fondo blanco al 4 % y filete al 10 %, con dos barras de 774 px que enfrentan $22.200/año (por entidad) y $5.000/año (una tesorería)",
+      "Calculadora de cobertura: 1152x316,9 px, radio 16 px, filete 1 px #e2e0d6, rejilla 461,33/576,67 px con hueco 48; a la derecha, matriz de 50 columnas de 7,625 px con hueco 4 px (576,7x112,25 px) donde cada punto es un banco asegurado hasta $250K"
+    ],
+    "ritmo": "Cadencia larga y alternada: 120 px de padding en todas las secciones (72 px sólo en el héroe) y bloques de 1086 → 591 → 2236 → 913 → 902 → 977 → 440 → 556 → 555 → 705 px. El peso se concentra en la demo sticky, donde el escenario se ancla a 190 px del borde superior y sostiene 1944 px de columna de texto. El hash #teal-treasury-landing sí aísla la vista: en las capturas no aparece el índice del catálogo y la landing se ve a tamaño real y a ancho completo."
+  },
+  "reticula": {
+    "columnas": 12,
+    "margenPx": 144,
+    "medidaCh": 50,
+    "densidad": "normal"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: \"Inter Tight\", \"Inter\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+      "cuerpo: la misma pila declarada (--ttl-sans); no hay segunda tipografía en toda la página. Aviso: la familia se declara pero NO se sirve — cero reglas @font-face, cero peticiones woff2, document.fonts vacío — así que en Linux se renderiza con el respaldo del sistema (las anchuras medidas coinciden con DejaVu Sans, no con Inter Tight)"
+    ],
+    "tamanosPx": [
+      92,
+      76,
+      60,
+      52,
+      38,
+      36,
+      34,
+      32,
+      28,
+      22,
+      18,
+      17,
+      16,
+      15,
+      14.5,
+      14,
+      13.5,
+      13,
+      12.5,
+      12,
+      11.5,
+      11,
+      10.5,
+      10,
+      9.5
+    ],
+    "razonDeEscala": 1.2,
+    "pesos": [
+      400,
+      500,
+      600
+    ],
+    "tracking": "Todo el sistema es 400 salvo botones y microtítulos (500) y el logotipo (600). Titular -0,04em (-3,68 px a 92 px); h2 -0,035em (-1,82 px a 52 px); cifra de precio -0,045em (-3,42 px a 76 px); cifras de 60 px -0,04em (-2,4 px); firma del pie -0,06em (-16,416 px a 273,6 px); h3 de 28 px -0,02em; cuerpo normal. Los rótulos internos del panel van en versalitas de 11 px con +0,06em (0,66 px) y los números de paso (01) en 12 px con +0,08em (0,96 px). En móvil el titular baja a 42/42 px con -1,68 px (mismo -0,04em). Saltos medidos: 92→76 (x1,21), 76→60 (x1,27), 60→52 (x1,15), 52→38 (x1,37), 38→34 (x1,12), 34→28 (x1,21), 28→22 (x1,27), 22→17 (x1,29): tres series (display 92-52, subtítulo 38-28, texto 17-9,5), no una escala modular única."
+  },
+  "color": {
+    "fondo": "#f5f4ee",
+    "tinta": "#10292d",
+    "acentos": [
+      "#8c7b33 (dorado: rótulos, barra de progreso, punto del rótulo, marcas del gráfico, botón del móvil)",
+      "#cdc8f6 (lila de los botones secundarios y del resplandor del héroe)",
+      "#1e1a44 (tinta lila sobre el botón claro)",
+      "#c9c3f5 / #f2c4b4 / #f7dccb (paradas del degradado del cierre a 120°)",
+      "#a9a2ee (morado de la línea del gráfico comparativo)",
+      "#93aaa6 (menta apagada para las cifras sobre oscuro)",
+      "#2f7d57 (verde de confirmación de las marcas de checklist)",
+      "#0f3238 (botón oscuro; un paso más claro que #0c2f35)"
+    ],
+    "neutros": "Tinta #10292d, secundario #66726f, filete #e2e0d6, blanco #ffffff, carril del panel #f8f7f3 y banda de features #edece4 (color(srgb .931 .925 .896)). Sobre oscuro: #0c2f35 de fondo, #eef2ec de texto y #93aaa6 de secundario, con filetes rgba(255,255,255,.12) y superficies al 4 %.",
+    "estrategia": "Papel cálido y tinta verde-petróleo en toda la página, con un solo dorado que marca lo activo (rótulo, cifra de progreso, línea de datos) y dos campos saturados —lila y durazno— reservados exclusivamente al cierre; el petróleo profundo sólo aparece en precio, bloque operativo, recursos y tarjetas flotantes."
+  },
+  "detalle": [
+    "El filete de 1 px #e2e0d6 es el sistema entero: bordes de lista, líneas de precio (55,5 px por fila), barra del pie y cabecera (box-shadow 0 1px 0), y tarjetas (box-shadow 0 1px 2px rgba(16,41,45,.08) + 0 0 0 1px #e2e0d6)",
+    "Retícula del héroe: dos linear-gradient de 1 px #e2e0d6 con background-size 64px 64px sobre 1440x560 px",
+    "Resplandor del héroe: radial-gradient(closest-side, #cdc8f6 al 70 %, transparente al 72 %) en 1100x640 px, centrado con translate(-550 px)",
+    "Bisel: radio 22 px, degradado 160° de #1b1f22 a #0b0d0e, sombra inset 0 1px 0 rgba(255,255,255,.08) + 0 50px 100px -40px rgba(16,41,45,.55) + 0 20px 40px -30px rgba(16,41,45,.4); panel interior blanco de 1012x600 px con radio 13 px",
+    "Tarjetas flotantes de flujo: 332x87,19 px, radio 12 px, fondo #0c2f35, filete 1 px rgba(255,255,255,.06), sombra 0 24px 50px -24px rgba(0,0,0,.55); chips de 12 px con radio 8 px sobre blanco al 7 %",
+    "Tarjetas de cuenta del panel: radio 10 px, blanco puro, sombra 0 1px 2px rgba(16,41,45,.12); marcas de checklist circulares de 22 px en #2f7d57; medidor de 4 px con radio 2 px sobre #f5f4ee",
+    "Escenario sticky: caja de 606x520 px, radio 14 px, sombra 0 1px 0 #e2e0d6 + 0 40px 80px -50px rgba(16,41,45,.35), escala 0,96 en reposo; contador \"01 / 03\" de 11,5 px en la esquina inferior izquierda",
+    "Móvil dibujado: teléfono de 227,1x402,4 px con radio 38 px y degradado 150° de #2b3134 a #0c0e0f, sombra inset 0 0 0 1px rgba(255,255,255,.08) + 0 40px 70px -20px rgba(0,0,0,.65); hoja inferior de 181,9 px con radio 24 px y sombra 0 -10px 30px rgba(0,0,0,.3)",
+    "Matriz de cobertura: 50 columnas de puntos de 7,625 px con hueco 4 px (576,7x112,25 px); barras de reparto de 11 px de alto con radio 3 px (#0f3238, #a8963f y #a9a2ee)",
+    "Precio sobre oscuro: resplandor radial de 900x900 px con el dorado al 22 %; tarjeta comparativa con filete rgba(255,255,255,.1) y fondo al 4 %; barras de 31,4 px de alto",
+    "Cierre: radio 44 px, degradado 120° #c9c3f5 → #f2c4b4 al 55 % → #f7dccb, grano de dos repeating-radial-gradient (negro al 18 % cada 3 px y blanco al 30 % cada 4 px) en mix-blend-mode soft-light",
+    "Botón que muda: píldora de 156x48 px (pintada 140,4x43,2 al 90 % antes de revelarse) con transition width .6s cubic-bezier(.7,0,.2,1), backgroundColor .45s y boxShadow .3s; radio 999 px",
+    "Firma del pie: 273,6 px, interlineado 213,4 px (0,78), tracking -16,416 px, relleno linear-gradient(dorado al 30 %, transparente al 85 %) con background-clip: text y aria-hidden",
+    "Barra de progreso de la cabecera: 2 px de alto en #8c7b33 a top 62 px, con scaleX de 0 a 1 según el scroll (medido 0,1846 a 1500 px de recorrido)",
+    "Cabecera al hacer scroll: fondo #f5f4ee al 82 %, backdrop-filter saturate(1.4) blur(14px) y filete inferior de 1 px; transición de .35 s en fondo, sombra y desenfoque"
+  ],
+  "movimiento": {
+    "tipo": "scroll-driven con estado JS y transiciones CSS (sin librería)",
+    "libreria": "ninguna: window.gsap, ScrollTrigger, Lenis, motion, Swiper, embla, AOS, three y locomotive son false; un solo bundle de Vite (assets/index-Cd3leMkF.js) más Tailwind. Cero scroll-timeline: las 14 animaciones en curso corren sobre DocumentTimeline. El scroll se resuelve con position: sticky, transiciones CSS y lectura de scrollY.",
+    "reducedMotion": true,
+    "donde": "position: sticky en el escenario de features (top 190 px) y en la cabecera; transformaciones de capa, contadores y barra de progreso por estado de scroll; keyframes para los detalles vivos del panel y el resplandor.",
+    "efectos": [
+      {
+        "que": "contadores de prueba social 0K/$0B/0K → 214K/$48B/720K",
+        "disparo": "scroll",
+        "propiedad": "textContent (cifra redondeada)",
+        "duracionMs": 1550,
+        "curva": "ease-out; tres lecturas tras entrar en pantalla (310 / 515 / 933 ms): 83K · $19B · 280K / 136K · $31B · 459K / 194K · $44B · 653K; a 1449 / 1344 / 1551 ms ya están en 214K · $48B · 720K",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cambio de capa del escenario sticky (opacity + escala .97 + 24 px)",
+        "disparo": "scroll",
+        "propiedad": "opacity .6 s, transform .8 s, filter .6 s, visibility .6 s",
+        "duracionMs": 800,
+        "curva": "cubic-bezier(0.2,0.8,0.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "paso activo del carril de texto (1 frente a 0,35)",
+        "disparo": "scroll",
+        "propiedad": "opacity",
+        "duracionMs": 500,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "barra de progreso dorada de la cabecera (scaleX 0 → 1)",
+        "disparo": "scroll",
+        "propiedad": "transform scaleX",
+        "duracionMs": 0,
+        "curva": "lineal 1:1 con el scroll (0,1001 a 813 px; 0,25 a 2031; 0,5 a 4063; 1 a 8125)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cabecera transparente → papel al 82 % con blur",
+        "disparo": "scroll",
+        "propiedad": "background-color, box-shadow, backdrop-filter",
+        "duracionMs": 350,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "bisel del héroe: rotateX ≈16,1° y escala .9275 → identidad",
+        "disparo": "scroll",
+        "propiedad": "transform matrix3d",
+        "duracionMs": 700,
+        "curva": "amortiguada (0,955 → 0,9725 → 0,9781 → 0,9823 → 0,9843 en 500 ms; identidad a 600 px de scroll)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "entrada de los h2 (opacity 0 → 1, translateY 34 px → 0)",
+        "disparo": "scroll",
+        "propiedad": "opacity, transform",
+        "duracionMs": 0,
+        "curva": "cambio instantáneo: transition: all sin duración, medido 0 ms con muestreo cada 80 ms",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "palabras del párrafo de beneficios (.ttl-bword, opacidad .14 → 1)",
+        "disparo": "scroll",
+        "propiedad": "opacity",
+        "duracionMs": 0,
+        "curva": "cambio instantáneo (transition: all sin duración)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "tarjetas de recursos (opacity 0 + rotate 1,5° → rectas)",
+        "disparo": "scroll",
+        "propiedad": "opacity, transform",
+        "duracionMs": 0,
+        "curva": "cambio instantáneo",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "firma del pie: 9 letras desde translateY(224,06 px)",
+        "disparo": "scroll",
+        "propiedad": "transform",
+        "duracionMs": 0,
+        "curva": "cambio instantáneo",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "puntos del mapa de cobertura",
+        "disparo": "clic",
+        "propiedad": "background-color, border-color, transform",
+        "duracionMs": 350,
+        "curva": "ease",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "apertura de pregunta del FAQ",
+        "disparo": "clic",
+        "propiedad": "grid-template-rows",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(0.2,0.8,0.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "hoja del menú móvil",
+        "disparo": "clic",
+        "propiedad": "opacity .25 s, transform .35 s, visibility .25 s",
+        "duracionMs": 350,
+        "curva": "cubic-bezier(0.2,0.8,0.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "botones (.ttl-btn, .ttl-btn-dark)",
+        "disparo": "hover",
+        "propiedad": "transform translateY(-1px), background-color, box-shadow, opacity",
+        "duracionMs": 250,
+        "curva": "cubic-bezier(0.2,0.8,0.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "latido del punto «live» del panel (ttl-pulse) y etiquetas (ttl-ping)",
+        "disparo": "intervalo",
+        "propiedad": "transform, opacity",
+        "duracionMs": 1800,
+        "curva": "linear, infinito (ttl-ping 2400 ms en 4 etiquetas)",
+        "retardoEntreMs": 600
+      },
+      {
+        "que": "línea de cable punteada en movimiento (ttl-dash sobre path SVG)",
+        "disparo": "intervalo",
+        "propiedad": "stroke-dashoffset",
+        "duracionMs": 1000,
+        "curva": "linear, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "resplandores a la deriva (ttl-drift sobre .ttl-bokeh y .ttl-price-glow)",
+        "disparo": "intervalo",
+        "propiedad": "transform",
+        "duracionMs": 14000,
+        "curva": "linear, infinito (16.000 ms en el resplandor del precio)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "tarjetas flotantes que flotan (ttl-bob sobre .ttl-chipfloat)",
+        "disparo": "intervalo",
+        "propiedad": "transform",
+        "duracionMs": 5000,
+        "curva": "linear, infinito, con -2.500 ms de retardo en la segunda para desfasarlas",
+        "retardoEntreMs": 2500
+      }
+    ],
+    "reducedMotionDetalle": "@media (prefers-reduced-motion: reduce) declara .ttl-root * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important } y .motion-reduce\\:transition-none. Con la preferencia emulada en DevTools las 14 animaciones caen a 0.001 ms (nav en 1e-06 s) y los cambios de estado se mantienen: la capa 2 sigue al 1, el contador sigue marcando 02 / 03, los pasos mantienen 0,35 y las palabras de beneficios quedan a opacidad 1.",
+    "animationTimeline": false,
+    "animationTimelineDetalle": "cero animation-timeline / scroll() / view() y cero ScrollTimeline: las 14 animaciones vivas corren sobre DocumentTimeline, así que el avance por scroll lo hace JS leyendo scrollY, no el compositor.",
+    "keyframesDeclarados": [
+      "ttl-pulse (1800 ms, linear, infinito — punto «live» del panel)",
+      "ttl-in (450 ms — filas nuevas del libro de movimientos)",
+      "ttl-dash (1000 ms, linear, infinito — cable punteado SVG)",
+      "ttl-ping (2400 ms, linear, infinito — etiquetas de sección, 4 en curso)",
+      "ttl-drift (14.000 ms bokeh / 16.000 ms resplandor del precio)",
+      "ttl-bob (5000 ms, con -2500 ms en la segunda tarjeta flotante)",
+      "ttl-flash, ttl-pop, ttl-click, ttl-fan, ttl-shake, ttl-rot (declaradas, 45-107 caracteres de regla, no activas en la medición)",
+      "pulse y bounce (de Tailwind, disponibles vía motion-safe/motion-reduce)"
+    ],
+    "transicionesClave": [
+      ".ttl-nav → background-color .35 s, box-shadow .35 s, backdrop-filter .35 s",
+      ".ttl-nav-link → opacity .2 s, background-color .2 s",
+      ".ttl-btn → transform .25 s cubic-bezier(0.2,0.8,0.2,1), background-color .25 s, box-shadow .25 s, opacity .2 s",
+      ".ttl-stage-layer → opacity .6 s, transform .8 s cubic-bezier(0.2,0.8,0.2,1), filter .6 s, visibility .6 s",
+      ".ttl-feat → opacity .5 s",
+      ".ttl-dots i → background-color .35 s, border-color .35 s, transform .35 s",
+      ".ttl-range::-webkit-slider-thumb → transform .35 s (hover: scale 1.15)",
+      ".ttl-sheet → opacity .25 s, transform .35 s cubic-bezier(0.2,0.8,0.2,1), visibility .25 s",
+      ".ttl-progress, .ttl-bword, .ttl-h2, .ttl-res-card, .ttl-bigmark span → transition: all sin duración (cambio instantáneo)"
+    ]
+  },
+  "queNosFalta": [
+    "Bisel de dispositivo de 1032x620 px (radio 22, degradado 160° #1b1f22→#0b0d0e, sombra de tres capas) envolviendo un panel funcional de 1012x600 px con carril lateral de 208 px: el producto se muestra como aparato, no como captura",
+    "Tarjetas flotantes de 332x87,19 px colgadas -36 px sobre el dispositivo, con chips de 12 px y sombra 0 24px 50px -24px, que hacen de anotación viva del panel",
+    "Demo sticky de tres pasos: escenario de 581,7x499,2 px anclado a top 190 px que cambia de capa mientras 1944 px de texto pasan al lado, con contador \"01 / 03\" y barra de progreso de 2 px en la cabecera",
+    "Calculadora de cobertura que convierte un número en una matriz de 50 columnas de puntos de 7,625 px (un punto = un banco, $250K cada uno) con tres salidas de cifra, en una tarjeta de 1152x316,9 px con rejilla 461,33/576,67 y hueco 48",
+    "Fondo del héroe con retícula de 1 px #e2e0d6 cada 64 px y resplandor radial lila de 1100x640 px al 70 %, recortado a 560 px: da escala y aire sin una sola imagen (78 SVG, 0 <img>)",
+    "Cierre con degradado de tres paradas a 120° en tarjeta de radio 44 px, grano de repeating-radial-gradient en mix-blend-mode soft-light y firma de 273,6 px con relleno degradado y letras que suben una a una (background-clip: text)"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 0,
+      "aSangre": 0,
+      "enCaja": 0,
+      "porSeccion": {
+        "cabecera": 0,
+        "heroe": 0,
+        "beneficios": 0,
+        "features": 0,
+        "cobertura": 0,
+        "precio": 0,
+        "faq": 0,
+        "cierre": 0,
+        "bloqueOscuro": 0,
+        "recursos": 0,
+        "pie": 0
+      },
+      "proporciones": [],
+      "tratamiento": "Cero fotografía y cero vídeo: 0 <img>, 0 <video>, 0 <canvas> y 78 SVG inline (11 en el héroe, 24 en features, 9 en FAQ, 7 en recursos, 4 en cobertura, 4 en precio, 4 en el pie, 2 en el bloque oscuro, 1 en el cierre y 12 en la cabecera). Todo el producto se dibuja con divs, gradientes CSS y SVG: el gráfico del panel es un <svg> con path, rejilla y un punto que late, y las tarjetas de recursos usan una ilustración SVG distinta cada una (1, 2, 2 y 2 svg).",
+      "lazy": false
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "control deslizante",
+      "donde": "Calculadora de cobertura (.ttl-cov-calc), 1152x316,91 px",
+      "detalle": "input range de 461,33x6 px (min 0, max 1000, paso 1, aria-label «Deposits», valor inicial 735). Clic físico a cinco alturas: 0 → $250K con 1 banco; 25 % (239) → $1,3M con 6 bancos; 50 % (500) → $7,9M con 32 bancos; 90 % (916) → $140M, tope asegurado $125M, 500 bancos y $15M por encima del límite; el borde derecho no pasó de 916. Teclado: Home → 0 ($250K), End → 1000 → $250M con 479 bancos y $119M sin asegurar, flecha izquierda baja de 1 en 1 (999 → $248M)."
+    },
+    {
+      "tipo": "matriz reactiva",
+      "donde": "Mapa de puntos .ttl-dots, dentro de la calculadora",
+      "detalle": "500 puntos de 7,625 px en 50 columnas x 10 filas (576,67x112,25 px, hueco 4 px, radio 50 %). Encendidos en #0f3238 y apagados en #f5f4ee: con 735 hay exactamente 160 encendidos, que son los 160 program banks que declara la cifra. Cada punto cambia con background-color .35 s, border-color .35 s y transform .35 s."
+    },
+    {
+      "tipo": "escalón numérico",
+      "donde": "Sección de precio (.ttl-price)",
+      "detalle": "Dos botones de 32x30 px (− y +) alrededor de «Funds and entities 6». Clic físico: 7 → $24.900/yr, 8 → $27.600/yr, 9 → $30.300/yr; bajando, 5 → $19.500/yr. Δ medido: $2.700 por entidad. La cifra de «One treasury» no se mueve de $5.000/yr y la de $5k se queda fija."
+    },
+    {
+      "tipo": "barras comparativas",
+      "donde": "Tarjeta de comparación de precio",
+      "detalle": "Dos .ttl-cbar de 774x31,38 px con relleno <i> de 10 px de alto: 496 px en blanco al 22 % (por entidad) frente a 111,7 px en #8c7b33 (una tesorería). La razón 111,7/496 = 0,2252 coincide con 5.000/22.200; el relleno se recalcula al mover el escalón."
+    },
+    {
+      "tipo": "acordeón",
+      "donde": "FAQ (.ttl-faq-list, 9 preguntas de 860x59,25 px)",
+      "detalle": "Al abrir la primera pregunta la sección pasa de 977,41 px a 1.043,91 px (+66,5) y la fila abierta mide 126,75 px. La apertura se anima con grid-template-rows .5 s cubic-bezier(0.2,0.8,0.2,1) y el texto del botón cambia de color en .2 s. El resto de preguntas quedan cerradas a 60,25 px."
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "Cabecera a 390x844 (.ttl-burger / .ttl-sheet)",
+      "detalle": "Hamburguesa de 40x40 px en (326,12). Al pulsarla aria-expanded pasa a true y aparece una hoja de 366x325,5 px en (12,68): fondo blanco, radio 16 px, sombra rgba(16,41,45,.4) 0 30px 60px -30px y transición opacity .25 s / transform .35 s cubic-bezier(0.2,0.8,0.2,1) / visibility .25 s. Seis enlaces (Treasury, Vault accounts, Credit lines, Pricing, Resources, Sign in); al segundo clic vuelve a opacity 0 y visibility hidden."
+    },
+    {
+      "tipo": "desplegable",
+      "donde": "«Products» en la cabecera (.ttl-prod-panel)",
+      "detalle": "El panel existe: 352,8x220,56 px, fondo blanco, tres items de 335,16 px de ancho (79,07 + 61,92 + 61,92 px). En reposo está en opacity 0, visibility hidden, scale .98 y translateY -6 px. El clic físico no lo abre (aria-expanded sigue en false tras dos intentos): se abre por :hover, declarado y no confirmado en vivo."
+    },
+    {
+      "tipo": "enlaces de ancla",
+      "donde": "CTA, bloque oscuro y pie",
+      "detalle": "«Get started» → #get-started, «Contact sales» → #faq, «Learn more about networked banking» → #coverage; en el pie «Pricing» → #pricing, «Treasury» → #features y «Blog» → #resources. Las cuatro tarjetas de recursos, los enlaces sociales y casi todo el pie apuntan a \"#\" (destino real inexistente)."
+    },
+    {
+      "tipo": "sin respuesta al clic",
+      "donde": "Panel del héroe (.ttl-device) y escenario de features",
+      "detalle": "Con el dispositivo a la vista, cuatro clics físicos en «Overview / Move money / Activity» (187 px de ancho), en las cuentas «Operating $19M / Money market $41,1M / Vault $3,17M» y en las pestañas 1M/3M/1Y no cambian ni el texto ni la clase de ningún elemento: el panel es un dibujo. «Add accounts» (130,59x36 px con la capa 01 activa) mide 0x0 cuando la capa 02 está delante, así que su clic quedó no medido."
+    }
+  ],
+  "navegacion": {
+    "posicion": "sticky, top 0, z-index 40, 64 px de alto y 1440 px de ancho completo; carril interior .ttl-nav-in de 1200 px con relleno 0 24 y 28 px de hueco entre grupos. Lleva una barra de progreso .ttl-progress de 2 px (#8c7b33, opacity .9, transform-origin 0 1px) pegada al borde inferior a top 62 px.",
+    "alCargar": "fondo rgba(0,0,0,0) (transparente), box-shadow none y backdrop-filter none: la cabecera flota sobre el héroe y la barra de progreso está a scaleX 0.",
+    "alDeslizar": "medido a scroll 0, 100, 600, mitad (4063), final (8125) y volviendo a 600 y 0. Los cinco puntos con scroll dan lo mismo: position sticky, top 0px, transform none, height 64 px, opacity 1, background color(srgb .960784 .956863 .933333 / .82) —#f5f4ee al 82 %—, box-shadow 0 1px 0 #e2e0d6 y backdrop-filter saturate(1.4) blur(14px); a 0 y al volver a 0: fondo rgba(0,0,0,0), box-shadow none y backdrop-filter none. La transición es .35 s en fondo, sombra y desenfoque. La barra .ttl-progress avanza en escala lineal con el scroll: 0,1001 a 813 px, 0,25 a 2031, 0,5 a 4063, 0,75 a 6094 y 1 a 8125.",
+    "seccionActiva": "no hay resaltado ni aria-current: «Pricing» y «Resources» se quedan fijos a opacidad .82 durante todo el recorrido, aunque el hash de la URL sea #teal-treasury-landing.",
+    "hover": "declarado, no confirmado en vivo (headless fuerza hover:none): .ttl-nav-link:hover y [aria-expanded=\"true\"] → opacity 1 y fondo color-mix(in srgb, ink 5%, transparent), con opacity .2 s y background-color .2 s; .ttl-btn:hover → translateY(-1px); .ttl-prod-item:hover → fondo --ttl-page.",
+    "movil": "a 390x844 la barra conserva 64 px y la píldora «Get started», pero los enlaces de escritorio desaparecen y queda una hamburguesa .ttl-burger de 40x40 px en (326,12) que abre la hoja .ttl-sheet de 366x325,5 px en (12,68). El fondo y el desenfoque al deslizar son los mismos que en escritorio (medido a 400 y a 3000 px).",
+    "cta": "«Get started» en píldora de 96x36 px (#0f3236, radio 999 px, 13 px/500, relleno 0 16); en el cierre aparece un segundo botón .ttl-btn-glass con radio 999 px y transición de ancho.",
+    "alturaPx": 64,
+    "fondo": "transparente al cargar; #f5f4ee al 82 % con saturate(1.4) blur(14px) y filete 0 1px 0 #e2e0d6 al deslizar",
+    "ancho": "1440 px (100 % del viewport) con carril interior de 1200 px"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera y héroe",
+      "alturaPx": 1086.69,
+      "fondo": "transparente sobre el papel #f5f4ee; detrás, retícula .ttl-hero-grid de 1440x560 px (líneas de 1 px #e2e0d6 cada 64 px, opacidad .55) y resplandor .ttl-hero-glow de 1100x640 px con radial-gradient(closest-side, #cdc8f6 al 70 %, transparente al 72 %) a opacidad .65, ambos en z-index -1",
+      "contenido": "h1 «Treasury—centralized capital management» de 92/92 px, 791,89 px de ancho y tracking -3,68 px, con «Treasury» en dorado; entradilla de 17/26,35 px en 560 px; dos CTA de 44 px; debajo, bisel de dispositivo (caja 1032x620 px, pintada 957,18x527,28 px por el 3D) con el panel de tesorería y dos tarjetas flotantes",
+      "medios": "11 SVG inline; 0 imágenes. El panel trae sparkline SVG con punto animado (ttl-pulse), rejilla de fondo y barras dibujadas con divs",
+      "comportamiento": "al cargar el bisel está inclinado (matrix3d con rotateX ≈16,1° y escala .9275/.885) dentro de un contenedor .ttl-device-wrap de 1080x620 px con perspective 1800px, y se endereza hasta identidad a 600 px de scroll, con amortiguación que tarda ~0,7 s en asentarse; en el primer fotograma ocupa 957,18x527,28 px y al final 1032x620. Las tarjetas flotantes cuelgan del contenedor: la superior 332x87,19 px en left 776 / top -36 px («Internal transfer $8,450,000 · Money market · Operating») y la inferior 300x87,19 px en left -72 / bottom 26 px («Outgoing wire $2,150,000 to portfolio company · Bank Point LLC»).",
+      "interaccion": "las filas Overview/Move money/Activity, las tres cuentas y las pestañas 1M/3M/1Y no responden al clic (cuatro pulsaciones físicas sin cambio de texto ni de clase): es un dibujo. «Contact sales» → #faq y «Get started» → #get-started.",
+      "textos": "Titular: «Treasury—centralized capital management». Entradilla: «Open, operate and report on every fund account from one live dashboard: operating cash, money market funds and FDIC-swept vaults.» CTA: «Contact sales» (128,16x44) y «Get started» (112,78x44).",
+      "porQueFunciona": "Titular de 92/92 px en dos líneas con tracking -3,68 px y «Treasury» en dorado: la raya del texto hace de separación contable y el color marca la palabra clave. Detrás, retícula de 1 px #e2e0d6 cada 64 px recortada a 560 y resplandor lila de 1100 × 640 al 70 %: escala sin una sola imagen. El bisel de 1032 × 620 entra con rotateX de 16,1° y se endereza a los 600 px. Receta: la raya tipográfica separa y el color marca la clave."
+    },
+    {
+      "nombre": "Beneficios",
+      "alturaPx": 590.75,
+      "fondo": "transparente sobre #f5f4ee, sin banda ni filete propio",
+      "contenido": "rejilla 200 + 40 + 912 px: rótulo «Benefits» con punto dorado a la izquierda, párrafo de 32/41,6 px en 820 px partido en 30 palabras (.ttl-bword) y tres cifras de 60 px separadas por filetes",
+      "medios": "0 SVG y 0 imágenes: sólo filetes de 1 px y texto",
+      "comportamiento": "las palabras viven a opacidad .14 y se encienden al entrar la sección (cambio instantáneo, sin transición declarada); las tres cifras arrancan en 0K / $0B / 0K y suben hasta 214K / $48B / 720K en ~1,55 s con ease-out (lecturas a 101/310/515/933 ms: 17K/83K/136K/194K en la primera cifra).",
+      "interaccion": "ninguna: la sección no tiene controles ni enlaces.",
+      "textos": "«Venture banking is complicated, but it doesn't need to be fragmented.» (con «Vaultline Treasury,» en dorado dentro del párrafo). Cifras: «214K — Portfolio investments tracked», «$48B — Capital on the ledger», «720K — Investors and LPs served».",
+      "porQueFunciona": "La rejilla es de 200 + 40 + 912 px: el carril de 200 px con el rótulo «Benefits» y su punto dorado ordena la lectura sin gastar un titular. El párrafo de 32/41,6 px en 820 px se enciende palabra a palabra desde opacidad .14 y las tres cifras suben de 0 a 214K, $48B y 720K en 1,55 s. La prueba social se cuenta al entrar en pantalla y el filete de 1 px separa sin tarjetas. Receta: el carril con el rótulo ordena sin gastar titular."
+    },
+    {
+      "nombre": "Features (demo sticky)",
+      "alturaPx": 2236.14,
+      "fondo": "banda color(srgb .93098 .92549 .895686) —#edece4— de borde a borde",
+      "contenido": "rejilla .ttl-feat-grid de 1152x1944 px: columna de escenario de 605,91 px con el .ttl-stage sticky de 605,91x520 px anclado a top 190 px (pintado 581,67x499,2 al 96 % antes de entrar), tres capas absolutas con el contador «01 / 03» abajo a la izquierda (top 488,19 px) y columna de texto de 466,09 px con tres pasos de 466,09x648 px",
+      "medios": "24 SVG: una maqueta de panel por capa (lista de cuentas, libro de movimientos, gráfico) y chips flotantes; 0 imágenes",
+      "comportamiento": "el escenario se queda pegado 190 px mientras pasan 1944 px de texto. En las cinco posiciones medidas: scroll 1741 → capa 1, contador «01 / 03», pasos 1/0,35/0,35; 2150 → capa 2 («Wire released · $2.15M · Capital call due · Nov 3»), «02 / 03»; 2450 → capa 2 con el panel de crédito («OPERATING FUNDS $19M · Credit available $25,000,000 · Capital call line $5,000,000»); 2750 → cruce (capa 2 al 0,01 y capa 3 al 0,99), «03 / 03»; 3050 → capa 3 («Overview Accounts Funds TOTAL BALANCE $63,256,000.00»). Las capas inactivas están en opacity 0, scale .97 y translateY 24 px. Hacia 3200 px el escenario se suelta (top 137,58) y a 3400 ya sale por arriba (top -62,42).",
+      "interaccion": "no hay controles reales: «Add accounts» (130,59x36 px con la capa 01 delante) no cambia el escenario y mide 0x0 con la capa 02 activa. En móvil el sticky desaparece (.ttl-stage-col display none) y cada paso lleva su propio dispositivo inline de 342x420 px (328,32x403,2 los otros dos).",
+      "textos": "Rótulo «Features». Pasos: «01 Instant account setup», «02 Operational control», «03 Unified reporting». Contador: «01 / 03», «02 / 03», «03 / 03». Escenario: «New fund Vaultline Fund III, L.P.», «Add accounts», «4 of 4 ready», «4m 12s».",
+      "porQueFunciona": "El escenario se queda pegado a 190 px del borde mientras pasan 1944 px de texto: la maqueta cambia de capa y el contador pasa de «01 / 03» a «03 / 03», con las inactivas a opacidad 0, escala .97 y 24 px. Es la mejor idea de la página, porque convierte la demo en algo que se recorre. El defecto: «Add accounts» mide 0 × 0 con la capa 02 delante y no se puede pulsar. Receta: la demo como algo que se recorre. Defecto: el botón no se puede pulsar."
+    },
+    {
+      "nombre": "Cobertura",
+      "alturaPx": 912.58,
+      "fondo": "transparente sobre #f5f4ee",
+      "contenido": "h2 de 52/54,08 px y 780 px de ancho; cuatro apoyos .ttl-cov-item de 288x141,52 px con icono SVG de 20x20 px y 0 px de hueco entre columnas; tarjeta calculadora de 1152x316,91 px (blanca, radio 16 px, rejilla 461,328/576,672 px, hueco 48 y relleno 32)",
+      "medios": "4 SVG (iconos de los cuatro apoyos) y la matriz de 500 puntos en CSS puro; 0 imágenes",
+      "comportamiento": "la calculadora arranca en 735 → $40M con 160 bancos encendidos. Mover el control recalcula tres salidas (depósitos, program banks, importe por encima del límite) y el tope: por encima de $125M lo asegurado se queda clavado y aparece la cifra no cubierta. El h2 entra desde opacity 0 y translateY 34 px.",
+      "interaccion": "sí, es la única parte realmente interactiva de la página: clic y teclado cambian el rango (0 → $250K/1 banco; 239 → $1,3M/6; 500 → $7,9M/32; 916 → $140M, 500 bancos, $15M fuera de cobertura; End → $250M con 479 bancos y $119M fuera).",
+      "textos": "«Maximized protection, including up to $125M of FDIC coverage». Apoyos: «Sweep network — Optimized FDIC coverage», «Vault accounts — Programmatically protected», «Wire transfers — Custom approval workflows», «SIPC-member broker — Insured securities custody». Calculadora: «DEPOSITS IN ONE FUND», «$40M», «$250K», «$250M», «Program banks 160», «Above the limit $0», «$250K at each bank, never above the per-bank limit.», «Each dot is one program bank, insured up to $250K a bank.»",
+      "porQueFunciona": "La calculadora de 1152 × 316,9 px, con control de 461,33 y matriz de 576,67, es el único control real de la página: cada punto de 7,625 px es un banco y con 735 hay 160 encendidos, justo los que declara la cifra. Clic y teclado responden —End lleva a $250M con 479 bancos y $119M sin asegurar— y el tope de $125M se queda clavado. Un número convertido en cuadrícula. Receta: un número convertido en cuadrícula."
+    },
+    {
+      "nombre": "Precio",
+      "alturaPx": 901.77,
+      "fondo": "#0c2f35 (rgb(12,47,53)) con .ttl-price-glow de 911,29 px de alto y ttl-drift de 16 s",
+      "contenido": "h2 de 76/76 px («$5k»), cuatro filas <li> de 820x55,47 px (sin filete visible: border-top 0 px), escalón «Funds and entities 6» con botones de 32x30 px y tarjeta comparativa de 774 px de ancho con dos barras de 31,38 px",
+      "medios": "4 SVG (marcas de la lista y flecha del enlace); 0 imágenes",
+      "comportamiento": "el resplandor dorado del fondo se mueve en bucle (14-16 s); el escalón recalcula la barra de «A bank per entity» ($22.200/yr, 496 px en blanco al 22 %) mientras «One treasury» ($5.000/yr, 111,7 px en dorado) se queda quieta.",
+      "interaccion": "los dos botones del escalón funcionan con clic (6 → 9 entidades: $22.200 → $30.300/yr; 5 → $19.500/yr, Δ $2.700 por entidad). El enlace «Learn more about networked banking» del bloque siguiente salta a #coverage.",
+      "textos": "«$5k annual fee», «One annual all-in fee that includes:», «A bank per entity $22,200/yr», «One treasury $5,000/yr», «Illustrative: account fees, wire fees and a reporting tool for each entity, against one flat fee.», «Pricing is per fund family. Premium features are quoted before you opt in.»",
+      "porQueFunciona": "La sección de precio mide 901,8 px en #0c2f35 con resplandor dorado que deriva 16 s: el salto a un petróleo profundo avisa de que aquí se paga. La cifra de 76 px y las dos barras de 774 px enfrentan $22.200 al año por entidad con $5.000 de una sola tesorería, y la razón 111,7/496 coincide con la de los precios. El escalón de entidades sube $2.700 cada una y responde de verdad. Receta: el salto a un petróleo profundo avisa de que se paga."
+    },
+    {
+      "nombre": "FAQ",
+      "alturaPx": 977.41,
+      "fondo": "transparente sobre #f5f4ee",
+      "contenido": "h2 de 52 px y 912 px («Everything you need to know», partido en palabras), lista .ttl-faq-list de 543,25 px con nueve preguntas de 60,25 px y una nota de contacto con enlace mailto",
+      "medios": "9 SVG (signos de apertura y flechas); 0 imágenes",
+      "comportamiento": "las respuestas están cerradas en grid-template-rows 0 y se abren a la altura del contenido en .5 s cubic-bezier(0.2,0.8,0.2,1); la sección crece +66,5 px al abrir la primera (126,75 px de fila) y el resto sigue cerrado.",
+      "interaccion": "sí: clic en cada pregunta; el color del botón pasa a dorado en .2 s (hover declarado). Enlace real: treasury@vaultline.example (mailto).",
+      "textos": "«Everything you need to know», «How do the money market funds work?», «How long does it take to move money in and out of a fund or vault account?», «How do wires work?», «How does the capital call line of credit…», «Which partner banks do you offer vault a…», «What FDIC coverage do I have access to?», «Can I connect my existing bank accounts?», «Is there a minimum balance requirement?». CTA: «treasury@vaultline.example».",
+      "porQueFunciona": "La lista de 860 px aguanta nueve preguntas de 60,25 px porque la respuesta abre por grid-template-rows en .5 s: la sección crece 66,5 px al abrir la primera y el resto se queda cerrado. La medida de lectura es la mitad de la columna útil y eso la separa del resto sin cambiar de fondo. Lo reutilizable es el mailto real al final; lo que no se copia es dejar el contacto como nota al pie. Receta: el mailto real. Defecto: el contacto como nota al pie."
+    },
+    {
+      "nombre": "Cierre (CTA)",
+      "alturaPx": 440,
+      "fondo": "transparente; la tarjeta .ttl-cta lleva el degradado a 120° #c9c3f5 → #f2c4b0 al 55 % → #f7dccb",
+      "contenido": "tarjeta de 1152x360 px (medida 1036,8x324 al 90 % antes de entrar), radio 44 px, con h2 de 424,42 px y párrafo de 420 px y dos botones de 48 px de alto",
+      "medios": "1 SVG (marca de agua del botón); 0 imágenes",
+      "comportamiento": "la tarjeta entra escalada al 90 % y el h2 sube desde translateY 34 px; el botón de cristal anima su ancho.",
+      "interaccion": "«Contact sales» (130,16x48 → #faq) y el botón de cristal «Get started» (156x48 en el HTML; 117,14x43,2 px en la medición, con transition: width .6 s cubic-bezier(.7,0,.2,1), background-color .45 s y box-shadow .3 s).",
+      "textos": "«Ready to experience Vaultline Treasury?», «Get started in less than five minutes.», «Flexible, secure and streamlined banking for every fund you manage.», «Get started», «Contact sales».",
+      "porQueFunciona": "Tarjeta de 1152 × 360 px con radio 44 px y degradado a 120° de lila a durazno: es el único sitio donde la página gasta color saturado de fondo y por eso el cierre se lee como momento y no como sección. El grano en soft-light impide que el degradado parezca plantilla. El botón de cristal muda de ancho en .6 s con curva (.7,0,.2,1) y el sólido se queda quieto. Receta: gastar color saturado solo en el cierre."
+    },
+    {
+      "nombre": "Bloque oscuro (cuenta operativa)",
+      "alturaPx": 556,
+      "fondo": "transparente; la tarjeta .ttl-op dibuja el bloque oscuro con su propio fondo y dibujo de anillos",
+      "contenido": "tarjeta de 1036,8x396 px con h2 de 36 px en 500 px, párrafo y enlace de 500 px; a la derecha, dibujo de anillos animado",
+      "medios": "2 SVG (anillos y flecha); 0 imágenes",
+      "comportamiento": "los anillos derivan en bucle (ttl-drift) sobre el fondo oscuro.",
+      "interaccion": "«Learn more about networked banking» (500x21,69 px) → #coverage; la flecha se desplaza 4 px en hover (declarado).",
+      "textos": "«Looking for a venture operating account?», «Networked operating accounts give venture funds a sweep across program banks, with up to $125M in FDIC coverage and no account minimums. Open one in less than five minutes.», «Learn more about networked banking».",
+      "porQueFunciona": "Un h2 de 36 px en 500 px y anillos que derivan en bucle sostienen 556 px de tarjeta dedicada a la cuenta operativa: el bloque deriva a otro producto sin romper el tono. El enlace de 500 × 21,69 px lleva a #coverage, así que la sección no muere en sí misma. Aun así llega después del cierre, y ese orden hace que el cierre deje de serlo. Receta: derivar a otro producto sin romper el tono. Defecto: llega después del cierre y el cierre deja de serlo."
+    },
+    {
+      "nombre": "Recursos",
+      "alturaPx": 554.77,
+      "fondo": "transparente sobre #f5f4ee",
+      "contenido": "h2 de 34/35,36 px en 760 px y cuatro tarjetas .ttl-res-card de 283,34x291,17 px (radio 10 px, fondo #0c2f35) con miniatura SVG arriba",
+      "medios": "7 SVG (ilustraciones de las miniaturas y flechas); 0 imágenes",
+      "comportamiento": "las tarjetas esperan en opacity 0 y rotate 1,5° (matrix 0.999657/0.0261769) y aparecen rectas al entrar, sin transición declarada; en hover se levantan 6 px y la ilustración escala 1,06 (declarado).",
+      "interaccion": "las cuatro tarjetas son enlaces a \"#\" (sin destino real); el pie de cada una lleva flecha.",
+      "textos": "«Helpful resources to get you up and running with the software built for private markets»; tarjetas: «$63,256,000 — Introducing Treasury: a product walkthrough — PRODUCT DEMO», «REPORT · Q3 — THE STATE OF U.S. EARLY-STAGE VENTURE — DATA», «The state of fund banking in 2026 — DATA», «What happens to the typical seed-stage SPV? — BLOG».",
+      "porQueFunciona": "Los recursos bajan el tono después del precio: cuatro tarjetas de 283,34 × 291,17 px en #0c2f35 con miniatura SVG y radio 10 px dan material de apoyo en tres formatos rotulados, demo, dato y blog. Esperan en opacidad 0 y giro de 1,5° y aparecen rectas, pero sin transición declarada, así que el revelado salta. Y las cuatro apuntan a «#». Receta: rotular el material por formato. Defecto: el revelado salta por falta de transición."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 704.83,
+      "fondo": "transparente sobre #f5f4ee, con filete superior de 1 px",
+      "contenido": "seis columnas (212,94 + 5x163,81 px, hueco 24), barra legal de 70 px con tres enlaces y tres iconos de 32x32, aviso en 11 px y firma .ttl-bigmark de 229,8 px de alto",
+      "medios": "4 SVG (redes sociales y marca); 0 imágenes",
+      "comportamiento": "las nueve letras de «Vaultline» (273,6 px, interlineado 213,4, tracking -16,416 px) esperan en translateY 224,06 px y suben al entrar en pantalla, sin transición declarada; el relleno es un degradado con background-clip: text.",
+      "interaccion": "«Pricing» → #pricing, «Treasury» → #features, «Blog» → #resources; el resto apunta a \"#\"; icons sociales de 32x32.",
+      "textos": "Columnas: «Get started / Sign in / Sign up», «For startups / Overview / Equity / Banking / Payroll / Pricing», «For investors / Rolling funds / Syndicates / Venture funds / LP portal», «For fund managers / Fund admin / Treasury / Tax / Fund performance», «Resources / Blog / Help center / About / Careers / Contact». Legal: «Terms Privacy Disclosures © Vaultline», y el aviso: «Vaultline is a made-up company and this page is a template… FDIC coverage applies only to deposits held at insured banks, up to the standard limit per depositor, per bank, per ownership category.» Firma: «Vaultline».",
+      "porQueFunciona": "La firma de 273,6 px cierra el documento antes que los enlaces: tracking -16,416 px, interlineado 213,4 y relleno degradado que sube letra a letra desde 224,06 px. Seis columnas de 212,94 + 5 × 163,81 con hueco 24 sostienen el mapa y el aviso en 11 px que declara la compañía inventada es honestidad de plantilla. El resto de enlaces apunta a «#». Receta: la firma cierra antes que los enlaces. Defecto: el resto de enlaces no lleva a ningún sitio."
+    }
+  ]
+}

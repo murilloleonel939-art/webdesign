@@ -1,0 +1,480 @@
+{
+  "slug": "maroon-fintech",
+  "url": "https://kedhar-components.pages.dev/#maroon-fintech-landing/custom",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing",
+  "funcion": {
+    "informar": "Explica un producto financiero inventado (Ledgerly, conciliación y cierre contable) en tres bloques: una declaración de 18 palabras en 54 px, tres cifras de prueba y dos tarjetas de función con paneles de interfaz. No hay ni una sección de precios, ni de integraciones, ni de seguridad, ni FAQ, ni formulario de contacto: la página entera mide 3505 px y se recorre en 3,9 pantallas. Lo que informa se dice una sola vez y muy corto («Reconcile, report and forecast from one calm workspace.», «Wallets and spending side by side, in the currency you think in.»).",
+    "captar": "Cuatro CTA con el mismo par de etiquetas repetido dos veces (Start free trial / Request demo en el héroe y otra vez al final). Sólo «Request demo» abre algo: un diálogo modal de 440×495 px con cuatro campos (Full name, Work email, Company, Team size 1–10 … 1000+) que valida en el cliente y termina en un estado de éxito. «Start free trial» es un <a href=\"#contact\"> y #contact no existe en el documento: medido, el clic no hace absolutamente nada. Log in y Sign up son href=\"#\" y tampoco abren nada.",
+    "mostrar": "No hay una sola fotografía ni un vídeo: el producto se muestra dibujado en SVG y HTML en vivo. El héroe es un circuito de 12 trazas por el que corren 12 pulsos, con un dispositivo circular de 330×330 px inclinable en 3D y dos tarjetas de dashboard de 272×213 px (donut de 6 arcos, leyenda 2×2 en 8,5 px, selector Month/Week funcional). Más abajo, dos tarjetas de 430×396 px con paneles reales: una cartera de 300 px con cuatro monedas conmutables y un mapa de calor de 60 celdas de 19×19 px que responde al ratón.",
+    "vender": "Muy poco: la única frase comercial es «Free for 30 days. No card, no sales call.», repetida palabra por palabra en el bloque final, y el botón «Book my demo». No hay precios, ni planes, ni comparativa, ni garantía, ni cifras de clientes verificables (la prueba social es «Trusted by 4,000 finance teams» con una marca naranja de 16 px).",
+    "peso": "Mostrar domina: 446 px de escenario en el héroe con el dispositivo y sus anillos, 213 px de tarjetas de datos y 396 px de tarjetas de función, todas dibujadas. Informar va detrás con 704 px (declaración de 248 px y tres cifras). Captar se concentra en un solo mecanismo (el modal) y vender ocupa 488 px sin un solo precio. Es una página de producto, no de conversión: 0 imágenes y 34 animaciones."
+  },
+  "textos": {
+    "titular": "Close the books in a single afternoon",
+    "gancho": "Convierte una tarea contable en una promesa de tiempo: 89,28 px en dos líneas con tracking −4,9104 px, la segunda línea partida en dos colores («in a single» al 50 % de opacidad y «afternoon» a tinta plena) para que el ojo caiga en la palabra que promete. La entradilla lo aterriza en una frase de 300 px: «Reconcile, report and forecast from one calm workspace.», y el antetítulo pone la única cifra de confianza: «Trusted by ✓ 4,000 finance teams».",
+    "cta": [
+      "Start free trial",
+      "Request demo",
+      "Book my demo",
+      "Log in",
+      "Sign up",
+      "Month",
+      "Week",
+      "Yearly"
+    ],
+    "pruebaSocial": "Tres capas, ninguna con enlace ni fuente: la píldora del héroe «Trusted by ✓ 4,000 finance teams» con una marca naranja de 16×16 px; tres cifras medidas en 58 px («4,000+ Finance teams», «3.5× Faster month-end close», «$12B Reconciled every month») que cuentan desde 0 al entrar; y en el pie, «Bank-grade encryption. SOC 2 Type II.» en 12,5 px al 55 % de opacidad. Cero testimonios, cero logos, cero casos.",
+    "cierre": "Pie de 550 px sobre #121d17: firma «ledgerly.» de 1360×219 px a 273,6 px con el punto en verde marca y el resto al 8 % de opacidad, encima cuatro columnas (marca + Product / Company / Resources con cuatro enlaces cada una) y barra legal de 34 px con «© 2026 ledgerly. All rights reserved.» y X, LinkedIn, GitHub. Los 15 enlaces del pie van a «#»."
+  },
+  "sectores": [
+    "despacho",
+    "neutro"
+  ],
+  "sectoresMotivo": "Un producto B2B de gestión (contabilidad, finanzas, operaciones) sin ninguna señal de gremio: el mismo esqueleto de marco verde, crema y tarjetas-dashboard sirve a un CRM, una herramienta de RR. HH. o una agencia, y la paleta apagada (verde bosque, crema, tinta casi negra) no compromete a ningún sector.",
+  "composicion": {
+    "secciones": [
+      "Cabecera: barra sticky de 1412×58 px sobre el marco (padding 10 px), transparente, con píldora de 142×38 px (logo 20×20 + «ledgerly.» en 15 px/600 + punto verde), hamburguesa de 30×30 px en verde marca y, a la derecha, Log in de 69×38 y Sign up de 78×38, ambos con radio 3",
+      "Héroe de 1412×886 px sobre #e5e4da con radio 4 px arriba: cabecera centrada de 440 px (padding 96/20/0) con píldora de prueba social, h1 de 697×175 px a 89,28 px, entradilla de 300×41 px y fila de dos botones de 127×44 + 131×44; escenario de 446 px con dispositivo circular de 330×330 px, tres anillos de 320×320, sombra de 182×34, bocadillo de 111×31 («Auto-sync · live») y ficha flotante de 46×46; pie de 233 px con bloque de texto de 380×131 y dos tarjetas de 272×213 px",
+      "Declaración (about) de 1392×704 px sobre #121d17: badge de 110×24 px, frase de 1000×248 px a 54 px con 18 palabras y un trío de iconos de 140×51, y rejilla de tres cifras de 1180×132 px (393,328 px cada una, filete al 22 % entre ellas) con valor de 58 px/300 y etiqueta de 14 px",
+      "Funciones (feat) de 1392×774 px con radio 18 y overflow oculto: fondo SVG de tres capas en movimiento más foco radial de 520 px que sigue al puntero; interior con padding 64/20/72, badge de 111×24, h2 de 325×116 a 58 px y entradilla de 386×20 px; debajo, dos tarjetas de 430×396 px (fondo #ecebe1, radio 6, padding 8/8/22) con medio de 414×300 px y panel de 300×262 px",
+      "Cierre (cta) de 1392×488 px sobre la misma banda oscura con padding 130/16/110: marca de 58×58 px con radio 14 y logo girando, h2 de 775×58 px, entradilla de 246×20 px y dos botones de 127×44 + 131×44",
+      "Pie de 1392×550 px sobre #121d17 con filete superior al 12 % y padding 56/16/22: rejilla 2fr + 3×1fr (510,391 / 255,203 / 255,203 / 255,188 px, hueco 28) y firma de 1360×219 px a 273,6 px; barra legal de 34 px al pie"
+    ],
+    "rasgos": [
+      "El marco es el sistema: .mfl-root pinta el fondo #2f4436 con padding 14 px (8 px en móvil) y el héroe se pega dentro con radio 4 px arriba, de modo que toda la página es una «ventana» de 1412 px de ancho sobre un borde verde de 14 px que la rodea por los cuatro lados. Ninguna sección sale de ese marco: la oscura (#121d17) se mete 10 px más con su propio padding y el pie se queda a 24 px del borde",
+      "No hay retícula de columnas: todo es pila centrada con max-width propio por bloque (1000 px la declaración, 1180 px las cifras, 1352 px las tarjetas, 1360 px el pie) y el único grid real está en el pie (2fr + 3×1fr, hueco 28) y en las cifras (3 iguales de 393,328 px con filete de 1 px entre ellas). El aire es padding en px, no en vh: 96 arriba en el héroe, 110 en la declaración, 90 de margen entre bloques, 64/72 dentro de las funciones, 130/110 en el cierre, 56/22 en el pie",
+      "Las tarjetas son el componente: tres tamaños del mismo objeto (272×213 de datos, 430×396 de función, 440×495 del diálogo) con radio 6, sombra 0 40px 70px −40px y borde interior blanco de 1 px al 6 %. Todas flotan sobre el fondo en vez de apoyarse en él",
+      "El radio va en dos escalas y nada más: 3 px (botones y badges), 4 px (héroe arriba, medios), 5–7 px (paneles, píldoras, fichas), 14–18 px (marca del cierre y bloque de funciones). No hay ningún círculo salvo el dispositivo (border-radius 40 %) y el punto verde de 6 px",
+      "La tipografía es una sola familia declarada («Inter Tight» con Inter y Geist de reserva) y **no se sirve**: 0 reglas @font-face y document.fonts vacío, así que todo se pinta con la sans del sistema. Aun así el sistema de tamaños es coherente: 89,28 / 58 / 54 / 22 / 16 / 14 / 13 / 12 / 10,5 / 9,5 px, con tracking negativo en todo lo grande (−0,055em en el titular) y versalitas de 10,5 px para los badges",
+      "El color nunca cambia dentro de una misma banda: héroe crema (#e5e4da), dos bloques oscuros (#121d17) y nada más. El verde marca (#2f5640) sólo aparece en superficies pulsables (botones, hamburguesa, marca del cierre, punto del logo) y el único color saturado de la página es el naranja de la marca de verificación, 16×16 px"
+    ],
+    "ritmo": "Cadencia corta y casi toda en el primer pliegue: 886 → 704 → 774 → 488 → 550 sobre 3505 px (3,9 pantallas). Cambia de banda tres veces (crema, oscuro, oscuro, oscuro) y no hay una sola sección sticky ni escena de scroll: todo el movimiento es ambiente (pulsos, satenes, fuego) o de entrada. El aire es fijo y generoso (96–130 px arriba de cada bloque), y el peso visual se concentra en el héroe, que ocupa el 25 % de la página y contiene las dos tarjetas de datos."
+  },
+  "reticula": {
+    "columnas": 4,
+    "margenPx": 24,
+    "medidaCh": 40,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular y cuerpo: \"Inter Tight\", Inter, Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif — declarada y NO servida: 0 reglas @font-face en 129.795 caracteres de CSS y document.fonts vacío, así que se pinta con la sans del sistema",
+      "monoespaciada: ui-monospace, SFMono-Regular, Menlo, monospace — usada en la etiqueta «/why/» de 11 px y en los signos de los chips del circuito ($, %, ≡, ↗) a 13 px dentro del SVG; también del sistema"
+    ],
+    "tamanosPx": [
+      273.6,
+      92,
+      89.28,
+      58,
+      54,
+      42,
+      22,
+      20,
+      16,
+      15,
+      14,
+      13,
+      12.5,
+      12,
+      11.5,
+      11,
+      10.5,
+      10,
+      9.5,
+      9,
+      8.5,
+      7.5
+    ],
+    "razonDeEscala": 1.2,
+    "pesos": [
+      300,
+      400,
+      500,
+      600,
+      700
+    ],
+    "tracking": "Negativo y agresivo en todo lo grande: −0,055em en el h1 (−4,9104 px a 89,28), −0,05em en los h2 de 58 px (−2,9 px), −0,04em en la declaración de 54 px y en las cifras, −0,035em en los importes de 22 px, −0,03em en «ledgerly.» y en el nombre de la marca, −0,025em en el texto de 22 px del héroe, −0,01em en botones de 14 px. Al revés, el texto menudo va abierto: +0,02em en los badges de 10,5 px en versalitas. Pesos: 300 sólo en las tres cifras de 58 px, 400 en todo el display y el cuerpo, 500 en botones, etiquetas y nombres de tarjeta, 600 en el logotipo, 700 en la marca de verificación de 10 px. Los tamaños salen de clamp con vw (clamp(42px,6.2vw,92px) en el h1, clamp(34px,4.2vw,58px) en los h2, clamp(38px,4.2vw,58px) en las cifras, clamp(80px,19vw,300px) en la firma), así que la razón 1,2 es una media entre 92→58→54→22, no una escala modular."
+  },
+  "color": {
+    "fondo": "#2f4436 (marco) · #e5e4da (héroe) · #121d17 (cuerpo y pie)",
+    "tinta": "#141a16",
+    "acentos": [
+      "#2f5640 (verde marca: botón principal, hamburguesa, marca del cierre, punto del logotipo, arco del donut y barra del medidor, anillo de las fichas seleccionadas)",
+      "#f26522 (naranja único de la página: la marca de verificación de 16×16 px del «Trusted by»)",
+      "#7bd389 (verde vivo del punto «Auto-sync · live», 6×6 px, con ping de 2 s)",
+      "#efe9df / #b8a99a / #c4673f / #7b6a5f (cuatro tramos del donut de 64 px)",
+      "#fbfaf7 y #f2efea (paneles y fichas dentro de las tarjetas de función)"
+    ],
+    "neutros": "Cuatro campos planos de borde a borde y sin degradado: verde marco #2f4436 (14 px de borde), crema #e5e4da (héroe), noche #121d17 (cuerpo y pie) y crema #ecebe1 (texto sobre oscuro y fondo de las tarjetas). Los grises existen sólo como opacidades del crema (32 %, 50 %, 55 %, 60 %, 70 %, 72 %) y del blanco (6 %, 8 %, 10 %), nunca como hex propio.",
+    "estrategia": "Dos verdes muy próximos y un crema que hace de blanco cálido, con el texto siempre a #141a16 sobre crema o a #ecebe1 sobre noche. No hay ni un degradado decorativo salvo dos radiales de luz (el foco de 520 px que sigue al puntero y los flares de 160×220 de las tarjetas) y ningún color frío: la página no usa azul en ningún sitio."
+  },
+  "detalle": [
+    "Marco: .mfl-root con background #2f4436 y padding 14px 14px 0 (8px 8px 0 en móvil), y el héroe dentro con border-radius 4px 4px 0 0; el resto de bloques se pega con padding 0 10px del main oscuro, así que entre sección y sección no hay hueco: es el marco el que hace de margen",
+    "Circuito del héroe: SVG de 67 nodos con 12 .mfl-trace (stroke de 1,4 px al 13 % de tinta) y 12 .mfl-pulse superpuestos (stroke-width 2,2, stroke-linecap round, stroke-dasharray 70 930) que recorren el mismo trazado con mfl-run; 12 chips de 55×32 px con rect de radio 0 y texto monoespaciado de 13 px al 35 %",
+    "Dispositivo: .mfl-device de 330×330 px (clamp(230px,24vw,330px), aspect-ratio 1) con perspective 900px; dentro, .mfl-device-btn con border-radius 40 % y transform rotateX(var(--mfl-rx)) rotateY(var(--mfl-ry)); el SVG lleva triple sombra drop-shadow (0 30px 30px al 28 %, 0 6px 8px al 18 %) y debajo una sombra elíptica de 182×34 px al 32 % que escala a 0,86 y baja a 0,7 de opacidad en 6 s",
+    "Anillos: tres <i> de 320×320 px con borde de 1 px en verde marca al 45 %, opacity 0 y animación mfl-ring de 1,8 s (scale 0,6 → 2,4), con retardos de 0, 180 y 360 ms; son el único elemento que «explota» al cargar",
+    "Bocadillo: .mfl-callout de 111×31 px a la izquierda del dispositivo (left −34 %, top 16 %), fondo blanco al 72 % con backdrop-filter blur(8px), radio 999, texto de 11,5 px y un punto verde de 6×6 px delante; pointer-events:none",
+    "Tarjetas de datos: .mfl-stat de 272×213 px con padding 12, radio 6, fondo #1c2c22 y sombra 0 30px 50px −28px; dentro, cabecera con título de 12 px/500 y fecha de 9,5 px al 55 %, dos herramientas de 22×22 y 57×22 px, importe de 22 px, variación en píldora de 10 px (verde al 76 % si sube, blanco al 10 % si baja) y pie con donut de 64 px + leyenda de 4 filas en rejilla 2×2 de 8,5 px",
+    "Donut: circle con pathLength=100 y stroke-dasharray en porcentajes (28,264/10,304/52,432 para Cash Out), stroke-width 9, rotado −90°; al pulsar un arco los demás pasan a opacidad 0,35 y el elegido engorda a stroke-width 11",
+    "Mapa de calor: rejilla de 12 columnas × 5 filas, celdas de 19×19 px con radio 4 y gap de 4 px, coloreadas en 5 niveles (#ebece3 → #d3cec7 → #a8a29b → #5e5752 → #221d1b) y con etiqueta de mes de 7,5 px debajo de cada columna; cada celda lleva animation-delay en línea de n×14 ms (840 ms de barrido total)",
+    "Badges: .mfl-badge de 24 px de alto con radio 3, fondo crema y texto de 10,5 px/500 en versalitas con +0,02em; llevan un SVG de 10×10 dentro",
+    "Botones: .mfl-btn de 44 px de alto (38 en la variante sm), radio 3, padding 0 22, 14 px/500 y transition de transform .25s, background-color .25s, box-shadow .25s y color .25s; :active escala a 0,97. Cuatro variantes: verde marca, blanco, crema y fantasma (borde interior de 1 px al 30 %)",
+    "Firma del pie: 1360×219 px a 273,6 px (clamp(80px,19vw,300px)), line-height 0,8, tracking −0,07em, color crema al 8 % y el punto final en verde marca al 70 %; user-select:none",
+    "Filetes: 1 px de color-mix(crema 12 %, transparente) sobre el pie, 22 % entre las tres cifras, 10 % sobre la barra legal y 7 % dentro de las tarjetas de datos; nunca hay un borde sólido de color pleno"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 0,
+      "aSangre": 0,
+      "enCaja": 0,
+      "porSeccion": {
+        "cabecera": 0,
+        "heroe": 0,
+        "declaracion": 0,
+        "funciones": 0,
+        "cierre": 0,
+        "pie": 0
+      },
+      "proporciones": [
+        "ninguna: la página no tiene ni un <img>, ni background-image, ni <picture>; 0 imágenes en 3505 px"
+      ],
+      "tratamiento": "Todo el «material visual» es vectorial o CSS: 30 SVG en el documento (circuito del héroe de 67 nodos, dispositivo con degradados y máscaras, tres capas .mfl-satin de 35 nodos cada una, donuts, iconos de 7 nodos, estrellas y marcas). Los fondos de las tarjetas de función son mallas SVG animadas (satin) más un radial-gradient de 520 px que sigue al puntero con mix-blend-mode screen. Cero canvas, cero vídeo, cero fotografía: es una página 100 % dibujada.",
+      "lazy": false
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "diálogo modal con formulario y validación propia",
+      "donde": "Los dos botones «Request demo» (héroe, 131×44 px en x 722; cierre, 131×44 px en x 722). Medido: abre .mfl-modal de 1440×900 px con fondo rgba(20,8,6,.55) y backdrop-filter blur(6px), y .mfl-dialog de 440×495 px en (500,202)",
+      "detalle": "Contenido literal: badge «REQUEST DEMO», h2 «See ledgerly on your own numbers.», subtítulo «A 25-minute walkthrough with a finance specialist. No slides.», cuatro campos (Full name, Work email, Company, select Team size 1–10 / 11–50 / 51–200 / 201–1000 / 1000+), botón «Book my demo» y una X de 30×30. El form lleva novalidate y valida a mano: enviar vacío escribe en .mfl-err «Tell us who to ask for.» y marca aria-invalid=\"true\"; con un email mal formado escribe «That email doesn't look right.»; con todo correcto sustituye el formulario por .mfl-done con «You're on the calendar. We'll email ada@acme.com within one business day with a few times that work. Bring your messiest spreadsheet.» y un botón Done. Cierra con la X y con Escape (medido: clave física → 0 modales). role=\"dialog\" y aria-modal=\"true\"; el body NO se bloquea (overflow visible)."
+    },
+    {
+      "tipo": "fichas de moneda conmutables",
+      "donde": "Panel de cartera de la primera tarjeta de función: cuatro botones .mfl-wtile de 135×69 px en rejilla 2×2 (USD / EUR / GBP / JPY)",
+      "detalle": "Clic físico en EUR: el total pasa de «$1,332,718.47» a «€1,226,101.00» en el acto, la ficha elegida recibe .is-sel (fondo blanco y anillo verde al 55 %) y el importe se reanima con mfl-swap (.45 s). Las otras tres vuelven a su fondo #f2efea. Cada ficha muestra divisa en 10 px, importe en 12,5 px y un «Active» de 8,5 px."
+    },
+    {
+      "tipo": "desplegables de periodo",
+      "donde": "Tres .mfl-menu: «Month» en cada tarjeta del héroe (57×22 px, fondo blanco al 10 %) y «Yearly» en el panel de gasto (58×26 px, fondo blanco)",
+      "detalle": "Clic físico en «Month»: aparece .mfl-menu-list de 120 px de ancho con las opciones Month / Week (la activa con fondo al 8 %) y el chevron gira 180°; al elegir Week el importe de la tarjeta pasa de «$ 48,210.40» a «$ 9,020.00» y la etiqueta del botón cambia a «Week». El menú se cierra solo. Animación de apertura mfl-pop de .2 s."
+    },
+    {
+      "tipo": "gráfico de donut con selección",
+      "donde": "Tarjetas de datos del héroe: dos SVG de 64×64 px con 6 arcos .mfl-arc en total (circle r=24, stroke 9, pathLength 100)",
+      "detalle": "Clic físico sobre un arco: los otros dos del mismo donut pasan a opacidad 0,35 (.is-dim) y sus leyendas también, y el elegido engorda a stroke-width 11 px en .25 s. Un segundo clic en el mismo arco NO lo deshace: la selección sólo se puede mover, nunca quitar."
+    },
+    {
+      "tipo": "mapa de calor de 60 celdas",
+      "donde": "Panel de gasto de la segunda tarjeta de función: 12 columnas × 5 filas de botones de 19×19 px",
+      "detalle": "Cada celda es un <button> con aria-label («Jan, week 1: $467.43») y animation-delay en línea de n×14 ms. Al pasar el ratón (Input.dispatchMouseEvent mouseMoved) la celda recibe .is-on (escala 1,18 y anillo de 1,5 px) y el pie .mfl-heat-tip cambia de «Hover a week to see what went out.» a «Mar · week 3 · $595.45». El clic deja el mismo estado."
+    },
+    {
+      "tipo": "menú de hamburguesa con panel desplegable",
+      "donde": "Cabecera, botón 30×30 px (en escritorio también: no hay enlaces a la vista). Clic a (147,43) en 1440 y a (139,35) en 390",
+      "detalle": "Abre .mfl-dropdown de 260×256 px en (24,68) — en móvil en (16,60) — con cuatro filas numeradas («01 About», «02 Features», «03 Pricing», «04 Contact»), un número monoespaciado de 10 px al 45 % y flecha SVG que aparece en hover; al pie, «All systems normal» con el punto verde. Las hamburguesas se cruzan en X (.is-open gira las dos barras a ±45°) y aria-expanded pasa a true. Entra con mfl-pop .28 s y las filas con mfl-rise .35 s. Se cierra con un segundo clic. «03 Pricing» apunta a #contact y no hay sección de precios."
+    },
+    {
+      "tipo": "inclinación 3D del dispositivo y foco que sigue al puntero",
+      "donde": "Escenario del héroe y bloque de funciones",
+      "detalle": "Con el puntero en (800,651) el dispositivo pasa de --mfl-rx:0deg/--mfl-ry:0deg a −3,94deg / 1,36deg y su transform a una matrix3d real. En la sección oscura, mover el ratón a (300,400) lleva --mfl-sx/--mfl-sy de 80 %/10 % a 19,8 %/78,3 %, moviendo el radial de 520 px con mix-blend-mode screen. Ambos son seguimiento de puntero, no hover."
+    },
+    {
+      "tipo": "botones del dispositivo sin respuesta",
+      "donde": "Ficha flotante de 46×46 px («Send a signal to the device») y botón circular de 330×330 px («Press the device»)",
+      "detalle": "La ficha sí responde: relanza mfl-led (1,6 s) y el LED del dispositivo parpadea. El botón grande, en cambio, sólo tiene :active scale(0,96): medido, el clic no cambia ninguna clase, ni texto, ni animación. Es un botón decorativo."
+    },
+    {
+      "tipo": "carrusel de tarjetas en móvil",
+      "donde": "Pie del héroe a ≤980 px: .mfl-cards con dos tarjetas de 272 px en un contenedor de 374 px",
+      "detalle": "El contenedor pasa a overflow-x auto con scroll-snap-type x mandatory y las tarjetas a scroll-snap-align start; medido, scrollWidth 592 px sobre clientWidth 374 px y scrollLeft salta de 20 a 218. No hay flechas, ni puntos, ni autoplay: sólo arrastre."
+    },
+    {
+      "tipo": "enlaces muertos",
+      "donde": "«Start free trial» (héroe y cierre), Log in, Sign up, logotipo y los 15 enlaces del pie",
+      "detalle": "Medido con clic físico: «Start free trial» es <a href=\"#contact\"> y #contact no existe en el documento (0 elementos con ese id) → scrollY no cambia, no se abre nada, el hash sigue siendo el de la ruta. Log in, Sign up y los quince enlaces del pie son href=\"#\" y tampoco hacen nada. Los cuatro elementos del menú, en cambio, sí desplazan: «02 Features» llevó la página a scrollY 1694, que es exactamente el top del bloque de funciones (lo hace un manejador, no el ancla)."
+    },
+    {
+      "tipo": "hover declarado, no confirmado en vivo",
+      "donde": "Botones, tarjetas, enlaces, fichas y trío del titular",
+      "detalle": "Headless fuerza hover:none. Del CSS: .mfl-btn--brand oscurece el fondo al 86 % y gana sombra de 22 px; .mfl-btn--white y --cream sólo cambian sombra/fondo; .mfl-btn--ghost engorda su borde interior a 1 px pleno; .mfl-stat sube 4 px en .35 s y .mfl-fcard sube 6 px en .45 s con el panel interior escalando a 1,02; .mfl-wtile oscurece a #ebe6df; .mfl-cell escala 1,18 y dibuja anillo; .mfl-heat-tip se actualiza; .mfl-trio separa y rota sus dos iconos extremos ±8°; los enlaces del pie dibujan un subrayado por background-size 0 → 100 % en .3 s."
+    }
+  ],
+  "movimiento": {
+    "tipo": "ambiente CSS infinito + entradas por keyframe con retardos + seguimiento de puntero; sin una sola escena de scroll",
+    "libreria": "ninguna: window.gsap, ScrollTrigger, Lenis, motion, Swiper, embla, three, jQuery, React y Vue son todos false (el componente es un bundle propio en /assets/index-Cd3leMkF.js). 19 @keyframes declarados y 17 usados (los dos de Tailwind, pulse y bounce, no se aplican). Cero animation-timeline y cero ScrollTimeline: el scroll sólo interviene por JS para encender palabras, lanzar contadores y añadir la clase de revelado.",
+    "reducedMotion": true,
+    "donde": "Bloque @media (prefers-reduced-motion: reduce) al final del componente que anula animaciones y transiciones de todo el subárbol (.mfl-root *, ::before, ::after con !important) y neutraliza el estado previo del revelado (.mfl-rise.mfl-pre { opacity: 1; transform: none }). Además el JS respeta la preferencia: con reduce emulado los contadores aparecen ya en su valor final y las 18 palabras están encendidas sin scroll.",
+    "efectos": [
+      {
+        "que": "12 pulsos recorriendo las trazas del circuito del héroe",
+        "disparo": "intervalo",
+        "propiedad": "stroke-dashoffset (1000 → 0) sobre stroke-dasharray 70 930",
+        "duracionMs": 5000,
+        "curva": "linear, infinito; medido: 12 pulsos con duraciones de 5, 6 y 7 s repartidas en cuatro grupos",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "entrada en cascada del héroe (7 elementos)",
+        "disparo": "carga",
+        "propiedad": "opacity y translateY(18px → 0)",
+        "duracionMs": 900,
+        "curva": "cubic-bezier(0.2, 0.8, 0.2, 1), fill backwards",
+        "retardoEntreMs": 60
+      },
+      {
+        "que": "revelado por scroll de los 13 bloques .mfl-rise",
+        "disparo": "scroll",
+        "propiedad": "opacity (0 → 1) y translateY(24px → 0) por transición, no por animación",
+        "duracionMs": 900,
+        "curva": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "tres anillos que se expanden al cargar",
+        "disparo": "carga",
+        "propiedad": "scale (0,6 → 2,4) y opacity (0,9 → 0)",
+        "duracionMs": 1800,
+        "curva": "cubic-bezier(0.2, 0.8, 0.2, 1), una sola vez",
+        "retardoEntreMs": 180
+      },
+      {
+        "que": "dispositivo que flota y su sombra que respira",
+        "disparo": "intervalo",
+        "propiedad": "translateY(0 → −12px) + rotate(0 → 1,5deg) y la sombra scale 1 → 0,86 con opacity 1 → 0,7",
+        "duracionMs": 6000,
+        "curva": "ease-in-out, infinito, 0 %/100 % y 50 %",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "bocadillo «Auto-sync · live» que cabecea",
+        "disparo": "intervalo",
+        "propiedad": "translateY(0 → −10px) y rotate(−4deg → 3deg)",
+        "duracionMs": 7000,
+        "curva": "ease-in-out, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "punto verde con ping",
+        "disparo": "intervalo",
+        "propiedad": "box-shadow (0 0 0 0 → 0 0 0 7px transparente)",
+        "duracionMs": 2000,
+        "curva": "ease, infinito (80 %–100 % sin sombra)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "tres capas de satén moviéndose detrás del bloque de funciones",
+        "disparo": "intervalo",
+        "propiedad": "translate y scale/scaleX de cada capa",
+        "duracionMs": 18000,
+        "curva": "ease-in-out, infinito, alternate (.mfl-satin-a 18 s, .mfl-satin-b 14 s, .mfl-satin-c 16 s alternate-reverse)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "dos destellos (flare) dentro de las tarjetas de función",
+        "disparo": "intervalo",
+        "propiedad": "opacity (0,75 → 1), rotate (24° → 34°) y translateY (0 → 18px)",
+        "duracionMs": 7000,
+        "curva": "ease-in-out, infinito, alternate",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "logo de la marca del cierre girando",
+        "disparo": "intervalo",
+        "propiedad": "rotate 0 → 360deg",
+        "duracionMs": 14000,
+        "curva": "linear, infinito",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "60 celdas del mapa de calor que aparecen en barrido",
+        "disparo": "carga (al entrar en vista)",
+        "propiedad": "opacity (0 → 1) y scale (0,4 → 1)",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(0.2, 0.8, 0.2, 1) con fill backwards",
+        "retardoEntreMs": 14
+      },
+      {
+        "que": "importes que se reaniman al cambiar de moneda o de periodo",
+        "disparo": "clic",
+        "propiedad": "opacity (0 → 1) y translateY(6px → 0)",
+        "duracionMs": 450,
+        "curva": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "palabras de la declaración que se encienden con el scroll",
+        "disparo": "scroll",
+        "propiedad": "color (crema al 32 % → crema plena) y opacity del trío (0,45 → 1)",
+        "duracionMs": 500,
+        "curva": "ease; medido: 2 palabras a scroll 400, 6 a 500, 10 a 600, 13 a 700, 17 a 800 y 18 a 900 px, y vuelve a 6 al subir a 500",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "tres contadores que cuentan al entrar",
+        "disparo": "scroll",
+        "propiedad": "textContent con formato (coma de miles, ×, $)",
+        "duracionMs": 1500,
+        "curva": "ease-out; medido desde 0+: 944 / 0,8× / $3B a 150 ms, 3.128 / 2,7× / $9B a 600 ms, 4.000+ / 3,5× / $12B a 1,5 s",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "apertura del diálogo modal",
+        "disparo": "clic",
+        "propiedad": "el fondo con opacity (mfl-fade) y el diálogo con scale(0,94) + translateY(−4px) (mfl-pop)",
+        "duracionMs": 350,
+        "curva": "fade .25 s ease; diálogo .35 s cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "apertura del panel del menú y de los desplegables de periodo",
+        "disparo": "clic",
+        "propiedad": "scale(0,94) + translateY(−4px) del panel y translateY(6px) de cada fila",
+        "duracionMs": 280,
+        "curva": "cubic-bezier(0.2, 0.8, 0.2, 1); filas del menú .35 s escalonadas",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "hamburguesa que se convierte en X",
+        "disparo": "clic",
+        "propiedad": "top (12/17 → 14,5px) y rotate (0 → ±45deg) de las dos barras",
+        "duracionMs": 300,
+        "curva": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "inclinación 3D del dispositivo con el puntero",
+        "disparo": "intervalo (puntero)",
+        "propiedad": "--mfl-rx / --mfl-ry → rotateX/rotateY (medido −3,94deg / 1,36deg, matrix3d real)",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(0.2, 0.8, 0.2, 1) sobre transform",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "foco radial de 520 px que persigue al cursor",
+        "disparo": "intervalo (puntero)",
+        "propiedad": "--mfl-sx / --mfl-sy del radial-gradient (medido 80 %/10 % → 19,8 %/78,3 %)",
+        "duracionMs": 200,
+        "curva": "transition de background .2 s",
+        "retardoEntreMs": 0
+      }
+    ],
+    "reducedMotionDetalle": "Es una de las pocas páginas que lo hace bien: existe un bloque @media (prefers-reduced-motion: reduce) que apaga animaciones y transiciones de todo el subárbol con !important y devuelve el estado final a los elementos revelados (.mfl-pre con opacity 1 y transform none). Medido con la preferencia emulada: document.getAnimations() devuelve 0 (de 41 en el mismo punto de scroll sin emular), las 13 entradas ya están visibles sin animarse, los contadores arrancan directamente en 4.000+ / 3,5× / $12B y la declaración aparece con las 18 palabras encendidas en lugar de irse iluminando con el scroll.",
+    "keyframesDeclarados": [
+      "19 @keyframes en un solo bloque de estilo del componente: mfl-rise, mfl-pop, mfl-fade, mfl-swap, mfl-run, mfl-bob, mfl-float, mfl-shadow, mfl-drop, mfl-led, mfl-ring, mfl-ping, mfl-cell, mfl-spin, mfl-flare, mfl-satin-a, mfl-satin-b",
+      "más dos heredados de la hoja de Tailwind que no se usan en esta página: pulse y bounce",
+      "Usados de verdad: 17. Duraciones declaradas: 0,2 s (panel de menú), 0,25 s (fade del fondo), 0,28 s (menú), 0,3 s (hamburguesa), 0,35 s (diálogo y filas del menú), 0,4 s (fichas), 0,45 s (importe), 0,5 s (celdas), 0,9 s (entradas), 1,1 s (caída del dispositivo), 1,6 s (LED), 1,8 s (anillos), 2 s (ping), 5/6/7 s (pulsos), 6 s (flotación y sombra), 7 s (bocadillo y flares), 14 s (giro), 18 s (satén)"
+    ],
+    "transicionesClave": [
+      ".mfl-rise → transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1), con el estado previo .mfl-pre en opacity 0 y translateY(24px)",
+      ".mfl-btn → transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s, box-shadow .25s, color .25s",
+      ".mfl-w → color .5s (es el «encendido» palabra a palabra de la declaración)",
+      ".mfl-stat → transform .35s; .mfl-fcard → transform .45s + box-shadow .45s; .mfl-panel → transform .45s (escala 1,02 desde la tarjeta)",
+      ".mfl-device-btn → transform .5s cubic-bezier(.2,.8,.2,1); .mfl-arc → stroke-width .25s y opacity .25s; .mfl-cell → transform .2s y box-shadow .2s",
+      ".mfl-meter i → width .6s cubic-bezier(.2,.8,.2,1); .mfl-trio i → transform .45s cubic-bezier(.3,1.6,.4,1) (rebote)",
+      ".mfl-chev → transform .25s; .mfl-burger i → transform .3s y top .3s; .mfl-feat-light → background .2s",
+      ".mfl-dialog input/select → border-color .2s y box-shadow .2s, con anillo de 3 px en verde marca al enfocar y borde rojo (192,57,43) cuando aria-invalid es true"
+    ]
+  },
+  "navegacion": {
+    "posicion": "sticky, top 0, z-index 40, dentro del marco: 1412×58 px en (14,14) con padding 10 px 10 px 0 y margin-bottom −58 px, así que flota encima del héroe. Fondo transparente (la barra no pinta nada: lo que se ve son la píldora y los botones sobre el crema del héroe). pointer-events:none en la barra y auto en sus hijos, de modo que el centro queda clicable para la página",
+    "alCargar": "en y=14 (el padding del marco), 58 px de alto, sin fondo ni sombra: píldora de 142×38 px en (24,24) con logo de 20×20 (cuadrado redondeado de 5 px en tinta) + «ledgerly.» en 15 px/600 + un punto verde de 4×18 px; hamburguesa de 30×30 px en x 132 con dos barras blancas de 12×1,4 px; a la derecha, Log in de 69×38 px en verde marca y Sign up de 78×38 px en blanco, separados 6 px. Sin backdrop-filter, sin borde y sin borde inferior",
+    "alDeslizar": "medido a 0, 100, 600, 1700 y 2605 px (final) y volviendo. Entre 40 y 60 px de scroll el .mfl-root recibe el atributo data-scrolled (a 40 no está, a 60 sí): el padding superior baja de 10 a 8 px y la píldora y los dos botones ganan box-shadow 0 10px 30px −12px rgba(0,0,0,.45). La barra en sí no cambia de fondo, altura, color ni opacidad en ningún punto, y no se esconde al bajar ni reaparece al subir: queda siempre pegada a 0. Al volver a 0 pierde data-scrolled y recupera la sombra ninguna",
+    "seccionActiva": "no existe: ningún enlace de la barra refleja la sección, no hay aria-current, ni subrayado, ni cambio de color; el menú desplegable tampoco marca dónde estás (las cuatro filas se ven igual siempre)",
+    "hover": "declarado, no confirmado en vivo: la píldora del logotipo sólo tiene transition de box-shadow .3s (sin estado declarado propio); la hamburguesa cambia background-color en .2 s; los dos botones usan .mfl-btn--brand:hover (fondo al 86 % + sombra de 22 px) y .mfl-btn--white:hover (sólo sombra); las filas del menú pasan a fondo blanco al 6 % y su flecha aparece desde opacity 0 con translate(−4px,4px) → 0 en .2/.25 s",
+    "movil": "a 390×844 la barra baja a 374×58 px en (8,8) (el marco reduce su padding a 8), la píldora sigue en 142×38 con el logo a 15 px y la hamburguesa de 30×30 px en x 124 (dentro de la píldora, junto al nombre); Log in desaparece (display:none por la media query de 640 px) y sólo queda Sign up de 78×38 px en x 296. Al pulsar la hamburguesa NO se abre una cortina a pantalla completa: sale el mismo panel desplegable de escritorio, 260×256 px en (16,60), con las cuatro filas, el pie «All systems normal» y la X en las barras. Se cierra con un segundo toque de la hamburguesa",
+    "cta": "lleva dos botones propios, no un botón de compra: Log in (69×38 px, verde marca, texto blanco de 13 px) y Sign up (78×38 px, blanco, texto tinta de 13 px), ambos con radio 3 y sombra de 1 px. Destacan por contraste contra el crema del héroe y por ser los únicos rectángulos sólidos del primer pliegue. Ambos van a href=\"#\" y no hacen nada (medido). En móvil queda sólo Sign up",
+    "alturaPx": 58,
+    "fondo": "transparente en todo el recorrido; lo que da cuerpo son la píldora (color-mix(crema 70 %, #c9c2b4) con backdrop-filter blur(8px)) y los dos botones. No hay barra opaca, ni blur de franja completa, ni sombra de barra: sólo la sombra de 30 px que aparece en las piezas al pasar 40–60 px",
+    "ancho": "1412 px a 1440 (de 14 a 1426, dentro del marco) y 374 px a 390 (de 8 a 382); en ambos casos a sangre dentro del marco, nunca en caja ni flotante"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera",
+      "alturaPx": 58,
+      "fondo": "transparente sobre el crema #e5e4da del héroe; la píldora del logotipo es color-mix(crema 70 %, #c9c2b4) con blur(8px) y los botones van sólidos (verde marca y blanco)",
+      "contenido": "Barra sticky de 1412×58 px en (14,14) con margin-bottom −58 px. Izquierda: píldora de 142×38 px con marca de 20×20 (radio 5, fondo tinta, icono de 13 px), «ledgerly.» en 15 px/600 con tracking −0,45 px y punto verde de 4×18, y hamburguesa de 30×30 px con radio 3. Derecha: Log in de 69×38 y Sign up de 78×38, hueco de 6 px, 13 px/500",
+      "medios": "3 SVG (icono de la marca de 7 nodos y dos flechas), 0 imágenes, 0 vídeo",
+      "comportamiento": "sticky a top 0: en cuanto se pasa de ~50 px se pega al borde superior del viewport y el .mfl-root gana data-scrolled (padding 10 → 8 px y sombra de 30 px en píldora y botones). No se oculta al bajar, no cambia de fondo y no encoge",
+      "interaccion": "La hamburguesa abre y cierra un panel de 260×256 px con cuatro elementos y pie de estado; aria-expanded pasa a true y las barras se cruzan en X en .3 s. Log in y Sign up son enlaces muertos (href=\"#\")",
+      "textos": "«ledgerly.» / «Log in» / «Sign up» / menú: «01 About», «02 Features», «03 Pricing», «04 Contact» / pie del menú: «All systems normal»",
+      "porQueFunciona": "Barra de 58 px pegada dentro del marco, transparente y con pointer-events:none en el fondo para que el centro siga siendo de la página. La píldora de 142×38 lleva logo de 20×20, «ledgerly.» en 15 px/600 y punto verde; a la derecha, Log in de 69×38 y Sign up de 78×38. Entre 40 y 60 px de scroll el padding baja de 10 a 8 y las piezas ganan sombra de 30. Receta: píldora con logo y punto verde. Defecto: los dos botones son href=«#» y no llevan a nada."
+    },
+    {
+      "nombre": "Héroe",
+      "alturaPx": 886,
+      "fondo": "#e5e4da (crema) de borde a borde dentro del marco, con radio 4 px arriba y overflow hidden; encima, un SVG de circuito de 12 trazas al 13 % de tinta y tres anillos de 320 px",
+      "contenido": "Cabecera de 440 px centrada (padding 96/20/0): píldora de prueba social de 209×18 px (marca naranja de 16×16 + «Trusted by» + «4,000 finance teams» en 13 px), h1 de 697×175 px en dos líneas a 89,28 px con tracking −4,9104 px (la segunda con «in a single» en #7f857b y «afternoon» a tinta), entradilla de 300×41 px en 14 px al 50 % y fila de botones de 266×44 px. Escenario de 446 px con dispositivo circular de 330×330 px en (555,546), tres anillos concéntricos de 320, sombra elíptica de 182×34, bocadillo «Auto-sync · live» de 111×31 y ficha flotante de 46×46. Pie de 233 px: bloque de 380×131 px con etiqueta monoespaciada «/why/» de 11 px y texto de 22 px en dos líneas, y dos tarjetas de 272×213 px separadas 8 px",
+      "medios": "1 SVG de circuito de 67 nodos (12 trazas + 12 pulsos + 12 chips con $ % ≡ ↗ ·· ◦) y 6 SVG de iconos; 0 imágenes y 0 vídeo. El «producto» son dos tarjetas de dashboard dibujadas en HTML: donut de 64 px con 6 arcos y leyenda de 4 filas en 8,5 px",
+      "comportamiento": "Doce pulsos recorren el circuito en bucles de 5, 6 y 7 s; el dispositivo flota 6 s y su sombra respira en el mismo compás; el bocadillo cabecea 7 s; los tres anillos se expanden una vez (1,8 s con retardos de 0/180/360 ms); el punto verde hace ping cada 2 s; siete elementos entran en cascada con retardos de 60 a 560 ms; el dispositivo se inclina hasta ±4° siguiendo el puntero (medido −3,94°/1,36°)",
+      "interaccion": "«Request demo» abre el diálogo modal; «Start free trial» es un ancla a #contact que no existe y no hace nada (medido); la ficha flotante relanza el LED del dispositivo; el botón grande del dispositivo no responde; los selectores Month/Week de las tarjetas cambian el importe ($ 48,210.40 → $ 9,020.00); los arcos del donut se seleccionan",
+      "textos": "Antetítulo: «Trusted by ✓ 4,000 finance teams». Titular: «Close the books in a single afternoon». Entradilla: «Reconcile, report and forecast from one calm workspace.». Botones: «Start free trial» y «Request demo». Bocadillo: «Auto-sync · live». Bloque inferior: «/why/ — Ledgerly matches every transaction to its receipt, flags what doesn't add up and drafts your month-end report before you ask.». Tarjetas: «Cash Out — Sep 01, 2026 - Sep 30, 2026 — $ 48,210.40 — 4.2% from last month — All categories — Payroll $31,200.00 / Software $6,810.40 / Travel $4,200.00 / Office $6,000.00» y «Cash In — $ 126,400.00 — 11.8% from last month — Subscriptions $98,400.00 / Services $21,000.00 / Interest $7,000.00»",
+      "porQueFunciona": "El héroe ocupa 886 px sobre crema, con el marco verde asomando 14 px por los lados y radio de 4 arriba. El h1 de 89,28 px y tracking −4,9104 parte la segunda línea en dos colores, «in a single» al 50 % y «afternoon» a tinta, para que el ojo caiga en la promesa. Doce pulsos de 5, 6 y 7 s cruzan el circuito y el dispositivo de 330 se inclina hasta 4° con el puntero. Receta: partir la segunda línea en dos colores. Defecto: el botón circular no responde."
+    },
+    {
+      "nombre": "Declaración (about)",
+      "alturaPx": 704,
+      "fondo": "#121d17 de borde a borde dentro del marco, con filetes de crema al 22 % entre las tres cifras",
+      "contenido": "Badge centrado de 110×24 px («WHY LEDGERLY» con icono de 10 px). Frase de 1000×248 px a 54 px con tracking −2,16 px repartida en 18 spans de palabra más un trío de tres iconos de 57×51 px solapados (margen −0,28em) dentro del texto. Rejilla de tres cifras de 1180×132 px (393,328 px cada una) separadas por filetes verticales: valor de 58 px/300 con tracking −2,32 px y etiqueta de 14 px al 70 %",
+      "medios": "1 SVG por cada icono del trío (21 nodos en total) y el de la marca del badge; 0 imágenes",
+      "comportamiento": "Las 18 palabras arrancan al 32 % de opacidad y se encienden en orden según el scroll (2 a 400 px, 6 a 500, 10 a 600, 13 a 700, 17 a 800, 18 a 900) con transición de color de .5 s, y se apagan al subir: es reversible, no es un one-shot. Las tres cifras cuentan de 0 a su valor en ~1,5 s cuando entran en el viewport (con formato: coma de miles, × y $). Badge y cifras entran con .mfl-rise de .9 s",
+      "interaccion": "El trío de iconos separa y rota sus dos extremos ±8° en hover (declarado). No hay enlaces ni botones en toda la sección",
+      "textos": "Badge: «WHY LEDGERLY». Frase: «Ledgerly gives controllers their evenings back: automatic reconciliation, live cash positions and reports your board will actually read.». Cifras: «4,000+ Finance teams», «3.5× Faster month-end close», «$12B Reconciled every month»",
+      "porQueFunciona": "La declaración ocupa 704 px en noche con una frase de 18 palabras a 54 px y tracking −2,16 que se enciende según el scroll: dos palabras a 400 px, diez a 600, las dieciocho a 900, y se apaga al subir. Debajo, tres cifras de 393,328 separadas por filetes al 22 %, valor de 58 en peso 300 y contador de 1,5 s hasta 4.000+, 3,5× y $12B. Receta: el recorrido reversible. Defecto: el mensaje clave es un p y no un encabezado."
+    },
+    {
+      "nombre": "Funciones (feat)",
+      "alturaPx": 774,
+      "fondo": "banda oscura con radio 18 px y overflow hidden; dentro, tres capas SVG de satén (#2f4436 y tonos cálidos) moviéndose lentamente y un radial de 520 px al 20 % en mix-blend-mode screen que sigue al puntero",
+      "contenido": "Interior de 1392×774 px con padding 64/20/72 centrado: badge de 111×24 px («INSIDE THE APP»), h2 de 325×116 px en dos líneas a 58 px (segunda línea en «Every account, one ledger» con «account,» al 50 %), entradilla de 386×20 px al 72 %, y dos tarjetas de 430×396 px separadas 16 px. Cada tarjeta: medio de 414×300 px con radio 4 (malla de satén + destello de 237×267 px) y panel blanco de 300×262 px con radio 7; debajo, h3 de 16 px/500 y párrafo de 12 px. La primera tarjeta lleva la cartera (total de 22 px, +5,1 % en 9 px, cuatro fichas de 135×69 en rejilla 2×2); la segunda, el gasto ($24.112,72 de $120.000,00, barra de 276×3 px y mapa de calor de 12×5 celdas de 19×19)",
+      "medios": "2 SVG de satén de 35 nodos cada uno y 2 destellos radiales de 160×220 px; 0 imágenes, 0 vídeo. Los paneles son HTML real con tipografía de 8,5 a 22 px",
+      "comportamiento": "Las capas de satén se mueven 18 s, 14 s y 16 s en alternate; los dos destellos respiran en 7 s (opacidad 0,75→1, rotación 24°→34°, subida de 18 px); las 60 celdas del mapa de calor entran en barrido con 14 ms de retardo entre ellas (.5 s cada una, 840 ms en total); el foco radial persigue al cursor (medido de 80 %/10 % a 19,8 %/78,3 %)",
+      "interaccion": "Cuatro fichas de moneda conmutables (clic en EUR: «$1,332,718.47» → «€1,226,101.00» con anillo verde en la elegida y reanimación del importe); selector Month/Week en la cartera y Yearly en el gasto; seis arcos de donut seleccionables (los demás bajan a 0,35 de opacidad y el elegido engorda a 11 px); 60 celdas con hover que escriben el detalle en el pie («Mar · week 3 · $595.45»)",
+      "textos": "Badge: «INSIDE THE APP». H2: «Every account, one ledger». Entradilla: «Wallets and spending side by side, in the currency you think in.». Tarjeta 1: «Total Balance — $1,332,718.47 — +5.1% · This quarter — Wallets — USD $912,400.00 / EUR € 228,900.00 / GBP £84,120.00 / JPY ¥9,820,000 — Every currency, one balance — Click a wallet to see the whole company in its currency.». Tarjeta 2: «Spending Overview — $24,112.72 of $120,000.00 — >$500 / >$900 — Ene…Dic — Spend heatmap — Week by week, so the spikes explain themselves. — Hover a week to see what went out.»",
+      "porQueFunciona": "Funciones ocupa 774 px con radio 18 y tres capas de satén de 18, 14 y 16 s bajo un foco radial de 520 que persigue al puntero. Dentro, dos tarjetas de 430×396: una cartera con cuatro fichas de 135×69 en 2×2 y un gasto con barra de 276×3 y mapa de calor de 12×5 celdas de 19×19 que entran con 14 ms de retardo cada una. Datos dibujados en HTML y SVG, no capturados. Receta: datos dibujados en HTML y SVG. Defecto: los paneles son maqueta, no la aplicación."
+    },
+    {
+      "nombre": "Cierre (cta)",
+      "alturaPx": 488,
+      "fondo": "#121d17, la misma banda oscura del main, con padding 130 px arriba y 110 abajo; sin filetes ni fondo propio",
+      "contenido": "Columna centrada: marca de 58×58 px con radio 14 y fondo verde marca (icono de 39 px girando), h2 de 775×58 px a 58 px con la segunda mitad al 50 % («already half done.»), entradilla de 246×20 px al 72 % y fila de dos botones de 127×44 (crema) y 131×44 (fantasma con borde interior)",
+      "medios": "1 SVG (el icono de la marca del cierre); 0 imágenes y 0 vídeo",
+      "comportamiento": "La marca gira 360° en 14 s lineales sin parar; los cuatro elementos entran con .mfl-rise de .9 s al llegar. No hay sticky ni parallax: 488 px de aire con un solo gesto",
+      "interaccion": "«Request demo» (fantasma) abre el modal de la demo. «Start free trial» (crema) es un ancla muerta: medido, el clic no mueve la página ni abre nada",
+      "textos": "H2: «Your next close, already half done.». Entradilla: «Free for 30 days. No card, no sales call.». Botones: «Start free trial» y «Request demo»",
+      "porQueFunciona": "El cierre son 488 px de aire con un solo gesto: la marca de 58×58 en radio 14 girando en 14 s lineales, un h2 de 775×58 con la segunda mitad al 50 % y dos botones de 127×44 y 131×44. Aquí se repite palabra por palabra la única frase comercial del sitio, «Free for 30 days. No card, no sales call.». Receta: repetir la única frase comercial del sitio. Defecto: el botón crema es la ancla muerta del héroe."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 550,
+      "fondo": "#121d17 con filete superior de 1 px al 12 % de crema y otro al 10 % sobre la barra legal",
+      "contenido": "Rejilla de 1360×142 px (2fr + 3×1fr = 510,391 / 255,203 / 255,203 / 255,188, hueco 28): marca de 78×21 px con «ledgerly.» en 15 px y lema de 12,5 px al 55 %, y tres columnas con rótulo de 12 px al 50 % y cuatro enlaces de 14 px separados 8 px. Debajo, firma «ledgerly.» de 1360×219 px a 273,6 px con el punto en verde marca. Al pie, barra de 1360×34 px con «© 2026 ledgerly. All rights reserved.» a la izquierda y X / LinkedIn / GitHub a la derecha, en 12 px al 50 %",
+      "medios": "1 SVG (icono de la marca); 0 imágenes",
+      "comportamiento": "Estático: ninguna animación, ni sticky, ni hover medible. La única transición declarada es el subrayado por background-size de .3 s",
+      "interaccion": "Quince enlaces y tres sociales, todos href=\"#\": ninguno lleva a ninguna parte (medido). El subrayado aparece en hover (declarado, no confirmado)",
+      "textos": "«ledgerly.» / «Bank-grade encryption. SOC 2 Type II.» / «Product — Wallets, Reporting, Forecasting, Integrations» / «Company — About, Careers, Press, Contact» / «Resources — Docs, Security, Status, Changelog» / «© 2026 ledgerly. All rights reserved.» / «X», «LinkedIn», «GitHub»",
+      "porQueFunciona": "El pie ocupa 550 px con firma de 1360×219 a 273,6 px por clamp de 80 a 300, line-height 0,8 y tracking −0,07 em, en crema al 8 % y el punto final en verde marca. Encima, rejilla 2fr + 3×1fr de 510,391/255,203/255,203/255,188 con hueco 28 y barra legal de 34. Receta: firmar por opacidad y no por color. Defecto: los quince enlaces son href=«#» y no llevan a ninguna parte."
+    }
+  ],
+  "defectos": [
+    "El CTA principal no funciona: «Start free trial» es un <a href=\"#contact\"> y en el documento no existe ningún elemento con id=\"contact\" (medido: 0 coincidencias, scrollY intacto, sin modal, hash sin cambiar). Se repite igual en el héroe y en el cierre, así que la acción que la página promete dos veces no lleva a ninguna parte mientras el secundario («Request demo») sí abre el formulario",
+    "Log in y Sign up son href=\"#\" y no hacen nada: la cabecera ofrece dos entradas de producto que no existen. Lo mismo con los quince enlaces del pie (Wallets, Reporting, About, Docs, X, LinkedIn, GitHub…): de los 20 <a> de la página, 17 son href=\"#\" y los otros tres apuntan a anclas que no existen (#contact dos veces y #about)",
+    "La fuente no se sirve: toda la página declara «Inter Tight» (con Inter y Geist de reserva) y hay 0 reglas @font-face en 129.795 caracteres de CSS, con document.fonts vacío. Se pinta con la sans del sistema, así que el tracking negativo de −0,055em del titular se aplica a una tipografía que no fue dibujada para él",
+    "No hay precios en ninguna parte: el menú ofrece «03 Pricing» (que apunta a #contact) y el único dato comercial es «Free for 30 days. No card, no sales call.» repetido palabra por palabra en el héroe y en el cierre. Tampoco hay FAQ, ni integraciones, ni seguridad explicada (sólo el lema «SOC 2 Type II» de 12,5 px)",
+    "Jerarquía de encabezados rota: el H1 va seguido de dos H3 («Cash Out» y «Cash In») dentro del héroe, y los H2 aparecen después; la declaración de la sección más importante es un <p> de 54 px, no un encabezado. Los seis encabezados de la página no describen ninguna estructura navegable",
+    "El botón circular de 330×330 px («Press the device») no tiene respuesta visible: medido, el clic no cambia clases, ni textos, ni animaciones; sólo existe :active scale(0,96). Es el elemento más grande y más «pulsable» del primer pliegue y no hace nada",
+    "El donut no se puede deshacer: el segundo clic en el mismo arco no devuelve los otros a opacidad plena, así que la única forma de ver el gráfico completo otra vez es recargar. Además el 20 % de la información de las tarjetas (fechas, «All categories») está a 9,5 px y la leyenda a 8,5 px, por debajo de cualquier mínimo legible",
+    "La página mide 3505 px con sólo cuatro bloques y ninguna sección sticky: todo el movimiento es ambiente (pulsos, satenes, destellos) y no hay una sola escena ligada al scroll salvo el encendido de palabras. Con 0 imágenes y 0 vídeo, el «producto» es una maqueta dibujada, sin una sola captura real de la aplicación",
+    "La versión móvil esconde Log in y deja sólo Sign up, y el «menú» es el mismo panel de 260×256 px del escritorio (no una cortina a pantalla completa): en 390 px ocupa dos tercios del ancho y tapa el titular, sin fondo ni cierre al tocar fuera"
+  ],
+  "queNosFalta": [
+    "El marco: fondo #2f4436 con padding 14 px (8 en móvil) y el héroe pegado dentro con radio 4 px arriba, de modo que toda la página es una ventana de 1412 px sobre un borde verde que la rodea. Nuestro generador no tiene contenedor-marco ni radios por esquina: todo va a sangre",
+    "Dos rejillas de tarjetas-dashboard dibujadas con HTML y SVG reales: 272×213 px con donut de 6 arcos (pathLength 100, stroke 9, rotado −90°) y leyenda 2×2 de 8,5 px, y 430×396 px con panel interno de 300 px y mapa de calor de 12×5 celdas de 19×19 con animation-delay en línea de n×14 ms. Nosotros sólo tenemos «galería scroll-snap + hover»: no sabemos dibujar datos",
+    "El modal de captación completo: 440×495 px, cuatro campos más un select, validación propia con mensajes («Tell us who to ask for.», «That email doesn't look right.»), aria-invalid por campo, estado de éxito que repite el email escrito, cierre con Escape, role=dialog y aria-modal. Nuestro generador no tiene ninguna interacción",
+    "La declaración que se enciende palabra a palabra con el scroll: 18 spans al 32 % de opacidad que pasan a crema plena según la posición (2 palabras a 400 px, 10 a 600, 18 a 900) y se apagan al subir. Nosotros sólo tenemos dos keyframes de reveal-up, sin nada reversible ni ligado a la posición",
+    "Contadores con formato que cuentan en 1,5 s al entrar en vista (0 → «4,000+», «3.5×», «$12B», con coma de miles y símbolo) y que además respetan prefers-reduced-motion saltando al valor final",
+    "Seguimiento de puntero en dos formas: inclinación 3D del dispositivo (rotateX/rotateY sobre perspective 900px, medido −3,94°/1,36° con matrix3d real) y un radial de 520 px con mix-blend-mode screen que persigue el cursor por la sección oscura. Nada de esto entra en nuestro catálogo actual",
+    "El ritmo de entrada: un solo keyframe mfl-rise reutilizado con retardos explícitos en línea (60/120/190/260/340/480/560 ms) más tres capas de satén de 18/14/16 s en alternate, doce pulsos SVG de 5/6/7 s y un anillo que se expande una vez. 19 @keyframes y 34 animaciones simultáneas (hasta 41 cuando las 60 celdas del mapa de calor están entrando) sin una sola librería, frente a nuestros dos keyframes"
+  ]
+}

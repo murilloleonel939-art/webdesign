@@ -1,0 +1,254 @@
+{
+  "slug": "photo-album-scroll",
+  "url": "https://kedhar-components.pages.dev/#photo-album-scroll-template",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing",
+  "sectores": [
+    "belleza",
+    "hosteleria",
+    "comercio"
+  ],
+  "sectoresMotivo": "Es la landing de un álbum de fotos personal (Keepsake) que se recorre en horizontal con el scroll; la composición de fotos impresas rotadas y textos manuscritos sirve a fotógrafos, estudios de bodas, peluquerías y estudios de belleza que venden recuerdos o portafolio, y a hostelería o comercio que quiera enseñar un espacio o una carta con la misma estética de polaroid.",
+  "composicion": {
+    "secciones": [
+      "cabecera absoluta sobre el fondo: logo con icono dorado (#c38a2e) a 28.8 px y botón píldora 'Sign up' de 103x49 px",
+      "hero: titular 'Collect and share your memories in a calm and beautiful place.' (32.4 px) con 'Create album' como píldora",
+      "primer grupo de fotos: dos impresiones de 374x261 y 256x369 rotadas -2.5° y 3°, con anotación manuscrita 'Read more' y flecha SVG",
+      "segundo bloque: anotación 'A new kind of digital album', titular 'Create joyful photo albums...' con 'albums' en 500",
+      "bloque de recorrido: impresiones de 243x360 (-1°), 248x374 (3°) y 270x378 (-4°) con anotaciones 'Your travels', 'Your wedding' y 'Your baby growing up'",
+      "bloque de cierre: párrafo 'In a time where companies have turned memory sharing...' (36.9 px en el título) y '100% member supported'",
+      "llamada final: 'Create your own beautiful photo album' con botón 'Create album' sobre la última foto de fondo"
+    ],
+    "rasgos": [
+      "el recorrido es horizontal y se controla con el scroll vertical: la pista (.pa-track) mide 3213 px y el contenedor 1440 px; con scroll vertical de 0 a 1773 px la pista se desplaza exactamente -1773 px (1:1) y se queda fija al llegar al tope, y la altura total del documento es 2673 px",
+      "impresiones de foto con marco de 9.9 px en #fbfaf6, radio exterior 23.4 px, imagen interior con radio 15.3 px, y rotaciones medidas de -2.5°, 3°, -1°, 3° y -4° en tarjetas de tamaños 243-374 px de ancho por 261-378 px de alto",
+      "sombra en dos capas de la impresión: 0 1px 2px rgba(40,30,20,.14) y 0 18px 45px -13.5px rgba(40,30,20,.32), es decir una sombra de contacto y otra de caída muy desplazada hacia abajo",
+      "tarjetas separadas en horizontal sin rejilla: un desplazamiento translate3d de -0.6 a 100.6 px en la variable --px, que hace que el recorrido no sea una cuadrícula sino un collage con solapes controlados",
+      "anotaciones manuscritas a 22.95 px en Gochi Hand con interlínea 1.2 y color al 78% de la tinta, con saltos de línea forzados y colocadas a alturas distintas (y 158, 200, 669, 734 px) como notas al margen de un álbum",
+      "la imagen de fondo (1359x900) va a 72% de opacidad y se enmascara con un degradado lineal de transparente a opaco al 58% del ancho, así que el paisaje aparece en la parte derecha del recorrido"
+    ],
+    "ritmo": "Una pantalla fija de 900 px de alto con una pista horizontal de 3213 px: el texto va en bloques de 252-333 px de ancho y las fotos ocupan el espacio entre ellos, con huecos de 80-200 px. El ritmo es de tres momentos (hero, recuerdos, cierre) separados por espacios vacíos de la misma paleta de papel, en lugar de secciones con fondo propio; la densidad es baja, con 3-4 tarjetas por pantalla y mucho papel libre."
+  },
+  "reticula": {
+    "columnas": 0,
+    "margenPx": 63,
+    "medidaCh": 14,
+    "densidad": "amplia"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Newsreader (serif, pesos 400 y 500; Georgia como respaldo)",
+      "cuerpo: Newsreader (mismo que titular)",
+      "anotaciones: Gochi Hand (manuscrita; Segoe Print y Comic Sans MS como respaldo)"
+    ],
+    "tamanosPx": [
+      36.9,
+      32.4,
+      28.8,
+      22.95,
+      19.8
+    ],
+    "razonDeEscala": 1.13,
+    "pesos": [
+      "400 en el cuerpo, el titular y el logo",
+      "500 en la palabra destacada 'albums' y en la negrita de los párrafos",
+      "400 en Gochi Hand para las anotaciones"
+    ],
+    "tracking": "el cuerpo va apretado a -0.018em (-0.5832 px a 32.4 px) y los títulos grandes a -0.018em (-0.6642 px a 36.9 px); el logo a -0.01em. Las anotaciones manuscritas van sin tracking (normal). Interlínea del cuerpo 1.56 (50.5 px a 32.4 px), de las anotaciones 1.2. El tamaño de letra se calcula con la variable --u (min(100svh,64vw)/100), así que escala con la ventana."
+  },
+  "color": {
+    "fondo": "#fbf8f5",
+    "tinta": "#0a0a0a",
+    "acentos": [
+      "#c38a2e",
+      "#fbfaf6",
+      "#737373"
+    ],
+    "neutros": "papel cálido: el fondo es color-mix del 94% de --color-background con #b8925a, dando #fbf8f5; encima se aplica un ruido SVG fractal (feTurbulence baseFrequency 0.9, alfa 0.07) de tono tierra (rgb 0.4, 0.33, 0.25); la tinta es #0a0a0a y el texto secundario #737373 (color-mix del 56% de la tinta); las impresiones son #fbfaf6 y el botón #fcfaf7.",
+    "estrategia": "una sola tinta casi negra sobre papel cálido con un único acento dorado (#c38a2e) reservado al icono del logo; el resto son grises y papeles, y el color llega solo por las fotografías."
+  },
+  "detalle": [
+    "impresiones: marco de 9.9 px (1.1 · --u) en #fbfaf6, radio exterior 23.4 px (2.6 · --u), radio de la foto 15.3 px (1.7 · --u), fondo de la foto #d5dbd8 mientras carga",
+    "sombra de impresión: 0 1px 2px rgba(40,30,20,.14), 0 18px 45px -13.5px rgba(40,30,20,.32); en hover la impresión se endereza (rotate 0), sube 1.2 · --u con escala 1.03 y su sombra pasa a 0 4 · --u, 8 · --u, -2 · --u de desenfoque y .38 de opacidad",
+    "botón píldora: radio 999 px, padding 14.85 px 20.79 px, fondo #fcfaf7, doble sombra 0 0 0 1px rgba(10,10,10,.07) y 0 2px 8px -2px rgba(10,10,10,.18); hover eleva 1 px con transición de 0.3 s",
+    "grano de papel: un SVG fractal inline de 160x160 con feTurbulence, sin imagen externa",
+    "imagen de fondo: 1359x900 a 72% de opacidad, enmascarada con gradiente lineal 90° de transparente a negro al 58% (mask-image)",
+    "subrayado: no hay filetes ni bordes de sección; la separación la hacen solo el espacio y las impresiones",
+    "foco visible: outline de 2 px del color primario con offset de 3 px en botón y logo"
+  ],
+  "movimiento": {
+    "tipo": "scroll-driven horizontal sobre bloque sticky (sin animación autónoma)",
+    "donde": ".pa-root (2673 px de alto) > .pa-sticky (sticky, top 0, 900 px) > .pa-scroll (overflow hidden) > .pa-track (3213 px): el scroll vertical traslada la pista en horizontal exactamente 1:1 (-1773 px de pista con 1773 px de scroll vertical); además las impresiones se enderezan y se elevan al hover (0.6 s) y el botón se eleva 1 px (0.3 s)",
+    "libreria": "ninguna: no hay gsap, ScrollTrigger, lenis, swiper, embla, motion ni aos (0 globales y un solo script index-Cd3leMkF.js); tampoco usa animation-timeline ni scroll-timeline: el desplazamiento es una transición/transform CSS alimentada por el scroll. Los únicos @keyframes de las hojas son 'pulse' (1 paso) y 'bounce' (2 pasos), heredados de la base y no aplicados a este componente",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "pista horizontal .pa-track de 3213 px",
+        "disparo": "scroll",
+        "propiedad": "transform: translateX",
+        "duracionMs": 0,
+        "curva": "lineal 1:1, sin easing (1 px de scroll = -1 px de pista)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "impresión .pa-print al pasar el raton por .pa-card",
+        "disparo": "hover",
+        "propiedad": "rotate (a 0 grados) + transform (translateY -10.8 px, scale 1.03) + box-shadow",
+        "duracionMs": 600,
+        "curva": "cubic-bezier(.2,.7,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "botón .pa-btn",
+        "disparo": "hover",
+        "propiedad": "transform (translateY -1 px) + box-shadow",
+        "duracionMs": 300,
+        "curva": "cubic-bezier(.2,.7,.2,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "recorrido horizontal nativo con prefers-reduced-motion",
+        "disparo": "scroll",
+        "propiedad": "overflow-x: auto en .pa-scroll (sin translateX)",
+        "duracionMs": 0,
+        "curva": "nativa del navegador",
+        "retardoEntreMs": 0
+      }
+    ]
+  },
+  "queNosFalta": [
+    "Pista horizontal de 3213 px movida 1:1 con el scroll vertical: 1773 px de scroll trasladan la pista exactamente -1773 px dentro de un sticky de 900 px, con 2673 px de documento (2.97 veces el alto de pantalla) para un único lienzo",
+    "Cinco fotos impresas rotadas -2.5, 3, -1, 3 y -4 grados en la propiedad rotate del marco (no de la tarjeta), con marco de papel de 9.9 px en #fbfaf6, radios 23.4/15.3 px y sombra en dos capas (0 1px 2px /.14 y 0 18px 45px -13.5px /.32)",
+    "Al hover la impresión se endereza a 0 grados y sube 10.8 px con escala 1.03, y la sombra pasa a 0 36px 72px -18px al 38% en 0.6 s cubic-bezier(.2,.7,.2,1)",
+    "Grano de papel con feTurbulence: SVG inline de 160x160 con baseFrequency .9, numOctaves 2 y stitchTiles, aplicado sobre un papel color-mix(in oklab, blanco 94%, #b8925a) en lugar de una imagen de textura",
+    "Anotaciones manuscritas en Gochi Hand de 22.95 px con interlínea 27.54 px al 78% de tinta, rotadas -6 y 14 grados, emparejadas con cuatro flechas SVG de trazo 1.4 px non-scaling-stroke al 60% de tinta",
+    "Panel de cielo de 1359x900 al 72% de opacidad con mask-image linear-gradient(90deg, transparente, negro 58%) y pointer-events none, que sobresale de la pista hasta x 3573 y hace de fondo del cierre y del CTA final"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 6,
+      "aSangre": 0,
+      "enCaja": 6,
+      "porSeccion": {
+        "hero": 2,
+        "recuerdos": 3,
+        "cierre": 1
+      },
+      "proporciones": [
+        "1800x1100 (1.636) el panel de cielo",
+        "800x560 (1.429) la impresión apaisada del hero",
+        "560x820 (0.683) las cuatro impresiones verticales"
+      ],
+      "tratamiento": "seis imágenes en caja, ninguna a sangre: cinco van dentro de una impresión .pa-print con marco de papel de 9.9 px en #fbfaf6, radio exterior 23.4 px y radio interior 15.3 px, object-fit cover y fondo #d5dbd8 mientras carga; la sexta es el panel .pa-sky de 1359x900 (94% del ancho de 1440) al 72% de opacidad, recortado con mask-image linear-gradient(90deg, transparente, negro 58%) y pointer-events none, y sobresale de la pista hasta x 3573 (la pista mide 3213 px de ancho y 3573 de scrollWidth)",
+      "lazy": false
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "hover en impresión",
+      "donde": ".pa-card (cinco tarjetas) sobre su hijo .pa-print",
+      "detalle": "la rotación cae a 0 grados, translateY -10.8 px y scale 1.03 medidos en transform matrix(1.03,0,0,1.03,0,-10.8); la sombra pasa de (0 1px 2px rgba(40,30,20,.14), 0 18px 45px -13.5px rgba(40,30,20,.32)) a (0 1px 2px .14, 0 36px 72px -18px rgba(40,30,20,.38)); duración 0.6 s cubic-bezier(.2,.7,.2,1) sobre rotate, transform y box-shadow; al salir vuelve al valor exacto de partida (rotate -2.5grados, transform none)"
+    },
+    {
+      "tipo": "hover en botón",
+      "donde": ".pa-btn (Sign up y los dos Create album)",
+      "detalle": "transform translateY(-1px) y sombra de (0 0 0 1px /.07 + 0 2px 8px -2px /.18) a (0 0 0 1px /.10 + 0 6px 16px -6px /.30), en 0.3 s cubic-bezier(.2,.7,.2,1) sobre transform y box-shadow; el fondo #fcfaf7 no cambia"
+    },
+    {
+      "tipo": "hover sin respuesta",
+      "donde": "enlace 'Read more' (anotación manuscrita)",
+      "detalle": "medido con Input.dispatchMouseEvent mouseMoved: color oklab(0.145 0 0 / 0.78), text-decoration none, transform none y opacity 1, idénticos antes y despues del hover; declara transition: all sin cambio visible"
+    },
+    {
+      "tipo": "scroll dirigido",
+      "donde": ".pa-scroll > .pa-track dentro de .pa-sticky",
+      "detalle": "el scroll vertical vertical mueve la pista en horizontal 1:1 verificado en 8 puntos (0,250,500,750,1000,1250,1500,1773 px de scroll dan 0,-250,-500,-750,-1000,-1250,-1500,-1773 px de translateX); a partir de 1773 px se detiene porque el documento mide 2673 px y el sticky 900"
+    },
+    {
+      "tipo": "reduced motion",
+      "donde": "media (prefers-reduced-motion: reduce)",
+      "detalle": "el documento baja de 2673 a 900 px, .pa-root pasa a height auto, .pa-scroll a overflow: auto hidden (scroll horizontal nativo, scrollWidth 3573) y .pa-print a transition none; medido en scroll 0, 500 y 1200: translateX siempre 0, scrollLeft 0 y altura 900"
+    },
+    {
+      "tipo": "foco de teclado",
+      "donde": "los cinco enlaces (Keepsake, Sign up, dos Create album, Read more)",
+      "detalle": "outline 2 px solid oklch(0.205 0 0) con outline-offset 3 px en los cinco, idéntico; sin estado de foco propio por elemento"
+    },
+    {
+      "tipo": "sin animación autónoma",
+      "donde": "todo el componente",
+      "detalle": "document.getAnimations() devuelve 0 animaciones en cualquier punto del scroll; no hay carrusel, autoplay, marquesina ni contador; nada se mueve sin el scroll o el raton"
+    }
+  ],
+  "navegacion": {
+    "posicion": "header .pa-head en position absolute dentro del bloque sticky (top 0, z-index 5): se queda en pantalla porque lo que se desplaza es la pista de dentro, no el contenedor; no es fixed ni sticky propio",
+    "alCargar": "barra transparente de 103 px de alto con padding 54px 63px 0px y display flex justify-content space-between; a la izquierda el logo 'Keepsake' a 28.8 px Newsreader con tracking -0.288 px y un icono SVG en #c38a2e (rgb 195,138,46); a la derecha el botón píldora 'Sign up' de 103x49 px en #fcfaf7 con radio 999 px",
+    "alDeslizar": "no cambia nada: medido en scroll 0, 100, 600, 888 (mitad), 1336 y 1773 (final) y de vuelta a 1336, 600 y 0, los nueve valores son idénticos (position absolute, top 0px, transform none, height 103 px, background-color rgba(0,0,0,0), box-shadow none, backdrop-filter none, opacity 1); no aparece, no se oculta, no se compacta ni cambia de fondo",
+    "seccionActiva": "no existe: el header no tiene enlaces de sección ni marcador de posición, y la única señal de avance es la pista que se mueve 1:1",
+    "hover": "'Sign up' pasa a translateY(-1px) y su sombra crece de (0 0 0 1px /.07 + 0 2px 8px -2px /.18) a (0 0 0 1px /.10 + 0 6px 16px -6px /.30) en 0.3 s; el enlace 'Read more' se midio con el raton encima y no responde (sin cambio de color, subrayado ni transform)",
+    "movil": "390x844: el header baja a 61 px de alto con padding 31.4/36.6 px y conserva los dos únicos elementos (Keepsake 100x25 y Sign up 67x30); no hay menú móvil ni hamburguesa (0 elementos con aria-label de menú) y la pista sigue midiendo 1868 px movida 1:1 con el scroll vertical (1478 px)",
+    "cta": "'Create album' es el único CTA: aparece en el hero y se repite al final sobre el cielo (149 px de ancho, 19.8 px de letra, padding 14.85/20.79 px, radio 999 px), con la misma píldora que 'Sign up'; no hay CTA intermedio ni formulario",
+    "alturaPx": 103,
+    "fondo": "transparente rgba(0,0,0,0) sin sombra ni backdrop-filter; el papel y el grano los pone .pa-sticky por debajo",
+    "ancho": "1440 px (100% del viewport, flex con space-between y 63 px de margen lateral)"
+  },
+  "secciones": [
+    {
+      "nombre": "Portada / hero del album",
+      "alturaPx": 900,
+      "fondo": "papel color-mix(in oklab, oklch(100% 0 0) 94%, #b8925a) con grano feTurbulence encima; sin bloque de color propio",
+      "contenido": "ocupa de x 126 a x 704 de la pista (578 px de ancho): titular de dos lineas en 252 px de caja, botón 'Create album', dos impresiones solapadas a la derecha izquierda y la anotación 'Read more' con una flecha debajo",
+      "medios": "2 imágenes (800x560 y 560x820) en marcos de papel de 373.5x261 px rotado -2.5 grados y 256.5x369 px rotado 3 grados",
+      "comportamiento": "es la primera pantalla del sticky: al cargar se ve entera; con el scroll desaparece hacia la izquierda a la misma velocidad que baja la página, sin parallax ni escala",
+      "interaccion": "hover en cada impresión: se endereza a 0 grados, sube 10.8 px, escala 1.03 y la sombra pasa a 0 36px 72px -18px al 38% (0.6 s); el botón sube 1 px (0.3 s); 'Read more' no responde al raton",
+      "textos": "titular: 'Collect and share your memories in a calm and beautiful place.' (32.4 px Newsreader, oklch(0.556 0 0)) | CTA: 'Create album' | nota manuscrita: 'Read more'",
+      "porQueFunciona": "La portada ocupa 578 px de una pista de 3213 px y deja el resto al papel: el titular baja a 32.4 px, muy por debajo de lo que pediría un hero convencional, y esa renuncia es lo que permite que las impresiones de 373x261 rotadas -2.5° y 256x369 a 3° carguen la jerarquía. El botón píldora de 0.3 s apenas se mueve; aquí el protagonista es el objeto. Receta: renunciar al titular grande y dejar que las impresiones carguen la jerarquía."
+    },
+    {
+      "nombre": "A new kind of digital album",
+      "alturaPx": 900,
+      "fondo": "el mismo papel con grano; no hay cambio de fondo ni separador entre bloques",
+      "contenido": "de x 1005 a x 1332: solo texto, una anotación manuscrita encima (134x68 px) y un párrafo de 297 px de ancho por 303 de alto; 170 px de papel vacio a cada lado",
+      "medios": "ninguna imagen: el bloque es solo tipografía sobre el papel",
+      "comportamiento": "entra por la derecha cuando el scroll vertical va por 1005-1332 px; no hay revelado, fade ni desplazamiento propio, aparece y se va con la pista",
+      "interaccion": "ninguna: no tiene enlaces ni responde al raton",
+      "textos": "nota manuscrita: 'A new kind of digital album' (Gochi Hand 22.95 px, rotada -6 grados) | párrafo: 'Create joyful photo albums of your personal moments that you want to share with your closest friends and family.' con 'Create joyful photo albums' en peso 500",
+      "porQueFunciona": "El bloque de solo texto, 297 px de ancho por 303 de alto, con 170 px de papel vacío a cada lado y ninguna imagen: en un recorrido que hasta aquí ha sido fotografía, el vacío funciona como pausa y obliga a leer. La anotación manuscrita rotada -6° mantiene el hilo del álbum, pero el párrafo a 32.4 px compite en tamaño con el titular del hero. Receta: vacío como pausa que obliga a leer. Defecto: el párrafo compite en tamaño con el titular del hero."
+    },
+    {
+      "nombre": "Recuerdos (tres impresiones)",
+      "alturaPx": 900,
+      "fondo": "el mismo papel con grano",
+      "contenido": "de x 1455 a x 2162: tres impresiones verticales escalonadas en altura (y 207, 346 y 234) con tres anotaciones manuscritas encima y dos flechas SVG; el único bloque del recorrido sin texto corrido",
+      "medios": "3 imágenes de 560x820 en marcos de 243x360 (-1 grado), 247.5x373.5 (3 grados) y 270x378 (-4 grados), con marco de 9.9 px y sombra doble",
+      "comportamiento": "es el tramo de scroll 1455-1773: al llegar al tope del documento la pista se para y quedan a la vista la tercera impresión y el bloque de cierre; ninguna se mueve sola",
+      "interaccion": "hover independiente en cada impresión (0.6 s, misma curva que el hero); al pasar el raton la tarjeta se endereza y su sombra se proyecta a 72 px de desenfoque",
+      "textos": "notas manuscritas: 'Your travels', 'Your wedding', 'Your baby growing up' (22.95 px, interlínea 27.54 px, al 78% de tinta) | sin titular ni CTA en este tramo",
+      "porQueFunciona": "Tres impresiones escalonadas a y 207, 346 y 234 px, sin rejilla y con solapes de -0.6 a 100.6 px: el desorden es la retícula y por eso el tramo se lee como álbum abierto y no como galería. Es el único bloque sin texto corrido, y el hover que endereza a 0° y sube 10.8 px con sombra a 72 px de desenfoque devuelve la sensación de tocar papel. Receta: el desorden como retícula y el hover que endereza."
+    },
+    {
+      "nombre": "Manifiesto / cierre de texto",
+      "alturaPx": 900,
+      "fondo": "el mismo papel con grano; el panel de cielo empieza a asomar por la derecha (x 2214)",
+      "contenido": "de x 2187 a x 2585: párrafo largo de 333 px de ancho por 404 de alto, la anotación '100% member supported' rotada 14 grados debajo y una flecha SVG de 45x81 px entre ambos",
+      "medios": "el panel de cielo de 1359x900 entra por la derecha de la pista y queda de fondo de este bloque y del siguiente",
+      "comportamiento": "llega al final del recorrido (scroll 1336-1773); la imagen de cielo aparece con su degradado de transparencia al 58% del ancho, asi que el paisaje se ve a la derecha del texto",
+      "interaccion": "ninguna sobre el texto; el panel de cielo tiene pointer-events none, no captura el raton",
+      "textos": "párrafo: 'In a time where companies have turned memory sharing into a dopamine addiction. We don't have any ads and we never will, so we don't profit from making you addicted.' | nota: '100% member supported' (rotada 14 grados)",
+      "porQueFunciona": "Párrafo de 333 px por 404 de alto, con la anotación «100% member supported» rotada 14° y una flecha de 45x81 px: el texto largo aguanta porque el panel de cielo entra por la derecha al 72 % de opacidad y enmascarado al 58 % del ancho, así que el paisaje hace de respiro sin competir con la lectura. Es el único momento con argumento y no solo con objeto. Receta: panel de cielo enmascarado como respiro."
+    },
+    {
+      "nombre": "Llamada final sobre el cielo",
+      "alturaPx": 900,
+      "fondo": "papel con grano y, encima, el panel de cielo 1359x900 al 72% de opacidad con mask-image linear-gradient(90deg, transparente, negro 58%)",
+      "contenido": "de x 2817 a x 3096: titular de 36.9 px y botón 'Create album' de 149 px de ancho colocados a la derecha, sobre la zona opaca de la foto; la pista termina en 3213 px",
+      "medios": "la misma imagen de cielo de 1800x1100 servida como fondo, sin vídeo ni poster",
+      "comportamiento": "es lo ultimo que se ve: con el scroll en 1773 el viewport muestra de x 1773 a 3213, asi que el CTA queda a 1044 px de la izquierda de la pantalla y se queda ahi hasta que el usuario sube",
+      "interaccion": "hover del botón: sube 1 px y la sombra crece a 0 6px 16px -6px al 30% en 0.3 s; foco de teclado con outline 2 px oklch(0.205 0 0) y offset 3 px",
+      "textos": "titular: 'Create your own beautiful photo album' (36.9 px) | CTA: 'Create album'",
+      "porQueFunciona": "El CTA de 149 px de ancho se coloca a la derecha, sobre la zona opaca de la foto, y queda a 1044 px del borde izquierdo del viewport cuando el scroll llega a 1773: el cierre no se ve hasta el final y eso convierte el recorrido en un trayecto con llegada. Repetir «Create album» con la misma píldora que «Sign up» cierra el círculo. Receta: colocar el cierre al final del recorrido."
+    }
+  ]
+}

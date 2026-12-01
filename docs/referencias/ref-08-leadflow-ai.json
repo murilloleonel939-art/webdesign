@@ -1,0 +1,313 @@
+{
+  "slug": "leadflow-ai",
+  "url": "https://leadflow-ai-v1.21st.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "saas",
+  "sectores": [
+    "despacho",
+    "neutro"
+  ],
+  "sectoresMotivo": "Es una plataforma B2B de captación y gestión de leads para equipos comerciales, sin catálogo, reserva ni producto físico, y su tono corporativo de servicio profesional encaja con despachos y con la variante neutra.",
+  "composicion": {
+    "secciones": [
+      "header sticky de 65 px con nav centrada y dos botones a la derecha",
+      "hero a dos columnas: texto de 576 px a la izquierda y marco de dashboard de 576×558 px a la derecha",
+      "banda de cuatro cifras de 304 px con filetes compartidos",
+      "solución: píldora, titular de 36 px y tres tarjetas de 416×310 px",
+      "features: tres tarjetas de 416×310 px con icono azul de 50 px",
+      "proceso: pestañas de 426×52 px y panel con captura a la derecha",
+      "reseñas: tarjeta de 1024×443 px partida en foto de 341 px, ficha de autor y cita de 30 px",
+      "precios: tres tarjetas de 363×631 px con control mensual/anual de 299×50 px",
+      "FAQ de 768 px de ancho y CTA final",
+      "footer de cuatro columnas con 668 px de alto"
+    ],
+    "rasgos": [
+      "cada sección es una fila a sangre completa de 1440 px separada por un filete de 1 px #737373 al 20 %, sin cambios de fondo ni sombras",
+      "contenedor max-w-7xl de 1280 px centrado que arranca en x=80 y deja el texto del hero en x=128",
+      "rejilla de 12 columnas: 12 × 69,33 px con 32 px de separación = 1184 px de contenido",
+      "titular de 60/69 px en Geist 500 con tracking -1.5 px y la segunda línea en Libre Baskerville itálica",
+      "tarjetas de 416×310 px con 32 px de padding y borde de 1 px, todas iguales, sin jerarquía por tamaño"
+    ],
+    "ritmo": "Alterna filas horizontales de ancho completo separadas por filetes: hero a dos columnas, banda de cuatro cifras, tres tarjetas, pestañas de proceso con captura, reseña de 1024 px y tres tarjetas de precio. El ancho no cambia nunca (1280 px); el ritmo lo marcan el número de columnas y la altura de cada fila, no el color ni el fondo."
+  },
+  "reticula": {
+    "columnas": 12,
+    "margenPx": 80,
+    "medidaCh": 48,
+    "densidad": "normal"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Geist 500 (segunda línea en Libre Baskerville itálica)",
+      "cuerpo: Geist 400",
+      "apoyo: Geist Mono en cifras y etiquetas"
+    ],
+    "tamanosPx": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      24,
+      30,
+      36,
+      48,
+      60,
+      96
+    ],
+    "razonDeEscala": 1.25,
+    "pesos": [
+      400,
+      500,
+      600,
+      700
+    ],
+    "tracking": "el tracking se aprieta con el tamaño: -2.4 px en 96 px, -1.5 px en 60 px (h1 y cifras), -0.9 px y -0.75 px en 30-36 px; el cuerpo de 16 px va en normal y las etiquetas de píldora suben a +0.3 px y +1.2 px"
+  },
+  "color": {
+    "fondo": "#fefefe",
+    "tinta": "#080809",
+    "acentos": [
+      "#2b7fff primario: palabra en cursiva, píldoras al 20-30 % y barra de 3 px de la pestaña activa",
+      "#155dfc relleno sólido de los botones Get Started"
+    ],
+    "neutros": "solo dos tokens con alfa: la tinta #080809 al 90/80/70/50 % construye la jerarquía del texto y el gris de filete #737373 al 30/20/10/5 % construye bordes y fondos de control; no hay ningún gris sólido intermedio",
+    "estrategia": "Lienzo casi blanco con tinta casi negra y un único azul reservado al botón, la palabra en cursiva y las píldoras; la profundidad se resuelve con alfa del mismo token en vez de con una escala de grises."
+  },
+  "detalle": [
+    "filete de 1 px #737373 al 20 % a sangre completa (1440 px) entre cada sección; en header y footer sube al 30 %",
+    "ninguna sombra en la página: las 15 sombras computadas son transparentes, la separación la hacen solo los filetes",
+    "radios: 6 px en botones y tarjetas de feature, 16 px en tarjetas de precio (363×631) y marco del dashboard (576×558), 24 px suelto, píldoras de radio completo",
+    "tarjetas de feature de 416×310 px con 32 px de padding y borde 1 px #737373/20",
+    "la tarjeta de precio destacada sube de 1 px a 2 px de borde #2b7fff manteniendo el radio de 16 px",
+    "pestaña «Most popular» de 359×36 px con radio 14 px 14 px 0 0, fondo #2b7fff y texto #fefefe de 12 px/600, encajada en el borde superior de la tarjeta",
+    "píldoras de sección de 30 a 34 px de alto con 6 px 8 px de padding, borde 1 px #2b7fff y fondo #2b7fff al 30 %",
+    "barra de pestaña activa: div absoluto de 377×3 px, radio completo, fondo #2b7fff, inset de 24 px a cada lado",
+    "banda de cifras: 4 celdas de 304 px con gap-x 0 y 1 px de borde cada una, de modo que los bordes contiguos se funden en un solo filete; 16 px de padding lateral y 32 px vertical",
+    "botón secundario de 75×42 px con borde 1 px #cad5e2 y texto #314158, radio 6 px",
+    "control segmentado de 299×50 px con radio completo, 6 px de padding y fondo #737373 al 10 %, tramo activo en blanco",
+    "marco del dashboard de 576×558 px con borde 1 px #737373/20 y radio 16 px que recorta una captura de 574×400 px"
+  ],
+  "movimiento": {
+    "tipo": "reveals por sección + marquesina",
+    "libreria": "ninguna detectada (sin gsap, motion, lenis, swiper, embla ni aos); animación por JS propia",
+    "reducedMotion": false,
+    "efectos": [
+      {
+        "que": "reveal de sección (entrada)",
+        "disparo": "scroll",
+        "propiedad": "opacity 0→1, filter blur(8px)→0, transform translateY(60px)→0",
+        "duracionMs": "no medido (declarado 480 en ficha previa)",
+        "curva": "no medida en fotogramas densos (muestreo de 8 ms no captó intermedios); transición declarada en el ficha previa como 0,48 s",
+        "retardoEntreMs": "no medido (declarado 300 en ficha previa)"
+      },
+      {
+        "que": "marquesina de logos",
+        "disparo": "carga",
+        "propiedad": "transform translate(0)→translate(-25%) en 20 elementos, track de 2912 px en caja de 576 px",
+        "duracionMs": 20000,
+        "curva": "linear",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "transición de enlaces",
+        "disparo": "hover",
+        "propiedad": "all",
+        "duracionMs": 150,
+        "curva": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "acordeón FAQ",
+        "disparo": "clic",
+        "propiedad": "altura de la sección 877→941 px",
+        "duracionMs": "no medida",
+        "curva": "no medida",
+        "retardoEntreMs": 0
+      }
+    ]
+  },
+  "queNosFalta": [
+    "reveals por sección completa con blur(8px)→0, translateY(60px)→0 y opacity 0→1 en ~0,48 s con 0,3 s de retardo, en vez de opacidad sola y sin retardo",
+    "separación entre secciones con un solo filete de 1 px #737373 al 20 % a sangre completa y cero box-shadow en toda la página",
+    "marquee de logos de 2912 px con 20 elementos a 20 s linear infinito dentro de una caja de 576 px con overflow oculto",
+    "titular de 60/69 px en Geist 500 con tracking -1.5 px y una palabra del mismo cuerpo en Libre Baskerville itálica #2b7fff",
+    "píldoras de sección de 30-34 px con borde 1 px #2b7fff y fondo #2b7fff al 30 %, es decir tinte del acento sobre el propio acento",
+    "pestaña «Most popular» de 359×36 px con radio 14 px 14 px 0 0 encajada en el borde superior de una tarjeta de 363×631 que sube a 2 px de borde #2b7fff"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 21,
+      "aSangre": 0,
+      "enCaja": 21,
+      "porSeccion": {
+        "hero": 1,
+        "logos (banda y marquesina)": 20,
+        "process": 1,
+        "reviews": 1,
+        "s7 (CTA)": 1
+      },
+      "proporciones": [
+        "574×400 (hero, 1,435:1 → recorte cover)",
+        "668×465 (process, 1,437:1)",
+        "341×441 (reviews, 0,773:1)",
+        "448×272 (CTA, 1,647:1)",
+        "logos 100×27-54 px"
+      ],
+      "tratamiento": "object-fit cover en capturas (dashboard.png, natural 1503 px) dentro de cajas con overflow; logos en object-fit contain a 100 px de ancho; la foto de reseña recorta a cover; radio 6 px solo en la captura del CTA; ninguna imagen toca el borde del viewport",
+      "lazy": true
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "clic",
+      "donde": "header: Toggle Navigation Menu (solo móvil 390×844)",
+      "detalle": "botón de 40×40 px en x=300,y=12; abre menú con enlaces Features, Pricing, Reviews"
+    },
+    {
+      "tipo": "clic",
+      "donde": "reviews (carrusel)",
+      "detalle": "botones Previous review / Next review de 50 px de ancho en y=609; contador «(01 / 04)»; la reseña no cambió en la prueba de clic (medido: texto igual antes y después), por lo que queda como no confirmado"
+    },
+    {
+      "tipo": "clic",
+      "donde": "pricing: control mensual/anual",
+      "detalle": "botones Monthly y Annually (Save 20%) en el segmentado de 299×50 px; cambio de precio medido tras clic en Annually"
+    },
+    {
+      "tipo": "clic",
+      "donde": "FAQ (acordeón)",
+      "detalle": "preguntas como span clicables; la altura de la sección pasa de 877 px a 941 px al abrir una respuesta, es decir, acordeón que empuja el contenido"
+    },
+    {
+      "tipo": "clic",
+      "donde": "process: pestañas 01 / 02 / 03",
+      "detalle": "no medido: dos intentos de localizar y clicar las pestañas no devolvieron elementos interactivos en la sección #process"
+    },
+    {
+      "tipo": "hover",
+      "donde": "enlaces y botones",
+      "detalle": "declarado, no confirmado en vivo: regla CSS de transición de 0,15 s cubic-bezier(0.4,0,0.2,1) medida en enlaces; el hover real no se mide (headless fuerza hover:none)"
+    },
+    {
+      "tipo": "scroll",
+      "donde": "toda la página",
+      "detalle": "reveals por sección al entrar en viewport (ver movimiento); header sticky sin cambio de estilo al deslizar"
+    }
+  ],
+  "navegacion": {
+    "posicion": "sticky top 0, altura 65 px, dentro del flujo",
+    "alCargar": "header #fefefe sin sombra ni blur (sin cambio al cargar)",
+    "alDeslizar": "sin cambio medido en scroll 0, 100, 600, mitad, final y subiendo: position sticky, top 0, transform none, opacity 1, bg rgb(254,254,254), box-shadow none, backdrop-filter none",
+    "seccionActiva": "no medido (no se detecta resaltado de sección activa)",
+    "hover": "declarado, no confirmado en vivo (headless)",
+    "movil": "a 390×844 el nav de escritorio se oculta; botón Toggle Navigation Menu de 40×40 px en x=300; abre enlaces Features, Pricing, Reviews",
+    "cta": "Get Started (relleno #155dfc) y Login (enlace)",
+    "alturaPx": 65,
+    "fondo": "#fefefe, sin cambio",
+    "ancho": "1440 px a sangre; contenido de 1280 px"
+  },
+  "secciones": [
+    {
+      "nombre": "hero",
+      "alturaPx": 719,
+      "fondo": "#fefefe",
+      "contenido": "texto a dos columnas (576 px) más marco de dashboard de 576×558 px a la derecha",
+      "medios": "captura dashboard.png 574×400 dentro de marco de 16 px de radio; banda de 20 logos",
+      "comportamiento": "reveal al entrar; marquesina de logos de 20 s linear infinito",
+      "interaccion": "botones Get Started y Login",
+      "textos": "H1 «Turn More Leads Into / Closed Deals» (segunda línea en Libre Baskerville itálica #2b7fff, 60/69 px, Geist 500, tracking -1.5 px); subtítulo «Trusted by leading companies»; CTA «Get Started», «Login»",
+      "porQueFunciona": "El titular de 60/69 px en Geist 500 con tracking -1.5 px cambia de familia a mitad de frase: la segunda línea va en Libre Baskerville itálica y #2b7fff. Ese contraste cuesta una fuente y hace todo el trabajo de tono. La captura de 574x400 px vive en un marco de 576x558 px con borde al 20 %, y la marquesina de 2912 px corre 20 s dentro de 576. Receta: cambiar de familia a mitad de frase."
+    },
+    {
+      "nombre": "cifras",
+      "alturaPx": 345,
+      "fondo": "#fefefe",
+      "contenido": "banda de cuatro cifras con filetes compartidos",
+      "medios": "ninguno",
+      "comportamiento": "reveal al entrar",
+      "interaccion": "ninguna",
+      "textos": "H2 «Our Records»; cifras «10K+ Leads Managed», «$25M+ Pipeline Tracked», «32% …», «… hrs»",
+      "porQueFunciona": "Cuatro celdas de 304 px con gap 0 y 1 px de borde cada una: los bordes contiguos se funden en un filete único y la banda de 345 px parece una tabla y no cuatro tarjetas. Las cifras en Geist Mono, con el tracking apretado, convierten la promesa en dato. El defecto está en el H2 «Our Records», que anuncia la sección sin decir nada y la deja sin contexto. Receta: celdas con gap 0 para que los bordes se fundan. Defecto: el H2 anuncia la sección sin decir nada."
+    },
+    {
+      "nombre": "features",
+      "alturaPx": 653,
+      "fondo": "#fefefe",
+      "contenido": "tres tarjetas de feature con icono SVG",
+      "medios": "4 SVG de icono",
+      "comportamiento": "reveal al entrar",
+      "interaccion": "ninguna",
+      "textos": "H2 «Close More. Manage Less.»; H3 «AI-Powered Lead Scoring», «Smart Sales Pipeline», «Automated Follow-Ups»",
+      "porQueFunciona": "Tres tarjetas idénticas de 416x310 px con 32 px de relleno y borde de 1 px al 20 %: la igualdad de tamaño evita inventar jerarquía entre funciones que valen lo mismo, y el icono azul de 50 px es el único color. Aquí se ve el sistema entero de la página, cero sombras y filetes como separador. Lo que no hay que copiar es la tarjeta sin prueba: ni cifra, ni captura. Receta: tres tarjetas idénticas separadas por filetes. Defecto: la tarjeta no lleva prueba."
+    },
+    {
+      "nombre": "process",
+      "alturaPx": 850,
+      "fondo": "#fefefe",
+      "contenido": "pestañas 01/02/03 con panel y captura a la derecha",
+      "medios": "captura dashboard.png 668×465",
+      "comportamiento": "reveal al entrar; cambio de panel al pulsar pestaña no medido",
+      "interaccion": "pestañas 01 Bring in Your Leads, 02 Let AI Prioritize, 03 Close More Deals (clic no medido)",
+      "textos": "H2 «How It Works»; botón «Get Started»",
+      "porQueFunciona": "Las pestañas de 426x52 px llevan una barra de 377x3 px en #2b7fff para marcar la activa, un recurso de 3 px que ahorra cualquier otro indicador y mantiene la fila limpia. El panel se apoya en una captura de 668x465 px, la segunda más grande de la página. El clic no se midió: las pestañas no devolvieron elementos interactivos, así que el cambio queda declarado. Receta: barra de 3 px como indicador de pestaña. Defecto: el clic no se midió."
+    },
+    {
+      "nombre": "reviews",
+      "alturaPx": 678,
+      "fondo": "#fefefe",
+      "contenido": "reseña de 1024 px con foto de 341×441 px, ficha de autor y cita",
+      "medios": "foto reviews_imgs/img_1.jpg (lazy)",
+      "comportamiento": "reveal al entrar; carrusel de 4 reseñas con contador (01/04)",
+      "interaccion": "botones Previous/Next review (clic sin cambio medido)",
+      "textos": "H2 «Our customer's reviews»; H3 «Ava Morgan» (co-fundadora)",
+      "porQueFunciona": "La reseña ocupa 1024 px partida en foto de 341x441 px, ficha de autor y cita a 30 px: el reparto da más peso a la cara que al texto, lo correcto cuando no hay producto que enseñar. El contador «(01 / 04)» promete carrusel, pero el clic no cambió el texto en la medición. Receta: foto a la izquierda y cita grande. Defecto: el carrusel no respondió en la medición."
+    },
+    {
+      "nombre": "pricing",
+      "alturaPx": 1048,
+      "fondo": "#fefefe",
+      "contenido": "tres tarjetas de precio 363×631 con control mensual/anual de 299×50 px",
+      "medios": "ninguno",
+      "comportamiento": "reveal al entrar; el precio cambia al pasar a anual",
+      "interaccion": "control Monthly / Annually (Save 20%)",
+      "textos": "H2 «Transparent Pricing for All Our Services»; planes «Starter Plan», «Business Plan», «Enterprise Plan»; CTA «Get Started», «Contact Sales»",
+      "porQueFunciona": "Tres tarjetas de 363x631 px, la central con borde de 2 px en #2b7fff y una pestaña de 359x36 px con radio 14 px 14 px 0 0 encajada en el canto superior: el énfasis se hace engordando 1 px, no agrandando la tarjeta, así que las tres siguen comparables. El control de 299x50 px cambia a anual y el precio se mueve de verdad. Sus 1048 px son el precio de esa comparación. Receta: engordar 1 px el borde en vez de agrandar la tarjeta."
+    },
+    {
+      "nombre": "faq",
+      "alturaPx": 877,
+      "fondo": "#fefefe",
+      "contenido": "seis preguntas en acordeón a 768 px de ancho",
+      "medios": "ninguno",
+      "comportamiento": "reveal al entrar; altura 877→941 px al abrir",
+      "interaccion": "clic en pregunta",
+      "textos": "H2 «Frequently Asked Questions»; preguntas «What is LeadFlow?», «How does LeadFlow help me manage leads?», «How does the AI lead optimization work?», «Can I automate my sales process?», «Can I track my sales pipeline?», «Does LeadFlow integrate with other tools?»",
+      "porQueFunciona": "Seis preguntas en 768 px de ancho: la medida de lectura es la mitad del contenedor de 1280 px y eso hace que el bloque se lea como documento y no como listado de argumentos de venta. El acordeón empuja el contenido de 877 a 941 px en lugar de flotar sobre él, y esa sencillez evita cualquier capa. No se midió si solo abre una a la vez. Receta: medida de lectura a la mitad del contenedor. Defecto: no se midió si solo abre una a la vez."
+    },
+    {
+      "nombre": "cta final",
+      "alturaPx": 536,
+      "fondo": "#fefefe",
+      "contenido": "titular de cierre con captura de 448×272 px y dos botones",
+      "medios": "captura dashboard.png 448×272 (radio 6 px)",
+      "comportamiento": "reveal al entrar con blur(8px)→0 y translateY(60px)→0",
+      "interaccion": "botones Get Started y Book a Demo",
+      "textos": "H2 «Stop Chasing Leads. Start Closing Deals.»; CTA «Get Started», «Book a Demo»",
+      "porQueFunciona": "El cierre no inventa un fondo nuevo: repite la captura del dashboard a 448x272 px, ahora con radio de 6 px, bajo un titular que reformula la promesa del hero en negativo. El reveal con blur de 8 px y 60 px de desplazamiento es el más agresivo de la página y aun así dura lo mismo que el resto. Dos botones, y solo uno lleva relleno. Receta: repetir la captura del dashboard como cierre."
+    },
+    {
+      "nombre": "footer",
+      "alturaPx": 668,
+      "fondo": "#fefefe",
+      "contenido": "cuatro columnas de enlaces",
+      "medios": "ninguno",
+      "comportamiento": "sin movimiento medido",
+      "interaccion": "enlaces",
+      "textos": "no medido",
+      "porQueFunciona": "Cuatro columnas y 668 px de alto, el bloque más alto después de precios y sin nada que vender: en una página que separa todo con filetes de 1 px al 20 %, el pie hereda el mismo sistema y no cambia de tono. El problema es de fondo, no de estilo: el texto del pie no se midió, así que no hay evidencia de qué contiene ni de dónde quedan los enlaces. Receta: heredar el sistema de filetes en el pie. Defecto: el texto del pie no se midió."
+    }
+  ]
+}

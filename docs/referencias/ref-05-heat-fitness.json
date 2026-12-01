@@ -1,0 +1,534 @@
+{
+  "slug": "heat-fitness",
+  "url": "https://heat-fitness-template.vercel.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "landing",
+  "sectores": [
+    "salud",
+    "neutro"
+  ],
+  "sectoresMotivo": "Es la landing de un club de entrenamiento de velocidad y fuerza para adultos (programas, entrenadores, horarios, precios y preguntas frecuentes); encaja en salud por ser entrenamiento físico con seguimiento, y en neutro porque su estructura de landing de servicio sirve a cualquier negocio de citas y reservas.",
+  "composicion": {
+    "secciones": [
+      "cabecera fija de 1425x72 px con fondo transparente sobre el hero, logotipo con trazos oblicuos, 5 enlaces de texto blanco de 16 px y botón de píldora blanca 120x44 px 'Book a Trial'",
+      "hero de 900 px (100svh, mínimo 38rem) con cuatro franjas verticales de 360x900 px a sangre, cada una con una foto distinta y una marca de hora 'HH:MM Fase' en la base; titular 'SPEED IS A SKILL' de 136 px en Big Shoulders 900 mayúsculas sobre la imagen y dos botones de píldora de 44 px de alto",
+      "banda de texto corrido sobre fondo negro #111 con 'FIRST SESSION FREE /// TIMED 40M /// EASTWAY TRACK' en Big Shoulders de tamaño similar a los titulares",
+      "lugares: dos tarjetas de imagen de 4:5 (654x817 px) con fotografía y titular de 60 px sobre la imagen y un bloque de texto de 755x269 px",
+      "método: rejilla de 5fr/7fr (539.6 px / 755.5 px) con cinco fases numeradas '01 Acceleration' a '05 Recovery' en filas de 89 px, separadas por filete",
+      "programas: carrusel horizontal de tarjetas de 325x423 px a 78vw en móvil, con etiqueta 'Most Picked' en una de ellas",
+      "entrenadores: cuadrícula de retratos de 1 tarjeta de 672x717 px y 3 de 336x717 px (proporción 2:1:1:1 en una sola fila)",
+      "precios: tres tarjetas de 376x462 px con fondo #fbfbf9, radio 3 px, puntos decorativos de 10x10 px en color track; botón de 328x48 px",
+      "resultados: sección negra de 1425x1155 px con fondo de cuenta atrás de la carrera '0.41' en 308.8 px Big Shoulders 900",
+      "franja de horario: tabla de 5 filas de 1319x89 px con columnas 5.5rem / 1fr / auto",
+      "pista de tiempos: panel sticky de 1425x900 px 'Run Your 40' con la barra de tiempo",
+      "preguntas: rejilla 5fr/7fr con acordeón de 4 filas de 755x96 px",
+      "cierre de 'See You at the Line' de 1319x117 px en 'caps text-display' (136 px) seguido de la línea de boletín y el logotipo gigante de 1319x395 px en el pie"
+    ],
+    "rasgos": [
+      "un solo ancho de contenido de 1319 px (1425 px menos 2x52.96 px de margen lateral), sin rejilla global de 12 columnas: cada sección usa sus propias proporciones (5fr/7fr, 2 columnas en el hero, 4 franjas de 360 px)",
+      "el titular tipográfico es el protagonista: display de 136 px en el hero y de 112 px en 'The Method' y 'Find Your Lane', con line-height .86 y mayúsculas en Big Shoulders 900 que ocupan casi todo el ancho del bloque",
+      "ritmo de bloque alto: cada sección ocupa 690-2600 px de alto con 179.2 px de relleno vertical, y solo tres se van a sangre a pantalla completa (hero 900, 'The 40' 2610 px en 260svh y 'Time Trial' 2340 px)",
+      "la banda de texto corrido de 1425 px separa el hero del contenido y convierte la oferta en un titular repetido de 60 px en Big Shoulders",
+      "el color de fondo cambia por bloques enteros: papel blanco #fff, negro #111 en resultados y la sección de precios en rojo ladrillo #a4463a con textura de grano SVG (mezcla multiply, 240 px)"
+    ],
+    "ritmo": "Alterna blanco y negro en bloques de 690 a 2600 px con 179 px de aire vertical constante, rompiendo la secuencia con una franja negra de texto corrido (~90 px) y una sección roja de grano (1492 px) en precios. Los momentos a pantalla completa son el hero de 900 px, el bloque de 'The 40' de 2610 px con sticky y 'Time Trial' de 2340 px con sticky; el ancho sólo se rompe en la fila de cuatro franjas del hero y en los carruseles de programas."
+  },
+  "reticula": {
+    "columnas": 4,
+    "margenPx": 53,
+    "medidaCh": 40,
+    "densidad": "normal"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: Big Shoulders (variable 100-900)",
+      "cuerpo: Archivo (variable 100-900) con respaldo Archivo Fallback"
+    ],
+    "tamanosPx": [
+      136,
+      112,
+      60,
+      52,
+      24,
+      20,
+      18,
+      16,
+      15,
+      14,
+      13,
+      308.8,
+      80,
+      72
+    ],
+    "razonDeEscala": 2.27,
+    "pesos": [
+      400,
+      500,
+      600,
+      900
+    ],
+    "tracking": "titulares en Big Shoulders 900 con -0.005em y -0.68 px en el h1 (uppercase); cuerpo con 0em, rótulos de caption con 0.12-0.15em, cifras de estrellas con 2.7 px de tracking"
+  },
+  "color": {
+    "fondo": "#ffffff",
+    "tinta": "#111111",
+    "acentos": [
+      "#e8573f (hot, naranja-coral de marca)",
+      "#a4463a (track, rojo ladrillo de sección de precios y fondo de franjas)"
+    ],
+    "neutros": "grises de papel #f5f5f5, líneas #e5e5e5, texto secundario #6b6b6d y tinta al 75% de opacidad (ink/75); el negro #111 se usa como fondo de bloques oscuros y pie",
+    "estrategia": "Blanco y negro para la estructura, con un único rojo ladrillo que marca la sección de precios y un coral de marca reservado para el logotipo y los trazos oblicuos."
+  },
+  "detalle": [
+    "bordes: filete de 1 px #e5e5e5 entre filas de método y tabla de horario, filetes de 3 px #111 en el acordeón de preguntas, inset 1 px rgba(255,255,255,.08) en las franjas oscuras",
+    "sombras: sin sombra de caja; texto con sombra doble (0 1px 2px #00000059 y 0 2px 18px #00000073) sobre fotos",
+    "radios: píldoras de 9999 px en botones de 44 px de alto; tarjetas de precio de 3 px; puntos de 10 px circulares",
+    "texturas: grano de feTurbulence en SVG (240 px) con mezcla multiply sobre el rojo ladrillo",
+    "fotografía: cuatro franjas de 356x900 px en el hero con object-fit cover, retratos de 4:5 y 2:1 en entrenadores, sin filtros aplicados en CSS"
+  ],
+  "movimiento": {
+    "tipo": "carga con intro de pista, reveals por palabra y por marco, parallax ligero en el hero, dos escenarios sticky de 900 px y un cronómetro y un canvas que avanzan con el scroll; marquesina y cuenta atrás por temporizador",
+    "libreria": "ninguna de animación externa en uso: 11 keyframes propios en el CSS (intro-word, intro-go, intro-bar, intro-flash, intro-leave, intro-out, dialog-in, line-up, enter, frame-up, frame-settle), 74 reglas con transición y JS de temporizador para la marquesina y el reloj. Lenis 1.3.27 sí va empaquetado (window.lenis, html.lenis) y framer-motion también aparece en el bundle, pero las animaciones medidas son CSS más escrituras de transform por JS, sin ScrollTrigger, gsap, swiper, embla ni aos. 0 reglas con animation-timeline.",
+    "reducedMotion": true,
+    "efectos": [
+      {
+        "que": "intro de pista a pantalla completa: 4 carriles verticales #111, tres palabras ('On Your Marks', 'Set', 'Go') en Big Shoulders 900 de clamp(4rem,2rem+9vw,10rem) con line-height .86 y una barra de progreso de 144x2 px en coral sobre el reloj 'Heat · 05:45'",
+        "disparo": "carga",
+        "propiedad": "opacity, clip-path, transform (intro-word, intro-go, intro-flash, intro-leave, intro-out, intro-bar)",
+        "duracionMs": 850,
+        "curva": "cubic-bezier(.16,1,.3,1) en las palabras y cubic-bezier(.7,0,.2,1) en la salida de los carriles; flash .16 s linear y barra cubic-bezier(.65,0,.35,1)",
+        "retardoEntreMs": 70
+      },
+      {
+        "que": "el titular del hero entra palabra por palabra desde translateY(105%): cuatro spans 'animate-line-up' de 950 ms dentro de contenedores con overflow hidden",
+        "disparo": "carga",
+        "propiedad": "transform",
+        "duracionMs": 950,
+        "curva": "cubic-bezier(.16,1,.3,1) con retardo por var(--line-delay)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cada franja del hero: frame-up levanta la ventana un 14% y frame-settle baja la foto de scale 1.22 a 1 (medido a mitad de camino: 820x874 px de caja visible en vez de 672x717)",
+        "disparo": "carga",
+        "propiedad": "transform",
+        "duracionMs": 1800,
+        "curva": "cubic-bezier(.16,1,.3,1) en ambos, con var(--frame-delay)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "entradas generales 'animate-enter': opacity de .001 a 1 con translate3d(0, var(--enter-y), 0) y scale(var(--enter-scale)) en enlaces, listas y pies de foto",
+        "disparo": "carga",
+        "propiedad": "opacity + transform",
+        "duracionMs": 800,
+        "curva": "cubic-bezier(.16,1,.3,1) con var(--enter-delay)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "marquesina de 1440x96 px: track .flex.w-max de 4935 px con dos copias del texto que se desplaza en bucle a ~75 px/s (medido -15.98, -42.18, -72.42 y -102.65 px en tramos de 400 ms)",
+        "disparo": "intervalo",
+        "propiedad": "transform (matriz con traslación X, escrita por JS)",
+        "duracionMs": 0,
+        "curva": "lineal, sin easing, bucle continuo",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "parallax de las cuatro franjas del hero: cada una se queda atrás a un ritmo distinto (0.84, 0.70, 0.90 y 0.76 del desplazamiento del scroll), sin transform ni translate en la img",
+        "disparo": "scroll",
+        "propiedad": "posición vertical (medida como getBoundingClientRect, transform none)",
+        "duracionMs": 0,
+        "curva": "lineal por píxel de scroll",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cronómetro de RUN YOUR 40: el número de 148.8 px sube de 0.00S a 4.83S en 1540 px de scroll (≈0.0033 s de reloj por píxel) mientras el canvas de 405x720 repinta un fotograma distinto en cada paso (hash de toDataURL distinto en 5560, 6000, 6500 y 7100 px)",
+        "disparo": "scroll",
+        "propiedad": "texto del cronómetro + repintado de canvas",
+        "duracionMs": 0,
+        "curva": "lineal por píxel de scroll dentro del escenario sticky",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "dos escenarios sticky: panel de 900 px (top 0) dentro de secciones de 2610 px (h-[260svh], 290svh en desktop) en RUN YOUR 40 y de 2340 px en THE MONTHLY TIME TRIAL; el panel aguanta fijo unos 1400-1700 px de scroll y luego sale con la sección",
+        "disparo": "scroll",
+        "propiedad": "position sticky (top 0)",
+        "duracionMs": 0,
+        "curva": "nativa, sin interpolación",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "cuenta atrás del time trial con columnas de dígitos que ruedan: la columna de las unidades pasa de translateY -7.77 px a -58.43 y -65.26 en lecturas de ~1.1 s, y la columna siguiente arranca con +1.30 px",
+        "disparo": "intervalo",
+        "propiedad": "transform",
+        "duracionMs": 1000,
+        "curva": "rodadura por pasos, sin easing medido",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "la cabecera se esconde al bajar y aparece al subir: rect.y 0 → -72 con translate '0px -100%' y vuelta a '0px' (transición declarada de translate, background-color, color y box-shadow)",
+        "disparo": "scroll",
+        "propiedad": "translate",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(.16,1,.3,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "subrayado de 2 px de los enlaces de la barra: scale-x de 0 a 1 con cambio de origen derecha a izquierda en group-hover",
+        "disparo": "hover",
+        "propiedad": "scale",
+        "duracionMs": 500,
+        "curva": "cubic-bezier(.16,1,.3,1)",
+        "retardoEntreMs": 0
+      },
+      {
+        "que": "tarjeta de precio: se endereza de -1.6° y sube 8 px al pasar el ratón (matrix girada → matrix(1,0,0,1,0,-8))",
+        "disparo": "hover",
+        "propiedad": "transform",
+        "duracionMs": 0,
+        "curva": "sin transición declarada: salto instantáneo",
+        "retardoEntreMs": 0
+      }
+    ]
+  },
+  "queNosFalta": [
+    "Titulares de 136 px en Big Shoulders 900 mayúsculas con line-height .86 que ocupan el ancho del bloque, y 112 px en encabezados de sección",
+    "Hero de cuatro franjas verticales de 356x900 px a sangre con fotografía distinta en cada una y marca de hora en la base de cada una",
+    "Banda de texto corrido de 1425 px de ancho con titular repetido, separada por el símbolo '///' en color coral",
+    "Sección de precios en rojo ladrillo #a4463a con textura de grano SVG en feTurbulence y mezcla multiply de 240 px",
+    "Escena sticky de 2610 px de alto (260svh) con panel fijo de 900 px que cambia su contenido según el scroll en 'The 40' y 'Time Trial'"
+  ],
+  "medios": {
+    "videos": [
+      {
+        "archivo": "start-feet.mp4",
+        "poster": "start-feet.webp",
+        "natural": "1280x720",
+        "duracionS": 6,
+        "donde": "Two Places to Train (tarjeta Morning Track) y carrusel de Programmes",
+        "caja": "661x925 px en la tarjeta de lugares y 325x350 px en Programmes",
+        "notas": "loop, muted, playsInline, autoplay=false, preload auto; se reproduce solo mientras está en pantalla"
+      },
+      {
+        "archivo": "gym-floor.mp4",
+        "poster": "gym-floor.webp",
+        "natural": "1280x674",
+        "duracionS": 6,
+        "donde": "Two Places to Train (tarjeta Evening Gym)",
+        "caja": "661x925 px",
+        "notas": "loop, muted, playsInline; paused al salir del viewport"
+      },
+      {
+        "archivo": "lanes-feet.mp4",
+        "poster": "lanes-feet.webp",
+        "natural": "1280x720",
+        "duracionS": 5.52,
+        "donde": "THE METHOD y carrusel de Programmes",
+        "caja": "314x259 px y 325x350 px",
+        "notas": "dos instancias; la del carrusel lleva preload none y nunca llega a cargar"
+      },
+      {
+        "archivo": "gym-bike.mp4",
+        "poster": "gym-bike.webp",
+        "natural": "no medido (preload none, readyState 0)",
+        "duracionS": "no medido",
+        "donde": "carrusel de Programmes",
+        "caja": "325x350 px",
+        "notas": "solo póster: preload none y paused true en todas las lecturas"
+      },
+      {
+        "archivo": "line-hand.mp4",
+        "poster": "line-hand.webp",
+        "natural": "no medido (preload none, readyState 0)",
+        "duracionS": "no medido",
+        "donde": "carrusel de Programmes",
+        "caja": "325x350 px",
+        "notas": "solo póster"
+      },
+      {
+        "archivo": "set-start.mp4",
+        "poster": "set-start.webp",
+        "natural": "1600x844",
+        "duracionS": 7.5,
+        "donde": "THE MONTHLY TIME TRIAL, fondo del panel sticky",
+        "caja": "1440x900 px",
+        "notas": "el único que se midió reproduciendo (paused=false, currentTime 1.36 s) por estar en pantalla; hay una segunda instancia oculta de 0x0"
+      }
+    ],
+    "imagenes": {
+      "total": 17,
+      "aSangre": 5,
+      "enCaja": 12,
+      "porSeccion": {
+        "hero": "4 imágenes de 360x900 px a sangre (1440/4) con object-fit cover y recortes 28% 40%, 50% 25%, 50% 35% y 62% 40%; naturales de 359x539, 359x449, 359x539 y 359x435 (el ancho servido va a 384 px de srcset)",
+        "Two Places to Train": "nada: 0 img, 2 videos de 661x925 px",
+        "THE METHOD": "nada: 0 img, 1 video de 314x259 px y 0 svg",
+        "FIND YOUR LANE": "1 foto de 1334x704 px (natural 1440x649, ratio 2.22) con object-position 30% 70%, sin alt",
+        "Programmes": "4 img de 325x350 px (naturales 359x202, 359x359, 359x239 y 359x539) y 4 videos de 325x350 px; 0 svg",
+        "HOW IT WORKS": "nada: 0 img, 0 svg, 0 canvas",
+        "RUN YOUR 40": "1 canvas de 405x720 px pintado (aria-label 'A sprinter pushing out of a crouch and running straight at the camera') sobre un contenedor #a4463a de 45svh de ancho; 0 img",
+        "Resultados": "nada: 0 img; el '0.41' es tipografía con tiras de dígitos en HTML",
+        "What Members Say": "nada de foto: 2 svg (estrellas y comillas), 0 img",
+        "COACHED BY SPRINTERS": "4 img de 672x717 y 3 de 336x717 px (naturales 672x1007, 336x419, 336x503 y 336x268) con degradado lineal inferior de negro al 80%",
+        "THIS WEEK": "nada: tabla en HTML, 0 img",
+        "THE MONTHLY TIME TRIAL": "0 img y 2 videos de set-start.mp4 (uno de 1440x900 px y otro oculto de 0x0)",
+        "PIN ON A NUMBER": "nada de foto: 0 img, 0 svg; el grano es un SVG en línea de feTurbulence sobre #a4463a",
+        "Sprint Notes": "3 img de 437x360 px (naturales 475x267, 475x475 y 475x712)",
+        "QUESTIONS": "nada: 0 img, 0 svg",
+        "pie": "1 imagen de 1440x693 px a sangre (natural 1440x1918, ratio 0.75) recortada al 70% 40%: el logotipo gigante; 0 svg"
+      },
+      "proporciones": [
+        "0.40 en las cuatro franjas del hero: 360x900 px (vertical a sangre, 100svh)",
+        "2.22 en la foto de FIND YOUR LANE: 1334x704 px sobre una natural de 1440x649",
+        "0.93 en las tarjetas de Programmes: 325x350 px (las naturales van de 1.78 a 0.67, así que el recorte cambia por tarjeta)",
+        "0.94 en los retratos de entrenadores: 672x717 y 336x717 px (naturales de 0.67 a 1.25)",
+        "1.21 en las miniaturas de Sprint Notes: 437x360 px (naturales de 1.78 a 0.67)",
+        "0.75 en la imagen del pie: 1440x693 px sobre una natural de 1440x1918"
+      ],
+      "tratamiento": "Todo el medio pesado va en <video> con póster webp (9 elementos, 6 archivos distintos) y las fotos fijas son <img> con object-fit cover y un object-position distinto por pieza (28% 40%, 50% 25%, 50% 35%, 62% 40%, 30% 70%, 70% 40%). No hay ni un background-image con foto: las capas de encima son degradados lineales en CSS (negro al 80% al pie de los retratos, negro al 65% en el panel del time trial). No hay máscaras CSS (0 con mask-image); sí 130 elementos con clip-path, casi todos inset() de las tiras de dígitos y de los recortes de palabras del titular. Sin filtros aplicados: filter none en las 17 imágenes y en los 9 videos.",
+      "lazy": true
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "hover en enlace de la barra",
+      "donde": "nav de la cabecera, enlace 'Programmes' con scroll a 0",
+      "detalle": "cada enlace es a.group.relative.block.py-2 con un span de 2 px absoluto (inset-x-0 bottom-1) en bg-current, scale-x 0 y origin-right, que pasa a scale-x-100 con origen izquierdo en group-hover, transición de 0.5 s cubic-bezier(.16,1,.3,1). Con Input.dispatchMouseEvent mouseMoved el :hover se marca (matches(':hover') = true) pero el span se queda en 'scale: 0 1' y el color en #fff: en este Chromium headless matchMedia('(hover: hover)') devuelve false, así que las reglas tras @media (hover:hover) no se aplican. Efecto declarado y no medido en pantalla."
+    },
+    {
+      "tipo": "hover en el botón de la cabecera",
+      "donde": "píldora 'Book a Trial' de 120x44 px en (1267,14)",
+      "detalle": "transición declarada 'translate, scale, background-color, color' a 0.5 s; el :hover se marca pero fondo (rgb(255,255,255)), color (rgb(17,17,17)), radio de píldora y caja de 120x44 px no cambian en la lectura, por la misma ausencia de (hover:hover). No medido el valor final."
+    },
+    {
+      "tipo": "hover en tarjeta de precio",
+      "donde": "sección PIN ON A NUMBER, tarjeta central de 389x472 px",
+      "detalle": "en reposo la tarjeta va girada: matrix(0.99961, -0.0279216, 0.0279216, 0.99961, 0, 0.645274), es decir -1.6°; con el ratón encima pasa a matrix(1, 0, 0, 1, 0, -8): se endereza y sube 8 px. La transición computada es 'all 0s', así que el cambio es instantáneo, sin easing. La tarjeta tiene fondo #fbfbf9, radio 3 px y sombra 0 22px 34px -14px rgba(50,10,0,.5)."
+    },
+    {
+      "tipo": "clic en el acordeón de preguntas",
+      "donde": "sección QUESTIONS, cinco filas de 764x96 px",
+      "detalle": "la primera fila viene abierta (aria-expanded=true). Clic físico con mousePressed/mouseReleased sobre la segunda fila: pasa a aria-expanded=true y la primera se cierra; el documento sigue en 18659 px, así que abrir una respuesta no mueve el alto de la página."
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "viewport de 390x844, botón de 40x40 px en (330,12)",
+      "detalle": "el nav de 5 enlaces está en display none (nav.hidden.l:block) y solo quedan el logotipo, el CTA de 112x40 px y el botón. Al clicar, aria-expanded pasa de false a true y aparece un panel 'fixed inset-0 z-40 flex flex-col bg-paper px-5 pt-24 pb-8 l:hidden' de 390x844 px con PROGRAMMES, COACHES, TIMETABLE, RESULTS, PRICING y hello@heat.run; no usa role=dialog y el alto del documento no cambia (19342 px). Al volver a clicar, aria-expanded vuelve a false."
+    },
+    {
+      "tipo": "scroll como interacción",
+      "donde": "hero, RUN YOUR 40 y THE MONTHLY TIME TRIAL",
+      "detalle": "las cuatro franjas del hero se desplazan a distinto ritmo (a 300 px de scroll sus topes son -252, -210, -270 y -228 en vez de -300; a 700 px, -588, -490, -630 y -532, es decir factores de 0.84, 0.70, 0.90 y 0.76) sin transform ni translate en la propia img. En RUN YOUR 40 el cronómetro sube con el scroll: 0.17S a 5680 px, 0.89S a 5900, 1.55S a 6100 y 2.21S a 6300. En el time trial el panel sticky se queda fijo de 12300 a 12800 px (rect.y 0) y luego se va con la sección (y -127 a 13300, -627 a 13800, -827 a 14000)."
+    },
+    {
+      "tipo": "hover y arrastre del carrusel de Programmes",
+      "donde": "track 'flex w-max gap-3 active:cursor-grabbing' de 1334 px en un contenedor overflow-x hidden",
+      "detalle": "a 1440 px las cuatro tarjetas de 325 px más los huecos caben justo (1334 px), así que no hay desbordamiento y el contenedor no scrollea (scrollLeft 0). El cursor de arrastre (active:cursor-grabbing) está declarado y en móvil las tarjetas son 78vw, pero el hover de la tarjeta y el arrastre no se resolvieron en dos intentos: no medido."
+    },
+    {
+      "tipo": "sin interacción medida",
+      "donde": "timetable y notas",
+      "detalle": "los filtros 'All / Track / Gym' y los siete chips de día de THIS WEEK son botones de 44 px y las tarjetas de Sprint Notes son enlaces, pero no se clicaron ni se midió su hover: no medido."
+    }
+  ],
+  "navegacion": {
+    "posicion": "fixed, top 0, z-50, 72 px de alto y ancho completo con gutter de 52.96 px; a 390x844 baja a 64 px",
+    "alCargar": "transparente sobre el hero: background-color rgba(0,0,0,0), texto blanco #fff, sin box-shadow y sin backdrop-filter; dentro, la rejilla 'gutter grid h-16 grid-cols-[1fr_auto]' deja el logotipo a la izquierda (90x32 px) y el nav centrado con la píldora 'Book a Trial' de 120x44 px a la derecha",
+    "alDeslizar": "desde unos 64 px el fondo pasa a #fff y el color a #111 (medido: transparente hasta 32 px, blanco puro a 64 px) y al subir aparece un filete inferior de 1 px en #e5e5e5 (box-shadow rgb(229,229,229) 0px 1px 0px). Al bajar se esconde con translate '0px -100%' y rect.y -72; al subir vuelve a translate '0px' y rect.y 0, con transición de 0.5 s en cubic-bezier(.16,1,.3,1).",
+    "seccionActiva": "sin estado activo medido: los cinco enlaces (Programmes, Coaches, Timetable, Results, Pricing) no llevan aria-current ni cambian de color entre 0, 200, 800, 3000, 9000, 15000 y 17500 px de scroll",
+    "hover": "subrayado de 2 px que crece de derecha a izquierda (scale-x 0 → 1, origen derecha → izquierda, 0.5 s cubic-bezier(.16,1,.3,1)); en este headless no se aplicó porque matchMedia('(hover:hover)') es false, así que el subrayado quedó en scale 0 1 y el color no cambió: declarado, no medido en pantalla",
+    "movil": "a 390x844 el nav de enlaces está en display none y quedan el logotipo, el CTA de 112x40 px y un botón de 40x40 px en (330,12); al clicar, aria-expanded pasa a true y se abre un panel fixed inset-0 z-40 bg-paper de 390x844 px con PROGRAMMES, COACHES, TIMETABLE, RESULTS, PRICING en mayúsculas y hello@heat.run; no hay role=dialog y el documento sigue en 19342 px",
+    "cta": "'Book a Trial' en píldora de 120x44 px (15 px, 600, padding 0 20 px, radio de píldora), fondo blanco y texto #111 sobre el hero; en móvil el mismo botón mide 112x40 px",
+    "alturaPx": 72,
+    "fondo": "transparente a 0 px; #ffffff con filete inferior de 1 px #e5e5e5 desde 64 px, sin box-shadow propio más allá de ese filete y sin backdrop-filter en ningún estado",
+    "ancho": "1440 px de viewport con gutter de 52.96 px a cada lado (var(--gutter) = clamp(1.25rem, .25rem + 3.4vw, 4rem)), contenido en una rejilla de 1fr_auto"
+  },
+  "secciones": [
+    {
+      "nombre": "hero de cuatro franjas",
+      "alturaPx": 900,
+      "fondo": "cuatro fotos a sangre de 360x900 px (1440/4) sobre #111, con textura de degradado al pie y arriba",
+      "contenido": "cuatro marcas de hora de 13 px al pie de cada franja (06:40 Warm-Up, 06:55 Activation, 07:30 Reset, 07:45 Reach, a 16 px del borde izquierdo de su franja), titular de 136 px con line-height 116.96 px en (53,487) de 1334x117 px, subtítulo de 20 px/29 px y 459 px de ancho, y dos píldoras de 44 px alineadas al pie",
+      "medios": "4 imágenes de 360x900 px (naturales 359x539, 359x449, 359x539 y 359x435) con object-fit cover y recortes 28% 40%, 50% 25%, 50% 35% y 62% 40%; 0 svg",
+      "comportamiento": "cada franja se retrasa a un ritmo distinto con el scroll (0.84, 0.70, 0.90 y 0.76 del desplazamiento) sin transform en la imagen; el titular entra palabra por palabra (line-up, 950 ms) y cada foto con frame-up 1250 ms y frame-settle 1800 ms de scale 1.22 a 1",
+      "interaccion": "sin interacción propia: el hero solo lleva dos CTA y la barra fija encima",
+      "textos": "SPEED IS A SKILL / Sprint, strength and power coaching for adults. Mornings on the track, evenings in the gym. / Book a Trial · See Programmes",
+      "porQueFunciona": "Cuatro franjas de 360x900 px a sangre con recortes distintos (28 % 40 %, 50 % 25 %, 50 % 35 %, 62 % 40 %) y una marca de hora al pie de cada una: el hero no muestra el gimnasio, muestra el horario, y ese gesto ordena la primera pantalla. El titular de 136 px en Big Shoulders 900 con line-height 0.86 ocupa 1334 px y no deja dudas de jerarquía. Receta: mostrar el horario en vez del gimnasio."
+    },
+    {
+      "nombre": "marquesina de oferta",
+      "alturaPx": 96,
+      "fondo": "#111111 con texto blanco",
+      "contenido": "titular corrido de 64 px en mayúsculas separado por trazos oblicuos de 48x29 px (span de 0.6em x 0.45em, -skew-x-18deg y relleno repeating-linear-gradient)",
+      "medios": "nada: 0 img, 0 svg, 0 canvas",
+      "comportamiento": "track .flex.w-max de 4935 px con dos copias del texto que se desplaza en bucle a ~75 px/s; no es una animación CSS sino una matriz de traslación escrita por JS",
+      "interaccion": "ninguna: la banda no responde al ratón",
+      "textos": "FIRST SESSION FREE /// TIMED 40M /// EASTWAY TRACK /// 05:45 /// START SMALL GROUPS",
+      "porQueFunciona": "La marquesina mide 96 px de banda negra con el titular repetido a 64 px y trazos oblicuos de 48x29 px inclinados -18°: la oferta se convierte en eslogan de pista y separa el hero del contenido sin añadir un bloque más. Corre a unos 75 px/s en bucle, velocidad que deja leer las palabras enteras sin que la banda se sienta pegada. Receta: convertir la oferta en eslogan de pista."
+    },
+    {
+      "nombre": "Two Places to Train (lugares)",
+      "alturaPx": 1168,
+      "fondo": "#ffffff con 179.2 px de aire arriba",
+      "contenido": "h2 de 24 px/36 px en Archivo 600, dos tarjetas a sangre con video, h3 de 60 px/51.6 px en Big Shoulders 900 mayúsculas, píldoras de 44 px ('Morning Track' 138x44 y 'Evening Gym' 132x44) y pies de 16 px con horario",
+      "medios": "2 videos de 661x925 px: start-feet.mp4 (1280x720, 6 s) y gym-floor.mp4 (1280x674, 6 s), ambos con póster webp; 0 img",
+      "comportamiento": "los dos videos se reproducen en bucle y sin sonido solo mientras están en pantalla (paused al salir del viewport); las tarjetas entran con frame-up y frame-settle",
+      "interaccion": "los botones de píldora son enlaces; no se midió su hover",
+      "textos": "START BEFORE THE CITY DOES (Mon to Sat, 05:45) · STRENGTH THAT SHOWS UP (Mon to Thu, 18:30) / Morning Track · Evening Gym",
+      "porQueFunciona": "Dos tarjetas de 4:5 de 654x817 px con vídeo de 6 s en bucle y silencio, más un h3 de 60 px sobre la imagen: el tamaño del retrato vertical da más peso a la sede que a cualquier titular de la página. Los pies de 16 px con horario resuelven la duda práctica, y el aire de 179.2 px arriba separa sin cortar. Receta: retrato vertical para dar peso a la sede."
+    },
+    {
+      "nombre": "THE METHOD",
+      "alturaPx": 977,
+      "fondo": "#ffffff, rejilla 5fr/7fr con gutter de 52.96 px",
+      "contenido": "h2 de 112 px/96.32 px mayúsculas, entradilla de 20 px/29 px en tinta al 75%, cinco fases numeradas (01 ACCELERATION, 02 TOP SPEED, 03 STRENGTH, 04 PLYOMETRICS, 05 RECOVERY) en h3 de 16 px con filete y párrafo de 16 px de 346 px de ancho",
+      "medios": "1 video de 314x259 px (lanes-feet.mp4); 0 img y 0 svg",
+      "comportamiento": "estático: las cinco filas no se pliegan ni responden al scroll",
+      "interaccion": "ninguna medida",
+      "textos": "THE METHOD / Five things make a sprinter. Every Heat session trains at least two of them, in this order.",
+      "porQueFunciona": "Rejilla 5fr/7fr con el h2 a 112 px a la izquierda y cinco fases de 89 px separadas por filete a la derecha: el reparto deja el titular en su columna y usa la otra para la enumeración, así que la lectura es secuencial y no comparativa. Cada fase se queda en 16 px y la sección se apoya en el filete de 1 px #e5e5e5 para no necesitar tarjetas. Receta: reparto en dos columnas para leer en secuencia."
+    },
+    {
+      "nombre": "FIND YOUR LANE",
+      "alturaPx": 883,
+      "fondo": "#ffffff con gutter de 52.96 px",
+      "contenido": "h2 de 112 px, entradilla de 20 px, foto grande y un único CTA de 491x48 px en píldora de tinta con texto blanco, más una línea de 15 px en gris #6b6b6d",
+      "medios": "1 foto de 1334x704 px (natural 1440x649, object-position 30% 70%, sin alt); 0 svg",
+      "comportamiento": "estático",
+      "interaccion": "el CTA de 491x48 px no se midió en hover",
+      "textos": "FIND YOUR LANE / Two questions and we'll point you to a programme. Your trial session confirms it with a real timed 40. / Book a Trial in Lane 2",
+      "porQueFunciona": "Un h2 de 112 px, una foto de 1334x704 px recortada al 30 % 70 % y un solo CTA de 491x48 px: la sección apuesta todo a una decisión y el ancho del botón es el mayor de la página, proporcional al peso de la foto. La línea de 15 px en #6b6b6d es la única concesión a la duda; el resto es una sola instrucción. Receta: apostar todo a una decisión y engordar el botón."
+    },
+    {
+      "nombre": "Programmes (carrusel de tarjetas)",
+      "alturaPx": 678,
+      "fondo": "#ffffff",
+      "contenido": "h2 de 24 px en Archivo 600, cuatro tarjetas de 325x423 px con h3 de 16 px, precio de 16 px ($160, $240, $240, $320), carril ('Lane 1' a 'Lane 4') y la etiqueta 'Most Picked' sobre la segunda",
+      "medios": "4 img de 325x350 px y 4 videos de 325x350 px (los videos con preload none: solo póster)",
+      "comportamiento": "el track es 'flex w-max gap-3 active:cursor-grabbing' de 1334 px dentro de un contenedor overflow-x hidden; a 1440 px no desborda (1334 < 1440 - 2x53, así que scrollLeft se queda en 0) y en móvil las tarjetas son 78vw",
+      "interaccion": "hover de tarjeta y arrastre del track: no medido (dos intentos sin lectura válida)",
+      "textos": "First Strides · Beginners, 8 weeks · $160 · Lane 1 / Speed Foundations · Returning athletes, 12 weeks · $240 · Lane 2 (Most Picked) / Power and Strength · Gym based, 12 weeks · $240 · Lane 3 / Race Ready · Masters racers, 16 weeks · $320 · Lane 4",
+      "porQueFunciona": "Cuatro tarjetas de 325x423 px con precio de 16 px, carril y etiqueta «Most Picked» sobre la segunda: el precio aparece al mismo tamaño que el programa, así que la comparación es inmediata y no se esconde. A 1440 px las cuatro suman 1334 px y no desbordan, de modo que el carrusel solo actúa en móvil, con tarjetas a 78vw. Receta: poner el precio al mismo tamaño que el programa."
+    },
+    {
+      "nombre": "HOW IT WORKS",
+      "alturaPx": 801,
+      "fondo": "transparente sobre el blanco del documento (es un div, no una sección)",
+      "contenido": "h2 de 112 px, entradilla de 20 px al 75% y cuatro pasos con h3 de 46 px/41.4 px (BOOK A FREE TRIAL, RUN YOUR TIMED 40, GET YOUR LANE, RETIME EVERY MONTH) más un párrafo de 16 px de 272 px cada uno",
+      "medios": "nada: 0 img, 0 svg, 0 canvas",
+      "comportamiento": "estático, sin sticky ni revelados propios más allá de 'enter'",
+      "interaccion": "ninguna medida",
+      "textos": "HOW IT WORKS / Four steps from your first session to your first personal best, and a stopwatch at every one.",
+      "porQueFunciona": "Cuatro pasos con h3 de 46 px y párrafos de 16 px en 272 px de ancho, sobre 801 px sin fondo propio: la sección es la más seca de la página y funciona porque el h2 de 112 px le da entrada y los cuatro rótulos se leen en vertical sin imágenes que distraigan. Es el contrapunto necesario a un hero que ya gastó toda la espectacularidad. Receta: contrapunto seco al hero espectacular."
+    },
+    {
+      "nombre": "RUN YOUR 40 (escenario sticky con cronómetro y canvas)",
+      "alturaPx": 2610,
+      "fondo": "#111111; la sección mide 260svh (290svh en escritorio) y dentro va un panel sticky de 900 px",
+      "contenido": "h2 de 112 px, entradilla de 20 px al 80%, el cronómetro de 148.8 px/119.04 px que sube con el scroll y el lienzo del corredor de 405x720 px sobre un bloque #a4463a de 45svh de ancho",
+      "medios": "1 canvas de 405x720 px con role=img y aria-label 'A sprinter pushing out of a crouch and running straight at the camera', pintado de verdad (alfa no nulo) y repintado en cada tramo de scroll; 1 video oculto de 0x0",
+      "comportamiento": "el panel se queda fijo 900 px mientras dura el recorrido y el cronómetro pasa de 0.00S a 4.83S (≈0.0033 s por píxel de scroll); cada fotograma del canvas cambia con el scroll",
+      "interaccion": "no hay clic: toda la escena la mueve el scroll",
+      "textos": "RUN YOUR 40 / Every Heat programme starts here: a coach, a clean start and a laser at forty metres. This is what it looks like from the finish.",
+      "porQueFunciona": "El bloque se monta en 2610 px de sección con panel sticky de 900: el cronómetro de 148.8 px sube de 0.00S a 4.83S con el scroll —unos 0.0033 s por píxel— y el canvas de 405x720 px repinta un fotograma distinto en cada paso. Es la mejor idea de la página: convierte el scroll en una carrera y el dato en experiencia, sin un solo vídeo de fondo. Receta: convertir el scroll en una carrera."
+    },
+    {
+      "nombre": "resultados 0.41 (cuenta de la marca)",
+      "alturaPx": 1155,
+      "fondo": "#111111 con 179.2 px de aire abajo",
+      "contenido": "el número −0.41 en 308.8 px/247.04 px (clamp(9rem,4rem+17vw,20rem)) de 1334x309 px, h2 de 68 px/58.48 px, dos marcas secundarias de 52 px (−0.36 de Tom Reyes, 41, y −0.31 de Priya Nair, 29), párrafo de 16 px y CTA de 167x44 px",
+      "medios": "nada de imagen: los dígitos son texto con tiras 0-9 en HTML",
+      "comportamiento": "estático en las tres lecturas: el contenedor de las tiras lleva transform none a 8150, 8300, 8400, 8600 y 8700 px, así que el número no rueda con el scroll",
+      "interaccion": "el CTA blanco de 167x44 px no se midió en hover",
+      "textos": "SECONDS OFF IN TWELVE WEEKS / Ama Owusu hadn't sprinted since school. Twelve weeks of First Strides took 0.41 seconds off her forty. / Read Their Stories",
+      "porQueFunciona": "El número −0.41 a 308.8 px con line-height 247 px sobre negro es la cifra más grande del sitio y el único caso donde el tamaño se justifica solo: es el resultado del cliente, no una decoración. Las dos marcas secundarias a 52 px y el CTA de 167x44 px evitan que el bloque se quede en alarde; aun así, las tiras de dígitos no ruedan con el scroll. Receta: el resultado del cliente como cifra más grande. Defecto: las tiras de dígitos no ruedan con el scroll."
+    },
+    {
+      "nombre": "What Members Say",
+      "alturaPx": 579,
+      "fondo": "#ffffff con 179.2 px arriba",
+      "contenido": "h2 de 16 px en Archivo, nota 4.9 junto a cinco estrellas, '212 Google reviews', '96% renew after their first programme' y una cita entre comillas con dos controles circulares de 48x48 px en #f5f5f5",
+      "medios": "2 svg (estrellas y comillas); 0 img",
+      "comportamiento": "estático: los dos controles son botones de 48 px y no se midió su clic",
+      "interaccion": "no medida",
+      "textos": "What Members Say / 4.9 · 212 Google reviews · 96% renew after their first programme",
+      "porQueFunciona": "Una nota 4.9 con cinco estrellas, 212 reseñas de Google y un 96 % de renovación alineados antes que la cita: la sección pone el dato delante del testimonio y eso la hace más creíble que un carrusel de nombres. A 579 px y con un h2 de solo 16 px, el bloque se lee como nota al pie y no como prueba principal. Receta: poner el dato delante del testimonio. Defecto: el bloque se lee como nota al pie y no como prueba principal."
+    },
+    {
+      "nombre": "COACHED BY SPRINTERS",
+      "alturaPx": 1052,
+      "fondo": "#ffffff con 179.2 px arriba",
+      "contenido": "h2 de 112 px, entradilla de 20 px, cuatro retratos en una sola fila (672x717 + 3x336x717, proporción 2:1:1:1) con h3 de 52 px/44.72 px (DAMI ADEYEMI, NOOR HADDAD, JAY OKOYE, SARA LIND) y un botón de bio de 40x40 px sobre cada foto, en blanco al 90%",
+      "medios": "4 img (naturales 672x1007, 336x419, 336x503 y 336x268) con degradado lineal inferior de negro al 80% y recortes 50% 25%, 55% 25%, 45% 35% y 55% 40%",
+      "comportamiento": "estático; las fotos entran con frame-up y frame-settle (medido a mitad: 820x874 px de caja visible en vez de 672x717)",
+      "interaccion": "botones de bio de 40x40 px: no medidos",
+      "textos": "COACHED BY SPRINTERS / Six coaches, every one a former track athlete. You keep the same two for your whole programme.",
+      "porQueFunciona": "Cuatro retratos en una sola fila con proporción 2:1:1:1 —672x717 px y tres de 336x717 px— con degradado inferior de negro al 80 % y nombre a 52 px: el retrato doble da jerarquía de líder dentro de una cuadrícula plana. Los botones de bio de 40x40 px son demasiado pequeños para el tamaño de las fotos que acompañan. Receta: retrato doble para dar jerarquía de líder. Defecto: los botones de bio son demasiado pequeños."
+    },
+    {
+      "nombre": "THIS WEEK (horario)",
+      "alturaPx": 834,
+      "fondo": "#ffffff con 179.2 px arriba y gutter de 52.96 px",
+      "contenido": "h2 de 112 px, filtros 'All / Track / Gym' de 44 px, siete chips de día (Mon 17 a Sat 22) de 44 px y cinco filas de clase con hora, nombre (05:45 ACCELERATION), sede, entrenador, '3 of 8 spots left' y botón 'Book' de 69x40 px o 'Waitlist' de 83x40 px",
+      "medios": "nada: 0 img, 0 svg",
+      "comportamiento": "estático: la tabla no se filtra sola ni se anima",
+      "interaccion": "filtros y botones de reserva: no medidos",
+      "textos": "THIS WEEK / All · Track · Gym · Mon 17 … Sat 22 / Book · Waitlist",
+      "porQueFunciona": "Tabla de cinco filas con columnas 5.5rem / 1fr / auto, filtros de 44 px y siete chips de día: es el bloque más utilitario de la página y está resuelto con filetes de 1 px #e5e5e5 en lugar de tarjetas, así que 834 px no pesan. El «3 of 8 spots left» junto a cada botón aporta la escasez que el resto de la web no necesita. Receta: filetes en lugar de tarjetas para que no pese."
+    },
+    {
+      "nombre": "THE MONTHLY TIME TRIAL (sticky con video y cuenta atrás)",
+      "alturaPx": 2340,
+      "fondo": "video a sangre dentro de un panel sticky de 900 px, con degradado lineal a la derecha de negro al 35% → 75% → 90%",
+      "contenido": "kicker de 15 px ('Saturday, December 26, Eastway Track'), h2 de 95.36 px/82.01 px en 736 px de ancho, cuenta atrás con días, horas, minutos y segundos en columnas de dígitos, párrafo de 16 px y CTA de 133x44 px ('Enter for Free')",
+      "medios": "2 videos set-start.mp4 (uno de 1440x900 px reproduciéndose y otro oculto de 0x0); 0 img",
+      "comportamiento": "el panel sticky se queda fijo entre ~12300 y ~13300 px y luego lo arrastra la sección (rect.y 0 → -127 → -627 → -827); la cuenta atrás rueda con temporizador: la columna de unidades pasa de translateY -7.77 px a -58.43 y -65.26 en lecturas separadas ~1.1 s",
+      "interaccion": "el CTA de 133x44 px no se midió en hover",
+      "textos": "Saturday, December 26, Eastway Track / THE MONTHLY TIME TRIAL / Open to everyone, members or not. Four heats, electronic timing and a results board by lunch. / Enter for Free",
+      "porQueFunciona": "La contrarreloj ocupa 2340 px con panel sticky de 900 que aguanta fijo entre 12300 y 13300 px de scroll, vídeo de fondo reproduciéndose y cuenta atrás con columnas de dígitos que ruedan cada segundo. El degradado de negro al 35-90 % a la derecha protege el h2 de 95.36 px; el recurso repite el del hero, y esa repetición ya se nota. Receta: cuenta atrás y vídeo para sostener el bloque. Defecto: repite el recurso del hero y ya se nota."
+    },
+    {
+      "nombre": "PIN ON A NUMBER (precios en rojo ladrillo)",
+      "alturaPx": 1492,
+      "fondo": "#a4463a con grano SVG (feTurbulence) y texto blanco; ocupa el alto de una pantalla y media",
+      "contenido": "h2 de 136 px/116.96 px, entradilla de 16 px, tres tarjetas de 376 px de ancho con h3 de 34 px (DROP-IN Any session · UNLIMITED Most picked · ONE TO ONE With Dami o Noor), precio de 152 px ($25 por sesión, $189 al mes, $95) con tiras de dígitos, pies de 15 px y tres CTA de píldora (329x57, 328x48 y 328x51), más tres píldoras de texto ('What's Included' 151x44, 'How It Works' 130x44, 'Cancelling' 114x44)",
+      "medios": "nada de foto: 0 img y 0 svg; el grano es un SVG en línea de feTurbulence mezclado en multiply",
+      "comportamiento": "las tarjetas de 376x489 px van sobre #fbfbf9 con radio 3 px y sombra 0 22px 34px -14px rgba(50,10,0,.5); la central está girada -1.6° y otra lleva translate 0 -18 px; al pasar el ratón la tarjeta se endereza y sube 8 px sin transición",
+      "interaccion": "hover medido en la tarjeta central (giro y elevación de 8 px); los tres CTA no se midieron",
+      "textos": "PIN ON A NUMBER / No joining fee and no contract. Every plan starts with a free trial and a timed 40. / DROP-IN $25 per session · UNLIMITED $189 per month · ONE TO ONE $95 / Book a Session · Start Unlimited · Book a Coach",
+      "porQueFunciona": "Los precios ocupan 1492 px en #a4463a con grano feTurbulence en multiply, h2 de 136 px y precios de 152 px: el rojo ladrillo es el único cambio de temperatura de la página y marca la sección donde se paga. Las tarjetas de 376 px van giradas -1.6° con sombra densa, pero el hover que las endereza no tiene transición y salta de golpe. Receta: único cambio de temperatura como marca de pago. Defecto: el hover que endereza salta de golpe."
+    },
+    {
+      "nombre": "Sprint Notes",
+      "alturaPx": 685,
+      "fondo": "#ffffff con 179.2 px arriba",
+      "contenido": "h2 de 24 px en Archivo, tres tarjetas con imagen de 437x360 px, etiqueta de 15 px ('Technique, 4 min read' y similares), h3 de 22 px/27.5 px y filete de tinta, más CTA de 144x44 px 'Get Every Note'",
+      "medios": "3 img (naturales 475x267, 475x475 y 475x712) con recorte 50% 50%",
+      "comportamiento": "estático",
+      "interaccion": "no medida (las tarjetas son enlaces)",
+      "textos": "Sprint Notes / Technique, 4 min read: Why Your First Three Steps Matter More Than Your Top Speed · Strength, 6 min read: The Three Lifts Every Sprinter Over 35 Should Be Doing · Recovery, 3 min read: What to Do the Day After a Time Trial / Get Every Note",
+      "porQueFunciona": "Tres tarjetas con imagen de 437x360 px, etiqueta de 15 px con categoría y minutos de lectura, y un h2 de solo 24 px en Archivo: el bloque baja deliberadamente el tono después del rojo de precios y funciona como prueba de criterio, aunque su tamaño lo deja en el escalón más débil de la página. Receta: bajar el tono después del rojo. Defecto: su tamaño lo deja en el escalón más débil."
+    },
+    {
+      "nombre": "QUESTIONS (acordeón)",
+      "alturaPx": 916,
+      "fondo": "#ffffff, rejilla 5fr/7fr con gutter de 52.96 px",
+      "contenido": "h2 de 112 px, entradilla de 20 px, CTA de 192x44 px ('Message the Coaches') y cinco filas de 764x96 px con preguntas en h3 de 16 px; la primera viene abierta y su respuesta es un párrafo de 16 px",
+      "medios": "nada: 0 img, 0 svg",
+      "comportamiento": "la columna de la izquierda es sticky (top 112 px, 238 px de alto) mientras dura el acordeón; abrir otra fila cierra la anterior y no cambia el alto del documento (18659 px antes y después)",
+      "interaccion": "clic físico en la segunda fila: aria-expanded pasa de false a true y la primera se cierra",
+      "textos": "QUESTIONS / Anything else, message the coaches. We reply within a day. / I haven't run in years. Is that a problem? · What should I bring to my trial? · Do I need spikes? · What happens if it rains? · Can I pause my membership? / Message the Coaches",
+      "porQueFunciona": "Rejilla 5fr/7fr con columna izquierda sticky de 238 px y cinco filas de 764x96 px, la primera abierta: la asimetría deja el titular grande a la izquierda y las respuestas a la derecha sin que el bloque crezca al abrir. Abrir una fila cierra la anterior y el documento sigue en 18659 px, así que la lectura nunca se descoloca. Receta: asimetría con titular fijo y respuestas a la derecha."
+    },
+    {
+      "nombre": "pie (SEE YOU AT THE LINE)",
+      "alturaPx": 1493,
+      "fondo": "#111111 con texto blanco y la imagen del logotipo a sangre",
+      "contenido": "h2 de 136 px/116.96 px 'SEE YOU AT THE LINE', línea de 20 px 'First session free. Bring trainers, we'll bring the clock.', CTA de 120x44 px y bloque de boletín con h3 de 46 px/41.4 px 'GET THE MONTHLY SPLITS'",
+      "medios": "1 imagen de 1440x693 px a sangre (natural 1440x1918, recorte 70% 40%): el logotipo gigante; 0 svg",
+      "comportamiento": "estático; entra con los revelados generales de carga",
+      "interaccion": "el CTA y el campo de correo no se midieron",
+      "textos": "SEE YOU AT THE LINE / First session free. Bring trainers, we'll bring the clock. / Book a Trial / GET THE MONTHLY SPLITS — Results, new sessions and one sprint tip, once a month.",
+      "porQueFunciona": "H2 de 136 px «SEE YOU AT THE LINE» sobre negro, línea de 20 px y el logotipo gigante de 1440x693 px a sangre recortado al 70 % 40 %: el cierre repite el tamaño del hero y termina con la marca en lugar de con un listado. El boletín con h3 de 46 px queda subordinado a esa firma, que es lo que se recuerda. Receta: cerrar con la marca a sangre y no con enlaces."
+    }
+  ]
+}

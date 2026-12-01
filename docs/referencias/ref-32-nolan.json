@@ -1,0 +1,234 @@
+{
+  "slug": "nolan",
+  "url": "https://nolan-fluid-demo-es.squarespace.com/",
+  "capturada": true,
+  "valoresMedidos": "Medido en vivo el 30-nov-2026 en Chromium headless 1255 por CDP (WebSocket de Node, sin Playwright) sobre la URL real de la demo: https://nolan-fluid-demo-es.squarespace.com/. El escaparate es.squarespace.com/plantillas/nolan-fluid-demo-es solo muestra un iframe, así que se midió el dominio de la demo. Escritorio 1440×900: scrollHeight 5.174 px. Móvil 390×844: 4.240 px. Siete secciones en los dos anchos. Badge de Squarespace excluido de todas las medidas y de todas las capturas: <a> fixed, z-index 2000, 281×76 px en (1148, 813), fondo #0e0e0e, texto «Crea un sitio como este / Prueba gratuita. Acceso instantáneo.»; se midió su caja, se anotó y se ocultó con una hoja inyectada antes de medir. Scripts en /tmp/nolan1.mjs … /tmp/nolan10.mjs; salidas crudas en /tmp/nolan-med/ (resumen, secciones, textos, tipografia, color, nav, mov, medios, defensas, interaccion, reticula, peso, menu, movil). Peso real por eventos Network de CDP (encodedDataLength), no por Resource Timing (que devuelve 0 en recursos de otro origen). Capturas solo de viewport: 10 de escritorio a 1440×900 y 12 de móvil a 390×844, ninguna de más de 900 px de alto y sin captureBeyondViewport. El hover NO se pudo medir en vivo: en headless matchMedia('(hover:hover)') da false y no se puede forzar; además ninguna hoja propia del sitio expone reglas :hover legibles (0 encontradas; las 71 hojas son de CDN y están bloqueadas por CORS). Todo lo demás (clic, toque, scroll, teclado, emulación de prefers-reduced-motion) sí se probó en vivo.",
+  "tipoDePagina": "una sola página de agencia de producto digital («Nolan & Co»), plantilla de Squarespace 7.1 con editor Fluid Engine, versión española de la demo. Mide 5.174 px de escritorio y 4.240 px de móvil en siete secciones, con cabecera fixed que se esconde a los 20 px de scroll. No es tienda ni portafolio de imágenes: es una tarjeta de presentación de agencia con un caso de estudio, una fila de logotipos de clientes y un cierre de contacto. Cero vídeo, cero carrusel, cero formulario en la portada y cero animación al hacer scroll.",
+  "funcion": {
+    "informar": "medio: un manifiesto de tres líneas en el héroe, un bloque de presentación con imagen grande, un caso de estudio con captura y una fila de clientes.",
+    "captar": "fuerte y mínimo: un solo cierre con H1 de 67,84 px y un botón «Contáctanos» que lleva a /contact (página con 6 campos medidos).",
+    "mostrar": "medio: un único caso destacado (captura de 671×430 px) y tres logotipos de 330×109 px; no hay galería ni rejilla de proyectos en la portada.",
+    "vender": "nula: no hay precios, ni carrito, ni suscripción. La venta es la reunión, no un producto."
+  },
+  "textos": {
+    "titular": "Nolan & Co es una agencia de productos digitales que se especializa en estrategia y diseño.",
+    "gancho": "H1 de 67,84 px en tres líneas (1.069×251 px) que empieza a 378 px del borde superior: la marca y el servicio en la misma frase, sin cifras, sin promesa y sin verbo de acción.",
+    "ctas": [
+      "Nuestros servicios (273×69 px, /our-services) — segunda sección, bajo el bloque de relleno",
+      "Mira nuestro trabajo (330×29 px, /our-work) — sección de clientes; 40 px más bajo que los demás botones",
+      "Ver el caso de estudio (330×69 px, /our-work/crosby-website) — sección de trabajos destacados",
+      "Contáctanos (216×69 px, /contact) — cierre; pulsado en vivo y verificado: lleva a /contact",
+      "Saltar al contenido (211×63 px, #page) — enlace de accesibilidad, colocado en x=−14.272 px hasta que recibe foco"
+    ],
+    "pruebaSocial": "«Con quién hemos trabajado.» con tres logotipos de clientes de 330×109 px en x=157, 555 y 953 px (no son nombres legibles: son imágenes, y las tres van sin alt).",
+    "cierre": "«Nos encantaría colaborar contigo.» en H1 de 67,84 px centrado y un único botón «Contáctanos». Pie con cuatro enlaces grandes subrayados y «Hecho con Squarespace»."
+  },
+  "sectores": [
+    "despacho",
+    "servicios"
+  ],
+  "sectoresMotivo": "Agencia de producto digital que vende estrategia y diseño a otras empresas: la estructura es la de un estudio (manifiesto, caso de estudio, clientes, contacto), no la de una tienda. Se asigna «despacho» por ser estudio/consultora y «servicios» porque el objetivo es que el visitante pida una reunión; el sector del cliente final no aparece en ningún texto de la portada.",
+  "composicion": {
+    "secciones": [
+      "Héroe: 643 px, fondo #000000, H1 de 67,84 px en tres líneas a x=43 (1.069×251 px) que arranca a 378 px; cabecera fija y transparente encima.",
+      "Presentación: 1.302 px, #000000; foto de estudio de 1.354×751 px a sangre con 43 px de margen (x=43, desde y=738) y, debajo, texto de relleno Lorem ipsum en H4 de 26,368 px en columna de 614 px y botón «Nuestros servicios» de 273×69 px.",
+      "Clientes: 594 px, #f5f5f4; H2 de 47,104 px en columna de 671 px (x=384) y botón negro «Mira nuestro trabajo» de 330×29 px.",
+      "Trabajos destacados: 999 px, #000000 con fotografía de fondo de 1.440×999 px y velo rgba(0,0,0,0,5); H3 de 36,736 px centrado, captura del caso de 671×430 px, párrafo de 558 px y botón blanco de 330×69 px.",
+      "Con quién hemos trabajado: 594 px, #f5f5f4; H2 de 47,104 px en 1.012 px (x=214) y tres logotipos de 330×109 px en x=157, 555 y 953.",
+      "Cierre: 594 px, #000000; H1 de 67,84 px centrado en 1.012 px y botón «Contáctanos» de 216×69 px.",
+      "Pie: 448 px, #000000; cuatro enlaces-H3 de 36,736 px apilados en x=43 y «Hecho con Squarespace» en un bloque de 273 px en x=1.124."
+    ],
+    "resumen": "Siete bloques en 5.174 px con un ritmo claro: negro, negro con foto, gris claro, negro con foto de fondo, gris claro, negro y negro. Alterna sección de texto y sección de imagen, y concentra todo el color en las dos fotografías; no hay precios, ni testimonios en texto, ni formulario en la portada."
+  },
+  "reticula": {
+    "columnas": "Fluid Engine con content-width--wide: el contenido no va a sangre, pero cada bloque se coloca a mano. Franjas medidas en escritorio: héroe H1 de 1.069 px a x=43; sección de clientes y de trabajos con columna de 671 px a x=384 y párrafo interior de 558 px a x=441; fila de logotipos en tres columnas iguales de 330 px separadas 398 px (x=157, 555 y 953); cierre con 1.012 px a x=214 (centrado); pie con enlaces a x=43 y un bloque de 273 px a x=1.124.",
+    "margenPx": "43 px a cada lado en escritorio (el H1 ocupa de 43 a 1.112 px y la foto de 43 a 1.397). En móvil, 390 px: titulares, párrafos y botones a x=23 con 343 px de ancho, o sea 23 px de margen a cada lado.",
+    "medidaCh": "párrafo de caso: 558 px ÷ 9,09 px por carácter = 61 caracteres por línea (Poppins 300 de 16 px con interlineado de 28,8 px). En móvil, 343 px ÷ 11,5 = 30 caracteres por línea: por debajo del mínimo cómodo de 45, porque el cuerpo no baja de 16 px y el ancho de pantalla se queda en 343. El H1 de 67,84 px en 1.069 px da líneas de 26–28 caracteres.",
+    "densidad": "muy baja: 5.174 px con 232 caracteres de cuerpo en toda la página, incluidos los 232 del bloque de relleno. Cada sección lleva un titular y, como mucho, un párrafo y un botón."
+  },
+  "tipografia": {
+    "familias": [
+      "Titulares: acumin-pro, peso 500 (la fuente se carga: estado loaded confirmado en document.fonts). Se declara también acumin-pro 700, sin uso medido.",
+      "Cuerpo y navegación: Poppins, peso 300 a 16 px con interlineado de 28,8 px (1,8). Hay Poppins 400 y 500 declaradas y sin cargar.",
+      "Clarkson (11 px y 14 px, peso 400) aparece en dos elementos pequeños; es la fuente de la interfaz de Squarespace, no del diseño."
+    ],
+    "escala": "Escala de titulares en escritorio: 67,84 px / 83,58 px de interlineado (H1), 47,104 / 61,20 (H2), 36,736 / 48,96 (H3), 26,368 / 36,03 (H4). Ninguna medida es redonda: son 4,24 rem, 2,944 rem, 2,296 rem y 1,648 rem. En móvil baja a 46,384 / 57,15 (H1), 34,2304 / 44,47 (H2) y 28,1536 / 37,52 (H3); el cuerpo se queda igual, 16 / 28,8. Enlaces del menú móvil: 33,15 px.",
+    "contraste": "blanco #ffffff sobre negro #000000 en las cinco secciones negras, negro #000000 sobre #f5f5f4 en las dos claras y blanco sobre la foto con velo del 50 % en «Trabajos destacados». No se calculó el ratio exacto, pero el único gris medido, #767676, aparece sobre negro en un solo elemento (ratio ≈ 4,6:1)."
+  },
+  "color": {
+    "fondo": "reparto medido con getComputedStyle sobre cada .section-background: cinco secciones en rgb(0,0,0) —#000000— (héroe, presentación, trabajos destacados, cierre y pie) y dos en rgb(245,245,244) —#f5f5f4— (clientes y logotipos). El body es #000000, así que el negro es el papel real de la página y el gris claro es la excepción que marca los dos bloques de «lectura».",
+    "tinta": "blanco #ffffff en 25 elementos medidos, negro #000000 en 13, #f5f5f4 en 4 y #767676 en 1. En las secciones claras el texto pasa a negro; en las negras, a blanco. El gris #f5f5f4 se usa también como color de texto sobre negro en el pie.",
+    "acentos": "ninguno cromático: la paleta es negro, blanco y un gris cálido. El único acento es la forma —botones pastilla de radio 300 px, fondo blanco y texto negro, 69 px de alto y 34,736 px de relleno lateral— y el velo rgba(0,0,0,0,5) sobre la fotografía de fondo de «Trabajos destacados». Los tres logotipos de clientes son imágenes en blanco sobre transparente. No hay ni un color saturado en toda la página."
+  },
+  "detalle": [
+    "La página no tiene un solo píxel de color saturado: negro #000000, gris cálido #f5f5f4 y blanco. El interés lo ponen las dos fotografías (la del estudio de 1.354×751 px y la de fondo de 1.440×999 px) y el tamaño del titular.",
+    "El héroe no lleva imagen propia: termina a 643 px y la foto empieza en la sección siguiente, a 738 px, con 95 px de aire negro entre el titular y la imagen.",
+    "El bloque de presentación está escrito con texto de relleno: «Lorem ipsum dolor sit amet…» en un H4 de 26,368 px, 614 px de ancho y 232 caracteres. Es la prueba de que la plantilla no se maquetó con contenido real.",
+    "El botón «Mira nuestro trabajo» mide 330×29 px: es el mismo componente pastilla que los demás (radio 300 px), pero con la altura del texto y fondo negro, así que se lee como enlace subrayado de facto. Los otros tres miden 69 px de alto.",
+    "La fila de clientes son tres PNG de 330×109 px (natural 330×105) con object-fit cover en blanco sobre transparente; no hay nombres de clientes en texto, así que la prueba social no existe para un lector de pantalla ni para un buscador.",
+    "La sección de «Trabajos destacados» usa la fotografía como fondo dentro del .section-background (un <img> de 1.440×999 px, no una background-image de CSS) y le pone encima un velo rgba(0,0,0,0,5). Es el único sitio donde una imagen ocupa el ancho completo.",
+    "El caso de estudio se muestra como captura de pantalla de otro sitio (671×430 px) dentro de la sección, con el párrafo de 558 px debajo y el botón centrado: una maqueta dentro de la maqueta.",
+    "El pie resuelve la navegación con cuatro enlaces-H3 de 36,736 px subrayados y apilados en x=43 —Nuestro trabajo, Nuestros servicios, Compañía, Contacto—, en vez de una lista pequeña; el tamaño del enlace es el mismo que el de un H3 de sección.",
+    "La cabecera se esconde a 20 px de scroll y solo reaparece al volver al principio exacto de la página, no al subir a media página (10 alturas probadas subiendo). En 5.174 px eso deja el menú disponible solo en el primer pantallazo."
+  ],
+  "medios": {
+    "videos": "ninguno (0 elementos video en el DOM, y 0 scripts de vídeo entre los 28 cargados).",
+    "imagenes": "7 elementos img en el DOM, de los que 6 son contenido y 1 es el logotipo de 24×24 px del badge de Squarespace, excluido. Las 6 de contenido tienen alt=\"\" (vacío): 6 de 6 medidas sin texto alternativo. 5 de las 6 llevan loading=lazy y las 6 acaban cargando tras recorrer la página (7 de 7 contando el badge).",
+    "gifs": "ninguno detectado (el único image/gif es el píxel de analítica, 0,8 KB).",
+    "svg": "2 elementos svg: el logotipo del badge (24×24 px, alt=\"Squarespace\", excluido) y un icono de 0×0 px sin uso visible. El logotipo de la marca es texto, no imagen.",
+    "canvas": "0 elementos canvas: no hay efecto de imagen ni WebGL, pese a que el sitio carga image-effect-liquid.js, image-effect-parallax.js, image-effect-film-grain.js, image-effect-refracted-lines.js y image-effect-refracted-circles.js: ninguno se aplica a ninguna imagen (0 elementos con data-image-effect o clase image-effect).",
+    "carruseles": "ninguno. Las tres piezas de cliente son una fila estática en 3 columnas de 330 px; no hay deslizador ni autoplay en toda la página.",
+    "lightbox": "no hay galería ni lightbox: la captura del caso de estudio es un enlace directo a /our-work/crosby-website.",
+    "iframes": "ninguno (0 iframes en el DOM).",
+    "peso": "64 peticiones y 1.475,9 KB transferidos, medidos por eventos Network de CDP con la caché desactivada: 995,6 KB de JavaScript (851,4 + 144,2), 157,9 KB de CSS, 44,4 KB de HTML, 183,1 KB de imágenes y 94 KB de fuentes (78,9 + 15,1 KB de woff2). Los cinco archivos más pesados son common-…-min.es-419.js (252,9 KB), common-vendors…min.es-419.js (241,4 KB), la foto del estudio en webp (170,8 KB), site.css (109,8 KB) y el resto de JS del marco de Squarespace. Para una página de 5.174 px con 6 imágenes, el 67 % del peso es código de la plataforma, no diseño."
+  },
+  "interaccion": [
+    {
+      "tipo": "CTA principal del cierre",
+      "donde": "sección 6, «Contáctanos» (216×69 px, fondo blanco, radio 300 px)",
+      "detalle": "pulsado con Input.dispatchMouseEvent tras comprobar elementFromPoint (devolvía el propio <a>): navega a /contact, título «Contacto — Nolan & Co», 6 campos de formulario y 0 h1 en esa página. El primer intento con coordenadas calculadas antes de desplazar la página no navegó; repetido con la caja medida en el sitio, sí."
+    },
+    {
+      "tipo": "CTA de clientes",
+      "donde": "sección 3, «Mira nuestro trabajo» (330×29 px, fondo negro)",
+      "detalle": "pulsado en vivo: navega a /our-work, título «Nuestro trabajo — Nolan & Co», h1 «Nuestro trabajo». Los otros dos botones se midieron por href, no se pulsaron: /our-services y /our-work/crosby-website."
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "390 px, hamburguesa de 47×37 px en (343, 42)",
+      "detalle": "abierto con toque real (Input.dispatchTouchEvent): la cortina fixed de 390×844 px y fondo #000000 pasa de opacity 0 a 1 en 0,4 s con cubic-bezier(0.4, 0, 0.2, 1) —medido en 10 muestras cada 70 ms: 0,085 a 70 ms, 0,458 a 140, 0,823 a 210, 0,959 a 280, 1 a 420— y visibility lleva retardo de 0,6 s. Mientras está abierto, body pasa a overflow hidden. Cierra con un segundo toque (opacity 0, visibility hidden) y con Escape (lo mismo, y el scroll se restaura). Los 4 enlaces miden 33,15 px de alto de texto y están centrados: Nuestro trabajo, Nuestros servicios, Compañía, Contacto; pulsado el primero, navega a /our-work."
+    },
+    {
+      "tipo": "acordeón, pestañas y formularios",
+      "donde": "toda la portada",
+      "detalle": "no existen: 0 formularios, 0 campos de entrada, 0 elementos details/summary y 0 pestañas medidas en el DOM. No hay nada que desplegar salvo el menú móvil."
+    }
+  ],
+  "movimiento": {
+    "tipo": "ninguna animación ligada al scroll y ninguna de entrada: la página es estática. Cuatro muestras de getAnimations() con la página quieta (320 ms entre ellas) dan 0,0,0,0 y, desplazando cada una de las siete secciones a la vista y muestreando a 60, 200, 400 y 700 ms, también 0 animaciones en ejecución en los 28 muestreos.",
+    "videos": "ninguno.",
+    "cabecera": "fixed. En el tope mide 104 px y es transparente; a 20 px de scroll ya está colapsada a 98 px, con fondo #000000 y translateY(-98,4062 px) (matrix(1,0,0,1,0,-98.4062)), en 0,14 s. No vuelve a transparente ni reaparece al subir a media página.",
+    "animacionesCSS": "una sola durante la carga: a 1.312 ms hay 1 animación de 300 ms con easing ease sobre un bloque de imagen (animationName null: es una transición de opacidad disparada por el JS de carga). A 1.058 ms un elemento de 36 estaba por debajo de opacidad 1; a 1.565 ms ya no queda ninguna. El envoltorio .fluid-image-animation-wrapper computa transition: all 0s, o sea que el fundido no viene de una transición declarada en CSS.",
+    "keyframesDeclarados": "1 solo @keyframes en 72 hojas de estilo: fonts-loading. Desde la 32 hasta la 38 en la misma página no se ha visto ni un keyframe propio del diseño.",
+    "reducedMotion": "probado en vivo: con Emulation.setEmulatedMedia a prefers-reduced-motion: reduce y recarga, matchMedia devuelve true y el recuento de animaciones sigue siendo 0, igual que sin emular, con 0 elementos por debajo de opacidad 0,9. No hay movimiento que desactivar, así que aquí no se puede acusar a la página de ignorar la preferencia: no hay animación ninguna.",
+    "hover": "declarado, no confirmado en vivo. Además, la búsqueda de reglas :hover en las hojas accesibles devuelve 0: las 71–72 hojas del sitio son de CDN y están bloqueadas por CORS, así que ni siquiera se puede leer el CSS del hover. No se inventa.",
+    "fotogramas": "tres muestras de 300 ms por sección con la página quieta: ni opacidad ni transform cambian en ningún bloque (todos en opacity 1 y transform none antes y después). Tampoco hay carrusel ni vídeo que muestrear.",
+    "parallax": "no hay: transform none en las seis imágenes de contenido en y=0, 600, 1.200, 2.000, 2.600 y 3.200, y background-attachment scroll en las siete secciones (0 con fixed). Se cargan cinco scripts image-effect-* de Squarespace, pero ninguno se aplica.",
+    "transiciones": "duraciones medidas: 0,14 s (transform y padding de la cabecera al colapsar), 0,3 s (la de la cabecera en el tope y la de la animación de carga), 0,4 s con cubic-bezier(0.4, 0, 0.2, 1) (opacidad de la cortina del menú móvil) y 0,6 s de retardo de visibility en esa misma cortina. El envoltorio de las imágenes computa 0 s."
+  },
+  "navegacion": {
+    "posicion": "fixed (no sticky, no absolute). Elemento <header> a sangre, 1.440 px de ancho, z-index 10.",
+    "alCargar": "transparente, 104 px de alto (el .header-announcement-bar-wrapper mide 104×1.440 en x=0), sin sombra ni blur. El logotipo «Nolan & Co» y los cuatro enlaces van en blanco.",
+    "alDeslizar": "se esconde casi de inmediato: a 20 px de scroll ya mide 98 px, tiene fondo #000000 y está trasladada translateY(-98,4062 px); en 100, 600, 2.500, 2.587 (mitad) y 4.268 px (final) sigue exactamente igual, oculta. Subiendo desde 2.500 px se probaron 2.400, 2.300, 2.200, 2.000, 1.500, 1.000, 500 y 200 px: en todos sigue oculta; solo al llegar a y=0 vuelve al estado inicial (transform none, 104 px, sin fondo). No cambia de color de logo ni gana sombra ni blur en ningún punto; el cambio es de altura (104→98 px), de fondo (transparente→#000000) y de visibilidad, con transición de 0,14 s.",
+    "seccionActiva": "no marca nada: ningún enlace recibe clase de activo ni cambia de color por sección (no hay secciones con ancla propia, son todas la misma página salvo los enlaces a /our-work, /our-services, /company y /contact).",
+    "hover": "declarado, no confirmado en vivo: en headless no se puede forzar (hover:hover es false) y las hojas de CDN que llevan las reglas están bloqueadas por CORS, así que no hay nada legible que citar.",
+    "movil": "cabecera fixed de 84 px, transparente, con el logotipo «Nolan & Co» a la izquierda y una hamburguesa de doble línea de 47×37 px en (343, 42). El botón es un <button> con tabIndex 0 pero sin aria-expanded, sin aria-controls y sin aria-label (los tres medidos como null). Al tocarlo, una cortina .header-menu fixed de 390×844 px con fondo negro #000000 pasa de opacidad 0 a 1 en 0,4 s con cubic-bezier(0.4,0,0.2,1) y bloquea el scroll del body (overflow hidden). Dentro: los cuatro enlaces centrados a 33,15 px. Cierra con un segundo toque y con Escape; en los dos casos vuelve a opacidad 0 y visibility hidden, y el scroll se restaura. No hay cortina lateral ni panel que se deslice: es fundido a negro a pantalla completa.",
+    "cta": "no lleva botón propio: solo el logotipo y los cuatro enlaces de texto, en blanco sobre transparente.",
+    "alturaPx": 104,
+    "fondo": "transparente en el tope y #000000 en cuanto se hace scroll (medido en el propio <header>, no en el envoltorio, que sigue en rgba(0,0,0,0))",
+    "ancho": "a sangre (1.440 px en escritorio, 390 px en móvil)"
+  },
+  "secciones": [
+    {
+      "nombre": "Héroe",
+      "alturaPx": 643,
+      "fondo": "rgb(0,0,0) #000000, plano, sin imagen",
+      "contenido": "H1 de 67,84 px en tres líneas (1.069×251 px) a x=43 y 378 px del borde superior; debajo quedan 14 px de negro antes de que acabe la sección.",
+      "medios": "ninguno dentro de la sección; la fotografía empieza en la sección siguiente.",
+      "comportamiento": "estático: 0 animaciones al cargar y al entrar en vista; el H1 no se mueve.",
+      "interaccion": "ninguna propia; encima flota la cabecera fija con el logotipo y los cuatro enlaces.",
+      "textos": "Nolan & Co es una agencia de productos digitales que se especializa en estrategia y diseño.",
+      "porQueFunciona": "643 px de negro plano para un H1 de 67,84 px en tres líneas de 26–28 caracteres que arranca a 378 px del borde y deja 14 px de negro por debajo. Ni imagen, ni botón, ni dato: solo la marca y el oficio en la misma frase. Encima flota la cabecera fija y transparente. Receta: regalar el primer pliegue entero al titular. Defecto: 378 px de aire antes de decir nada."
+    },
+    {
+      "nombre": "Presentación (texto de relleno)",
+      "alturaPx": 1302,
+      "fondo": "rgb(0,0,0) #000000",
+      "contenido": "Foto de estudio de 1.354×751 px a x=43 desde y=738 (95 px de aire negro sobre ella), y debajo un H4 de 26,368 px en columna de 614 px con 232 caracteres de Lorem ipsum y el botón «Nuestros servicios» (273×69 px).",
+      "medios": "1 imagen (20170613S1_About-Page_Studio-white-board_024_V2.jpg, natural 1.440×810, object-fit cover) con alt vacío.",
+      "comportamiento": "sin animación de entrada medida; la imagen tiene un fundido de 300 ms al cargar que no se repite al hacer scroll.",
+      "interaccion": "botón a /our-services (href medido, no pulsado).",
+      "textos": "Lorem ipsum dolor sit amet, consectetur adipiscing elit… / Nuestros servicios",
+      "porQueFunciona": "1.302 px para una foto de 1.354×751 px a x=43 que empieza en y=738, con 95 px de negro entre el titular anterior y la imagen. Debajo, un H4 de 26,368 px en columna de 614 px con 232 caracteres de Lorem ipsum y un botón de 273×69 px. Receta: el silencio negro antes de la foto. Defecto: el segundo bloque de la página va con texto de relleno en producción."
+    },
+    {
+      "nombre": "Clientes",
+      "alturaPx": 594,
+      "fondo": "rgb(245,245,244) #f5f5f4, plano",
+      "contenido": "H2 de 47,104 px en columna de 671 px a x=384 («Nuestros fabulosos clientes…») y botón negro «Mira nuestro trabajo» de 330×29 px; todo el bloque va centrado en la página, con 384 px de margen izquierdo y 385 de derecho.",
+      "medios": "ninguno.",
+      "comportamiento": "estático.",
+      "interaccion": "botón pulsado en vivo: navega a /our-work («Nuestro trabajo — Nolan & Co»).",
+      "textos": "Nuestros fabulosos clientes nos permiten producir trabajos de los que nos sentimos orgullosos. / Mira nuestro trabajo",
+      "porQueFunciona": "594 px en el gris cálido #f5f5f4, la única concesión cromática de la página, con un H2 de 47,104 px en columna de 671 px a x=384 y un botón de 330×29 px. La columna estrecha y centrada deja 384 px de margen a la izquierda. Receta: una sola frase centrada para separar dos bloques negros. Defecto: ese botón mide 29 px de alto y se lee como enlace."
+    },
+    {
+      "nombre": "Trabajos destacados",
+      "alturaPx": 999,
+      "fondo": "rgb(0,0,0) con fotografía de fondo de 1.440×999 px (Texture_15_066-copy.jpg, natural 1.440×960) dentro del .section-background y velo rgba(0,0,0,0,5) encima",
+      "contenido": "H3 de 36,736 px centrado («Trabajos destacados»), captura del caso de estudio de 671×430 px, párrafo de 558 px en Poppins 300 y botón blanco «Ver el caso de estudio» de 330×69 px.",
+      "medios": "2 imágenes: la foto de fondo y la captura del caso; las dos con alt vacío.",
+      "comportamiento": "estático; la foto de fondo no hace parallax (background-attachment scroll y transform none a 0, 600, 1.200, 2.000, 2.600 y 3.200 px).",
+      "interaccion": "botón a /our-work/crosby-website (href medido).",
+      "textos": "Trabajos destacados / Diseño y desarrollo del sitio web para un vivero boutique en Clinton Hill, Nueva York. / Ver el caso de estudio",
+      "porQueFunciona": "999 px con foto de fondo a sangre de 1.440×999 px dentro del .section-background y velo rgba(0,0,0,0,5) encima. H3 de 36,736 px, captura del caso de 671×430 px y párrafo de 558 px, 61 caracteres por línea. La foto no hace parallax aunque el sitio carga cinco scripts image-effect. Receta: la foto como fondo de sección con texto encima. Defecto: una captura de otro sitio dentro de la maqueta."
+    },
+    {
+      "nombre": "Con quién hemos trabajado",
+      "alturaPx": 594,
+      "fondo": "rgb(245,245,244) #f5f5f4",
+      "contenido": "H2 de 47,104 px en 1.012 px a x=214 y tres logotipos de 330×109 px en x=157, 555 y 953 px, con 68 px de separación entre ellos.",
+      "medios": "3 imágenes PNG (330×105 naturales) en blanco sobre transparente, todas con alt vacío.",
+      "comportamiento": "estático, sin movimiento ni hover confirmado.",
+      "interaccion": "ninguna: los logotipos no son enlaces.",
+      "textos": "Con quién hemos trabajado. / (tres logotipos sin texto)",
+      "porQueFunciona": "594 px de #f5f5f4 con H2 de 47,104 px en 1.012 px a x=214 y tres logotipos de 330×109 px en x=157, 555 y 953, separados 68 px. Ninguno es enlace y los tres llevan alt vacío: esa prueba social no existe para un buscador. Receta: fila de tres columnas iguales con hueco fijo de 68 px. Defecto: los clientes son tres PNG mudos."
+    },
+    {
+      "nombre": "Cierre",
+      "alturaPx": 594,
+      "fondo": "rgb(0,0,0) #000000",
+      "contenido": "H1 de 67,84 px centrado en 1.012 px a x=214 («Nos encantaría colaborar contigo.») y botón blanco «Contáctanos» de 216×69 px centrado a x=612.",
+      "medios": "ninguno.",
+      "comportamiento": "estático.",
+      "interaccion": "botón pulsado en vivo: navega a /contact (6 campos, sin h1 en esa página).",
+      "textos": "Nos encantaría colaborar contigo. / Contáctanos",
+      "porQueFunciona": "594 px de negro con un segundo H1 de 67,84 px centrado en 1.012 px y un solo botón de 216×69 px a x=612 que sí navega a /contact. La página cierra con la misma escala con la que abrió, sin bajar el tono ni el cuerpo. Receta: repetir el tamaño del titular de apertura para cerrar. Defecto: dos H1 del mismo cuerpo y la página de destino sin ninguno."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 448,
+      "fondo": "rgb(0,0,0) #000000",
+      "contenido": "Cuatro enlaces-H3 de 36,736 px subrayados y apilados a x=43 (Nuestro trabajo, Nuestros servicios, Compañía, Contacto, 253 px de ancho) y, a la derecha, «Hecho con Squarespace» en un bloque de 273 px a x=1.124.",
+      "medios": "ninguno (el logotipo de 24×24 px que hay en el DOM pertenece al badge de Squarespace, excluido).",
+      "comportamiento": "estático.",
+      "interaccion": "cuatro enlaces a /our-work, /our-services, /company y /contact (hrefs medidos).",
+      "textos": "Nuestro trabajo / Nuestros servicios / Compañía / Contacto / Hecho con Squarespace",
+      "porQueFunciona": "448 px con cuatro enlaces de 36,736 px subrayados y apilados a x=43 —el mismo cuerpo que un H3 de sección— y un bloque de 273 px a x=1.124. La navegación del pie pesa lo mismo que los titulares. Receta: pie que resuelve la navegación a tamaño grande. Defecto: el enlace al constructor ocupa el sitio del aviso legal y no hay dirección ni teléfono."
+    }
+  ],
+  "defectos": [
+    "Dos H1 en la portada: el del héroe («Nolan & Co es una agencia…», 67,84 px) y el del cierre («Nos encantaría colaborar contigo.», 67,84 px, x=214). Y la página a la que lleva el CTA principal, /contact, no tiene ningún H1 (medido: document.querySelector('h1') devuelve null).",
+    "Title «Nolan & Co» a secas y meta description vacía (0 caracteres medidos); og:image es null. La pestaña y el resultado de búsqueda no dicen a qué se dedica.",
+    "Texto de relleno en producción: el bloque de presentación lleva 232 caracteres de «Lorem ipsum dolor sit amet…» en un H4 de 26,368 px y 614 px de ancho. Es el segundo bloque de la página, el primero con imagen.",
+    "Las 6 imágenes de contenido tienen alt=\"\" (vacío): la foto del estudio, la foto de fondo, la captura del caso de estudio y los tres logotipos de clientes. Solo el logotipo de 24×24 px del badge de Squarespace tiene alt («Squarespace»), y ese está excluido de la medición. Resultado: 6 de 6 sin texto alternativo.",
+    "Peso desproporcionado: 1.475,9 KB en 64 peticiones para 5.174 px con 6 imágenes y ningún vídeo. 995,6 KB son JavaScript (67 %) frente a 183,1 KB de imágenes. Los dos archivos más pesados son common-fes… (252,9 KB) y common-vendors (241,4 KB), del marco de la plataforma.",
+    "«Mira nuestro trabajo» mide 330×29 px y los otros tres botones 69 px de alto: mismo componente pastilla con dos alturas, y la versión de 29 px con fondo negro se lee como enlace de texto, no como botón.",
+    "La cabecera se esconde a los 20 px de scroll y no vuelve al subir: probadas 8 alturas subiendo (2.400, 2.300, 2.200, 2.000, 1.500, 1.000, 500 y 200 px), sigue oculta en todas y solo reaparece al llegar a y=0. En una página de 5.174 px, la navegación solo está disponible en el primer pantallazo.",
+    "La hamburguesa móvil no tiene aria-expanded, ni aria-controls, ni aria-label (los tres atributos devuelven null), así que un lector de pantalla no sabe si el menú está abierto ni qué hace el botón.",
+    "Un elemento de texto en #767676 sobre fondo #000000: contraste aproximado de 4,6:1, justo por debajo del 4,5:1 recomendado para texto pequeño si se confirma su tamaño mínimo.",
+    "Favicon genérico de la plataforma (assets.squarespace.com/universal/default-favicon.ico), no de la marca.",
+    "La fila «Con quién hemos trabajado.» no nombra a ningún cliente en texto: son tres PNG de 330×109 px con alt vacío. Para un buscador o un lector de pantalla, la sección de clientes está vacía."
+  ],
+  "queNosFalta": [
+    "Cabecera fija que se esconde a los 20 px de scroll pasando de 104 a 98 px de alto, de transparente a #000000 y a translateY(-98,4 px) en 0,14 s, y que NO vuelve a transparente al subir. Nuestro generador solo sabe hacer cabeceras fijas o absolutas sin cambio de estado; esto es un estado más (colapsada y oculta) que no tenemos.",
+    "Cortina móvil a pantalla completa: capa fixed de 390×844 px, fondo #000000, opacidad 0→1 en 0,4 s con cubic-bezier(0.4,0,0.2,1), visibility con 0,6 s de retardo, bloqueo de scroll del body y cierre por segundo toque y por Escape. No tenemos menú móvil con animación ni cierre por teclado.",
+    "Sección de 999 px con fotografía de fondo a sangre (1.440×999 px, natural 1.440×960, object-fit cover) y velo rgba(0,0,0,0,5) del que se sirve el .section-background: nunca usamos una foto como fondo de sección completa con contenido de texto encima.",
+    "Fila de logotipos de clientes en tres columnas iguales de 330×109 px separadas 398 px (x=157, 555, 953): una rejilla de prueba social en imágenes, no en texto, que no tenemos como bloque.",
+    "Imagen a sangre con 43 px de margen (1.354×751 px desde x=43) precedida de 95 px de aire negro: nuestro héroe no separa el titular de la imagen con ese margen lateral ni con ese silencio.",
+    "Escala tipográfica en rem fraccionarios (67,84 / 47,104 / 36,736 / 26,368 px) con interlineados de 1,23 y cuerpo Poppins 300 a 16/28,8 (1,8): el mismo sistema de dos familias que usamos, pero con una escala más apretada arriba y mucho más aire abajo.",
+    "Botones pastilla de radio 300 px, 69 px de alto y 34,736 px de relleno lateral, en blanco sobre negro y en negro sobre gris claro, con una variante baja de 29 px para el enlace secundario. Nuestro sistema no tiene la variante baja.",
+    "Una página de 5.174 px sin una sola animación de scroll, sin carrusel, sin vídeo y sin canvas: la referencia demuestra que la jerarquía y el tamaño del titular pueden sostener la página sin movimiento. Es justo lo contrario de lo que tendemos a generar.",
+    "El hover real de enlaces y botones: se intentó en headless y matchMedia('(hover:hover)') devuelve false, Emulation.setEmulatedMedia no lo cambia, y las 71–72 hojas del sitio vienen de CDN bloqueadas por CORS (0 reglas :hover legibles), así que no hay estado que capturar ni CSS que citar. Y las páginas interiores /our-work, /our-services, /company y /contact, de las que solo se comprobaron título, H1 y número de campos de formulario: no se recorrieron ni se midieron sus secciones."
+  ]
+}

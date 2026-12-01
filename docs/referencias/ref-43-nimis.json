@@ -1,0 +1,166 @@
+{
+  "slug": "nimis",
+  "url": "https://demoxml.com/html/nimis/",
+  "capturada": true,
+  "valoresMedidos": "https://demoxml.com/html/nimis/, título «NIMIS | Home Page 1», idioma en, sin meta description, 0 og:*, sin canonical. 14 hojas de estilo, 12 scripts, 106 recursos, 3 fallidos. HTML sin JS 72.854 B con 103 img; DOM final 119 imágenes y 2.089 nodos. Altura 4.807 px en 1440×900 y 7.408 en 390×844. Cabecera static de 217 px (43 + 110 + 64); 0 elementos fixed o sticky. 12 secciones encadenadas, 0 px de solape. Contenedor 1.170 px, 12 columnas, canal 30: col-md-3 293, col-md-6 585, col-md-4 390, una col-md-6 a 0 px. Caracteres por línea: 96 en el aviso superior y 62 en el párrafo del pie a 1440; 68 en móvil a 11 px. Sin scroll horizontal (390 = 390). Tipografía: 0 H1, 8 H2, 3 H3, 7 H4, 49 H5, 0 H6; H2 26/700/28,6, H3 18/500/19,8, H4 13/600/14,3, párrafo 12/400/17,14, todo en mayúsculas. Tres anchos: Cabin 1.356,2 / inexistente 1.267,5 / sans-serif 1.356,2: no se aplica. 237 reglas :hover. 7 carruseles de 3 motores: 5 owl 1.x a 5.000 ms, 3 bxSlider verticales sin auto, 1 Revolution a 9.000 ms. 19 de 31 selectores JS muertos (61 %). 218 de 375 enlaces sin destino (58,1 %). 114 de 119 imágenes con alt vacío (95,8 %). 118 botones invisibles por Font Awesome bloqueado. getAnimations() en reposo: 0; 20 @keyframes, 0 usados. 0 vídeos, 0 iframes, 0 formularios, 0 lightbox.",
+  "tipoDePagina": "Plantilla de comercio electrónico de moda masculina y demo de catálogo vendida bajo demoxml.com como «NIMIS | Home Page 1». Viene del linaje Bootstrap 3 con jQuery 1.11.1: barra superior, cabecera, menú coral, Revolution Slider, cuatro bloques promocionales, tendencias con pestañas, tres columnas de producto, blog, testimonios, marcas y pie. Promete tienda completa: envío gratis desde 100 dólares, 50 % sobre 499, devolución en 14 días, carrito de 2 artículos y moneda, y ninguna promesa tiene mecanismo: 0 formularios, «CART: 2 ITEMS» es texto, la moneda no cambia nada. Le falta lo mínimo: sin H1, sin description, sin og:*, sin canonical, dos hojas de Google Fonts por http desde https (0 bytes) y Font Awesome caído. El HTML servido trae el contenido (72.854 B, 103 imágenes, 8 H2); el DOM crece a 2.089 nodos porque owl y bxSlider clonan.",
+  "funcion": {
+    "informar": "Una franja de 103 px con cuatro reclamos y 3 iconos que no se dibujan: teléfono «01 (800) 433 633», entrega rápida en Australia, 30 % sobre 199 y devolución en 14 días. Sin condiciones, tabla de tallas ni política de envío, y contacto de relleno («44 New Design Street, Melbourne 005»). El blog aporta 4 tarjetas sin destino; el único texto corrido va en el pie, a 12 px y 62 caracteres por línea.",
+    "captarClientes": "Tres recursos y ninguno recoge el contacto. El slider de 663 px lanza «GET UPTO 50% OFFER FOR ORDER OVER $499!» cada 9.000 ms sin enlace de compra. El newsletter del pie es un input «Your email» sin form: no se envía nada. El globo «3» y «CART: 2 ITEMS» simulan actividad sin estado. En móvil la barra de menú mide 360×50 y su icono 0×0 por Font Awesome caído.",
+    "mostrarYVender": "Vende por exhibición: 4 bloques de 688 px, 4 pestañas con 9 productos cada una en owl a 5.000 ms, 3 columnas de 12 diapositivas en bxSlider vertical y 8 logotipos de marca. Falla en el detalle: precio coral sobre blanco a 2,84, nombre de producto del carrito a 1,00 (invisible) y 118 botones reducidos a cajas vacías de 12×28 px. Sin ficha, sin zoom operativo y sin carrito real.",
+    "pesoReal": "4.807 px en escritorio y 7.408 en móvil, 106 peticiones y 3 fallos, 119 imágenes, 2.089 nodos y 14 hojas para doce bloques. Sostiene 7 carruseles de 3 motores (Owl 1.x, bxSlider, Revolution) y 237 reglas :hover en una sola página. El coste aparece en lo ausente: sin H1, sin og:*, sin formularios, con 19 de 31 selectores muertos y 0 reglas de reduced-motion."
+  },
+  "textos": {
+    "h1": "No hay H1: 0 etiquetas de nivel 1, ni en los 72.854 B de HTML servido ni en los 2.089 nodos del DOM. El titular más alto es un H2 a 26/700, así que «Summer / 20015 COLLECTION» sobre el slider de 663 px queda fuera de la jerarquía semántica y ningún lector de pantalla lo anuncia como encabezado.",
+    "h2": "8 H2 a 26/700/28,6 en mayúsculas: «Trending clothing», «fresh from the blog», «lovely clients comment», «Branding», los tres rótulos del bloque de 594 px y cuatro contadores de comentarios («_ 13», «_ 12», «_ 11», «_ 10») que ocupan nivel de titular sin serlo. Cuatro llevan <br> que parte la frase.",
+    "h3": "3 H3 a 18/500/19,8 en mayúsculas, todos en el bloque de 594 px: FEATURED ITEMS, SPECIAL OFFER y TOP SELLER, encabezados de las tres columnas con bxSlider vertical. Ningún H3 acompaña a los bloques de 688 px ni a las tarjetas de blog, que saltan a H5.",
+    "h4": "7 H4 a 13/600/14,3 en mayúsculas, con 4 valores idénticos repetidos entre tarjetas y <br> en 4 de ellos; en móvil bajan a 11 px. Conviven con 49 H5 a 13/700/14,3: misma altura óptica, distinto nivel, y 0 H6 en toda la página.",
+    "formularioCTA": "El newsletter del pie («Your email» más botón) es un input suelto: 0 form en la página y 3 inputs sin name, de modo que no se envía ni valida nada. El buscador de cabecera repite el patrón. La llamada principal es texto en el slider sin enlace, y lo único que responde de verdad son las 4 pestañas del bloque de 743 px.",
+    "recuento": "En 1440: 0 H1, 8 H2, 3 H3, 7 H4, 49 H5, 0 H6, con salto H2 → H5 en las tarjetas. 375 enlaces, 218 sin destino (58,1 %). 119 imágenes, 0 formularios, 7 carruseles, 4 pestañas y 4 contadores falsos."
+  },
+  "sectores": "La página apunta a tres sectores y no cierra ninguno. El primero es el comercio minorista de moda masculina: el vocabulario es de tienda de ropa («Trending clothing», «Trendy Collection», «Copyright © 2015 Men'swaer») y la estructura es de catálogo, con carrito, wishlist, checklist y moneda. El segundo es la venta de plantillas a agencias y desarrolladores: el dominio demoxml.com, el título «Home Page 1» y los datos de relleno delatan un producto demostrable, no una tienda viva. El tercero es el servicio postventa de una tienda con logística real, que sostiene los cuatro reclamos de 103 px sobre envío, entrega en Australia, devolución en 14 días y teléfono. Queda esbozado un cuarto, el contenido editorial, con 616 px de blog que no enlazan a ninguna entrada. La página sirve de escaparate a quien compra la plantilla, no al cliente final de ropa.",
+  "sectoresMotivo": "La prueba del sector moda está en el léxico y el inventario: «Trending clothing» como H2, «Trendy Collection» como rótulo de un bloque de 688 px, cuatro pestañas de producto con 9 artículos cada una y tres columnas de 12 diapositivas. La prueba del sector plantilla está en la infraestructura: dominio demoxml.com, título «Home Page 1», «Copyright © 2015 Men'swaer» en el pie de otra marca, tres testimonios idénticos firmados por «DIRECTOR OF EXAMPLE LTD», 4 H4 repetidos y el mismo producto en el carrusel y en las columnas. La prueba del postventa son los cuatro reclamos medidos en 103 px, el teléfono sin enlace de marcado y 0 target=_blank. La del editorial, los 616 px de blog con 4 tarjetas y 4 H2 usados como contadores. Nada lo sostiene un formulario: 0 en toda la página.",
+  "composicion": "Doce secciones apiladas que suman 4.808 px, encadenadas con 0 px de diferencia entre el final de una y el inicio de la siguiente: 43, 110, 64, 663, 103, 688, 743, 594, 616, 411, 238 y 535. La separación se resuelve solo con el fondo: negro #212121, blanco, coral #ff6766, imagen, dos franjas transparentes de 103 y 688 px, cuatro grises alternos (#f4f5f6, #f7f8f9, #f4f5f6 y #f7f8f9 dos veces) y negro #232323 al cierre. El ritmo alterna banda fina y bloque alto: 43 y 110 de servicio, 64 de navegación, 663 de escaparate, 103 de reclamo, 688 de promoción, 743 de catálogo, 594 de columnas, 616 de blog, 411 de testimonios, 238 de marcas. Las esquinas visuales son simétricas, con dos barras oscuras en los extremos y una coral en el tercio superior. La densidad es de escaparate: 119 imágenes en 2.089 nodos y ni un párrafo corrido en la portada.",
+  "reticula": "Escritorio: contenedor de 1.170 px centrado en 1.440, con 135 px de margen por lado y 15 de padding, retícula de 12 columnas con canal de 30: col-md-3 mide 293, col-md-6 585 y col-md-4 390, y una col-md-6 queda a 0 px porque está vacía. Caracteres por línea: 96 en el aviso superior (Cabin 12 px, una línea) y 62 en el párrafo del pie a 12 px; no hay párrafo largo de cuerpo en la portada. Móvil: el contenedor pasa a ancho completo, 390 de 390 con 360 útiles, y el párrafo baja a 11 px con 68 caracteres por línea, dentro del rango de 45 a 75 pero a un tamaño que compromete la lectura. No hay scroll horizontal (scrollWidth 390 = clientWidth 390) porque lo que desborda se recorta: un owl-wrapper de 6.480 px y un tp-caption de 442 px caben en el overflow del carrusel. La retícula se rompe arriba: en móvil la cabecera crece a 317 px y la primera imagen no empieza hasta el píxel 317.",
+  "tipografia": "Familias declaradas: Cabin (1.894), Cousine (83, el menú), Helvetica/Arial (66), sans-serif (22), Arial (15), manustrialmanustrial (3, el logo), Montserrat (3). Los link de Google Fonts (Cabin, Montserrat) y de Font Awesome se piden por http desde una página https: ERR por contenido mixto, 0 bytes. Prueba de tres anchos (span de 100 px, «Hamburgefonstiv ABC xyz 123»): Cabin declarada 1.356,2 px, familia inexistente 1.267,5 y sans-serif genérica 1.356,2. La declarada coincide exactamente con la genérica y con Arial y Helvetica: no se aplica, el texto se dibuja en el sans-serif del sistema. Ese matiz (igualar la genérica, no la inexistente) distingue una fuente caída de una ausente. Escala en 1440: 0 H1; H2 26/700/28,6; H3 18/500/19,8; H4 13/600/14,3; H5 13/700/14,3; párrafo 12/400/17,14, con letter-spacing normal y mayúsculas en todo. En 390 solo bajan H4 y párrafo (13 y 12 a 11).",
+  "color": "Fondos: header_top #212121, header blanco, nav_area #ff6766, slider con imagen, reclamo y promoción transparentes, trending y blog #f4f5f6, t-o-b, testimonios y branding #f7f8f9, pie #232323. Texto #333, titulares #232323, coral #ff6766 con variantes #eb5e5d y #f06160, hover #ffa902. Ocho pares suspenden: menú blanco sobre #ff6766 a 2,84, «category» sobre #f06160 a 3,19, «View Cart» sobre #eb5e5d a 3,34, precio coral sobre blanco a 2,84, «top rated» #888 sobre #f4f5f6 a 3,25 y el nombre de producto del carrito blanco sobre blanco a 1,00. Pasan #e8e8e8 sobre #212121 a 13,14 y #333 sobre blanco a 12,63. Veredicto: el coral se usa también como color de texto y el menú entero queda bajo 3:1.",
+  "detalle": [
+    "1. Una col-md-6 mide 0 px dentro del contenedor de 1.170 px: la mitad de la retícula de 12 columnas no renderiza nada y deja el canal de 30 px sin pareja visible.",
+    "2. Siete carruseles con tres motores distintos en una sola página: cinco owl 1.x, tres bxSlider verticales de 12 diapositivas con 6 clones y un Revolution de 3 diapositivas, cada uno con temporizador propio.",
+    "3. Los carruseles ocultos no se mueven: los owl dos, tres y cuatro miden 0 px de alto y su autoplay se detiene hasta que el clic en la pestaña activa el panel correspondiente.",
+    "4. 20 @keyframes para 10 nombres únicos, cada uno duplicado en owl.transitions.css y bootstrap.css, y 0 en uso: animationName devuelve none en todo el documento, así que 10 definiciones viajan sin efecto.",
+    "5. Cada flecha mueve solo su carrusel: con el autoplay parado, el clic en bx-next lleva .slider8 de −282 a −564 y deja .slider9 y .slider10 en −282; el de #owl-example pasa de −456 a −684.",
+    "6. El temporizador del Revolution pinta una barra de 919×10 px que parece progreso de lectura y no lo es: es el control interno de la diapositiva, con delay de 9.000 ms medido por cambios de z-index a 4.581, 13.560 y 22.601 ms.",
+    "7. El @font-face propio que sí carga es manustrialmanustrial, con 3 usos: solo el logotipo. El resto se dibuja con fuentes del sistema porque las tres hojas externas van por http desde https y vuelven con ERR y 0 bytes.",
+    "8. Cousine, la fuente del menú, resuelve a una fuente local del sistema (fonts-croscore) y no a un @font-face de la página: 83 usos que cambian de forma según el equipo del visitante.",
+    "9. El panel móvil .mobi-menu mide 300×325 px y aparece en (45, 317) encima del slider, abierto con slideToggle slow de jQuery: unos 600 ms, estable a los 700, sin foco ni aria-expanded que lo anuncie.",
+    "10. El owl-wrapper de 6.480 px y un tp-caption de 442 px desbordan la pantalla de 390, pero no hay scroll horizontal: el overflow del carrusel recorta el exceso y el scrollWidth queda en 390 igual al clientWidth.",
+    "11. Cinco inicializaciones de elevateZoom apuntan a #zoom_01 a #zoom_07, ninguno existe; lightbox2 viaja en los 12 scripts sin un solo enlace con data-lightbox, y el script en línea monta #slider-range y #amount sobre nodos ausentes.",
+    "12. Los 8 logotipos del carrusel de marcas no llevan alt ni enlace, y su autoplay de 5.000 ms avanza sin control visible: las flechas están ocultas y solo los 3 dots del Revolution dan un blanco de clic real."
+  ],
+  "medios": "0 vídeos, 0 iframes y 0 mapas: todo el aparato visual son imágenes. 119 imágenes en el DOM (103 en el HTML), 1 sin atributo alt, 114 con alt vacío (95,8 %), 4 con alt no vacío y 4 valores distintos («Site Logo», «Header Car Icon», «Bag», «Flags»), 0 alt repetidos. Ninguna trae srcset, ni loading, ni width, ni height: 119 sin dimensiones declaradas y 0 con 404. No hay mapa, ni ficha de producto, ni galería ampliable, aunque elevateZoom se inicialice cinco veces. 8 logotipos de marca y las imágenes del slider sostienen todo el peso visual de la portada.",
+  "interaccion": "Lo que responde de verdad son las 4 pestañas del bloque de 743 px: 4 role=tab y clic físico verificado una a una («top rated» activa #profile con 373 px, «trending» #messages, «best offer» #settings con 360 px). Les faltan aria-selected en las cuatro y aria-labelledby en los cuatro paneles, y no hay tabindex ni navegación por teclado, así que solo se manejan con ratón. La «x» de cada etiqueta es un span de texto y no cierra nada. Cero acordeones (los 9 selectores de main.js no existen), cero lightbox (lightbox2 se carga sin un enlace con data-lightbox), cero formularios (3 input sueltos y ninguno dentro de un form), cero contadores, cero filtros (el script en línea inicializa #slider-range y #amount con jQuery UI y ninguno existe) y cero zoom de producto (elevateZoom se inicializa en #zoom_01 a #zoom_07 y los cinco no existen). Quedan 237 reglas :hover y 118 botones sin glifo.",
+  "movimiento": "getAnimations() en reposo devuelve 0: todo el movimiento es jQuery, no CSS. Hay 20 @keyframes para 10 nombres únicos, cada uno duplicado en owl.transitions.css y bootstrap.css, y 0 usados: animationName es none en todo el documento. Los motores reales son Revolution por JS (requestAnimationFrame y jquery.animate, data-masterspeed 1000), Owl 1.x animando translateX del .owl-wrapper con slideSpeed 200, bxSlider con translate3d y transition-duration 0s (salto seco) y el menú móvil con slideToggle slow. Sin entradas de sección: nada hace fade ni slide al aparecer, no hay IntersectionObserver ni wow.js, y las clases no cambian entre 0, 150, 400 y 900 de scroll. Sin parallax: 0 elementos con background-attachment distinto de scroll. prefers-reduced-motion: 0 reglas en las 14 hojas, y con reduce emulado siguen las 6 animaciones.",
+  "navegacion": "Los tres bloques de cabecera son static: header_top 43 px (#212121) más header 110 (blanco) más nav_area 64 (#ff6766) igual a 217 px. 0 elementos fixed o sticky en toda la página. Se midió bajando y subiendo a 0, 100, 300, 600, 2.403 y 3.907, y con barrido fino de 0 a 10 px de 2 en 2: no cambia ni la posición ni la clase en ningún punto (navTop pasa de 153 a −3.754 y vuelve). No hay umbral porque no hay JS de cabecera: el bloque de 217 px se va con el scroll y no vuelve. Sin sección activa: el único active es el fijo de Home. El menú es CATEGORY | HOME SHOP ACCESSORIES PAGES BLOG | «CART: 2 ITEMS» a la derecha, con submenús por hover (237 reglas declaradas). En móvil 390 la cabecera crece a 62 más 205 más 50, 317 px; el disparador es li.m_nav («Navigation», 360×50) y su icono fa-bars mide 0×0 por Font Awesome caído, así que el botón no tiene glifo. El panel .mobi-menu mide 300×325 y aparece en (45, 317), encima del slider, con slideToggle slow de jQuery (unos 600 ms, estable a los 700). No cierra con Escape, no cierra con clic fuera y no bloquea el scroll: solo reclicando la misma barra. 0 aria-expanded en toda la página. El menú móvil lleva 44 enlaces, los submenús nacen cerrados y los abre el handler de #cssmenu li.has-sub>a, que además les borra el href, de modo que esos enlaces dejan de existir como destino.",
+  "secciones": [
+    {
+      "nombre": "header_top",
+      "alturaPx": 43,
+      "fondo": "#212121",
+      "contenido": "Icono de camión y «GET FREE! SHIPPING ON ORDER OVER $100» a la izquierda; login y registro, selector de moneda (USD EUR GBP CAD AUD) y bandera a la derecha. 2 imágenes.",
+      "porQueFunciona": "La barra superior mide 43 px sobre #212121 y alinea en una sola línea el aviso de envío gratis, login, registro, selector de moneda con cinco divisas y bandera. Es una franja de utilidades, no de marca, y se paga con 43 px de los 4.807 del alto total. Receta: barra de aviso con cuenta y moneda. Defecto: todas las utilidades se quedan en enlaces sin destino y el teléfono no marca."
+    },
+    {
+      "nombre": "header",
+      "alturaPx": 110,
+      "fondo": "blanco",
+      "contenido": "Buscador con un input sin form, logotipo NIMIS en manustrial, wishlist y checklist con globo «3», «CART: 2 ITEMS».",
+      "porQueFunciona": "La cabecera blanca mide 110 px y reparte buscador, logotipo NIMIS en manustrial, wishlist, checklist con globo «3» y «CART: 2 ITEMS». Con la barra y el menú suma 217 px, sin un solo elemento fixed. Receta: cabecera de tienda con buscador y globos de estado. Defecto: el nombre de producto del carrito va blanco sobre blanco a 1,00 y los iconos dependen de un Font Awesome vacío."
+    },
+    {
+      "nombre": "nav_area",
+      "alturaPx": 64,
+      "fondo": "#ff6766",
+      "contenido": "CATEGORY, HOME, SHOP, ACCESSORIES, PAGES y BLOG en Cousine 14/700 en mayúsculas, con «CART: 2 ITEMS» alineado a la derecha. Submenús por hover.",
+      "porQueFunciona": "El menú mide 64 px sobre coral #ff6766 y lleva seis entradas en Cousine 14/700 en mayúsculas, con «CART: 2 ITEMS» a la derecha y submenús por hover. El coral separa el bloque de navegación del resto de la página. Receta: banda de menú en color de marca. Defecto: todo el menú va en blanco sobre #ff6766, 2,84 de contraste, y las tres hojas externas de fuentes y iconos caen por contenido mixto."
+    },
+    {
+      "nombre": "slider-wrap (Revolution Slider)",
+      "alturaPx": 663,
+      "fondo": "imagen de fondo",
+      "contenido": "3 diapositivas con «Summer / 20015 COLLECTION / GET UPTO 50% OFFER FOR ORDER OVER $499!» sobre foto de modelo, 12 tp-caption, flechas circulares sin glifo y 3 dots.",
+      "porQueFunciona": "El slider mide 663 px, la sección más alta de la portada, y monta tres diapositivas Revolution con 12 tp-caption sobre foto de modelo. La oferta del 50 % se repite cada 9.000 ms sin enlace de compra detrás. Receta: carrusel a ancho completo con capas de texto escalonadas. Defecto: las flechas circulares quedan sin glifo y una barra de 919×10 px parece progreso de lectura sin serlo."
+    },
+    {
+      "nombre": "call_to_action_area",
+      "alturaPx": 103,
+      "fondo": "transparente",
+      "contenido": "Cuatro reclamos en una línea: teléfono «01 (800) 433 633 / Daily 10.00 to 22.00», entrega rápida en Australia, 30 % sobre 199 y devolución en 14 días, con 3 iconos de fuente invisibles.",
+      "porQueFunciona": "La franja de reclamos mide 103 px y mete cuatro servicios en una línea: teléfono con horario, entrega rápida en Australia, 30 % sobre 199 y devolución en 14 días. Es la sección más eficiente de la página en relación a su altura. Receta: franja de confianza de cuatro reclamos. Defecto: tres de los iconos no se dibujan y ninguna de las cuatro condiciones existe en otra parte del sitio."
+    },
+    {
+      "nombre": "promotion_area",
+      "alturaPx": 688,
+      "fondo": "transparente",
+      "contenido": "4 bloques promocionales con imagen y rótulo («Trendy Collection»), sin enlace de compra ni texto de apoyo.",
+      "porQueFunciona": "La promoción ocupa 688 px con cuatro bloques de imagen y rótulo, sin texto de apoyo ni enlace de compra, y compite en altura con el catálogo de 743 px. El fondo transparente deja respirar la foto. Receta: rejilla de cuatro bloques promocionales con rótulo sobre imagen. Defecto: ningún bloque lleva a un producto y el mismo artículo se repite en el carrusel y en las columnas."
+    },
+    {
+      "nombre": "trending_area",
+      "alturaPx": 743,
+      "fondo": "#f4f5f6",
+      "contenido": "H2 «Trending clothing» y 4 pestañas (new, top rated, trending, best offer), cada una con un carrusel owl de 9 productos que avanza cada ~5.000 ms.",
+      "porQueFunciona": "El bloque de tendencias mide 743 px sobre #f4f5f6, con H2 «Trending clothing» y cuatro pestañas que intercambian cuatro carruseles owl de nueve productos cada uno. El gris separa el catálogo de la promoción anterior sin necesidad de línea. Receta: pestañas que cambian de carrusel. Defecto: los paneles cerrados miden 0 px y su autoplay se detiene, y las pestañas van sin aria-selected ni teclado."
+    },
+    {
+      "nombre": "t_to_b_slider_area",
+      "alturaPx": 594,
+      "fondo": "#f7f8f9",
+      "contenido": "Tres columnas FEATURED ITEMS, SPECIAL OFFER y TOP SELLER con 3 bxSlider verticales de 12 diapositivas, 6 clones y controles de 32×32 sin autoplay.",
+      "porQueFunciona": "Las tres columnas miden 594 px y sostienen FEATURED ITEMS, SPECIAL OFFER y TOP SELLER con tres bxSlider verticales de 12 diapositivas, 6 clones y controles de 32×32, sin autoplay. El vertical ahorra altura y cada flecha mueve solo su carrusel. Receta: columnas con carrusel vertical de producto. Defecto: los controles se quedan sin glifo y el producto repite respecto al bloque de arriba."
+    },
+    {
+      "nombre": "fresh_blog_area",
+      "alturaPx": 616,
+      "fondo": "#f4f5f6",
+      "contenido": "H2 «fresh from the blog» y 4 tarjetas sin entrada enlazada, con 4 de sus H2 convertidos en contadores de comentarios («_ 13», «_ 12», «_ 11», «_ 10»).",
+      "porQueFunciona": "El blog mide 616 px con el mismo #f4f5f6 de las tendencias y monta cuatro tarjetas sin entrada enlazada, de las que cuatro H2 son en realidad contadores de comentarios: «_ 13», «_ 12», «_ 11» y «_ 10». Cierra el cuerpo antes de los testimonios. Receta: rejilla de cuatro tarjetas de blog. Defecto: las tarjetas no llevan a ninguna entrada y las cifras de comentarios ocupan nivel de titular."
+    },
+    {
+      "nombre": "testimonial_area",
+      "alturaPx": 411,
+      "fondo": "#f7f8f9",
+      "contenido": "H2 «lovely clients comment» y 3 testimonios idénticos: «SAN MICHLE» / «DIRECTOR OF EXAMPLE LTD», sin avatar ni enlace.",
+      "porQueFunciona": "Los testimonios ocupan 411 px sobre #f7f8f9 con H2 «lovely clients comment» y tres citas firmadas por «SAN MICHLE» y «DIRECTOR OF EXAMPLE LTD», sin avatar ni enlace. Es la sección más barata de la página y aun así se lee de un vistazo. Receta: prueba social en tres columnas con firma y cargo. Defecto: los tres testimonios son el mismo texto repetido, así que la prueba no prueba nada."
+    },
+    {
+      "nombre": "branding_area",
+      "alturaPx": 238,
+      "fondo": "#f7f8f9",
+      "contenido": "H2 «Branding» y carrusel owl de 8 logotipos que avanza cada ~5.000 ms con las flechas ocultas y sin alt ni enlace.",
+      "porQueFunciona": "Las marcas ocupan 238 px sobre #f7f8f9 con H2 «Branding» y un carrusel owl de ocho logotipos que avanza cada 5.000 ms con las flechas ocultas y sin alt ni enlace. Cierra la página con prueba de terceros a bajo coste de altura. Receta: marquesina de logotipos de cliente. Defecto: ningún logotipo se describe ni se puede pulsar, y el avance automático no ofrece control visible."
+    },
+    {
+      "nombre": "entire_footer_area",
+      "alturaPx": 535,
+      "fondo": "#232323",
+      "contenido": "Newsletter sin form, 4 columnas de enlaces (Information / My Account / Customer Service / Contact), 4 sociales que apuntan a la propia página y «Copyright © 2015 Men'swaer».",
+      "porQueFunciona": "El pie mide 535 px sobre #232323 y reparte newsletter sin form, cuatro columnas de enlaces y cuatro sociales que apuntan a la propia página, con «Copyright © 2015 Men'swaer» bajo la marca NIMIS. El cierre oscuro salva la escala. Receta: pie de cuatro grupos de enlaces con newsletter. Defecto: 218 de los 375 enlaces de la página no llevan a ningún sitio y el año del copyright es de 2015."
+    }
+  ],
+  "defectos": [
+    "1. No hay H1: 0 etiquetas de nivel 1 en la portada y el titular más alto es un H2 de 26 px, así que la jerarquía empieza en el segundo nivel y ningún encabezado describe la página completa.",
+    "2. Cuatro de los 8 H2 son contadores de comentarios («_ 13», «_ 12», «_ 11», «_ 10»): se usan como titulares para pintar un número con estilo de titular y ensucian el índice de encabezados con cifras que no son contenido.",
+    "3. Escala rota en las tarjetas: 7 H4 y 49 H5 con la misma altura óptica (13 px y 14,3 de interlínea), salto directo de H2 a H5 en el blog y 0 H6 en toda la página.",
+    "4. Las tres hojas externas de fuentes e iconos se piden por http desde una página https: Cabin, Montserrat y Font Awesome vuelven con ERR y 0 bytes, de modo que la tipografía declarada nunca se aplica.",
+    "5. Font Awesome caído deja 118 botones invisibles: 117 cajas vacías de 12×28 px y una de 0×0, con content none en los ::before; las flechas de #owl-example quedan en 20×6 px y su i en 0×0.",
+    "6. El menú principal entero va en blanco sobre #ff6766 con contraste 2,84 y el nombre de producto del carrito queda blanco sobre blanco a 1,00, es decir, texto legalmente ilegible dentro de un bloque de compra.",
+    "7. 118 de 119 imágenes dependen de un CSS ajeno para dibujar su icono: un solo archivo bloqueado convierte buscador, carrito, corazón, flechas y sociales en rectángulos vacíos sin ningún fallback de texto.",
+    "8. 218 de 375 enlaces (58,1 %) no llevan a ningún sitio: nulo, vacío o almohadilla. Entre ellos login, register, el selector de moneda y las flechas de los carruseles.",
+    "9. 19 de 31 selectores de JS no encuentran su nodo (61 %): 5 inicializaciones de carrusel no llegan a nada, 5 zooms apuntan a identificadores inexistentes y 6 líneas de acordeón no tienen a qué engancharse.",
+    "10. 0 formularios en toda la página: los 3 input no tienen name y ningún envoltorio form, así que el newsletter y el buscador no envían ni validan nada aunque parezcan operativos.",
+    "11. Todo el sitio va en mayúsculas, párrafos incluidos, a 12 px de cuerpo y 17,14 de interlínea; en móvil el párrafo baja a 11 px, tamaño que compromete la lectura sostenida.",
+    "12. La cabecera móvil ocupa 317 px de una pantalla de 844 y la deja sin fijar: el 37,6 % del primer viewport es navegación que se va con el scroll y no vuelve.",
+    "13. El menú móvil no cierra con Escape ni con clic fuera y no bloquea el scroll; su disparador mide 360×50 con el icono a 0×0, y en toda la página hay 0 aria-expanded.",
+    "14. prefers-reduced-motion tiene 0 reglas en 14 hojas y con reduce emulado siguen las 6 animaciones, incluido un slider de 663 px que cambia solo cada 9.000 ms.",
+    "15. Contenido repetido sin variación: 3 testimonios idénticos, 4 H4 iguales y el mismo producto en el carrusel de tendencias y en las tres columnas de 594 px.",
+    "16. Textos rotos o de relleno: «20015 COLLECTION», «GET UPTO 50% OFFER», «get free! shipping» en minúsculas, «Affliates», «Copyright © 2015 Men'swaer» en un sitio llamado NIMIS.",
+    "17. Contenido que promete y no existe: «CART: 2 ITEMS» es texto sin carrito, el 30 % y el 50 % no tienen código detrás, la moneda no convierte nada y la wishlist no guarda nada.",
+    "18. Se cargan bibliotecas que no se usan: lightbox2 sin un solo data-lightbox, html5shiv y respond en un sitio que pide Bootstrap 3, y jQuery UI montando #slider-range y #amount sobre nodos ausentes."
+  ],
+  "queNosFalta": [
+    "Barra superior de aviso en negro con envío gratis, enlace de login, registro, selector de moneda y bandera: una franja de 43 px con cuatro utilidades que nuestro generador no tiene.",
+    "Tres bandas de cabecera apiladas y estáticas, negra de 43, blanca de 110 y coral de 64, que suman 217 px: nosotros generamos una sola cabecera y sin esas capas.",
+    "Buscador de producto en la cabecera con icono a la derecha y globo de contador: no tenemos campo de búsqueda ni globos de estado en ningún componente.",
+    "Pestañas de contenido que intercambian cuatro carruseles distintos, con paneles que se quedan en 0 px y no avanzan mientras están cerradas.",
+    "Tres carruseles verticales sincronizados por columna, con 12 diapositivas, 6 clones y controles de 32×32 sin autoplay.",
+    "Carrusel de logotipos de marca de 8 piezas a 5.000 ms con flechas ocultas como prueba social al pie de la portada.",
+    "Carrusel de ancho completo con diapositivas por JavaScript, 12 capas de texto escalonadas y avance a 9.000 ms.",
+    "Tipografía toda en mayúsculas, párrafos incluidos, con escala 26/18/13/12 y botones de icono: nuestro sistema solo tiene titular de hasta 6rem y texto en caja baja.",
+    "Bloque de cuatro reclamos en una franja de 103 px con teléfono, plazo de entrega y política de devolución: no generamos franjas de confianza.",
+    "Columnas de enlaces en el pie con cuatro grupos temáticos y sociales: nuestro pie es una sola línea y no reparte navegación secundaria.",
+    "Rejilla de 4 bloques promocionales con rótulo sobre imagen, cada uno con su propia foto y sin texto de apoyo.",
+    "Menú con submenús anidados por hover, aunque hay que hacerlo con href intacto y foco de teclado, no como aquí.",
+    "Bloque de testimonios con cita, firma y cargo en tres columnas, repetible sin duplicar el contenido como hace esta página."
+  ]
+}

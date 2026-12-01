@@ -1,0 +1,316 @@
+{
+  "slug": "folio-topaz",
+  "url": "https://folio-topaz-delta.vercel.app/",
+  "capturada": true,
+  "valoresMedidos": true,
+  "tipoDePagina": "saas",
+  "funcion": {
+    "informar": "Explica un espacio de trabajo de datos: conectar el almacén (Postgres, Snowflake, BigQuery, MySQL, CSV, Redshift, Databricks), preguntar en inglés, montar automatizaciones con disparadores y ramas, recibir alertas en Slack y dejar que la IA redacte el resumen. Lo cuenta en tres bloques con rótulo de una palabra en mono 11 px (HOW IT WORKS y una cabecera de dos líneas por sección) y en un FAQ de 10 preguntas repartidas en tres grupos (General, Customization, Support).",
+    "captar": "Botones de utilidad repetidos (Sign Up, Login en la cabecera; \"Explore Folio\" y \"Get in Touch\" en el héroe; \"Try Folio Free\" al final) más un enlace suave a una demo de producto en el badge (\"Simplify Charts — Open Source\"). No hay formulario ni campo de email en toda la página: la captación es salto a /pricing o /contact.",
+    "mostrar": "Enseña el producto dos veces al tamaño real: un marco de aplicación de 1230×642 px con carril de 272 px, tabla de 24 px por fila y columnas de 204/136 px; y otro de 1216×602 px con prompt flotante de 268,8×214,08 px y caja de chat de 672×116 px. Alrededor, cinco tarjetas de función de 392 px con maquetas dentro (ventanas apiladas de 185×128,88 px, flujo de automatización con nodos, hilo de chat con búsqueda web, línea de tiempo) y 337 SVG frente a 104 imágenes (casi todas logos).",
+    "vender": "Vende sustitución, no precio: \"Why teams prefer Folio to spreadsheets and SQL editors\", cuatro pestañas de 292×72 px con la promesa en una línea y una fila de tres marcas verdes con lo que se abandona (Static spreadsheet exports, SQL-only editors). No hay tarifa ni plan en la página; el cierre es una prueba gratuita con botón píldora.",
+    "peso": "Mostrar domina: 2.437 px de maquetas de producto (héroe de 1296 + sección de funciones de 1476) sobre 9.260 px totales, con dos marcos de app a escala real. Informar va detrás con 1.261 px de funciones y 1.294 de FAQ. Vender es lo más liviano: un titular comparativo, cuatro pestañas y ninguna cifra. Captar se resuelve en cinco botones repartidos y cero formularios."
+  },
+  "textos": {
+    "titular": "Making Data Intelligence Accessible",
+    "gancho": "Promete que cualquiera del equipo consulta la base de datos y saca el gráfico sin escribir SQL: \"Folio builds AI-powered tools that help teams query databases, visualize data, and make faster decisions — without writing SQL\". El titular lo dice en abstracto (accesible) y la entradilla lo aterriza en la herramienta; el cierre remata el mismo beneficio como urgencia: \"Stop waiting on the data team\".",
+    "cta": [
+      "Sign Up",
+      "Login",
+      "Simplify Charts — Open Source",
+      "Explore Folio",
+      "Get in Touch",
+      "Try Folio Free"
+    ],
+    "pruebaSocial": "\"TRUSTED BY LEADING TEAMS\" en 14 px con +0,7 px de tracking sobre dos filas de logos en gris (Percy, Urban, Cosmos, Sleepy Cat, Getform, Coinflect, Wyre, Ternary, Geckoboard, Gong, Gumroad, Bitbucket, todos con filter: brightness(0) al 65 % de opacidad y altos de 20 a 28 px), más 12 testimonios con nombre, cargo y empresa en columnas de 286 px y una loseta vacía de 286×176 px con un \"+\" para el siguiente.",
+    "cierre": "FAQ de 10 preguntas (acordeón de 729,61 px con la primera abierta, 153 px) y, sobre una foto a sangre, el titular de 72 px \"Stop waiting on the data team.\" con la entradilla \"Connect your warehouse, ask in plain English, and ship the chart before the meeting ends.\" y el botón píldora \"Try Folio Free\". Debajo, tarjeta blanca de 1280×783 px con cinco columnas (Platform, Company, Connect to, Folio for, Integrations, Resources, Compare) y la línea legal \"© 2026 Folio. All rights reserved. Made with Ruixen UI\"."
+  },
+  "sectores": [
+    "despacho",
+    "neutro"
+  ],
+  "sectoresMotivo": "Herramienta B2B de datos con tipografía de revista y monocromo: el mismo esqueleto (héroe centrado, maqueta de producto, tres funciones, prueba social, FAQ, cierre sobre foto) sirve a un despacho, una gestoría o cualquier servicio profesional que venda confianza.",
+  "composicion": {
+    "secciones": [
+      "Cabecera fija de 76 px: interior de 1152 px (max-w-6xl, padding 0 48 px) con marca de 32 px, cuatro enlaces de 14 px, conmutador claro/oscuro de 26 px y dos botones de 32 px de alto con radio 6 px",
+      "Héroe de 1296 px: carril de 1280 px con guías verticales discontinuas, contenido en rejilla de 1024 px centrada (gap 16), badge píldora, titular de 60/60 px en dos líneas (976 px), entradilla de 20/28 px en 672 px, dos botones de 36 px y la nota de 12 px \"Crafted with Ruixen UI\"",
+      "Maqueta del héroe: marco de 1230×642 px (radio 12) sobre una foto de 1598×962 px al 60 % con doble máscara; dentro, rejilla 272/956 px, barra de 48 px, subcabecera de 35 px y tabla de filas de 24 px con seis columnas de 204/136 px",
+      "Prueba social de 372 px: rótulo de 14 px con +0,7 px y dos tiras de 976×60 px con máscara lateral al 8 % y desplazamiento continuo de 35 s",
+      "Cómo funciona de 830,5 px: rótulo en mono 11 px con +2,2 px, cabecera de dos líneas en 584 px y tarjeta de 1216×414 px (radio 16) partida en tres columnas de 404,66 px con filetes verticales y una maqueta por columna (ventanas de 185×128,88 px y 195×150 px centradas)",
+      "Funciones de 1476 px: misma cabecera 584/584 px y rejilla de tres columnas de 392 px con hueco 20 px; primera tarjeta de 804×540 px (dos columnas) y cuatro de 392×540 px, todas con relleno punteado de 14×14 px, título de 18 px y párrafo de 16 px",
+      "Comparativa de 1261 px: cabecera de tres líneas y cuatro pestañas de 292×72 px sobre un filete inferior de 1 px, con subrayado de 2 px que se rellena en 50 ms por tramo; debajo, segundo marco de app de 1216×602 px",
+      "Cifras de cierre de la comparativa: tres marcas circulares de 16 px en verde esmeralda con visto blanco de 10 px y texto de 14 px",
+      "Testimonios de 1290 px: cabecera 584/584 px y 12 tarjetas de 286 px en cuatro columnas CSS (gap 24, altos de 199,75 a 245,25 px, radio 16, padding 16, avatar de 40 px) más la loseta punteada de 286×176 px",
+      "FAQ de 1294 px: acordeón de 729,61 px con radios de 12 px y filas de 57 px, y carril de 486,39 px anclado a top 48 px con los tres grupos",
+      "Pie de 1391 px: foto a sangre de 1430×1391 px con velo blanco al 30 %, bloque de 584 px centrado (padding 128 arriba / 160 abajo) con titular de 72/72 px en 768 px y botón píldora de 135,5×40 px, y tarjeta blanca de 1280×783 px (radio 24, padding 48) con siete grupos de enlaces"
+    ],
+    "rasgos": [
+      "Rejilla de 12 columnas de 83 px con hueco 20 px sobre un contenido de 1216 px: los tramos se resuelven en 4 columnas (392 px), 8 columnas (804 px) o 2×584 px con hueco 48 px. El contenedor es de 1280 px y el margen lateral, 75 px a 1430 px de ancho y 112 px a 1440",
+      "Carril de guías: el héroe lleva border-x de 1 px discontinuo #e6e6e6 sobre los 1280 px del contenedor, de y0 a y1296, y la foto de fondo se recorta a ese carril con dos máscaras en intersect",
+      "Marco de aplicación como objeto único: 1230×642 px con radio 12, filete 1 px #e6e6e6 y sombra 0 2px 6px rgba(28,40,64,.06) + 0 6px 20px -2px rgba(28,40,64,.08), y una máscara inferior (negro hasta el 92 %, transparente al 100 %) que disuelve el marco en la página en vez de cortarlo",
+      "Foto de ambiente detrás del marco: 1598×962 px con object-fit cover, opacity .6 y máscara doble —horizontal transparente 0 % → negro 25 %–75 % → transparente 100 %, vertical transparente 0 % → negro 30 %–100 %—, así que la imagen no tiene bordes",
+      "Cabecera de sección repetida cinco veces: rejilla de 584/584 px con hueco 48 px y alineación por la base (items-end); el titular de 48/48 px queda a la izquierda y el párrafo de 16 px en 448 px a la derecha, siempre en la misma línea de base",
+      "Bento de funciones con jerarquía por anchura: 804×540 px (dos columnas) junto a 392×540 px, y luego 3×392×540 px, todos con radio 16 px y un punteado de 1 px cada 14×14 px al 6 % de tinta que da textura sin imagen"
+    ],
+    "ritmo": "Cadencia de bloques largos y regulares: 1296 → 372 → 830,5 → 1476 → 1261 → 1290,25 → 1294 → 1391 px, con 112 px de padding vertical en las cinco secciones de contenido (96 px en prueba social y FAQ, 160 px de respiro arriba del héroe). Todas las cabeceras caen en la misma retícula 584/584, de modo que el ojo baja por un eje fijo, y los dos marcos de app (1296 px y 1261 px de sección) hacen de respiradero entre bloques de texto. El FAQ es el único tramo con carril lateral anclado."
+  },
+  "reticula": {
+    "columnas": 12,
+    "margenPx": 112,
+    "medidaCh": 42,
+    "densidad": "normal"
+  },
+  "tipografia": {
+    "familias": [
+      "titular: \"Tiempos Headline\", Georgia, serif — se sirve de verdad: cuatro @font-face en /fonts/TiemposHeadline-{Regular,Medium,Semibold,Bold}.otf (HTTP 200, ~16,7 KB cada uno) para 400/500/600/700",
+      "cuerpo: Geist, \"Geist Fallback\" — se sirve como woff2 variable (weight 100 900) con cinco cortes de unicode-range; el respaldo \"Geist Fallback\" está ajustado a Arial (size-adjust 104,76 %)",
+      "micro: \"Geist Mono\", \"Geist Mono Fallback\" — sólo para el rótulo en versalitas (HOW IT WORKS) y para etiquetas internas de la maqueta"
+    ],
+    "tamanosPx": [
+      72,
+      60,
+      48,
+      36,
+      20,
+      18,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11
+    ],
+    "razonDeEscala": 1.2,
+    "pesos": [
+      400,
+      500,
+      600,
+      700
+    ],
+    "tracking": "El titular de 60 px va sin tracking (normal, 0), mientras el h2 de 48 px lleva -1,2 px (-0,025em) y el cierre de 72 px -1,8 px (-0,025em): el serif aprieta sólo cuando crece. Geist trabaja con 400 de base y 500 en botones, pestañas y preguntas del FAQ; 600 en los títulos de tarjeta y 700 en el h2. Los rótulos en versalitas van abiertos: mono 11 px con +2,2 px (+0,2em) y \"TRUSTED BY LEADING TEAMS\" en Geist 14 px con +0,7 px (+0,05em). Dentro de la maqueta hay tracking negativo de guiño (-0,12 px en 12 px, -0,28 px en 14 px). La escala visible salta 36 → 48 → 60 → 72 (×1,33, ×1,25, ×1,20) y el texto se queda en 12/14/16/18/20; no hay escalón entre 20 y 36."
+  },
+  "color": {
+    "fondo": "#ffffff",
+    "tinta": "#171717",
+    "acentos": [
+      "#266df0 / #407ff2 (azul de la app simulada: botón \"Add report\" de 96,81×26,88 px, fila seleccionada del carril, flecha de envío del chat)",
+      "#10b981 (verde esmeralda de las tres marcas de visto y parada del anillo del badge)",
+      "#3b82f6 (azul de la parada del anillo cónico del badge)",
+      "#2d5bb2 sobre #eef3ff, #9a5a1a sobre #fff4eb e #1a7a8a sobre #e8f7fc (chips de la tabla: sector, sentimiento y aviso)",
+      "#1a7a4c sobre #edfaf0 / #d4f4dc (chips positivos de la maqueta)",
+      "#ec4899 y #f43f5e (punto rosa del icono de la tarjeta de integraciones)"
+    ],
+    "neutros": "Tinta #171717, secundario #737373, filete #e6e6e6 (el mismo del borde de tarjetas, guías discontinuas y subrayados), superficie suave #f5f5f5, grises de apoyo #505154 y #75777c dentro de la maqueta. La foto del héroe y la del pie son el único color de página; el blanco al 30 % las lava para que el texto de 72 px siga siendo #171717.",
+    "estrategia": "Monocromo editorial —blanco, tinta casi negra y un solo filete gris— y el color encerrado dentro de las maquetas; el serif hace el trabajo de jerarquía y los acentos saturados sólo aparecen cuando son datos de la aplicación o el anillo del badge."
+  },
+  "detalle": [
+    "Guías verticales discontinuas: border-x de 1 px dashed #e6e6e6 sobre los 1280 px del carril del héroe, de 1296 px de alto; en móvil desaparecen (sm:border-x)",
+    "Anillo del badge: caja de 1 px de inset con rounded-full que contiene un conic-gradient(from 0deg, transparente 0 %, transparente 70 %, #3b82f6 85 %, #10b981 95 %, transparente 100 %) girando con animate-spin-slow 3 s linear infinite, y dentro la píldora con border #e6e6e6 al 50 %, padding 4/16 y texto de 14 px a 500",
+    "Marco de app: radio 12 px, border 1 px #e6e6e6, sombra 0 2px 6px rgba(28,40,64,.06) + 0 6px 20px -2px rgba(28,40,64,.08) y máscara linear-gradient(negro 0 %, negro 92 %, transparente 100 %)",
+    "Punteado de las tarjetas de función: radial-gradient(tinta al 6 % 1 px, transparente 0) con background-size 14px 14px, en 802×538 px y tres veces en 390×538 px, por encima del blanco y sin borde propio",
+    "Filetes de 1 px #e6e6e6 como sistema: bordes de tarjeta, divisores verticales del bloque de tres columnas (divide-x), línea inferior del bloque de pestañas y regla del pie de la tarjeta de suscripción",
+    "Pestañas: cada una de 292×72 px con padding 12/8/16, subrayado absoluto de 2 px (h-0.5) en bg-#171717 cuyo ancho se rellena con transition width 50 ms linear, y las inactivas a opacity .6 con hover a 1",
+    "Losetas y huecos: loseta de 286×176 px con border 2 px dashed #e6e6e6 y radio 24 px (el \"+\" de testimonios); elipse de 224×224 px con border 1 px dashed al 10 % detrás del icono de integraciones",
+    "Ventanas apiladas de la maqueta: 185×128,88 px a la izquierda y a la derecha (top 2,5 px, radio 12, borde al 40 %), 195×150 px centrada por encima (z-3) con sombra, y avatares de 28 px en degradado gris neutro-300 → neutro-600",
+    "Bisel de la app del héroe: rejilla interna de 272 px + 956 px, barra superior de 48 px con buscador de 806 px y pastilla ⌘K, subcabecera de 35 px, tabla con auto-rows-[24px] y grid-cols-[204px_136px_204px_136px_204px_204px] (alto 540 px)",
+    "Segundo marco: 1216×602 px con tarjetas internas de 427,2×431,52 px y 427,2×239,04 px en rejilla de dos columnas con hueco 12 px, más la tarjeta de prompt flotante de 268,8×214,08 px anclada a left 58 %, y la caja de escritura de 672×116 px con radio 14 px",
+    "Chip de estado dentro del flujo de automatización: píldora de 1 px de borde, texto de 11 px y radio completo, con variantes verde (Completed), azul (In progress) y gris (Normal range)",
+    "Máscaras de desvanecido: tiras de logos con mask linear-gradient(transparente, negro 8 %, negro 92 %, transparente) y el hilo de chat con linear-gradient(negro 55 %, transparente 95 %)",
+    "Pie: foto object-cover de 1430×1391 px con velo oklab(1 0 0 / .3) encima; tarjeta blanca de 1280×783 px con radio 24 px, border 1 px #e6e6e6, padding 48 px y shadow-sm (0 1px 3px rgba(0,0,0,.1) + 0 1px 2px -1px); botón final de 135,5×40 px con radio píldora y padding 20/24",
+    "Logos de terceros como SVG con filter: brightness(0) y opacity .65 (altos 20–28 px, separación pl-14/pl-16), de modo que todos quedan en el mismo gris sin retocar los archivos"
+  ],
+  "movimiento": {
+    "tipo": "marquee",
+    "donde": "Dos tiras de logos de 976 px de ancho con animate auto-scroll-ribbon de 35 s lineales y máscara a los lados (la única animación continua junto al anillo cónico del badge, 3 s), más transiciones de 150 ms en enlaces y pestañas, 300 ms en el borde de la cabecera flotante, 400 ms en el filtro y la posición de los logos, 50 ms lineales en el relleno del subrayado de pestaña y 200 ms en el acordeón del FAQ. No hay reveals por scroll ni parallax: con prefers-reduced-motion la página se ve entera en su fotograma final."
+  },
+  "queNosFalta": [
+    "Marco de app de 1230×642 px que se disuelve en la página con una máscara inferior (negro 0–92 %, transparente al 100 %) en vez de cerrarse con un borde: el producto se asoma, no se enmarca",
+    "Foto de ambiente de 1598×962 px detrás del marco al 60 % de opacidad con máscara doble en intersect (horizontal transparente 0 % → negro 25–75 % → transparente 100 %, vertical transparente 0 % → negro 30–100 %), de modo que no tiene un solo borde recto",
+    "Carril de 1280 px con guías verticales discontinuas de 1 px dashed #e6e6e6 que ordenan el héroe completo (1296 px de alto) y desaparecen en móvil",
+    "Badge con anillo de degradado cónico girando cada 3 s (transparente 70 % → #3b82f6 85 % → #10b981 95 %) en una caja de 1 px de inset: un acento vivo que no necesita ni imagen ni sombra",
+    "Punteado de 1 px cada 14×14 px al 6 % de tinta dentro de cada tarjeta de función (802×538 y 390×538 px) más la jerarquía de bento 804 + 392 / 392×3 con hueco 20 px, que da textura y ritmo sin bordes ni degradados",
+    "Cabecera de sección fija en rejilla 584/584 px con hueco 48 y alineación por la base, repetida cinco veces, que deja el titular de 48 px a la izquierda y el párrafo de 16 px en 448 px a la derecha al mismo pie de línea",
+    "Pie a sangre con foto de 1430×1391 px lavada al 30 % de blanco, titular de 72/72 px con -1,8 px de tracking y tarjeta blanca de 1280×783 px con radio 24 montada encima: el cierre es una escena, no un bloque de enlaces"
+  ],
+  "medios": {
+    "videos": [],
+    "imagenes": {
+      "total": 104,
+      "aSangre": 2,
+      "enCaja": 102,
+      "porSeccion": {
+        "cabecera": 1,
+        "heroe": 2,
+        "pruebaSocial": 78,
+        "comoFunciona": 3,
+        "funciones": 2,
+        "comparativa": 4,
+        "testimonios": 12,
+        "faq": 0,
+        "pie": 2
+      },
+      "proporciones": [
+        "1,66 — foto de ambiente del héroe, 1598×962 px con object-fit: cover",
+        "1,03 — foto del pie, 1430×1391 px con object-fit: cover",
+        "1,00 — 96 de las 104: logo de 32×32 (cabecera), 24×24 (barra lateral de la maqueta), 44×44 (pie), los 12 avatares de 40×40 y las cinco miniaturas de 15 a 24 px de dentro de las maquetas",
+        "2,87–7,33 — los 78 logos de la marquesina, con altos de 20 a 28 px y anchos de 76,2 a 146,66 px (gong 80,27×28 = 2,87; bitbucket 138,88×20 = 6,94; gumroad 146,66×20 = 7,33)"
+      ],
+      "tratamiento": "Cero vídeo (0 <video>, 0 <canvas>, 0 <iframe>) y 104 <img> frente a 337 SVG inline que dibujan todo lo demás: tablas, gráficos, chat, flujos y anillos. Cuatro clases de imagen: (1) dos fotografías reales de /images/dashboard-bg.jpg — la del héroe mide 1598×962 px, está en x −84 detrás del marco con object-fit cover, y su contenedor la deja a opacity .6 con máscara doble `linear-gradient(to right, transparente 0 %, negro 25 %–75 %, transparente 100 %)` más `linear-gradient(transparente 0 %, negro 30 %–100 %)` en mask-composite source-in, así que no tiene un solo borde recto; la del pie es la misma foto estirada a sangre, 1430×1391 px, con un velo blanco al 30 % encima; (2) los 78 logos de la marquesina son SVG servidos como <img>, cada uno con `filter: brightness(0)` y opacity .65 dentro de un contenedor con `filter: grayscale(1)`, de modo que los 13 logos distintos quedan exactamente en el mismo gris sin retocar los archivos; (3) doce avatares de 40×40 px (cinco archivos: avatar-01 a avatar-05, repetidos) en las tarjetas de testimonio; (4) diez miniaturas de 15 a 24 px dentro de las maquetas: el logo de Folio de la barra lateral simulada, tres avatares de 16 px en el feed de «Cómo funciona», dos de 16 px en «Funciones» y la pila de cuatro avatares de 24/23/22/21 px del chat de la comparativa.",
+      "lazy": false
+    }
+  },
+  "interaccion": [
+    {
+      "tipo": "marquesina",
+      "donde": "Prueba social: dos contenedores de 976×60 px con el contenido a 6687×28 px cada uno",
+      "detalle": "Cada tira repite los 13 logos tres veces (39 <img>) hasta 6687 px y los desplaza con `animation: auto-scroll-ribbon`, cuyos keyframes van de translate(0) a translate(-33,3333 %), linear e infinita: la primera a 35 s y la segunda a 40,25 s. Tres lecturas con ~300 ms entre ellas: tira 1 en −223,957 → −245,185 → −265,354 px (≈64 px/s; 2.229 px por ciclo de 35 s) y tira 2 en −2.034,33 → −2.015,87 → −1.998,33 px (≈55 px/s), o sea que van en sentidos opuestos. Los contenedores llevan `mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent)` para que los logos entren y salgan difuminados, y no hay pausa al pasar el ratón: no existe ninguna regla `animation-play-state` en las hojas."
+    },
+    {
+      "tipo": "anillo giratorio",
+      "donde": "Badge del héroe: contenedor de 261×36 px con radio píldora en (584,5, 159)",
+      "detalle": "Caja de `-inset-[1px]` con un div interior que pinta `conic-gradient(from 0deg, transparent 0%, transparent 70%, #3b82f6 85%, #10b981 95%, transparent 100%)` y gira con `animate-spin-slow` 3 s linear infinite. Tres lecturas de su matriz separadas ~300 ms: matrix(−0,743006, 0,669285, −0,669285, −0,743006, 0, 0) → matrix(−0,9945, 0,104735, …, 0, 0) → matrix(−0,866234, −0,499639, …, 0, 0); su caja envolvente pasa de 218×201,4 a 263,4×63,1 y a 244,1×161,6 px al rotar, que es la prueba de que gira de verdad."
+    },
+    {
+      "tipo": "pestañas con auto-avance",
+      "donde": "Comparativa: fila de 1216×73 px con filete inferior de 1 px, rejilla de 4×292 px y huecos de 16 px (8 en vertical)",
+      "detalle": "Cuatro pestañas de 292×72 px («Conversational AI», «Reports & charts», «Pipeline runs», «Data modeling»). La activa está a opacity 1 y las demás a .6, con `transition: opacity .15 s cubic-bezier(0.4,0,0.2,1)`. Clic físico en las cuatro (x 253/561/869/1177, y 424): el estado activo se mueve a la pulsada y el contenido del marco de 1216×602 px cambia entero —el texto interno pasa de 2.225 a 884, 1.056 y 1.345 caracteres—. El subrayado es una barra absoluta de 2 px (`h-0.5`) con un relleno `bg #171717` de `transition: width .05 s linear` que se llena de 0 a 282 px mientras la pestaña espera; cuando llega al final, el carrusel avanza solo: los cambios medidos con marca de tiempo dentro de la página ocurren a 16,0 s, 8,0 s, 12,2 s y 8,0 s del anterior, y un clic reinicia la cuenta a 0."
+    },
+    {
+      "tipo": "acordeón",
+      "donde": "FAQ: 10 preguntas en tarjeta de 729,6×336 px con filas de 57 px",
+      "detalle": "Acordeón Radix en modo simple (sólo una abierta). La primera entra abierta (`aria-expanded=\"true\"`, 153 px de alto, de los que 88 px son respuesta) y las cerradas miden 65 px (57 de botón más el filete). Clic físico en la segunda: la primera se cierra y la segunda se abre —`aria-expanded` pasa de `tfffffffff` a `ftffffffff`—, y ni la tarjeta (336 px) ni la sección (1.294 px) cambian de alto porque el total se mantiene. La apertura se anima con `accordion-down 0.2 s ease-out` sobre la altura del contenido; el botón va a 16 px/500 y no declara transición propia."
+    },
+    {
+      "tipo": "anclas de grupo",
+      "donde": "Carril izquierdo del FAQ: rail `sticky` de 486,4×96 px en x=107",
+      "detalle": "Tres botones de 32 px de alto (General 50,8 px, Customization 92 px, Support 51,4 px) apilados cada 32 px. Clic físico en «Support» con la página a 6.700 px: salta a 7.414 px, que es donde empieza ese grupo, y no escribe hash en la URL. El rail se queda pegado a 48 px del borde superior: a 6.700 px está en y 174,8 y a 7.000 y 7.500 ya está en y 48."
+    },
+    {
+      "tipo": "menú móvil",
+      "donde": "Cabecera a 390×844 (barra de 64 px)",
+      "detalle": "Hamburguesa de 44×52 px en (330, 10) con 10 px de relleno y `aria-label=\"Open Menu\"` (no expone aria-expanded). Al pulsarla `data-state` pasa de `false` a `active` y aparece un panel de 326×340 px en (32, 76): fondo blanco, radio 24 px, 24 px de relleno, filete de 1 px y sombra `shadow-2xl`, con seis enlaces visibles (Features, Solution, Pricing, About, Login, Sign Up) y los CTA en columna. Abre y cierra por `display` (`none` → `block`): el `transition: all` declarado no llega a interpolar nada —cuatro muestras cada 100 ms dan siempre 340 px de alto, opacity 1 y visibility visible—, así que no hay animación de entrada, sólo aparición. Al segundo clic `data-state` vuelve a `false`, el panel a 0×0 y los enlaces a 0 px."
+    },
+    {
+      "tipo": "conmutador de tema",
+      "donde": "Cabecera: dos botones redondos de 26×26 px en x 1.024,8 y 1.050,8, con 6 px de relleno",
+      "detalle": "«Light theme» y «Dark theme» cambian la clase del <html>. Clic físico en «Dark theme» (1.064, 42): la raíz pasa a `dark`, el fondo de `rgb(255,255,255)` a `rgb(18,18,18)` y la tinta de `rgb(23,23,23)` a `rgb(235,235,235)`; `color-scheme` pasa de `light` a `dark`. Otro clic lo devuelve a `light` con los valores originales."
+    },
+    {
+      "tipo": "botón sin destino",
+      "donde": "Pie: «Try Folio Free» en (647,3, 8.252,8)",
+      "detalle": "Es un <button> de 135,5×40 px (radio píldora, fondo #171717, texto blanco de 14 px/500, relleno 20/24) sin `href`. Clic físico con la página a 7.800 px: la URL y el scroll no cambian (sigue en 7.800 px). El CTA principal del cierre no lleva a ninguna parte."
+    },
+    {
+      "tipo": "enlaces del héroe y de la cabecera",
+      "donde": "Héroe, badge y cabecera",
+      "detalle": "«Explore Folio» → /pricing y «Get in Touch» → /contact son los dos únicos destinos reales del héroe. El badge («Simplify Charts — Open Source», 257×32 px) apunta a \"#\" y el crédito «Ruixen UI» sale del sitio a https://ruixen.com. En la cabecera los cuatro enlaces van a #features, #solution, #pricing y #about, y ninguno de esos id existe en el DOM (getElementById devuelve null en los cuatro), así que no desplazan a ninguna parte."
+    },
+    {
+      "tipo": "sin respuesta al clic",
+      "donde": "Marco de app del héroe (1230×642 px)",
+      "detalle": "Dos clics físicos en la barra lateral simulada («Reports» y «Automations», en x 237, y 840 y 869): ni cambio de URL, ni de scroll, ni de marcado —la sección mide 82.225 caracteres de HTML antes y después—. El marco, sus tablas y sus chips son un dibujo."
+    }
+  ],
+  "navegacion": {
+    "posicion": "fixed, top 0, z-index 20 y ancho completo (1.430 px medidos a 1.440 de ventana); dentro va una píldora centrada `max-w-6xl` de 1.152 px con 48 px de relleno lateral y 8 px de margen superior, sobre la que corre `transition: all .3 s cubic-bezier(0.4,0,0.2,1)`.",
+    "alCargar": "barra de 76 px de alto con la píldora a 1.152×68 px en (139, 8): fondo transparente `rgba(0,0,0,0)`, radio 0 px, sin sombra y sin `backdrop-filter`. A la derecha, «Login» de 62×32 px (blanco, filete 1 px #e6e6e6, radio 6) y «Sign Up» de 75,2×32 px (#171717).",
+    "alDeslizar": "medido a 0, 5, 10, 20, 40, 44, 50, 52, 60, 80, 100, 300, 600, mitad (4.180) y final (8.360) y de vuelta a 600, 100 y 0. El cambio salta entre 50 y 52 px de scroll: la píldora pasa de 1.152×68 a 896×70 px, el radio de 0 a 16 px y el fondo de transparente a blanco al 50 % (`oklab(0.999994 … / 0.5)`) con `backdrop-filter: blur(16px)`, y la barra crece de 76 a 78 px. La transición se ve fotograma a fotograma al saltar a 400 px: a 150 ms la píldora va por 1.107,11 px con blur 2,8; a 200 ms 1.000,98 con 9,4; a 250 ms 925,59 con 14,15; a 500 ms ya está en 896 px y 16, es decir .3 s. Además cambia el CTA: con la barra colapsada «Login» y «Sign Up» desaparecen y queda un único «Get Started» de 100×32 px en x 1.041. De 300 px hasta el final no cambia nada más (misma posición, mismo top, misma altura, mismo fondo); al volver a 0 revierte todo.",
+    "seccionActiva": "no marca la sección: los cuatro enlaces se quedan en #737373 en los cinco puntos medidos (0, 100, 600, 4.180 y 8.360), sin `aria-current`, sin subrayado ni cambio de color, aunque el hash de la URL apunte a otra parte. Sus destinos (#features, #solution, #pricing, #about) tampoco existen como id en la página.",
+    "hover": "declarado, no confirmado en vivo (el headless fuerza `hover: none`): los enlaces llevan `duration-150` con `hover:text-accent-foreground` —de #737373 a la tinta #171717— y los botones Login/Sign Up/Get Started no declaran cambio de fondo, sólo la transición de color.",
+    "movil": "a 390×844 la barra baja a 64 px y el carril a 374×56 px; los cuatro enlaces y los dos CTA se ocultan y queda una hamburguesa de 44×52 px en (330, 10) que abre el panel de 326×340 px en (32, 76) (ver interaccion). Al deslizar, la píldora móvil se redondea igual: 374×58 px, radio 16 px, blanco al 50 % y blur 16 px desde 60 px de scroll (medido a 0, 60, 120 y 300).",
+    "cta": "dos botones de 32 px de alto y radio 6 px al cargar («Login» 62×32 px en blanco con filete; «Sign Up» 75,2×32 px en #171717 con texto blanco de 14 px/500); al colapsar se sustituyen por un solo «Get Started» de 100×32 px. En móvil los tres viven dentro del panel desplegable.",
+    "alturaPx": 76,
+    "fondo": "transparente al cargar; la píldora interior pasa a blanco al 50 % con `backdrop-filter: blur(16px)` al deslizar más de ~50 px, mientras la barra exterior sigue transparente",
+    "ancho": "a sangre (1.430 px a 1.440 de ventana) con la píldora flotante de 1.152 px centrada a 8 px del borde superior, que se encoge a 896 px al deslizar"
+  },
+  "secciones": [
+    {
+      "nombre": "Cabecera y héroe",
+      "alturaPx": 1296,
+      "fondo": "#ffffff dentro de un carril `container` de 1.280 px (x 75 a 1.355) con `border-x` de 1 px discontinuo #e6e6e6 (medido `0 1px dashed rgb(230,230,230)`) de 1.296 px de alto; detrás del marco, foto de 1598×962 px al 60 % con máscara doble",
+      "contenido": "badge píldora de 261×36 px en (584,5, 159) con anillo cónico; h1 de 60/60 px en Tiempos Headline 600, caja de 976×120 px (dos líneas) y tracking normal; entradilla de 20/28 px en #737373 y 672 px de ancho (56 px de alto); dos CTA de 36 px; nota de 12 px «Crafted with Ruixen UI»; debajo, marco de app de 1.230×642 px en (100, 574) con radio 12 px, filete 1 px #e6e6e6 y rejilla interior de 272/956 px",
+      "medios": "2 imágenes: la foto de ambiente dashboard-bg.jpg de 1598×962 px (a sangre, object-fit cover, en x −84) y el logo de Folio de 24×24 px de la barra lateral simulada. 38 SVG inline: el esqueleto de la app, la tabla de seis columnas y los iconos del carril",
+      "comportamiento": "casi todo quieto: el anillo del badge gira 3 s lineales en bucle (tres matrices distintas a ~300 ms) y el resto no se mueve —el marco no tiene transform (medido `none`), la foto no tiene animación y no hay reveal de entrada; en el primer fotograma ya está todo en su sitio. La foto vive a opacity .6 con máscara doble en mask-composite source-in, de modo que se funde con el blanco sin bordes",
+      "interaccion": "«Explore Folio» (116,4×36 px, fondo #171717 y radio 6) → /pricing y «Get in Touch» (115,3×36 px, blanco con filete) → /contact; el badge (257×32 px) y el crédito «Ruixen UI» (51,7×16 px) → \"#\" y https://ruixen.com. La maqueta no responde a dos clics físicos en su barra lateral",
+      "textos": "«Simplify Charts — Open Source»; «Making Data Intelligence Accessible»; «Folio builds AI-powered tools that help teams query databases, visualize data, and make faster decisions — without writing SQL.»; «Explore Folio»; «Get in Touch»; «Crafted with Ruixen UI»",
+      "porQueFunciona": "La píldora de la cabecera pasa de 1152 × 68 px sin fondo a 896 × 70 con radio 16, blanco al 50 % y blur(16px) a partir de unos 50 px de scroll, en .3 s: se encoge y se desenfoca a la vez y esa combinación la hace flotar sin una sombra. Al colapsar, «Login» y «Sign Up» se funden en un «Get Started» de 100 × 32 px. Debajo, el marco de 1230 × 642 se disuelve con máscara. Receta: encoger y desenfocar a la vez para flotar sin sombra."
+    },
+    {
+      "nombre": "Prueba social (logos)",
+      "alturaPx": 372,
+      "fondo": "transparente sobre el blanco de la página, con 96 px de relleno arriba y abajo; sin banda ni filete propio",
+      "contenido": "rótulo de 14 px/500 en versalitas con +0,7 px de tracking y #737373, centrado, con 32 px de separación; dos tiras dentro de un contenedor de 976 px (max-w-5xl de 1.024 px menos 48 de relleno), cada una en una caja de 976×60 px (32 px de relleno vertical) y con un contenido de 6.687×28 px; los 39 logos de cada tira van separados por 56 px (64 px desde sm) y miden entre 20 y 28 px de alto",
+      "medios": "78 imágenes: los 13 logos distintos (Bitbucket, Gumroad, Gong, Geckoboard, Ternary, Wyre, Percy, Urban, Cosmos, Sleepy Cat, Getform, Coinflect, Reform Collective) repetidos tres veces en cada una de las dos tiras. Son SVG servidos como <img>, con `filter: brightness(0)` y opacity .65 dentro de un contenedor en `grayscale(1)`. 0 SVG inline",
+      "comportamiento": "las dos tiras se desplazan solas en sentidos opuestos y sin pausa: tres lecturas con ~300 ms entre ellas dan −223,957 → −245,185 → −265,354 px en la primera (≈64 px/s, 2.229 px por ciclo de 35 s) y −2.034,33 → −2.015,87 → −1.998,33 px en la segunda (≈55 px/s, 40,25 s), con `mask-image` lateral del 8 % para que los logos aparezcan y desaparezcan difuminados en los bordes",
+      "interaccion": "ninguna: los logos no son enlaces, son <img> dentro de divs sin `href`. El hover está declarado y no se pudo confirmar (el contenedor anima `filter` y `transform` en .4 s con curva de rebote, y cada logo sube a opacity 1)",
+      "textos": "«TRUSTED BY LEADING TEAMS» y los nombres alternativos de los 13 logos («Bitbucket», «Gumroad», «Gong», «Geckoboard», «Ternary», «Wyre», «Percy», «Urban», «Cosmos», «Sleepy Cat», «Getform», «Coinflect», «Reform Collective»)",
+      "porQueFunciona": "Dos tiras de 976 × 60 px con 39 logos de 20 a 28 px cada una, en gris por brightness(0) al .65 y contenedor en grayscale: trece marcas distintas quedan en el mismo tono sin retocar un archivo. Se mueven solas en sentidos opuestos a 35 s y 40,25 s —unos 64 y 55 px/s— con máscara lateral del 8 %, y no hay pausa al pasar el ratón. A 372 px acredita sin pedir nada. Receta: un tono para todas las marcas. Defecto: sin pausa al pasar el ratón."
+    },
+    {
+      "nombre": "Cómo funciona",
+      "alturaPx": 830.5,
+      "fondo": "transparente sobre blanco, con 112 px de relleno arriba y abajo",
+      "contenido": "rótulo «HOW IT WORKS» en Geist Mono de 11 px con +2,2 px de tracking y #737373; cabecera en rejilla de 584/584 px con 48 px de hueco y alineación por la base (96 px de alto), con h2 de 48/48 px y −1,2 px de tracking a la izquierda y párrafo de 16 px en 448 px a la derecha; tarjeta de 1.216×414 px en (107, 1.974) con radio 16 px y blanco al 50 %, partida en tres columnas de 404,66 px separadas por filetes de 1 px; dentro, tres maquetas de 339,7×160, 339,7×160 y 340,7×208 px (esta última con 16 px de relleno)",
+      "medios": "3 imágenes de 16×16 px (el mismo avatar del feed de actividad, repetido) y 12 SVG inline que dibujan el feed, las filas de integraciones y el borrador de correo. 0 fotografías",
+      "comportamiento": "estático: en esta sección no hay ni una animación en curso —`document.getAnimations()` a la altura de la sección sólo devuelve el anillo del badge, las dos marquesinas y el spinner de más abajo— y ningún elemento tiene transform ni opacity distinta de 1",
+      "interaccion": "ninguna: ni botones, ni enlaces, ni controles dentro de la tarjeta; los «Manage» de las integraciones son texto",
+      "textos": "«HOW IT WORKS»; «Everything around your data, in one workspace»; «Real-time activity, the integrations your team uses, and AI that drafts the next step — Folio is more than just queries.»; «Stay in the loop»; «A live activity feed of every query, chart, and dashboard your team ships — see what just changed at a glance.»; «Plug into your stack»; «Slack, Loom, Notion, and more — toggle the integrations your team already uses.»; «Let AI draft the next step»; «Ask Folio to write summaries, emails, and follow-ups grounded in your…»",
+      "porQueFunciona": "Tres columnas de 404,66 px dentro de una tarjeta de 1216 × 414 px con filetes verticales de 1 px y una maqueta por columna: el reparto hace que los tres pasos se lean como uno solo y no como tres tarjetas. El rótulo en mono de 11 px con +2,2 px de tracking y la cabecera 584/584 alineada por la base son el sistema que se repite cinco veces. Y no hay ni una animación. Receta: el reparto hace que tres pasos se lean como uno."
+    },
+    {
+      "nombre": "Funciones (bento)",
+      "alturaPx": 1476,
+      "fondo": "transparente sobre blanco, con 112 px de relleno arriba y abajo",
+      "contenido": "misma cabecera 584/584 px con 48 px de hueco (h2 de 48/48 px y −1,2 px en 584 px de ancho, párrafo de 16 px en 448 px); rejilla de tres columnas de 392 px con 20 px de hueco y 1.216×1.100 px de caja, con jerarquía de bento: 804×540 px (dos columnas) más 392×540 px en la primera fila (y 2.764) y tres de 392×540 px en la segunda (y 3.324). Todas con radio 16 px, filete 1 px #e6e6e6, fondo blanco, título de 18 px y párrafo de 16 px",
+      "medios": "2 imágenes de 16×16 px dentro de las maquetas y 29 SVG inline. 0 fotografías. Cada tarjeta lleva encima un punteado `radial-gradient(tinta al 6 %, 1 px, transparente 0)` con `background-size: 14px 14px` en una capa de 802×538 px, y la tarjeta de integraciones una elipse de 224×224 px con filete discontinuo al 10 %",
+      "comportamiento": "estático: sin reveals ni parallax —a la altura de la sección `document.getAnimations()` sólo lista las cuatro animaciones globales (anillo, dos marquesinas y el spinner) y ninguna pertenece a estas tarjetas",
+      "interaccion": "ninguna: las cinco tarjetas no son enlaces ni tienen controles; los chips «Completed», «In progress» y «Normal range» del flujo son dibujo",
+      "textos": "«Every angle of your data, in one workspace»; «Connect your warehouse, ask in plain English, and ship dashboards your team will actually open — no SQL, no setup calls.»; «Data automations»; «Suggested queries»; «Connect anywhere»; «Web Search Chat»; «Activity timeline»",
+      "porQueFunciona": "Bento de 804 × 540 px más 392 × 540 y luego 3 × 392 × 540, con hueco 20 y radio 16: la jerarquía se hace por anchura y no por tamaño de titular, así que cinco funciones caben sin ranking. El punteado de 1 px cada 14 × 14 al 6 % de tinta da textura sin imagen ni borde. Defecto: ninguna de las cinco es enlace y los chips del flujo son dibujo. Receta: jerarquía por anchura y no por titular. Defecto: ninguna es enlace: los chips son dibujo."
+    },
+    {
+      "nombre": "Comparativa con pestañas",
+      "alturaPx": 1261,
+      "fondo": "transparente sobre blanco, con 112 px de relleno arriba y abajo",
+      "contenido": "cabecera 584/584 px con h2 de tres líneas (584×144 px) y párrafo de 16 px en 448 px; fila de pestañas de 1.216×73 px sobre un filete inferior de 1 px #e6e6e6, en rejilla de 4×292 px con 16 px de hueco; cada pestaña de 292×72 px lleva título de 16 px y subtítulo; segundo marco de app de 1.216×602 px en (107, 4.417) con radio 12 px y filete 1 px; debajo, la fila comparativa de tres marcas de visto de 14–18 px entre dos etiquetas de 14 px",
+      "medios": "4 imágenes de 21 a 24 px (la pila de avatares del chat simulado) y 234 SVG inline —el número más alto de la página: el marco dibuja tabla, gráfico, flujo de nodos y chat—. 0 fotografías",
+      "comportamiento": "las pestañas avanzan solas con un subrayado de 2 px que se llena de 0 a 282 px: los cambios medidos con marca de tiempo ocurren a 16,0 s, 8,0 s, 12,2 s y 8,0 s del anterior, y al cambiar el contenido del marco se sustituye por completo (2.225 → 884 → 1.056 → 1.345 caracteres de texto). Dentro del marco, el spinner de «Run #70 · Executing» gira 2 s lineales en bucle",
+      "interaccion": "las cuatro pestañas responden al clic físico (opacity 1 frente a .6 con transición de .15 s) y reinician el contador de auto-avance; el contenido cambia pero el titular y la entradilla de la sección no se mueven",
+      "textos": "«Why teams prefer Folio to spreadsheets and SQL editors»; «Plain English over SQL, beautiful dashboards over CSV exports, and AI that actually explains the chart — not just renders it.»; «Conversational AI — Ask in plain English, get answers instantly»; «Reports & charts — Built-in dashboards and revenue metrics»; «Pipeline runs — Track every scheduled query end-to-end»; «Data modeling — Map schemas and define relationships»; «Static spreadsheet exports»; «Modern data intelligence with AI»; «SQL-only editors and BI tools»",
+      "porQueFunciona": "Cuatro pestañas de 292 × 72 px sobre un filete de 1 px, con subrayado de 2 px que se rellena de 0 a 282 px en 50 ms lineales y luego avanza solo: los cambios medidos ocurren a 16, 8, 12,2 y 8 s, y un clic reinicia la cuenta. El marco de 1216 × 602 px cambia entero al pulsar. La fila de tres marcas verdes dice qué se abandona, no solo qué se gana. Receta: el subrayado avanza solo y un clic reinicia."
+    },
+    {
+      "nombre": "Testimonios",
+      "alturaPx": 1290.3,
+      "fondo": "transparente sobre blanco, con 112 px de relleno arriba y abajo",
+      "contenido": "cabecera 584/584 px con 48 px de hueco (h2 de 48/48 px en 584 px y párrafo de 16 px en 448 px); contenedor masonry de 1.216 px en cuatro columnas CSS con 24 px de hueco; 12 tarjetas de 286 px de ancho con radio 16 px, filete 1 px #e6e6e6, 16 px de relleno, avatar de 40×40 px y alturas medidas de 199,75 a 245,25 px; al final, loseta punteada de 286×176 px con radio 24 px y filete discontinuo de 2 px #e6e6e6",
+      "medios": "12 imágenes de 40×40 px (proporción 1,00; cinco archivos avatar-01 a avatar-05, repetidos) y 1 SVG inline. 0 fotografías",
+      "comportamiento": "estático: ninguna animación pertenece a esta sección en `document.getAnimations()`; las columnas se ordenan por CSS (`columns-4` con 24 px de hueco) y no se reordenan al hacer scroll",
+      "interaccion": "ninguna: las tarjetas no son enlaces y la loseta de 286×176 px con el «+» tampoco responde",
+      "textos": "«Loved by teams that ship fast»; «From scrappy two-person teams to engineering orgs of 200, here's what people say after they switch.»; «Sarah Chen — Product Manager · Vercel — Every team used to have three tickets sitting in the analyst queue…»; «Marcus Webb — Founder · Resona — We tried Looker. We tried Metabase…»; «Priya Anand — Head of Engineering · Hatch — I keep checking if our dashboards are real…»",
+      "porQueFunciona": "Doce tarjetas de 286 px en cuatro columnas CSS con hueco 24 y alturas de 199,75 a 245,25 px: el masonry evita la rejilla de cajas iguales y deja que el texto mida lo que mida. El avatar de 40 px y la ficha con cargo y empresa dan un contexto que la cita sola no da. Cierra con una loseta punteada de 286 × 176 px con un «+» que no responde. Receta: masonry para que el texto mida lo que mida. Defecto: la loseta final no responde."
+    },
+    {
+      "nombre": "FAQ",
+      "alturaPx": 1294,
+      "fondo": "#ffffff de borde a borde, con 96 px de relleno arriba y abajo",
+      "contenido": "h2 «FAQs» de 36/40 px en 584 px y párrafo de 16 px; tarjeta-acordeón de 729,6×336 px con radio 12 px y diez filas de 57 px (153 px la abierta); a la izquierda, un carril de 486,4 px con los tres grupos, pegado a 48 px del borde superior",
+      "medios": "0 imágenes y 10 SVG inline (el signo de apertura de cada pregunta). 0 fotografías",
+      "comportamiento": "el rail de grupos se queda fijo a 48 px del borde superior mientras la lista pasa al lado (medido: y 174,8 a 6.700 px y y 48 a 7.000 y 7.500 px); el acordeón abre una sola respuesta a la vez con `accordion-down .2 s ease-out` y el total de la tarjeta no cambia al cambiar de pregunta",
+      "interaccion": "sí: clic en cada una de las diez preguntas (la primera entra abierta) y clic en los tres botones de grupo, que saltan al grupo correspondiente (Support → de 6.700 a 7.414 px). Enlace real de contacto: hello@folio.app (mailto)",
+      "textos": "«FAQs»; «Everything you need to know about Folio. Can't find what you're looking for? Reach out to our support team for assistance.»; grupos «General», «Customization» y «Support»; preguntas: «What is Folio?», «Which databases does Folio support?», «Is my data sent to a third-party AI provider?», «How do I get started?», «Can I edit the SQL Folio generates?», «Does Folio support our team's semantic layer?», «Can I theme dashboards to match our brand?», «Is there documentation and support available?», «Does Folio integrate with our existing tools?», «How can I report bugs or request features?»",
+      "porQueFunciona": "Diez preguntas en una tarjeta de 729,6 × 336 px con filas de 57 px y una sola abierta: al cambiar de pregunta la tarjeta no cambia de alto, así que la lectura no se descoloca. El carril de 486,4 px se queda pegado a 48 px del borde y sus tres grupos saltan al tramo correcto sin escribir hash. La primera entra abierta, que es la decisión correcta aquí. Receta: la tarjeta no cambia de alto al cambiar de pregunta."
+    },
+    {
+      "nombre": "Pie",
+      "alturaPx": 1391,
+      "fondo": "foto a sangre de 1430×1391 px con object-fit cover, lavada por un velo blanco al 30 %; encima, tarjeta blanca",
+      "contenido": "bloque centrado de 768 px con h2 de 72/72 px y −1,8 px de tracking (144 px de alto) y párrafo debajo; botón píldora de 135,5×40 px; tarjeta de 1.280×783 px con radio 24 px, filete 1 px #e6e6e6 y 48 px de relleno, en rejilla de 12 columnas de 54,5 px con 48 px de hueco horizontal y 40 vertical (1.182×600 px) y siete grupos de enlaces en h4 de 14 px/600; abajo, la línea legal",
+      "medios": "2 imágenes: la foto dashboard-bg.jpg a 1430×1391 px (proporción 1,03) y el logo de Folio de 44×44 px; 9 SVG inline (marca y redes sociales). 0 vídeo",
+      "comportamiento": "estático: no hay animación ni reveal en el pie; la foto está fija y ocupa exactamente el alto de la sección, así que el cierre entero es una sola escena que se ve completa al llegar",
+      "interaccion": "el CTA «Try Folio Free» es un <button> de 135,5×40 px sin `href` y no hace nada al pulsarlo (URL y scroll idénticos). Casi todos los enlaces de las siete columnas apuntan a \"#\"; funcionan «Pricing» → /pricing, «About» → #about, «Features» → #features y el correo hello@folio.app",
+      "textos": "«Stop waiting on the data team.»; «Connect your warehouse, ask in plain English, and ship the chart before the meeting ends.»; «Try Folio Free»; «Folio is the AI-powered workspace that helps teams query databases, visualize data, and make faster decisions — all in one place.»; columnas «Platform», «Company», «Connect to», «Folio for», «Integrations», «Resources», «Compare»; «© 2026 Folio. All rights reserved. Made with Ruixen UI»",
+      "porQueFunciona": "Foto a sangre de 1430 × 1391 px lavada al 30 % de blanco con un titular de 72/72 px y tracking -1,8 px encima: el cierre es una escena y no un listado, y la tarjeta de 1280 × 783 px con radio 24 se monta sobre la misma foto. Siete columnas en h4 de 14 px sostienen el mapa. El botón «Try Folio Free» de 135,5 × 40 px no tiene href. Receta: el cierre como escena y no como listado. Defecto: el botón no tiene href."
+    }
+  ]
+}
