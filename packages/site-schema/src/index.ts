@@ -85,7 +85,7 @@ const ctaSchema = z.object({ label: z.string().max(60), href: urlSchema });
 // (`theme-css.ts`). Pero la dependencia entre paquetes va en un solo sentido
 // (`agents/design` → `renderer`), así que el renderer no puede importar el tipo
 // desde el agente: el contrato vive aquí, que es el paquete que ambos ya
-// comparten, y `agents/design/src/direccion-arte.ts` es quien DERIVA los valores.
+// comparten, y `agents/design/src/arte-del-sitio.ts` es quien DERIVA los valores.
 //
 // Solo números, enums y nombres cortos: la dirección elige y numera, nunca
 // escribe CSS. Todo lo que la hoja emite sale de estos campos, así que un
@@ -166,6 +166,12 @@ const direccionArteSchema = z.object({
     ritmo: z.number().int().min(48).max(400),
   }),
   forma: z.object({
+    /**
+     * HOY ES DECLARATIVO: ningún consumidor del repositorio lee este campo. Se
+     * conserva porque describe la intención de la dirección, pero el radio que
+     * se pinta lo fijan `theme.radius` (la perilla de tres valores de siempre)
+     * junto con `radioTarjetaPx` y `radioFotoPx`, que sí los lee `theme-css.ts`.
+     */
     radio: z.enum(["square", "rounded", "pill"]),
     /** Radio de tarjeta, acotado: es lo que impide la elipse con `pill`. */
     radioTarjetaPx: z.number().int().min(0).max(12),
@@ -175,7 +181,15 @@ const direccionArteSchema = z.object({
   }),
   detalle: z.object({
     eyebrow: z.enum(EYEBROWS_ARTE),
-    /** Tratamiento de portada que la dirección prefiere (la hoja ya los soporta). */
+    /**
+     * Tratamiento de portada que la dirección prefiere (la hoja ya los soporta).
+     *
+     * `center` no tiene `case` propio en `heroDeLaDireccion`: su CSS lo emite el
+     * `default` del switch de `packages/renderer/src/theme-css.ts`, que hoy es
+     * también el cajón de cualquier valor desconocido. Al añadir un SÉPTIMO
+     * valor hay que revisar ese `default`, o el valor nuevo heredará el trato
+     * de `center` en silencio.
+     */
     hero: z.enum(HEROS_ARTE),
   }),
   /** 0 = nada, 1 = revelado y hover, 2 = además marquesina y carrusel. */

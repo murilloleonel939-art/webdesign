@@ -258,10 +258,25 @@ se regeneró: el delta son 3 selectores, +18 bytes por hoja, 36/36 coherentes.
 separación con el bloque siguiente tras la máscara. Se sostiene que `img{width:100%}` no desborda y
 que el `padding-block` de `section` deja el hueco, pero **no está medido**.
 
-**Bloquea publicar `theme-css.ts` entero:** Security (media) señala `theme-css.ts:952-954`, que
-interpola `d.nombre`, `t.familia` y `d.color.familia` dentro de un comentario CSS, con el `<style>`
-sin escapar: un `*/}` o `</style>` en esas cadenas inyecta CSS en la hoja publicada. Es de T-040a
-(todavía sin cadena), así que la fase 1 no se commitea con el fichero entero.
+**Bloqueo cerrado (01-dic).** Security (media) señaló `theme-css.ts:952-954`, que interpolaba
+`d.nombre`, `t.familia` y `d.color.familia` dentro de un comentario CSS, con el `<style>` sin
+escapar: un `*/}` o `</style>` en esas cadenas inyectaba CSS en la hoja publicada. Se corrigió
+**en el sumidero** (`textoComentario`), no en el esquema, y el fichero entero ya se publicó.
+
+### Publicado en `main`: `334970b` (T-040a + T-043a fase 1)
+
+`feat(diseño): dirección de arte derivada y variantes de imagen (T-040a, T-043a)`. 25 archivos,
+commiteados con ficheros explícitos. Verificación previa en verde: renderer, design y `typecheck`.
+
+**Deudas abiertas de esta publicación (declaradas, no resueltas):**
+
+| Deuda | Dónde | Estado |
+| --- | --- | --- |
+| `forma.radio` es declarativo: ningún consumidor lo lee; el radio real lo fijan `theme.radius` con `radioTarjetaPx`/`radioFotoPx` | `packages/site-schema/src/index.ts` | documentado en el campo, sin lector |
+| `hero: "center"` emite su CSS por el `default` del switch, que es también el cajón de valores desconocidos: al añadir un séptimo héroe hay que revisarlo | `packages/renderer/src/theme-css.ts` | documentado en el enum, sin cambio |
+| `panel.tsx:855` llama `themeCss` sin revalidar el documento | `apps/platform/ui/panel.tsx` | hallazgo BAJO de Security, autoimpacto del dueño |
+| Sin medición móvil de la fase 1: desbordamiento horizontal con `sangre` y espaciado tras `mascara` | `packages/renderer/src/theme-css.ts` | sin medir |
+
 
 ### Orden de ejecución
 
