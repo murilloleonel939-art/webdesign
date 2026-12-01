@@ -1,0 +1,146 @@
+{
+  "editorial@0": {
+    "sha256": "850affd06013bf739f12d64fd5b01125281f85c66414aa5c68e3069f9456312f",
+    "len": 39216
+  },
+  "editorial@3": {
+    "sha256": "6efaf1901a7f69b9a8fef0bae1231736247b241f3e243f31ff8fea844799ca59",
+    "len": 40452
+  },
+  "editorial@7": {
+    "sha256": "bc58815dab6d0e5a23ea21cc665390ce72a90f9fe28f5382500e9517cdb0f110",
+    "len": 43264
+  },
+  "minimal@0": {
+    "sha256": "c5c35b595d80f2ceeedf1833ce3f9038a1077a82fb29f87ed0980ae32e1b8865",
+    "len": 38891
+  },
+  "minimal@3": {
+    "sha256": "479ff20c7142bbf1bc4bea94dff85a8edb1131b4511c88554d4a94dd74064653",
+    "len": 40127
+  },
+  "minimal@7": {
+    "sha256": "2a0f55fe4ab5f38a07f2ecc04b39c588f2ca5287326a637b312623a59f82bd8d",
+    "len": 42936
+  },
+  "warm@0": {
+    "sha256": "ea7e6700b27a767c00fe36329564dd83cd484014e77863179fad9261585924f3",
+    "len": 39209
+  },
+  "warm@3": {
+    "sha256": "9c4ed06e6fac8216da4285354da3dc1a408c7a8bd7b70d752c159e6f2dda027b",
+    "len": 40445
+  },
+  "warm@7": {
+    "sha256": "641d38b085f6ee3974491ec7adcc86806f1ef2e32b064724022626b65e73f364",
+    "len": 43257
+  },
+  "tech@0": {
+    "sha256": "c21f319a0f928493663d88a56bd3bbda02d88178f8a4eb1e2f05532147d6beba",
+    "len": 38894
+  },
+  "tech@3": {
+    "sha256": "100677feda5a1bd6d91fc64d1df6d663958d95f7c0068146aaafc9c8131751cd",
+    "len": 40130
+  },
+  "tech@7": {
+    "sha256": "91215e625554b443237ed78c34bf1e2769b9b250eba276b5bfda6e59cbfbd25b",
+    "len": 42939
+  },
+  "studio@0": {
+    "sha256": "c9982b43e0889d27e34243ac44c4583282bbb5b28009faa2d32053432966bec1",
+    "len": 38985
+  },
+  "studio@3": {
+    "sha256": "dbc9c48b86919ccbbd6d9ca963fdb74d15a93ba9ff96f1d178be05b568777b3f",
+    "len": 40221
+  },
+  "studio@7": {
+    "sha256": "3bf21a6909c790364d8263cfb84c89ebbcc5ee291fde4ddc912625c9000de453",
+    "len": 43033
+  },
+  "trust@0": {
+    "sha256": "e98e4369c4deed7f1d7d30493d74df42f63f81c433800e188420b2a1d0bdc05e",
+    "len": 39101
+  },
+  "trust@3": {
+    "sha256": "3abc29b1a8301156c9f67f54b0ea5a5096eed40f48c7d7efcd428c038c081439",
+    "len": 40337
+  },
+  "trust@7": {
+    "sha256": "c1404f0010d05714ac01ac273b69ccf42dfa2b2f3e06bac026be15b804284610",
+    "len": 43146
+  },
+  "fresh@0": {
+    "sha256": "0bf28604287a66401803eea3f8a6fe80d74ed7cf67ea8f508e4f11a48df58477",
+    "len": 38896
+  },
+  "fresh@3": {
+    "sha256": "9e14b1f9fa418a12c929cf1743de62239b4a17a9b71edbc210185e086c5b16b5",
+    "len": 40132
+  },
+  "fresh@7": {
+    "sha256": "88daaa744dc61f6994983264311b4e2080e2417015d04c7357c902c286d88a3b",
+    "len": 42941
+  },
+  "bold@0": {
+    "sha256": "559f1867e79f595cc3f5bd3bcccde147f36e6d034e5ce27d4d3134ce30ee4548",
+    "len": 38974
+  },
+  "bold@3": {
+    "sha256": "f26dbc519a28a4027fb0af39281855600fc74de7d08f961594a1eaa26683672d",
+    "len": 40210
+  },
+  "bold@7": {
+    "sha256": "51a5778a1a74eecfba85a12ce1e3b2e43544ca7c888c2542ad4f31f3627898f7",
+    "len": 43022
+  },
+  "sobrio@0": {
+    "sha256": "b361ae59787a1ca8cc98b3b276cb2b909f96ccde272cc2a11159209d5ec71929",
+    "len": 40515
+  },
+  "sobrio@3": {
+    "sha256": "88f8bec5b78819c5a0cedb6cca53f46d321909c1068bfe7e695089749357a0f7",
+    "len": 41751
+  },
+  "sobrio@7": {
+    "sha256": "25144196c2bde8c7f957beed2e2166f9aba2d76b0166527d3247ea2430857b69",
+    "len": 44560
+  },
+  "calido@0": {
+    "sha256": "bb33adf7769e411a4d18766f70c0adce4ee39b073a6e5ed234363372e4fac665",
+    "len": 40835
+  },
+  "calido@3": {
+    "sha256": "6988ed05d586df328157a35ae7bb836c3ebf97f956452e7a3419e8ed55c58718",
+    "len": 42071
+  },
+  "calido@7": {
+    "sha256": "b41f67f1b9389546239777192341562fa883e814ba67c7421b7b32f6479849b2",
+    "len": 44883
+  },
+  "ludico@0": {
+    "sha256": "c0a5fb9b1292cb6a023327866103275e0fa74ff127e35462913d288476c1020a",
+    "len": 40833
+  },
+  "ludico@3": {
+    "sha256": "d52e0d7d6824d4b6676c9fa1d7ff7e0b55525ccfc32430c1f45e275c194fc3e2",
+    "len": 42069
+  },
+  "ludico@7": {
+    "sha256": "8a7cfdd7bfe0cc3807e6fe8cbbac4729b2883125da82e44f6132f9b3bd7b36d7",
+    "len": 44881
+  },
+  "lujo@0": {
+    "sha256": "e2c952b3fbd291b3ddc33bed1218f48e230a76f3e3bf2ef09b0737a84c2ce701",
+    "len": 40814
+  },
+  "lujo@3": {
+    "sha256": "8d4d904aff580a8f823e530223e8dee20b612a4ce12cf7fdb8d0ff4f30ec7781",
+    "len": 42050
+  },
+  "lujo@7": {
+    "sha256": "4bab323c442ab6ca66c8dafa6487d7a475893aa62dea362e0ab6bf291cd99964",
+    "len": 44862
+  }
+}

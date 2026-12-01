@@ -44,6 +44,8 @@ const CASOS = [
   { type: "features", id: "s_process", props: { heading: "Cómo funciona", items: [{ title: "Uno", body: "a" }, { title: "Dos", body: "b" }, { title: "Tres", body: "c" }] }, variantes: [undefined, "steps", "cards", "default"] },
   { type: "text", props: { heading: "Quiénes somos", body: "Texto." }, variantes: [undefined, "wide", "narrow"] },
   { type: "gallery", props: { assetIds: ["a"] }, variantes: [undefined, "grid", "mosaic", "wide", "masonry"] },
+  // T-043a: la imagen suelta también responde por su variante.
+  { type: "image", props: { assetId: "a" }, variantes: [undefined, "sangre", "mascara"] },
   { type: "pricing", props: { heading: "Precios", plans: [{ name: "Base", price: "20 €", features: ["a"] }] }, variantes: [undefined] },
   { type: "hours", props: { heading: "Horario", items: [{ label: "Lunes", value: "9-18" }] }, variantes: [undefined] },
   { type: "faq", props: { items: [{ q: "¿?", a: "Sí" }, { q: "¿Y?", a: "No" }] }, variantes: [undefined] },

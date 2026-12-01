@@ -16,6 +16,7 @@ import { GALLERY_MIN, PRESUPUESTO_DE_PETICIONES } from "./plan.js";
 import { reglasDeSector as reglasDelSector, type Plantilla, type ReglasPorSector } from "./plantillas.js";
 import { adaptarPlantilla } from "./adaptacion.js";
 import { elegirPlantilla, trazaDePlantilla, type TrazaPlantilla } from "./seleccion-plantilla.js";
+import { trazaDeDireccion, type TrazaDireccion } from "./arte-del-sitio.js";
 import { createStore, saveCheckpoint } from "./store.js";
 import { makeDesignTools } from "./tools.js";
 
@@ -153,6 +154,11 @@ export interface FastDesignResult {
    * preset viejo y no hay plantilla que registrar.
    */
   plantilla?: TrazaPlantilla;
+  /**
+   * La dirección de arte del sitio y su motivo, lista para la traza
+   * `design_art_direction` (T-040a). Va siempre: todo documento lleva dirección.
+   */
+  direccion?: TrazaDireccion;
 }
 
 const hasError = (findings: LintFinding[]) => findings.some((f) => f.severity === "error");
@@ -312,7 +318,7 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
   preset = preset ?? presets[0]!;
 
   // 3. Borrador definitivo: `draftSite` ya valida contra `site-schema`.
-  const doc = draftSite(brief, preset, copy, photos);
+  const doc = draftSite(brief, preset, copy, photos, { siteId: ctx.siteId });
 
   // 3b. Inventario y plan: decisiones en datos, antes de escribir nada.
   const inv = inventory(brief);
@@ -422,6 +428,9 @@ export async function runFastDesign(deps: FastDesignDeps): Promise<FastDesignRes
     warnings,
     checkpointId: checkpoint.id,
     ...(traza === undefined ? {} : { plantilla: traza }),
+    // La dirección se registra con el `runId` de la ejecución, igual que la
+    // plantilla: el agente sabe qué se eligió y por qué, el job sabe el `runId`.
+    ...(doc.theme.direccion === undefined ? {} : { direccion: trazaDeDireccion(doc.theme.direccion, ctx.runId) }),
   };
 }
 

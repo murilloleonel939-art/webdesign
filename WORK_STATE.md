@@ -20,9 +20,9 @@ Usuario
   │            └─ no resuelve un error ─► [4] CONSTRUCTOR SENIOR (Opus 5.5)
   │                                          verifica y corrige, devuelve al constructor
   ▼
-[5] TESTING (GPT 6.1 Sol) — pruebas; si falla, vuelve al Constructor con reporte
+[5] TESTING (Baize) — pruebas; si falla, vuelve al Constructor con reporte
   ▼
-[6] SECURITY (GPT 6.2 Sol) — vulnerabilidades, secretos, dependencias; si hay hallazgo, vuelve al Constructor
+[6] SECURITY (Baize) — vulnerabilidades, secretos, dependencias; si hay hallazgo, vuelve al Constructor
   ▼
 [2] ARQUITECTO — revisa y aprueba
   ▼
@@ -37,8 +37,8 @@ Entrega final
 | 2 | Arquitecto | Fable 5.2 | Analiza, mejora el planteamiento, define la ruta y delega |
 | 3 | Constructor | Sonnet 5.5 | Implementa el código o la solución según el plan |
 | 4 | Constructor Senior | Opus 5.5 | Solo si hay un error que el Constructor no pudo resolver |
-| 5 | Testing | GPT 6.1 Sol | Crea y ejecuta pruebas y reporta resultados |
-| 6 | Security | GPT 6.2 Sol | Revisa vulnerabilidades, secretos expuestos y dependencias |
+| 5 | Testing | Baize | Crea y ejecuta pruebas y reporta resultados |
+| 6 | Security | Baize | Revisa vulnerabilidades, secretos expuestos y dependencias |
 | 7 | GitHub | Haiku 5.5 | Commits, ramas, push y PR |
 
 **Quién soy en cada sesión:** el agente con el que habla el usuario es el **Arquitecto**. No
@@ -46,6 +46,11 @@ escribe código, no corrige código, no commitea, no hace push. Diagnostica, dec
 delega con órdenes explícitas (archivo, causa, cambio esperado, criterio de hecho) y aprueba.
 
 ### Reglas clave
+- **Órdenes cortas y por partes.** Máximo **20 líneas por orden**. Si la orden no cabe, se parte
+  en trozos numerados («parte 1 de 3») que digan qué queda para el siguiente. Una orden larga
+  cuelga al subagente antes de que ejecute nada.
+- **Cada instrucción es una conversación nueva.** También cada trozo de una misma orden: el
+  trozo 2 se manda a un subagente nuevo, nunca al mismo agente que hizo el 1.
 - **El Arquitecto es el único que decide la ruta.** Nadie más cambia el plan.
 - **Opus solo entra por errores no resueltos**, no para tareas normales.
 - **Límite de intentos:** el Constructor tiene 2 o 3 intentos antes de escalar a Opus. Nunca bucle.

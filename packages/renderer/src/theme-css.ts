@@ -377,7 +377,7 @@ section.cta-block[data-section-id]>h2::before{margin-inline:auto;background:var(
    CSP no admite data: y no se sirven imagenes decorativas. */
 .cta a::after,.cta::after{content:"\\2192";font-weight:400;transition:transform 160ms ease}
 .cta a:hover::after,.cta:hover::after{transform:translateX(3px)}
-` + themeLayoutCss(theme) + movimiento(theme, motion);
+` + themeLayoutCss(theme) + movimiento(theme, movimientoEfectivo(theme, motion)) + direccionCss(theme);
 }
 
 // ---------------------------------------------------------------------------
@@ -612,6 +612,20 @@ html.vista-abierta{overflow:hidden}
    (1280 px) y desbordaba el ancho de lectura. */
 .image img{width:100%;height:auto;max-width:100%;border-radius:min(12px,var(--radius));display:block;margin-inline:auto;max-height:70vh;object-fit:cover}
 
+/* T-043a: dos composiciones de la foto suelta, elegidas por la variante de la
+   seccion (\`image--sangre\`, \`image--mascara\`).
+   SANGRE: se sale de los 1140 px y del relleno lateral de \`section\` y ocupa el
+   ancho de la ventana, en 3/2 fijo para que la foto no cambie de alto con el
+   ancho. Sin radio ni sombra: un marco redondeado la volveria a meter en la
+   caja de la que acaba de salir.
+   MASCARA: se queda en el ancho de lectura, pero se disuelve por abajo con un
+   degradado de mascara (opaca en la mitad de arriba, transparente en el borde
+   inferior), asi se funde con el fondo de la pagina en vez de cortarse con una
+   linea dura. Sin borde por la misma razon. */
+.image.image--sangre{max-width:none;margin-inline:0;padding-inline:0}
+.image.image--sangre img{width:100%;max-width:100%;height:auto;aspect-ratio:3/2;max-height:none;border-radius:0;box-shadow:none;display:block;margin-inline:0;object-fit:cover}
+.image.image--mascara img{border:0;border-radius:0;box-shadow:none;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 45%,transparent);mask-image:linear-gradient(to bottom,#000 0%,#000 45%,transparent)}
+
 /* Texto largo: columna legible y, en escritorio, titular fijo a la izquierda
    con el cuerpo a la derecha, como una pagina "sobre nosotros" editorial.
    La seccion conserva los 1140 px del resto de la pagina: antes esta era la
@@ -806,4 +820,206 @@ section{padding:calc(var(--gap) * .6) calc(var(--margin) * .6)}
 .hero h1{font-size:calc(clamp(1.95rem,8.2vw,2.55rem) * ${s})}
 }
 `;
+}
+
+// ---------------------------------------------------------------------------
+// DIRECCIÓN DE ARTE (T-040a). Se emite AL FINAL, y eso es parte del diseño:
+// estas reglas ganan por orden de cascada a las de arriba sin subir de
+// especificidad, así que ninguna otra prueba de la hoja cambia de significado y
+// un tema SIN dirección no emite ni un byte nuevo (compatibilidad de lo ya
+// publicado: lo comprueba `direccion-arte-css.test.mjs` contra un fixture de
+// hashes).
+//
+// QUÉ HACE Y QUÉ NO: convierte un paquete de decisiones tipadas en valores de
+// esta hoja (`clamp()`, escala, medida, rampa de neutros, ritmo, forma, trato de
+// la etiqueta y de la portada). No escribe CSS que venga de datos: todos los
+// números y enums salen del esquema de `@webdesign/site-schema`, y las cadenas
+// de aquí son plantillas fijas de este fichero.
+// ---------------------------------------------------------------------------
+
+/** Número a CSS sin ceros de relleno: 2.2 → "2.2", -0.02 → "-0.02", 0 → "0". */
+function n2(n: number): string {
+  return String(Math.round(n * 1000) / 1000);
+}
+
+/**
+ * Tope de movimiento que impone la dirección. Solo BAJA: la política de
+ * adaptación prohíbe subir el movimiento por encima del tono, y la dirección es
+ * parte del tono que se eligió, no una excepción.
+ *
+ *   nivel 0 → la hoja no se mueve, ni con `motion` 10;
+ *   nivel 1 → revelado y hover como mucho (tramo 2-5 del dial);
+ *   nivel 2 → lo que pida el dial, sin recortar.
+ */
+function movimientoEfectivo(theme: Theme, motion: number): number {
+  const d = theme.direccion;
+  if (d === undefined) return motion;
+  if (d.movimiento.nivel === 0) return 0;
+  if (d.movimiento.nivel === 1) return Math.min(motion, 5);
+  return motion;
+}
+
+/**
+ * Escalón de ritmo vertical por densidad. Reemplaza los dos números sueltos.
+ *
+ * TECHO 1.25, y no es arbitrario: la regla `section + section` reparte el aire de
+ * arriba con medio `gap`, así que el hueco entre dos secciones es
+ * `abajo + 0.5`. Con 1.25 el peor par suma 1.75 × `gap`, que es exactamente el
+ * límite del criterio 6 (nada de tramos de fondo vacío). Con 1.5 se iba a 2 × gap
+ * y la densidad «amplia» se comía el arreglo del 29-nov. Lo comprueba
+ * `direccion-arte-css.test.mjs` midiendo la cascada real.
+ */
+const RITMO_POR_DENSIDAD: Record<string, { contenido: number; servicio: number }> = {
+  compacta: { contenido: 0.9, servicio: 0.55 },
+  normal: { contenido: 1.2, servicio: 0.7 },
+  amplia: { contenido: 1.25, servicio: 0.9 },
+};
+
+/**
+ * Trato del titular de portada según la variante que la dirección prefiere.
+ * Solo toca la variante concreta: un sitio cuya portada sea `hero--image` no
+ * recibe el ajuste de `hero--graphic`.
+ *
+ * DEUDA ABIERTA: quien elige la VARIANTE es el planificador (`plan.ts`). Aquí la
+ * preferencia solo se registra y se afina; aplicarla al plan es la siguiente
+ * tarea, porque cambiar la variante de una página ya publicada mueve el diseño.
+ */
+function heroDeLaDireccion(hero: string): string {
+  switch (hero) {
+    case "graphic":
+      return `.hero--graphic{--pad-arriba:1.9}\n.hero--graphic::after{width:min(54vw,460px);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}\n`;
+    case "band":
+      return `.hero--band.hero--photo{gap:calc(var(--gap) * 1)}\n`;
+    case "image":
+      return `.hero--image.hero--photo{grid-template-columns:1.18fr .82fr}\n`;
+    case "offset":
+      return `.hero--offset.hero--photo > div{padding-top:calc(var(--gap) * 1.4)}\n`;
+    case "full":
+      return `.hero--full.hero--photo{min-height:88vh}\n`;
+    default:
+      return `.hero--center{--pad-arriba:1.4}\n.hero--center h1{margin-inline:auto}\n`;
+  }
+}
+
+/**
+ * Tratamiento de la etiqueta de sección y del abridor.
+ *
+ * El esquema del sitio no tiene campo de etiqueta, así que lo que de verdad se
+ * ve de esta decisión es el ABRIDOR (`section[data-section-id]>h2::before`, la
+ * raya de acento que abre cada bloque): en versalitas adelgaza a un filete, en
+ * mayúsculas engorda, y «ninguno» la quita —entonces la sección abre con el
+ * titular pelado, que es una decisión, no un olvido.
+ */
+function eyebrowDeLaDireccion(estilo: string): string {
+  if (estilo === "mayusculas") {
+    return `section[data-section-id]>h2::before{width:clamp(32px,5vw,52px);height:.3rem;border-radius:0;background:var(--accent)}\n.section-eyebrow{text-transform:uppercase;letter-spacing:.2em;font-size:.76rem;font-weight:700;color:var(--accent)}\n`;
+  }
+  if (estilo === "versalitas") {
+    return `section[data-section-id]>h2::before{width:clamp(22px,3vw,34px);height:1px;background:var(--filete-fuerte)}\n.section-eyebrow{text-transform:none;font-variant-caps:all-small-caps;letter-spacing:.08em;font-weight:600;color:var(--ink-suave)}\n`;
+  }
+  return `section[data-section-id]>h2::before{display:none}\n.section-eyebrow{display:none}\n`;
+}
+
+// Saneado del comentario de la dirección (hallazgo de seguridad, severidad
+// media). El comentario viaja dentro del `<style>` publicado y el `<style>` se
+// emite SIN escapar (`src/index.ts`): un cierre de comentario o un `</style>` en
+// un texto libre rompe el comentario y mete CSS —o markup— en la hoja del sitio.
+// Se sanea en el SUMIDERO, no en el origen: el esquema debe seguir aceptando
+// nombres legibles con acentos y signos.
+//
+// Juego permitido: letras (con acentos), marcas combinantes, dígitos, espacio y
+// `.,-_%()/°`. Todo lo demás se descarta: `*`, `/`, `<`, `>`, `{`, `}`, `;`,
+// `:`, `\`, comillas y los caracteres de control.
+const PERMITIDO_EN_COMENTARIO = /[^\p{L}\p{M}\p{N} .,_%()/°-]/gu;
+
+/** Deja una cadena libre apta para el comentario CSS de la hoja. */
+function textoComentario(valor: string): string {
+  return String(valor ?? "").replace(PERMITIDO_EN_COMENTARIO, "");
+}
+
+/**
+ * La dirección, en CSS.
+ *
+ * Sin `theme.direccion` devuelve cadena vacía: el sitio publicado antes de esta
+ * ronda se pinta exactamente como hoy.
+ */
+export function direccionCss(theme: Theme): string {
+  const d = theme.direccion;
+  if (d === undefined) return "";
+  const s = scaleValue(theme.typography.scale);
+  const t = d.tipografia;
+  const c = d.color.mezclas;
+  const e = d.espaciado;
+  const f = d.forma;
+  const ritmo = RITMO_POR_DENSIDAD[e.densidad] ?? RITMO_POR_DENSIDAD.normal!;
+  // El h2 y el h3 salen de la MISMA razón que el h1: es lo que hace que la
+  // escala sea monótona por construcción y no por suerte.
+  const h2rem = n2((t.basePx * t.razon ** 2) / 16);
+  const h3rem = n2((t.basePx * t.razon) / 16);
+  const clampH1 = `clamp(${n2(t.clamp.minRem)}rem,${n2(t.clamp.vw)}vw,${n2(t.clamp.maxRem)}rem)`;
+  const escalones = e.escala.map((v, i) => `--esp-${i + 1}:${v}px;`).join("");
+  const sombra =
+    f.sombra === "ninguna"
+      ? "none"
+      : f.sombra === "suave"
+        ? "0 1px 2px color-mix(in srgb,var(--ink) 16%,transparent)"
+        : "0 2px 6px color-mix(in srgb,var(--ink) 24%,transparent)";
+  const filete = f.filete === "grueso" ? "2px" : "1px";
+  return `
+/* --- Dirección de arte: ${textoComentario(d.nombre)} (${d.motivo}) -------------------------------
+   Color: ${textoComentario(d.color.familia)}, ${textoComentario(d.color.estrategia)} (${d.color.tonoGrado}°, acento ${d.color.colores.accent}).
+   Tipografía: ${textoComentario(t.familia)}, cuerpo ${t.basePx}px, razón ${n2(t.razon)}, medida ${t.medidaCh}ch.
+   Densidad ${e.densidad}: margen ${e.margen}px y ritmo ${e.ritmo}px entre secciones.
+   Etiqueta: ${textoComentario(d.detalle.eyebrow)}. Portada preferida: ${textoComentario(d.detalle.hero)}. Movimiento: nivel ${d.movimiento.nivel}.
+   La superficie elevada viene de la dirección ya teñida con su familia; los
+   filetes y el texto secundario salen de --ink y --ground con color-mix, así que
+   el contraste de cada par se puede medir y la prueba lo exige sobre el CSS. */
+:root{
+--densidad:${e.densidad};
+--superficie:${d.color.colores.superficie};
+--filete:color-mix(in srgb,var(--ink) ${c.filete}%,transparent);
+--filete-fuerte:color-mix(in srgb,var(--ink) ${c.fileteFuerte}%,transparent);
+--ink-suave:color-mix(in srgb,var(--ink) ${c.textoSuave}%,var(--ground));
+--radio-tarjeta:min(${f.radioTarjetaPx}px,var(--radius));
+--radio-foto:min(${f.radioFotoPx}px,var(--radius));
+--sombra-tarjeta:${sombra};
+--filete-ancho:${filete};
+--medida:${t.medidaCh}ch;
+${escalones}
+}
+body{font-size:calc(${n2(t.basePx)}px * ${s});line-height:${n2(t.interlineado)};font-weight:${t.pesos.cuerpo}}
+h1{font-size:calc(${clampH1} * ${s});letter-spacing:${n2(t.tracking.h1)}em;font-weight:${t.pesos.h1}}
+h2{font-size:calc(${h2rem}rem * ${s});letter-spacing:${n2(t.tracking.h2)}em;font-weight:${t.pesos.h2}}
+h3{font-size:calc(${h3rem}rem * ${s});letter-spacing:${n2(t.tracking.h3)}em;font-weight:${t.pesos.h3}}
+p{max-width:${t.medidaCh}ch}
+/* Texto secundario por COLOR, no por opacidad: así el contraste se puede medir y
+   la prueba lo exige. La opacidad de antes se apilaba con la del padre y dejaba
+   párrafos por debajo de AA sin que nadie lo viera. */
+.features p,.pricing__desc,.pricing__duration,.team__bio,.team__role,.testimonials__role,.faq details p,.metrics dt{color:var(--ink-suave);opacity:1}
+/* Tarjetas: superficie, filete y radio tienen nombre propio en vez de repetir
+   tres veces la misma mezcla al 3 % y al 12 %. */
+.features li,.features--cards li,.testimonials li{background:var(--superficie);border:var(--filete-ancho) solid var(--filete);border-radius:var(--radio-tarjeta)}
+.features:not(.features--steps) li:first-child{border-color:color-mix(in srgb,var(--accent) 32%,transparent);background:color-mix(in srgb,var(--accent) 9%,var(--ground))}
+.features li:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.features--steps li,.features--steps li:hover{background:none;border:0;border-top:var(--filete-ancho) solid var(--filete);border-radius:0}
+.pricing__plan{background:var(--superficie);border:var(--filete-ancho) solid var(--filete);border-radius:var(--radio-tarjeta);box-shadow:var(--sombra-tarjeta)}
+.pricing__plan--featured{background:color-mix(in srgb,var(--accent) 7%,var(--ground));border-color:var(--accent);box-shadow:none}
+.pricing--carta dl .pricing__row{border-top:var(--filete-ancho) solid var(--filete)}
+.team li,.metrics__item{border-top:2px solid var(--accent)}
+.gallery img,.image img,.team img,.hero img{border-radius:var(--radio-foto)}
+.lead-form input,.lead-form textarea{border-color:var(--filete-fuerte);border-radius:min(10px,var(--radius))}
+.vista img{border-radius:var(--radio-foto)}
+${eyebrowDeLaDireccion(d.detalle.eyebrow)}/* DOS ESCALONES DE RITMO, ahora con la densidad de la dirección. Son los
+   mismos selectores de la hoja base, así que ganan por orden y ninguna otra
+   regla cambia de significado. */
+:where(.features,.gallery,.pricing){--pad-arriba:${n2(ritmo.contenido)};--pad-abajo:${n2(ritmo.contenido)}}
+:where(.faq,.contact){--pad-arriba:${n2(ritmo.servicio)};--pad-abajo:${n2(ritmo.servicio)}}
+/* El titular de portada en escritorio. En móvil (<=719 px) se conserva el
+   tamaño de la hoja base: un clamp de 2.8rem de mínimo se come la pantalla, y la
+   portada de un móvil no necesita el cartel del escritorio. Va dentro de
+   min-width para no pisar la regla de móvil que está más arriba. */
+@media (min-width:720px){
+.hero h1{font-size:calc(${clampH1} * ${s});letter-spacing:${n2(t.tracking.h1)}em;font-weight:${t.pesos.h1};max-width:${Math.round(t.medidaCh * 0.42)}ch}
+}
+${heroDeLaDireccion(d.detalle.hero)}`;
 }

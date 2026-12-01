@@ -342,3 +342,51 @@ test("la pieza grande del mosaico solo ocupa dos columnas desde 720 px", () => {
   // En móvil se deshace: una columna, una fila.
   assert.match(movil, /\.gallery--mosaic img:first-child\{[^}]*grid-column:span 1/, "en móvil el span se anula");
 });
+
+// ---------------------------------------------------------------------------
+// 4. T-043a: las variantes de la sección de imagen
+// ---------------------------------------------------------------------------
+//
+// Estas dos variantes no las declara ninguna migración todavía (las elige el
+// planificador de la tarea), así que la prueba del catálogo no las exige. Se
+// comprueban aquí porque una clase sin regla detrás es justo el defecto que esta
+// prueba existe para cerrar: `image--sangre` tiene que quitar de verdad el
+// margen lateral, y `image--mascara` tiene que traer la máscara, no solo el
+// nombre.
+
+/** Declaraciones de la primera regla con ese selector exacto. */
+function declsDe(selector) {
+  const reglas = reglasDeLaHoja().filter((r) => r.selector === selector);
+  const out = new Map();
+  for (const r of reglas) for (const [p, v] of declaraciones(r.decls)) out.set(p, v);
+  return out;
+}
+
+test("image--sangre: la foto va a sangre, 3/2 y sin radio ni sombra", () => {
+  const seccion = declsDe(".image.image--sangre");
+  assert.ok(seccion.size > 0, "no hay regla para .image--sangre");
+  assert.equal(seccion.get("max-width"), "none", "a sangre: sin el máximo de 1140 px de las secciones");
+  assert.equal(seccion.get("margin-inline"), "0", "a sangre: sin margen lateral");
+  assert.equal(seccion.get("padding-inline"), "0", "a sangre: sin relleno lateral");
+
+  const foto = declsDe(".image.image--sangre img");
+  assert.ok(foto.size > 0, "no hay regla para la foto de .image--sangre");
+  assert.equal(foto.get("aspect-ratio"), "3/2", "la proporción es 3/2");
+  assert.equal(foto.get("width"), "100%", "la foto ocupa el ancho completo");
+  assert.equal(foto.get("border-radius"), "0", "sin radio");
+  assert.equal(foto.get("box-shadow"), "none", "sin sombra");
+});
+
+test("image--mascara: la foto se disuelve por abajo y no lleva borde", () => {
+  const foto = declsDe(".image.image--mascara img");
+  assert.ok(foto.size > 0, "no hay regla para la foto de .image--mascara");
+  const mascara = foto.get("mask-image") ?? "";
+  assert.match(mascara, /linear-gradient\(/, "la máscara es un degradado");
+  assert.match(mascara, /to bottom/, "el degradado baja: opaca arriba, transparente abajo");
+  assert.match(mascara, /transparent\)?\s*$/, "abajo del todo no queda nada: transparent");
+  assert.equal(foto.get("border-radius"), "0", "sin radio");
+  assert.equal(foto.get("border"), "0", "sin borde");
+
+  // La máscara solo toca su variante: la imagen por defecto sigue redondeada.
+  assert.ok(declsDe(".image img").get("border-radius") !== "0", "la variante por defecto no pierde su radio");
+});

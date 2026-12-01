@@ -98,7 +98,24 @@ test("tema: documento con el tema nuevo valida, renderiza y plan/doc cuadran", (
   for (const brief of [CLINICA, RESTAURANTE]) {
     const doc = draftSite(brief, PRESET);
     assert.equal(validateSiteDocument(doc).ok, true);
-    assert.deepEqual(doc.theme, themeForProduct(productForBrief(brief)));
+    // T-040a: los tres colores, la tipografía y el radio siguen siendo los del
+    // producto del catálogo. El ESPACIADO ya no: sale de la escala y la densidad
+    // de la dirección de arte, que es justo lo que la orden pide («en vez de dos
+    // números sueltos»). Se comprueba que sea el de la dirección, no otro.
+    const base = themeForProduct(productForBrief(brief));
+    const { direccion, spacing, colors, ...perillas } = doc.theme;
+    const { spacing: _s, colors: _c, ...perillasBase } = base;
+    assert.deepEqual(perillas, perillasBase);
+    // T-040a (enmienda): el color es el que construye la dirección; la paleta del
+    // catálogo solo aporta semilla y traza.
+    assert.deepEqual(colors, {
+      ground: direccion.color.colores.ground,
+      ink: direccion.color.colores.ink,
+      accent: direccion.color.colores.accent,
+    });
+    assert.ok(direccion !== undefined, "el tema lleva dirección de arte");
+    assert.ok(direccion.nombre.length > 3, `nombre de dirección: ${direccion.nombre}`);
+    assert.deepEqual(spacing, { margin: direccion.espaciado.margen, sectionGap: direccion.espaciado.ritmo });
     assert.equal(doc.design.presetId, "editorial", "el preset se guarda para trazabilidad");
     const plan = planSections(brief, PRESET);
     assert.equal(plan.pages.length, doc.pages.length);

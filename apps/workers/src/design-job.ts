@@ -295,6 +295,13 @@ export async function processDesignJob(deps: DesignDeps, job: DesignJob): Promis
       console.info("design_template_choice", result.plantilla);
     }
 
+    // Traza de la dirección de arte (T-040a): id, nombre y motivo. Sirve para
+    // responder «¿por qué este sitio se ve así?» sin abrir el documento, que sí
+    // lleva los datos del dueño. Ni un dato suyo aquí.
+    if (result.direccion !== undefined) {
+      console.info("design_art_direction", result.direccion);
+    }
+
     // Fusión con lo que ya estaba (T-027). `current` es el borrador tal como se
     // leyó ANTES de ejecutar, y es la referencia correcta: si el dueño guardó
     // mientras el agente trabajaba, el guardado de abajo falla por revisión y no

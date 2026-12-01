@@ -9,7 +9,8 @@ import { sampleSectionsFor } from "./sample-sections.js";
 import { classifyShape } from "./classify.js";
 import { productForBrief } from "./product.js";
 import { sectorForBrief } from "./sector.js";
-import { themeTrace, themeSummary } from "./theme.js";
+import { themeTrace, themeSummary, allStyles } from "./theme.js";
+import { elegirDireccion } from "./arte-del-sitio.js";
 
 /**
  * Las cinco direcciones tipográficas con fuente alojada en `packages/renderer/fonts`.
@@ -331,7 +332,7 @@ function designBrief(brief: QuickBrief): string {
  * Se valida antes de devolver: un borrador que no pasa `site-schema` no sale de
  * esta función, así que el agente nunca muta el sitio con algo inválido.
  */
-export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, photos?: SitePhotos): SiteDocument {
+export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, photos?: SitePhotos, opciones?: { siteId?: string | undefined }): SiteDocument {
   if (preset.id.trim() === "") throw new Error("draftSite: preset sin id");
   const { copy: text } = completeCopy(copy, brief);
   const shape = classifyShape(brief);
@@ -499,6 +500,38 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
     };
   }
 
+  // DIRECCIÓN DE ARTE (T-040a). Se deriva del sitio, no del modelo: mismo
+  // (sector, tono, paleta, palabras del estilo, siteId) → misma dirección, así
+  // que regenerar un sitio publicado no le cambia el aspecto por azar.
+  //
+  // La tipografía NO la decide: se copia la del tono (`cambiar_tipografia` está
+  // en el `noPuede` de la política). Lo que sí decide es su escala, su medida, la
+  // rampa de neutros, la densidad del espaciado, la forma, el trato de la
+  // etiqueta y cuánto se mueve —siempre por debajo del tono—.
+  const estilo = allStyles().find((x) => x.id === traced.trace.styleId);
+  // La semilla es OPCIONAL y solo inclina el hue: el acento del tono si hay
+  // plantilla, o el del producto si de verdad resolvió. Para un negocio local el
+  // producto no resuelve (el catálogo es de SaaS), así que lo normal es que no
+  // haya semilla y la dirección construya el color desde las palabras del brief.
+  const semilla =
+    preset.plantilla !== undefined
+      ? { accent: preset.colors.accent }
+      : traced.trace.fallback
+        ? undefined
+        : { accent: traced.theme.colors.accent };
+  const direccion = elegirDireccion({
+    sector,
+    siteId: opciones?.siteId,
+    tono: preset.plantilla?.tonoId,
+    familia: theme.typography.family,
+    estilo: estilo === undefined ? "" : [estilo.label, ...estilo.keywords].join(" "),
+    palabrasDelBrief: [brief.businessType, brief.service, brief.description ?? "", name].join(" "),
+    semilla,
+    espaciadoBase: theme.spacing,
+    // El dial que de verdad se va a pintar: el adaptado, que ya no sube del tono.
+    movimientoDelTono: clamp(preset.dials?.motion, 0, 10, 4),
+  });
+
   const doc = {
     schemaVersion: 1 as const,
     meta: { name: safeText(docName(brief, text), neutralName), lang: "es" as const },
@@ -528,13 +561,19 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
       },
     },
     theme: {
-      colors: theme.colors,
+      // EL COLOR LO PONE LA DIRECCIÓN (enmienda del Arquitecto): el catálogo no
+      // tiene negocios locales y su paleta dejaba siete colores para todo el
+      // mercado. El tono aporta la semilla; el resultado sale de la dirección.
+      colors: direccion.color.colores,
       typography: { family: theme.typography.family, scale: theme.typography.scale },
+      // El ritmo vertical ya no son dos números sueltos: sale de la escala y la
+      // densidad de la dirección, y la hoja lo lee de aquí.
       spacing: {
-        margin: clamp(theme.spacing.margin, 0, 200, 48),
-        sectionGap: clamp(theme.spacing.sectionGap, 0, 400, 64),
+        margin: clamp(direccion.espaciado.margen, 0, 200, 48),
+        sectionGap: clamp(direccion.espaciado.ritmo, 0, 400, 64),
       },
       radius: theme.radius,
+      direccion,
     },
     pages,
     assets: usedPhotos.map((p) => (containsMarker(p.alt) ? { id: p.assetId } : { id: p.assetId, alt: p.alt })),

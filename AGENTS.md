@@ -7,8 +7,12 @@ Guía para agentes que trabajan en este repositorio. Ver también `README.md`,
 ## Cadena de roles (obligatoria)
 
 Lector (Haiku 5.5) → Arquitecto (Fable 5.2) → Constructor (Sonnet 5.5) →
-Constructor Senior (Opus 5.5, solo para errores no resueltos) → Testing (GPT 6.1 Sol) →
-Security (GPT 6.2 Sol) → aprobación del Arquitecto → GitHub (Haiku 5.5).
+Constructor Senior (Opus 5.5, solo para errores no resueltos) → Testing (Baize) →
+Security (Baize) → aprobación del Arquitecto → GitHub (Haiku 5.5).
+
+Testing y Security van por la ruta `model-baize` (`provider` y `model`: `model-baize`), decidida
+por el operador. Las rutas OpenAI (`gpt-6-1sol`, `security`/`gpt-6.2-astra`) dieron errores
+seguidos y no se usan salvo que el operador lo pida.
 
 - El Arquitecto decide la ruta y es el único que la cambia. **No escribe código, no corrige
   código, no commitea y no hace push.** Diagnostica, delega con órdenes explícitas y aprueba.
@@ -36,6 +40,17 @@ Security (GPT 6.2 Sol) → aprobación del Arquitecto → GitHub (Haiku 5.5).
    reutiliza una conversación de agente para una orden nueva: al mandarle otro mensaje se le
    reenvía todo su historial y eso quema tokens sin aportar nada. Orden nueva = subagente
    nuevo, con contexto suficiente para no tener que leer nada del pasado.
+7. **Las órdenes de construcción son cortas y van por fases.** Una fase por subagente, la orden
+   **por debajo de 20 líneas** (ficheros exactos, aceptación y «responde en 10 líneas»), y la
+   siguiente fase no se lanza hasta aprobar la anterior. Con varias fases en una sola orden el
+   agente devuelve una respuesta enorme y el sistema se colapsa.
+8. **Si la orden no cabe en 20 líneas, se parte y se manda por trozos.** Una orden larga cuelga
+   al subagente antes de que ejecute nada (comprobado: un Testing murió sin correr un solo
+   comando). Se parte en trozos de 20 líneas como máximo, numerados («parte 1 de 3») y cada
+   trozo dice qué queda para el siguiente.
+9. **Cada instrucción es una conversación nueva.** Vale también para los trozos de una misma
+   orden: el trozo 2 va a un subagente nuevo, nunca al mismo agente que hizo el 1. Nada de
+   `send_message` para continuar una tarea, salvo para pedir un dato suelto y puntual.
 
 ## Infraestructura
 

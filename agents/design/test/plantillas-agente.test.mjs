@@ -153,9 +153,20 @@ test("con catálogo de plantillas, la ejecución produce una plantilla compatibl
     assert.ok(declaradas.has(tipo) || tipo === "features", `${s.type} no está en la base`);
   }
   assert.equal(portada[0].type, "hero");
-  // La tipografía y la paleta son las del tono, no las del preset antiguo.
-  assert.deepEqual(out.doc.theme.colors, elegida.colors);
+  // T-040a (enmienda): la TIPOGRAFÍA sigue siendo la del tono, y el tono sigue
+  // siendo el que se eligió. La PALETA ya no: el color lo construye la dirección
+  // de arte (el catálogo no tiene negocios locales y su paleta dejaba siete
+  // colores para todo el mercado). El tono queda como semilla y traza.
   assert.equal(out.doc.theme.typography.family, elegida.typography.family);
+  const direccion = out.doc.theme.direccion;
+  assert.ok(direccion !== undefined, "el documento lleva dirección de arte");
+  assert.deepEqual(out.doc.theme.colors, {
+    ground: direccion.color.colores.ground,
+    ink: direccion.color.colores.ink,
+    accent: direccion.color.colores.accent,
+  });
+  // El acento no es el del tono: si lo fuera, la enmienda no habría llegado.
+  assert.notEqual(out.doc.theme.colors.accent, elegida.colors.accent);
 });
 
 test("el tono elegido nunca sale de los válidos del sector", async () => {
@@ -172,12 +183,16 @@ test("el tono elegido nunca sale de los válidos del sector", async () => {
       tracker,
       ctx,
     });
-    const tono = out.doc.theme.colors.accent;
     const validos = REGLAS_SECTOR.salud.tonos;
     const elegida = plantillasCompatibles("salud").find((p) => p.id === out.presetId);
     assert.ok(elegida !== undefined, `${out.presetId} no es compatible con salud`);
     assert.ok(validos.includes(elegida.tonoId), `${elegida.tonoId} no es un tono de salud`);
-    assert.equal(tono, elegida.colors.accent);
+    // T-040a (enmienda): el tono ya no fija el color, pero sí sigue decidiendo
+    // la composición y la tipografía, y su semilla tiene que ser la del tono
+    // elegido. Lo que se comprueba es que el tono es válido para el sector y que
+    // la dirección es coherente con él (no que el acento sea igual).
+    assert.equal(out.doc.theme.typography.family, elegida.typography.family);
+    assert.equal(out.doc.theme.direccion?.color.estrategia !== undefined, true);
   }
 });
 

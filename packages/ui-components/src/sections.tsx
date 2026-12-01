@@ -50,6 +50,17 @@ function heroEmbedsPhoto(variant: string): boolean {
   return variant === "default" || variant === "image" || variant === "band" || variant === "offset" || variant === "full";
 }
 
+/**
+ * Variantes de la foto suelta (`type: "image"`). Lista cerrada, igual que la del
+ * hero: la variante decide la composición y una que no esté aquí no inventa
+ * clase, porque una clase sin regla detrás no pinta nada y el HTML mentiría.
+ *
+ *   (sin variante) → foto centrada y acotada al ancho de lectura
+ *   sangre         → a sangre: ancho completo, 3/2, sin radio ni sombra
+ *   mascara        → máscara inferior que la disuelve en el fondo, sin borde
+ */
+const IMAGE_VARIANTS = new Set(["sangre", "mascara"]);
+
 /** Lo mínimo que hace falta para saber qué clase pinta una sección. */
 export interface SeccionConClase {
   type: string;
@@ -131,6 +142,12 @@ export function claseDeSeccion(section: SeccionConClase): string {
     }
     case "gallery":
       return `gallery gallery--${variant ?? "grid"}`;
+    // La foto suelta responde por su variante en el mismo sitio que el hero, con
+    // lista cerrada: el planificador y el componente tienen que decidir igual.
+    case "image": {
+      const v = variant !== undefined && IMAGE_VARIANTS.has(variant) ? variant : undefined;
+      return v === undefined ? "image" : `image image--${v}`;
+    }
     case "text":
       return variant === undefined ? "text" : `text text--${variant}`;
     case "contact": {
@@ -214,10 +231,14 @@ export function ImageSection({ section, resolveAsset }: SectionProps & { resolve
   const p = section.props as { assetId?: unknown; alt?: unknown };
   const assetId = typeof p.assetId === "string" ? p.assetId : "";
   const resolved = resolveAsset?.(assetId);
-  if (!resolved) return <section className="image" data-section-id={section.id} />;
+  // T-043a: la clase la declara `claseDeSeccion` (la misma que lee el
+  // planificador); aquí solo se pinta. También sin foto, para que el hueco de la
+  // sección conserve la composición que pidió el preset.
+  const className = claseDeSeccion(section);
+  if (!resolved) return <section className={className} data-section-id={section.id} />;
   const alt = typeof p.alt === "string" ? p.alt : resolved.alt;
   return (
-    <section className="image" data-section-id={section.id}>
+    <section className={className} data-section-id={section.id}>
       <img src={resolved.src} alt={alt} loading="lazy" decoding="async" />
     </section>
   );

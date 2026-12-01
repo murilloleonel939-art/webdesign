@@ -24,6 +24,11 @@ Reglas que me atan:
   repone y el agente continúa. No se sustituye ni se hace su trabajo.
 - **Yo no ejecuto verificaciones.** Suite, typecheck, comprobaciones de producción y
   diagnóstico de logs los hacen los agentes (Haiku para lo rápido, Sonnet/Baize para lo demás).
+- **Las órdenes de construcción van cortas y por fases.** El agente devuelve respuestas largas y
+  con varias fases dentro de una sola orden el sistema se colapsa. Una fase = un subagente = una
+  orden de menos de 40 líneas, con los ficheros exactos, la aceptación y «responde en 10 líneas».
+  La construcción que pida más se parte en T-0xx-1, T-0xx-2, T-0xx-3… y cada fase se aprueba antes
+  de lanzar la siguiente.
 - Nada se publica sin Testing y Security en verde, y el commit lo hace el rol GitHub.
 
 ## Tablero
@@ -221,6 +226,42 @@ El espacio de expresión se amplía, la **forma de decidir no se deja al azar**:
   también.
 - Regla de mesura: por defecto **menos es más**. El movimiento y el vídeo se ganan, no se ponen
   por defecto.
+
+### T-043a partida en fases (regla 7: órdenes cortas)
+
+| Fase | Qué | Estado |
+| --- | --- | --- |
+| 1 | Dos variantes de foto en las secciones `image`: `sangre` y `mascara` | **aprobada** (Testing y Security APTO, `model-baize`) |
+| 2 | Vídeo: fondo con póster y vídeo en sección, con `prefers-reduced-motion` | pendiente |
+| 3 | Galería y mosaico: proporciones, huecos y tratamiento | pendiente |
+| 4 | El criterio dentro de `DireccionArte` (T-043d) | pendiente |
+
+Cada fase se aprueba antes de lanzar la siguiente, y la orden va **por debajo de 20 líneas**; si no
+cabe, se parte en trozos numerados y **cada trozo va a un subagente nuevo** (reglas 7–9 de
+`AGENTS.md`). Testing y Security van por `model-baize`.
+
+### Fase 1 — cerrada (Testing y Security APTO)
+
+Qué hay: `IMAGE_VARIANTS = {sangre, mascara}` en `packages/ui-components/src/sections.tsx`, con la
+clase servida por `claseDeSeccion` (una sola fuente: la que ya lee el planificador) y `ImageSection`
+pintándola, también sin foto resuelta; reglas `.image.image--sangre` y `.image.image--mascara` en
+`packages/renderer/src/theme-css.ts`.
+
+**Defecto encontrado por Testing y corregido:** con `theme.direccion` activo, `direccionCss` (emitido
+al final) devolvía el radio a la foto a sangre y a la máscara — `.image img{border-radius:var(--radio-foto)}`
+(0,1,1) empataba con `.image--sangre img` (0,1,1) y ganaba por orden. Ahora las variantes son (0,2,1)
+y ganan por especificidad sin reordenar la hoja. Cubierto por `test/image-cascada-direccion.test.mjs`,
+que resuelve la cascada de verdad (`test/cascada.mjs`). El fixture byte a byte `css-base-t040a.json`
+se regeneró: el delta son 3 selectores, +18 bytes por hoja, 36/36 coherentes.
+
+**Deuda asumida:** sin prueba de desbordamiento horizontal en móvil para `sangre`, ni de la
+separación con el bloque siguiente tras la máscara. Se sostiene que `img{width:100%}` no desborda y
+que el `padding-block` de `section` deja el hueco, pero **no está medido**.
+
+**Bloquea publicar `theme-css.ts` entero:** Security (media) señala `theme-css.ts:952-954`, que
+interpola `d.nombre`, `t.familia` y `d.color.familia` dentro de un comentario CSS, con el `<style>`
+sin escapar: un `*/}` o `</style>` en esas cadenas inyecta CSS en la hoja publicada. Es de T-040a
+(todavía sin cadena), así que la fase 1 no se commitea con el fichero entero.
 
 ### Orden de ejecución
 

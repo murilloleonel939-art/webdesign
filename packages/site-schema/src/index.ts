@@ -78,6 +78,110 @@ const slugSchema = z.string().regex(/^\/([a-z0-9]+(-[a-z0-9]+)*\/?)*$/, { messag
 
 const ctaSchema = z.object({ label: z.string().max(60), href: urlSchema });
 
+// --- Dirección de arte (T-040a) ---------------------------------------------
+//
+// CONTRATO COMPARTIDO, NO UN DETALLE DE `agents/design`. Quien decide la
+// dirección es el agente de diseño; quien la pinta es `packages/renderer`
+// (`theme-css.ts`). Pero la dependencia entre paquetes va en un solo sentido
+// (`agents/design` → `renderer`), así que el renderer no puede importar el tipo
+// desde el agente: el contrato vive aquí, que es el paquete que ambos ya
+// comparten, y `agents/design/src/direccion-arte.ts` es quien DERIVA los valores.
+//
+// Solo números, enums y nombres cortos: la dirección elige y numera, nunca
+// escribe CSS. Todo lo que la hoja emite sale de estos campos, así que un
+// documento guardado no puede inyectar una regla.
+//
+// LÍMITES = GARANTÍAS. Los `min`/`max` no son decorativos: acotan lo que la hoja
+// puede llegar a pintar (`medidaCh` 36–90, `basePx` 13–22, radios de tarjeta y
+// foto hasta 12 px para que `pill` no convierta una foto en una elipse).
+export const DENSIDADES_ARTE = ["compacta", "normal", "amplia"] as const;
+export const SOMBRAS_ARTE = ["ninguna", "suave", "marcada"] as const;
+export const FILETES_ARTE = ["fino", "grueso"] as const;
+export const EYEBROWS_ARTE = ["mayusculas", "versalitas", "ninguno"] as const;
+export const HEROS_ARTE = ["graphic", "band", "image", "offset", "full", "center"] as const;
+export const MOTIVOS_DIRECCION = ["palabras_clave", "reparto_por_sitio", "encaje_por_sector", "forzada"] as const;
+
+const direccionArteSchema = z.object({
+  /** Nombre legible para el log de diseño («Suizo denso»). */
+  nombre: z.string().min(1).max(60),
+  /** Clave estable de la dirección del catálogo (`suizo-denso`). */
+  id: z.string().min(1).max(40),
+  /** Por qué se eligió. Mismo vocabulario que la elección de plantilla. */
+  motivo: z.enum(MOTIVOS_DIRECCION),
+  tipografia: z.object({
+    /** Una de las cinco direcciones tipográficas con fuente servida. */
+    familia: z.string().min(1).max(40),
+    /** Tamaño del cuerpo en px. */
+    basePx: z.number().min(13).max(22),
+    /** Razón de la escala modular (cuerpo → h3 → h2 → h1). */
+    razon: z.number().min(1.05).max(1.5),
+    /** `clamp()` fluido del h1: mínimo en rem, preferido en vw, máximo en rem. */
+    clamp: z.object({ minRem: z.number().min(1).max(8), vw: z.number().min(1).max(20), maxRem: z.number().min(1).max(12) }),
+    pesos: z.object({ h1: z.number().int().min(300).max(900), h2: z.number().int().min(300).max(900), h3: z.number().int().min(300).max(900), cuerpo: z.number().int().min(300).max(900) }),
+    /** Tracking por nivel, en em (negativo aprieta). */
+    tracking: z.object({ h1: z.number().min(-0.08).max(0.06), h2: z.number().min(-0.08).max(0.06), h3: z.number().min(-0.08).max(0.06) }),
+    /** Ancho de medida del párrafo, en `ch`. */
+    medidaCh: z.number().int().min(36).max(90),
+    interlineado: z.number().min(1.3).max(1.9),
+  }),
+  color: z.object({
+    /**
+     * SISTEMA DE COLOR PROPIO (T-040a, enmienda del Arquitecto).
+     *
+     * Antes el color salía de la paleta del catálogo, y el catálogo no tiene ni
+     * un producto del mercado local: el tema acababa cayendo al respaldo por
+     * sector y el espacio real de diseño eran siete paletas. Ahora la dirección
+     * CONSTRUYE el color: familia de tono (hue), estrategia de croma y rampa de
+     * neutros teñida. Las paletas del catálogo quedan como semilla opcional.
+     */
+    familia: z.string().min(1).max(40),
+    /** Hue de la familia, en grados. Se acota a lo que se ve, no a 360. */
+    tonoGrado: z.number().int().min(0).max(359),
+    /** Cómo se usa el croma: papel sobrio, tierra, vivo o fondo profundo. */
+    estrategia: z.enum(["sobria", "terrosa", "viva", "profunda"]),
+    /** La paleta que se pinta, ya corregida por `ensureContrast`. */
+    colores: z.object({
+      ground: hexColor,
+      ink: hexColor,
+      accent: hexColor,
+      /** Superficie elevada (tarjeta): el fondo teñido un paso hacia la tinta. */
+      superficie: hexColor,
+    }),
+    /** Reglas de mezcla: % de tinta sobre el fondo. La hoja emite `color-mix`. */
+    mezclas: z.object({
+      superficie: z.number().min(0).max(12),
+      filete: z.number().min(6).max(25),
+      /** Borde de campo: WCAG 1.4.11 exige 3:1, y con menos del 55 % no llega. */
+      fileteFuerte: z.number().min(55).max(80),
+      /** Texto secundario: por debajo del 72 % ninguna paleta llega a AA. */
+      textoSuave: z.number().min(72).max(92),
+    }),
+  }),
+  espaciado: z.object({
+    densidad: z.enum(DENSIDADES_ARTE),
+    /** Escala de espaciado en px, al menos seis pasos, estrictamente creciente. */
+    escala: z.array(z.number().int().min(2).max(160)).min(6).max(12),
+    margen: z.number().int().min(40).max(200),
+    /** Ritmo vertical entre secciones. */
+    ritmo: z.number().int().min(48).max(400),
+  }),
+  forma: z.object({
+    radio: z.enum(["square", "rounded", "pill"]),
+    /** Radio de tarjeta, acotado: es lo que impide la elipse con `pill`. */
+    radioTarjetaPx: z.number().int().min(0).max(12),
+    radioFotoPx: z.number().int().min(0).max(12),
+    sombra: z.enum(SOMBRAS_ARTE),
+    filete: z.enum(FILETES_ARTE),
+  }),
+  detalle: z.object({
+    eyebrow: z.enum(EYEBROWS_ARTE),
+    /** Tratamiento de portada que la dirección prefiere (la hoja ya los soporta). */
+    hero: z.enum(HEROS_ARTE),
+  }),
+  /** 0 = nada, 1 = revelado y hover, 2 = además marquesina y carrusel. */
+  movimiento: z.object({ nivel: z.number().int().min(0).max(2) }),
+});
+
 const propsByType: Record<SectionType, z.ZodTypeAny> = {
   hero: z.object({ headline: z.string().max(120), subline: z.string().max(240).optional(), cta: ctaSchema.optional(), image: z.string().optional() }),
   // `heading` es opcional: sin el, un bloque de texto tras el hero no tiene
@@ -235,6 +339,15 @@ export const siteDocumentSchema = z.object({
     typography: z.object({ family: z.string().max(60), scale: z.string().max(40) }),
     spacing: z.object({ margin: z.number().int().min(0).max(200), sectionGap: z.number().int().min(0).max(400) }),
     radius: z.enum(["square", "rounded", "pill"]),
+    /**
+     * DIRECCIÓN DE ARTE del sitio (T-040a).
+     *
+     * AUSENTE = hoja de siempre. Un documento publicado antes de esta ronda no
+     * la lleva y al regenerarlo se pinta byte a byte como hoy: la ausencia es
+     * exactamente «sin dirección», igual que `planVersion` ausente significa
+     * «plan viejo».
+     */
+    direccion: direccionArteSchema.optional(),
   }),
   pages: z.array(pageSchema).min(1),
   assets: z.array(z.object({ id: z.string(), alt: z.string().max(200).optional(), credit: z.string().max(200).nullable().optional() })),
@@ -257,6 +370,12 @@ export const siteDocumentSchema = z.object({
 export const PLAN_VERSION = 2;
 
 export type SiteDocument = z.infer<typeof siteDocumentSchema>;
+/** Dirección de arte de un tema (T-040a). Ver `direccionArteSchema`. */
+export type DireccionArte = z.infer<typeof direccionArteSchema>;
+/** Un paso de la densidad de arte: `compacta | normal | amplia`. */
+export type DensidadArte = (typeof DENSIDADES_ARTE)[number];
+/** Motivo por el que se eligió una dirección. Va al log de diseño. */
+export type MotivoDireccion = (typeof MOTIVOS_DIRECCION)[number];
 export type Page = z.infer<typeof pageSchema>;
 export type Section = z.infer<typeof sectionSchema>;
 

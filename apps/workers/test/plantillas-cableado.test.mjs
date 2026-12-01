@@ -331,9 +331,18 @@ test("brief de clínica con las 24: plantilla de salud, sin lúdico y en el docu
     assert.ok(["ficha", "retrato", "editorial"].includes(elegida.baseId), `${elegida.baseId} no es base de salud`);
     assert.ok(["sobrio", "calido"].includes(elegida.tonoId), `${elegida.tonoId} no es tono de salud`);
     assert.notEqual(elegida.tonoId, "ludico");
-    // Y la paleta del documento es la del tono elegido.
-    assert.deepEqual(doc.theme.colors, elegida.colors);
+    // T-040a (enmienda): la tipografía sigue siendo la del tono elegido, pero la
+    // PALETA la construye la dirección de arte — el catálogo no tiene negocios
+    // locales y su paleta dejaba siete colores para todo el mercado. El tono
+    // queda como semilla y traza.
     assert.equal(doc.theme.typography.family, elegida.typography.family);
+    const direccion = doc.theme.direccion;
+    assert.ok(direccion !== undefined, "el documento lleva dirección de arte");
+    assert.deepEqual(doc.theme.colors, {
+      ground: direccion.color.colores.ground,
+      ink: direccion.color.colores.ink,
+      accent: direccion.color.colores.accent,
+    });
     // Sigue siendo un documento entregable.
     assert.equal(validateSiteDocument(doc).ok, true);
   }

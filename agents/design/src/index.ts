@@ -110,6 +110,28 @@ export {
 
 export { productForBrief } from "./product.js";
 
+// T-040a: la dirección de arte del sitio (tipografía, color, espaciado, forma,
+// detalle y movimiento) como paquete tipado que consume `theme-css.ts`.
+export {
+  DIRECCIONES_ARTE,
+  FAMILIAS_DE_TONO,
+  construirPaleta,
+  elegirDireccion,
+  familiaPorPalabras,
+  familiaPorSemilla,
+  familiaPorSector,
+  tramoDeMovimiento,
+  trazaDeDireccion,
+  type BaseDireccionArte,
+  type DireccionArte,
+  type EstrategiaColor,
+  type FamiliaDeTono,
+  type EntradaDireccion,
+  type TrazaDireccion,
+} from "./arte-del-sitio.js";
+
+export { TYPOGRAPHY_DIRECTIONS } from "./theme.js";
+
 export { themeForProduct, themeTrace, themeSummary, type SiteTheme, type ThemeTrace } from "./theme.js";
 
 export {

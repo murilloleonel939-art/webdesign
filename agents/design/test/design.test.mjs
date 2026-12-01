@@ -104,7 +104,24 @@ test("draft: el borrador valida contra site-schema y no inventa contenido", () =
   assert.ok(sections.some((s) => s.type === "features"), "las ventajas se escriben con el copy");
   // T-029: el tema ya no lo pone el preset sino el producto del catálogo
   // (cafetería → bakery-cafe). Se afirma el valor real, no el del preset.
-  assert.deepEqual(doc.theme, themeForProduct(productForBrief(normalizeBrief(BRIEF))));
+  // T-040a: el tema lleva además la dirección de arte, que no sale de
+  // `themeForProduct` (la decide `elegirDireccion` con el tono y el sitio), y el
+  // espaciado pasa a ser el que fija esa dirección. Se comparan colores,
+  // tipografía y radio, que siguen siendo los del producto del catálogo.
+  const { direccion, spacing, colors, ...perillas } = doc.theme;
+  const { spacing: _s, colors: _c, ...perillasBase } = themeForProduct(productForBrief(normalizeBrief(BRIEF)));
+  assert.deepEqual(perillas, perillasBase);
+  // El COLOR pasa a ser el de la dirección (enmienda del Arquitecto): el del
+  // catálogo queda como semilla. Lo que sigue viniendo del catálogo son la
+  // tipografía y el radio.
+  assert.deepEqual(colors, {
+    ground: direccion.color.colores.ground,
+    ink: direccion.color.colores.ink,
+    accent: direccion.color.colores.accent,
+  });
+  assert.ok(direccion !== undefined, "el documento lleva dirección de arte");
+  assert.ok(direccion.nombre.length > 3);
+  assert.deepEqual(spacing, { margin: direccion.espaciado.margen, sectionGap: direccion.espaciado.ritmo });
   assert.notEqual(doc.theme.colors.accent, PRESET.colors.accent);
 
   // Ningún precio del preset se hereda. Criterio del 28-nov: la carta se

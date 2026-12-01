@@ -44,6 +44,22 @@ test("an image without a resolved asset renders no img", () => {
   assert.match(withAsset, /alt="Foto"/);
 });
 
+// T-043a: las dos variantes nuevas de la sección de imagen. La clase la declara
+// `claseDeSeccion` (una sola regla para todos, la misma que lee el planificador)
+// y el componente solo la pinta, igual que el hero.
+test("an image paints the variant it was asked for", () => {
+  const resolver = (id) => (id === "a1" ? { src: "/a/1.webp", alt: "Foto" } : undefined);
+  const sangre = html({ id: "s1", type: "image", variant: "sangre", props: { assetId: "a1" } }, { resolveAsset: resolver });
+  assert.match(sangre, /class="image image--sangre"/);
+  assert.match(sangre, /<img /);
+  const mascara = html({ id: "s1", type: "image", variant: "mascara", props: { assetId: "a1" } }, { resolveAsset: resolver });
+  assert.match(mascara, /class="image image--mascara"/);
+  // Sin variante, y con una que no existe, la sección es la de siempre: la
+  // variante no puede inventar una clase que el CSS no pinte.
+  assert.match(html({ id: "s1", type: "image", props: { assetId: "a1" } }, { resolveAsset: resolver }), /class="image"/);
+  assert.match(html({ id: "s1", type: "image", variant: "raro", props: { assetId: "a1" } }, { resolveAsset: resolver }), /class="image" data-section-id/);
+});
+
 test("contact builds mailto and tel links", () => {
   const out = html({ id: "s1", type: "contact", props: { email: "a@b.co", phone: "+34 600 123 456" } });
   assert.match(out, /href="mailto:a%40b\.co"/);
