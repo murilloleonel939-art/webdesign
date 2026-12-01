@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { renderPage, needsSiteScript, cspFor, CSP, SITE_JS } from "../dist/index.js";
 
 // T-037: el sitio publicado lleva un unico JavaScript, servido desde su propio
@@ -24,9 +25,13 @@ const docCon = (sections) => ({
 
 const resolver = (id) => ({ src: `/a/${id}.webp`, alt: id });
 
-test("site.js pesa menos de 3 KB sin minificar", () => {
+test("site.js pesa menos de 3,5 KB sin minificar", () => {
+  // El limite sube de 3 KB a 3,5 KB por la pausa del video de fondo. El fichero
+  // crece +375 bytes (de 3057 a 3432) y con el tope nuevo quedan solo 152 bytes
+  // de margen (3584 - 3432); no hay dependencias nuevas. Sigue siendo un fichero
+  // que se audita de una sentada.
   const bytes = Buffer.byteLength(SITE_JS, "utf8");
-  assert.ok(bytes < 3 * 1024, `site.js pesa ${bytes} bytes y el limite son 3072`);
+  assert.ok(bytes < 3.5 * 1024, `site.js pesa ${bytes} bytes y el limite son 3584`);
   // Y esta comentado: se puede auditar de una sentada sin desminificarlo.
   assert.ok(SITE_JS.includes("// site.js"), "lleva cabecera con lo que hace");
 });
@@ -105,4 +110,60 @@ test("el texto del dueno no acaba dentro del script", () => {
   assert.equal(html.includes("<script>alert(1)"), false, "el texto se escapa en el HTML");
   // Y los datos viajan en el DOM (alt del asset), no en el fichero.
   assert.ok(html.includes("alert(1)"), "el texto sigue estando, pero escapado");
+});
+
+// T-043a FASE 2: EL VÍDEO SE PAUSA CON «REDUCIR MOVIMIENTO».
+//
+// `animation:none` no detiene un `<video autoplay>`: eso lo hace `pause()`. Y el
+// vídeo sin foto ni póster no tiene respaldo que enseñar, así que el CSS no lo
+// esconde —esconderlo dejaría la sección en blanco— y el que lo para es este
+// fichero. Aquí se ejecuta de verdad, con un DOM mínimo, para no fiarse de una
+// coincidencia de texto.
+
+/** Ejecuta `site.js` con un DOM mínimo y devuelve los `pause()` recibidos. */
+function ejecutar({ reduce, videos }) {
+  const pausas = [];
+  const sandbox = {
+    matchMedia: (q) => ({ matches: reduce && q.includes("prefers-reduced-motion: reduce") }),
+    IntersectionObserver: undefined,
+    requestAnimationFrame: () => {},
+    document: {
+      documentElement: { classList: { add: () => {}, remove: () => {} } },
+      querySelectorAll: (sel) => (sel === ".image video" ? videos.map((_, n) => ({ pause: () => pausas.push(n) })) : []),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      createElement: () => ({ setAttribute: () => {}, appendChild: () => {} }),
+      body: { appendChild: () => {} },
+    },
+  };
+  vm.runInNewContext(SITE_JS, sandbox);
+  return pausas;
+}
+
+test("con «reducir movimiento» se pausan los vídeos de la foto suelta", () => {
+  assert.deepEqual(ejecutar({ reduce: true, videos: [1, 2] }), [0, 1], "todos los <video> de .image, uno por uno");
+});
+
+test("sin «reducir movimiento» no se toca el vídeo", () => {
+  assert.deepEqual(ejecutar({ reduce: false, videos: [1, 2] }), [], "el vídeo de fondo sigue reproduciéndose");
+});
+
+test("la seccion image solo pide el script cuando trae video", () => {
+  // El CSS no puede pausar un `<video autoplay>`: si la página no carga
+  // `site.js`, con «reducir movimiento» el vídeo sigue a la vista. Pero una foto
+  // suelta sin vídeo no necesita ni un byte de JavaScript (T-043a fase 2,
+  // hallazgo de Security: antes cualquier `image` abría la CSP).
+  assert.equal(needsSiteScript({ sections: [{ type: "image" }] }), false);
+  assert.equal(needsSiteScript({ sections: [{ type: "image", props: { assetId: "a1", poster: "p1" } }] }), false);
+  assert.equal(needsSiteScript({ sections: [{ type: "image", props: { assetId: "a1", video: "v1" } }] }), true);
+  // Un `video` vacío no es un vídeo: el renderer lo cuenta como «sin vídeo».
+  assert.equal(needsSiteScript({ sections: [{ type: "image", props: { video: "   " } }] }), false);
+
+  const conVideo = renderPage(docCon([{ id: "s1", type: "image", props: { assetId: "a1", video: "v1" } }]), "p_home", resolver);
+  assert.equal(conVideo.includes('<script defer src="/site.js"></script>'), true);
+  assert.match(conVideo, /script-src 'self'/);
+
+  const sinVideo = renderPage(docCon([{ id: "s1", type: "image", props: { assetId: "a1" } }]), "p_home", resolver);
+  assert.equal(sinVideo.includes("<script"), false);
+  assert.match(sinVideo, /script-src 'none'/);
 });

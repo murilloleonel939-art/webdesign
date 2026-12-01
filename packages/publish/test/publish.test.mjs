@@ -33,5 +33,8 @@ test("site.js entra en la release solo si la pagina lo carga", () => {
   const files = scriptFiles(conGaleria);
   assert.deepEqual(Object.keys(files), ["site.js"], "se emite en la raiz del release");
   assert.equal(files["site.js"], SITE_JS, "es el mismo fichero auditado del renderer");
-  assert.ok(Buffer.byteLength(files["site.js"], "utf8") < 3 * 1024);
+  assert.ok(
+    Buffer.byteLength(files["site.js"], "utf8") < 3.5 * 1024,
+    "el tope es el mismo que el de renderer: 3584 bytes",
+  );
 });

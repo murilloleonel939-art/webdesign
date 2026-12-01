@@ -227,19 +227,78 @@ export function TextSection({ section }: SectionProps) {
   );
 }
 
+/** Un id de asset pintable: cadena con contenido, ya recortada. */
+function idDeAsset(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
+}
+
 export function ImageSection({ section, resolveAsset }: SectionProps & { resolveAsset?: (id: string) => { src: string; alt: string } | undefined }) {
-  const p = section.props as { assetId?: unknown; alt?: unknown };
+  const p = section.props as { assetId?: unknown; alt?: unknown; video?: unknown; poster?: unknown };
   const assetId = typeof p.assetId === "string" ? p.assetId : "";
   const resolved = resolveAsset?.(assetId);
   // T-043a: la clase la declara `claseDeSeccion` (la misma que lee el
   // planificador); aquí solo se pinta. También sin foto, para que el hueco de la
-  // sección conserve la composición que pidió el preset.
+  // sección conserve la composición que pidió el preset. NO se le añade nada a
+  // mano: ni `image--video` ni nada por el estilo, porque una clase que la hoja
+  // no conozca es una clase que miente.
   const className = claseDeSeccion(section);
+  const altDeLaSeccion = typeof p.alt === "string" ? p.alt : undefined;
+
+  // T-043a FASE 2 — VÍDEO. `video` y `poster` son ids de asset, como `assetId`:
+  // una ruta sin resolver no se inventa, y un id huérfano cuenta como «sin
+  // vídeo», así que la sección cae al `<img>` de siempre. Que ese id huérfano
+  // además se denuncie es cosa del lint (`MISSING_ASSET` en @webdesign/publish y
+  // `declareAssets` en platform): aquí no se inventa ninguna ruta.
+  //
+  // QUÉ ES ESTE VÍDEO Y POR QUÉ LLEVA LO QUE LLEVA: el Arquitecto lo decidió
+  // como FONDO DECORATIVO, no como reproductor. Un `<video>` sin `autoplay` y
+  // sin `controls` no se reproduce nunca —es peso muerto—, así que lleva
+  // `autoPlay` + `muted` + `loop` + `playsinline`: se mueve solo, no suena, no
+  // para y no se abre a pantalla completa en iOS. Sin `controls`, el vídeo no
+  // es un reproductor: no se enfoca (`tabIndex={-1}`) y se esconde del árbol
+  // accesible (`aria-hidden`), porque lo que se anuncia es la sección, no el
+  // adorno. `preload="metadata"` trae la duración y el primer fotograma sin
+  // descargar el fichero entero.
+  //
+  // PÓSTER HEREDADO: si la sección trae vídeo pero no un póster que resuelva, el
+  // póster es la foto de la sección —es la imagen que ya se veía ahí—, para que
+  // el primer fotograma no sea un rectángulo negro. Si tampoco hay foto, no se
+  // emite `poster` y el navegador pinta el suyo.
+  const videoId = idDeAsset(p.video);
+  const video = videoId === undefined ? undefined : resolveAsset?.(videoId);
+  const posterId = idDeAsset(p.poster);
+  const poster = (posterId === undefined ? undefined : resolveAsset?.(posterId)) ?? resolved;
+
+  if (video !== undefined) {
+    // RESPALDO de «reducir movimiento»: el póster si lo hay y, si no, la foto de
+    // siempre. Va en el marcado y la hoja lo esconde; con movimiento reducido la
+    // hoja esconde el vídeo y destapa esto. Sin respaldo no se pinta (el CSS no
+    // esconde nada, porque dejaría la sección en blanco).
+    const respaldo = poster;
+    return (
+      <section className={className} data-section-id={section.id}>
+        <video
+          src={video.src}
+          {...(poster === undefined ? {} : { poster: poster.src })}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+        {respaldo === undefined ? null : (
+          <img className="image__respaldo" src={respaldo.src} alt={altDeLaSeccion ?? respaldo.alt} loading="lazy" decoding="async" />
+        )}
+      </section>
+    );
+  }
+
   if (!resolved) return <section className={className} data-section-id={section.id} />;
-  const alt = typeof p.alt === "string" ? p.alt : resolved.alt;
   return (
     <section className={className} data-section-id={section.id}>
-      <img src={resolved.src} alt={alt} loading="lazy" decoding="async" />
+      <img src={resolved.src} alt={altDeLaSeccion ?? resolved.alt} loading="lazy" decoding="async" />
     </section>
   );
 }

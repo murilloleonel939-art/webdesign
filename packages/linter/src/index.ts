@@ -93,11 +93,36 @@ function scanRaw(input: unknown, licensed: Set<string>): LintFinding[] {
         out.push({ code: "TESTIMONIAL_UNVERIFIED", severity: "error", pageId: pid, sectionId: sid, message: "lint.testimonialUnverified", autofixable: false });
       }
 
-      const used: string[] = [];
-      if (typeof props["assetId"] === "string") used.push(props["assetId"] as string);
-      if (Array.isArray(props["assetIds"])) used.push(...(props["assetIds"] as string[]));
-      for (const aid of new Set(used)) {
-        if (!licensed.has(aid)) out.push({ code: "IMAGE_LICENSE_MISSING", severity: "error", pageId: pid, sectionId: sid, field: "assetId", message: "lint.imageLicenseMissing", fixHint: aid, autofixable: false });
+      // Todo campo que publique un fichero cuenta para la licencia, y el
+      // hallazgo dice CUAL lo usa. Antes solo se miraban `assetId`/`assetIds`:
+      // un `video` o un `poster` sin licencia (T-043a fase 2) se publicaba sin
+      // un solo hallazgo, y `hero.image` y `team.photo` tenían el mismo hueco
+      // desde antes. Se compara el id ya recortado porque el renderer hace lo
+      // mismo con `video` y `poster` (`idDeAsset`); así no se denuncia un id que
+      // nadie va a resolver ni se escapa uno con espacios.
+      const used: Array<[string, string]> = [];
+      const addId = (field: string, value: unknown) => {
+        if (typeof value !== "string") return;
+        const id = value.trim();
+        if (id !== "") used.push([field, id]);
+      };
+      addId("assetId", props["assetId"]);
+      if (Array.isArray(props["assetIds"])) for (const id of props["assetIds"]) addId("assetIds", id);
+      addId("image", props["image"]);
+      addId("video", props["video"]);
+      addId("poster", props["poster"]);
+      if (Array.isArray(props["people"])) {
+        for (const person of props["people"] as unknown[]) {
+          addId("photo", (person as Record<string, unknown> | null)?.["photo"]);
+        }
+      }
+      // Un mismo asset referenciado dos veces (póster que es la foto de la
+      // sección) se denuncia una vez, con el primer campo que lo usó.
+      const seen = new Set<string>();
+      for (const [field, aid] of used) {
+        if (seen.has(aid)) continue;
+        seen.add(aid);
+        if (!licensed.has(aid)) out.push({ code: "IMAGE_LICENSE_MISSING", severity: "error", pageId: pid, sectionId: sid, field, message: "lint.imageLicenseMissing", fixHint: aid, autofixable: false });
       }
     }
   }

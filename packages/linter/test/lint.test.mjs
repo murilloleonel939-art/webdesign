@@ -112,3 +112,49 @@ test("una imagen propia del dueno no bloquea la publicacion", () => {
   assert.equal(codes(f).includes("IMAGE_LICENSE_MISSING"), false);
   assert.equal(blocksPublication(f), false);
 });
+
+test("video y poster sin licencia tambien bloquean, y dicen que campo los usa", () => {
+  // Hallazgo de Security: `scanRaw` solo miraba `assetId`/`assetIds`, asi que un
+  // video o un poster sin licencia se publicaba sin un solo hallazgo.
+  const d = structuredClone(base);
+  d.assets = [{ id: "A-FOTO", alt: "foto" }, { id: "V-1", alt: "video" }, { id: "P-1", alt: "poster" }];
+  d.pages[0].sections = [{ id: "s_i", type: "image", props: { assetId: "A-FOTO", video: "V-1", poster: "P-1" } }];
+  const f = lintSite(d, { licensedAssetIds: ["A-FOTO"] });
+  const faltan = f.filter((x) => x.code === "IMAGE_LICENSE_MISSING");
+  assert.deepEqual(faltan.map((x) => x.fixHint).sort(), ["P-1", "V-1"]);
+  assert.deepEqual(faltan.map((x) => x.field).sort(), ["poster", "video"]);
+  assert.equal(blocksPublication(f), true);
+});
+
+test("video y poster con licencia no dicen nada", () => {
+  const d = structuredClone(base);
+  d.assets = [{ id: "A-FOTO", alt: "foto" }, { id: "V-1", alt: "video" }, { id: "P-1", alt: "poster" }];
+  d.pages[0].sections = [{ id: "s_i", type: "image", props: { assetId: "A-FOTO", video: "V-1", poster: "P-1" } }];
+  const f = lintSite(d, { licensedAssetIds: ["A-FOTO", "V-1", "P-1"] });
+  assert.equal(codes(f).includes("IMAGE_LICENSE_MISSING"), false);
+  assert.equal(blocksPublication(f), false);
+});
+
+test("hero.image y team.photo tienen el mismo hueco tapado", () => {
+  const d = structuredClone(base);
+  d.assets = [{ id: "H-1", alt: "portada" }, { id: "T-1", alt: "retrato" }];
+  d.pages[0].sections = [
+    { id: "s_h", type: "hero", props: { headline: "Hola", image: "H-1", cta: { label: "Ir", href: "https://x.com" } } },
+    { id: "s_e", type: "team", props: { people: [{ name: "Ana", role: "Jefa", photo: "T-1" }] } },
+  ];
+  const f = lintSite(d, { licensedAssetIds: ["A-FOTO"] });
+  const faltan = f.filter((x) => x.code === "IMAGE_LICENSE_MISSING");
+  assert.deepEqual(faltan.map((x) => x.fixHint).sort(), ["H-1", "T-1"]);
+  assert.deepEqual(faltan.map((x) => x.field).sort(), ["image", "photo"]);
+});
+
+test("hero.image y team.photo con licencia no dicen nada", () => {
+  const d = structuredClone(base);
+  d.assets = [{ id: "H-1", alt: "portada" }, { id: "T-1", alt: "retrato" }];
+  d.pages[0].sections = [
+    { id: "s_h", type: "hero", props: { headline: "Hola", image: "H-1", cta: { label: "Ir", href: "https://x.com" } } },
+    { id: "s_e", type: "team", props: { people: [{ name: "Ana", role: "Jefa", photo: "T-1" }] } },
+  ];
+  const f = lintSite(d, { licensedAssetIds: ["H-1", "T-1"] });
+  assert.equal(codes(f).includes("IMAGE_LICENSE_MISSING"), false);
+});

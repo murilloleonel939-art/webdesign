@@ -612,6 +612,21 @@ html.vista-abierta{overflow:hidden}
    (1280 px) y desbordaba el ancho de lectura. */
 .image img{width:100%;height:auto;max-width:100%;border-radius:min(12px,var(--radius));display:block;margin-inline:auto;max-height:70vh;object-fit:cover}
 
+/* T-043a fase 2: el VÍDEO de la foto suelta. Se encuadra con las mismas medidas
+   que la foto (ancho, alto máximo, radio) para que la sección no cambie de forma
+   según lleve una cosa u otra, y comparte su caja, así que el hueco que reserva
+   el planificador sigue valiendo. El póster lo pone el componente; aquí solo se
+   encuadra el marco.
+   El RESPALDO (\`.image__respaldo\`) es la imagen que se ve con «reducir
+   movimiento»: va siempre en el marcado, oculta. Necesita (0,3,0) para ganar a
+   las dos reglas que lo destapaban: \`.image img{display:block}\` (0,1,1) y, con
+   variante, \`.image.image--sangre img\` / \`.image.image--mascara img\` (0,2,1).
+   Por eso la clase va repetida —\`.image .image__respaldo.image__respaldo\`— y no
+   se baja la especificidad de las variantes: la fase 1 está aprobada y así
+   gana el respaldo sin depender del orden de la hoja. */
+.image video{width:100%;height:auto;max-width:100%;border-radius:min(12px,var(--radius));display:block;margin-inline:auto;max-height:70vh;object-fit:cover}
+.image .image__respaldo.image__respaldo{display:none}
+
 /* T-043a: dos composiciones de la foto suelta, elegidas por la variante de la
    seccion (\`image--sangre\`, \`image--mascara\`).
    SANGRE: se sale de los 1140 px y del relleno lateral de \`section\` y ocupa el
@@ -767,6 +782,21 @@ html.vista-abierta{overflow:hidden}
 *{transition-duration:0.001ms !important;animation-duration:0.001ms !important;animation-delay:0s !important;scroll-behavior:auto !important}
 .reveal,.text,.features,.gallery,.metrics,.testimonials,.faq,.contact,.cta-block,.marquee__track{animation:none !important;opacity:1 !important;transform:none !important}
 .features li:hover,.cta a:hover::after,.cta:hover::after,.btn:hover,.hero--photo img:hover,.gallery img:hover{transform:none !important}
+/* T-043a fase 2: el vídeo tampoco se mueve. Si la sección trae imagen de
+   respaldo, el vídeo se esconde y manda la imagen —quieta y ya descargada del
+   póster—; si no la hay, el vídeo sigue a la vista y sin transición, porque
+   esconderlo dejaría la sección en blanco. La condición va en un \`:has()\` para
+   que las dos cosas no puedan separarse.
+   OJO: \`animation:none\` NO detiene un \`<video autoplay>\`; solo apaga el CSS.
+   Sin respaldo, quien lo pausa de verdad es \`site.js\` (\`pause()\` sobre los
+   \`<video>\` de \`.image\`), y por eso una página con una sección \`image\` carga el
+   script. Aquí solo se apaga el movimiento del CSS.
+   La regla del respaldo repite la clase, igual que la de arriba: con (0,2,0)
+   perdía contra las variantes (0,2,1) y el respaldo no se destapaba en
+   \`sangre\`/\`mascara\`. */
+.image video{animation:none;transition:none}
+.image .image__respaldo.image__respaldo{animation:none;display:block}
+.image:has(> .image__respaldo) video{display:none}
 }
 
 @media (max-width:719px){

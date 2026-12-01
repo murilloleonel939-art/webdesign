@@ -138,14 +138,28 @@ export async function publish(pool: Pool, opts: PublishOptions): Promise<Publish
   for (const page of doc.pages) {
     for (const section of page.sections) {
       const props = section.props as Record<string, unknown>;
-      const used: string[] = [];
-      if (typeof props["assetId"] === "string" && props["assetId"]) used.push(props["assetId"]);
-      if (Array.isArray(props["assetIds"])) used.push(...(props["assetIds"] as string[]).filter((x) => typeof x === "string" && x));
-      for (const aid of new Set(used)) {
+      // El campo se guarda junto al id para que el hallazgo diga DONDE falta:
+      // antes solo se miraba `assetId`/`assetIds` y un `video` o un `poster`
+      // huérfano se caía en silencio a la foto de la sección (T-043a fase 2).
+      const usados: Array<[string, string]> = [];
+      if (typeof props["assetId"] === "string" && props["assetId"]) usados.push(["assetId", props["assetId"]]);
+      if (Array.isArray(props["assetIds"])) {
+        for (const id of props["assetIds"] as string[]) if (typeof id === "string" && id) usados.push(["assetIds", id]);
+      }
+      for (const campo of ["video", "poster"]) {
+        const id = props[campo];
+        if (typeof id === "string" && id.trim() !== "") usados.push([campo, id.trim()]);
+      }
+      const vistos = new Set<string>();
+      for (const [campo, aid] of usados) {
+        // Un mismo fichero que falta se denuncia UNA vez, con el primer campo
+        // que lo referenció, para no repetir el mismo hallazgo por sección.
+        if (vistos.has(aid)) continue;
+        vistos.add(aid);
         if (!resolve(aid)) {
           missing.push({
             code: "MISSING_ASSET", severity: "error",
-            pageId: page.id, sectionId: section.id, field: "assetId",
+            pageId: page.id, sectionId: section.id, field: campo,
             message: "lint.missingAsset", fixHint: aid, autofixable: false,
           });
         }

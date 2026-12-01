@@ -18,7 +18,7 @@
 //   - Se sirve desde el propio sitio (`/site.js`) y el HTML lo carga con
 //     `<script defer>`; solo la pagina que lo lleva pasa a `script-src 'self'`.
 //
-// TAMANO: menos de 3 KB sin minificar (3057 bytes). La prueba
+// TAMANO: menos de 3,5 KB sin minificar (3432 bytes). La prueba
 // `site-js.test.mjs` lo fija para que nadie lo infle sin darse cuenta.
 export const SITE_JS = String.raw`// site.js - unico JS del sitio: contadores de cifras y visor de la galeria.
 // Sin dependencias, eval ni red: sin el, la pagina funciona igual.
@@ -44,6 +44,13 @@ var io=new IntersectionObserver(function(es){
 for(var i=0;i<es.length;i++)if(es[i].isIntersecting){io.unobserve(es[i].target);cnt(es[i].target);}
 },{threshold:.5});
 for(var i=0;i<cs.length;i++)io.observe(cs[i]);
+}
+// Video de fondo: con menos movimiento se PAUSA. "animation:none" no para un
+// <video autoplay>; el CSS solo lo esconde cuando hay imagen de respaldo, y sin
+// ella el que lo para es esto. Sin la preferencia no se toca nada.
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){
+var vs=D.querySelectorAll(".image video");
+for(var v=0;v<vs.length;v++)vs[v].pause();
 }
 // Galeria: visor con Escape, flechas, foco atrapado y foco devuelto al cerrar.
 var fs=D.querySelectorAll(".gallery img"), capa, img, pos=0, foco, teclas;
@@ -93,10 +100,24 @@ fs[j].onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();
 /**
  * ¿Esta pagina necesita `site.js`?
  *
- * Solo dos cosas lo usan: el visor de la galeria y los contadores de las
- * cifras. Una pagina sin ninguna de las dos no lleva `<script>`, y entonces su
- * CSP sigue en `script-src 'none'`: el HTML promete lo minimo que necesita.
+ * Tres cosas lo usan: el visor de la galeria, los contadores de las cifras y la
+ * pausa del video de fondo de la foto suelta. La tercera no es cosmetica: el CSS
+ * no puede parar un `<video autoplay>`, y un video sin imagen de respaldo se
+ * queda a la vista con «reducir movimiento», asi que sin este fichero no habria
+ * forma de pararlo. Una pagina sin ninguna de las tres no lleva `<script>`, y
+ * entonces su CSP sigue en `script-src 'none'`.
+ *
+ * La seccion `image` solo cuenta cuando TRAE VIDEO: una foto suelta no necesita
+ * JavaScript para nada (T-043a fase 2). Antes bastaba el tipo de seccion, asi
+ * que cualquier pagina con una foto abria la CSP a `'self'` sin tener nada que
+ * ejecutar. Se mira el id ya recortado, igual que el renderer: un `video` vacio
+ * no pinta `<video>` y tampoco pide el fichero.
  */
-export function needsSiteScript(page: { sections: ReadonlyArray<{ type: string }> }): boolean {
-  return page.sections.some((s) => s.type === "gallery" || s.type === "metrics");
+export function needsSiteScript(page: { sections: ReadonlyArray<{ type: string; props?: unknown }> }): boolean {
+  return page.sections.some((s) => {
+    if (s.type === "gallery" || s.type === "metrics") return true;
+    if (s.type !== "image") return false;
+    const video = (s.props as Record<string, unknown> | undefined)?.["video"];
+    return typeof video === "string" && video.trim() !== "";
+  });
 }

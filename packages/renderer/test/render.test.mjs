@@ -38,7 +38,35 @@ test("renders title, description, CSP and lang", () => {
   assert.match(html, /<title>Inicio<\/title>/);
   assert.match(html, /name="description"/);
   assert.match(html, /Content-Security-Policy/);
+  // Este documento lleva una sección `image` SIN vídeo: es la foto de siempre y
+  // no necesita ni un byte de JavaScript. La CSP sigue cerrada (T-043a fase 2,
+  // hallazgo de Security: solo el vídeo justifica abrirla).
   assert.match(html, /script-src 'none'/);
+  assert.equal(html.includes("<script"), false, "ni se anuncia script ni se carga");
+});
+
+test("la CSP solo se abre si la seccion image trae video", () => {
+  const conVideo = doc();
+  conVideo.pages[0].sections[1].props.video = "v1";
+  const html = renderPage(conVideo, "p_home", (id) => ({ src: `/a/${id}.mp4`, alt: id }));
+  assert.match(html, /script-src 'self'/);
+  assert.equal(/script-src 'none'/.test(html), false);
+  assert.match(html, /<script defer src="\/site.js"><\/script>/);
+
+  // Un poster sin vídeo no lo necesita: no hay `<video autoplay>` que parar.
+  const soloPoster = doc();
+  soloPoster.pages[0].sections[1].props.poster = "po1";
+  const sinVideo = renderPage(soloPoster, "p_home");
+  assert.match(sinVideo, /script-src 'none'/);
+  assert.equal(sinVideo.includes("<script"), false);
+});
+
+test("una pagina sin imagen, galeria ni cifras sigue con script-src 'none'", () => {
+  const d = doc();
+  d.pages[0].sections = d.pages[0].sections.filter((s) => s.type !== "image");
+  const html = renderPage(d, "p_home");
+  assert.match(html, /script-src 'none'/);
+  assert.equal(html.includes("<script"), false, "ni se anuncia script ni se carga");
 });
 
 test("external links carry rel noopener", () => {

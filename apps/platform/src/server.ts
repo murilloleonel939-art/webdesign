@@ -122,6 +122,14 @@ function declareAssets(doc: unknown, known: Map<string, { id: string }>): unknow
     const p = section.props ?? {};
     if (typeof p["assetId"] === "string") used.add(p["assetId"]);
     if (Array.isArray(p["assetIds"])) for (const id of p["assetIds"]) if (typeof id === "string") used.add(id);
+    // T-043a fase 2: el vídeo y su póster son assets igual que la foto. Si no se
+    // declaran, un vídeo subido se da por inexistente y la sección no puede
+    // publicarse; declararlos aquí es lo que deja que la foto falte de verdad
+    // (y entonces la denuncia `MISSING_ASSET`), en vez de callarse.
+    for (const campo of ["video", "poster"]) {
+      const id = p[campo];
+      if (typeof id === "string" && id.trim() !== "") used.add(id.trim());
+    }
   }
   const missing = [...used].filter((id) => !declared.has(id) && known.has(id)).map((id) => ({ id }));
   if (missing.length === 0) return doc;
@@ -300,12 +308,36 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
 
 // Devuelve el archivo del asset. La ruta y el sitio ya vienen validados por el
 // patron de la URL (sin `..` posible) y por el permiso de quien pide.
+//
+// TIPO MIME (T-043a fase 2, hallazgo bloqueante de Security): sin `.mp4`,
+// `.webm` y `.avif` en el mapa, el vídeo salía como `application/octet-stream` y
+// el navegador podía negarse a reproducirlo (y no pintaba el póster AVIF). Y con
+// `nosniff` el navegador no adivina el tipo por el contenido: lo que dice la
+// cabecera es lo que se usa, tampoco hay sorpresa con un fichero cambiado.
+const ASSET_MIME: Record<string, string> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+};
+
+/** Cabeceras con las que se sirve un asset. Exportada para poder probarla. */
+export function assetHeaders(filePath: string): Record<string, string> {
+  return {
+    "content-type": ASSET_MIME[extname(filePath).toLowerCase()] ?? "application/octet-stream",
+    "cache-control": "private, max-age=3600",
+    "x-content-type-options": "nosniff",
+  };
+}
+
 async function sendAssetFile(res: ServerResponse, sitesRoot: string, siteId: string, relative: string): Promise<void> {
   const physical = join(sitesRoot, siteId, "assets", relative);
   try {
     const body = await readFile(physical);
-    const mime = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" }[extname(physical).toLowerCase()] ?? "application/octet-stream";
-    res.writeHead(200, { "content-type": mime, "cache-control": "private, max-age=3600" });
+    res.writeHead(200, assetHeaders(physical));
     res.end(body);
   } catch { json(res, 404, { error: "not_found" }); }
 }
