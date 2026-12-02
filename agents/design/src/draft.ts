@@ -550,6 +550,13 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
       // `prompt` del panel, ya recortado a 500 por el servidor.
       ownerPrompt: safeText(brief.description ?? "", ""),
       presetId: preset.id,
+      // LA PLANTILLA DE ORIGEN (enmienda del Arquitecto). `preset.plantilla` solo
+      // existe si el preset salió de una plantilla (`adaptarPlantilla` o
+      // `presetDePlantilla`), y en ese caso su id ES el de la plantilla
+      // (`base × tono`): es lo que `publish` mira para encender las anti-ia.
+      // Sin plantilla el campo NO se escribe: ausente significa «preset viejo», y
+      // `undefined` explícito rompería el documento en el transporte.
+      ...(preset.plantilla === undefined ? {} : { templateId: preset.id }),
       // LA MARCA DEL PLAN (T-035, 2.ª vuelta). Un documento sin ella es de antes
       // del 29-nov: al rediseñarlo se conservan sus variantes para que las clases
       // de una página ya publicada no cambien. Ver `mergeOwnerContent`.

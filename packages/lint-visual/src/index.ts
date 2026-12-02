@@ -1,9 +1,10 @@
 import { JSDOM } from "jsdom";
 import type { LintFinding } from "@webdesign/linter";
-import { computeStyles, cssVariables, inlineStyles, parseCss } from "./base.js";
+import { computeStyles, cssVariables, finding, inlineStyles, parseCss, resolveVars, solidColor } from "./base.js";
 export { cssVariables, inlineStyles, parseCss, resolveVars } from "./base.js";
 import type { VisualLintOptions } from "./base.js";
 import type { Ctx } from "./typography.js";
+import { antiIaFindings } from "./anti-ia.js";
 import {
   fontMonoculture, genericGradient, headingSkip, lowContrastOnColor,
   multipleAccents, noVisualHierarchy, paddingCramped, touchTargetSmall,
@@ -64,6 +65,54 @@ const RULES = [
 
 const RANK: Record<string, number> = { error: 0, warning: 1, info: 2 };
 
+// ---------------------------------------------------------------------------
+// Reglas anti-ia, SOLO para un documento nacido de plantilla
+// ---------------------------------------------------------------------------
+
+/** Clase pintada -> tipo del documento, donde el componente no usa el tipo. */
+const TIPO_POR_CLASE: Record<string, string> = { "cta-block": "cta" };
+
+/**
+ * Composicion de la pagina tal como quedo pintada: `section[data-section-id]`
+ * con la clase que decide `claseDeSeccion` (`packages/ui-components/src/sections.tsx:190`).
+ *
+ * Se lee del DOM y no del documento porque el linter recibe HTML, y las dos
+ * reglas que la usan (`noHeroCentradoDeTresTarjetas`, `ritmoDeSecciones`) piden
+ * tipo y variante EN ORDEN, que es justo lo que la clase declara.
+ */
+function composicionPintada(doc: Document): Array<{ type: string; variant?: string }> {
+  const out: Array<{ type: string; variant?: string }> = [];
+  for (const el of Array.from(doc.querySelectorAll("section[data-section-id]"))) {
+    const clases = (el.getAttribute("class") ?? "").trim().split(/\s+/).filter((c) => c !== "");
+    const primera = clases[0];
+    if (primera === undefined) continue;
+    const type = TIPO_POR_CLASE[primera] ?? primera;
+    const marca = `${primera}--`;
+    const sufijo = clases.find((c) => c.startsWith(marca))?.slice(marca.length);
+    // `--default` es la variante que el documento no declara: el componente la
+    // pone por defecto, y para la regla del hero centrado cuenta como «sin
+    // variante».
+    out.push(sufijo === undefined || sufijo === "default" ? { type } : { type, variant: sufijo });
+  }
+  return out;
+}
+
+/**
+ * Paleta del tema leida de la hoja: `theme-css.ts:312` la declara en `:root`.
+ *
+ * Sin las tres no se ejecutan las reglas anti-ia: una hoja sin `--accent` no es
+ * un tema renderizado y `sinAcentoPorDefecto` diria «acento ilegible» de algo
+ * que no es un acento.
+ */
+function paletaDeLaHoja(vars: Record<string, string>): { ground: string; ink: string; accent: string } | undefined {
+  const leer = (clave: string): string | undefined => solidColor(resolveVars(vars[clave] ?? "", vars));
+  const ground = leer("--ground");
+  const ink = leer("--ink");
+  const accent = leer("--accent");
+  if (ground === undefined || ink === undefined || accent === undefined) return undefined;
+  return { ground, ink, accent };
+}
+
 /**
  * Analiza el HTML de una pagina renderizada y devuelve los hallazgos de 6.5.
  *
@@ -91,6 +140,32 @@ export function lintHtml(html: string, pageId?: string, opts: VisualLintOptions 
   const findings: LintFinding[] = [];
   for (const rule of RULES) {
     for (const f of rule(ctx)) findings.push(pageId ? { ...f, pageId } : f);
+  }
+
+  // Las diez anti-ia, SOLO si el documento nacio de una plantilla. Con la señal
+  // apagada no se ejecuta nada de esto y el resultado es el de siempre: los
+  // presets antiguos ya publicados tienen que quedar identicos.
+  //
+  // `widths` va vacio a proposito: el mapa de anchos es del planificador
+  // (`agents/design/src/plan.ts:99`) y este paquete no depende de el. La mitad de
+  // `ritmoDeSecciones` que se puede comprobar sin el (tres veces la misma pareja
+  // tipo/variante) si se comprueba.
+  if (opts.desdePlantilla === true) {
+    const palette = paletaDeLaHoja(ctx.vars);
+    if (palette !== undefined) {
+      const ya = new Set(findings.map((f) => f.code));
+      const antiIa = antiIaFindings({
+        html, css: rawCss, palette,
+        sections: composicionPintada(doc), widths: [],
+      });
+      for (const infraccion of antiIa) {
+        // `SLOP_MULTIPLE_ACCENTS` ya lo comprueba `multipleAccents` sobre lo que
+        // la hoja pinta: el mismo tic no se avisa dos veces en la misma pagina.
+        if (ya.has(infraccion.rule)) continue;
+        const f = finding(infraccion.rule, infraccion.message);
+        findings.push(pageId ? { ...f, pageId } : f);
+      }
+    }
   }
 
   // Orden estable: severidad y luego codigo, para que la salida no dependa del

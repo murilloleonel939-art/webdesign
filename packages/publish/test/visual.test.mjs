@@ -75,3 +75,51 @@ test("un sitio limpio no se detiene por 6.5", async () => {
   const r = await publish(fakePool, { sitesRoot: sitesRoot(), userId: USER, siteId: SITE_ID, doc: clean }).catch((e) => ({ err: e.message }));
   assert.equal(touched.length, 1, JSON.stringify(r));
 });
+
+// ---------------------------------------------------------------------------
+// Las diez anti-ia SOLO en un sitio nacido de plantilla
+// ---------------------------------------------------------------------------
+
+// El mismo documento, dos origenes. La unica diferencia es `design.templateId`:
+// presente cuando el sitio nacio de una plantilla (`editorial-calido`,
+// `base × tono`), ausente cuando es un preset antiguo de `design_styles`
+// (`0009_design_catalog.sql:29`). El acento se pone violeta en los dos para que
+// la unica variable sea el origen.
+const violeta = () => {
+  const doc = structuredClone(SITE);
+  doc.theme.colors.accent = "#8B5CF6";
+  return doc;
+};
+
+test("un documento de plantilla si pasa por las reglas anti-ia", async () => {
+  const doc = violeta();
+  doc.design.presetId = "editorial-calido";
+  doc.design.templateId = "editorial-calido";
+  const r = await publish(pool, { sitesRoot: sitesRoot(), userId: USER, siteId: SITE_ID, doc });
+  assert.equal(r.ok, false);
+  assert.ok(r.visual.some((f) => f.code === "SLOP_AI_ACCENT"), JSON.stringify(r.visual));
+  // Y el defecto viejo sigue ahi: la señal AÑADE, no sustituye.
+  assert.ok(r.visual.some((f) => f.code === "SLOP_HEADING_SKIP"), JSON.stringify(r.visual));
+});
+
+test("un documento de preset viejo con el mismo tema NO pasa por las anti-ia", async () => {
+  const doc = violeta();
+  doc.design.presetId = "studio";
+  delete doc.design.templateId;
+  const r = await publish(pool, { sitesRoot: sitesRoot(), userId: USER, siteId: SITE_ID, doc });
+  assert.equal(r.ok, false);
+  assert.ok(!r.visual.some((f) => f.code === "SLOP_AI_ACCENT"), JSON.stringify(r.visual));
+  assert.ok(r.visual.some((f) => f.code === "SLOP_HEADING_SKIP"), JSON.stringify(r.visual));
+});
+
+// El origen lo dice el CAMPO, no la forma del id: un preset antiguo con guion en
+// `presetId` ya no enciende las anti-ia. Antes el guion era la unica marca y este
+// documento habria recibido las diez reglas sin ser una plantilla.
+test("el guion en presetId ya no significa plantilla", async () => {
+  const doc = violeta();
+  doc.design.presetId = "estudio-calido";
+  delete doc.design.templateId;
+  const r = await publish(pool, { sitesRoot: sitesRoot(), userId: USER, siteId: SITE_ID, doc });
+  assert.equal(r.ok, false);
+  assert.ok(!r.visual.some((f) => f.code === "SLOP_AI_ACCENT"), JSON.stringify(r.visual));
+});

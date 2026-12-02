@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SAMPLE } from "@webdesign/quality/test/fixtures.mjs";
 import { lintRelease } from "@webdesign/lint-visual";
+import { visualOptions } from "@webdesign/publish";
 import { renderPage } from "@webdesign/renderer";
 import { validateSiteDocument } from "@webdesign/site-schema";
 import { processLintJob, lintJobId } from "../dist/index.js";
@@ -58,7 +59,7 @@ test("a) los hallazgos guardados coinciden con lintRelease sobre las mismas pagi
   for (const page of validated.doc.pages) {
     pages.set(page.id, renderPage(validated.doc, page.id, () => undefined));
   }
-  const esperado = lintRelease(pages);
+  const esperado = lintRelease(pages, visualOptions(validated.doc, false));
   assert.ok(esperado.length > 0, "las paginas derivadas deben disparar hallazgos");
   assert.deepEqual(table.get(`${SITE}:10`), esperado);
 });

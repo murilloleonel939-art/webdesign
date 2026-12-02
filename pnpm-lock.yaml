@@ -152,6 +152,9 @@ importers:
       '@webdesign/llm':
         specifier: workspace:*
         version: link:../../packages/llm
+      '@webdesign/publish':
+        specifier: workspace:*
+        version: link:../../packages/publish
       '@webdesign/renderer':
         specifier: workspace:*
         version: link:../../packages/renderer

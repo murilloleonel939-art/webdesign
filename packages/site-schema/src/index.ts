@@ -458,6 +458,21 @@ export const siteDocumentSchema = z.object({
      * significado de la ausencia es exactamente «plan viejo».
      */
     planVersion: z.number().int().min(1).optional(),
+    /**
+     * LA PLANTILLA DE ORIGEN del sitio (`base × tono`), si nació de una.
+     *
+     * POR QUÉ EXISTE: hasta ahora `publish` deducía «vino de plantilla» mirando
+     * si `presetId` llevaba guion (`editorial-calido` sí, `studio` no). Eso es una
+     * heurística por la FORMA de una cadena: cualquier preset antiguo con guion
+     * encendía las reglas anti-ia, que solo son contrato de las plantillas. Este
+     * campo dice el origen sin adivinar.
+     *
+     * AUSENTE = no vino de plantilla (un preset del catálogo `design_styles`).
+     * Los documentos guardados antes de esta ronda no llevan la marca y siguen
+     * validando: no hay migración que hacer porque el significado de la ausencia
+     * es exactamente «preset viejo», igual que `planVersion` ausente es «plan viejo».
+     */
+    templateId: z.string().max(60).optional(),
     dials: z.object({ variance: z.number().int().min(0).max(10), motion: z.number().int().min(0).max(10), density: z.number().int().min(0).max(10) }),
   }),
   theme: z.object({

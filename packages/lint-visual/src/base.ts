@@ -16,6 +16,20 @@ export interface VisualLintOptions {
   pairingExpected?: boolean;
   /** Ritmo vertical de la entrada, en px. Por debajo de esto el relleno aprieta. */
   rhythmPx?: number;
+  /**
+   * El documento nacio de una PLANTILLA (base x tono), no de un preset antiguo.
+   *
+   * POR QUE ESTA SEÑAL: las diez reglas anti-ia (`anti-ia.ts`) son el contrato de
+   * las plantillas nuevas y se probaron contra las 24. Los presets ya publicados
+   * no las pasan y no es un defecto: un `minimal` con hero centrado y tres
+   * tarjetas fue una decision legitima de su catalogo. Sin esta señal el linter
+   * se comporta exactamente como antes.
+   *
+   * La decide quien tiene el documento (el documento no la lleva): `publish` la
+   * deduce del `templateId` (`doc.design.templateId`). Ver
+   * `packages/publish/src/index.ts`.
+   */
+  desdePlantilla?: boolean;
 }
 
 // Se reutiliza el contrato de 6.4 tal cual: la spec exige que ambas
@@ -60,6 +74,18 @@ const SEVERITY: Record<string, Severity> = {
   // defecto de uso, así que avisa sin exigir confirmación al dueño.
   SLOP_REPEATED_SECTION_VARIANT: "warning",
   SLOP_MULTIPLE_ACCENTS: "info",
+  // Reglas anti-ia (fase 2b), SOLO para un documento nacido de plantilla
+  // (`desdePlantilla`). Ninguna es `error`: son tics de generador y no defectos
+  // de uso, asi que informan sin pedir confirmacion al dueno.
+  SLOP_GENERIC_TYPE: "warning",
+  SLOP_AI_ACCENT: "warning",
+  SLOP_TEXT_GRADIENT: "warning",
+  SLOP_EMOJI_ICON: "warning",
+  SLOP_HERO_CARDS_CTA: "warning",
+  SLOP_SECTION_RHYTHM: "info",
+  SLOP_UNPROMPTED_GLOW: "warning",
+  SLOP_FILLER_KICKER: "info",
+  SLOP_FLAT_RADIUS: "warning",
 };
 
 export function finding(code: string, message: string, extra: Partial<LintFinding> = {}): LintFinding {

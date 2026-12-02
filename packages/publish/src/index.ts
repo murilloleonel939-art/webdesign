@@ -65,17 +65,46 @@ export function isAnotherSiteActive(r: PublishResult): r is AnotherSiteActiveBlo
 const ACTIVE_SITE_LOCK_NS = 4711;
 
 /**
+ * ¿Este documento nació de una PLANTILLA (`base × tono`) o de un preset viejo?
+ *
+ * Lo dice `design.templateId`, que `draftSite` escribe solo cuando el preset
+ * salió de una plantilla (`agents/design/src/draft.ts`). AUSENTE = preset viejo
+ * del catálogo `design_styles`.
+ *
+ * ANTES se deducía del guion en `design.presetId` (`editorial-calido` frente a
+ * `studio`), y eso era una heurística por la FORMA de una cadena: un preset
+ * antiguo con guion encendía las anti-ia, que solo son contrato de las
+ * plantillas. El campo explícito lo dice sin adivinar.
+ */
+function esDePlantilla(templateId: string | undefined): boolean {
+  return templateId !== undefined;
+}
+
+/**
  * Opciones del linter visual deducidas del documento.
  *
  * `pairingExpected` sale del catalogo: si el preset declaro una pareja
  * tipografica, una sola familia es un defecto. Si no la declaro, es una
  * decision legitima y no se avisa.
+ *
+ * `desdePlantilla` enciende las diez reglas anti-ia, que solo son contrato de
+ * las plantillas nuevas: los presets publicados no las pasan y no es un defecto.
+ * Sale de `design.templateId`, no de la forma de `presetId` (ver `esDePlantilla`).
+ *
+ * Exportada a proposito: `apps/workers` re-analiza el release ya publicado y
+ * tiene que decidir lo mismo. Mientras la compuso a mano, el mismo HTML daba
+ * menos hallazgos en el panel que en el informe de publicacion
+ * (`SLOP_PADDING_CRAMPED` se perdia sin `rhythmPx`).
  */
-function visualOptions(doc: SiteDocument, pairingExpected: boolean): { pairingExpected: boolean; rhythmPx?: number } {
+export function visualOptions(
+  doc: SiteDocument,
+  pairingExpected: boolean,
+): { pairingExpected: boolean; rhythmPx?: number; desdePlantilla: boolean } {
   const rhythm = doc.theme.spacing.sectionGap;
   return {
     pairingExpected,
     ...(typeof rhythm === "number" ? { rhythmPx: rhythm } : {}),
+    desdePlantilla: esDePlantilla(doc.design.templateId),
   };
 }
 

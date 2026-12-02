@@ -1,5 +1,6 @@
 import { lintRelease } from "@webdesign/lint-visual";
 import type { LintFinding } from "@webdesign/linter";
+import { visualOptions } from "@webdesign/publish";
 import { renderPage } from "@webdesign/renderer";
 import { validateSiteDocument } from "@webdesign/site-schema";
 
@@ -45,7 +46,20 @@ export async function processLintJob(job: LintJob, deps: LintDeps): Promise<{ co
     pages.set(page.id, renderPage(doc, page.id, () => undefined));
   }
 
-  const findings = lintRelease(pages);
+  // Mismas opciones que la publicacion, con el MISMO codigo: `visualOptions`
+  // se importa de `publish` en vez de rehacer el objeto aqui. Antes solo se
+  // pasaba `desdePlantilla`, asi que el mismo HTML daba menos hallazgos en el
+  // panel que en el informe de publicacion: `SLOP_PADDING_CRAMPED` se perdia
+  // sin `rhythmPx`, que sale del `sectionGap` del documento.
+  //
+  // `pairingExpected` va en `false` y no es un descuido: no es deducible del
+  // documento — lo sabe el catalogo de presets, no el renderer — y hoy la
+  // publicacion tampoco lo pasa (`apps/platform/src/server.ts` llama a
+  // `publish` sin esa opcion), asi que el valor efectivo en produccion es
+  // `false` tambien. Asi las dos partes coinciden por el mismo motivo; el dia
+  // que la publicacion empiece a pasarlo, este job tiene que recibirlo en
+  // `LintJob` en vez de adivinar.
+  const findings = lintRelease(pages, visualOptions(doc, false));
   // Se guarda siempre, incluso sin hallazgos: es lo que borra los de una
   // ejecucion anterior del mismo release.
   await deps.saveFindings(job.siteId, job.version, findings);

@@ -200,3 +200,22 @@ test("testimonials sin nombre o metrics sin etiqueta se rechazan", () => {
   b.pages[0].sections.push({ id: "s_m", type: "metrics", props: { items: [{ value: "15" }] } });
   assert.equal(validateSiteDocument(b).ok, false);
 });
+
+// `design.templateId`: el origen escrito en el documento. Opcional a proposito:
+// los documentos guardados sin el campo son presets viejos y siguen validando.
+test("design.templateId es opcional y se conserva cuando esta", () => {
+  const sin = doc();
+  assert.equal(validateSiteDocument(sin).ok, true);
+
+  const con = doc();
+  con.design.templateId = "editorial-calido";
+  const r = validateSiteDocument(con);
+  assert.equal(r.ok, true, r.ok ? "" : r.errors.join("; "));
+  assert.equal(r.doc.design.templateId, "editorial-calido");
+});
+
+test("design.templateId no admite mas de 60 caracteres", () => {
+  const d = doc();
+  d.design.templateId = "a".repeat(61);
+  assert.equal(validateSiteDocument(d).ok, false);
+});
