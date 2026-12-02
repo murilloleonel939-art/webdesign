@@ -598,14 +598,40 @@ html.vista-abierta{overflow:hidden}
 .features img,.process img{display:none}
 /* T-033: gallery--mosaic da la vuelta al patrón: la primera foto ocupa 2x2 y
    el resto se apila en una torre a su lado. Frente a la rejilla uniforme, el
-   ojo entra por la pieza grande. */
-.gallery--mosaic{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));grid-auto-rows:minmax(140px,auto)}
+   ojo entra por la pieza grande.
+   T-043a FASE 3: el mosaico tiene sus propios HUECOS y TAMAÑOS, y por eso no
+   hereda los de la rejilla uniforme. El hueco sube a .3 (frente a .22): las
+   piezas del mosaico no comparten ni alto ni ancho, así que con el hueco
+   apretado de la rejilla uniforme las juntas se leen como un solo bloque
+   partido. El suelo de fila (140 px) es lo que hace que la torre tenga ritmo
+   aunque las fotos vengan de recortes distintos. */
+.gallery--mosaic{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));grid-auto-rows:minmax(140px,auto);gap:calc(var(--gap) * .3)}
 /* La pieza grande de mosaico NO va aquí: a 390 px, un span de dos columnas sobre
    una rejilla de una empuja la foto fuera de la caja. Se aplica dentro de la
    media query de escritorio, unas líneas más abajo. */
 .gallery--masonry img{aspect-ratio:3/4}
 .gallery--wide{grid-template-columns:1fr}
 .gallery--wide img{aspect-ratio:21/9}
+
+/* T-043a FASE 3: PROPORCIÓN POR FOTO (apaisada, cuadrada, retrato).
+   La decide el documento foto a foto y la pinta el componente con una clase de
+   lista cerrada (gallery__img--apaisada / --cuadrada / --retrato). Ninguna otra
+   pieza de la hoja sabe de proporciones: si no hay clase, manda la variante.
+   ESPECIFICIDAD (0,3,1), y no es capricho: la clase del modificador va repetida
+   para ganar SIN DEPENDER DEL ORDEN a las dos reglas que reparten la galería y
+   que hoy pesan (0,2,1) —.gallery--mosaic img:first-child y la pieza grande de
+   .gallery img:first-child, las dos dentro de la media query de 720 px—. Una
+   proporción pedida a mano es una decisión del dueño sobre ESA foto y no una
+   decoración de la rejilla: la pieza grande conserva su span 2x2 y su alto pasa
+   a ser el que se pidió. Se repite la clase por la misma razón que
+   .image__respaldo: subir la especificidad del que gana, no bajarla del que
+   pierde (la fase 1 está aprobada y no se toca).
+   NO DEFORMA: el recorte lo hace object-fit:cover de .gallery img (0,1,1), que
+   no se pisa aquí; aspect-ratio fija la caja y cover encaja la foto dentro sin
+   estirarla. Lo comprueba galeria-proporciones.test.mjs midiendo la cascada. */
+.gallery img.gallery__img--apaisada.gallery__img--apaisada{aspect-ratio:3/2}
+.gallery img.gallery__img--cuadrada.gallery__img--cuadrada{aspect-ratio:1}
+.gallery img.gallery__img--retrato.gallery__img--retrato{aspect-ratio:3/4}
 
 /* Imagen suelta: centrada y acotada, nunca a tamaño natural. object-fit no
    hace nada sin dimensiones: sin esto la imagen salia a tamano natural

@@ -196,6 +196,19 @@ const direccionArteSchema = z.object({
   movimiento: z.object({ nivel: z.number().int().min(0).max(2) }),
 });
 
+// --- Galería (T-043a, fase 3) -----------------------------------------------
+//
+// Dos decisiones, dos enums CERRADOS, igual que las densidades o los filetes de
+// la dirección: el documento elige de una lista y nunca escribe una clase. De
+// ahí salen la clase de cada foto (`gallery__img--apaisada`, etc.) y la rejilla
+// del bloque (`gallery--mosaic` para `mosaico`), y por eso los topes no son
+// decorativos: lo que no está en la lista no llega a la hoja.
+
+/** Proporción de UNA foto de la galería: apaisada, cuadrada o retrato. */
+export const PROPORCIONES_GALERIA = ["apaisada", "cuadrada", "retrato"] as const;
+/** Rejilla del BLOQUE de galería: uniforme (`regular`) o mosaico. */
+export const MODOS_GALERIA = ["regular", "mosaico"] as const;
+
 const propsByType: Record<SectionType, z.ZodTypeAny> = {
   hero: z.object({ headline: z.string().max(120), subline: z.string().max(240).optional(), cta: ctaSchema.optional(), image: z.string().optional() }),
   // `heading` es opcional: sin el, un bloque de texto tras el hero no tiene
@@ -215,7 +228,25 @@ const propsByType: Record<SectionType, z.ZodTypeAny> = {
     video: z.string().optional(),
     poster: z.string().optional(),
   }),
-  gallery: z.object({ assetIds: z.array(z.string()).max(24) }),
+  // GALERÍA (T-043a, fase 3): proporción por foto y modo de rejilla del bloque.
+  //
+  // `proporciones` va ALINEADO POR ÍNDICE con `assetIds`: la foto i lleva la
+  // proporción i. Un hueco (menos entradas que fotos) deja esa foto con la
+  // proporción de la variante, que es lo que se pinta hoy. No se guarda como
+  // `{assetId: proporción}` porque el mismo asset puede repetirse en la
+  // galería con dos recortes distintos y un mapa perdería uno de los dos.
+  //
+  // `modo` decide la rejilla del bloque entero y manda sobre la variante: es la
+  // misma decisión dicha dos veces y la explícita gana (ver `claseDeSeccion`).
+  //
+  // Los dos enums son cerrados y con los mismos topes que el resto del bloque:
+  // 24 entradas, igual que `assetIds`, para que no pueda llegar una proporción
+  // que no corresponde a ninguna foto.
+  gallery: z.object({
+    assetIds: z.array(z.string()).max(24),
+    proporciones: z.array(z.enum(PROPORCIONES_GALERIA)).max(24).optional(),
+    modo: z.enum(MODOS_GALERIA).optional(),
+  }),
   features: z.object({ heading: z.string().max(120).optional(), items: z.array(z.object({ title: z.string().max(80), body: z.string().max(300) })).max(12) }),
   // `highlighted` marca el plan destacado (T-025). Opcional: los documentos ya
   // guardados siguen validando y sin el ningun plan se destaca.
@@ -403,6 +434,10 @@ export type DireccionArte = z.infer<typeof direccionArteSchema>;
 export type DensidadArte = (typeof DENSIDADES_ARTE)[number];
 /** Motivo por el que se eligió una dirección. Va al log de diseño. */
 export type MotivoDireccion = (typeof MOTIVOS_DIRECCION)[number];
+/** Proporción de una foto de la galería (T-043a, fase 3). */
+export type ProporcionGaleria = (typeof PROPORCIONES_GALERIA)[number];
+/** Modo de rejilla del bloque de galería (T-043a, fase 3). */
+export type ModoGaleria = (typeof MODOS_GALERIA)[number];
 export type Page = z.infer<typeof pageSchema>;
 export type Section = z.infer<typeof sectionSchema>;
 

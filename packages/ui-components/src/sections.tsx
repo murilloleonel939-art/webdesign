@@ -61,6 +61,52 @@ function heroEmbedsPhoto(variant: string): boolean {
  */
 const IMAGE_VARIANTS = new Set(["sangre", "mascara"]);
 
+/**
+ * VARIANTES DE LA GALERÍA (T-043a, fase 3). Lista cerrada, igual que la del hero
+ * y la de la foto suelta.
+ *
+ * POR QUÉ SE CIERRA AQUÍ: antes la clase se escribía
+ * `gallery gallery--${variant ?? "grid"}`, es decir, la variante del documento
+ * entraba literal en el `class`. Un `variant` con comillas o espacios escribía
+ * atributos que nadie había autorizado, y una variante sin regla detrás dejaba
+ * un HTML que prometía una composición que la hoja no pinta. Ahora una variante
+ * que no esté en esta lista no inventa clase: cae a `grid`, que es la rejilla
+ * uniforme de siempre.
+ */
+const GALLERY_VARIANTS = new Set(["grid", "mosaic", "masonry", "wide"]);
+
+/**
+ * EL MODO DE REJILLA, traducido a la variante que ya tiene CSS.
+ *
+ * `regular` y `mosaico` son la misma decisión que `grid` y `mosaic`, dicha como
+ * dato en vez de como variante. No se inventan clases nuevas: dos nombres para
+ * una sola regla acaban separándose, y el mosaico ya tiene sus reglas en
+ * `theme-css.ts` (pieza grande, huecos y tamaños de fila).
+ *
+ * Lista cerrada y `undefined` para lo que no esté en ella: el valor del
+ * documento NO se concatena nunca con el prefijo de la clase.
+ */
+function varianteDelModo(modo: unknown): string | undefined {
+  if (modo === "regular") return "grid";
+  if (modo === "mosaico") return "mosaic";
+  return undefined;
+}
+
+/**
+ * LA PROPORCIÓN DE UNA FOTO, como clase cerrada (T-043a, fase 3).
+ *
+ * Misma regla que las variantes: solo tres valores y solo tres clases escritas
+ * aquí. Un valor suelto del documento —o ninguno— devuelve `undefined`, y un
+ * `<img>` sin clase se queda con la proporción que pida la variante de la
+ * galería, que es lo que se pintaba antes de esta fase.
+ */
+export function claseDeProporcion(valor: unknown): string | undefined {
+  if (valor === "apaisada") return "gallery__img--apaisada";
+  if (valor === "cuadrada") return "gallery__img--cuadrada";
+  if (valor === "retrato") return "gallery__img--retrato";
+  return undefined;
+}
+
 /** Lo mínimo que hace falta para saber qué clase pinta una sección. */
 export interface SeccionConClase {
   type: string;
@@ -140,8 +186,14 @@ export function claseDeSeccion(section: SeccionConClase): string {
       if (steps) return "features features--steps";
       return variant === "cards" ? "features features--cards" : "features";
     }
-    case "gallery":
-      return `gallery gallery--${variant ?? "grid"}`;
+    // El MODO manda sobre la variante: si el documento declara `modo`, es porque
+    // está decidiendo la rejilla a propósito y no se le suma otra composición
+    // encima. Sin `modo` se responde por la variante, y lo que no esté en la
+    // lista cae a `grid`.
+    case "gallery": {
+      const v = varianteDelModo(section.props?.["modo"]) ?? (variant !== undefined && GALLERY_VARIANTS.has(variant) ? variant : "grid");
+      return `gallery gallery--${v}`;
+    }
     // La foto suelta responde por su variante en el mismo sitio que el hero, con
     // lista cerrada: el planificador y el componente tienen que decidir igual.
     case "image": {
@@ -304,11 +356,20 @@ export function ImageSection({ section, resolveAsset }: SectionProps & { resolve
 }
 
 export function GallerySection({ section, resolveAsset }: SectionProps & { resolveAsset?: (id: string) => { src: string; alt: string } | undefined }) {
-  const ids = Array.isArray((section.props as { assetIds?: unknown }).assetIds)
-    ? ((section.props as { assetIds: string[] }).assetIds)
-    : [];
+  const p = section.props as { assetIds?: unknown; proporciones?: unknown };
+  const ids = Array.isArray(p.assetIds) ? (p.assetIds as string[]) : [];
+  // T-043a fase 3: `proporciones` va ALINEADO POR ÍNDICE con `assetIds`, así que
+  // se lee por el índice de la FOTO, no por el de las que resolvieron: si un id
+  // huérfano se cae, las siguientes no se desplazan de proporción. Un hueco o un
+  // valor fuera de la lista no pone clase y la foto se queda con la proporción
+  // de la variante.
+  const proporciones = Array.isArray(p.proporciones) ? (p.proporciones as unknown[]) : [];
   // Sin resolver de assets la galeria queda vacia: nunca se inventan rutas.
-  const images = ids.map((id) => resolveAsset?.(id)).filter((a): a is { src: string; alt: string } => a !== undefined);
+  const images: { src: string; alt: string; clase: string | undefined }[] = [];
+  ids.forEach((id, i) => {
+    const a = resolveAsset?.(id);
+    if (a !== undefined) images.push({ src: a.src, alt: a.alt, clase: claseDeProporcion(proporciones[i]) });
+  });
   // T-036: con `motion` alto la galería se convierte en carrusel con
   // `overflow-x:auto`, y las fotos que quedan fuera del encuadre no se alcanzan
   // con el teclado (con el ratón se arrastra; con Tab no hay nada que enfocar).
@@ -330,7 +391,7 @@ export function GallerySection({ section, resolveAsset }: SectionProps & { resol
       aria-label="Galería de fotos"
     >
       {images.map((a, i) => (
-        <img key={i} src={a.src} alt={a.alt} loading="lazy" decoding="async" />
+        <img key={i} className={a.clase} src={a.src} alt={a.alt} loading="lazy" decoding="async" />
       ))}
     </section>
   );
