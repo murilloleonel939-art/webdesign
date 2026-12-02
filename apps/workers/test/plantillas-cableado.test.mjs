@@ -72,15 +72,22 @@ const TEMPLATE_ROWS = PLANTILLAS.map((p) => {
   };
 });
 
-/** Las siete reglas de sector de `design_sector_templates`, con sus arrays. */
+/**
+ * Las siete reglas de sector de `design_sector_templates`, con sus arrays.
+ *
+ * Copia literal de las filas de la migración `0028` (T-036: `gallery` está en
+ * los siete `business_sections`, y `carta`/`ficha`/`manifiesto` declaran la
+ * galería en su base). Se mantienen escritas a mano a propósito: son lo que la
+ * BD devuelve, no lo que el módulo calcula.
+ */
 const SECTOR_ROWS = [
-  { sector: "despacho", bases: ["editorial", "ficha", "carta"], tones: ["sobrio", "lujo", "calido"], business_sections: ["pricing", "faq", "metrics"] },
+  { sector: "despacho", bases: ["editorial", "ficha", "carta"], tones: ["sobrio", "lujo", "calido"], business_sections: ["pricing", "faq", "metrics", "gallery"] },
   { sector: "hosteleria", bases: ["galeria", "carta", "retrato"], tones: ["calido", "ludico", "lujo"], business_sections: ["pricing", "hours", "gallery", "metrics"] },
   { sector: "comercio", bases: ["galeria", "retrato", "editorial"], tones: ["calido", "ludico", "sobrio"], business_sections: ["pricing", "gallery", "team", "metrics"] },
-  { sector: "salud", bases: ["ficha", "retrato", "editorial"], tones: ["sobrio", "calido"], business_sections: ["hours", "team", "pricing"] },
-  { sector: "taller", bases: ["ficha", "carta", "manifiesto"], tones: ["sobrio", "calido"], business_sections: ["pricing", "hours", "team"] },
-  { sector: "belleza", bases: ["retrato", "galeria", "carta"], tones: ["calido", "lujo", "ludico"], business_sections: ["pricing", "team", "hours", "metrics"] },
-  { sector: "neutro", bases: ["editorial", "manifiesto", "ficha"], tones: ["sobrio", "calido", "ludico", "lujo"], business_sections: ["hours", "team"] },
+  { sector: "salud", bases: ["ficha", "retrato", "editorial"], tones: ["sobrio", "calido"], business_sections: ["hours", "team", "pricing", "gallery"] },
+  { sector: "taller", bases: ["ficha", "carta", "manifiesto"], tones: ["sobrio", "calido"], business_sections: ["pricing", "hours", "team", "gallery"] },
+  { sector: "belleza", bases: ["retrato", "galeria", "carta"], tones: ["calido", "lujo", "ludico"], business_sections: ["pricing", "team", "hours", "metrics", "gallery"] },
+  { sector: "neutro", bases: ["editorial", "manifiesto", "ficha"], tones: ["sobrio", "calido", "ludico", "lujo"], business_sections: ["hours", "team", "gallery"] },
 ];
 
 /** Pool falso: contesta por forma de la consulta y cuenta lo que se le pide. */
@@ -214,10 +221,11 @@ test("loadTemplates lee las 24 plantillas y mapea paleta y motion del tono", asy
   assert.equal(ludico.radius, "pill");
   // `motion` es parte del tono: el lúdico es el que se mueve.
   assert.equal(ludico.dials.motion, 7);
-  // Tupla de secciones/variantes de la base `ficha` (hero offset, sin faq).
+  // Tupla de secciones/variantes de la base `ficha` (hero offset, sin faq, y con
+  // la galería que declara desde T-036).
   assert.deepEqual(
     ludico.sections.map((s) => s.type),
-    ["hero", "text", "process", "pricing", "hours", "contact", "cta"],
+    ["hero", "text", "process", "pricing", "gallery", "hours", "contact", "cta"],
   );
   assert.equal(ludico.sections[0].variant, "offset");
   // Keywords: la tabla no las guarda, salen del catálogo de código.
@@ -230,7 +238,7 @@ test("loadTemplates lee las 24 plantillas y mapea paleta y motion del tono", asy
   assert.deepEqual(sectores.salud, {
     bases: ["ficha", "retrato", "editorial"],
     tonos: ["sobrio", "calido"],
-    secciones: ["hours", "team", "pricing"],
+    secciones: ["hours", "team", "pricing", "gallery"],
   });
   assert.equal(Object.keys(sectores).length, 7);
   // Las dos consultas son de solo lectura.

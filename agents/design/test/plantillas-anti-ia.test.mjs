@@ -280,37 +280,15 @@ test("en las 24, el plan y el documento tienen las mismas secciones y la políti
     for (const [i, s] of portada(doc).entries()) {
       const planificada = delPlan2[i];
       const original = declaradas.get(planificada?.as ?? s.type);
-      // LA GALERÍA DE LA EXCEPCIÓN (T-035, 2.ª vuelta: ASERCIÓN POSITIVA).
-      //
-      // Aquí había un `continue` que se saltaba el caso entero cuando la base no
-      // declaraba galería. Testing lo devolvió con razón: dejaba de mirar JUSTO
-      // el caso que la excepción añade, así que la prueba no decía nada del
-      // añadido y una galería con cualquier variante —o una variante inventada—
-      // habría pasado igual.
-      //
-      // Ahora se exige, para cada combinación, las dos mitades:
-      //   a) si la base DECLARA galería, la que añade la excepción hereda SU
-      //      variante, sin excepción ni tolerancia;
-      //   b) si la base NO la declara, la añadida no lleva variante (`undefined`,
-      //      que es la del catálogo por defecto): no se inventa ninguna;
-      //   c) y NINGUNA OTRA sección se sale de la base.
-      const esGaleriaDeLaExcepcion = planificada?.as === "gallery" && planificada.reason === "fotos_de_la_busqueda" && s.type === "gallery";
-      if (esGaleriaDeLaExcepcion) {
-        // Sin `continue`: el caso se COMPRUEBA, no se salta. Es la aserción
-        // positiva que Testing pidió, y es la única rama que no exige que la
-        // sección esté declarada en la base —porque justo esa es la excepción—.
-        const varianteDeLaBase = plantilla.sections.find((x) => x.type === "gallery")?.variant;
-        assert.equal(
-          planificada?.variant,
-          varianteDeLaBase,
-          `${plantilla.id} · ${sector}: la galería añadida no hereda la variante de su base (plan ${JSON.stringify(planificada?.variant)}, base ${JSON.stringify(varianteDeLaBase)})`,
-        );
-      } else {
-        assert.ok(original !== undefined, `${plantilla.id}: ${s.type} no está en la base`);
-        const tipo = planificada?.as ?? s.type;
-        if (tipo === "hero" || tipo === "features" || tipo === "gallery") {
-          assert.equal(planificada?.variant ?? s.variant ?? "default", original, `${plantilla.id}: cambió la variante de ${tipo}`);
-        }
+      // T-036: aquí vivía la rama especial de la «galería de la excepción», que
+      // era la única sección que podía NO estar declarada en la base. La
+      // excepción ya no existe y las seis bases declaran galería, así que la
+      // galería se comprueba como cualquier otra sección: se exige que esté en
+      // la base y que conserve exactamente su variante.
+      assert.ok(original !== undefined, `${plantilla.id}: ${s.type} no está en la base`);
+      const tipo = planificada?.as ?? s.type;
+      if (tipo === "hero" || tipo === "features" || tipo === "gallery") {
+        assert.equal(planificada?.variant ?? s.variant ?? "default", original, `${plantilla.id}: cambió la variante de ${tipo}`);
       }
     }
     // Y la política, comprobada al revés: la propia función que la audita no

@@ -13,7 +13,7 @@
 
 import type { QuickBrief } from "./brief.js";
 import type { Preset } from "./draft.js";
-import { GALLERY_MIN, MIN_HOURS, MIN_METRICS, MIN_PLANS, MIN_TEAM, MIN_TESTIMONIALS, ajustarAnchos, anchoDe, type PlannedSection } from "./plan.js";
+import { MIN_HOURS, MIN_METRICS, MIN_PLANS, MIN_TEAM, MIN_TESTIMONIALS, ajustarAnchos, anchoDe, type PlannedSection } from "./plan.js";
 import { REGLAS_SECTOR, type Plantilla, type ReglasDeSector, type SeccionDeBase, type TipoDeSeccion } from "./plantillas.js";
 import type { Sector } from "./sector.js";
 
@@ -27,10 +27,6 @@ import type { Sector } from "./sector.js";
  */
 export const POLITICA_ADAPTACION = {
   puede: [
-    {
-      clave: "incluir_galeria_minimo_fotos",
-      detalle: "Si el sector quitó la galería (o la base no la declara) y hay al menos `GALLERY_MIN` fotos, la portada recupera la galería detrás de las listas: una portada publicada no sale con una sola foto.",
-    },
     {
       clave: "quitar_secciones_de_negocio",
       detalle: "Las secciones de negocio (pricing, team, hours, gallery, metrics) salen de la plantilla si el sector no las pide o si no hay datos que las sostengan.",
@@ -67,7 +63,6 @@ export const POLITICA_ADAPTACION = {
 
 /** Clave de un ajuste aplicado; se registra en `ajustes`. */
 export type ClaveDeAjuste =
-  | "incluir_galeria_minimo_fotos"
   | "quitar_seccion_sector"
   | "quitar_seccion_sin_datos"
   | "invertir_columnas"
@@ -250,30 +245,6 @@ export function adaptarPlantilla(entrada: EntradaAdaptacion): Adaptacion {
   const cuerpo = secciones.filter((s) => s.type !== "hero" && s.type !== "contact" && s.type !== "cta");
   let ordenadas = [...hero, ...cuerpo, ...cierre];
 
-  // 2 (ter). Galería mínima de la portada (criterio 1 del 29-nov).
-  //
-  // POR QUÉ ESTA ES LA ÚNICA SECCIÓN QUE PUEDE ENTRAR SIN ESTAR EN LA BASE: una
-  // portada publicada con una sola foto (la del hero) se lee como plantilla, y
-  // conseguir las fotos es responsabilidad del sistema, no del dueño. Cuando el
-  // sector quitó la galería (`despacho` no la pide) o la base no la declara
-  // (`carta`, `ficha`, `manifiesto`), y hay fotos suficientes, la galería vuelve
-  // detrás de las listas —con la variante de la base si la declaraba— y el
-  // ajuste queda registrado. Es un añadido con motivo (`fotos`), no una
-  // improvisación: `incumplimientosDePolitica` solo lo admite marcado así.
-  if (hasGallery === true && !ordenadas.some((s) => s.type === "gallery")) {
-    const varianteDeLaBase = plantilla.sections.find((s) => s.type === "gallery")?.variant;
-    let at = 0;
-    ordenadas.forEach((s, i) => {
-      if (s.type === "hero" || s.type === "text" || s.type === "features" || s.type === "process") at = i + 1;
-    });
-    ordenadas.splice(
-      at,
-      0,
-      varianteDeLaBase === undefined ? { type: "gallery", reason: "fotos" } : { type: "gallery", variant: varianteDeLaBase, reason: "fotos" },
-    );
-    ajustes.push("incluir_galeria_minimo_fotos");
-  }
-
   // 3. Ritmo de anchos: se aplica sobre `PlannedSection` (lo que espera el
   //    ajustador) y se vuelve a `SeccionAdaptada`. Va ANTES de invertir porque
   //    invertir no cambia el ancho: si se invirtiera primero, el ajustador
@@ -376,10 +347,6 @@ export function incumplimientosDePolitica(adaptacion: Adaptacion, plantilla: Pla
   for (const s of adaptacion.sections) {
     const original = declaradas.get(s.type);
     if (original === undefined) {
-      // Única excepción: la galería mínima de la portada, y solo marcada con su
-      // motivo (`fotos`). Una sección que la base no declara y que llega con
-      // cualquier otro motivo sigue siendo un incumplimiento.
-      if (s.type === "gallery" && s.reason === "fotos") continue;
       fallos.push(`${plantilla.id}: la sección ${s.type} no está en la base`);
       continue;
     }

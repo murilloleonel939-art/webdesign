@@ -29,13 +29,40 @@ import { BANDA_VIOLETA, esCromatico, hslDe } from "@webdesign/lint-visual";
 //      color cromático y ningún acento cae en el violeta de los generadores.
 //   3. Cada sector tiene plantillas compatibles, y las reglas no admiten lo que
 //      el producto prohíbe (una clínica con el tono lúdico).
-//   4. La migración `0028` dice EXACTAMENTE lo mismo que este módulo: si alguien
+//   4. Las migraciones dicen EXACTAMENTE lo mismo que este módulo: si alguien
 //      cambia un color en el SQL y no aquí, la prueba falla.
 
-const SQL = readFileSync(new URL("../../../packages/db/migrations/0028_design_templates.sql", import.meta.url), "utf8");
+const MIGRACIONES = new URL("../../../packages/db/migrations/", import.meta.url);
+const SQL = readFileSync(new URL("0028_design_templates.sql", MIGRACIONES), "utf8");
+// 0029 (T-036) corrige filas que 0028 ya insertó, con `UPDATE` y no con una
+// edición del fichero publicado: `migrate()` salta por nombre los ficheros que
+// ya están en `schema_migrations`, así que lo que la base tiene al terminar es
+// 0028 con estos `UPDATE` encima. Comparar contra 0028 a secas es comparar
+// contra una foto vieja.
+const SQL_GALERIA = readFileSync(new URL("0029_gallery_sections.sql", MIGRACIONES), "utf8");
 
 /** Minúsculas y sin acentos, para comparar nombres que en SQL van con tilde. */
 const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/**
+ * Lo que 0029 cambia sobre 0028, leído del propio SQL.
+ *
+ * `bases`: id → secciones completas que deja el `UPDATE`.
+ * `sectores`: sector → sección que `array_append` añade al final.
+ */
+function cambiosDe0029(sql) {
+  const bases = new Map();
+  for (const m of sql.matchAll(/sections = '(\[\{"type"[\s\S]*?\])'\s+WHERE id = '([a-z]+)'/gu)) {
+    bases.set(m[2], JSON.parse(m[1]));
+  }
+  const sectores = new Map();
+  for (const m of sql.matchAll(/business_sections = array_append\(business_sections, '([a-z]+)'\)\s+WHERE sector = '([a-z]+)'/gu)) {
+    sectores.set(m[2], m[1]);
+  }
+  return { bases, sectores };
+}
+
+const CAMBIOS = cambiosDe0029(SQL_GALERIA);
 
 // ---------------------------------------------------------------------------
 // 1. Forma del catálogo
@@ -229,7 +256,7 @@ test("presetDePlantilla cierra las secciones y no toca el tono", () => {
 // 5. La migración dice lo mismo que el módulo
 // ---------------------------------------------------------------------------
 
-test("0028 persiste las 6 bases con las mismas secciones que el módulo", () => {
+test("0028 y 0029 dejan las 6 bases con las mismas secciones que el módulo", () => {
   for (const base of BASES) {
     // ('id', 'Nombre', 'resumen', 'papel de la foto', '[{...}]', now(), 'active')
     const re = new RegExp(`\\('${base.id}',\\s*'([^']*)',\\s*'([^']*)',\\s*'([^']*)',\\s*'(\\[\\{"type"[\\s\\S]*?\\])'`, "u");
@@ -238,7 +265,9 @@ test("0028 persiste las 6 bases con las mismas secciones que el módulo", () => 
     assert.equal(m[1], base.name, `${base.id}: nombre`);
     assert.equal(norm(m[2]), norm(base.summary), `${base.id}: resumen`);
     assert.equal(norm(m[3]), norm(base.imageRole), `${base.id}: papel de la foto`);
-    assert.deepEqual(JSON.parse(m[4]), JSON.parse(JSON.stringify(base.sections)), `${base.id}: secciones distintas de las del módulo`);
+    // Lo que ve la base: el literal de 0028, o el que reescribe 0029 si lo hay.
+    const efectivas = CAMBIOS.bases.get(base.id) ?? JSON.parse(m[4]);
+    assert.deepEqual(efectivas, JSON.parse(JSON.stringify(base.sections)), `${base.id}: secciones distintas de las del módulo`);
   }
 });
 
@@ -275,6 +304,71 @@ test("0028 declara las 24 plantillas con un cruce y las reglas de los 7 sectores
     const reglas = REGLAS_SECTOR[sector];
     assert.deepEqual(items(m[1]), [...reglas.bases], `${sector}: bases (y su orden)`);
     assert.deepEqual(items(m[2]), [...reglas.tonos], `${sector}: tonos`);
-    assert.deepEqual(items(m[3]), [...reglas.secciones], `${sector}: secciones de negocio`);
+    // 0029 añade al final lo que falte; el orden del array de 0028 se conserva.
+    const anadida = CAMBIOS.sectores.get(sector);
+    const efectivas = anadida === undefined ? items(m[3]) : [...items(m[3]), anadida];
+    assert.deepEqual(efectivas, [...reglas.secciones], `${sector}: secciones de negocio`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 6. 0029 corrige filas de 0028 sin duplicar nada
+// ---------------------------------------------------------------------------
+
+test("0029 solo reescribe carta, ficha y manifiesto y añade gallery a cinco sectores", () => {
+  // Una base de más aquí es una página que cambia sin que nadie lo haya pedido.
+  const bases = [...SQL_GALERIA.matchAll(/WHERE id = '([a-z]+)'/gu)].map((m) => m[1]);
+  assert.deepEqual(bases, ["carta", "ficha", "manifiesto"], "bases reescritas por 0029");
+
+  const sectores = [...SQL_GALERIA.matchAll(/WHERE sector = '([a-z]+)'/gu)].map((m) => m[1]);
+  assert.deepEqual(sectores, ["despacho", "salud", "taller", "belleza", "neutro"], "sectores tocados por 0029");
+
+  // No crea filas: si alguien mete un INSERT aquí, la migración deja de ser un
+  // arreglo de lo publicado y pasa a inventarse catálogo.
+  assert.equal(/^\s*INSERT\s+INTO/im.test(SQL_GALERIA), false, "0029 no inserta filas");
+});
+
+test("0029 ejecutada dos veces no cambia el resultado ni duplica la galería", () => {
+  // Simulación de las dos pasadas, con las guardas del propio SQL: las
+  // expresiones regulares de abajo incluyen la guarda, así que un `UPDATE` sin
+  // ella no se aplica aquí y la prueba se cae por número de filas.
+  const bases = new Map();
+  for (const id of ["carta", "ficha", "manifiesto"]) {
+    const re = new RegExp(`\\('${id}',\\s*'[^']*',\\s*'[^']*',\\s*'[^']*',\\s*'(\\[\\{"type"[\\s\\S]*?\\])'`, "u");
+    bases.set(id, JSON.parse(re.exec(SQL)[1]));
+  }
+  const sectores = new Map();
+  for (const m of SQL.matchAll(/\('([a-z]+)',\s*ARRAY\[[^\]]*\],\s*ARRAY\[[^\]]*\],\s*ARRAY\[([^\]]*)\]\)/gu)) {
+    sectores.set(m[1], [...m[2].matchAll(/'([^']+)'/g)].map((x) => x[1]));
+  }
+
+  const unaPasada = () => {
+    let filas = 0;
+    for (const m of SQL_GALERIA.matchAll(/UPDATE design_template_bases SET\s+sections = '(\[\{"type"[\s\S]*?\])'\s+WHERE id = '([a-z]+)' AND NOT \(sections @> '\[\{"type":"gallery"\}\]'::jsonb\)/gu)) {
+      const secciones = JSON.parse(m[1]);
+      if (bases.get(m[2]).some((s) => s.type === "gallery")) continue;
+      bases.set(m[2], secciones);
+      filas += 1;
+    }
+    for (const m of SQL_GALERIA.matchAll(/SET business_sections = array_append\(business_sections, '([a-z]+)'\)\s+WHERE sector = '([a-z]+)' AND NOT \('\1' = ANY \(business_sections\)\)/gu)) {
+      const [, seccion, sector] = m;
+      if (sectores.get(sector).includes(seccion)) continue;
+      sectores.set(sector, [...sectores.get(sector), seccion]);
+      filas += 1;
+    }
+    return filas;
+  };
+
+  assert.equal(unaPasada(), 8, "la primera pasada toca 3 bases y 5 sectores");
+  const trasPrimera = { bases: structuredClone([...bases]), sectores: structuredClone([...sectores]) };
+  assert.equal(unaPasada(), 0, "la segunda pasada no actualiza ninguna fila");
+  assert.deepEqual([...bases], trasPrimera.bases, "las bases no cambian en la segunda pasada");
+  assert.deepEqual([...sectores], trasPrimera.sectores, "los sectores no cambian en la segunda pasada");
+
+  for (const [id, secciones] of bases) {
+    assert.equal(secciones.filter((s) => s.type === "gallery").length, 1, `${id}: una sola galería`);
+  }
+  for (const [sector, secciones] of sectores) {
+    assert.equal(secciones.filter((s) => s === "gallery").length, 1, `${sector}: una sola galería`);
   }
 });

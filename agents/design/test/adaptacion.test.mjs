@@ -9,6 +9,7 @@ import {
   SECTORES,
   VARIANTE_INVERTIDA,
   adaptarPlantilla,
+  draftSite,
   esCompatible,
   incumplimientosDePolitica,
   normalizeBrief,
@@ -58,15 +59,16 @@ test("adaptarPlantilla es pura: la misma entrada da exactamente la misma salida"
   const a = todos(entrada);
   const b = todos(entrada);
   assert.deepEqual(a, b);
-  // Y el objeto de entrada no se muta. (Antes esto se comprobaba con una
-  // identidad aritmética que solo valía mientras la adaptación no añadiera
-  // NADA; desde el criterio del 29-nov puede añadir la galería mínima de la
-  // portada, así que la comprobación se hace sobre el original copiado.)
+  // Y el objeto de entrada no se muta. La comprobación se hace sobre el original
+  // copiado porque el resultado es otro objeto, no una identidad.
   assert.deepEqual(plantilla.sections, antes, "la adaptación mutó las secciones de la plantilla");
-  // Lo único que la política puede añadir es la galería de fotos, y como mucho
-  // una vez: `carta` no la declara y aquí hay fotos.
+  // T-036: la política NO añade secciones que la base no declare. Antes la única
+  // que podía entrar así era la galería mínima de la portada (`carta` no la
+  // declaraba y había fotos); ahora `carta` la declara, así que aquí no se añade
+  // nada: la galería llega declarada.
   const anadidas = a.sections.filter((s) => !antes.some((b) => b.type === s.type));
-  assert.deepEqual(anadidas.map((s) => `${s.type}:${s.reason}`), ["gallery:fotos"]);
+  assert.deepEqual(anadidas.map((s) => `${s.type}:${s.reason}`), []);
+  assert.ok(a.sections.some((s) => s.type === "gallery"), "y la galería sigue en la página, declarada");
 });
 
 // ---------------------------------------------------------------------------
@@ -116,24 +118,80 @@ test("incluye solo secciones que la base declara: nunca inventa composición", (
       if (!esCompatible(plantilla, sector)) continue;
       const a = adaptarPlantilla({ plantilla, sector, brief: conDatos(), hasGallery: true, hasHeroPhoto: true });
       for (const s of a.sections) {
-        // EXCEPCIÓN ÚNICA (criterio 1 del 29-nov): la galería mínima de la
-        // portada. Una portada publicada no puede salir con una sola foto, así
-        // que cuando hay fotos suficientes la galería entra aunque la base no la
-        // declare, marcada con su motivo (`fotos`). Cualquier otra sección que la
-        // base no declare sigue siendo un fallo.
-        if (s.type === "gallery" && s.reason === "fotos") continue;
+        // SIN EXCEPCIONES (T-036): la única que había era la galería mínima de
+        // la portada, que entraba aunque la base no la declarase. Ya no existe:
+        // las seis bases declaran la galería, así que ninguna sección puede
+        // salirse de la base, ni con fotos ni sin ellas.
         assert.ok(declaradas.has(s.type), `${plantilla.id}: ${s.type} no está en la base`);
       }
-      // Y la excepción depende de las FOTOS: sin fotos no se añade nada.
       const sinFotos = adaptarPlantilla({ plantilla, sector, brief: conDatos(), hasGallery: false, hasHeroPhoto: true });
       for (const s of sinFotos.sections) {
         assert.ok(declaradas.has(s.type), `${plantilla.id} sin fotos: ${s.type} no está en la base`);
       }
-      assert.ok(!sinFotos.ajustes.includes("incluir_galeria_minimo_fotos"), `${plantilla.id}: sin fotos no se incluye galería`);
+      // Y la galería depende de las FOTOS en las seis bases: sin fotos no queda
+      // ninguna, aunque la base la declare.
+      assert.ok(!sinFotos.sections.some((s) => s.type === "gallery"), `${plantilla.id}: sin fotos no hay galería`);
     }
   }
 });
 
+test("carta, ficha y manifiesto declaran la galería y la pintan con fotos, como las demás (T-036)", () => {
+  // Antes las tres NO la declaraban y la metía un parche de la política
+  // (`incluir_galeria_minimo_fotos`), siempre detrás de `process`, aunque el
+  // orden de lectura la quiere detrás de precios/equipo. Ahora se declara en la
+  // base y el sector decide: con fotos entra, sin fotos no.
+  for (const baseId of ["carta", "ficha", "manifiesto"]) {
+    const plantilla = PLANTILLAS.find((p) => p.baseId === baseId);
+    assert.ok(plantilla !== undefined, `falta la base ${baseId}`);
+    const declarada = plantilla.sections.find((s) => s.type === "gallery");
+    assert.ok(declarada !== undefined, `${baseId}: la galería no está declarada en la base`);
+    // Sin variante propia: la del catálogo por defecto. Elegir otra sería tocar
+    // variantes, que no es asunto de esta tarea.
+    assert.equal(declarada.variant, undefined, `${baseId}: la galería no inventa variante`);
+
+    const conFotos = adaptarPlantilla({ plantilla, sector: "hosteleria", brief: conDatos(), hasGallery: true, hasHeroPhoto: true });
+    const galeria = conFotos.sections.find((s) => s.type === "gallery");
+    assert.ok(galeria !== undefined, `${baseId}: con fotos no pinta galería`);
+    assert.equal(galeria.reason, "fotos");
+
+    const sinFotos = adaptarPlantilla({ plantilla, sector: "hosteleria", brief: conDatos(), hasGallery: false, hasHeroPhoto: true });
+    assert.ok(!sinFotos.sections.some((s) => s.type === "gallery"), `${baseId}: sin fotos no debe pintar galería`);
+  }
+});
+
+test("en el documento, carta, ficha y manifiesto pintan galería con fotos y no sin ellas (T-036)", () => {
+  // Lo mismo, comprobado donde se ve: el documento que se publica. Se recorren
+  // TODOS los sectores compatibles de cada base, no solo uno, porque el sector
+  // es ahora quien decide (la excepción ya no devuelve la galería).
+  const FOTOS = {
+    hero: { assetId: "asset-hero", alt: "Portada del negocio" },
+    gallery: [
+      { assetId: "asset-g1", alt: "Detalle del trabajo" },
+      { assetId: "asset-g2", alt: "Mesa de trabajo" },
+      { assetId: "asset-g3", alt: "Fachada del local" },
+    ],
+  };
+  const portada = (doc) => doc.pages.find((p) => p.slug === "/").sections;
+  for (const baseId of ["carta", "ficha", "manifiesto"]) {
+    const plantilla = PLANTILLAS.find((p) => p.baseId === baseId);
+    for (const sector of SECTORES) {
+      if (!esCompatible(plantilla, sector)) continue;
+      const conFotos = adaptarPlantilla({ plantilla, sector, brief: conDatos(), hasGallery: true, hasHeroPhoto: true });
+      const doc = draftSite(conDatos(), conFotos.preset, undefined, FOTOS);
+      const galeria = portada(doc).find((s) => s.type === "gallery");
+      assert.ok(galeria !== undefined, `${plantilla.id} · ${sector}: el documento no pinta la galería con fotos`);
+      assert.equal(galeria.props.assetIds.length, 3, `${plantilla.id} · ${sector}: la galería no lleva las 3 fotos`);
+      // Y la base declara la galería como las demás, con su sitio en el orden de
+      // lectura: detrás de precios/equipo y antes de métricas/FAQ/horario.
+      const tipos = portada(doc).map((s) => s.type);
+      assert.ok(tipos.indexOf("gallery") > tipos.indexOf("pricing"), `${plantilla.id} · ${sector}: la galería va antes de los precios`);
+
+      const sinFotos = adaptarPlantilla({ plantilla, sector, brief: conDatos(), hasGallery: false, hasHeroPhoto: true });
+      const docSin = draftSite(conDatos(), sinFotos.preset, undefined, { hero: FOTOS.hero, gallery: [] });
+      assert.ok(!portada(docSin).some((s) => s.type === "gallery"), `${plantilla.id} · ${sector}: sin fotos no debe haber galería`);
+    }
+  }
+});
 test("invierte las columnas del contacto cuando la portada no lleva foto", () => {
   // La inversión solo alcanza a `contact` en `split` y va DESPUÉS del ritmo de
   // anchos (invertir no cambia el ancho), así que se comprueba en las 24: en
@@ -227,7 +285,9 @@ test("la comprobación de la política detecta una plantilla adulterada", () => 
   const conMotion = { ...a, dials: { ...a.dials, motion: plantilla.dials.motion + 1 } };
   assert.ok(incumplimientosDePolitica(conMotion, plantilla).some((f) => f.includes("motion")));
   // Una sección que la base no declara: también.
-  const conSeccion = { ...a, sections: [...a.sections, { type: "gallery", reason: "plantilla" }] };
+  // (`manifiesto` declara galería desde T-036, así que la intrusa es `metrics`.)
+  assert.ok(!plantilla.sections.some((s) => s.type === "metrics"), "el control usa una sección que la base no declara");
+  const conSeccion = { ...a, sections: [...a.sections, { type: "metrics", reason: "plantilla" }] };
   assert.ok(incumplimientosDePolitica(conSeccion, plantilla).some((f) => f.includes("no está en la base")));
 });
 

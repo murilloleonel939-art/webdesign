@@ -116,6 +116,13 @@ export interface Plantilla {
  * Las secciones de negocio (`pricing`, `team`, `hours`, `gallery`, `metrics`)
  * van declaradas aquí: la plantilla dice qué composición ES, y la política de
  * sector decide después si esa sección encaja con el negocio del cliente.
+ *
+ * T-036: las SEIS declaran la galería. Antes `carta`, `ficha` y `manifiesto` no
+ * la declaraban y una excepción de la política (`incluir_galeria_minimo_fotos`)
+ * la metía en la portada cuando había fotos. Declararla aquí y dejar que el
+ * sector decida es lo mismo que hacen `editorial`, `retrato` y `galeria`: la
+ * galería sigue entrando cuando hay fotos, pero su sitio lo dice la base
+ * (detrás de precios/equipo, como manda `SECTION_ORDER`) y no un parche.
  */
 export const BASES: readonly Base[] = [
   {
@@ -159,6 +166,7 @@ export const BASES: readonly Base[] = [
       { type: "features", variant: "steps" },
       { type: "process" },
       { type: "pricing" },
+      { type: "gallery" },
       { type: "hours" },
       { type: "contact", variant: "split" },
       { type: "cta" },
@@ -193,6 +201,7 @@ export const BASES: readonly Base[] = [
       { type: "text", variant: "wide" },
       { type: "process" },
       { type: "pricing" },
+      { type: "gallery" },
       { type: "hours" },
       { type: "contact", variant: "split" },
       { type: "cta" },
@@ -206,6 +215,7 @@ export const BASES: readonly Base[] = [
     sections: [
       { type: "hero", variant: "center" },
       { type: "text", variant: "wide" },
+      { type: "gallery" },
       { type: "faq" },
       { type: "contact" },
       { type: "cta", variant: "block" },
@@ -385,12 +395,20 @@ export interface ReglasDeSector {
  * lúdico (`salud` no lo admite), una guardería con tono sobrio y sin nada que
  * mirar (`belleza`/`hosteleria` son los sectores que sí admiten lúdico, y el
  * diccionario de tonos describe «infantil» en él).
+ *
+ * T-036: `gallery` está en los SIETE. No es un cambio de criterio de negocio,
+ * es poner en el dato lo que ya pasaba: con fotos, todas las portadas llevaban
+ * galería, porque la excepción `incluir_galeria_minimo_fotos` la devolvía
+ * incluso cuando el sector no la pedía. Al retirar la excepción, el sector tiene
+ * que decir la verdad de lo que el producto hace; si no, cinco sectores se
+ * quedarían sin galería y volvería la portada de una sola foto (criterio 1 del
+ * 29-nov), además de tres anchos iguales seguidos en seis combinaciones.
  */
 export const REGLAS_SECTOR: Record<Sector, ReglasDeSector> = {
   despacho: {
     bases: ["editorial", "ficha", "carta"],
     tonos: ["sobrio", "lujo", "calido"],
-    secciones: ["pricing", "faq", "metrics"],
+    secciones: ["pricing", "faq", "metrics", "gallery"],
   },
   hosteleria: {
     bases: ["galeria", "carta", "retrato"],
@@ -408,22 +426,22 @@ export const REGLAS_SECTOR: Record<Sector, ReglasDeSector> = {
   salud: {
     bases: ["ficha", "retrato", "editorial"],
     tonos: ["sobrio", "calido"],
-    secciones: ["hours", "team", "pricing"],
+    secciones: ["hours", "team", "pricing", "gallery"],
   },
   taller: {
     bases: ["ficha", "carta", "manifiesto"],
     tonos: ["sobrio", "calido"],
-    secciones: ["pricing", "hours", "team"],
+    secciones: ["pricing", "hours", "team", "gallery"],
   },
   belleza: {
     bases: ["retrato", "galeria", "carta"],
     tonos: ["calido", "lujo", "ludico"],
-    secciones: ["pricing", "team", "hours", "metrics"],
+    secciones: ["pricing", "team", "hours", "metrics", "gallery"],
   },
   neutro: {
     bases: ["editorial", "manifiesto", "ficha"],
     tonos: ["sobrio", "calido", "ludico", "lujo"],
-    secciones: ["hours", "team"],
+    secciones: ["hours", "team", "gallery"],
   },
 };
 
