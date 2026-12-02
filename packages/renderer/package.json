@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test test/render.test.mjs test/theme.test.mjs test/contraste-cta.test.mjs test/variantes-css.test.mjs test/movimiento.test.mjs test/site-js.test.mjs test/clases.test.mjs test/filete-cierre.test.mjs test/bordes-campos.test.mjs test/huecos-secciones.test.mjs test/contacto-split.test.mjs test/contacto-datos.test.mjs test/huecos-pagina-completa.test.mjs test/direccion-arte-css.test.mjs test/image-cascada-direccion.test.mjs test/comentario-saneado.test.mjs test/video-css.test.mjs test/galeria-proporciones.test.mjs test/medios-direccion.test.mjs"
+    "test": "node --test test/guarda-frescura.test.mjs test/render.test.mjs test/theme.test.mjs test/contraste-cta.test.mjs test/variantes-css.test.mjs test/movimiento.test.mjs test/site-js.test.mjs test/clases.test.mjs test/filete-cierre.test.mjs test/bordes-campos.test.mjs test/huecos-secciones.test.mjs test/contacto-split.test.mjs test/contacto-datos.test.mjs test/huecos-pagina-completa.test.mjs test/direccion-arte-css.test.mjs test/image-cascada-direccion.test.mjs test/comentario-saneado.test.mjs test/video-css.test.mjs test/galeria-proporciones.test.mjs test/medios-direccion.test.mjs test/video-en-page.test.mjs"
   },
   "dependencies": {
     "@webdesign/site-schema": "workspace:*",
