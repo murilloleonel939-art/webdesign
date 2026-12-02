@@ -463,10 +463,21 @@ function themeLayoutCss(theme: Theme): string {
    data URI, y un icono falso es peor que ninguno. Un filete es tipografia. */
 .features:not(.features--steps) li::before{content:"";display:block;width:2.4rem;height:2px;margin-bottom:1.1rem;border-radius:0;background:var(--accent)}
 /* T-033: features--cards es la rejilla uniforme de tarjetas, sin la pieza
-   grande del mosaico y sin el numero de los pasos. */
+   grande del mosaico y sin el numero de los pasos.
+   El selector es \`.features.features.features--cards li:first-child\` y son TRES
+   clases, no dos. La cuenta, para no tener que recontarla:
+   - Mosaico, \`.features:not(.features--steps) li:first-child\`: una clase
+     (\`:not()\` cuenta su argumento, y ese es el paso que se olvida) mas otras
+     dos clases dan 0,3,0; mas \`li\` y \`:first-child\` dan 0,4,1.
+   - Con DOS clases, \`.features.features--cards li:first-child\`, sale 0,3,1 y
+     pierde: la primera tarjeta conserva span 4 / span 2, el relleno de 2.2rem
+     y el fondo de acento, y deja un hueco en la rejilla.
+   - Con TRES, \`.features.features.features--cards li:first-child\`, sale 0,4,1:
+     empata con el mosaico y gana por orden, porque esta regla va despues.
+   El mosaico normal no cambia: la clase repetida solo existe en \`--cards\`. */
 .features--cards ul{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
-.features--cards li,.features--cards li:first-child{grid-column:span 1;grid-row:span 1;padding:1.6rem;background:color-mix(in srgb,var(--ink) 3%,var(--ground));border:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
-.features--cards li:first-child h3{font-size:1.15rem}
+.features.features.features--cards li,.features.features.features--cards li:first-child{grid-column:span 1;grid-row:span 1;padding:1.6rem;background:color-mix(in srgb,var(--ink) 3%,var(--ground));border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-color:color-mix(in srgb,var(--ink) 12%,transparent)}
+.features.features.features--cards li:first-child h3{font-size:1.15rem}
 .features--cards li::before{display:none}
 .features h3{font-size:calc(1.15rem * ${s});margin-bottom:.45em}
 .features p{margin:0;opacity:.78;font-size:.95em;max-width:46ch}
@@ -1054,8 +1065,9 @@ p{max-width:${t.medidaCh}ch}
 .features p,.pricing__desc,.pricing__duration,.team__bio,.team__role,.testimonials__role,.faq details p,.metrics dt{color:var(--ink-suave);opacity:1}
 /* Tarjetas: superficie, filete y radio tienen nombre propio en vez de repetir
    tres veces la misma mezcla al 3 % y al 12 %. */
-.features li,.features--cards li,.testimonials li{background:var(--superficie);border:var(--filete-ancho) solid var(--filete);border-radius:var(--radio-tarjeta)}
+.features li,.features.features.features--cards li,.testimonials li{background:var(--superficie);border:var(--filete-ancho) solid var(--filete);border-radius:var(--radio-tarjeta)}
 .features:not(.features--steps) li:first-child{border-color:color-mix(in srgb,var(--accent) 32%,transparent);background:color-mix(in srgb,var(--accent) 9%,var(--ground))}
+.features.features.features--cards li:first-child{border-color:var(--filete);background:var(--superficie)}
 .features li:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 .features--steps li,.features--steps li:hover{background:none;border:0;border-top:var(--filete-ancho) solid var(--filete);border-radius:0}
 .pricing__plan{background:var(--superficie);border:var(--filete-ancho) solid var(--filete);border-radius:var(--radio-tarjeta);box-shadow:var(--sombra-tarjeta)}

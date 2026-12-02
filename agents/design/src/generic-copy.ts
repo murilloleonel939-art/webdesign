@@ -230,6 +230,92 @@ const SECTOR_ABOUT: Readonly<Record<Sector, string>> = {
   neutro: "Trabajamos de cerca con quien nos escribe: lo importante es entender bien lo que necesitas antes de empezar.",
 };
 
+/**
+ * Marcas de los datos que SÍ son del brief dentro de un paso del proceso.
+ *
+ * POR QUÉ MARCAS Y NO UNA CADENA COMPUESTA: los pasos viven en una tabla fija de
+ * tres por sector, y solo algunos de ellos nombran el lugar o el oficio. Con una
+ * marca, el texto sigue escrito entero en la tabla (se lee, se corrige y se
+ * prueba como prosa) y el dato se sustituye al montar el `process`. Las dos
+ * marcas caen a cadena vacía cuando el dueño no dio el dato, y las frases están
+ * escritas para que se lean igual sin él: «si hay mesa%lugar%.» → «si hay mesa.».
+ *
+ * Si una marca quedara sin sustituir, el `%` delata el fallo: la prueba
+ * anti-invención de `generic-copy.test.mjs` prohíbe ese carácter en el copy.
+ */
+const MARCA_LUGAR = "%lugar%";
+const MARCA_OFICIO = "%oficio%";
+
+/**
+ * Los tres pasos de «Cómo trabajamos», por sector.
+ *
+ * POR QUÉ UNA TABLA Y NO UNA SECUENCIA ÚNICA: el respaldo publicaba los mismos
+ * «Nos escribes / Lo concretamos / Lo llevamos a cabo» para un taller y para una
+ * peluquería. Una plantilla que sirve para todo no dice nada de nadie: el dueño
+ * lo lee y reconoce el relleno. Aquí cada oficio habla como habla — el taller da
+ * presupuesto, la peluquería da cita, el despacho pide documentación, la
+ * hostelería toma nota del pedido, el comercio resuelve la duda antes de vender,
+ * la consulta se pide y se revisa — y el neutro se queda en lo genérico, que es
+ * lo honesto cuando no se sabe el oficio.
+ *
+ * No hay cifras, plazos, precios ni promesas de resultado: solo el orden en que
+ * se trabaja. Los títulos y cuerpos caben en `processTitle` y `processBody`, y
+ * aun así pasan por `fit` como el resto del copy.
+ */
+export const SECTOR_PROCESS: Readonly<
+  Record<Sector, ReadonlyArray<{ title: string; body: string }>>
+> = {
+  despacho: [
+    { title: "Nos cuentas el caso", body: `Escríbenos${MARCA_LUGAR} y dinos qué necesitas resolver y con qué plazos cuentas.` },
+    { title: "Pides la documentación", body: "Te decimos qué papeles hacen falta para tu caso y los revisamos cuando los tengas." },
+    { title: "Te decimos cómo seguir", body: "Te explicamos qué opciones hay, qué pasos tiene cada una y en qué punto está tu asunto." },
+  ],
+  hosteleria: [
+    { title: "Miras la carta", body: "Te contamos qué hay cada día y resolvemos las dudas de lo que no conozcas." },
+    { title: "Pides o reservas", body: `Dinos cuántos sois y qué día, y te confirmamos si hay mesa${MARCA_LUGAR}.` },
+    { title: "Te tomamos nota", body: "Preparamos lo que has pedido y te lo sacamos a la mesa tal como lo pediste." },
+  ],
+  comercio: [
+    { title: "Ves el producto", body: "Te enseñamos lo que hay en tienda, con sus detalles y sin adornos." },
+    { title: "Resuelves la duda", body: "Preguntas lo que quieras antes de decidir: medidas, materiales o cómo se cuida." },
+    { title: "Te lo llevas", body: "Si encaja, te lo preparamos y te decimos cómo recogerlo o cómo te llega." },
+  ],
+  salud: [
+    { title: "Pides consulta", body: `Escríbenos${MARCA_LUGAR} y te damos hora para contarnos el caso con calma.` },
+    { title: "Revisamos tu caso", body: "Escuchamos qué te pasa y miramos lo que haya que mirar antes de decidir nada." },
+    { title: "Te explicamos qué hay", body: "Te contamos qué opciones hay y cuándo conviene volver a revisarlo." },
+  ],
+  taller: [
+    { title: "Nos cuentas qué pasa", body: "Escríbenos o pásate y cuéntanos qué falla y qué quieres que miremos." },
+    { title: "Lo miramos", body: "Revisamos el estado y te decimos qué se puede hacer y qué no hace falta tocar." },
+    { title: "Te damos presupuesto", body: "Antes de empezar te pasamos el detalle de lo que costaría, y no tocamos nada hasta que lo apruebes." },
+  ],
+  belleza: [
+    { title: "Pides cita", body: "Dinos qué día te viene bien y te decimos qué hueco hay." },
+    { title: "Vemos qué te va", body: "Nos cuentas qué buscas y miramos tu pelo antes de proponerte nada." },
+    { title: "Te lo hacemos", body: "Con el rato que hace falta, y te enseñamos cómo queda antes de terminar." },
+  ],
+  neutro: [
+    { title: "Nos escribes", body: `Cuéntanos qué necesitas${MARCA_LUGAR} y para cuándo.` },
+    { title: "Lo hablamos", body: `Vemos ${MARCA_OFICIO}qué se puede hacer y te decimos cómo seguimos.` },
+    { title: "Nos ponemos con ello", body: "Hacemos lo acordado y te mantenemos al día de cómo va." },
+  ],
+};
+
+/** Los tres pasos del sector, con el lugar y el oficio del brief ya puestos. */
+function processFor(
+  sector: Sector,
+  dondeAtiende: string,
+  enElNegocio: string,
+): Array<{ title: string; body: string }> {
+  // `split`/`join` y no `replace`: el valor viene del dueño y una `$` suelta en
+  // una ciudad no puede interpretarse como patrón de sustitución.
+  return SECTOR_PROCESS[sector].map((step) => ({
+    title: step.title,
+    body: step.body.split(MARCA_LUGAR).join(dondeAtiende).split(MARCA_OFICIO).join(enElNegocio),
+  }));
+}
+
 /** Cierre del `seo.description`, por sector: una frase corta y cierta. */
 const SECTOR_SEO: Readonly<Record<Sector, string>> = {
   despacho: "Consultas, trámites y revisión de cuentas, explicado sin tecnicismos.",
@@ -365,11 +451,9 @@ export function genericCopy(brief: QuickBrief): SiteCopy {
     servicesHeading: "Qué hacemos",
     services: servicesFor(brief, sector).map((item) => ({ title: item.title, body: item.body })),
     processHeading: "Cómo trabajamos",
-    process: [
-      { title: "Nos escribes", body: `Cuéntanos qué necesitas${dondeAtiende} y para cuándo.` },
-      { title: "Lo concretamos", body: `Vemos ${enElNegocio}la mejor forma de hacerlo y te decimos cómo seguimos.` },
-      { title: "Lo llevamos a cabo", body: "Nos ponemos con ello y te mantenemos al día." },
-    ],
+    // Los tres pasos son DEL SECTOR, no la misma plantilla para todos: un taller
+    // da presupuesto y una peluquería da cita. `fit` los recorta como el resto.
+    process: processFor(sector, dondeAtiende, enElNegocio),
     aboutHeading: tipoDado === "" ? "Quiénes somos" : sentenceCase(businessType),
     aboutBody,
     faq: [

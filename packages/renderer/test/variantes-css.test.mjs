@@ -1,7 +1,87 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { themeCss } from "../dist/index.js";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// DIST/ VIEJO: FALLO, NO VERDE.
+//
+// POR QUÉ ESTA PRUEBA EXISTE: todo lo de aquí abajo mide el CSS que sale de
+// `dist/`, no de `src/`. Con `turbo run test` no hay problema (`test` depende de
+// `build` en turbo.json), pero al ejecutar la suite suelta —`node --test
+// test/variantes-css.test.mjs`— nadie compila antes, y la prueba puede quedarse
+// en verde midiendo código que ya no existe. El verde falso es peor que el rojo.
+//
+// CONTRA QUÉ SE COMPARA: contra TODOS los fuentes de `src/`, no contra
+// `theme-css.ts` a secas. Comparar solo contra uno dejaba pasar el caso real que
+// esta guarda viene a evitar: se cambia la CSP en `src/index.ts`, no se compila y
+// la suite mide un `dist/` con la CSP vieja, en verde. Los fuentes se descubren
+// recorriendo el directorio, no con una lista escrita a mano: un `src/` nuevo
+// (o uno que se parta en dos) queda cubierto sin tocar la prueba.
+//
+// POR QUÉ `mtime` Y NO OTRA COMPROBACIÓN: compilar dentro de la prueba sería
+// correcto y carísimo (un `tsc` por corrida), y comparar contenidos contra
+// `dist/` supone reimplementar el compilador. El `mtime` es la señal más barata
+// que responde a «¿se editó algo después de compilar?». Sus dos puntos flacos se
+// tratan aparte, sin convertirlos en rojo injustificado:
+//   - `dist/` no existe (clon nuevo, `dist` ignorado): no se compara nada; el
+//     mensaje dice «falta compilar», que es exactamente lo que pasa.
+//   - `dist/` restaurado por la caché de turbo: las `mtime` dejan de ser
+//     comparables entre sí, pero una entrada de caché solo se sirve si el hash
+//     de los fuentes coincide, es decir, si el `dist/` ES el de esos fuentes.
+//     Si aun así sale rojo, el remedio que pide el mensaje —un `build`— es
+//     idempotente y barato; al revés, un verde falso publica CSS y HTML viejos.
+// Con esa regla, el falso rojo cuesta un `pnpm build` y el falso verde, un sitio.
+const DIST = new URL("../dist/index.js", import.meta.url);
+const SRC = fileURLToPath(new URL("../src/", import.meta.url));
+
+/**
+ * El artefacto, cargado a mano.
+ *
+ * POR QUÉ NO UN `import` ESTÁTICO: con el import arriba, un `dist/` que no
+ * existe rompe el fichero entero con `ERR_MODULE_NOT_FOUND`, y el corredor
+ * escupe diez errores de resolución en vez de la frase que hace falta leer:
+ * «falta compilar». Cargándolo aquí, ese caso sale como un fallo con mensaje.
+ */
+const build = existsSync(DIST) ? await import(DIST.href) : null;
+
+function themeCss(tema) {
+  if (build === null) {
+    throw new Error(
+      "falta compilar: packages/renderer/dist/index.js no existe y esta suite mide " +
+        "justo ese artefacto. Ejecuta `pnpm --filter @webdesign/renderer build`.",
+    );
+  }
+  return build.themeCss(tema);
+}
+
+/** Todos los fuentes de `src/`, recursivo y descubierto en tiempo de corrida. */
+function fuentesDeSrc() {
+  return readdirSync(SRC, { recursive: true, withFileTypes: true })
+    .filter((entrada) => entrada.isFile())
+    .map((entrada) => join(entrada.parentPath, entrada.name));
+}
+
+test("dist/index.js no es más viejo que ningún fuente de src/", () => {
+  assert.ok(
+    build !== null,
+    "falta compilar: packages/renderer/dist/index.js no existe y esta suite mide " +
+      "justo ese artefacto. Ejecuta `pnpm --filter @webdesign/renderer build`.",
+  );
+
+  const fuentes = fuentesDeSrc().map((ruta) => ({ ruta, mtime: statSync(ruta).mtimeMs }));
+  assert.ok(fuentes.length > 0, `no se encontró ningún fuente en ${SRC}: la guarda de frescura no puede comparar nada`);
+
+  const masNuevo = fuentes.reduce((a, b) => (b.mtime > a.mtime ? b : a));
+  const dist = statSync(DIST).mtimeMs;
+  const nombre = masNuevo.ruta.slice(SRC.length);
+  assert.ok(
+    dist >= masNuevo.mtime,
+    `dist/ está desactualizado: packages/renderer/src/${nombre} es más nuevo ` +
+      "que packages/renderer/dist/index.js, así que esta suite mediría código viejo. " +
+      "Ejecuta `pnpm --filter @webdesign/renderer build` antes de las pruebas.",
+  );
+});
 
 // CADA VARIANTE QUE UN PRESET DECLARA TIENE QUE PINTARSE.
 //
@@ -389,4 +469,130 @@ test("image--mascara: la foto se disuelve por abajo y no lleva borde", () => {
 
   // La máscara solo toca su variante: la imagen por defecto sigue redondeada.
   assert.ok(declsDe(".image img").get("border-radius") !== "0", "la variante por defecto no pierde su radio");
+});
+
+// ---------------------------------------------------------------------------
+// 5. features--cards contra el mosaico: la cascada decide, no el orden
+// ---------------------------------------------------------------------------
+
+/**
+ * Contador de especificidad (a, b, c) de un selector.
+ *
+ * `a` = ids, `b` = clases + atributos + pseudoclases (incluidas `:not(...)`,
+ * que suma lo de dentro), `c` = elementos. Un `:where(...)` cuenta cero, como
+ * en el navegador.
+ */
+function especificidad(selector) {
+  const sinWhere = selector.replace(/:where\([^)]*\)/g, "");
+  const a = (sinWhere.match(/#[\w-]+/g) ?? []).length;
+  const b = (sinWhere.match(/\.[\w-]+/g) ?? []).length
+    + (sinWhere.match(/\[[^\]]*\]/g) ?? []).length
+    + (sinWhere.match(/:(?!:)[\w-]+/g) ?? []).length;
+  const c = (sinWhere.replace(/:not\([^)]*\)/g, "")
+    .match(/(^|[\s>+~])[a-z][\w-]*/g) ?? []).length;
+  return [a, b, c];
+}
+
+/** Compara dos especificidades: >0 si `x` gana a `y`. */
+const cmp = (x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+
+/**
+ * Valor efectivo de `prop` para una pieza de `features`, resolviendo la
+ * cascada de verdad entre las reglas de la hoja que pueden casar con ella.
+ *
+ * `clasesContenedor` son las clases del bloque (`features`, `features--cards`…)
+ * y `pieza` una de "li", "li:first-child", "li:hover" o "li:first-child h3".
+ * Una regla candidata casa si todas sus clases de contenedor estan presentes,
+ * sus `:not(.x)` no excluyen ninguna y su cola tras el ` li` es exactamente la
+ * pieza. Gana la de mayor especificidad; a igualdad, la mas tardia en la hoja.
+ * Las reglas de dentro de `@media` se ignoran: se mide el escritorio, que es
+ * donde se ve el defecto (en movil todo es una columna y el span da igual).
+ */
+function efectivo(clasesContenedor, pieza, prop, cssHoja) {
+  // Se corta donde empiezan los bloques `@media`: aqui interesa el escritorio,
+  // que es donde se ve el defecto (en movil todo es una columna y da igual).
+  const css = cssHoja.replace(/\/\*[\s\S]*?\*\//g, "");
+  const reglas = [];
+  for (const m of css.slice(0, css.indexOf("@media")).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const sel of m[1].split(",").map((x) => x.trim())) {
+      if (sel !== "") reglas.push({ selector: sel, decls: m[2] });
+    }
+  }
+  const base = `.${clasesContenedor.join(".")}`;
+  let mejor = null;
+  reglas.forEach((r, i) => {
+    const s = r.selector;
+    // La pieza va al final: `^(.*) <pieza>$`. Anclar al final es lo que evita
+    // confundir `--cards li` con el propio ` li` que separa contenedor y pieza.
+    const m = new RegExp(`^(.*) ${pieza}$`).exec(s);
+    if (!s.startsWith(".") || m === null) return;
+    const contenedor = m[1];
+    const pide = (contenedor.replace(/:not\([^)]*\)/g, "").match(/\.[\w-]+/g) ?? []).map((c) => c.slice(1));
+    if (pide.some((c) => !clasesContenedor.includes(c))) return;
+    const negadas = [...contenedor.matchAll(/:not\(\.([\w-]+)\)/g)].map((n) => n[1]);
+    if (negadas.some((c) => clasesContenedor.includes(c))) return;
+    const decls = declaraciones(r.decls);
+    if (!decls.has(prop)) return;
+    const e = especificidad(contenedor);
+    if (mejor === null || cmp(e, mejor.e) >= 0) mejor = { e, valor: decls.get(prop), orden: i };
+  });
+  if (mejor === null) throw new Error(`${base} ${pieza}: ninguna regla declara ${prop}`);
+  return mejor.valor;
+}
+
+/** Hoja con dirección de arte: es la que repinta fondo y filete de las tarjetas. */
+function hojaConDireccion() {
+  return themeCss({
+    ...TEMA,
+    direccion: {
+      nombre: "Editorial medida", id: "editorial-medida", motivo: "palabras_clave",
+      tipografia: { familia: "editorial", basePx: 18, razon: 1.25, clamp: { minRem: 2.2, vw: 4.2, maxRem: 3.3 },
+        pesos: { h1: 700, h2: 650, h3: 600, cuerpo: 400 }, tracking: { h1: -0.02, h2: -0.015, h3: -0.005 }, medidaCh: 62, interlineado: 1.62 },
+      color: { familia: "Verde salvia", tonoGrado: 138, estrategia: "sobria",
+        colores: { ground: "#f2f5f2", ink: "#16211a", accent: "#2f6b47", superficie: "#e7ece8" },
+        mezclas: { superficie: 3, filete: 14, fileteFuerte: 55, textoSuave: 82 } },
+      espaciado: { densidad: "normal", escala: [4, 8, 16, 24, 40, 64], margen: 64, ritmo: 80 },
+      forma: { radio: "rounded", radioTarjetaPx: 10, radioFotoPx: 8, sombra: "ninguna", filete: "fino" },
+      detalle: { eyebrow: "versalitas", hero: "band" }, movimiento: { nivel: 1 },
+    },
+  });
+}
+
+test("features--cards: la primera tarjeta no lleva la pieza grande del mosaico", () => {
+  // Antes, `.features:not(.features--steps) li:first-child` ganaba a
+  // `.features--cards li:first-child` y la primera tarjeta de una rejilla
+  // uniforme conservaba span 4 / span 2, el relleno de 2.2rem y el acento, y
+  // dejaba un hueco. Se mide el valor EFECTIVO, no la presencia de una regla:
+  // la regla estaba, lo que no llegaba era a aplicarse.
+  //
+  // El mosaico pesa 0,4,1 y no 0,3,1 como parecia: `:not(.features--steps)`
+  // cuenta su argumento. Por eso `features--cards` tiene que llegar tambien a
+  // 0,4,1 (clase repetida dos veces) y ganar por orden, que es lo que hace.
+  const base = themeCss(TEMA);
+  const conTarjetas = ["features", "features--cards"];
+
+  // Las dos hojas: la base y la que trae direccion de arte. El defecto estaba
+  // en la base; el fondo de acento de las tarjetas se repinta en la de direccion.
+  for (const [nombre, hoja] of [["base", base], ["direccion", hojaConDireccion()]]) {
+    assert.equal(efectivo(conTarjetas, "li:first-child", "grid-column", hoja), "span 1", `${nombre}: la primera tarjeta no puede ocupar cuatro columnas`);
+    assert.equal(efectivo(conTarjetas, "li:first-child", "grid-row", hoja), "span 1", `${nombre}: ni dos filas`);
+    assert.equal(efectivo(conTarjetas, "li:first-child", "padding", hoja), "1.6rem", `${nombre}: ni el relleno de la pieza grande`);
+    assert.doesNotMatch(efectivo(conTarjetas, "li:first-child", "background", hoja), /var\(--accent\)/, `${nombre}: ni el fondo de acento`);
+    assert.doesNotMatch(efectivo(conTarjetas, "li:first-child", "border-color", hoja), /var\(--accent\)/, `${nombre}: ni el filete de acento`);
+  }
+
+  // Control invertido: el mosaico normal conserva su pieza grande en las dos
+  // hojas. Si alguien "arregla" esto tocando la regla del mosaico, cae aqui.
+  const mosaico = ["features"];
+  for (const [nombre, hoja] of [["base", base], ["direccion", hojaConDireccion()]]) {
+    assert.equal(efectivo(mosaico, "li:first-child", "grid-column", hoja), "span 4", `${nombre}: el mosaico sin --cards sigue con su pieza de cuatro columnas`);
+    assert.equal(efectivo(mosaico, "li:first-child", "grid-row", hoja), "span 2", `${nombre}: y de dos filas`);
+    assert.equal(efectivo(mosaico, "li:first-child", "padding", hoja), "2.2rem", `${nombre}: con su relleno`);
+    assert.match(efectivo(mosaico, "li:first-child", "background", hoja), /var\(--accent\)/, `${nombre}: y su fondo de acento`);
+  }
+
+  // Y los pasos tampoco la llevan: `features--steps` ya estaba cubierto por el
+  // `:not()`, se afirma para que no se rompa al tocar estas reglas. El reset
+  // vive en `.features--steps li`, sin `:first-child`, asi que se mide ahi.
+  assert.equal(efectivo(["features", "features--steps"], "li", "grid-column", base), "auto");
 });

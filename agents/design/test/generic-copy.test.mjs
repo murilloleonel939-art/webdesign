@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PENDING_MARKER, genericCopy, guardCopy, normalizeBrief, siteCopySchema } from "../dist/index.js";
+import { PENDING_MARKER, genericCopy, guardCopy, normalizeBrief, sectorForBrief, siteCopySchema } from "../dist/index.js";
+// `COPY_LIMITS` no sale por el índice del paquete; se lee del módulo que lo
+// declara, que es el mismo que aplica `fit`, para no tocar el fuente por la prueba.
+import { COPY_LIMITS } from "../dist/copy.js";
 
 // Copy determinista de respaldo (spec T-002.2).
 //
@@ -239,4 +242,127 @@ test("T-002.9: un texto que cabe en su límite se conserva íntegro", () => {
   // prueba aquí; el texto del cierre lo fija la tabla del sector.
   assert.equal(copy.seoDescription, "Cafetería de especialidad en Valencia. Carta, reservas y pedidos, sin complicaciones.");
   assert.match(copy.aboutBody, /^Cafetería de especialidad en Valencia\./);
+});
+
+// --- «Cómo trabajamos» por sector ---------------------------------------------
+//
+// ANTES: `process` era el mismo bloque de tres pasos para los siete sectores
+// («Nos escribes / Lo concretamos / Lo llevamos a cabo»). Un taller y una
+// peluquería leían exactamente la misma sección, y eso se reconoce como relleno
+// desde la primera visita. Ahora cada sector tiene sus tres pasos.
+
+/**
+ * Un brief por sector, con el oficio escrito tal como lo diría el dueño. El
+ * sector resultante NO se da por supuesto: cada caso comprueba con
+ * `sectorForBrief` que el brief cae donde la prueba dice que cae.
+ */
+const BRIEF_POR_SECTOR = {
+  despacho: { businessType: "asesoría fiscal" },
+  hosteleria: { businessType: "restaurante de barrio", city: "Valencia" },
+  comercio: { businessType: "tienda de ropa" },
+  salud: { businessType: "clínica dental", city: "Getafe" },
+  taller: { businessType: "taller mecánico" },
+  belleza: { businessType: "peluquería" },
+  neutro: { description: "12345" },
+};
+
+test("process: los siete sectores dan exactamente tres pasos, todos distintos entre sí", () => {
+  const procesos = new Map();
+  for (const [sectorEsperado, entrada] of Object.entries(BRIEF_POR_SECTOR)) {
+    const brief = normalizeBrief(entrada);
+    assert.equal(sectorForBrief(brief), sectorEsperado, `el brief de prueba no cae en ${sectorEsperado}`);
+
+    const copy = genericCopy(brief);
+    // Tres pasos, ni dos ni cuatro: es la forma que ya fija la prueba general.
+    assert.equal(copy.process.length, 3, `${sectorEsperado}: ${copy.process.length} pasos`);
+
+    // Ni un texto vacío ni un paso repetido dentro del mismo sector.
+    for (const paso of copy.process) {
+      assert.ok(paso.title.trim() !== "" && paso.body.trim() !== "", `${sectorEsperado}: paso vacío`);
+    }
+    procesos.set(sectorEsperado, JSON.stringify(copy.process));
+  }
+
+  // Ningún sector comparte el bloque completo con otro: es justo el fallo que
+  // esta tabla viene a arreglar. Se compara el proceso entero, títulos incluidos.
+  const vistos = new Map();
+  for (const [sector, serializado] of procesos) {
+    const repetido = vistos.get(serializado);
+    assert.equal(repetido, undefined, `${sector} y ${repetido} tienen el mismo «process»`);
+    vistos.set(serializado, sector);
+  }
+});
+
+test("process: ningún título ni cuerpo pasa de los límites del esquema", () => {
+  for (const [sector, entrada] of Object.entries(BRIEF_POR_SECTOR)) {
+    const copy = genericCopy(normalizeBrief(entrada));
+    for (const [i, paso] of copy.process.entries()) {
+      assert.ok(
+        paso.title.length <= COPY_LIMITS.processTitle,
+        `${sector} process[${i}].title: ${paso.title.length} > ${COPY_LIMITS.processTitle}`,
+      );
+      assert.ok(
+        paso.body.length <= COPY_LIMITS.processBody,
+        `${sector} process[${i}].body: ${paso.body.length} > ${COPY_LIMITS.processBody}`,
+      );
+    }
+  }
+});
+
+test("process: cada oficio habla como su oficio y no queda ninguna marca sin sustituir", () => {
+  // El taller da presupuesto y la peluquería da cita: si alguien vuelve a la
+  // plantilla única, esto se pone en rojo.
+  assert.match(JSON.stringify(genericCopy(normalizeBrief(BRIEF_POR_SECTOR.taller)).process), /presupuesto/i);
+  assert.match(JSON.stringify(genericCopy(normalizeBrief(BRIEF_POR_SECTOR.belleza)).process), /cita/i);
+  assert.match(JSON.stringify(genericCopy(normalizeBrief(BRIEF_POR_SECTOR.despacho)).process), /documentación/i);
+
+  for (const [sector, entrada] of Object.entries(BRIEF_POR_SECTOR)) {
+    const copy = genericCopy(normalizeBrief(entrada));
+    const serializado = JSON.stringify(copy);
+    // `%lugar%` y `%oficio%` son marcas internas: si alguna sobrevive, se ve.
+    assert.doesNotMatch(serializado, /%/, `${sector}: quedó una marca o un símbolo sin sustituir`);
+    // Y el lugar del brief, cuando lo hay, entra en el proceso sin inventarlo.
+    if (entrada.city !== undefined) {
+      assert.match(JSON.stringify(copy.process), new RegExp(entrada.city), `${sector}: falta la ciudad en el proceso`);
+    }
+  }
+});
+
+// CASO HOSTIL: EL DUEÑO ESCRIBE LA MARCA, NO EL DATO.
+//
+// Las pruebas de arriba usan briefs normales («Valencia», «asesoría fiscal») y
+// por eso no prueban lo que pasa cuando el dato del brief ES la marca interna.
+// Aquí se fija el comportamiento REAL, comprobado ejecutando el código, no el
+// que sería bonito:
+//
+//   - `city: "%oficio%"` NO se sustituye ni se deja ver: `genericCopy` descarta
+//     el dato entero antes de montar el `process`, porque `briefValueOk`
+//     (`hasInvention` → `/[€$%]/`) considera el `%` un símbolo que no se
+//     publica. El proceso sale igual que sin ciudad.
+//   - `businessType: "%lugar%"` tampoco: cae al neutro «negocio local» y el paso
+//     que llevaba `%lugar%` se queda sin él.
+//
+// Es decir: hoy no queda ningún `%` en el copy publicado, así que no hay defecto
+// que arreglar en `processFor`. Lo que sí se fija aquí es que la sustitución por
+// marcas nunca puede colar una marca nueva en el copy: si algún día la guardia
+// dejara pasar el `%`, este caso se pone en rojo.
+test("process: un brief con marcas literales no deja ningún `%` en el copy", () => {
+  // Ciudad que es la marca del oficio, en un sector cuyo proceso SÍ lleva `%lugar%`.
+  const ciudadHostil = normalizeBrief({ businessType: "asesoría fiscal", city: "%oficio%" });
+  // El brief conserva lo que escribió el dueño: la guardia actúa al publicar.
+  assert.equal(ciudadHostil.city, "%oficio%");
+  const conMarca = genericCopy(ciudadHostil);
+  const sinCiudad = genericCopy(normalizeBrief({ businessType: "asesoría fiscal" }));
+  assert.doesNotMatch(JSON.stringify(conMarca), /%/, "quedó un `%` en el copy con la ciudad hostil");
+  // Ni sustituida ni visible: el proceso es el mismo que si no hubiera ciudad.
+  assert.deepEqual(conMarca.process, sinCiudad.process, "la ciudad hostil cambió el proceso");
+
+  // Tipo de negocio que es la marca del lugar.
+  const tipoHostil = normalizeBrief({ businessType: "%lugar%", city: "Valencia" });
+  assert.equal(tipoHostil.businessType, "%lugar%");
+  const conTipoHostil = genericCopy(tipoHostil);
+  assert.doesNotMatch(JSON.stringify(conTipoHostil), /%/, "quedó un `%` en el copy con el tipo hostil");
+  // El tipo no se publica y no reaparece convertido en otra cosa.
+  assert.equal(conTipoHostil.businessType, "negocio local");
+  assert.doesNotMatch(JSON.stringify(conTipoHostil.process), /lugar|oficio/, "una marca sobrevivió al proceso");
 });
