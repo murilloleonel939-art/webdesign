@@ -176,8 +176,18 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
       assert.match(src, new RegExp(`^/assets/${draft.siteId}/image/[0-9a-f-]+\\.png\\?pv=`));
     }
 
-    // El peso ya no depende de la foto: 62 KB en base64 pasarian de 82 KB.
-    assert.ok(Buffer.byteLength(html) < 32 * 1024, `el HTML de la vista previa pesa ${Buffer.byteLength(html)} bytes`);
+    // El peso ya no depende de la foto. Medido el 2026-12-02: 46972 bytes, de
+    // los que 44304 son el <style> del render y 2668 el marcado; las cuatro
+    // fotos aportan 0 bytes (son URLs firmadas). El tope sube de 32 a 64 KB
+    // porque el CSS crecio con el refresco visual (0023), no porque se incruste
+    // nada: una sola foto de 62 KB en base64 ya pasaria de 82 KB y romperia el
+    // tope. El marcado sin CSS se acota aparte: si volviera el base64, esas
+    // cuatro fotos sumarian ~82 KB y este limite saltaria mucho antes.
+    const bytes = Buffer.byteLength(html);
+    const cssBytes = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)]
+      .reduce((n, m) => n + Buffer.byteLength(m[1]), 0);
+    assert.ok(bytes - cssBytes < 8 * 1024, `el marcado de la vista previa pesa ${bytes - cssBytes} bytes`);
+    assert.ok(bytes < 64 * 1024, `el HTML de la vista previa pesa ${bytes} bytes`);
 
     // El alt se conserva (T-021 alt sigue arreglado).
     const alts = [...html.matchAll(/<img[^>]*\salt="([^"]*)"/g)].map((m) => m[1]);

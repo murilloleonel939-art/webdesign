@@ -225,3 +225,20 @@ test("la interfaz no habla de datos pendientes ni de confirmar marcas", () => {
 test("el cierre del chat invita a pedir cambios, sin contar nada", () => {
   assert.match(uiSrc("DesignChat.tsx"), /Listo\. Si quieres cambiar algo, dímelo con tus palabras\./);
 });
+
+test("el sondeo del 409 termina cuando el run ya no existe, no gira para siempre", () => {
+  // No hay prueba de DOM: se fija el contrato del componente. El servidor
+  // responde 404 a un run que ya no se ve (design-runs.test.mjs P08), y con
+  // eso pollOnce debe cerrar en «El diseño no pudo completarse» devolviendo
+  // "stop": waitFor solo sigue mientras pollOnce diga "continue".
+  const src = uiSrc("DesignChat.tsx");
+  const cierre = src.match(/if \(!r\.ok\) \{\s*setPhase\("done"\);\s*setRunOk\(false\);\s*setMessage\("El diseño no pudo completarse[^"]*"\);\s*return "stop";\s*\}/);
+  assert.ok(cierre, "pollOnce debe cerrar con «El diseño no pudo completarse» y devolver \"stop\" cuando el run ya no se ve");
+  // Ese corte va antes de leer el cuerpo del run: si cayera a pollDecision
+  // con status undefined, el sondeo seguiría para siempre.
+  assert.ok(src.indexOf("if (!r.ok) {") < src.indexOf("run = await r.json()"), "el corte por !r.ok debe preceder a la lectura del run");
+  // El bucle solo continúa con "continue": cualquier "stop" lo acaba.
+  assert.match(src, /const polled = await pollOnce\(runId, startedAtMs\);\s*if \(polled === "stop"\) return;/);
+  // La rama 409 conecta el runId que trae el cuerpo con ese mismo sondeo.
+  assert.match(src, /if \(res\.status === 409 \|\| body\.error === "run_in_progress"\) \{[\s\S]*?await waitFor\(body\.runId, startedAtMs\);/);
+});

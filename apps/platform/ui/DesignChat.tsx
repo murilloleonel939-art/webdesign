@@ -32,6 +32,54 @@ interface RunStatus {
   stopReason?: string | null;
 }
 
+/** Cuerpo del POST de design-runs: exito (`runId`) o el porqué del rechazo. */
+interface DesignRunBody {
+  runId?: string;
+  error?: string;
+  message?: string;
+  limit?: number;
+  windowMinutes?: number;
+  retryAfterSeconds?: number;
+}
+
+/**
+ * Segundos de espera en palabras, redondeados hacia arriba: "en unos 12
+ * minutos". Hacia arriba a proposito, para no prometer una hora que el
+ * servidor todavia no acepta.
+ */
+function waitText(seconds: number | undefined): string {
+  const s = typeof seconds === "number" && Number.isFinite(seconds) ? seconds : 0;
+  if (s <= 0) return "";
+  const minutes = Math.max(1, Math.ceil(s / 60));
+  return minutes === 1 ? "en menos de un minuto" : `en unos ${minutes} minutos`;
+}
+
+/** La ventana de la cuota en palabras: 60 → "1 hora", 90 → "90 minutos". */
+function windowText(minutes: number | undefined): string {
+  const m = typeof minutes === "number" && Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : 0;
+  if (m <= 0) return "";
+  if (m % 60 !== 0) return `${m} minutos`;
+  const hours = m / 60;
+  return hours === 1 ? "1 hora" : `${hours} horas`;
+}
+
+/**
+ * Texto del 429: cuantos diseños permite el limite, en cuanto tiempo, y cuando
+ * se puede volver. No invita a reintentar en el acto porque el servidor lo va a
+ * rechazar otra vez: eso es el bucle que esto viene a cerrar.
+ */
+function quotaText(body: DesignRunBody): string {
+  const wait = waitText(body.retryAfterSeconds);
+  const after = wait ? `Podrás empezar otro ${wait}, cuando se libere el cupo.` : "Podrás empezar otro más adelante, cuando se libere el cupo.";
+  const limit = typeof body.limit === "number" && body.limit > 0 ? Math.round(body.limit) : 0;
+  const windowLabel = windowText(body.windowMinutes);
+  if (limit > 0 && windowLabel) {
+    return `El límite es de ${limit} ${limit === 1 ? "diseño" : "diseños"} cada ${windowLabel}, y ya no queda cupo. ${after}`;
+  }
+  if (limit > 0) return `El límite es de ${limit} ${limit === 1 ? "diseño" : "diseños"}, y ya no queda cupo. ${after}`;
+  return `Has empezado varios diseños seguidos y ya no queda cupo. ${after}`;
+}
+
 /** Texto para el dueño a partir del estado: nunca el codigo crudo. */
 function phaseText(run: RunStatus): string {
   const reason = (run.stopReason ?? "").trim();
@@ -201,6 +249,8 @@ export function DesignChat({ siteId, initialPrompt, collapsed = false, onDraftCh
       setPhase("done");
       setRunOk(run.status === "ok");
       setMessage(phaseText(run));
+      // El aviso de "ya había un diseño en marcha" solo valía mientras corría.
+      setError("");
       setElapsed(Math.round(elapsedMs / 1000));
       // Ya hay documento nuevo en el servidor: se recarga para que el dueño
       // lo vea sin salir del editor.
@@ -274,15 +324,41 @@ export function DesignChat({ siteId, initialPrompt, collapsed = false, onDraftCh
       setError("Revisa lo que escribiste: algo es demasiado largo o no vale.");
       return;
     }
-    if (!res.ok) {
+
+    // El cuerpo se lee UNA vez y se decide por su `error`, no solo por el
+    // codigo HTTP: el servidor (server.ts, POST design-runs) manda ahi el
+    // `runId` de la ejecucion en marcha y los datos de la cuota.
+    const body = await res.json().catch(() => ({})) as DesignRunBody;
+
+    // 409: ya hay un diseño para este sitio (spec 4.4). Se sigue ese en vez de
+    // dejar al dueño con un error y un boton que el servidor va a volver a
+    // rechazar. El aviso se queda visible hasta que la ejecucion termina.
+    if (res.status === 409 || body.error === "run_in_progress") {
+      if (body.runId) {
+        setError("Ya había un diseño en marcha para este sitio. Sigo ese y te aviso aquí cuando termine.");
+        setRunId(body.runId);
+        setRunOk(false);
+        setUndoState(null);
+        setPhase("running");
+        await waitFor(body.runId, startedAtMs);
+        return;
+      }
       setPhase("asking");
-      setError("No se pudo empezar el diseño. Inténtalo de nuevo.");
+      setError("Ya hay un diseño en marcha para este sitio. Espera a que termine y vuelve a esta ventana: seguirá aquí.");
       return;
     }
-    const body = await res.json().catch(() => ({})) as { runId?: string };
-    if (!body.runId) {
+
+    // 429: cuota de diseños por usuario y ventana. Se dice cuanto permite y
+    // cuando se puede volver; nunca "intentalo ahora".
+    if (res.status === 429 || body.error === "quota_exceeded") {
       setPhase("asking");
-      setError("No se pudo empezar el diseño. Inténtalo de nuevo.");
+      setError(quotaText(body));
+      return;
+    }
+
+    if (!res.ok || !body.runId) {
+      setPhase("asking");
+      setError("No se pudo empezar el diseño. Tu sitio sigue como estaba.");
       return;
     }
     setRunId(body.runId);

@@ -96,16 +96,18 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
   });
 
   test("editing saves the draft and returns lint findings", async () => {
-    const r = await call("PUT", `/api/sites/${pool.siteId}/draft`, { doc: siteDoc("Hola"), expectedRev: 0 });
+    // `createSite` ya guarda el borrador inicial (api.ts): al llegar aqui la
+    // revision es 1, no 0. Se parte de esa realidad y se espera el salto a 2.
+    const r = await call("PUT", `/api/sites/${pool.siteId}/draft`, { doc: siteDoc("Hola"), expectedRev: 1 });
     assert.equal(r.status, 200);
-    assert.equal(r.json.rev, 1);
+    assert.equal(r.json.rev, 2);
     assert.ok(Array.isArray(r.json.findings));
   });
 
   test("a second tab with a stale revision gets a conflict, not a silent overwrite", async () => {
     const r = await call("PUT", `/api/sites/${pool.siteId}/draft`, { doc: siteDoc("Pisado"), expectedRev: 0 });
     assert.equal(r.status, 409);
-    assert.equal(r.json.currentRev, 1);
+    assert.equal(r.json.currentRev, 2);
     const loaded = await call("GET", `/api/sites/${pool.siteId}/draft`);
     assert.equal(loaded.json.doc.pages[0].sections[0].props.headline, "Hola");
   });
@@ -113,7 +115,7 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
   test("an invalid document is refused with 422", async () => {
     const bad = siteDoc("x");
     bad.pages[0].sections[0].type = "raw_html";
-    const r = await call("PUT", `/api/sites/${pool.siteId}/draft`, { doc: bad, expectedRev: 1 });
+    const r = await call("PUT", `/api/sites/${pool.siteId}/draft`, { doc: bad, expectedRev: 2 });
     assert.equal(r.status, 422);
     assert.equal(r.json.error, "invalid");
   });
@@ -135,7 +137,7 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
   });
 
   test("a second publish creates v2 and moving back to v1 works", async () => {
-    const edit = await call("PUT", `/api/sites/${pool.siteId}/draft`, { doc: siteDoc("Adiós"), expectedRev: 1 });
+    const edit = await call("PUT", `/api/sites/${pool.siteId}/draft`, { doc: siteDoc("Adiós"), expectedRev: 2 });
     assert.equal(edit.status, 200);
     const pub = await call("POST", `/api/sites/${pool.siteId}/publish`, {});
     assert.equal(pub.json.version, 2);
@@ -213,9 +215,11 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     const pub = await call("POST", `/api/sites/${pool.siteId}/publish`, { confirmWarnings: true });
     assert.equal(pub.status, 200);
     const html = readFileSync(join(sitesRoot, pool.siteId, "public", "index.html"), "utf8");
-    assert.match(html, /\/assets\/image\//);
-    // La release contiene el asset enlazado.
-    const relAssets = join(sitesRoot, pool.siteId, "releases", `v${pub.json.version}`, "assets", "image");
+    // La URL publica lleva el siteId (/assets/<siteId>/image/...): sin el, el
+    // fichero acababa en assets/image y la imagen daba 404 (api.ts).
+    assert.match(html, /\/assets\/[0-9a-f-]{36}\/image\//);
+    // La release contiene el asset enlazado, en la misma ruta con siteId.
+    const relAssets = join(sitesRoot, pool.siteId, "releases", `v${pub.json.version}`, "assets", pool.siteId, "image");
     assert.equal(existsSync(relAssets), true);
   });
 
@@ -384,13 +388,22 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
       const body = JSON.parse(r.text);
       assert.equal(body.ok, true);
       assert.equal(body.database.reachable, true);
-      // Las siete migraciones de Fase 1 mas la de dominios.
-      assert.equal(body.migrations.missing.includes("0003_site_content_rls.sql"), false);
+      // El rol de la app (app_platform) no tiene SELECT sobre schema_migrations:
+      // el informe lo declara con `migrations_unreadable` y se apoya en las
+      // tablas (docs/runbooks/diagnostico.md). No es una migracion ausente, y
+      // `missing` viene con la lista esperada entera porque no se pudo leer.
+      assert.equal(body.migrations.note, "migrations_unreadable");
+      assert.deepEqual(body.migrations.files, []);
+      assert.equal(body.tables.some((t) => t.name === "sites"), true);
       assert.equal(typeof body.counts.sites, "number");
-      assert.equal(body.counts.sites >= 1, true);
+      // Con RLS y sin app.user_id, count(*) devuelve 0 al rol de la app; el
+      // dato real de filas lo pone diagnose.ts en `rlsHidden`.
+      assert.equal(body.counts.sites + (body.rlsHidden?.sites ?? 0) >= 1, true);
       // No se filtran datos personales: solo recuentos y estados.
       assert.equal(r.text.includes("@"), false, "el informe no debe traer emails");
-      assert.equal(/password|token_hash/i.test(r.text), false, "el informe no debe traer secretos");
+      // Se buscan campos con valor, no la palabra: `0005_user_password.sql` es
+      // un nombre de migracion y aparece en `missing` sin ser un secreto.
+      assert.equal(/"(password|password_hash|token_hash)"\s*:/.test(r.text), false, "el informe no debe traer secretos");
     } finally {
       delete process.env.DIAGNOSTIC_TOKEN;
     }
@@ -431,11 +444,13 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     assert.equal(r.status, 200, r.text);
     const after = JSON.parse((await callRaw("GET", `/api/sites/${pool.siteId}/draft`, true)).text);
     assert.equal(after.doc.design.presetId, "tech");
-    assert.equal(after.doc.theme.colors.ground, "#0e1117");
+    // 0023_catalog_visual_refresh.sql cambio el preset `tech` a #0b0b14.
+    assert.equal(after.doc.theme.colors.ground, "#0b0b14");
     assert.equal(after.rev > before.rev, true, "la revision avanza");
     // El documento guardado sigue pasando el esquema.
     assert.equal(Array.isArray(after.doc.pages[0].sections), true);
-    assert.equal(after.doc.pages[0].sections.length >= 4, true);
+    // `mode: inherit` (por defecto) conserva el contenido: mismas secciones.
+    assert.equal(after.doc.pages[0].sections.length, before.doc.pages[0].sections.length);
   });
 
   test("the panel bundle is revalidated, never heuristically cached", async () => {

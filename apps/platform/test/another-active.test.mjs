@@ -79,12 +79,14 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     const a = await call("POST", "/api/sites", { name: "Café Central" });
     assert.equal(a.status, 201);
     firstSite = a.json.id;
-    await call("PUT", `/api/sites/${firstSite}/draft`, { doc: siteDoc("Hola", "Café Central"), expectedRev: 0 });
+    // `createSite` deja el borrador inicial en rev 1: con expectedRev 0 el PUT
+    // daba 409 y el sitio se quedaba con el documento de alta (sin secciones).
+    await call("PUT", `/api/sites/${firstSite}/draft`, { doc: siteDoc("Hola", "Café Central"), expectedRev: 1 });
 
     const b = await call("POST", "/api/sites", { name: "Café Segundo" });
     assert.equal(b.status, 201);
     secondSite = b.json.id;
-    await call("PUT", `/api/sites/${secondSite}/draft`, { doc: siteDoc("Adiós", "Café Segundo"), expectedRev: 0 });
+    await call("PUT", `/api/sites/${secondSite}/draft`, { doc: siteDoc("Adiós", "Café Segundo"), expectedRev: 1 });
   });
 
   after(async () => {
