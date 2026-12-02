@@ -232,13 +232,14 @@ El espacio de expresión se amplía, la **forma de decidir no se deja al azar**:
 | Fase | Qué | Estado |
 | --- | --- | --- |
 | 1 | Dos variantes de foto en las secciones `image`: `sangre` y `mascara` | **aprobada** (Testing y Security APTO, `model-baize`) |
-| 2 | Vídeo: fondo con póster y vídeo en sección, con `prefers-reduced-motion` | pendiente |
-| 3 | Galería y mosaico: proporciones, huecos y tratamiento | pendiente |
-| 4 | El criterio dentro de `DireccionArte` (T-043d) | pendiente |
+| 2 | Vídeo: fondo con póster y vídeo en sección, con `prefers-reduced-motion` | **aprobada y publicada** — `521e10a` |
+| 3 | Galería y mosaico: proporciones, huecos y tratamiento | **aprobada y publicada** — `e2b82b0` |
+| 4 | El criterio dentro de `DireccionArte` (T-043d) | **aprobada y publicada** — `182784b` |
 
 Cada fase se aprueba antes de lanzar la siguiente, y la orden va **por debajo de 20 líneas**; si no
 cabe, se parte en trozos numerados y **cada trozo va a un subagente nuevo** (reglas 7–9 de
-`AGENTS.md`). Testing y Security van por `model-baize`.
+`AGENTS.md`). Testing y Security van por `model-baize`. Las reglas 10–12 de `AGENTS.md` se
+publicaron en `3076ffc`.
 
 ### Fase 1 — cerrada (Testing y Security APTO)
 
@@ -268,7 +269,7 @@ escapar: un `*/}` o `</style>` en esas cadenas inyectaba CSS en la hoja publicad
 `feat(diseño): dirección de arte derivada y variantes de imagen (T-040a, T-043a)`. 25 archivos,
 commiteados con ficheros explícitos. Verificación previa en verde: renderer, design y `typecheck`.
 
-**Deudas abiertas de esta publicación (declaradas, no resueltas):**
+**Deudas abiertas de T-043a (declaradas, no resueltas):**
 
 | Deuda | Dónde | Estado |
 | --- | --- | --- |
@@ -276,6 +277,9 @@ commiteados con ficheros explícitos. Verificación previa en verde: renderer, d
 | `hero: "center"` emite su CSS por el `default` del switch, que es también el cajón de valores desconocidos: al añadir un séptimo héroe hay que revisarlo | `packages/renderer/src/theme-css.ts` | documentado en el enum, sin cambio |
 | `panel.tsx:855` llama `themeCss` sin revalidar el documento | `apps/platform/ui/panel.tsx` | hallazgo BAJO de Security, autoimpacto del dueño |
 | Sin medición móvil de la fase 1: desbordamiento horizontal con `sangre` y espaciado tras `mascara` | `packages/renderer/src/theme-css.ts` | sin medir |
+| `text--${variant}` sigue concatenando un texto libre en la clase; es el mismo patrón que tenía la galería, cerrable igual (lista cerrada de variantes) | `packages/ui-components/src/sections.tsx:204` | hallazgo BAJO de Security, sin cerrar |
+| El vídeo decorativo de la fase 2 no se ha probado contra un sitio publicado real (autoplay, respaldo, pausa) | `packages/renderer/src/theme-css.ts` | sin medir en producción |
+| `bank-routes-verify` falla de forma intermitente por una carrera de la propia prueba, no por el código | `apps/platform/test/bank-routes-verify.test.mjs` | intermitente, sin arreglar |
 
 
 ### Orden de ejecución
