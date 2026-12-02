@@ -62,6 +62,23 @@ function heroEmbedsPhoto(variant: string): boolean {
 const IMAGE_VARIANTS = new Set(["sangre", "mascara"]);
 
 /**
+ * VARIANTES DEL BLOQUE DE TEXTO (T-043a, fase 5). Lista cerrada, igual que las
+ * del hero, la foto suelta y la galería.
+ *
+ * POR QUÉ SE CIERRA AQUÍ: `text` era la última sección que escribía el valor del
+ * documento LITERAL dentro del `class` (`text text--${variant}`). Un `variant`
+ * con comillas o espacios escribía atributos que nadie había autorizado, y una
+ * variante sin regla detrás dejaba un HTML que prometía una composición que la
+ * hoja no pinta. Ahora una variante que no esté en esta lista no inventa clase:
+ * cae al texto sin variante, que es el ancho de lectura del tema de siempre.
+ *
+ * LOS DOS VALORES SON LOS QUE LA HOJA PINTA (`.text--wide` y `.text--narrow` en
+ * `theme-css.ts`) y los que ya declaran el catálogo y la política de anchos. No
+ * hay un tercero, y por eso no se inventa.
+ */
+const TEXT_VARIANTS = new Set(["wide", "narrow"]);
+
+/**
  * VARIANTES DE LA GALERÍA (T-043a, fase 3). Lista cerrada, igual que la del hero
  * y la de la foto suelta.
  *
@@ -200,8 +217,10 @@ export function claseDeSeccion(section: SeccionConClase): string {
       const v = variant !== undefined && IMAGE_VARIANTS.has(variant) ? variant : undefined;
       return v === undefined ? "image" : `image image--${v}`;
     }
-    case "text":
-      return variant === undefined ? "text" : `text text--${variant}`;
+    case "text": {
+      const v = variant !== undefined && TEXT_VARIANTS.has(variant) ? variant : undefined;
+      return v === undefined ? "text" : `text text--${v}`;
+    }
     case "contact": {
       // `contact--split` es una rejilla de datos + formulario. Sin datos, la
       // primera columna se quedaba vacía (media sección en negro): la sección se

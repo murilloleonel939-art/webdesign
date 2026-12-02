@@ -373,6 +373,19 @@ export const sectionSchema = z
   .object({
     id: z.string().min(1),
     type: z.enum(SECTION_TYPES),
+    /**
+     * Variante de composición de la sección. SIGUE SIENDO TEXTO LIBRE a propósito
+     * (T-043a fase 5, decisión del Arquitecto): el campo es UNO para los catorce
+     * tipos y cada uno tiene su vocabulario, y cerrarlo aquí invalidaría
+     * documentos guardados sin poder mirar la base de datos —un `text` con una
+     * variante antigua dejaría de validar al guardarse o al publicarse—.
+     *
+     * La seguridad no la da el esquema: la da el componente, que nunca concatena
+     * este valor. Cada sección lo contrasta con su lista cerrada
+     * (`TEXT_VARIANTS` para `text` en `ui-components/src/sections.tsx`, donde un
+     * valor desconocido cae a la sección sin variante). Quien filtra es esa lista,
+     * no esta comprobación.
+     */
     variant: z.string().max(40).optional(),
     props: z.record(z.string(), z.unknown()),
     /**
