@@ -51,6 +51,17 @@ seguidos y no se usan salvo que el operador lo pida.
 9. **Cada instrucción es una conversación nueva.** Vale también para los trozos de una misma
    orden: el trozo 2 va a un subagente nuevo, nunca al mismo agente que hizo el 1. Nada de
    `send_message` para continuar una tarea, salvo para pedir un dato suelto y puntual.
+10. **Nada de volcados en la conversación.** Los comandos se filtran (`head`, `grep -c`,
+    `python -c` que cuente) y las salidas grandes se quedan dentro del subagente. Un volcado de
+    miles de líneas envenena el historial de toda la sesión.
+11. **Si un diagnóstico falla dos veces, se cambia de hipótesis.** No se repite la misma
+    explicación ni la misma maniobra esperando otro resultado. Y si un turno muere con un error
+    de firma o de tipo de `thinking`, **no es del repo**: no se toca código, no se reinicia nada;
+    se avisa al operador, que es quien cambia el modelo o el preset, y el trabajo sigue por
+    subagentes, que no arrastran ese historial.
+12. **El Arquitecto no arregla la herramienta.** Si el fallo está en el transporte, la GUI o el
+    preset, se reporta con el mensaje exacto y se para. Adivinar la causa y anunciarla como
+    comprobada es peor que decir «no lo sé».
 
 ## Infraestructura
 
