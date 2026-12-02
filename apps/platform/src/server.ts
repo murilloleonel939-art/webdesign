@@ -42,6 +42,7 @@ import { quickBriefSchema, designAgent, FAST_BUDGET } from "@webdesign/agent-des
 import { diagnosticsEnabled, tokenMatches, runDiagnostics } from "./diagnose.js";
 import { handleInternalPhotos } from "./internal-photos.js";
 import { completeBriefInput } from "./brief-inherit.js";
+import { checkDesignRun, designRequestKey, lockDesignRun } from "./design-run-guard.js";
 
 // Punto de entrada de `platform`: healthcheck, panel y vista previa aislada.
 // La vista previa vive en su propio subdominio, con su propia cookie (spec 5.5).
@@ -1194,18 +1195,33 @@ async function handleApi(pool: import("pg").Pool, sitesRoot: string, req: Incomi
       return true;
     }
 
+    // Clave de la peticion (T-038): hash del brief ya validado, para que dos
+    // peticiones identicas seguidas no creen dos ejecuciones. Se guarda el
+    // hash en `trace_id`, nunca el texto del dueno.
+    const requestKey = designRequestKey(parsedBrief.data, changeRequest);
     const runId = randomUUID();
     const jti = randomUUID();
     // Presupuesto del modo rapido (14.1): el tope de tokens del run es el del
     // agente, no un numero inventado aqui.
     const maxTokens = FAST_BUDGET.maxTokens;
-    await withUser(pool, session.userId, async (tx) => {
+    // Guardas de la puerta (T-038). Sin esto, cada POST creaba una ejecucion y
+    // cada ejecucion gasta hasta 5 busquedas de fotos (T-035): un doble clic o
+    // un cliente con sesion podia multiplicar el gasto a voluntad. Las tres
+    // miran `agent_runs`, no memoria del proceso, y van en la MISMA transaccion
+    // que el INSERT: si dos peticiones llegan a la vez, la segunda espera al
+    // lock y ve la fila de la primera en vez de crear otra. Son dos locks, por
+    // usuario y por sitio (lockDesignRun); sin el del usuario, dos peticiones
+    // suyas a sitios distintos pasaban las dos la cuota.
+    const guard = await withUser(pool, session.userId, async (tx) => {
+      await lockDesignRun(tx, { userId: session.userId, siteId });
+      const checked = await checkDesignRun(tx, { userId: session.userId, siteId, requestKey });
+      if (!checked.ok) return checked;
       await tx.query(
-        `INSERT INTO agent_runs (id, agent_id, user_id, site_id, status, model, prompt_tokens_max)
-         VALUES ($1, $2, $3, $4, 'running', $5, $6)`,
+        `INSERT INTO agent_runs (id, agent_id, user_id, site_id, status, model, prompt_tokens_max, trace_id)
+         VALUES ($1, $2, $3, $4, 'running', $5, $6, $7)`,
         // `agent_id` es el del agente de verdad: el catalogo de ejecuciones se
         // agrupa por el, y un alias suelto ('design-fast') quedaria huerfano.
-        [runId, designAgent.id, session.userId, siteId, designAgent.model, maxTokens],
+        [runId, designAgent.id, session.userId, siteId, designAgent.model, maxTokens, requestKey],
       );
       await tx.query(
         `INSERT INTO agent_tokens (jti, run_id, scopes, site_id, expires_at)
@@ -1215,7 +1231,34 @@ async function handleApi(pool: import("pg").Pool, sitesRoot: string, req: Incomi
         // el mismo scope que escribe en el sitio.
         [jti, runId, ["llm:complete", "site:write"], siteId],
       );
+      return checked;
     });
+    if (!guard.ok) {
+      if (guard.reason === "active") {
+        // Spec 4.4: una ejecucion activa por sitio. El cuerpo lleva el id para
+        // que el panel pueda seguirla o detenerla en vez de empezar otra.
+        json(res, 409, {
+          error: "run_in_progress",
+          runId: guard.runId,
+          message: "Ya hay un diseño en marcha para este sitio. Espera a que termine.",
+        });
+        return true;
+      }
+      if (guard.reason === "duplicate") {
+        // Misma respuesta que un run recien creado: el panel no ve un error por
+        // haber pulsado dos veces y sigue el que ya existe.
+        json(res, 202, { runId: guard.runId });
+        return true;
+      }
+      json(res, 429, {
+        error: "quota_exceeded",
+        limit: guard.limit,
+        windowMinutes: guard.windowMinutes,
+        retryAfterSeconds: guard.retryAfterSeconds,
+        message: "Has lanzado varios diseños seguidos. Prueba de nuevo dentro de un rato.",
+      });
+      return true;
+    }
 
     const redisUrl = process.env.REDIS_URL;
     if (!redisUrl) {
