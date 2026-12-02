@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { validateSiteDocument, type Page, type SiteDocument } from "@webdesign/site-schema";
+import { validateSiteDocument, type MediosDireccion, type Page, type Section, type SiteDocument } from "@webdesign/site-schema";
 import { renderSection } from "@webdesign/ui-components";
 import { themeCss } from "./theme-css.js";
 import { needsSiteScript } from "./site-js.js";
@@ -50,6 +50,66 @@ export function escapeHtml(s: string): string {
 }
 
 type AssetResolver = (assetId: string) => { src: string; alt: string } | undefined;
+
+/**
+ * LA SECCIÓN COMO LA QUIERE LA DIRECCIÓN DE ARTE (T-043a fase 4).
+ *
+ * POR QUÉ SE TRADUCE LA SECCIÓN Y NO SE ESCRIBE LA CLASE: la clase la sigue
+ * decidiendo `claseDeSeccion` y la proporción `claseDeProporcion`, ambos en
+ * `ui-components`, y el componente de galería es quien lee `proporciones` por
+ * índice. Si el renderer escribiera clases por su cuenta habría dos listas
+ * cerradas y dos formas de decir «mosaico». Aquí solo se ajusta la ENTRADA —la
+ * variante y los props que el documento ya tiene— y las dos funciones de siempre
+ * hacen el resto.
+ *
+ * QUÉ MANDA LA DIRECCIÓN Y QUÉ NO:
+ *   - `imagen`: manda sobre la variante del documento y sobre su ausencia.
+ *     `ninguna` es una decisión: quita la variante. Un bloque de medios vacío no
+ *     toca nada.
+ *   - `video: false`: la foto suelta pierde el vídeo y se queda como foto, que es
+ *     el respaldo que ya existe. `true` no añade vídeo: la dirección no puede
+ *     inventar assets.
+ *   - `galeria`: manda sobre `modo` y sobre la variante del bloque.
+ *   - `proporcion`: rellena SOLO los huecos de `proporciones`. Una proporción
+ *     explícita es una decisión foto a foto y no se pisa.
+ */
+export function seccionConMedios(section: Section, medios: MediosDireccion | undefined): Section {
+  if (medios === undefined) return section;
+  const props = section.props;
+
+  if (section.type === "image") {
+    let next = section;
+    // El veto de vídeo se lleva póster incluido: sin vídeo no hay nada que
+    // sostener, y `poster` solo existe para él.
+    if (medios.video === false && props["video"] !== undefined) {
+      const { video: _video, poster: _poster, ...resto } = props;
+      next = { ...next, props: resto };
+    }
+    if (medios.imagen === "ninguna") {
+      const { variant: _variante, ...sinVariante } = next;
+      next = sinVariante;
+    } else if (medios.imagen !== undefined) {
+      next = { ...next, variant: medios.imagen };
+    }
+    return next;
+  }
+
+  if (section.type === "gallery") {
+    const ids = Array.isArray(props["assetIds"]) ? (props["assetIds"] as unknown[]) : [];
+    const siguiente: Record<string, unknown> = { ...props };
+    if (medios.galeria !== undefined) siguiente["modo"] = medios.galeria;
+    if (medios.proporcion !== undefined && ids.length > 0) {
+      const actuales = Array.isArray(props["proporciones"]) ? [...(props["proporciones"] as unknown[])] : [];
+      for (let i = 0; i < ids.length; i += 1) {
+        if (actuales[i] === undefined) actuales[i] = medios.proporcion;
+      }
+      siguiente["proporciones"] = actuales;
+    }
+    return { ...section, props: siguiente };
+  }
+
+  return section;
+}
 
 // La CSP no se escapa: es texto fijo del sistema, y escapar sus comillas la rompe.
 //
@@ -113,7 +173,14 @@ export function renderPage(input: unknown, pageId: string, resolveAsset: AssetRe
   const page: Page | undefined = doc.pages.find((p) => p.id === pageId);
   if (!page) throw new Error(`page not found: ${pageId}`);
 
-  const body = page.sections
+  // La dirección de arte ajusta la composición de las imágenes (T-043a fase 4).
+  // Se hace ANTES de pintar y también antes de decidir si hace falta `site.js`:
+  // un vídeo vetado no debe cargar un script que ya no tiene nada que hacer.
+  const medios = doc.theme.direccion?.medios;
+  const pintada: Page =
+    medios === undefined ? page : { ...page, sections: page.sections.map((section) => seccionConMedios(section, medios)) };
+
+  const body = pintada.sections
     .map((section) => htmlAttributeCase(renderToStaticMarkup(renderSection(section, { resolveAsset }) as ReactElement)))
     .join("\n");
 
@@ -159,7 +226,7 @@ export function renderPage(input: unknown, pageId: string, resolveAsset: AssetRe
   // `site.js` solo se carga donde hace algo (visor de la galeria o contadores de
   // las cifras) y siempre desde el propio sitio, con `defer`: no bloquea el
   // pintado y no lleva ni un byte escrito en el HTML.
-  const conScript = needsSiteScript(page);
+  const conScript = needsSiteScript(pintada);
   return (
     `<!DOCTYPE html><html lang="${escapeHtml(doc.meta.lang)}"><head>` +
     `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +

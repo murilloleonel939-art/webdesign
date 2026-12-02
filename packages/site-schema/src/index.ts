@@ -101,6 +101,61 @@ export const EYEBROWS_ARTE = ["mayusculas", "versalitas", "ninguno"] as const;
 export const HEROS_ARTE = ["graphic", "band", "image", "offset", "full", "center"] as const;
 export const MOTIVOS_DIRECCION = ["palabras_clave", "reparto_por_sitio", "encaje_por_sector", "forzada"] as const;
 
+// Los dos enums de la galería se declaran AQUÍ, antes de la dirección, porque el
+// bloque de medios de la dirección (T-043a fase 4) los reutiliza: una galería no
+// puede tener dos vocabularios para decir «mosaico». El bloque de la galería,
+// más abajo, explica qué decide cada uno.
+/** Proporción de UNA foto de la galería: apaisada, cuadrada o retrato. */
+export const PROPORCIONES_GALERIA = ["apaisada", "cuadrada", "retrato"] as const;
+/** Rejilla del BLOQUE de galería: uniforme (`regular`) o mosaico. */
+export const MODOS_GALERIA = ["regular", "mosaico"] as const;
+
+/**
+ * Variante de la FOTO SUELTA (`type: "image"`), incluida la ausencia.
+ *
+ * Los dos valores con trato son los mismos que la lista cerrada del componente
+ * (`IMAGE_VARIANTS` en `ui-components`), y `ninguna` no es un hueco: es la
+ * decisión de no poner variante, que deja la foto centrada y acotada como antes
+ * de la fase 1. Tenerla escrita evita que «no pido nada» y «no digo nada» se
+ * confundan en el documento.
+ */
+export const MEDIOS_IMAGEN = ["ninguna", "sangre", "mascara"] as const;
+
+/**
+ * EL CRITERIO DE MEDIOS DE LA DIRECCIÓN (T-043a fase 4).
+ *
+ * POR QUÉ VIVE EN LA DIRECCIÓN: la variante de la foto suelta, el modo de la
+ * galería y la proporción de las fotos los elegía la plantilla o el documento,
+ * así que la composición de las imágenes quedaba fuera de la única decisión que
+ * gobierna la tipografía, el color y la forma. Aquí pasan a ser parte de ella.
+ *
+ * TODO OPCIONAL, y por dos razones distintas:
+ *   - `medios` ausente: los documentos guardados antes de esta fase siguen
+ *     validando sin migración, y el renderer se comporta como siempre.
+ *   - campo ausente: la dirección no tiene opinión sobre ese punto y manda lo que
+ *     ya dijera el documento. Un bloque vacío no cambia nada.
+ *
+ * Los tres enums son CERRADOS y los comparten la dirección y el documento: el
+ * renderer no concatena nunca un valor del documento en una clase, y una
+ * variante fuera de la lista no puede llegar al HTML.
+ */
+const mediosArteSchema = z.object({
+  /** Trato de la foto suelta. `ninguna` quita la variante del documento. */
+  imagen: z.enum(MEDIOS_IMAGEN).optional(),
+  /**
+   * ¿La dirección usa vídeo donde el documento tenga uno?
+   *
+   * Solo puede VETAR: un `false` deja la foto de siempre donde había vídeo. Un
+   * `true` no inventa assets ni convierte una foto en vídeo — no hay material que
+   * la dirección pueda añadir, solo quitar.
+   */
+  video: z.boolean().optional(),
+  /** Rejilla de la galería. Manda sobre `modo` y sobre la variante del bloque. */
+  galeria: z.enum(MODOS_GALERIA).optional(),
+  /** Proporción dominante: rellena los huecos de `proporciones`, no los pisa. */
+  proporcion: z.enum(PROPORCIONES_GALERIA).optional(),
+});
+
 const direccionArteSchema = z.object({
   /** Nombre legible para el log de diseño («Suizo denso»). */
   nombre: z.string().min(1).max(60),
@@ -194,6 +249,8 @@ const direccionArteSchema = z.object({
   }),
   /** 0 = nada, 1 = revelado y hover, 2 = además marquesina y carrusel. */
   movimiento: z.object({ nivel: z.number().int().min(0).max(2) }),
+  /** Criterio de medios de la dirección (T-043a fase 4). Ver `mediosArteSchema`. */
+  medios: mediosArteSchema.optional(),
 });
 
 // --- Galería (T-043a, fase 3) -----------------------------------------------
@@ -203,11 +260,9 @@ const direccionArteSchema = z.object({
 // ahí salen la clase de cada foto (`gallery__img--apaisada`, etc.) y la rejilla
 // del bloque (`gallery--mosaic` para `mosaico`), y por eso los topes no son
 // decorativos: lo que no está en la lista no llega a la hoja.
-
-/** Proporción de UNA foto de la galería: apaisada, cuadrada o retrato. */
-export const PROPORCIONES_GALERIA = ["apaisada", "cuadrada", "retrato"] as const;
-/** Rejilla del BLOQUE de galería: uniforme (`regular`) o mosaico. */
-export const MODOS_GALERIA = ["regular", "mosaico"] as const;
+//
+// Los dos enums están declarados arriba porque la dirección de arte los usa en
+// su bloque de medios (T-043a fase 4): son UN vocabulario, no dos.
 
 const propsByType: Record<SectionType, z.ZodTypeAny> = {
   hero: z.object({ headline: z.string().max(120), subline: z.string().max(240).optional(), cta: ctaSchema.optional(), image: z.string().optional() }),
@@ -430,6 +485,8 @@ export const PLAN_VERSION = 2;
 export type SiteDocument = z.infer<typeof siteDocumentSchema>;
 /** Dirección de arte de un tema (T-040a). Ver `direccionArteSchema`. */
 export type DireccionArte = z.infer<typeof direccionArteSchema>;
+/** El criterio de medios de una dirección, ya resuelto (T-043a fase 4). */
+export type MediosDireccion = NonNullable<DireccionArte["medios"]>;
 /** Un paso de la densidad de arte: `compacta | normal | amplia`. */
 export type DensidadArte = (typeof DENSIDADES_ARTE)[number];
 /** Motivo por el que se eligió una dirección. Va al log de diseño. */

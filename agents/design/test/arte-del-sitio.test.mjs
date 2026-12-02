@@ -387,3 +387,94 @@ test("las direcciones del catálogo son paquetes coherentes y distintas", () => 
   );
   assert.equal(firmas.size, DIRECCIONES_ARTE.length, "dos direcciones son la misma decisión con otro nombre");
 });
+
+// --- 7. MEDIOS DE LA DIRECCIÓN (T-043a fase 4) ------------------------------
+//
+// Hasta esta fase, la variante de la foto suelta, el modo de la galería y la
+// proporción de las fotos los elegía la plantilla o el documento. Ahora los
+// decide la dirección, con las mismas reglas: enums cerrados, nada de azar y
+// coherencia con lo que la dirección YA dice de sí misma.
+//
+// Lo que se exige aquí:
+//   1. DETERMINISMO: misma entrada → mismos medios, campo a campo.
+//   2. COHERENCIA: un tono sobrio no pide `sangre`; el vídeo solo se pide donde
+//      la dirección ya quiere movimiento; los cuatro valores son del enum.
+//   3. SIN ROMPER LO GUARDADO: una dirección antigua (sin `medios`) sigue
+//      validando contra el esquema del documento.
+
+const MEDIOS = ["imagen", "video", "galeria", "proporcion"];
+
+test("los medios son deterministas: misma entrada, mismos medios", () => {
+  const a = elegirDireccion(entrada());
+  const b = elegirDireccion(entrada());
+  assert.deepEqual(a.medios, b.medios);
+  assert.equal(JSON.stringify(a.medios), JSON.stringify(b.medios));
+});
+
+test("un tono sobrio no pide sangre, ni mosaico, ni vídeo", () => {
+  // El tono `sobrio` lleva `motion: 0` y su política es no moverse: pedir una
+  // foto a sangre contradiría lo que la dirección ya dice de sí misma.
+  for (const sitio of ["sitio-uno", "sitio-dos", "sitio-tres"]) {
+    const d = elegirDireccion(entrada({ tono: "sobrio", siteId: sitio, sector: "despacho" }));
+    assert.notEqual(d.medios.imagen, "sangre", `sangre con tono sobrio en ${sitio}`);
+    assert.equal(d.medios.video, false, `vídeo con tono sobrio en ${sitio}`);
+    assert.equal(d.medios.galeria, "regular", `mosaico con tono sobrio en ${sitio}`);
+  }
+});
+
+test("una dirección con estrategia sobria no pide sangre", () => {
+  // La coherencia no depende solo del tono: la dirección `editorial-medida`
+  // (estrategia `sobria`) tampoco puede pedir el trato de cartel.
+  const d = elegirDireccion(entrada({ forzar: "editorial-medida", estilo: "" }));
+  assert.equal(d.color.estrategia, "sobria");
+  assert.notEqual(d.medios.imagen, "sangre");
+});
+
+test("el vídeo solo se pide donde la dirección ya pedía movimiento", () => {
+  // Un vídeo es movimiento: si la dirección no llegó a nivel 1, no lo pide.
+  for (const base of DIRECCIONES_ARTE) {
+    const d = elegirDireccion(entrada({ forzar: base.id, tono: undefined }));
+    if (d.medios.video) assert.ok(d.movimiento.nivel >= 1, `${base.id} pide vídeo sin movimiento`);
+  }
+});
+
+test("los medios salen del enum cerrado, en todos los tonos y sectores", () => {
+  const imagenes = new Set(["ninguna", "sangre", "mascara"]);
+  const modos = new Set(["regular", "mosaico"]);
+  const proporciones = new Set(["apaisada", "cuadrada", "retrato"]);
+  for (const t of TONOS) {
+    for (const sector of ["despacho", "salud", "belleza", "hosteleria", "comercio", "taller", "neutro"]) {
+      const d = elegirDireccion(entrada({ tono: t.id, sector }));
+      assert.equal(typeof d.medios.video, "boolean");
+      assert.ok(imagenes.has(d.medios.imagen), `imagen fuera del enum: ${d.medios.imagen}`);
+      assert.ok(modos.has(d.medios.galeria), `galería fuera del enum: ${d.medios.galeria}`);
+      assert.ok(proporciones.has(d.medios.proporcion), `proporción fuera del enum: ${d.medios.proporcion}`);
+      assert.deepEqual(Object.keys(d.medios).sort(), [...MEDIOS].sort());
+    }
+  }
+});
+
+test("los medios cambian entre direcciones: no es el mismo valor para todas", () => {
+  // Si las seis direcciones pidieran lo mismo, esto sería una perilla con seis
+  // nombres. Se mide sobre el catálogo, no sobre una sola.
+  const imagenes = new Set(DIRECCIONES_ARTE.map((b) => elegirDireccion(entrada({ forzar: b.id, tono: undefined })).medios.imagen));
+  const modos = new Set(DIRECCIONES_ARTE.map((b) => elegirDireccion(entrada({ forzar: b.id, tono: undefined })).medios.galeria));
+  assert.ok(imagenes.size >= 2, `todas las direcciones piden la misma imagen: ${[...imagenes]}`);
+  assert.ok(modos.size >= 2, `todas las direcciones piden el mismo modo de galería: ${[...modos]}`);
+});
+
+test("una dirección antigua, sin medios, sigue validando", () => {
+  // Los documentos guardados antes de esta fase no llevan el bloque: si el
+  // esquema lo exigiera, dejarían de validar y no se podrían republicar.
+  const t = tono("calido");
+  const { medios: _sinMedios, ...antigua } = elegirDireccion(entrada());
+  const tema = {
+    colors: t.colors,
+    typography: t.typography,
+    spacing: { margin: 64, sectionGap: 80 },
+    radius: t.radius,
+    direccion: antigua,
+  };
+  const r = siteDocumentSchema.shape.theme.safeParse(tema);
+  assert.equal(r.success, true, r.success ? "" : JSON.stringify(r.error.issues.slice(0, 3)));
+});

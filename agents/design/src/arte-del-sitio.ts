@@ -27,12 +27,13 @@
 import { createHash } from "node:crypto";
 
 import { contrastRatio } from "@webdesign/linter";
-import type { DensidadArte, DireccionArte, MotivoDireccion } from "@webdesign/site-schema";
+import type { DensidadArte, DireccionArte, MediosDireccion, MotivoDireccion } from "@webdesign/site-schema";
 
 import type { Sector } from "./sector.js";
 import { MIN_ACCENT_VS_INK, MIN_CONTRAST, ensureContrast } from "./theme.js";
 
 export type { DireccionArte } from "@webdesign/site-schema";
+export type { MediosDireccion } from "@webdesign/site-schema";
 
 /**
  * Una dirección del catálogo, como DATO. No lleva `nombre` de más ni prosa: lo
@@ -454,6 +455,96 @@ function r2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+// --- MEDIOS DE LA DIRECCIÓN (T-043a fase 4) --------------------------------
+//
+// POR QUÉ VIVE AQUÍ Y NO EN LA PLANTILLA: hasta esta fase la variante de la foto
+// suelta, el modo de la galería y la proporción de las fotos los elegía la
+// plantilla o el documento. La dirección ya decide tipografía, color, forma y
+// movimiento; si no decide la composición de las imágenes, la mitad visual del
+// sitio queda fuera de su criterio y dos sitios con la misma dirección pueden
+// pintar las fotos de formas opuestas.
+//
+// SIN AZAR, como el resto: son cuatro reglas sobre datos que la dirección ya
+// tiene (el hero que pide, su estrategia de color, el tono y el sector). Misma
+// entrada → mismos medios, y no hay `siteId` aquí: dos negocios con la misma
+// dirección y el mismo tono deben componer las fotos igual.
+
+/** Tonos que NO admiten media fuerte: sobrio no se mueve, lujo no grita. */
+const TONOS_SIN_MEDIA_FUERTE: ReadonlySet<string> = new Set(["sobrio", "lujo"]);
+/** Sectores donde una foto a sangre es una promesa que el negocio no hace. */
+const SECTORES_SIN_MEDIA_FUERTE: ReadonlySet<Sector> = new Set<Sector>(["despacho", "salud"]);
+/** Sectores que viven de enseñar trabajo: la galería se abre a mosaico. */
+const SECTORES_CON_APETITO_DE_FOTO: ReadonlySet<Sector> = new Set<Sector>(["belleza", "hosteleria", "comercio", "taller"]);
+
+/** Entrada de la derivación de medios. Solo lo que decide. */
+export interface EntradaMedios {
+  /** La dirección elegida del catálogo: su hero y su estrategia de color. */
+  base: BaseDireccionArte;
+  /** Id del tono de la plantilla, si el sitio salió de una. */
+  tono?: string | undefined;
+  sector?: Sector | undefined;
+  /** Nivel de movimiento YA recortado por el tono (0–2), no el que pide la base. */
+  nivel: 0 | 1 | 2;
+}
+
+/**
+ * Los medios que pide una dirección, en el orden en que se decide.
+ *
+ *   1. El HERO de la dirección fija el trato de la foto suelta: `full` e `image`
+ *      piden sangre, `band` pide máscara y el resto no pide variante.
+ *   2. La ESTRATEGIA DE COLOR solo puede rebajar: una dirección sobria no pide
+ *      sangre (sería un gesto de cartel en un sitio medido) y la de fondo
+ *      profundo no pide foto grande.
+ *   3. El SECTOR puede abrir la galería a mosaico, nunca cerrar una foto a sangre
+ *      que la dirección ya pidió.
+ *   4. El TONO manda, igual que con el movimiento: puede bajar todo lo anterior,
+ *      nunca subirlo. Un tono sobrio no sale a sangre ni se lleva vídeo.
+ *
+ * El vídeo es movimiento, así que solo se pide donde la dirección llegó a nivel
+ * 1: una dirección quieta con vídeo en bucle se contradiría.
+ */
+export function mediosDeDireccion({ base, tono, sector, nivel }: EntradaMedios): MediosDireccion {
+  // 1. El trato de la foto, por el hero que la dirección ya prefiere.
+  let imagen: MediosDireccion["imagen"] =
+    base.detalle.hero === "full" || base.detalle.hero === "image"
+      ? "sangre"
+      : base.detalle.hero === "band"
+        ? "mascara"
+        : "ninguna";
+
+  // 2. El color rebaja el gesto: sobria → máscara; fondo profundo → ninguna.
+  if (imagen === "sangre" && base.color.estrategia === "sobria") imagen = "mascara";
+  if (imagen === "sangre" && base.color.estrategia === "profunda") imagen = "ninguna";
+
+  // 3. Galería: mosaico donde la foto ya pesa, y también donde el sector vive de
+  //    enseñar trabajo. `ninguna` no abre mosaico: no hay foto que repartir.
+  let galeria: MediosDireccion["galeria"] = imagen === "sangre" ? "mosaico" : "regular";
+  if (galeria === "regular" && imagen !== "ninguna" && SECTORES_CON_APETITO_DE_FOTO.has(sector ?? "neutro")) {
+    galeria = "mosaico";
+  }
+
+  // 4. El tono veta (misma regla que `bajar_motion`), y hay sectores que vetan
+  //    por su cuenta: un despacho con foto a sangre promete otra cosa.
+  const vetoDeTono = tono !== undefined && TONOS_SIN_MEDIA_FUERTE.has(tono);
+  const vetoDeSector = SECTORES_SIN_MEDIA_FUERTE.has(sector ?? "neutro");
+  if (vetoDeTono || vetoDeSector) {
+    if (imagen === "sangre") imagen = "mascara";
+    galeria = "regular";
+  }
+
+  // El vídeo es movimiento: solo con nivel ≥ 1 y con la foto ya a sangre, que es
+  // el único sitio donde la dirección pide ese gesto.
+  const video = imagen === "sangre" && nivel >= 1 && !vetoDeTono && !vetoDeSector;
+
+  // La proporción dominante sigue al trato, para que el bloque y la foto suelta
+  // no cuenten dos historias: sangre → apaisada, máscara → retrato, ninguna →
+  // cuadrada (la foto acotada de siempre).
+  const proporcion: MediosDireccion["proporcion"] =
+    imagen === "sangre" ? "apaisada" : imagen === "mascara" ? "retrato" : "cuadrada";
+
+  return { imagen, video, galeria, proporcion };
+}
+
 /**
  * Reparto determinista por sitio, igual que `plantillaPorSitio`: `sha256(siteId)`
  * en entero, módulo el número de candidatas. Mismo sitio → misma dirección al
@@ -535,6 +626,10 @@ export function elegirDireccion(entrada: EntradaDireccion): DireccionArte {
   // El movimiento nunca sube del tono: es la regla `bajar_motion` de la política.
   const nivel = Math.min(base.movimiento.nivel, tramoDeMovimiento(movimientoDelTono)) as 0 | 1 | 2;
 
+  // Los medios salen de la dirección YA elegida y del nivel que de verdad se va a
+  // pintar: si el tono recortó el movimiento, el vídeo se cae con él.
+  const medios = mediosDeDireccion({ base, tono, sector: entrada.sector, nivel });
+
   return {
     nombre: base.nombre,
     id: base.id,
@@ -560,6 +655,7 @@ export function elegirDireccion(entrada: EntradaDireccion): DireccionArte {
     forma: { ...base.forma },
     detalle: { ...base.detalle },
     movimiento: { nivel },
+    medios,
   };
 }
 
