@@ -18,9 +18,10 @@ services:
   stalwart-permissions:
     image: alpine:3.22
     restart: "no"
-    command: ["sh", "-c", "chown -R 1000:1000 /opt/stalwart && chmod -R u+rwX /opt/stalwart"]
+    command: ["sh", "-c", "chown -R 1000:1000 /var/lib/stalwart /etc/stalwart; chmod -R 0770 /var/lib/stalwart /etc/stalwart"]
     volumes:
-      - stalwart-data:/opt/stalwart
+      - stalwart-data:/var/lib/stalwart
+      - stalwart-config:/etc/stalwart
     networks:
       - servercorreo
 
@@ -49,7 +50,8 @@ services:
     expose:
       - "8080" # admin + JMAP; es el puerto al que apunta Traefik
     volumes:
-      - stalwart-data:/opt/stalwart
+      - stalwart-data:/var/lib/stalwart
+      - stalwart-config:/etc/stalwart
     depends_on:
       stalwart-permissions:
         condition: service_completed_successfully
@@ -77,6 +79,7 @@ services:
 
 volumes:
   stalwart-data:
+  stalwart-config:
 
 networks:
   coolify:
