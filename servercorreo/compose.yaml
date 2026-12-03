@@ -78,6 +78,39 @@ services:
       - stalwart
     networks:
       - servercorreo
+    healthcheck:
+      test: ["CMD-SHELL", "test $(( $(date +%s) - $(stat -c %Y /state/renew.heartbeat 2>/dev/null || echo 0) )) -lt 93600"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 5m
+
+  # Reconciliador de DNS: para cada dominio de /config/domains.json (o de
+  # MAIL_DOMAINS) asegura MX, SPF, DMARC y DKIM en Cloudflare.
+  dnssync:
+    build:
+      context: ./renewer
+      dockerfile: Dockerfile
+    entrypoint: ["python3", "-u", "/dns.py"]
+    restart: unless-stopped
+    environment:
+      CF_TOKEN: ${CF_TOKEN}
+      MAIL_DOMAINS: ${MAIL_DOMAINS:-zottaweb.site}
+      MAIL_HOST: ${MAIL_HOSTNAME:-servercorreo.zottaweb.site}
+      STALWART_ADMIN: ${STALWART_ADMIN}
+    volumes:
+      - dns-config:/config
+      - dnssync-state:/state
+    depends_on:
+      - stalwart
+    networks:
+      - servercorreo
+    healthcheck:
+      test: ["CMD-SHELL", "test $(( $(date +%s) - $(stat -c %Y /state/dns.heartbeat 2>/dev/null || echo 0) )) -lt 7200"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 2m
 
   webmail:
     image: ghcr.io/bulwarkmail/webmail:latest
@@ -103,6 +136,8 @@ services:
 
 volumes:
   certbot-etc:
+  dns-config:
+  dnssync-state:
   certrenew-state:
   stalwart-data:
   stalwart-config:

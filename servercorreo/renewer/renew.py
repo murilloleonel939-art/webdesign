@@ -108,4 +108,6 @@ while True:
                 handle.write(digest)
     except Exception as error:  # el bucle no debe morir por un fallo puntual
         print("error: %s %s" % (type(error).__name__, error), flush=True)
+    with open("/state/renew.heartbeat", "w", encoding="utf-8") as handle:
+        handle.write(str(int(time.time())))
     time.sleep(CHECK_EVERY)
