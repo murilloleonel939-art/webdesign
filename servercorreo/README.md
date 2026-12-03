@@ -112,11 +112,27 @@ v=DKIM1; k=rsa; p=<publicKey>
 El selector es unico por fecha de creacion. En cada rotacion cambia, y hay que
 publicar el nuevo registro.
 
+## Renovacion automatica del certificado
+
+El servicio `certrenew` (carpeta `renewer/`) corre certbot con reto DNS-01 de
+Cloudflare cada 12 horas. Si el certificado cambia de huella, lo publica en
+Stalwart por su API: crea el objeto `x:Certificate`, lo marca como certificado
+por defecto, recarga los listeners TLS y borra el anterior.
+
+Variables que necesita, definidas en el recurso de Coolify y nunca en el repo:
+
+- `CF_TOKEN`: token de Cloudflare con `Zone.DNS Edit`.
+- `ACME_EMAIL`: contacto para Let's Encrypt.
+- `STALWART_ADMIN`: credencial de administracion (`usuario:secreto`).
+
+Volumenes: `certbot-etc` (para no reemitir en cada arranque, que gastaria el
+limite de Let's Encrypt) y `certrenew-state` (huella del ultimo certificado
+publicado).
+
 ## Pendientes
 
 1. **Backup**: no existe copia automatica del volumen.
-2. **Renovacion del certificado** (caduca 2027-03-03, sin renovacion automatica).
-3. **PTR en OVH**: registrado en el panel, pero los resolvers publicos siguen
+2. **PTR en OVH**: registrado en el panel, los resolvers publicos siguen
    devolviendo `vps-6deac839.vps.ovh.ca`.
-4. **Puerto 587**: publicado sin listener dentro de Stalwart. Usar 465.
-5. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.
+3. **Puerto 587**: publicado sin listener dentro de Stalwart. Usar 465.
+4. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.
