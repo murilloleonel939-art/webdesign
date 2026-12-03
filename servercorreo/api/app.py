@@ -32,7 +32,9 @@ ADMIN = os.environ.get("STALWART_ADMIN", "")
 BASE = (os.environ.get("STALWART_URL", "") or "http://stalwart:8080").rstrip("/")
 CF_BASE = os.environ.get("CF_API_URL", "https://api.cloudflare.com/client/v4")
 MAIL_MX_HOST = os.environ.get("MAIL_MX_HOST", "servercorreo.zottaweb.site")
-USING = ["urn:stalwart:jmap", "urn:ietf:params:jmap:sieve"]
+USING = ["urn:stalwart:jmap"]
+# Los scripts Sieve por cuenta viven en la extension JMAP de Sieve.
+USING_SIEVE = ["urn:ietf:params:jmap:sieve", "urn:ietf:params:jmap:core"]
 
 SIEVE = '''require ["fileinto", "mailbox"];
 
@@ -63,7 +65,7 @@ app = FastAPI(title="Correo Zotta API", version="1.0")
 
 # --- utilidades -------------------------------------------------------------
 
-def auth(autorizacion: str = Header(default="")):
+def auth(autorizacion: str = Header(default="", alias="Authorization")):
     """Comprueba el Bearer con comparacion en tiempo constante."""
     if not API_TOKEN:
         raise HTTPException(500, "API_TOKEN no configurado en el servidor")
@@ -74,8 +76,9 @@ def auth(autorizacion: str = Header(default="")):
         raise HTTPException(403, "Token invalido")
 
 
-def jmap(metodo, argumentos):
-    cuerpo = {"using": USING, "methodCalls": [[metodo, argumentos, "0"]]}
+def jmap(metodo, argumentos, using=None):
+    cuerpo = {"using": using or USING,
+              "methodCalls": [[metodo, argumentos, "0"]]}
     peticion = urllib.request.Request(
         BASE + "/jmap/",
         data=json.dumps(cuerpo).encode(),
@@ -323,17 +326,43 @@ def publicar_cf(token, zona, nombre_dominio, dom_id):
     return resultado, pendientes, fallo_cf
 
 
+def subir_blob(account_id, texto):
+    """Sube el texto del Sieve como blob y devuelve su id.
+
+    La extension JMAP de Sieve no acepta el script en linea: hay que subirlo
+    primero y crear el script con `blobId`.
+    """
+    peticion = urllib.request.Request(
+        BASE + "/jmap/upload/%s/" % account_id,
+        data=texto.encode(),
+        headers={
+            "Authorization": "Basic " + base64.b64encode(ADMIN.encode()).decode(),
+            "Content-Type": "application/octet-stream",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(peticion, timeout=60) as respuesta:
+            return json.loads(respuesta.read().decode() or "{}").get("blobId")
+    except Exception as exc:
+        raise HTTPException(502, "No se pudo subir el Sieve: %s" % exc)
+
+
 def aplicar_sieve(account_id):
     """Deja el Sieve de clasificacion en la cuenta. Idempotente."""
-    existentes = jmap("SieveScript/get", {"accountId": account_id})
+    existentes = jmap("SieveScript/get", {"accountId": account_id},
+                      using=USING_SIEVE)
     for script in existentes.get("list") or []:
         if (script.get("name") or "") == SIEVE_NOMBRE:
             return False
+    blob = subir_blob(account_id, SIEVE)
+    if not blob:
+        return False
     resultado = jmap("SieveScript/set", {
         "accountId": account_id,
-        "create": {"n1": {"name": SIEVE_NOMBRE, "content": SIEVE,
+        "create": {"n1": {"name": SIEVE_NOMBRE, "blobId": blob,
                           "isActive": True}},
-    })
+    }, using=USING_SIEVE)
     return fallo(resultado, "notCreated") is None
 
 
@@ -446,13 +475,15 @@ def crear_cuenta(datos: CuentaIn):
         "@type": "User",
         "name": local,
         "domainId": dominio_id,
-        "emailAddress": datos.correo,
+        # emailAddress NO se envia: lo calcula el servidor a partir de name y
+        # domainId, y mandarlo da "Cannot modify server set property".
         # El nombre visible es el propio correo, no un alias inventado.
         "description": datos.correo,
         "roles": {"@type": "User"},
         "permissions": {"@type": "Inherit"},
-        "credentials": {"0": {"@type": "Password", "credentialId": "a",
-                              "secret": clave}},
+        # Sin credentialId: lo asigna el servidor y enviarlo da
+        # "Cannot modify server set property".
+        "credentials": {"0": {"@type": "Password", "secret": clave}},
     }
     if datos.cuota_mb is not None:
         objeto["quotas"] = {"maxDiskQuota": int(datos.cuota_mb) * 1024 * 1024}
@@ -477,9 +508,9 @@ def modificar_cuenta(correo: str, datos: CuentaPatch):
         else:
             cambios["quotas"] = {"maxDiskQuota": int(datos.cuota_mb) * 1024 * 1024}
     if datos.password is not None:
-        cambios["credentials"] = {"0": {"@type": "Password",
-                                        "credentialId": "a",
-                                        "secret": validar_password(datos.password)}}
+        cambios["credentials"] = {"0": {
+            "@type": "Password",
+            "secret": validar_password(datos.password)}}
     if not cambios:
         raise HTTPException(400, "Nada que cambiar: envia cuota_mb o password")
     resultado = jmap("x:Account/set", {"update": {cuenta["id"]: cambios}})
