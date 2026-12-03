@@ -165,6 +165,37 @@ services:
       - coolify
       - servercorreo
 
+  # Vacia la carpeta de spam de todos los buzones tras N dias. Una vez al dia,
+  # a las 03:00 de Colombia (UTC-5): entra con la credencial de administrador
+  # y opera por JMAP sobre cada cuenta.
+  janitor:
+    build:
+      context: ./janitor
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # usuario:contrasena del administrador. El valor real vive en las
+      # variables del recurso en Coolify, nunca en el repositorio.
+      STALWART_ADMIN: ${STALWART_ADMIN}
+      STALWART_URL: ${STALWART_URL:-http://stalwart:8080}
+      JANITOR_RETENTION_DAYS: ${JANITOR_RETENTION_DAYS:-30}
+      # Hora local de Colombia (UTC-5 fijo).
+      JANITOR_RUN_AT: ${JANITOR_RUN_AT:-03:00}
+    volumes:
+      - janitor-state:/state
+    depends_on:
+      - stalwart
+    networks:
+      - servercorreo
+    healthcheck:
+      # El latido se escribe en cada despertar (cada 10 minutos), aunque solo
+      # se purgue una vez al dia.
+      test: ["CMD-SHELL", "test $(( $(date +%s) - $(stat -c %Y /state/janitor.heartbeat 2>/dev/null || echo 0) )) -lt 1800"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 5m
+
 volumes:
   certbot-etc:
   dns-config:
@@ -173,6 +204,7 @@ volumes:
   stalwart-data:
   stalwart-config:
   webmail-data:
+  janitor-state:
 
 networks:
   coolify:
