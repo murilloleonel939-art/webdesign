@@ -33,6 +33,26 @@ services:
     labels:
       # Sin esto, con dos redes Traefik puede elegir la equivocada.
       traefik.docker.network: coolify
+      # --- CORS de JMAP -------------------------------------------------------
+      # Stalwart responde `access-control-allow-origin: *` y NO manda
+      # `access-control-allow-credentials` (usePermissiveCors=true y no es
+      # configurable), asi que el navegador bloquea la peticion cruzada del
+      # webmail. Traefik reescribe esa cabecera con el origen exacto.
+      traefik.http.middlewares.jmap-cors.headers.accesscontrolalloworiginlist: https://webmail.zottaweb.site
+      traefik.http.middlewares.jmap-cors.headers.accesscontrolallowcredentials: "true"
+      traefik.http.middlewares.jmap-cors.headers.accesscontrolallowheaders: "Authorization,Content-Type,Accept"
+      traefik.http.middlewares.jmap-cors.headers.accesscontrolallowmethods: "POST,GET,OPTIONS"
+      traefik.http.middlewares.jmap-cors.headers.accesscontrolmaxage: "600"
+      traefik.http.middlewares.jmap-cors.headers.addvaryheader: "true"
+      # Router propio para JMAP: el que genera Coolify para admin/JMAP no lleva
+      # este middleware, y priority 300 lo pone por delante del generico.
+      traefik.http.routers.jmap-cors.rule: Host(`servercorreo.zottaweb.site`) && (PathPrefix(`/jmap`) || PathPrefix(`/.well-known/jmap`))
+      traefik.http.routers.jmap-cors.priority: "300"
+      traefik.http.routers.jmap-cors.tls: "true"
+      traefik.http.routers.jmap-cors.tls.certresolver: letsencrypt
+      traefik.http.routers.jmap-cors.middlewares: jmap-cors
+      traefik.http.routers.jmap-cors.service: stalwart-jmap
+      traefik.http.services.stalwart-jmap.loadbalancer.server.port: "8080"
     ports:
       - "25:25" # SMTP entrante (MX)
       - "465:465" # SMTPS
