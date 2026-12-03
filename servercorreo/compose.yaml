@@ -117,6 +117,15 @@ services:
     restart: unless-stopped
     labels:
       traefik.docker.network: coolify
+      # Mismo origen para el webmail: el navegador llama a SU dominio y Traefik
+      # reenvia /jmap y /.well-known/jmap al contenedor de Stalwart. Asi no hay
+      # peticion cruzada y no depende de que Stalwart emita CORS.
+      traefik.http.routers.webmail-jmap.rule: Host(`webmail.zottaweb.site`) && (PathPrefix(`/jmap`) || PathPrefix(`/.well-known/jmap`))
+      traefik.http.routers.webmail-jmap.priority: "200"
+      traefik.http.routers.webmail-jmap.tls: "true"
+      traefik.http.routers.webmail-jmap.tls.certresolver: letsencrypt
+      traefik.http.routers.webmail-jmap.service: webmail-jmap
+      traefik.http.services.webmail-jmap.loadbalancer.server.url: http://stalwart:8080
     environment:
       # Bulwark habla JMAP, no IMAP: apunta al Stalwart de arriba.
       JMAP_SERVER_URL: ${JMAP_SERVER_URL:-https://servercorreo.zottaweb.site}
