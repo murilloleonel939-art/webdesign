@@ -89,13 +89,34 @@ hoy nadie lo renueva. Opciones, en orden de preferencia:
 2. Un servicio con certbot en el propio compose que renueve y publique el
    certificado nuevo por la API de Stalwart.
 
+## DKIM: donde esta y como se publica
+
+Las claves NO estan en el objeto del dominio. Viven en el objeto JMAP
+`x:DkimSignature`, y hay una por algoritmo y dominio (`domainId`):
+
+- `v1-rsa-20261203._domainkey.zottaweb.site`
+- `v1-ed25519-20261203._domainkey.zottaweb.site`
+
+Se consultan asi (Basic auth con la credencial de administracion):
+
+```json
+{"using":["urn:ietf:params:jmap:core"],"methodCalls":[["x:DkimSignature/get",{},"0"]]}
+```
+
+El campo `publicKey` es la clave publica en base64 lista para el registro:
+
+```
+v=DKIM1; k=rsa; p=<publicKey>
+```
+
+El selector es unico por fecha de creacion. En cada rotacion cambia, y hay que
+publicar el nuevo registro.
+
 ## Pendientes
 
-1. **Backup**: no existe copia automática del volumen.
-2. **Renovación del certificado** (ver arriba).
-3. **DKIM sin publicar**: Stalwart lo genera, pero no hay endpoint que exponga
-   la clave pública; hay que copiarla del panel.
-4. **PTR en OVH**: el panel lo muestra, el reverse público aún devuelve
-   `vps-6deac839.vps.ovh.ca`.
-5. **Puerto 587**: publicado pero sin listener dentro de Stalwart. Usar 465.
-6. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.
+1. **Backup**: no existe copia automatica del volumen.
+2. **Renovacion del certificado** (caduca 2027-03-03, sin renovacion automatica).
+3. **PTR en OVH**: registrado en el panel, pero los resolvers publicos siguen
+   devolviendo `vps-6deac839.vps.ovh.ca`.
+4. **Puerto 587**: publicado sin listener dentro de Stalwart. Usar 465.
+5. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.
