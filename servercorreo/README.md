@@ -74,15 +74,28 @@ Los volúmenes son nombrados y sobreviven a los redespliegues: un despliegue
 recrea contenedores, no volúmenes. No hay un volumen por dominio; todos los
 dominios comparten `stalwart-data`.
 
-## Pendientes (ordenados por riesgo)
+## Estado del certificado
 
-1. **Backup.** No existe copia automática. Si el volumen se pierde, se pierde el
-   correo entero. Pendiente por decisión del operador.
-2. **Certificado real en los puertos de correo.** `465` responde con un
-   certificado autofirmado (355 bytes). Stalwart debe obtener uno por ACME
-   DNS-01 con Cloudflare, o importar el que ya tiene Traefik.
-3. **DKIM.** Generado pero sin publicar en Cloudflare.
-4. **PTR en OVH.** Debe apuntar a `servercorreo.zottaweb.site`.
-5. **`delete_unused_volumes`** sigue activo en el servidor de Coolify, con
-   limpieza diaria a las 00:00. Mientras un contenedor referencie el volumen, el
-   prune no lo toca; el riesgo existe si el volumen queda huérfano.
+Los puertos de correo presentan hoy un certificado de Let's Encrypt para
+`servercorreo.zottaweb.site` (válido hasta 2027-03-03), importado en Stalwart por
+su API como certificado por defecto. La emisión se hizo con certbot y el reto
+DNS-01 de Cloudflare.
+
+**No hay renovación automática.** El certificado caduca el 3 de marzo de 2027 y
+hoy nadie lo renueva. Opciones, en orden de preferencia:
+
+1. Configurar el proveedor ACME en el panel de Stalwart (el campo `contact` de
+   la API rechaza el formato que probé: seis variantes, todas inválidas).
+2. Un servicio con certbot en el propio compose que renueve y publique el
+   certificado nuevo por la API de Stalwart.
+
+## Pendientes
+
+1. **Backup**: no existe copia automática del volumen.
+2. **Renovación del certificado** (ver arriba).
+3. **DKIM sin publicar**: Stalwart lo genera, pero no hay endpoint que exponga
+   la clave pública; hay que copiarla del panel.
+4. **PTR en OVH**: el panel lo muestra, el reverse público aún devuelve
+   `vps-6deac839.vps.ovh.ca`.
+5. **Puerto 587**: publicado pero sin listener dentro de Stalwart. Usar 465.
+6. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.
