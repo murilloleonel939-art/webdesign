@@ -40,7 +40,7 @@ services:
       # webmail. Traefik reescribe esa cabecera con el origen exacto.
       traefik.http.middlewares.jmap-cors.headers.accesscontrolalloworiginlist: https://webmail.zottaweb.site
       traefik.http.middlewares.jmap-cors.headers.accesscontrolallowcredentials: "true"
-      traefik.http.middlewares.jmap-cors.headers.accesscontrolallowheaders: "Authorization,Content-Type,Accept"
+      traefik.http.middlewares.jmap-cors.headers.accesscontrolallowheaders: "Authorization,Content-Type,Accept,X-Requested-With,Cache-Control"
       traefik.http.middlewares.jmap-cors.headers.accesscontrolallowmethods: "POST,GET,OPTIONS"
       traefik.http.middlewares.jmap-cors.headers.accesscontrolmaxage: "600"
       traefik.http.middlewares.jmap-cors.headers.addvaryheader: "true"
