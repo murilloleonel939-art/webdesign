@@ -191,8 +191,10 @@ reconecta y sigue.
 4. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.
 5. **Credenciales de administracion**: se han usado en claro durante la puesta
    en marcha. Conviene rotarlas (`STALWART_ADMIN`, `API_TOKEN`, `CF_TOKEN`).
-6. **2 copias sobrantes en INBOX** de `alejandro@zottapublicidad.com` tras la
-   migracion de Zoho. Son duplicados identicos, no falta contenido.
+6. ~~2 copias sobrantes en INBOX~~ — resuelto: eran dos mensajes duplicados
+   (`PSE - Transaccion Aprobada` y `Rapicredit - Su pago`) que dejaron las
+   tandas cortadas de la migracion. El INBOX de
+   `alejandro@zottapublicidad.com` quedo sin duplicados.
 7. **`sieve-sync`**: escrito y sin subir. Con la API aplicando el Sieve al
    crear la cuenta, el barrido periodico pasa a ser red de seguridad, no la
    via principal.
