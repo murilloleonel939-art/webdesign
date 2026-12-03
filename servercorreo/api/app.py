@@ -1,0 +1,354 @@
+"""API de gestion del correo para la plataforma.
+
+Crea dominios, cuentas con su cuota, alias y deja cada cuenta con el Sieve que
+ordena Notification/NewsLetter desde el primer segundo.
+
+Solo se usa por la red interna de Coolify: la plataforma la llama por nombre
+(http://correo-api:8000) y no hay ruta publica ni etiquetas de Traefik.
+
+Variables:
+    API_TOKEN        token que debe llegar en `Authorization: Bearer`
+    STALWART_ADMIN   usuario:contrasena del administrador del correo
+    STALWART_URL     base de la API de Stalwart (def http://stalwart:8080)
+"""
+
+import base64
+import hmac
+import json
+import os
+import urllib.error
+import urllib.request
+
+from fastapi import Depends, FastAPI, Header, HTTPException
+from pydantic import BaseModel
+
+API_TOKEN = os.environ.get("API_TOKEN", "")
+ADMIN = os.environ.get("STALWART_ADMIN", "")
+BASE = (os.environ.get("STALWART_URL", "") or "http://stalwart:8080").rstrip("/")
+USING = ["urn:stalwart:jmap", "urn:ietf:params:jmap:sieve"]
+
+SIEVE = '''require ["fileinto", "mailbox"];
+
+# 1) Notificaciones (primero)
+if anyof (
+    header :contains "Auto-Submitted" ["auto-generated", "auto-replied"],
+    address :localpart :matches "From" ["no-reply*", "noreply*", "donotreply*", "do-not-reply*", "notification*", "notifications*", "alert*"]
+) {
+    fileinto :create "Notification";
+    stop;
+}
+
+# 2) Promociones (despues)
+if anyof (
+    exists "List-Unsubscribe",
+    header :contains "Precedence" "bulk"
+) {
+    fileinto :create "NewsLetter";
+    stop;
+}
+'''
+
+SIEVE_NOMBRE = "Clasificar Notificaciones y NewsLetter"
+SIEVE_MARCA = 'fileinto :create "Notification"'
+
+app = FastAPI(title="Correo Zotta API", version="1.0")
+
+
+# --- utilidades -------------------------------------------------------------
+
+def auth(autorizacion: str = Header(default="")):
+    """Comprueba el Bearer con comparacion en tiempo constante."""
+    if not API_TOKEN:
+        raise HTTPException(500, "API_TOKEN no configurado en el servidor")
+    prefijo = "Bearer "
+    if not autorizacion.startswith(prefijo):
+        raise HTTPException(401, "Falta el token Bearer")
+    if not hmac.compare_digest(autorizacion[len(prefijo):].strip(), API_TOKEN):
+        raise HTTPException(403, "Token invalido")
+
+
+def jmap(metodo, argumentos):
+    cuerpo = {"using": USING, "methodCalls": [[metodo, argumentos, "0"]]}
+    peticion = urllib.request.Request(
+        BASE + "/jmap/",
+        data=json.dumps(cuerpo).encode(),
+        headers={
+            "Authorization": "Basic " + base64.b64encode(ADMIN.encode()).decode(),
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(peticion, timeout=60) as respuesta:
+            datos = json.loads(respuesta.read().decode() or "{}")
+    except urllib.error.HTTPError as exc:
+        raise HTTPException(502, "Stalwart respondio %s" % exc.code)
+    except Exception as exc:
+        raise HTTPException(502, "No se pudo hablar con Stalwart: %s" % exc)
+    for nombre, resultado, _ in datos.get("methodResponses") or []:
+        if nombre == "error":
+            detalle = resultado.get("description") or resultado.get("type")
+            raise HTTPException(400, "Stalwart: %s" % detalle)
+        if nombre == metodo:
+            return resultado
+    raise HTTPException(502, "Respuesta inesperada de Stalwart")
+
+
+def fallo(resultado, clave):
+    """Mensaje de error de un create/update de Stalwart, si lo hubo."""
+    detalle = (resultado.get(clave) or {})
+    for _k, valor in detalle.items():
+        return "%s: %s" % (valor.get("type") or "error",
+                           valor.get("description") or "")
+    return None
+
+
+def dominios():
+    return {d.get("name"): d.get("id")
+            for d in jmap("x:Domain/get", {}).get("list") or []}
+
+
+def cuentas():
+    return {c.get("emailAddress"): c
+            for c in jmap("x:Account/get", {}).get("list") or []}
+
+
+def fallo_credencial(error):
+    """Convierte el error de Stalwart en una respuesta util para el cliente.
+
+    Si el rechazo es por la contrasena, se devuelve el mensaje literal y el
+    campo culpable, para que la interfaz se la vuelva a pedir al usuario en
+    lugar de mostrar un error generico.
+    """
+    texto = (error or "").lower()
+    if "password" in texto or "weak" in texto or "common" in texto:
+        return HTTPException(400, detail={
+            "error": error,
+            "campo": "password",
+            "accion": "vuelve_a_pedir_la_contrasena",
+        })
+    return HTTPException(400, detail={"error": error})
+
+
+def exigir_dominio(nombre):
+    identificador = dominios().get(nombre)
+    if not identificador:
+        raise HTTPException(404, "El dominio %s no existe" % nombre)
+    return identificador
+
+
+def exigir_cuenta(correo):
+    cuenta = cuentas().get(correo)
+    if not cuenta:
+        raise HTTPException(404, "La cuenta %s no existe" % correo)
+    return cuenta
+
+
+def aplicar_sieve(account_id):
+    """Deja el Sieve de clasificacion en la cuenta. Idempotente."""
+    existentes = jmap("SieveScript/get", {"accountId": account_id})
+    for script in existentes.get("list") or []:
+        if (script.get("name") or "") == SIEVE_NOMBRE:
+            return False
+    resultado = jmap("SieveScript/set", {
+        "accountId": account_id,
+        "create": {"n1": {"name": SIEVE_NOMBRE, "content": SIEVE,
+                          "isActive": True}},
+    })
+    return fallo(resultado, "notCreated") is None
+
+
+# --- modelos ----------------------------------------------------------------
+
+class DominioIn(BaseModel):
+    nombre: str
+
+
+class CuentaIn(BaseModel):
+    correo: str
+    # La contrasena la elige siempre quien llama: la API no inventa claves.
+    password: str
+    cuota_mb: int | None = None
+
+
+class CuentaPatch(BaseModel):
+    cuota_mb: int | None = None
+    password: str | None = None
+
+
+class AliasIn(BaseModel):
+    alias: str
+    destino: str
+
+
+# --- dominios ---------------------------------------------------------------
+
+@app.post("/v1/dominios", dependencies=[Depends(auth)])
+def crear_dominio(datos: DominioIn):
+    if datos.nombre in dominios():
+        raise HTTPException(409, "El dominio ya existe")
+    resultado = jmap("x:Domain/set", {"create": {"d1": {
+        "name": datos.nombre,
+        "enable": True,
+        "dkimManagement": {"@type": "Automatic"},
+        "dnsManagement": {"@type": "Manual"},
+        "certificateManagement": {"@type": "Manual"},
+    }}})
+    error = fallo(resultado, "notCreated")
+    if error:
+        raise HTTPException(400, error)
+    creado = (resultado.get("created") or {}).get("d1") or {}
+    return {"dominio": datos.nombre, "id": creado.get("id"),
+            "dkim": "automatico"}
+
+
+@app.delete("/v1/dominios/{nombre}", dependencies=[Depends(auth)])
+def borrar_dominio(nombre: str):
+    identificador = exigir_dominio(nombre)
+    resultado = jmap("x:Domain/set", {"destroy": [identificador]})
+    error = fallo(resultado, "notDestroyed")
+    if error:
+        raise HTTPException(400, error)
+    return {"dominio": nombre, "eliminado": True}
+
+
+# --- cuentas ----------------------------------------------------------------
+
+@app.post("/v1/cuentas", dependencies=[Depends(auth)])
+def crear_cuenta(datos: CuentaIn):
+    if "@" not in datos.correo:
+        raise HTTPException(400, "El correo debe ser usuario@dominio")
+    local, _, dominio = datos.correo.partition("@")
+    dominio_id = exigir_dominio(dominio)
+    if datos.correo in cuentas():
+        raise HTTPException(409, "La cuenta ya existe")
+    clave = datos.password
+    objeto = {
+        "@type": "User",
+        "name": local,
+        "domainId": dominio_id,
+        "emailAddress": datos.correo,
+        # El nombre visible es el propio correo, no un alias inventado.
+        "description": datos.correo,
+        "roles": {"@type": "User"},
+        "permissions": {"@type": "Inherit"},
+        "credentials": {"0": {"@type": "Password", "credentialId": "a",
+                              "secret": clave}},
+    }
+    if datos.cuota_mb is not None:
+        objeto["quotas"] = {"maxDiskQuota": int(datos.cuota_mb) * 1024 * 1024}
+    resultado = jmap("x:Account/set", {"create": {"a1": objeto}})
+    error = fallo(resultado, "notCreated")
+    if error:
+        raise fallo_credencial(error)
+    creada = (resultado.get("created") or {}).get("a1") or {}
+    identificador = creada.get("id")
+    sieve = aplicar_sieve(identificador) if identificador else False
+    return {"cuenta": datos.correo, "id": identificador,
+            "cuota_mb": datos.cuota_mb, "sieve_aplicado": sieve}
+
+
+@app.patch("/v1/cuentas/{correo}", dependencies=[Depends(auth)])
+def modificar_cuenta(correo: str, datos: CuentaPatch):
+    cuenta = exigir_cuenta(correo)
+    cambios = {}
+    if datos.cuota_mb is not None:
+        if datos.cuota_mb <= 0:
+            cambios["quotas"] = {}
+        else:
+            cambios["quotas"] = {"maxDiskQuota": int(datos.cuota_mb) * 1024 * 1024}
+    if datos.password:
+        cambios["credentials"] = {"0": {"@type": "Password",
+                                        "credentialId": "a",
+                                        "secret": datos.password}}
+    if not cambios:
+        raise HTTPException(400, "Nada que cambiar: envia cuota_mb o password")
+    resultado = jmap("x:Account/set", {"update": {cuenta["id"]: cambios}})
+    error = fallo(resultado, "notUpdated")
+    if error:
+        raise fallo_credencial(error)
+    return {"cuenta": correo, "actualizado": True}
+
+
+@app.delete("/v1/cuentas/{correo}", dependencies=[Depends(auth)])
+def borrar_cuenta(correo: str):
+    cuenta = exigir_cuenta(correo)
+    resultado = jmap("x:Account/set", {"destroy": [cuenta["id"]]})
+    error = fallo(resultado, "notDestroyed")
+    if error:
+        raise HTTPException(400, error)
+    return {"cuenta": correo, "eliminada": True}
+
+
+@app.get("/v1/cuentas", dependencies=[Depends(auth)])
+def listar_cuentas(dominio: str | None = None):
+    salida = []
+    for correo, cuenta in cuentas().items():
+        if dominio and not correo.endswith("@" + dominio):
+            continue
+        cuota = (cuenta.get("quotas") or {}).get("maxDiskQuota")
+        salida.append({
+            "correo": correo,
+            "id": cuenta.get("id"),
+            "cuota_mb": int(cuota / 1024 / 1024) if cuota else None,
+            "uso_mb": int((cuenta.get("usedDiskQuota") or 0) / 1024 / 1024),
+            "rol": (cuenta.get("roles") or {}).get("@type"),
+        })
+    return {"total": len(salida), "cuentas": salida}
+
+
+# --- alias ------------------------------------------------------------------
+
+@app.post("/v1/alias", dependencies=[Depends(auth)])
+def crear_alias(datos: AliasIn):
+    if "@" not in datos.alias:
+        raise HTTPException(400, "El alias debe ser usuario@dominio")
+    local, _, dominio = datos.alias.partition("@")
+    dominio_id = exigir_dominio(dominio)
+    cuenta = exigir_cuenta(datos.destino)
+    actuales = dict(cuenta.get("aliases") or {})
+    for alias in actuales.values():
+        if (alias.get("name") == local
+                and alias.get("domainId") == dominio_id):
+            raise HTTPException(409, "El alias ya existe en esa cuenta")
+    actuales[str(len(actuales))] = {
+        "enable": True, "name": local, "domainId": dominio_id,
+        "description": None,
+    }
+    resultado = jmap("x:Account/set",
+                     {"update": {cuenta["id"]: {"aliases": actuales}}})
+    error = fallo(resultado, "notUpdated")
+    if error:
+        raise HTTPException(400, error)
+    return {"alias": datos.alias, "destino": datos.destino}
+
+
+@app.delete("/v1/alias/{alias}", dependencies=[Depends(auth)])
+def borrar_alias(alias: str):
+    if "@" not in alias:
+        raise HTTPException(400, "El alias debe ser usuario@dominio")
+    local, _, dominio = alias.partition("@")
+    mapa = dominios()
+    dominio_id = mapa.get(dominio)
+    if not dominio_id:
+        raise HTTPException(404, "El dominio %s no existe" % dominio)
+    for correo, cuenta in cuentas().items():
+        actuales = dict(cuenta.get("aliases") or {})
+        for clave, valor in list(actuales.items()):
+            if (valor.get("name") == local
+                    and valor.get("domainId") == dominio_id):
+                del actuales[clave]
+                resultado = jmap("x:Account/set",
+                                 {"update": {cuenta["id"]: {"aliases": actuales}}})
+                error = fallo(resultado, "notUpdated")
+                if error:
+                    raise HTTPException(400, error)
+                return {"alias": alias, "quitado_de": correo}
+    raise HTTPException(404, "El alias no existe")
+
+
+@app.get("/v1/salud")
+def salud():
+    """Sin token: solo dice si el proceso vive. No expone datos."""
+    return {"ok": True}

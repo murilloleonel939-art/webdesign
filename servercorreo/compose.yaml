@@ -216,6 +216,28 @@ services:
     networks:
       - servercorreo
 
+  # API de gestion para la plataforma: dominios, cuentas con su cuota, alias y
+  # el Sieve de las dos carpetas al crear la cuenta.
+  # A PROPOSITO sin etiquetas de Traefik y sin SERVICE_FQDN: no debe tener URL
+  # publica. Solo se llega a ella por la red `coolify`, desde la plataforma.
+  correo-api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # Token que la plataforma manda en Authorization: Bearer.
+      API_TOKEN: ${API_TOKEN}
+      STALWART_ADMIN: ${STALWART_ADMIN}
+      STALWART_URL: ${STALWART_URL:-http://stalwart:8080}
+    expose:
+      - "8000"
+    depends_on:
+      - stalwart
+    networks:
+      - coolify
+      - servercorreo
+
 volumes:
   certbot-etc:
   dns-config:
