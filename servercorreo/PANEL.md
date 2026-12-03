@@ -1,5 +1,13 @@
 # servercorreo — guía para quien construya el panel
 
+## Atajo: ya existe una API interna
+
+Antes de hablar JMAP a mano, mira `servercorreo/API.md`. El servicio
+`correo-api` ya hace dominios, cuentas con cuota, alias y las dos carpetas, y
+se llama por la red interna: `http://correo-api:8000` con
+`Authorization: Bearer <API_TOKEN>`. Esta guía queda como referencia de lo que
+hay debajo, y para lo que la API aun no cubre.
+
 Todo lo que hay que saber para manejar el correo desde la plataforma, sin
 volver a deducir nada de lo que aquí costó averiguar.
 

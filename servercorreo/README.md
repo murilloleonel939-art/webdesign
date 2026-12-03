@@ -139,6 +139,49 @@ Un redespliegue real del recurso recreó los contenedores y:
 
 Esa es la prueba que vale: mientras los contenedores se reemplazan, los datos no.
 
+## Servicios del stack
+
+Ademas de `stalwart` y `webmail`:
+
+| Servicio | Para que |
+|---|---|
+| `stalwart-permissions` | deja los volumenes escribibles al arrancar |
+| `certrenew` | certificado con certbot DNS-01 y lo publica en Stalwart |
+| `dnssync` | asegura MX, SPF, DMARC y DKIM de los dominios de `/config/domains.json` |
+| `janitor` | vacia la carpeta de spam de todas las cuentas una vez al dia a las 03:00 de Colombia |
+| `migrate` | migracion IMAP→IMAP. Perfil `migrate`: no arranca con el stack |
+| `correo-api` | API interna para la plataforma. Ver `API.md` |
+
+El `janitor` recorre las cuentas con la credencial de administrador y localiza
+la carpeta por su **rol** (`junk`), no por el nombre, asi que funciona igual con
+`Junk`, `Spam` o `Correo no deseado`. Se puede relanzar sin miedo.
+
+## Migracion de un buzon externo
+
+`servercorreo/migrate/migrate.py`, sin dependencias. Un fichero JSON dice origen,
+destino y que excluir; los presets resuelven el servidor (`zoho`, `gmail`,
+`otro`). Conserva carpetas, fechas internas y marcas, y **no duplica** si se
+relanza: compara por huella de cabeceras y por conteo, no solo por
+`Message-ID`.
+
+Cuatro cosas que costaron sangre y estan resueltas en el codigo:
+
+1. **La huella debe calcularse igual a los dos lados.** Si una parte usa el
+   bloque de cabeceras crudo y otra lo reconstruye con el parser, nunca
+   coinciden y se copia todo otra vez.
+2. **`Message-ID` no basta**: muchos avisos automaticos no lo llevan. Hace falta
+   comparar por conteo, o dos mensajes distintos se toman por el mismo.
+3. **`APPEND` de Python**: la fecha se pasa como marca de tiempo, no como texto
+   formateado, y el nombre de carpeta con espacios va **entre comillas**, o el
+   servidor responde `Failed to parse received time`.
+4. **Carpetas con rol**: `Enviado` se mapea a `Sent Items`, `Borrador` a
+   `Drafts`. Sin eso el correo enviado queda partido en dos carpetas.
+
+Para Zoho hace falta una **contrasena de aplicacion** (la del buzon da
+`AUTHENTICATIONFAILED` aunque IMAP este activado), y conviene ir con calma:
+Zoho corta la conexion si se piden miles de mensajes de golpe, asi que el script
+reconecta y sigue.
+
 ## Pendientes
 
 1. **Backup**: no existe copia automatica del volumen.
@@ -146,3 +189,10 @@ Esa es la prueba que vale: mientras los contenedores se reemplazan, los datos no
    devolviendo `vps-6deac839.vps.ovh.ca`.
 3. **Puerto 587**: eliminado a propósito, no publicado. Usar 465.
 4. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.
+5. **Credenciales de administracion**: se han usado en claro durante la puesta
+   en marcha. Conviene rotarlas (`STALWART_ADMIN`, `API_TOKEN`, `CF_TOKEN`).
+6. **2 copias sobrantes en INBOX** de `alejandro@zottapublicidad.com` tras la
+   migracion de Zoho. Son duplicados identicos, no falta contenido.
+7. **`sieve-sync`**: escrito y sin subir. Con la API aplicando el Sieve al
+   crear la cuenta, el barrido periodico pasa a ser red de seguridad, no la
+   via principal.
