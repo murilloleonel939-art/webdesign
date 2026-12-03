@@ -129,6 +129,15 @@ Volumenes: `certbot-etc` (para no reemitir en cada arranque, que gastaria el
 limite de Let's Encrypt) y `certrenew-state` (huella del ultimo certificado
 publicado).
 
+## Verificado en produccion
+
+Un redespliegue real del recurso recreó los contenedores y:
+
+- los correos siguieron en `stalwart-data`;
+- el webmail conservó su configuracion en `webmail-data` y siguió funcionando.
+
+Esa es la prueba que vale: mientras los contenedores se reemplazan, los datos no.
+
 ## Pendientes
 
 1. **Backup**: no existe copia automatica del volumen.
