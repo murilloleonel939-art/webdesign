@@ -59,6 +59,26 @@ services:
       - coolify
       - servercorreo
 
+  # Renueva el certificado de correo con certbot (DNS-01 de Cloudflare) y lo
+  # publica en Stalwart por su API. Evita depender de que alguien lo haga a mano.
+  certrenew:
+    build:
+      context: ./renewer
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      CF_TOKEN: ${CF_TOKEN}
+      ACME_EMAIL: ${ACME_EMAIL:-postmaster@zottaweb.site}
+      MAIL_HOST: ${MAIL_HOSTNAME:-servercorreo.zottaweb.site}
+      STALWART_ADMIN: ${STALWART_ADMIN}
+    volumes:
+      - certbot-etc:/etc/letsencrypt
+      - certrenew-state:/state
+    depends_on:
+      - stalwart
+    networks:
+      - servercorreo
+
   webmail:
     image: ghcr.io/bulwarkmail/webmail:latest
     restart: unless-stopped
@@ -82,6 +102,8 @@ services:
       - servercorreo
 
 volumes:
+  certbot-etc:
+  certrenew-state:
   stalwart-data:
   stalwart-config:
   webmail-data:
