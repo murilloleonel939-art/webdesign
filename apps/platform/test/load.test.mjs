@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
+import { cerrarServidor } from "./server-close-util.mjs";
 import { createApp } from "../dist/server.js";
 import { renderPage } from "@webdesign/renderer";
 import { SAMPLE, resolveAsset } from "@webdesign/quality/test/fixtures.mjs";
@@ -64,7 +64,7 @@ test("el servidor aguanta carga concurrente sin errores", async () => {
     assert.equal(health.failures, 0, JSON.stringify(health));
     assert.ok(health.p95 < P95_BUDGET_MS, `p95 ${health.p95} ms supera ${P95_BUDGET_MS} ms`);
   } finally {
-    await new Promise((r) => server.close(r));
+    await cerrarServidor(server);
   }
 });
 

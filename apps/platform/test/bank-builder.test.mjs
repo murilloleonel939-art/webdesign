@@ -26,6 +26,7 @@ import {
   startBankBuild,
 } from "../dist/bank-builder.js";
 import { filterPhoto } from "../dist/photo-filter.js";
+import { cerrarServidor } from "./server-close-util.mjs";
 
 // `searchUnsplash` exige la clave para hacer algo; el valor no es real y no sale
 // de este proceso.
@@ -630,7 +631,9 @@ test("12. un manifiesto corrupto no tumba el servidor: GET /api/operator/bank da
     const health = await fetch(`${base}/healthz`);
     assert.equal(health.status, 200);
   } finally {
-    server?.close();
+    if (server) {
+      await cerrarServidor(server);
+    }
     if (previo === undefined) delete process.env.PHOTO_BANK_ROOT;
     else process.env.PHOTO_BANK_ROOT = previo;
   }

@@ -10,6 +10,7 @@ import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createApp } from "../dist/server.js";
+import { cerrarServidor } from "./server-close-util.mjs";
 
 const USER_ID = "22222222-2222-4222-8222-222222222222";
 const TOKEN = "token-de-prueba";
@@ -40,7 +41,7 @@ async function withServer(role, fn) {
   try {
     return await fn(`http://127.0.0.1:${port}`);
   } finally {
-    s.close();
+    await cerrarServidor(s);
   }
 }
 

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { migrate, ensureTestDatabase } from "@webdesign/db";
 import { createApp } from "../dist/server.js";
+import { cerrarServidor } from "./server-close-util.mjs";
 
 // Aceptacion de la Fase 1 (spec 12): crear, editar, previsualizar, publicar y
 // revertir. Todo por HTTP, con sesion real y RLS activo.
@@ -58,6 +59,15 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     const url = await ensureTestDatabase(admin, process.env.DB_TEST_URL, "platform");
     await admin.end();
     pool = new pg.Pool({ connectionString: url });
+    // El pool vive en otra tabla que este `DROP` no toca: `migrate` solo aplica
+    // las migraciones de `schema_migrations`, asi que 0010 no vuelve a correr y
+    // `used` sigue sumando corrida tras corrida hasta vaciar la zona (180) y
+    // publicar se queda sin hostname. `domains` tampoco se dropea aqui y sus
+    // filas `kind='pool'` se acumulaban corrida tras corrida: tambien son una
+    // bomba de reloj para `used < capacity` (hosting.ts). Se borran primero y
+    // despues se recalcula `used` desde lo que queda, asi que `used` vuelve a 0.
+    await pool.query("DELETE FROM domains WHERE kind = 'pool'");
+    await pool.query("UPDATE site_domain_pool SET used = (SELECT count(*) FROM domains WHERE kind = 'pool' AND status <> 'removed')");
     for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "schema_migrations"]) {
       await pool.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
     }
@@ -72,7 +82,12 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     port = server.address().port;
   });
   after(async () => {
-    server?.close();
+    // `close()` solo impide conexiones nuevas: las keep-alive que dejo `call`
+    // mantienen el proceso vivo y el runner no termina. Se cortan primero y
+    // se espera al cierre real.
+    if (server) {
+      await cerrarServidor(server);
+    }
     await appPool?.end();
     await pool?.end();
     if (sitesRoot) rmSync(sitesRoot, { recursive: true, force: true });

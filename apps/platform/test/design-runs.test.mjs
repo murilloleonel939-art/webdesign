@@ -4,6 +4,7 @@ import http from "node:http";
 import { createHash } from "node:crypto";
 import { createApp } from "../dist/server.js";
 import { FAST_BUDGET, designAgent } from "@webdesign/agent-design";
+import { cerrarServidor } from "./server-close-util.mjs";
 
 // Ruta de diseño con IA (spec 9.1, punto A del encargo).
 //
@@ -109,7 +110,7 @@ const withServer = async (poolOpts, fn) => {
   try {
     await fn({ port, fake });
   } finally {
-    server.close();
+    await cerrarServidor(server);
   }
 };
 
@@ -671,7 +672,7 @@ test("P23 mismo usuario en sitios distintos: la cuota se evalua de una en una", 
       assert.ok(fake.stats.lockKeys.includes(`design-run:user:${USER}`));
       assert.equal(fake.stats.lockKeys.filter((k) => k.startsWith("design-run:user:")).length, 2);
     } finally {
-      server.close();
+      await cerrarServidor(server);
     }
   } finally {
     if (process.env.REDIS_URL !== undefined) delete process.env.REDIS_URL;
@@ -701,7 +702,7 @@ test("P24 dos usuarios distintos no se bloquean entre si", async () => {
       assert.ok(fake.stats.lockKeys.includes(`design-run:user:${A}`));
       assert.ok(fake.stats.lockKeys.includes(`design-run:user:${B}`));
     } finally {
-      server.close();
+      await cerrarServidor(server);
     }
   } finally {
     if (process.env.REDIS_URL !== undefined) delete process.env.REDIS_URL;

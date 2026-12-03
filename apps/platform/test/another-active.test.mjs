@@ -7,6 +7,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { migrate, ensureTestDatabase } from "@webdesign/db";
 import { createApp } from "../dist/server.js";
+import { cerrarServidor } from "./server-close-util.mjs";
 
 // Spec 1.15: un solo sitio publicado por cuenta. Cuando el dueno ya tenia uno
 // `active` y publicaba otro, el UPDATE chocaba con el indice parcial
@@ -90,7 +91,9 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
   });
 
   after(async () => {
-    server?.close();
+    if (server) {
+      await cerrarServidor(server);
+    }
     await appPool?.end();
     await pool?.end();
     if (sitesRoot) rmSync(sitesRoot, { recursive: true, force: true });

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../dist/server.js";
+import { cerrarServidor } from "./server-close-util.mjs";
 
 test("healthz responds ok", async () => {
   const server = createApp().listen(0);
@@ -10,6 +11,6 @@ test("healthz responds ok", async () => {
     assert.equal(r.status, 200);
     assert.deepEqual(await r.json(), { status: "ok" });
   } finally {
-    server.close();
+    await cerrarServidor(server);
   }
 });

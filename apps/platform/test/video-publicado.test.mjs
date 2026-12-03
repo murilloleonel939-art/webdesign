@@ -7,6 +7,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { migrate, ensureTestDatabase } from "@webdesign/db";
 import { createApp } from "../dist/server.js";
+import { cerrarServidor } from "./server-close-util.mjs";
 
 // T-043a — DEUDA DE PRUEBA REAL: UN SITIO PUBLICADO CON VÍDEO, DE PUNTA A PUNTA.
 //
@@ -209,6 +210,15 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     const url = await ensureTestDatabase(admin, process.env.DB_TEST_URL, "platform");
     await admin.end();
     pool = new pg.Pool({ connectionString: url });
+    // El pool vive en otra tabla que este `DROP` no toca: `migrate` solo aplica
+    // las migraciones de `schema_migrations`, asi que 0010 no vuelve a correr y
+    // `used` sigue sumando corrida tras corrida hasta vaciar la zona (180) y
+    // publicar se queda sin hostname. `domains` tampoco se dropea aqui y sus
+    // filas `kind='pool'` se acumulaban corrida tras corrida: tambien son una
+    // bomba de reloj para `used < capacity` (hosting.ts). Se borran primero y
+    // despues se recalcula `used` desde lo que queda, asi que `used` vuelve a 0.
+    await pool.query("DELETE FROM domains WHERE kind = 'pool'");
+    await pool.query("UPDATE site_domain_pool SET used = (SELECT count(*) FROM domains WHERE kind = 'pool' AND status <> 'removed')");
     for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "schema_migrations"]) {
       await pool.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
     }
@@ -227,7 +237,9 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
   });
 
   after(async () => {
-    server?.close();
+    if (server) {
+      await cerrarServidor(server);
+    }
     await appPool?.end();
     // Rol del CLÚSTER, no de la base: `DB_TEST_CONFIRM` protege la base de
     // pruebas, no el clúster, así que dejarlo con contraseña pondría también

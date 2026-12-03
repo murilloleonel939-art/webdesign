@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { createApp } from "../dist/server.js";
 import { signPreviewLink } from "@webdesign/preview";
+import { cerrarServidor } from "./server-close-util.mjs";
 
 // Aceptacion de la Fase 1 (spec 5.5): aislamiento de origen contra *.preview.localhost,
 // sin Cloudflare, sin DNS real y sin la Fase 2.
@@ -21,7 +22,11 @@ before(async () => {
   base = `http://127.0.0.1:${port}`;
   previewBase = `http://127.0.0.1:${port}`;
 });
-after(() => server?.close());
+after(async () => {
+  if (server) {
+    await cerrarServidor(server);
+  }
+});
 
 // El host de la peticion es lo que decide si es panel o vista previa.
 // `fetch` no permite falsificar Host: undici lo deriva de la URL, asi que se usa http.request.
