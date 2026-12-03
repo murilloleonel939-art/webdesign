@@ -70,6 +70,8 @@ services:
       CF_TOKEN: ${CF_TOKEN}
       ACME_EMAIL: ${ACME_EMAIL:-postmaster@zottaweb.site}
       MAIL_HOST: ${MAIL_HOSTNAME:-servercorreo.zottaweb.site}
+      # Nombres adicionales en el mismo certificado, separados por comas.
+      CERT_EXTRA_SANS: ${CERT_EXTRA_SANS:-mail.zottapublicidad.com}
       STALWART_ADMIN: ${STALWART_ADMIN}
     volumes:
       - certbot-etc:/etc/letsencrypt

@@ -4,7 +4,8 @@ Bucle infinito: certbot con reto DNS-01 de Cloudflare, y si el certificado
 cambia de huella, se importa en Stalwart como certificado por defecto y se
 recargan los listeners de TLS.
 
-Variables: CF_TOKEN, ACME_EMAIL, MAIL_HOST, STALWART_ADMIN (usuario:secreto).
+Variables: CF_TOKEN, ACME_EMAIL, MAIL_HOST, STALWART_ADMIN (usuario:secreto),
+CERT_EXTRA_SANS (nombres adicionales separados por comas).
 """
 
 import base64
@@ -19,6 +20,12 @@ MAIL_HOST = os.environ.get("MAIL_HOST", "servercorreo.zottaweb.site")
 ACME_EMAIL = os.environ.get("ACME_EMAIL", "postmaster@zottaweb.site")
 CF_TOKEN = os.environ.get("CF_TOKEN", "")
 ADMIN = os.environ.get("STALWART_ADMIN", "")
+# Nombres extra que van en el mismo certificado (ademas de MAIL_HOST).
+EXTRA_SANS = [
+    name.strip()
+    for name in os.environ.get("CERT_EXTRA_SANS", "").split(",")
+    if name.strip()
+]
 
 BASE = "http://stalwart:8080"
 LIVE = "/etc/letsencrypt/live/" + MAIL_HOST
@@ -44,13 +51,26 @@ def renew():
     with open("/run/cf.ini", "w", encoding="utf-8") as handle:
         handle.write("dns_cloudflare_api_token = %s\n" % CF_TOKEN)
     os.chmod("/run/cf.ini", 0o600)
+    # MAIL_HOST primero: certbot nombra la linea (y por tanto LIVE) con el primer -d.
+    dominios = []
+    for nombre in [MAIL_HOST] + EXTRA_SANS:
+        if nombre not in dominios:
+            dominios.append(nombre)
+    args_dominios = []
+    for nombre in dominios:
+        args_dominios += ["-d", nombre]
     subprocess.run(
         [
             "certbot", "certonly",
             "--dns-cloudflare",
             "--dns-cloudflare-credentials", "/run/cf.ini",
             "--dns-cloudflare-propagation-seconds", "40",
-            "-d", MAIL_HOST,
+        ]
+        + args_dominios
+        + [
+            # Reemite el certificado existente cuando la lista de nombres crece
+            # en vez de darlo por bueno con --keep-until-expiring.
+            "--expand",
             "--non-interactive", "--agree-tos",
             "-m", ACME_EMAIL,
             "--keep-until-expiring",
