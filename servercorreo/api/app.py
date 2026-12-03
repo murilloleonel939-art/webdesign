@@ -1,7 +1,9 @@
 """API de gestion del correo para la plataforma.
 
 Crea dominios, cuentas con su cuota, alias y deja cada cuenta con el Sieve que
-ordena Notification/NewsLetter desde el primer segundo.
+ordena Notification/NewsLetter desde el primer segundo. Al crear un dominio
+publica los registros DNS (MX, SPF, DMARC, DKIM) en Cloudflare si se envia
+cf_token, o devuelve la lista para hacerlo a mano si no.
 
 Solo se usa por la red interna de Coolify: la plataforma la llama por nombre
 (http://correo-api:8000) y no hay ruta publica ni etiquetas de Traefik.
@@ -10,6 +12,8 @@ Variables:
     API_TOKEN        token que debe llegar en `Authorization: Bearer`
     STALWART_ADMIN   usuario:contrasena del administrador del correo
     STALWART_URL     base de la API de Stalwart (def http://stalwart:8080)
+    CF_API_URL       base de Cloudflare (def https://api.cloudflare.com/client/v4)
+    MAIL_MX_HOST     hostname del MX (def servercorreo.zottaweb.site)
 """
 
 import base64
@@ -17,6 +21,7 @@ import hmac
 import json
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -25,6 +30,8 @@ from pydantic import BaseModel
 API_TOKEN = os.environ.get("API_TOKEN", "")
 ADMIN = os.environ.get("STALWART_ADMIN", "")
 BASE = (os.environ.get("STALWART_URL", "") or "http://stalwart:8080").rstrip("/")
+CF_BASE = os.environ.get("CF_API_URL", "https://api.cloudflare.com/client/v4")
+MAIL_MX_HOST = os.environ.get("MAIL_MX_HOST", "servercorreo.zottaweb.site")
 USING = ["urn:stalwart:jmap", "urn:ietf:params:jmap:sieve"]
 
 SIEVE = '''require ["fileinto", "mailbox"];
@@ -145,6 +152,149 @@ def exigir_cuenta(correo):
     return cuenta
 
 
+# --- Cloudflare -------------------------------------------------------------
+
+def cf_http(metodo, url, token, cuerpo=None, consulta=""):
+    """Llamada a Cloudflare. Devuelve (estado, datos JSON decodificados).
+
+    Con la libreria stdlib para no añadir dependencias. No levanta HTTPException:
+    el token solo viaja por la cabecera de la llamada y no se guarda en ningun
+    log ni se persiste fuera de esta funcion.
+    """
+    cabeceras = {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json",
+        "User-Agent": "servercorreo-api",
+    }
+    datos = json.dumps(cuerpo).encode() if cuerpo is not None else None
+    peticion = urllib.request.Request(
+        url + consulta, data=datos, headers=cabeceras, method=metodo,
+    )
+    try:
+        with urllib.request.urlopen(peticion, timeout=30) as respuesta:
+            texto = respuesta.read().decode() or "{}"
+            return respuesta.status, json.loads(texto)
+    except urllib.error.HTTPError as exc:
+        try:
+            return exc.code, json.loads(exc.read().decode() or "{}")
+        except Exception:
+            return exc.code, {"error": exc}
+    except Exception as exc:
+        return 0, {"error": str(exc)}
+
+
+def registros_dns(nombre_dominio, dom_id):
+    """Lista de registros para la zona: MX, SPF, DMARC y DKIM de Stalwart.
+
+    Cada elemento: {name, type, content, ttl, proxiable}. Sin cf_token el cliente
+    los crea a mano; con cf_token se publican en Cloudflare.
+    """
+    regs = [
+        {"name": nombre_dominio, "type": "MX",
+         "content": "10 " + MAIL_MX_HOST},
+        {"name": nombre_dominio, "type": "TXT", "content": "v=spf1 mx -all"},
+        {"name": "_dmarc." + nombre_dominio, "type": "TXT",
+         "content": "v=DMARC1; p=quarantine; rua=mailto:postmaster@" + nombre_dominio},
+    ]
+    for sig in jmap("x:DkimSignature/get",
+                    {"domainId": dom_id, "limit": 100}).get("list") or []:
+        if (sig.get("stage") or sig.get("state")) != "Active":
+            continue
+        selector = sig.get("selector")
+        publica = sig.get("publicKey")
+        if not selector or not publica:
+            continue
+        regs.append({
+            "name": "%s._domainkey.%s" % (selector, nombre_dominio),
+            "type": "TXT",
+            "content": "v=DKIM1; k=rsa; p=%s" % publica,
+        })
+    for r in regs:
+        r["ttl"] = 60
+        r["proxiable"] = False
+    return regs
+
+
+def cf_zona_id(token, nombre):
+    """Busca la zona por nombre; devuelve el id o None si no existe en CF."""
+    estado, datos = cf_http(
+        "GET", CF_BASE + "/zones?name=" + urllib.parse.quote(nombre), token,
+    )
+    if estado != 200:
+        raise HTTPException(400, "Cloudflare: %s" % str(
+            (datos.get("errors") or datos.get("error")) or ("HTTP %s" % estado)))
+    zonas = (datos.get("result") or [])
+    return zonas[0]["id"] if zonas else None
+
+
+def _nota_registro(r):
+    """Una frase para que el cliente sepa que crear cada registro a mano."""
+    tipo = r["type"]
+    nombre = r["name"]
+    if tipo == "MX":
+        return "MX: direcciona el correo de %s a %s" % (nombre, MAIL_MX_HOST)
+    if "spf" in r["content"].lower():
+        return "TXT SPF: permite que solo %s envie correo" % MAIL_MX_HOST
+    if "_dmarc" in nombre:
+        return "TXT DMARC: politica de cuarentena con reporte a postmaster"
+    if "_domainkey" in nombre:
+        selector = nombre.split(".")[0]
+        return "TXT DKIM (selector %s): firma de Stalwart para %s" \
+               % (selector, nombre.split("_domainkey.", 1)[1])
+    return "TXT: %s" % r["content"]
+
+
+def publicar_cf(token, zona, nombre_dominio, dom_id):
+    """Publica la lista en Cloudflare. Devuelve ({accion: estado}, pendientes, fallo_cf).
+
+    Antes de cada POST busca un registro con el mismo name y type; si existe
+    se actualiza por PUT (idempotente). El fallo de Cloudflare se devuelve sin
+    re-lanzar: la respuesta final del endpoint lo muestra junto a los pendientes.
+    """
+    regs = registros_dns(nombre_dominio, dom_id)
+    base = CF_BASE + "/zones/" + zona
+    resultado = {}
+    pendientes = []
+    fallo_cf = None
+    for reg in regs:
+        clave = (reg["type"], reg["name"])
+        estado, datos = cf_http(
+            "GET", base + "/dns_records?name=" + urllib.parse.quote(reg["name"]),
+            token,
+        )
+        ya = None
+        if estado == 200:
+            for r in datos.get("result") or []:
+                if r.get("type") == reg["type"] and r.get("id"):
+                    ya = r
+                    break
+        if ya:
+            estado2, datos2 = cf_http(
+                "PUT", base + "/dns_records/" + ya["id"], token,
+                body={"type": reg["type"], "content": reg["content"], "ttl": 60},
+            )
+            ok = estado2 == 200
+        else:
+            estado2, datos2 = cf_http(
+                "POST", base + "/dns_records", token,
+                body={"type": reg["type"], "name": reg["name"],
+                      "content": reg["content"], "proxiable": False, "ttl": 60},
+            )
+            ok = estado2 == 200
+        if ok:
+            resultado[clave] = "actualizado" if ya else "creado"
+        else:
+            fallo_cf = str(datos2.get("errors") or datos2.get("error")
+                           or ("HTTP %s" % estado2))
+            resultado[clave] = "fallo"
+            pendientes.append({
+                "name": reg["name"], "type": reg["type"],
+                "value": reg["content"], "ttl": reg["ttl"],
+                "proxiable": False,
+            })
+    return resultado, pendientes, fallo_cf
+
+
 def aplicar_sieve(account_id):
     """Deja el Sieve de clasificacion en la cuenta. Idempotente."""
     existentes = jmap("SieveScript/get", {"accountId": account_id})
@@ -163,6 +313,8 @@ def aplicar_sieve(account_id):
 
 class DominioIn(BaseModel):
     nombre: str
+    cf_token: str | None = None
+    cf_zona: str | None = None
 
 
 class CuentaIn(BaseModel):
@@ -199,8 +351,46 @@ def crear_dominio(datos: DominioIn):
     if error:
         raise HTTPException(400, error)
     creado = (resultado.get("created") or {}).get("d1") or {}
-    return {"dominio": datos.nombre, "id": creado.get("id"),
-            "dkim": "automatico"}
+    dominio_id = creado.get("id")
+
+    # Publicacion DNS: si no viene cf_token se devuelve la lista para hacer a mano.
+    pendientes = registros_dns(datos.nombre, dominio_id)
+    salida = {
+        "dominio": datos.nombre,
+        "id": dominio_id,
+        "dkim": "automatico",
+        "registros": [
+            {
+                "name": r["name"],
+                "type": r["type"],
+                "value": r["content"],
+                "ttl": r["ttl"],
+                "priority": int(r["content"].split()[0]) if r["type"] == "MX" else None,
+                "nota": _nota_registro(r),
+            }
+            for r in pendientes
+        ],
+    }
+
+    if datos.cf_token:
+        zona = datos.cf_zona
+        if not zona:
+            zona = cf_zona_id(datos.cf_token, datos.nombre)
+            if zona is None:
+                raise HTTPException(400, "Cloudflare no encontro la zona %s"
+                                    % datos.nombre)
+        resultado_cf, pendientes_cf, fallo_cf = publicar_cf(
+            datos.cf_token, zona, datos.nombre, dominio_id,
+        )
+        if fallo_cf:
+            raise HTTPException(400, detail={
+                "error": fallo_cf,
+                "registros": pendientes_cf,
+                "cf_zona": zona,
+            })
+        salida["cf_zona"] = zona
+        salida["cf_publicado"] = resultado_cf
+    return salida
 
 
 @app.delete("/v1/dominios/{nombre}", dependencies=[Depends(auth)])
