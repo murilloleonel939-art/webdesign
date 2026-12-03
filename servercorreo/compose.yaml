@@ -196,6 +196,26 @@ services:
       retries: 3
       start_period: 5m
 
+  # Migracion de un buzon externo al nuestro (Zoho, Gmail, cPanel...). NO
+  # arranca con el stack: vive en el perfil `migrate` y se levanta a proposito,
+  # para que no quede un contenedor ocioso esperando trabajo.
+  # El trabajo llega en un fichero JSON (/jobs/job.json) o en MIGRATE_JOB_JSON;
+  # las credenciales NUNCA van en el repositorio.
+  migrate:
+    build:
+      context: ./migrate
+      dockerfile: Dockerfile
+    restart: "no"
+    profiles:
+      - migrate
+    environment:
+      MIGRATE_JOB: ${MIGRATE_JOB:-/jobs/job.json}
+      MIGRATE_JOB_JSON: ${MIGRATE_JOB_JSON:-}
+    volumes:
+      - migraciones:/jobs
+    networks:
+      - servercorreo
+
 volumes:
   certbot-etc:
   dns-config:
@@ -205,6 +225,7 @@ volumes:
   stalwart-config:
   webmail-data:
   janitor-state:
+  migraciones:
 
 networks:
   coolify:
