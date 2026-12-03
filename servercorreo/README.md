@@ -61,3 +61,28 @@ no cuadra y el correo saliente se marca como spam.
 4. Crear el dominio y el primer buzón.
 5. Publicar DKIM y el resto de registros DNS.
 6. Probar envío y recepción reales antes de dar nada por bueno.
+
+## Dónde vive la información
+
+| Qué | Ruta en el contenedor | Volumen |
+| --- | --- | --- |
+| Correos de todos los dominios | `/var/lib/stalwart` | `stalwart-data` |
+| Configuración de Stalwart, cuentas y DKIM | `/etc/stalwart` + estado en la base | `stalwart-config` |
+| Config y estado del webmail | `/app/data` | `webmail-data` |
+
+Los volúmenes son nombrados y sobreviven a los redespliegues: un despliegue
+recrea contenedores, no volúmenes. No hay un volumen por dominio; todos los
+dominios comparten `stalwart-data`.
+
+## Pendientes (ordenados por riesgo)
+
+1. **Backup.** No existe copia automática. Si el volumen se pierde, se pierde el
+   correo entero. Pendiente por decisión del operador.
+2. **Certificado real en los puertos de correo.** `465` responde con un
+   certificado autofirmado (355 bytes). Stalwart debe obtener uno por ACME
+   DNS-01 con Cloudflare, o importar el que ya tiene Traefik.
+3. **DKIM.** Generado pero sin publicar en Cloudflare.
+4. **PTR en OVH.** Debe apuntar a `servercorreo.zottaweb.site`.
+5. **`delete_unused_volumes`** sigue activo en el servidor de Coolify, con
+   limpieza diaria a las 00:00. Mientras un contenedor referencie el volumen, el
+   prune no lo toca; el riesgo existe si el volumen queda huérfano.
