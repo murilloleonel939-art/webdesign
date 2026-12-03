@@ -21,7 +21,7 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
   test("pruebas de sitio activo omitidas: falta DB de pruebas", { skip: true }, () => {});
 } else {
 
-  let pool, appPool, server, port, sitesRoot, cookie;
+  let pool, appPool, server, port, sitesRoot, cookie, hostsRoot;
   let firstSite, secondSite;
 
   const call = (method, path, body) =>
@@ -58,11 +58,15 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
 
   before(async () => {
     sitesRoot = mkdtempSync(join(tmpdir(), "sites-active-"));
+    hostsRoot = mkdtempSync(join(tmpdir(), "hosts-active-"));
+    process.env.HOSTS_ROOT = hostsRoot;
     const admin = new pg.Pool({ connectionString: process.env.DB_TEST_URL });
     const url = await ensureTestDatabase(admin, process.env.DB_TEST_URL, "platform_active");
     await admin.end();
     pool = new pg.Pool({ connectionString: url });
-    for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "domains", "site_domain_pool", "reserved_subdomains", "schema_migrations"]) {
+    // `design_templates` va en la lista: 0031 le quita `sections` y 0028, al
+    // reejecutarse tras el reset de `schema_migrations`, la volveria a pedir.
+    for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "domains", "site_domain_pool", "reserved_subdomains", "schema_migrations", "design_templates"]) {
       await pool.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
     }
     await migrate(pool);
@@ -97,6 +101,7 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     await appPool?.end();
     await pool?.end();
     if (sitesRoot) rmSync(sitesRoot, { recursive: true, force: true });
+    if (hostsRoot) rmSync(hostsRoot, { recursive: true, force: true });
   });
 
   test("the first site publishes", async () => {

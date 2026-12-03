@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { cerrarServidor } from "./server-close-util.mjs";
 import { createApp } from "../dist/server.js";
 import { renderPage } from "@webdesign/renderer";
@@ -51,7 +54,14 @@ async function run(label, fn, total) {
 }
 
 test("el servidor aguanta carga concurrente sin errores", async () => {
-  const server = createApp({});
+  // `publish` enlaza en `process.env.HOSTS_ROOT ?? "/data/hosts"`: sin fijarlo,
+  // la suite escribe enlaces en el /data/hosts del host y no los borra nunca.
+  const hostsRoot = mkdtempSync(join(tmpdir(), "hosts-load-"));
+  process.env.HOSTS_ROOT = hostsRoot;
+  // `sitesRoot` cae por defecto en `/data/sites` del host: si esta suite alguna vez
+  // publica, escribiria ahi. Se le da un directorio temporal, como las otras suites.
+  const sitesRoot = mkdtempSync(join(tmpdir(), "sites-load-"));
+  const server = createApp({ sitesRoot });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const port = server.address().port;
   try {
@@ -65,6 +75,9 @@ test("el servidor aguanta carga concurrente sin errores", async () => {
     assert.ok(health.p95 < P95_BUDGET_MS, `p95 ${health.p95} ms supera ${P95_BUDGET_MS} ms`);
   } finally {
     await cerrarServidor(server);
+    rmSync(hostsRoot, { recursive: true, force: true });
+    rmSync(sitesRoot, { recursive: true, force: true });
+    delete process.env.HOSTS_ROOT;
   }
 });
 

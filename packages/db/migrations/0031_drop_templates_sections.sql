@@ -1,0 +1,27 @@
+-- Retira la copia muerta de las secciones en `design_templates`.
+--
+-- POR QUÉ SE ELIMINA Y NO SE MANTIENE: `0028` creó `design_templates.sections`
+-- copiando `b.sections` de `design_template_bases` en el CROSS JOIN. Es una copia
+-- materializada de la base, y desde entonces no hay nadie que la lea: la
+-- consulta de `apps/workers/src/pg-store.ts` y la de `apps/platform/src/catalog.ts`
+-- piden `b.sections` (la base) y nunca `t.sections`. La tupla de secciones de una
+-- plantilla es la de su base, sin variaciones por tono.
+--
+-- Una copia que puede quedar rancia es peor que no tenerla: `0029` corrigió
+-- `sections` en `design_template_bases` (añadir `gallery`) y las 24 filas de
+-- `design_templates` se quedaron con el valor viejo. Nadie lo notó porque nadie
+-- lee la copia; el día que alguien la lea, leerá datos falsos. Sin columna no
+-- hay dos respuestas posibles a la misma pregunta.
+--
+-- FORWARD-ONLY: no se edita `0028`. `migrate()` salta por nombre lo que ya está
+-- en `schema_migrations`, así que quitar la columna del CREATE no llegaría a
+-- ninguna base que ya la tenga aplicada.
+--
+-- NO TOCA DATOS: no borra filas, no reconstruye la tabla ni cambia permisos;
+-- `DROP COLUMN` es una operación de catálogo sobre una columna `jsonb` sin
+-- índices, `DEFAULT` ni restricciones asociadas.
+--
+-- IDEMPOTENTE: `IF EXISTS` permite relanzar el fichero a mano sobre una base
+-- donde ya se aplicó (o sobre una base donde alguien ya lo hizo) sin error.
+
+ALTER TABLE design_templates DROP COLUMN IF EXISTS sections;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { QUESTIONS, buildPayload, isSendKey, undoMessage, resumeFrom, pollDecision, pollDelay, shouldAutoStart } from "./design-chat-flow";
+import { QUESTIONS, buildPayload, isSendKey, undoMessage, resumeFrom, pollDecision, pollDelay, shouldAutoStart, isRunId } from "./design-chat-flow";
 import type { BriefKey, LatestRun, Question } from "./design-chat-flow";
 
 // El constructor conversacional (etapa C).
@@ -90,6 +90,20 @@ function phaseText(run: RunStatus): string {
     return reason || "Se acabó el tiempo del diseño. Lo que dio tiempo a escribir está en tu borrador.";
   }
   return reason || "No se pudo completar el diseño. Tu borrador sigue como estaba.";
+}
+
+/** Texto del 409 sin runId fiable: se espera, no se sigue nada. */
+const BUSY_TEXT = "Ya hay un diseño en marcha para este sitio. Espera a que termine y vuelve a esta ventana: seguirá aquí.";
+
+/**
+ * URL de una ejecucion concreta (sondeo y deshacer). Unico punto donde un
+ * runId se interpola en una ruta: comprueba la forma (la misma que valida el
+ * servidor) y devuelve null si no vale, para que quien llame no construya la
+ * URL. `encodeURIComponent` es la segunda barrera, por si la forma cambia.
+ */
+function runUrl(siteId: string, runId: string): string | null {
+  if (!isRunId(runId)) return null;
+  return `/api/sites/${encodeURIComponent(siteId)}/design-runs/${encodeURIComponent(runId)}`;
 }
 
 export interface DesignChatProps {
@@ -225,10 +239,13 @@ export function DesignChat({ siteId, initialPrompt, collapsed = false, onDraftCh
 
   /** Una sola comprobacion del run: usada por el sondeo y por "Comprobar ahora". */
   async function pollOnce(runId: string, startedAtMs: number): Promise<"stop" | "continue"> {
+    // Un runId sin forma valida no se sondea: la URL no se construye.
+    const url = runUrl(siteId, runId);
+    if (!url) return "stop";
     let status: string | undefined;
     let run: RunStatus = {};
     try {
-      const r = await api(`/api/sites/${siteId}/design-runs/${runId}`);
+      const r = await api(url);
       // Una ejecucion que ya no se ve (sesion cerrada, sitio borrado) no se
       // reintenta: se deja de preguntar y se dice lo unico cierto.
       if (!r.ok) {
@@ -333,8 +350,10 @@ export function DesignChat({ siteId, initialPrompt, collapsed = false, onDraftCh
     // 409: ya hay un diseño para este sitio (spec 4.4). Se sigue ese en vez de
     // dejar al dueño con un error y un boton que el servidor va a volver a
     // rechazar. El aviso se queda visible hasta que la ejecucion termina.
+    // El `runId` del cuerpo no es de fiar: solo se sigue si tiene forma valida;
+    // si no, se trata como un 409 sin runId (esperar, sin sondear nada).
     if (res.status === 409 || body.error === "run_in_progress") {
-      if (body.runId) {
+      if (isRunId(body.runId)) {
         setError("Ya había un diseño en marcha para este sitio. Sigo ese y te aviso aquí cuando termine.");
         setRunId(body.runId);
         setRunOk(false);
@@ -344,7 +363,7 @@ export function DesignChat({ siteId, initialPrompt, collapsed = false, onDraftCh
         return;
       }
       setPhase("asking");
-      setError("Ya hay un diseño en marcha para este sitio. Espera a que termine y vuelve a esta ventana: seguirá aquí.");
+      setError(BUSY_TEXT);
       return;
     }
 
@@ -356,7 +375,10 @@ export function DesignChat({ siteId, initialPrompt, collapsed = false, onDraftCh
       return;
     }
 
-    if (!res.ok || !body.runId) {
+    // 202: la ejecucion aceptada. Igual que en el 409, el `runId` se comprueba
+    // antes de sondear; si no tiene forma valida, no se construye la URL y se
+    // cuenta lo unico cierto.
+    if (!res.ok || !isRunId(body.runId)) {
       setPhase("asking");
       setError("No se pudo empezar el diseño. Tu sitio sigue como estaba.");
       return;
@@ -370,10 +392,12 @@ export function DesignChat({ siteId, initialPrompt, collapsed = false, onDraftCh
   /** Deshace la ejecucion actual. `force` salta el aviso de "editado despues". */
   async function undo(force = false): Promise<void> {
     if (!runId) return;
+    const url = runUrl(siteId, runId);
+    if (!url) return;
     lastUndoForce.current = force;
     let res: Response;
     try {
-      res = await api(`/api/sites/${siteId}/design-runs/${runId}/undo`, {
+      res = await api(`${url}/undo`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(force ? { force: true } : {}),

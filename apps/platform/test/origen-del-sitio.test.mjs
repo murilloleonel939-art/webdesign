@@ -57,7 +57,7 @@ const { cargarTemplates, resolverOrigen, TEXTO_DESCONOCIDO, TEXTO_PRESET } = awa
 if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_URL) {
   test("pruebas del origen del sitio omitidas: falta DB de pruebas", { skip: true }, () => {});
 } else {
-  let pool, appPool, server, port, sitesRoot, cookie, savedRedisUrl, hadRedisUrl;
+  let pool, appPool, server, port, sitesRoot, cookie, savedRedisUrl, hadRedisUrl, hostsRoot;
 
   const call = (method, path, body) =>
     new Promise((resolve, reject) => {
@@ -146,6 +146,8 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
 
   before(async () => {
     sitesRoot = mkdtempSync(join(tmpdir(), "sites-origen-"));
+    hostsRoot = mkdtempSync(join(tmpdir(), "hosts-origen-"));
+    process.env.HOSTS_ROOT = hostsRoot;
     hadRedisUrl = Object.prototype.hasOwnProperty.call(process.env, "REDIS_URL");
     savedRedisUrl = process.env.REDIS_URL;
     delete process.env.REDIS_URL;
@@ -165,6 +167,8 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     // despues se recalcula `used` desde lo que queda, asi que `used` vuelve a 0.
     await pool.query("DELETE FROM domains WHERE kind = 'pool'");
     await pool.query("UPDATE site_domain_pool SET used = (SELECT count(*) FROM domains WHERE kind = 'pool' AND status <> 'removed')");
+    // `design_templates` va en la lista: 0031 le quita `sections` y 0028, al
+    // reejecutarse tras el reset de `schema_migrations`, la volveria a pedir.
     for (const t of [
       "sites",
       "site_members",
@@ -174,6 +178,7 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
       "users",
       "user_sessions",
       "schema_migrations",
+      "design_templates",
     ]) {
       await pool.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
     }
@@ -206,6 +211,7 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     }
     await pool?.end();
     if (sitesRoot) rmSync(sitesRoot, { recursive: true, force: true });
+    if (hostsRoot) rmSync(hostsRoot, { recursive: true, force: true });
     if (hadRedisUrl) process.env.REDIS_URL = savedRedisUrl;
     else delete process.env.REDIS_URL;
   });

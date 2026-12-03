@@ -11,7 +11,7 @@ const out = await build({
   platform: "node",
 });
 const mod = await import("data:text/javascript;base64," + Buffer.from(out.outputFiles[0].text).toString("base64"));
-const { QUESTIONS, buildPayload, isSendKey, undoMessage, resumeFrom, pollDecision, pollDelay, shouldAutoStart, ownerPrompt } = mod;
+const { QUESTIONS, buildPayload, isSendKey, undoMessage, resumeFrom, pollDecision, pollDelay, shouldAutoStart, ownerPrompt, isRunId } = mod;
 
 test("QUESTIONS tiene solo 2 preguntas y sin keys city/service", () => {
   assert.equal(QUESTIONS.length, 2);
@@ -83,13 +83,18 @@ test("resumeFrom(null) devuelve asking", () => {
   assert.deepEqual(resumeFrom(null, 1000), { phase: "asking" });
 });
 
+// Los runId de prueba tienen la forma que valida el servidor (`[0-9a-f-]{36}`):
+// resumeFrom ya no reanuda el sondeo con una cadena de otra forma (ver mas abajo).
+const RUN_A = "11111111-1111-1111-1111-111111111111";
+const RUN_B = "22222222-2222-2222-2222-222222222222";
+
 test("resumeFrom con status running devuelve running con runId", () => {
-  const r = resumeFrom({ runId: "r1", status: "running", startedAt: "2024-01-01T00:00:00.000Z" }, 999);
+  const r = resumeFrom({ runId: RUN_A, status: "running", startedAt: "2024-01-01T00:00:00.000Z" }, 999);
   assert.equal(r.phase, "running");
-  assert.equal(r.runId, "r1");
+  assert.equal(r.runId, RUN_A);
   assert.equal(r.startedAt, Date.parse("2024-01-01T00:00:00.000Z"));
 
-  const sinFecha = resumeFrom({ runId: "r2", status: "running" }, 999);
+  const sinFecha = resumeFrom({ runId: RUN_B, status: "running" }, 999);
   assert.equal(sinFecha.startedAt, 999);
 });
 
@@ -241,4 +246,54 @@ test("el sondeo del 409 termina cuando el run ya no existe, no gira para siempre
   assert.match(src, /const polled = await pollOnce\(runId, startedAtMs\);\s*if \(polled === "stop"\) return;/);
   // La rama 409 conecta el runId que trae el cuerpo con ese mismo sondeo.
   assert.match(src, /if \(res\.status === 409 \|\| body\.error === "run_in_progress"\) \{[\s\S]*?await waitFor\(body\.runId, startedAtMs\);/);
+});
+
+// Deuda de Security (BAJO): el `runId` que llega en un cuerpo de respuesta no es
+// de fiar. Se usa para construir la URL de sondeo y la de deshacer, asi que el
+// cliente comprueba su forma con la misma expresion que el servidor
+// (apps/platform/src/server.ts: `[0-9a-f-]{36}`) antes de interpolarlo.
+const RUN_OK = "0f8fad5b-d9cb-469f-a165-70867728950e";
+
+test("isRunId acepta solo la forma que valida el servidor", () => {
+  assert.equal(isRunId(RUN_OK), true);
+  assert.equal(isRunId("------------------------------------"), true); // la expresion del servidor lo admite
+  for (const malo of ["../../etc/passwd", "no-es-uuid", "", "0f8fad5b-d9cb-469f-a165-70867728950", RUN_OK + "x", "0f8fad5b-d9cb-469f-a165-70867728950g"]) {
+    assert.equal(isRunId(malo), false, `${JSON.stringify(malo)} no deberia pasar`);
+  }
+  assert.equal(isRunId(undefined), false);
+  assert.equal(isRunId(null), false);
+  assert.equal(isRunId(42), false);
+});
+
+test("resumeFrom no reanuda el sondeo con un runId sin forma valida", () => {
+  for (const malo of ["../../etc/passwd", "no-es-uuid"]) {
+    const r = resumeFrom({ runId: malo, status: "running" }, 1000);
+    assert.deepEqual(r, { phase: "asking" }, `un runId ${JSON.stringify(malo)} no debe reanudar nada`);
+  }
+  assert.equal(resumeFrom({ runId: RUN_OK, status: "running" }, 1000).phase, "running");
+});
+
+test("un 409 con runId sin forma valida no pide /design-runs/… y muestra el aviso de espera", () => {
+  // No hay prueba de DOM: se fija el contrato del componente sobre su fuente.
+  const src = uiSrc("DesignChat.tsx");
+
+  // Un solo helper construye la URL como unica interpolacion del runId.
+  const url = src.match(/function runUrl\(siteId: string, runId: string\): string \| null \{\s*if \(!isRunId\(runId\)\) return null;\s*return `\/api\/sites\/\$\{encodeURIComponent\(siteId\)\}\/design-runs\/\$\{encodeURIComponent\(runId\)\}`;\s*\}/);
+  assert.ok(url, "runUrl debe validar la forma y codificar siteId y runId");
+  const interpolaciones = src.match(/design-runs\/\$\{[^`]*\}/g) ?? [];
+  assert.deepEqual(interpolaciones, ["design-runs/${encodeURIComponent(runId)}"],
+    "el runId solo puede interpolarse dentro de runUrl");
+
+  // El 409 solo sigue el run si tiene forma valida; si no, aviso de espera.
+  assert.match(src, /if \(res\.status === 409 \|\| body\.error === "run_in_progress"\) \{\s*if \(isRunId\(body\.runId\)\) \{[\s\S]*?await waitFor\(body\.runId, startedAtMs\);[\s\S]*?setError\(BUSY_TEXT\);/);
+  assert.match(src, /const BUSY_TEXT = "Ya hay un diseño en marcha para este sitio\. Espera a que termine/);
+
+  // Los otros dos sitios donde un runId llega de una respuesta: 202 y reanudacion.
+  assert.match(src, /if \(!res\.ok \|\| !isRunId\(body\.runId\)\)/);
+  assert.match(src, /if \(resumed\.phase === "running"\) \{\s*setRunId\(resumed\.runId\);/);
+
+  // Sondeo y deshacer pasan por el helper y no por una URL armada a mano.
+  assert.match(src, /const url = runUrl\(siteId, runId\);\s*if \(!url\) return "stop";/);
+  assert.match(src, /const url = runUrl\(siteId, runId\);\s*if \(!url\) return;/);
+  assert.match(src, /await api\(`\$\{url\}\/undo`/);
 });

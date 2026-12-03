@@ -20,7 +20,10 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     DB_URL = await ensureTestDatabase(bootstrap, process.env.DB_TEST_URL, "db");
     await bootstrap.end();
     admin = new pg.Pool({ connectionString: DB_URL });
-    await admin.query("DROP TABLE IF EXISTS sites, site_members, site_drafts, site_versions, assets, audit_log, users, user_sessions, schema_migrations CASCADE");
+    // Como en `migrate.test.mjs`: 0028 crea `design_templates` y 0031 le quita
+    // `sections`, asi que un reset de `schema_migrations` que la conserve deja a
+    // 0028 pidiendo una columna inexistente en la segunda corrida.
+    await admin.query("DROP TABLE IF EXISTS sites, site_members, site_drafts, site_versions, assets, audit_log, users, user_sessions, schema_migrations, design_templates CASCADE");
     await admin.query("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='app_platform') THEN CREATE ROLE app_platform LOGIN; END IF; END $$");
     await admin.query("ALTER ROLE app_platform LOGIN PASSWORD 'test'");
     // Se aplican todas las migraciones reales, no una copia: lo que se prueba es lo que corre.

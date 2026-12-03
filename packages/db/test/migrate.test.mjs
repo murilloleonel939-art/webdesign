@@ -16,7 +16,11 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
   after(() => pool.end());
 
   test("applies migrations once and is idempotent", async () => {
-    await pool.query("DROP TABLE IF EXISTS sites, site_members, site_drafts, site_versions, assets, audit_log, users, schema_migrations CASCADE");
+    // `design_templates` entra en el borrado: 0031 le quita `sections` y, con
+    // `schema_migrations` reseteado, el INSERT de 0028 volveria a pedirla sobre
+    // una tabla que ya no la tiene. Una base nueva no la conserva: es 0028 quien
+    // la crea, asi que el reset la tiene que tirar para parecerse a una.
+    await pool.query("DROP TABLE IF EXISTS sites, site_members, site_drafts, site_versions, assets, audit_log, users, schema_migrations, design_templates CASCADE");
     // El rol de la plataforma tiene que existir ANTES de migrar: las migraciones
     // solo conceden permisos si lo encuentran (`IF EXISTS ... pg_roles`), asi que
     // creandolo despues el assert de EXECUTE pasaria por el motivo equivocado.

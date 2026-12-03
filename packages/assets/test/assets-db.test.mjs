@@ -29,7 +29,10 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     const url = await ensureTestDatabase(admin, process.env.DB_TEST_URL, "assets");
     await admin.end();
     pool = new pg.Pool({ connectionString: url });
-    for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "schema_migrations"]) {
+    // Como en `@webdesign/db`: 0028 crea `design_templates` y 0031 le quita
+    // `sections`, asi que un reset de `schema_migrations` que la conserve deja a
+    // 0028 pidiendo una columna inexistente en la segunda corrida.
+    for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "schema_migrations", "design_templates"]) {
       await pool.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
     }
     await migrate(pool);

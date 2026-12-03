@@ -108,6 +108,20 @@ export function ownerPrompt(
   return (doc?.design?.idea ?? "").trim();
 }
 
+/**
+ * Forma de un runId: la misma que valida el servidor
+ * (apps/platform/src/server.ts: `[0-9a-f-]{36}`).
+ *
+ * El cliente usa el runId para construir la URL de sondeo y la de deshacer. Un
+ * runId que llega en un cuerpo de respuesta no es de fiar: sin esta comprobacion,
+ * una cadena como `../../etc/passwd` acabaria interpolada en la ruta. Hoy el
+ * servidor la rechazaria con 404 y el sondeo se pararia, pero la URL no se
+ * construye con algo que no se ha comprobado antes.
+ */
+export function isRunId(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f-]{36}$/.test(value);
+}
+
 /** Lo que devuelve GET /design-runs/latest, o null si no hubo ninguna ejecucion. */
 export interface LatestRun {
   runId: string;
@@ -131,6 +145,10 @@ export function resumeFrom(
 ): { phase: "asking" } | { phase: "running"; runId: string; startedAt: number } | { phase: "done"; runId: string; ok: boolean; status: string; stopReason: string | null; elapsed: number } {
   if (!latest) return { phase: "asking" };
   if (latest.status === "running") {
+    // Sin un runId con forma valida no se sondea ni se reanuda nada: se cae a
+    // las preguntas, como si no hubiera ejecucion previa. Es preferible a
+    // construir una URL con una cadena sin comprobar.
+    if (!isRunId(latest.runId)) return { phase: "asking" };
     const startedAt = latest.startedAt ? Date.parse(latest.startedAt) : now;
     return { phase: "running", runId: latest.runId, startedAt: Number.isNaN(startedAt) ? now : startedAt };
   }

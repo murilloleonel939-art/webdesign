@@ -18,7 +18,7 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
   test("pruebas del ciclo omitidas: falta DB de pruebas", { skip: true }, () => {});
 } else {
 
-  let pool, appPool, server, port, sitesRoot, cookie;
+  let pool, appPool, server, port, sitesRoot, cookie, hostsRoot;
   const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array(40).fill(0)]);
 
   const call = (method, path, body) =>
@@ -55,6 +55,8 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
 
   before(async () => {
     sitesRoot = mkdtempSync(join(tmpdir(), "sites-"));
+    hostsRoot = mkdtempSync(join(tmpdir(), "hosts-"));
+    process.env.HOSTS_ROOT = hostsRoot;
     const admin = new pg.Pool({ connectionString: process.env.DB_TEST_URL });
     const url = await ensureTestDatabase(admin, process.env.DB_TEST_URL, "platform");
     await admin.end();
@@ -68,7 +70,9 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     // despues se recalcula `used` desde lo que queda, asi que `used` vuelve a 0.
     await pool.query("DELETE FROM domains WHERE kind = 'pool'");
     await pool.query("UPDATE site_domain_pool SET used = (SELECT count(*) FROM domains WHERE kind = 'pool' AND status <> 'removed')");
-    for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "schema_migrations"]) {
+    // `design_templates` va en la lista: 0031 le quita `sections` y 0028, al
+    // reejecutarse tras el reset de `schema_migrations`, la volveria a pedir.
+    for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "schema_migrations", "design_templates"]) {
       await pool.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
     }
     await migrate(pool);
@@ -91,6 +95,7 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     await appPool?.end();
     await pool?.end();
     if (sitesRoot) rmSync(sitesRoot, { recursive: true, force: true });
+    if (hostsRoot) rmSync(hostsRoot, { recursive: true, force: true });
   });
 
   test("without a session nothing is allowed", async () => {

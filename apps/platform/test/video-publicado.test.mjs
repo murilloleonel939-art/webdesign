@@ -219,7 +219,9 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     // despues se recalcula `used` desde lo que queda, asi que `used` vuelve a 0.
     await pool.query("DELETE FROM domains WHERE kind = 'pool'");
     await pool.query("UPDATE site_domain_pool SET used = (SELECT count(*) FROM domains WHERE kind = 'pool' AND status <> 'removed')");
-    for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "schema_migrations"]) {
+    // `design_templates` va en la lista: 0031 le quita `sections` y 0028, al
+    // reejecutarse tras el reset de `schema_migrations`, la volveria a pedir.
+    for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "schema_migrations", "design_templates"]) {
       await pool.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
     }
     await migrate(pool);

@@ -30,7 +30,7 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
   const ALT = "Fachada de la clinica";
   const IDS = ["a1", "a2", "a3", "a4"].map((n) => `11111111-1111-4111-8111-11111111111${n.slice(1)}`);
 
-  let pool, appPool, server, port, sitesRoot, cookie;
+  let pool, appPool, server, port, sitesRoot, cookie, hostsRoot;
   // Sitio en borrador: es el caso para el que existe la vista previa.
   let draft;
   // Sitio publicado: sus assets se siguen sirviendo sin firma, como hoy.
@@ -117,6 +117,8 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
 
   before(async () => {
     sitesRoot = mkdtempSync(join(tmpdir(), "sites-preview-"));
+    hostsRoot = mkdtempSync(join(tmpdir(), "hosts-preview-"));
+    process.env.HOSTS_ROOT = hostsRoot;
     const admin = new pg.Pool({ connectionString: process.env.DB_TEST_URL });
     const url = await ensureTestDatabase(admin, process.env.DB_TEST_URL, "platform");
     await admin.end();
@@ -130,7 +132,9 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     // despues se recalcula `used` desde lo que queda, asi que `used` vuelve a 0.
     await pool.query("DELETE FROM domains WHERE kind = 'pool'");
     await pool.query("UPDATE site_domain_pool SET used = (SELECT count(*) FROM domains WHERE kind = 'pool' AND status <> 'removed')");
-    for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "schema_migrations"]) {
+    // `design_templates` va en la lista: 0031 le quita `sections` y 0028, al
+    // reejecutarse tras el reset de `schema_migrations`, la volveria a pedir.
+    for (const t of ["sites", "site_members", "site_drafts", "site_versions", "assets", "audit_log", "users", "user_sessions", "schema_migrations", "design_templates"]) {
       await pool.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
     }
     await migrate(pool);
@@ -172,6 +176,7 @@ if (process.env.DB_TEST_CONFIRM !== "destroy-test-db" || !process.env.DB_TEST_UR
     await appPool?.end();
     await pool?.end();
     if (sitesRoot) rmSync(sitesRoot, { recursive: true, force: true });
+    if (hostsRoot) rmSync(hostsRoot, { recursive: true, force: true });
   });
 
   test("la vista previa sirve los assets por URL firmada, sin base64", async () => {
