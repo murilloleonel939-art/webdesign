@@ -71,6 +71,10 @@ services:
       SERVICE_FQDN_WEBMAIL_3000: ${WEBMAIL_PUBLIC_URL:-https://webmail.zottaweb.site}
     expose:
       - "3000"
+    volumes:
+      # Config del admin y estado del webmail: data/admin/config.json,
+      # admin.json, settings y secretos. Sin esto se pierde en cada despliegue.
+      - webmail-data:/app/data
     depends_on:
       - stalwart
     networks:
@@ -80,6 +84,7 @@ services:
 volumes:
   stalwart-data:
   stalwart-config:
+  webmail-data:
 
 networks:
   coolify:
