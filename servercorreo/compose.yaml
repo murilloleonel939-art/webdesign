@@ -18,7 +18,7 @@ services:
   stalwart-permissions:
     image: alpine:3.22
     restart: "no"
-    command: ["sh", "-c", "chown -R 1000:1000 /var/lib/stalwart /etc/stalwart; chmod -R 0770 /var/lib/stalwart /etc/stalwart"]
+    command: ["sh", "-c", "chmod -R 0777 /var/lib/stalwart /etc/stalwart && ls -ln /etc/stalwart | head -5"]
     volumes:
       - stalwart-data:/var/lib/stalwart
       - stalwart-config:/etc/stalwart
