@@ -121,6 +121,32 @@ def cuentas():
             for c in jmap("x:Account/get", {}).get("list") or []}
 
 
+MINIMO_PASSWORD = 8
+
+
+def validar_password(clave):
+    """Comprueba la contrasena ANTES de molestar a Stalwart.
+
+    El mensaje dice cuantos caracteres llevas y cuantos faltan, para que quien
+    la elige no tenga que adivinar el minimo ni pelearse con un error opaco.
+    """
+    if clave is None:
+        raise HTTPException(422, detail={
+            "error": "Falta la contrasena",
+            "campo": "password", "minimo": MINIMO_PASSWORD,
+            "accion": "vuelve_a_pedir_la_contrasena",
+        })
+    if len(clave) < MINIMO_PASSWORD:
+        raise HTTPException(422, detail={
+            "error": ("La contrasena es demasiado corta: %d caracteres, "
+                      "faltan %d" % (len(clave), MINIMO_PASSWORD - len(clave))),
+            "campo": "password", "minimo": MINIMO_PASSWORD,
+            "enviados": len(clave),
+            "accion": "vuelve_a_pedir_la_contrasena",
+        })
+    return clave
+
+
 def fallo_credencial(error):
     """Convierte el error de Stalwart en una respuesta util para el cliente.
 
@@ -133,6 +159,8 @@ def fallo_credencial(error):
         return HTTPException(400, detail={
             "error": error,
             "campo": "password",
+            "minimo": MINIMO_PASSWORD,
+            "sugerencia": "usa dos palabras o al menos 12 caracteres",
             "accion": "vuelve_a_pedir_la_contrasena",
         })
     return HTTPException(400, detail={"error": error})
@@ -413,7 +441,7 @@ def crear_cuenta(datos: CuentaIn):
     dominio_id = exigir_dominio(dominio)
     if datos.correo in cuentas():
         raise HTTPException(409, "La cuenta ya existe")
-    clave = datos.password
+    clave = validar_password(datos.password)
     objeto = {
         "@type": "User",
         "name": local,
@@ -448,10 +476,10 @@ def modificar_cuenta(correo: str, datos: CuentaPatch):
             cambios["quotas"] = {}
         else:
             cambios["quotas"] = {"maxDiskQuota": int(datos.cuota_mb) * 1024 * 1024}
-    if datos.password:
+    if datos.password is not None:
         cambios["credentials"] = {"0": {"@type": "Password",
                                         "credentialId": "a",
-                                        "secret": datos.password}}
+                                        "secret": validar_password(datos.password)}}
     if not cambios:
         raise HTTPException(400, "Nada que cambiar: envia cuota_mb o password")
     resultado = jmap("x:Account/set", {"update": {cuenta["id"]: cambios}})
