@@ -13,6 +13,17 @@
 # Los puertos de correo NO dependen de ninguna de las dos: salen crudos al host.
 
 services:
+  # El volumen nace propiedad de root; Stalwart corre con otro usuario y no
+  # puede escribir su base de datos. Mismo patron que deploy/caddy/compose.coolify.yaml.
+  stalwart-permissions:
+    image: alpine:3.22
+    restart: "no"
+    command: ["sh", "-c", "chown -R 1000:1000 /opt/stalwart && chmod -R u+rwX /opt/stalwart"]
+    volumes:
+      - stalwart-data:/opt/stalwart
+    networks:
+      - servercorreo
+
   stalwart:
     image: stalwartlabs/stalwart:v1.2.2
     hostname: ${MAIL_HOSTNAME:-servercorreo.zottaweb.site}
@@ -39,6 +50,9 @@ services:
       - "8080" # admin + JMAP; es el puerto al que apunta Traefik
     volumes:
       - stalwart-data:/opt/stalwart
+    depends_on:
+      stalwart-permissions:
+        condition: service_completed_successfully
     networks:
       - coolify
       - servercorreo
