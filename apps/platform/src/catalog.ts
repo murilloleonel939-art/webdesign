@@ -98,6 +98,72 @@ export async function getStyle(pool: pg.Pool, id: string): Promise<DesignStyle |
   return all.find((s) => s.id === id);
 }
 
+// Plantilla del catálogo nuevo (`0028`): el cruce de una base (composición) con
+// un tono (paleta, tipografía, radio, escala y `dials`).
+//
+// Diferencias con `DesignStyle`, a propósito:
+//   - `baseId` y `toneId` van sueltos para que el panel agrupe por base sin
+//     partir el `id`, que es `base-tono`.
+//   - NO lleva `sections`. La tupla de secciones vive en la base y el panel
+//     todavía no la pinta; devolverla aquí sería prometer una aplicación que
+//     esta fase no hace.
+export interface DesignTemplate {
+  id: string;
+  baseId: string;
+  toneId: string;
+  name: string;
+  summary: string;
+  colors: DesignStyle["colors"];
+  typography: DesignStyle["typography"];
+  spacing: DesignStyle["spacing"];
+  radius: DesignStyle["radius"];
+  dials: DesignStyle["dials"];
+}
+
+interface TemplateRow {
+  id: string;
+  base_id: string;
+  tone_id: string;
+  name: string;
+  summary: string;
+  colors: unknown;
+  typography: unknown;
+  spacing: unknown;
+  radius: DesignStyle["radius"];
+  dials: unknown;
+}
+
+export async function listTemplates(pool: pg.Pool): Promise<DesignTemplate[]> {
+  // Misma consulta que `apps/workers/src/pg-store.ts` (`loadTemplates`): el
+  // tema sale del TONO y la composición de la BASE, así que hay que cruzar las
+  // tres tablas. `platform` no puede importar de `workers` (no depende de él),
+  // de ahí la copia; si cambia allí, cambia aquí.
+  //
+  // `status = 'active'` en plantilla y base: una plantilla retirada o colgada
+  // de una base retirada no se ofrece. Sin RLS, como `listStyles`.
+  const r = await pool.query<TemplateRow>(
+    `SELECT t.id, t.base_id, t.tone_id, t.name, t.summary,
+            tn.colors, tn.typography, tn.spacing, tn.radius, tn.dials
+     FROM design_templates AS t
+     JOIN design_template_bases AS b ON b.id = t.base_id
+     JOIN design_template_tones AS tn ON tn.id = t.tone_id
+     WHERE t.status = 'active' AND b.status = 'active'
+     ORDER BY t.base_id, t.tone_id`,
+  );
+  return r.rows.map((row) => ({
+    id: row.id,
+    baseId: row.base_id,
+    toneId: row.tone_id,
+    name: row.name,
+    summary: row.summary,
+    colors: row.colors as DesignTemplate["colors"],
+    typography: row.typography as DesignTemplate["typography"],
+    spacing: row.spacing as DesignTemplate["spacing"],
+    radius: row.radius,
+    dials: row.dials as DesignTemplate["dials"],
+  }));
+}
+
 // Como se combina un estilo con lo que el sitio ya tiene.
 // - `inherit`: el tema cambia, el contenido se queda. Es lo que espera un dueno
 //   que ya escribio el suyo y solo quiere otro aire.

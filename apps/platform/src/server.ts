@@ -18,7 +18,7 @@ import {
   type UsedLinkStore,
   type AssetSigningKey,
 } from "@webdesign/preview";
-import { listStyles, getStyle, applyStyleToDocument, isStyleApplyMode } from "./catalog.js";
+import { listStyles, listTemplates, getStyle, applyStyleToDocument, isStyleApplyMode } from "./catalog.js";
 import { listLeads, countNewLeads, setLeadStatus, isLeadStatus } from "./inbox.js";
 import { isOperator, listAllSites, summary } from "./operator.js";
 import {
@@ -745,6 +745,33 @@ async function handleApi(pool: import("pg").Pool, sitesRoot: string, req: Incomi
       return true;
     }
     json(res, 200, { styles: await listStyles(pool) });
+    return true;
+  }
+
+  // Catalogo de plantillas (6 bases x 4 tonos, migracion `0028`). Mismo trato
+  // que `/api/design-styles`: catalogo global que solo se sirve con sesion, para
+  // no publicarlo a cualquiera. Si la migracion no estuviera aplicada, la tabla
+  // no existiria y la consulta LANZA: `handleApi` no la captura y la peticion
+  // falla, no devuelve lista vacia. En la practica no pasa, porque `platform`
+  // corre las migraciones al arrancar y un despliegue normal trae `0028`
+  // aplicada; es el mismo trato que ya tiene `listStyles`.
+  //
+  // La rama 503 de abajo es defensa MUERTA hoy: `handleApi` solo se llama con
+  // pool (ver la condicion `opts.pool` de `createApp`), asi que sin pool esta
+  // ruta responde 404 antes de llegar aqui. NO se borra: `/api/design-styles`
+  // tiene exactamente la misma rama y quitarla solo aqui dejaria las dos rutas
+  // asimetricas. Si algun dia se llamara con el pool ausente, responde 503 en
+  // vez de reventar dentro de `listTemplates`.
+  if (url.pathname === "/api/templates" && req.method === "GET") {
+    if (!session) {
+      json(res, 401, { error: "unauthorized" });
+      return true;
+    }
+    if (!pool) {
+      json(res, 503, { error: "database_not_configured" });
+      return true;
+    }
+    json(res, 200, { templates: await listTemplates(pool) });
     return true;
   }
 
