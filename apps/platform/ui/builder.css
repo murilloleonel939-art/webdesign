@@ -56,6 +56,19 @@
   padding:18px clamp(14px,2.4vw,24px) 22px;
 }
 
+/* Columna del chat: la tarjeta y, debajo, la linea de origen del sitio. La
+   tarjeta sigue mandando en el alto; el origen no le roba sitio al registro. */
+.builder-chat-col{
+  flex:none;width:420px;max-width:44vw;
+  display:flex;flex-direction:column;gap:8px;min-height:0;
+}
+.builder-chat-col .builder-chat{width:100%;max-width:none;flex:1;min-height:0}
+/* Chat plegado: la columna no era el chat, era su hueco. Se pliega con el para
+   que el lienzo ocupe el ancho entero, que es lo que promete «Ocultar chat».
+   Solo `display:none`: el ancho del lienzo ya es `flex:1` y se estira solo. */
+.builder-chat-col[data-collapsed]{display:none}
+.origen-sitio{margin:0;padding:0 4px;line-height:1.45}
+
 /* Chat: columna fija de 420px. Radio 16, sombra suave y un resplandor de la
    marca abajo, que es lo que separa esta pantalla de un formulario. */
 .builder-chat{
@@ -352,6 +365,8 @@
   .builder-body[data-mobile-view="chat"] .builder-canvas{display:none}
   .builder-body[data-mobile-view="site"] .builder-chat{display:none}
   .builder-chat.is-collapsed{display:none}
+  .builder-chat-col{width:100%;max-width:none;flex:1;min-height:0}
+  .builder-body[data-mobile-view="site"] .builder-chat-col{display:none}
   .builder-empty-icon{width:62px;height:62px;border-radius:20px}
 }
 

@@ -8,6 +8,7 @@ import { buildEditorConfig } from "@webdesign/editor/config";
 import { documentToPuck, puckToDocument, mergeEditedPage } from "@webdesign/puck-adapter";
 import { StyleStart } from "./StyleStart";
 import { DesignChat } from "./DesignChat";
+import { OrigenDelSitio } from "./OrigenDelSitio";
 import { ownerPrompt } from "./design-chat-flow";
 import {
   buildContentDoc, findSection, sampleLabels, sampleNotice,
@@ -930,18 +931,24 @@ function Editor({ siteId }: { siteId: string }) {
     </div>
 
     <div className="builder-body" data-mobile-view={mobileView}>
-      <DesignChat
-        siteId={siteId}
-        {...(initialPrompt ? { initialPrompt } : {})}
-        collapsed={chatCollapsed}
-        onDraftChanged={() => { void afterDocChange(); }}
-        onRunningChange={(running) => {
-          if (running) runWasActive.current = true;
-          setDesigning(running);
-        }}
-        onShowResult={openDelivery}
-        onAskLogo={() => setShowAssets(true)}
-      />
+      <div className="builder-chat-col" data-collapsed={chatCollapsed ? "" : undefined}>
+        <DesignChat
+          siteId={siteId}
+          {...(initialPrompt ? { initialPrompt } : {})}
+          collapsed={chatCollapsed}
+          onDraftChanged={() => { void afterDocChange(); }}
+          onRunningChange={(running) => {
+            if (running) runWasActive.current = true;
+            setDesigning(running);
+          }}
+          onShowResult={openDelivery}
+          onAskLogo={() => setShowAssets(true)}
+        />
+        {/* De donde salio el sitio. Va dentro de la columna del chat para no
+            mover el lienzo; con el chat plegado se oculta con el. `docRef` es
+            la misma fuente que pinta el editor, no una peticion nueva. */}
+        {!chatCollapsed && <OrigenDelSitio templateId={(docRef.current ?? doc)?.design?.templateId} />}
+      </div>
 
       <section className="builder-canvas" aria-label="Tu sitio">
         <div className="builder-canvas-bar">
