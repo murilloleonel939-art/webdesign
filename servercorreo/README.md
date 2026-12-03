@@ -4,7 +4,8 @@ Correo propio en su propia carpeta, para no mezclarlo con el resto del
 proyecto. Dos contenedores:
 
 - `stalwart` — servidor de correo (SMTP/IMAP/JMAP/CalDAV/CardDAV). Puertos 25,
-  465, 587, 143 y 993 publicados directos al host.
+  465, 143 y 993 publicados directos al host. El 587 queda eliminado a
+  propósito y no se publica.
 - `webmail` — Bulwark, cliente webmail que habla JMAP contra Stalwart.
 
 ## Por qué no cuelga de Traefik
@@ -143,5 +144,5 @@ Esa es la prueba que vale: mientras los contenedores se reemplazan, los datos no
 1. **Backup**: no existe copia automatica del volumen.
 2. **PTR en OVH**: registrado en el panel, los resolvers publicos siguen
    devolviendo `vps-6deac839.vps.ovh.ca`.
-3. **Puerto 587**: publicado sin listener dentro de Stalwart. Usar 465.
+3. **Puerto 587**: eliminado a propósito, no publicado. Usar 465.
 4. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.

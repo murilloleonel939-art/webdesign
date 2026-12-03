@@ -4,8 +4,9 @@
 # `/servercorreo/compose.yaml`, servidor `localhost`, entorno `production`.
 #
 # Por qué no es una "Application": el correo no pasa por Traefik. Los puertos
-# 25/465/587/143/993 se publican crudos contra el host. Lo único que se enruta
-# por Traefik es el admin/JMAP de Stalwart (8080) y el webmail (3000).
+# 25/465/143/993 se publican crudos contra el host; el 587 se deja cerrado a
+# propósito. Lo único que se enruta por Traefik es el admin/JMAP de Stalwart
+# (8080) y el webmail (3000).
 #
 # Dos redes por servicio, y cada una hace una cosa:
 # - `coolify` (externa): la necesita Traefik para enrutar admin/JMAP y webmail.
@@ -35,7 +36,6 @@ services:
     ports:
       - "25:25" # SMTP entrante (MX)
       - "465:465" # SMTPS
-      - "587:587" # submission
       - "143:143" # IMAP STARTTLS
       - "993:993" # IMAPS
     environment:

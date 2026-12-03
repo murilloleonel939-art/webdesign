@@ -16,11 +16,11 @@ Recurso Compose de Coolify `servercorreo` (proyecto `webdesing`, entorno
 | `dnssync` | build `renewer/` | mantiene los DNS del dominio |
 | `stalwart-permissions` | `alpine` | arregla permisos del volumen al arrancar |
 
-Puertos publicados al host: `25`, `465`, `587`, `143`, `993`. Solo `8080`
+Puertos publicados al host: `25`, `465`, `143`, `993`. Solo `8080`
 (admin/JMAP) y `3000` (webmail) pasan por Traefik.
 
-`587` está publicado pero **Stalwart no tiene listener ahí**: los clientes deben
-usar `465`. Pendiente.
+`587` está eliminado a propósito y **no se publica**: los clientes deben
+usar `465`.
 
 ## Dónde vive la información
 
@@ -120,7 +120,7 @@ dig +short TXT v1-rsa-20261203._domainkey.zottaweb.site
 ## Pendientes
 
 1. **Backup**: no existe copia automática. Es el riesgo mayor.
-2. **Pull de 587**: sin listener.
+2. **Pull de 587**: eliminado a propósito, no publicado.
 3. **PTR en OVH**: registrado en el panel, los resolvers siguen viendo
    `vps-6deac839.vps.ovh.ca`.
 4. **`delete_unused_volumes`** activo en el servidor de Coolify.
