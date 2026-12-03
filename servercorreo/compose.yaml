@@ -29,6 +29,8 @@ services:
     environment:
       # Coolify genera la ruta de Traefik con esta variable: admin + JMAP.
       SERVICE_FQDN_STALWART_8080: ${MAIL_PUBLIC_URL:-https://servercorreo.zottaweb.site}
+    expose:
+      - "8080" # admin + JMAP; es el puerto al que apunta Traefik
     volumes:
       - stalwart-data:/opt/stalwart
     networks:
