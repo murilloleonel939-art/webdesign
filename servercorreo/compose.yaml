@@ -15,7 +15,7 @@
 services:
   stalwart:
     image: stalwartlabs/stalwart:v1.2.2
-    hostname: ${MAIL_HOSTNAME:-mail.correo.zottaweb.site}
+    hostname: ${MAIL_HOSTNAME:-servercorreo.zottaweb.site}
     restart: unless-stopped
     labels:
       # Sin esto, con dos redes Traefik puede elegir la equivocada.
@@ -28,7 +28,7 @@ services:
       - "993:993" # IMAPS
     environment:
       # Coolify genera la ruta de Traefik con esta variable: admin + JMAP.
-      SERVICE_FQDN_STALWART_8080: ${MAIL_PUBLIC_URL:-https://mail.correo.zottaweb.site}
+      SERVICE_FQDN_STALWART_8080: ${MAIL_PUBLIC_URL:-https://servercorreo.zottaweb.site}
     volumes:
       - stalwart-data:/opt/stalwart
     networks:
@@ -42,9 +42,9 @@ services:
       traefik.docker.network: coolify
     environment:
       # Bulwark habla JMAP, no IMAP: apunta al Stalwart de arriba.
-      JMAP_SERVER_URL: ${JMAP_SERVER_URL:-https://mail.correo.zottaweb.site}
+      JMAP_SERVER_URL: ${JMAP_SERVER_URL:-https://servercorreo.zottaweb.site}
       APP_NAME: ${WEBMAIL_APP_NAME:-Correo Zotta}
-      SERVICE_FQDN_WEBMAIL_3000: ${WEBMAIL_PUBLIC_URL:-https://webmail.correo.zottaweb.site}
+      SERVICE_FQDN_WEBMAIL_3000: ${WEBMAIL_PUBLIC_URL:-https://webmail.zottaweb.site}
     expose:
       - "3000"
     depends_on:

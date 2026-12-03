@@ -20,9 +20,9 @@ Ver `.env.example`. En Coolify van en el recurso, no en el repo.
 
 | Variable | Por defecto | Para qué |
 | --- | --- | --- |
-| `MAIL_HOSTNAME` | `mail.correo.zottaweb.site` | identidad SMTP y certificado |
-| `MAIL_PUBLIC_URL` | `https://mail.correo.zottaweb.site` | admin + endpoint JMAP |
-| `WEBMAIL_PUBLIC_URL` | `https://webmail.correo.zottaweb.site` | webmail |
+| `MAIL_HOSTNAME` | `servercorreo.zottaweb.site` | identidad SMTP y certificado |
+| `MAIL_PUBLIC_URL` | `https://servercorreo.zottaweb.site` | admin + endpoint JMAP |
+| `WEBMAIL_PUBLIC_URL` | `https://webservercorreo.zottaweb.site` | webmail |
 | `WEBMAIL_APP_NAME` | `Correo Zotta` | nombre visible |
 | `JMAP_SERVER_URL` | igual que `MAIL_PUBLIC_URL` | lo que consume Bulwark |
 
@@ -34,12 +34,12 @@ IMAP, y un MX apuntando a una IP de Cloudflare no entrega correo.
 
 | Nombre | Tipo | Valor | Proxy |
 | --- | --- | --- | --- |
-| `mail.correo.zottaweb.site` | A | `158.69.213.190` | **OFF** |
-| `correo.zottaweb.site` | MX | `mail.correo.zottaweb.site` (10) | — |
+| `servercorreo.zottaweb.site` | A | `158.69.213.190` | **OFF** |
+| `correo.zottaweb.site` | MX | `servercorreo.zottaweb.site` (10) | — |
 | `correo.zottaweb.site` | TXT | `v=spf1 mx -all` | — |
 | `stalwart._domainkey.correo.zottaweb.site` | TXT | la genera Stalwart | — |
 | `_dmarc.correo.zottaweb.site` | TXT | `v=DMARC1; p=quarantine` | — |
-| `webmail.correo.zottaweb.site` | A | `158.69.213.190` | ON (HTTP) |
+| `webservercorreo.zottaweb.site` | A | `158.69.213.190` | ON (HTTP) |
 
 `MAIL_HOSTNAME` y el registro A sin proxy deben coincidir con el PTR, o el HELO
 no cuadra y el correo saliente se marca como spam.
@@ -47,7 +47,7 @@ no cuadra y el correo saliente se marca como spam.
 ## Requisitos que no se resuelven desde el repositorio
 
 1. **PTR en OVH**: el reverse de `158.69.213.190` hoy es
-   `vps-6deac839.vps.ovh.ca`. Debe ser `mail.correo.zottaweb.site`.
+   `vps-6deac839.vps.ovh.ca`. Debe ser `servercorreo.zottaweb.site`.
 2. **Certificado**: Stalwart lo saca por DNS-01 (Cloudflare), porque el 80 y el
    443 los ocupa Traefik.
 3. **MX de `zottaweb.site`**: se deja intacto en Google. Este stack sirve a
