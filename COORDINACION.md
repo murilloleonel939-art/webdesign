@@ -47,6 +47,26 @@ Reglas que me atan:
 Verificado en producción el 27-nov: `design_copy_ok { pages: 1 }` y el borrador
 «Materas y Plantas» con titular, servicios y cierre escritos por el modelo.
 
+#### Publicado en `main` — pendiente de despliegue (ronda del 04-dic)
+
+| Qué | Commit | Estado |
+| --- | --- | --- |
+| Cada oficio con su proceso y la rejilla de tarjetas sin hueco (T-037) | `c7dc8f5` | **en `main`, sin desplegar** |
+| Pruebas con base real y avisos de cuota en el panel (T-038) | `faf9337` | **en `main`, sin desplegar** |
+| T-038: serializa la cuota de design-runs por usuario y sitio | `120111c` | **en `main`, sin desplegar** |
+| Vídeo publicado: prueba de punta a punta contra la release | `c5870c5` | **en `main`, sin desplegar** |
+| Renderer: guarda de frescura y suite de vídeo en el script test | `3718fed` | **en `main`, sin desplegar** |
+| Las reglas anti-IA llegan a la publicación | `15e29b6` | **en `main`, sin desplegar** |
+| El catálogo de plantillas se puede consultar | `2558428` | **en `main`, sin desplegar** |
+| El panel dice de dónde salió el sitio | `ae595b0` | **en `main`, sin desplegar** |
+| La suite de platform deja de colgarse y de mentir | `ecc3778` | **en `main`, sin desplegar** |
+| Cuatro deudas viejas, cerradas | `8b2eca6` | **en `main`, sin desplegar** |
+| planVersion deja de ser un número libre (T-039) | `9b7c3cf` | **en `main`, sin desplegar · ver CONDICIÓN PARA DESPLEGAR** |
+
+Los once están en `origin/main`, comprobado con `git merge-base --is-ancestor` (04-dic).
+El despliegue **no se comprobó contra producción** en esta ronda: lo único anotado como
+pendiente de desplegar era `b6e2de9`, y ninguno de estos once está marcado como desplegado.
+
 ### En el árbol, sin commitear — **descartar** (el usuario ya no los necesita)
 - `deploy/coolify/llm-gateway.compose.yaml`
 - `deploy/coolify/llm-gateway.compose.test.mjs`
@@ -55,21 +75,29 @@ Verificado en producción el 27-nov: `design_copy_ok { pages: 1 }` y el borrador
 - `docs/PLAN-VIABLE.md` (nunca se rastrea)
 
 ### Abierto — en el orden que fijó el usuario
+
+> #### CONDICIÓN PARA DESPLEGAR — antes de publicar `9b7c3cf`
+>
+> `9b7c3cf` cierra `planVersion` a `1 | 2`. Un documento guardado con `planVersion >= 3`
+> (podía entrar por un `PUT` artesanal con el esquema viejo) deja ese sitio **sin poder
+> guardar ni publicar**. Antes de desplegar, correr la consulta del mensaje de ese commit
+> sobre `site_drafts` y la misma condición sobre `site_versions`:
+>
+> ```sql
+> SELECT site_id, rev, doc->'design'->>'planVersion' FROM site_drafts
+>  WHERE (doc->'design'->>'planVersion') ~ '^[0-9]+$'
+>    AND (doc->'design'->>'planVersion')::int >= 3;
+> -- la misma condición sobre site_versions
+> ```
+>
+> Si devuelve filas, ese sitio no podrá guardar ni publicar hasta normalizar el campo.
+
 | # | Tarea | Estado | Quién |
 | --- | --- | --- | --- |
 | 0 | **T-035: composición y fotografía de la portada** (detalle abajo) | **Publicado `b6e2de9`** (29-nov) · falta desplegar · Testing 7/7 · Security con reservas | — |
-| 0b | T-037: el copy de «proceso» es de consultoría en todos los sectores («Nos escribes / Lo concretamos / Lo llevamos a cabo» en una cafetería; sale de `agents/design/src/generic-copy.ts:367-372`, sin variante por sector) + rejilla 1+2 con hueco en `features--cards` | pendiente | Constructor |
-| 0c | T-038: `POST /api/sites/:id/design-runs` (`apps/platform/src/server.ts:1129-1223`) sin guard de run activo, sin rate limit y sin dedupe. Preexistente, amplificado 2,5× por T-035 (hasta 5 búsquedas por run × concurrencia 4). Hallazgo **medio** de Security. Arreglo: 409 si el sitio ya tiene run activo, o cuota por usuario | pendiente | Constructor |
-| 0d | T-039: reservas bajas de Security sobre T-035: acotar `planVersion` a `z.literal(2).optional()` (`packages/site-schema/src/index.ts:230`); lista blanca de `variant` en `gallery`/`text` (`packages/ui-components/src/sections.tsx:133-135`); aserción literal `PRESUPUESTO_DE_PETICIONES <= 5` en la prueba de workers | pendiente | Constructor |
-| 1 | T-036: que las bases `carta`, `ficha` y `manifiesto` **declaren** la galería en su plantilla, y retirar la excepción `incluir_galeria_minimo_fotos` | pendiente | Constructor |
 | 1 | Fase 2a: `site.js` (visor, contadores), CSP por página, secciones `pricing`/`team`/`hours` con datos de ejemplo | Testing ✓ · Security en curso | — |
-| 2 | Fase 2b: templates por **base × sector × tono** (estilo Wix), reglas anti-IA como pruebas | pendiente | Constructor |
-| 3 | `lint-visual` 47/1 `SLOP_MULTIPLE_ACCENTS`: roto desde `d517ce6` (movimiento) | pendiente | Constructor |
-| 4 | Pestaña Contenido del panel edita precios con `plans`, no con la carta `items` | pendiente | Constructor |
-| 5 | `quality` 7/1: `import.meta` en el bundle del panel (previo) | pendiente | Constructor |
-| 6 | Pruebas de RLS contra Postgres real (se saltan: no hay base de pruebas) | pendiente | Testing |
-| 7 | Contraseña de los roles de prueba con caducidad (`app_platform`, `app_llm_gateway`) | anotado por Security | Constructor |
-| 8 | Prueba de carga de `platform` y `R6` de rutas del banco: intermitentes | anotado | Testing |
+| 7 | **Higiene de pruebas, no fallo de producto.** Las suites hacen `ALTER ROLE app_platform PASSWORD 'test'` a nivel de clúster y la restauran a NULL al salir; si `DB_TEST_URL` apunta a un clúster donde el rol ya existe, le machaca la contraseña | abierto (Security) | Constructor |
+| 8 | `R6` de rutas del banco: **sin reproducir**, no «arreglado». Testing lo vio pasar en 8 corridas seguidas; el Constructor lo vio fallar una vez | abierto (intermitente) | Testing |
 
 ### T-035 — La portada no puede salir como plantilla (fotos + composición)
 
