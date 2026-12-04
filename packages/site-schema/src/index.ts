@@ -456,8 +456,14 @@ export const siteDocumentSchema = z.object({
      * AUSENTE = 1 (anterior). Los documentos guardados antes de esta ronda no
      * llevan la marca y siguen validando: no hay migración que hacer porque el
      * significado de la ausencia es exactamente «plan viejo».
+     *
+     * LA LISTA ES CERRADA A PROPÓSITO: solo entran las versiones que algún
+     * planificador ha emitido de verdad, así que un valor nuevo exige tocar este
+     * `union` a mano. Eso es lo que mantiene atados `PLAN_VERSION` (abajo) y el
+     * esquema: quien sube la constante y olvida la lista se queda en rojo en
+     * `validate.test.mjs`, en vez de guardar marcas que nadie sabe interpretar.
      */
-    planVersion: z.number().int().min(1).optional(),
+    planVersion: z.union([z.literal(1), z.literal(2)]).optional(),
     /**
      * LA PLANTILLA DE ORIGEN del sitio (`base × tono`), si nació de una.
      *

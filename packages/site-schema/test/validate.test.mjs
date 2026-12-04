@@ -219,3 +219,32 @@ test("design.templateId no admite mas de 60 caracteres", () => {
   d.design.templateId = "a".repeat(61);
   assert.equal(validateSiteDocument(d).ok, false);
 });
+
+// `design.planVersion`: la lista de versiones es CERRADA a proposito. Un valor
+// que ningun planificador ha emitido se rechaza, para que no entre en la base
+// un documento con una marca que nadie sabe interpretar. Ausente sigue valiendo
+// (es «plan viejo», ver el comentario del campo en `src/index.ts`).
+test("design.planVersion: 1 y 2 se aceptan y se conservan", () => {
+  for (const v of [1, 2]) {
+    const d = doc();
+    d.design.planVersion = v;
+    const r = validateSiteDocument(d);
+    assert.equal(r.ok, true, `planVersion ${v}: ${r.ok ? "" : r.errors.join("; ")}`);
+    assert.equal(r.doc.design.planVersion, v);
+  }
+});
+
+test("design.planVersion: ausente se acepta (documento de antes de la marca)", () => {
+  const d = doc();
+  const r = validateSiteDocument(d);
+  assert.equal(r.ok, true, r.ok ? "" : r.errors.join("; "));
+  assert.equal(r.doc.design.planVersion, undefined);
+});
+
+test("design.planVersion: 3 se rechaza (la lista es cerrada)", () => {
+  for (const v of [3, 0, -1, 1.5]) {
+    const d = doc();
+    d.design.planVersion = v;
+    assert.equal(validateSiteDocument(d).ok, false, `planVersion ${v} deberia rechazarse`);
+  }
+});
