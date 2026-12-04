@@ -472,6 +472,10 @@
    emiten siempre; si el dueño no los dio, son un ejemplo del sector y el panel
    se lo dice antes de publicar. No es un error: es un recordatorio. */
 .content-sample{margin:10px 0 0;padding:10px 12px;border:1px solid var(--warn,#b45309);border-left-width:4px;border-radius:8px;background:color-mix(in srgb,var(--warn,#b45309) 8%,transparent);font-size:13px;line-height:1.45;color:var(--ink,#111)}
+/* DATO PROPUESTO (fase 1): lo rellenó el sistema, no el dueño. La marca está a
+   la vista al lado del campo y desaparece en cuanto él escribe el suyo; no es
+   un aviso de error, así que va en el color de recordatorio y no en rojo. */
+.content-propuesto{flex:0 0 auto;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--warn,#b45309) 14%,transparent);color:var(--warn,#b45309);font-size:11.5px;font-weight:700;white-space:nowrap}
 .content-row{display:flex;align-items:center;gap:8px}
 .content-row--stack{flex-direction:column;align-items:stretch;gap:8px;padding:10px;border-radius:12px;background:var(--surface,#fff)}
 .content-row input[type="text"],

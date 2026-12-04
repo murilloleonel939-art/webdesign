@@ -1,5 +1,5 @@
 import { validateSiteDocument, type Section, type SiteDocument } from "@webdesign/site-schema";
-import { PENDING_MARKER, containsMarker, isPlaceholderName, siteName, type QuickBrief } from "./brief.js";
+import { PENDING_MARKER, containsMarker, isPhoneLike, isPlaceholderName, siteName, telefonoInternacional, type QuickBrief } from "./brief.js";
 import type { SiteCopy } from "./copy.js";
 import { briefValueOk } from "./copy.js";
 import { genericCopy, sentenceCase } from "./generic-copy.js";
@@ -82,7 +82,60 @@ const cut = (s: string, max: number): string => (s.length <= max ? s : s.slice(0
 /** ¿El dueño dio este dato, o el brief lo dejo con el marcador? */
 const known = (value: string): boolean => value !== PENDING_MARKER && value.trim() !== "";
 
+// El ancla de la sección de contacto. Desde la fase 2a NO es la acción
+// principal: es el RESPALDO de un brief sin ningún teléfono. Ver
+// `canalesDeContacto`.
 const CONTACT_HREF = "#contacto";
+
+/**
+ * ETIQUETA DEL SEGUNDO BOTÓN. Dice el CANAL, no una promesa: el número puede
+ * venir de un dato PROPUESTO (fase 1), así que el texto no puede dar a entender
+ * que el dueño lo confirmó. «WhatsApp» es el canal; «Escríbenos por WhatsApp al
+ * número del dueño» sería afirmar algo que el borrador no sabe.
+ */
+const WHATSAPP_LABEL = "WhatsApp";
+
+/**
+ * LOS DOS CANALES DEL BORRADOR: la llamada y el WhatsApp (fase 2a).
+ *
+ * DE DÓNDE SALE EL NÚMERO, por orden: el que dio el dueño (`ownerContact`, que
+ * ya distingue teléfono de correo y no publica un propuesto como suyo), y si no
+ * lo hay, el que el brief trae en `phone`/`whatsapp`. Un PROPUESTO vale aquí: el
+ * borrador se enseña con una vía de contacto y el dueño la corrige en el panel
+ * —para eso está la marca `contacto.propuestos`—, pero el texto del botón no
+ * afirma nada sobre su procedencia (ver `WHATSAPP_LABEL`).
+ *
+ * `tel:` se compone con los dígitos que el número ya tiene, `+` incluido: es lo
+ * que marca el móvil, y un teléfono nacional («600 000 000») se marca sin que
+ * haga falta adivinar el país. Para `wa.me` sí hace falta, y ahí manda
+ * `telefonoInternacional`.
+ *
+ * EL WHATSAPP ES SU PROPIO CAMPO: si el dueño dio un número para WhatsApp
+ * distinto del teléfono, el botón lleva ESE. Usar el del teléfono cuando el
+ * documento declara otro sería mandar al visitante a un número que no es.
+ *
+ * SIN NÚMERO no se inventa una llamada: el CTA se queda en el ancla de siempre
+ * (`CONTACT_HREF`) y no hay segundo botón.
+ */
+function canalesDeContacto(brief: QuickBrief): { tel?: string; whatsapp?: { digitos: string; href: string } } {
+  const propio = ownerContact(brief);
+  const telefono =
+    propio !== undefined && "phone" in propio
+      ? propio.phone
+      : typeof brief.phone === "string" && isPhoneLike(brief.phone)
+        ? brief.phone
+        : typeof brief.whatsapp === "string" && isPhoneLike(brief.whatsapp)
+          ? brief.whatsapp
+          : undefined;
+  const whatsapp =
+    typeof brief.whatsapp === "string" && isPhoneLike(brief.whatsapp) ? brief.whatsapp : telefono;
+  if (whatsapp === undefined && telefono === undefined) return {};
+  const digitos = whatsapp === undefined ? undefined : telefonoInternacional(whatsapp, brief.city);
+  return {
+    ...(telefono === undefined ? {} : { tel: `tel:${telefono.replace(/[^\d+]/g, "")}` }),
+    ...(digitos === undefined ? {} : { whatsapp: { digitos, href: `https://wa.me/${digitos}` } }),
+  };
+}
 // El plan pide el proceso como bloque `features` aparte, detras de las ventajas:
 // en 6.1 no existe un tipo `process`, y ambas listas tienen la misma forma.
 const PROCESS_ID = "s_process";
@@ -119,7 +172,10 @@ export function heroHeadline(brief: QuickBrief): string {
  */
 function buildSection(type: string, id: string, brief: QuickBrief, copy: SiteCopy, photos: SitePhotos): Section | undefined {
   switch (type) {
-    case "hero":
+    case "hero": {
+      // Fase 2a: el botón de la portada LLAMA. Con teléfono, `tel:`; sin él, el
+      // ancla de siempre. Y, si el número da para WhatsApp, el segundo botón.
+      const canales = canalesDeContacto(brief);
       return {
         id,
         type: "hero",
@@ -129,10 +185,14 @@ function buildSection(type: string, id: string, brief: QuickBrief, copy: SiteCop
           // ejecución entera. `cut` no puede bajar del mínimo de 8 del copy.
           headline: cut(copy.heroHeadline, 120),
           ...(copy.heroSubline ? { subline: copy.heroSubline } : {}),
-          cta: { label: copy.heroCta, href: CONTACT_HREF },
+          cta: { label: copy.heroCta, href: canales.tel ?? CONTACT_HREF },
+          ...(canales.whatsapp === undefined
+            ? {}
+            : { whatsapp: { label: WHATSAPP_LABEL, href: canales.whatsapp.href } }),
           ...(photos.hero ? { image: photos.hero.assetId } : {}),
         },
       };
+    }
     case "gallery":
       // La galería solo existe con fotos suficientes; si no, se omite entera.
       if (photos.gallery.length < GALLERY_MIN) return undefined;
@@ -154,12 +214,21 @@ function buildSection(type: string, id: string, brief: QuickBrief, copy: SiteCop
       // Menos de dos preguntas no es una sección: se omite entera.
       if (copy.faq.length < 2) return undefined;
       return { id, type: "faq", props: { items: copy.faq } };
-    case "cta":
+    case "cta": {
+      // El cierre lleva los MISMOS dos botones que la portada.
+      const canales = canalesDeContacto(brief);
       return {
         id,
         type: "cta",
-        props: { headline: copy.closingHeadline, cta: { label: copy.closingCta, href: CONTACT_HREF } },
+        props: {
+          headline: copy.closingHeadline,
+          cta: { label: copy.closingCta, href: canales.tel ?? CONTACT_HREF },
+          ...(canales.whatsapp === undefined
+            ? {}
+            : { whatsapp: { label: WHATSAPP_LABEL, href: canales.whatsapp.href } }),
+        },
       };
+    }
     case "contact":
       return { id, type: "contact", props: contactProps(brief) };
     case "testimonials": {
@@ -532,6 +601,11 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
     movimientoDelTono: clamp(preset.dials?.motion, 0, 10, 4),
   });
 
+  // LOS CANALES, una sola vez para todo el documento: el número que va en
+  // `integrations.whatsapp` y el que llevan los botones salen de la misma
+  // función, así que no pueden discrepar.
+  const canales = canalesDeContacto(brief);
+
   const doc = {
     schemaVersion: 1 as const,
     meta: { name: safeText(docName(brief, text), neutralName), lang: "es" as const },
@@ -584,6 +658,26 @@ export function draftSite(brief: QuickBrief, preset: Preset, copy?: SiteCopy, ph
     },
     pages,
     assets: usedPhotos.map((p) => (containsMarker(p.alt) ? { id: p.assetId } : { id: p.assetId, alt: p.alt })),
+    // CONTACTO Y DATOS PROPUESTOS (fase 1). El documento guarda el teléfono y el
+    // WhatsApp del negocio y, aparte, cuáles de los dos puso el sistema: es lo
+    // único que permite al panel enseñarlos con la marca «propuesto» en vez de
+    // hacerlos pasar por datos del dueño. `propuestos` se omite cuando está
+    // vacío, para no escribir una lista vacía en cada documento.
+    contacto: {
+      phone: brief.phone,
+      whatsapp: brief.whatsapp,
+      ...(brief.propuestos.length === 0 ? {} : { propuestos: [...brief.propuestos] }),
+    },
+    // LA INTEGRACIÓN DE WHATSAPP (fase 2a). El número va como lo consume
+    // `wa.me`: solo dígitos, con prefijo de país, sin espacios ni signos. Es el
+    // mismo que lleva el segundo botón del hero y del cierre.
+    //
+    // SE OMITE cuando no hay un número internacional: un `phone: null` no aporta
+    // nada y el campo es opcional, así que un documento sin teléfono no declara
+    // una integración que no existe.
+    ...(canales.whatsapp === undefined
+      ? {}
+      : { integrations: { whatsapp: { phone: canales.whatsapp.digitos, message: "" } } }),
   };
 
   const check = validateSiteDocument(doc);

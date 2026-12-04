@@ -13,7 +13,7 @@ const out = await build({
   platform: "node",
 });
 const mod = await import("data:text/javascript;base64," + Buffer.from(out.outputFiles[0].text).toString("base64"));
-const { buildContentDoc, findSection, sampleLabels, sampleNotice, cleanPricingItems } = mod;
+const { buildContentDoc, buildContactoDoc, contactoActual, esPropuesto, findSection, sampleLabels, sampleNotice, cleanPricingItems } = mod;
 
 const PAGE = "p_home";
 
@@ -146,4 +146,41 @@ test("la carta conserva su titular y las tarjetas siguen editables", () => {
   assert.equal(pricing.props.heading, "Servicios y precios");
   assert.equal(pricing.props.items.length, 3);
   assert.deepEqual(pricing.props.plans, [{ name: "Bono 5", price: "80 €", features: ["5 cortes"], highlighted: true }]);
+});
+
+// --- Contacto y datos propuestos (fase 1) -----------------------------------
+//
+// Lo que se prueba: la marca de «propuesto» viaja en el documento, se apaga solo
+// cuando el dueño cambia el número y el teléfono confirmado acaba en la sección
+// de contacto, que es lo que lee el visitante.
+
+test("sin bloque de contacto el panel no inventa marcas", () => {
+  const doc = conEjemplos();
+  assert.deepEqual(contactoActual(doc), { phone: "", whatsapp: "", propuestos: [] });
+  assert.equal(esPropuesto(doc, "phone"), false);
+});
+
+test("un teléfono propuesto se ve marcado y guardarlo tal cual NO lo confirma", () => {
+  const doc = { ...conEjemplos(), contacto: { phone: "+57 300 000 0000", whatsapp: "+57 300 000 0000", propuestos: ["phone", "whatsapp"] } };
+  assert.equal(esPropuesto(doc, "phone"), true);
+
+  const igual = buildContactoDoc(doc, PAGE, { phone: "+57 300 000 0000", whatsapp: "+57 300 000 0000" });
+  assert.deepEqual(igual.contacto.propuestos, ["phone", "whatsapp"], "guardar sin tocar no confirma el número");
+  assert.equal(findSection(igual, PAGE, "contact"), undefined, "un propuesto no se publica como del dueño");
+});
+
+test("el dueño corrige el teléfono: deja de estar propuesto y llega a la sección", () => {
+  const doc = { ...conEjemplos(), contacto: { phone: "+57 300 000 0000", whatsapp: "+57 300 000 0000", propuestos: ["phone", "whatsapp"] } };
+  const next = buildContactoDoc(doc, PAGE, { phone: "+57 311 222 3344", whatsapp: "+57 300 000 0000" });
+
+  assert.equal(next.contacto.phone, "+57 311 222 3344");
+  assert.deepEqual(next.contacto.propuestos, ["whatsapp"], "solo sigue marcado lo que no tocó");
+  assert.equal(esPropuesto(next, "phone"), false);
+  assert.equal(findSection(next, PAGE, "contact").props.phone, "+57 311 222 3344");
+});
+
+test("vaciar los dos campos quita el bloque del documento", () => {
+  const doc = { ...conEjemplos(), contacto: { phone: "+57 300 000 0000", whatsapp: "+57 300 000 0000", propuestos: ["phone", "whatsapp"] } };
+  const next = buildContactoDoc(doc, PAGE, { phone: "", whatsapp: "" });
+  assert.equal("contacto" in next, false);
 });

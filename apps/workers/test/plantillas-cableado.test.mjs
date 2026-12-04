@@ -8,6 +8,7 @@ import {
   PLANTILLAS,
   TONOS,
   draftSite,
+  normalizeBrief,
   plantillasCompatibles,
 } from "@webdesign/agent-design";
 
@@ -221,11 +222,12 @@ test("loadTemplates lee las 24 plantillas y mapea paleta y motion del tono", asy
   assert.equal(ludico.radius, "pill");
   // `motion` es parte del tono: el lúdico es el que se mueve.
   assert.equal(ludico.dials.motion, 7);
-  // Tupla de secciones/variantes de la base `ficha` (hero offset, sin faq, y con
-  // la galería que declara desde T-036).
+  // Tupla de secciones/variantes de la base `ficha` (hero offset, sin faq, con
+  // la galería que declara desde T-036 y con el bloque de servicios que declara
+  // desde la fase 2b, delante del proceso).
   assert.deepEqual(
     ludico.sections.map((s) => s.type),
-    ["hero", "text", "process", "pricing", "gallery", "hours", "contact", "cta"],
+    ["hero", "text", "features", "process", "pricing", "gallery", "hours", "contact", "cta"],
   );
   assert.equal(ludico.sections[0].variant, "offset");
   // Keywords: la tabla no las guarda, salen del catálogo de código.
@@ -289,7 +291,10 @@ test("el job pasa templates y las reglas de sector a runFastDesign", async () =>
   const { deps, calls } = fakeDeps(fakePool(), {
     runDesign: async (entrada) => {
       visto.push(entrada);
-      const doc = draftSite(entrada.brief, entrada.presets[0]);
+      // El ejecutor de verdad (`runFastDesign`) normaliza el brief antes de
+      // dibujar; el doble tiene que hacer lo mismo o le pasa a `draftSite` una
+      // forma que ese no acepta (sin teléfono, sin `propuestos`).
+      const doc = draftSite(normalizeBrief(entrada.brief), entrada.presets[0]);
       return {
         doc,
         presetId: entrada.presets[0].id,

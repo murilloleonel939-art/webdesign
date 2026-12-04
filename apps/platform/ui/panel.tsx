@@ -11,7 +11,7 @@ import { DesignChat } from "./DesignChat";
 import { OrigenDelSitio } from "./OrigenDelSitio";
 import { ownerPrompt } from "./design-chat-flow";
 import {
-  buildContentDoc, findSection, sampleLabels, sampleNotice,
+  buildContactoDoc, buildContentDoc, contactoActual, findSection, sampleLabels, sampleNotice,
   type HoursRow, type Metric, type Plan, type PricingItem, type TeamPerson, type Testimonial,
 } from "./content-edit";
 import { BuilderHome } from "./BuilderHome";
@@ -519,6 +519,12 @@ function ContentTab({ siteId, PAGE, doc, rev, onSaved, onConflict }: {
   const [plans, setPlans] = useState<Plan[]>(pricingSection?.props?.plans ?? []);
   const [people, setPeople] = useState<TeamPerson[]>(teamSection?.props?.people ?? []);
   const [hours, setHours] = useState<HoursRow[]>(hoursSection?.props?.items ?? []);
+  // Contacto del negocio (fase de datos propuestos): los dos campos y la lista de
+  // los que rellenó el sistema, que es lo que enciende la marca «propuesto».
+  const contactoGuardado = contactoActual(doc);
+  const [phone, setPhone] = useState(contactoGuardado.phone);
+  const [whatsapp, setWhatsapp] = useState(contactoGuardado.whatsapp);
+  const [propuestos, setPropuestos] = useState<string[]>(contactoGuardado.propuestos);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -532,13 +538,17 @@ function ContentTab({ siteId, PAGE, doc, rev, onSaved, onConflict }: {
     setSaving(true); setError(null);
     // La limpieza de cada lista y el `sample: false` de lo que el dueño tocó
     // están en `buildContentDoc`; aquí no se decide nada de eso.
-    const next = buildContentDoc(doc, PAGE, { metrics, testimonials, plans, items, people, hours });
+    const conContenido = buildContentDoc(doc, PAGE, { metrics, testimonials, plans, items, people, hours });
+    // El contacto va después: `buildContactoDoc` decide qué sigue siendo
+    // propuesto y copia a la sección el teléfono que el dueño confirmó.
+    const next = buildContactoDoc(conContenido, PAGE, { phone, whatsapp });
 
     const r = await api(`/api/sites/${siteId}/draft`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ doc: next, expectedRev: rev }) });
     setSaving(false);
     if (r.status === 409) { setError("Otro cambio fue guardado. Recargando…"); await onConflict(); return; }
     if (!r.ok) { setError("No se pudo guardar"); return; }
     const d = await r.json() as { rev: number };
+    setPropuestos(contactoActual(next).propuestos);
     onSaved(next, d.rev);
   }
 
@@ -551,6 +561,19 @@ function ContentTab({ siteId, PAGE, doc, rev, onSaved, onConflict }: {
     <h2>Tu contenido</h2>
     <p className="muted">Lo que escribas aquí aparece tal cual en tu web. Nada se publica inventado.</p>
     {aviso ? <p className="content-sample" role="status">{aviso}</p> : null}
+
+    <section className="content-block">
+      <h3>Contacto</h3>
+      <p className="content-hint">El teléfono y el WhatsApp con los que te encuentran. Lo marcado como <strong>propuesto</strong> lo ha rellenado el sistema para que tu web no salga sin contacto: cámbialo por el tuyo y la marca desaparece.</p>
+      <div className="content-row">
+        <span className="content-field"><input maxLength={30} aria-label="Teléfono" placeholder="+57 300 000 0000" value={phone} onChange={e => setPhone(e.target.value)}/><Counter value={phone} max={30}/></span>
+        {propuestos.includes("phone") ? <span className="content-propuesto" role="status">Propuesto, revísalo</span> : null}
+      </div>
+      <div className="content-row">
+        <span className="content-field"><input maxLength={30} aria-label="WhatsApp" placeholder="+57 300 000 0000" value={whatsapp} onChange={e => setWhatsapp(e.target.value)}/><Counter value={whatsapp} max={30}/></span>
+        {propuestos.includes("whatsapp") ? <span className="content-propuesto" role="status">Propuesto, revísalo</span> : null}
+      </div>
+    </section>
 
     <section className="content-block">
       <h3>Cifras</h3>

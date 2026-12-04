@@ -52,7 +52,9 @@ const L = COPY_LIMITS;
  *
  * `services` y `process` aceptan desde 1 elemento: el dueño puede dar pocos datos
  * y un copy corto es mejor que ningún copy. Lo que la guardia poda NO se repone:
- * la sección se queda con los items validos o se omite en el borrador.
+ * la sección se queda con los items validos o se omite en el borrador. El techo
+ * de `services` es 9 porque el encargo (fase 2b) pide de 6 a 9 tratamientos con
+ * nombre; el esquema no exige 6 —la guardia puede podar— pero sí deja que quepan.
  */
 export const siteCopySchema = z.object({
   businessName: z.string().max(L.businessName).optional(),
@@ -64,7 +66,7 @@ export const siteCopySchema = z.object({
   services: z
     .array(z.object({ title: z.string().max(L.serviceTitle), body: z.string().max(L.serviceBody) }))
     .min(1)
-    .max(6),
+    .max(9),
   processHeading: z.string().max(L.processHeading),
   process: z
     .array(z.object({ title: z.string().max(L.processTitle), body: z.string().max(L.processBody) }))
@@ -121,9 +123,13 @@ export function copyPrompt(brief: QuickBrief): string {
     "heroSubline, heroCta, servicesHeading, services, processHeading, process,",
     "aboutHeading, aboutBody, faq, closingHeadline, closingCta, seoDescription,",
     "photoQueries.",
-    "services es una lista de 3 a 6 objetos {title, body} (si no das tres datos,",
-    "los que sepas, al menos uno); process una lista de 3 a 4 objetos {title, body};",
-    "faq una lista de 0 a 5 objetos {q, a}.",
+    "services es una lista de 6 a 9 objetos {title, body}: los TRATAMIENTOS",
+    "CONCRETOS que ofrece el negocio, cada uno con su nombre propio («Cambio de",
+    "aceite y filtros», «Limpieza dental», «Corte y peinado»), no categorías",
+    "generales («Mantenimiento», «Salud», «Belleza»). Si el dueño dio pocos",
+    "datos, escribe los que se deduzcan de su oficio, siempre sin inventar",
+    "cifras, plazos ni precios. process una lista de 3 a 4 objetos {title,",
+    "body}; faq una lista de 0 a 5 objetos {q, a}.",
     // LAS FOTOS TIENEN QUE SER DEL NEGOCIO, no del sector: pedir «una escena
     // genérica, por ejemplo 'coffee shop interior'» llenaba la página de fotos
     // que no tienen nada que ver con lo que se vende. La consulta describe el
@@ -228,7 +234,7 @@ export function normalizeCopy(raw: unknown): unknown {
     heroSubline: asText(o["heroSubline"], L.heroSubline) ?? o["heroSubline"],
     heroCta: asText(o["heroCta"], L.heroCta) ?? o["heroCta"],
     servicesHeading: asText(o["servicesHeading"], L.servicesHeading) ?? o["servicesHeading"],
-    services: listOf(o["services"], 6, pairOf(L.serviceTitle, L.serviceBody)),
+    services: listOf(o["services"], 9, pairOf(L.serviceTitle, L.serviceBody)),
     processHeading: asText(o["processHeading"], L.processHeading) ?? o["processHeading"],
     process: listOf(o["process"], 4, pairOf(L.processTitle, L.processBody)),
     aboutHeading: asText(o["aboutHeading"], L.aboutHeading) ?? o["aboutHeading"],
@@ -285,9 +291,9 @@ export function readCopy(text: string, finishReason: string): CopyReadResult {
  */
 export function retryLine(reason: string): string {
   if (reason === "empty_services") {
-    return "Los servicios anteriores se descartaron porque llevaban datos que el dueño no dio (cifras, años, porcentajes, premios, certificaciones, precios o testimonios). Escribe servicios nuevos sin nada de eso. Responde SOLO el objeto JSON, más corto: frases breves y listas de 3 a 4 elementos como mucho.";
+    return "Los servicios anteriores se descartaron porque llevaban datos que el dueño no dio (cifras, años, porcentajes, premios, certificaciones, precios o testimonios). Escribe servicios nuevos sin nada de eso, y sigue dando de 6 a 9: un título corto y una línea de cuerpo para cada uno. Responde SOLO el objeto JSON, más corto.";
   }
-  return `Tu respuesta anterior no se pudo leer (${reason}). Responde SOLO el objeto JSON, más corto: frases breves y listas de 3 a 4 elementos como mucho.`;
+  return `Tu respuesta anterior no se pudo leer (${reason}). Responde SOLO el objeto JSON, más corto: frases breves, servicios de 6 a 9 con un título corto y una línea de cuerpo cada uno, y process de 3 a 4.`;
 }
 
 // --- Guardia determinista ---------------------------------------------------

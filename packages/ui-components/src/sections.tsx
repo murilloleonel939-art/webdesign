@@ -14,14 +14,48 @@ function safeHref(href: string, editing?: boolean): string | undefined {
   return editing ? undefined : href;
 }
 
-function Cta(props: { cta?: { label?: unknown; href?: unknown } | undefined; editing?: boolean | undefined }) {
+/**
+ * UN BOTÓN, DOS DESTINOS (fase 2a).
+ *
+ * El hero y el cierre llevan el botón principal (`cta`: `tel:` cuando hay
+ * teléfono) y, si el documento lo trae, un SEGUNDO botón de WhatsApp
+ * (`whatsapp`: `https://wa.me/<dígitos>`). No es otro componente: es la misma
+ * `Cta` con una prop más, porque los dos son lo mismo —un enlace con etiqueta y
+ * destino, pintado igual— y separarlos daría dos sitios donde arreglar un estilo.
+ *
+ * LA CLASE ES LA MISMA (`cta`) a propósito: la hoja no tiene reglas para otra, y
+ * una clase sin regla detrás es un HTML que promete un aspecto que nadie pinta.
+ * Lo que distingue al segundo botón es su destino (`wa.me`), que es un dato, no
+ * una clase.
+ *
+ * `editing` anula los dos `href` igual que en el botón principal: dentro del
+ * editor no se llama a nadie por accidente.
+ */
+function Cta(props: {
+  cta?: { label?: unknown; href?: unknown } | undefined;
+  whatsapp?: { label?: unknown; href?: unknown } | undefined;
+  editing?: boolean | undefined;
+}) {
   const label = typeof props.cta?.label === "string" ? props.cta.label : undefined;
   const href = typeof props.cta?.href === "string" ? props.cta.href : undefined;
-  if (!label || !href) return null;
-  const external = /^https?:/i.test(href);
+  const waLabel = typeof props.whatsapp?.label === "string" ? props.whatsapp.label : undefined;
+  const waHref = typeof props.whatsapp?.href === "string" ? props.whatsapp.href : undefined;
   return (
-    <a className="cta" href={safeHref(href, props.editing)} rel={external ? "noopener noreferrer" : undefined}>
-      {label}
+    <>
+      {label && href ? <Boton etiqueta={label} destino={href} editing={props.editing} /> : null}
+      {waLabel && waHref ? <Boton etiqueta={waLabel} destino={waHref} editing={props.editing} /> : null}
+    </>
+  );
+}
+
+/** Un enlace-botón de la portada. Los dos botones se pintan con esta misma. */
+function Boton(props: { etiqueta: string; destino: string; editing?: boolean | undefined }) {
+  // `noopener noreferrer` solo en destinos externos: `tel:` y `mailto:` no abren
+  // ventana y el atributo ahí no pinta nada.
+  const external = /^https?:/i.test(props.destino);
+  return (
+    <a className="cta" href={safeHref(props.destino, props.editing)} rel={external ? "noopener noreferrer" : undefined}>
+      {props.etiqueta}
     </a>
   );
 }
@@ -41,13 +75,28 @@ function Cta(props: { cta?: { label?: unknown; href?: unknown } | undefined; edi
  *   offset  → foto primero y bloque de texto desplazado (nueva)
  *   full    → foto a sangre de fondo, texto sobre panel sólido (contraste)
  *   graphic → sin foto: titular grande y retícula deliberada
- *   center  → sin foto: titular centrado
+ *   center  → titular centrado; con foto, la foto va a sangre de fondo (fase 2b)
  */
 const HERO_VARIANTS = new Set(["default", "image", "band", "offset", "full", "graphic", "center"]);
 
-/** ¿Esta variante pinta la foto dentro del hero? */
+/**
+ * ¿Esta variante pinta la foto dentro del hero?
+ *
+ * FASE 2b: `center` entra en la lista. Una portada centrada sin foto se leía
+ * como un manifiesto sin sustancia y dejaba 28 de las 168 combinaciones con el
+ * hero vacío de imagen; ahora el titular grande y centrado va SOBRE la foto a
+ * sangre. `graphic` sigue FUERA a propósito: es la composición sin imagen de las
+ * páginas interiores y su contrato (`components.test.mjs`) es que no embeba nada.
+ */
 function heroEmbedsPhoto(variant: string): boolean {
-  return variant === "default" || variant === "image" || variant === "band" || variant === "offset" || variant === "full";
+  return (
+    variant === "default" ||
+    variant === "image" ||
+    variant === "band" ||
+    variant === "offset" ||
+    variant === "full" ||
+    variant === "center"
+  );
 }
 
 /**
@@ -256,7 +305,14 @@ export function claseDeSeccion(section: SeccionConClase): string {
 }
 
 export function HeroSection({ section, editing, resolveAsset }: SectionProps & { resolveAsset?: (id: string) => { src: string; alt: string } | undefined }) {
-  const p = section.props as { headline?: unknown; subline?: unknown; cta?: { label?: string; href?: string }; image?: unknown };
+  const p = section.props as {
+    headline?: unknown;
+    subline?: unknown;
+    cta?: { label?: string; href?: string };
+    // Fase 2a: el segundo botón (WhatsApp). Ver `Cta`.
+    whatsapp?: { label?: string; href?: string };
+    image?: unknown;
+  };
   const headline = typeof p.headline === "string" ? p.headline : "";
   const subline = typeof p.subline === "string" ? p.subline : undefined;
   // `image` guarda un id de asset, igual que `ImageSection`: sin resolver no hay
@@ -274,7 +330,7 @@ export function HeroSection({ section, editing, resolveAsset }: SectionProps & {
       <div>
         <h1>{headline}</h1>
         {subline ? <p>{subline}</p> : null}
-        <Cta cta={p.cta} editing={editing} />
+        <Cta cta={p.cta} whatsapp={p.whatsapp} editing={editing} />
       </div>
       {conFoto ? <img src={resolved.src} alt={resolved.alt} loading="lazy" decoding="async" /> : null}
     </section>
@@ -708,7 +764,12 @@ function LeadForm() {
 }
 
 export function CtaSection({ section, editing }: SectionProps) {
-  const p = section.props as { headline?: unknown; cta?: { label?: string; href?: string } };
+  const p = section.props as {
+    headline?: unknown;
+    cta?: { label?: string; href?: string };
+    // El cierre lleva los mismos dos botones que la portada (fase 2a).
+    whatsapp?: { label?: string; href?: string };
+  };
   const headline = typeof p.headline === "string" ? p.headline : "";
   // T-033: `cta--block` es la banda a sangre con el color de acento. El nombre
   // `cta-block` se conserva porque es la clase que ya llevaba el cierre (y las
@@ -716,7 +777,7 @@ export function CtaSection({ section, editing }: SectionProps) {
   return (
     <section className={claseDeSeccion(section)} data-section-id={section.id}>
       <h2>{headline}</h2>
-      <Cta cta={p.cta} editing={editing} />
+      <Cta cta={p.cta} whatsapp={p.whatsapp} editing={editing} />
     </section>
   );
 }

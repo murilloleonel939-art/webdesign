@@ -78,6 +78,33 @@ const slugSchema = z.string().regex(/^\/([a-z0-9]+(-[a-z0-9]+)*\/?)*$/, { messag
 
 const ctaSchema = z.object({ label: z.string().max(60), href: urlSchema });
 
+/**
+ * CONTACTO DEL NEGOCIO Y QUÉ CAMPOS PUSO EL SISTEMA (fase de datos propuestos).
+ *
+ * POR QUÉ ESTÁ EN LA RAÍZ Y NO SOLO EN LA SECCIÓN `contact`: la sección existe o
+ * no según el plan, y el dueño sin teléfono se quedaba sin ninguna vía de
+ * contacto en el documento —ni siquiera para que el panel se la pidiera—. Aquí
+ * el teléfono y el WhatsApp están SIEMPRE, junto a la lista de cuáles de los dos
+ * rellenó el generador, que es lo que impide que un dato propuesto se publique
+ * como si lo hubiera dado el dueño.
+ *
+ * TODO EL BLOQUE ES OPCIONAL: los documentos guardados antes de esta ronda no lo
+ * llevan y siguen validando sin migración, igual que `planVersion` ausente
+ * significa «plan viejo». Ausente = el documento no declara contacto propio.
+ */
+const contactoSchema = z.object({
+  /** Teléfono del negocio, con la forma del país. Puede ser propuesto. */
+  phone: z.string().max(30).optional(),
+  /** WhatsApp del negocio. Por defecto es el mismo número que `phone`. */
+  whatsapp: z.string().max(30).optional(),
+  /**
+   * Nombres de los campos (`phone`, `whatsapp`) que rellenó el generador porque
+   * el dueño no los dio. Lista cerrada de nombres, no de valores: el valor sigue
+   * en su campo y el panel lo enseña marcado.
+   */
+  propuestos: z.array(z.string().max(40)).max(10).optional(),
+});
+
 // --- Dirección de arte (T-040a) ---------------------------------------------
 //
 // CONTRATO COMPARTIDO, NO UN DETALLE DE `agents/design`. Quien decide la
@@ -265,7 +292,25 @@ const direccionArteSchema = z.object({
 // su bloque de medios (T-043a fase 4): son UN vocabulario, no dos.
 
 const propsByType: Record<SectionType, z.ZodTypeAny> = {
-  hero: z.object({ headline: z.string().max(120), subline: z.string().max(240).optional(), cta: ctaSchema.optional(), image: z.string().optional() }),
+  hero: z.object({
+    headline: z.string().max(120),
+    subline: z.string().max(240).optional(),
+    cta: ctaSchema.optional(),
+    /**
+     * SEGUNDO BOTÓN DE LA PORTADA: WhatsApp (fase 2a).
+     *
+     * Es la MISMA forma que `cta` —etiqueta y destino— porque lo pinta el mismo
+     * componente: el segundo botón es un modificador de `Cta`, no un componente
+     * nuevo. El `href` es `https://wa.me/<dígitos>` y lo compone el agente de
+     * diseño a partir del teléfono del brief.
+     *
+     * OPCIONAL: un documento sin número (o con un correo como único contacto) no
+     * lo lleva, y los documentos guardados antes de esta fase siguen validando
+     * sin migración.
+     */
+    whatsapp: ctaSchema.optional(),
+    image: z.string().optional(),
+  }),
   // `heading` es opcional: sin el, un bloque de texto tras el hero no tiene
   // nivel intermedio y la jerarquia salta de h1 a h3 (SLOP_HEADING_SKIP).
   text: z.object({ heading: z.string().max(120).optional(), body: z.string().max(4000) }),
@@ -366,7 +411,9 @@ const propsByType: Record<SectionType, z.ZodTypeAny> = {
   metrics: z.object({ heading: z.string().max(120).optional(), items: z.array(z.object({ value: z.string().max(20), label: z.string().max(80) })).max(6) }),
   faq: z.object({ items: z.array(z.object({ q: z.string().max(200), a: z.string().max(1200) })).max(20) }),
   contact: z.object({ email: z.string().email().optional(), phone: z.string().max(30).optional(), cta: ctaSchema.optional() }),
-  cta: z.object({ headline: z.string().max(120), cta: ctaSchema }),
+  // El cierre lleva los mismos dos botones que el hero: el principal (`cta`) y
+  // el de WhatsApp (`whatsapp`, opcional). Ver la nota del hero.
+  cta: z.object({ headline: z.string().max(120), cta: ctaSchema, whatsapp: ctaSchema.optional() }),
 };
 
 export const sectionSchema = z
@@ -498,6 +545,8 @@ export const siteDocumentSchema = z.object({
   }),
   pages: z.array(pageSchema).min(1),
   assets: z.array(z.object({ id: z.string(), alt: z.string().max(200).optional(), credit: z.string().max(200).nullable().optional() })),
+  /** Contacto del negocio y qué campos puso el sistema. Ver `contactoSchema`. */
+  contacto: contactoSchema.optional(),
   integrations: z
     .object({
       chatWidget: z.object({ enabled: z.boolean() }).optional(),
@@ -531,6 +580,8 @@ export type ProporcionGaleria = (typeof PROPORCIONES_GALERIA)[number];
 export type ModoGaleria = (typeof MODOS_GALERIA)[number];
 export type Page = z.infer<typeof pageSchema>;
 export type Section = z.infer<typeof sectionSchema>;
+/** Contacto del negocio y campos propuestos por el generador. */
+export type ContactoDocumento = z.infer<typeof contactoSchema>;
 
 export type ValidationResult =
   | { ok: true; doc: SiteDocument }

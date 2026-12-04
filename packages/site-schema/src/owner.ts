@@ -98,6 +98,9 @@ export function markOwnerEdits(previous: unknown, next: SiteDocument): SiteDocum
   // Si el documento que llega tampoco se puede recorrer, se devuelve intacto: la
   // marca es una mejora del guardado, nunca una razón para que falle.
   if (!prev || !asDocument(next)) return next;
+  // El contacto confirmado por el dueño sobrevive al rediseño: el agente lo
+  // regenera desde el brief y, sin esta fusión, un número que él corrigió en el
+  // panel volvía al propuesto en la siguiente pasada.
   return {
     ...next,
     pages: next.pages.map((nextPage) => {
@@ -120,6 +123,45 @@ export function markOwnerEdits(previous: unknown, next: SiteDocument): SiteDocum
       };
     }),
   };
+}
+
+/**
+ * Fusión del bloque de contacto: el dueño manda sobre el generador.
+ *
+ * POR QUÉ NO SE COPIA EL ANTERIOR ENTERO: el documento nuevo puede traer el
+ * teléfono que el dueño acaba de dar en el brief, y ese también es suyo. Lo que
+ * no se acepta es que un PROPUESTO pise un valor que él ya confirmó: por eso la
+ * decisión va campo a campo, mirando la lista `propuestos` de cada documento.
+ *
+ * `undefined` cuando ninguno de los dos documentos declara contacto: no se
+ * escribe un bloque vacío.
+ */
+function contactoFusionado(
+  prev: SiteDocument["contacto"],
+  next: SiteDocument["contacto"],
+): SiteDocument["contacto"] {
+  if (prev === undefined) return next;
+  if (next === undefined) return prev;
+  const propuestoEn = (doc: SiteDocument["contacto"], campo: "phone" | "whatsapp") =>
+    doc?.propuestos?.includes(campo) === true;
+  const elegido: { phone?: string; whatsapp?: string } = {};
+  // El valor del dueño gana; si ninguno de los dos lo tiene, se queda el nuevo.
+  const campo = (nombre: "phone" | "whatsapp") => {
+    const deAntes = prev[nombre];
+    if (deAntes !== undefined && deAntes !== "" && !propuestoEn(prev, nombre)) return { valor: deAntes, propuesto: false };
+    const deAhora = next[nombre];
+    if (deAhora === undefined || deAhora === "") return undefined;
+    return { valor: deAhora, propuesto: propuestoEn(next, nombre) };
+  };
+  const propuestos: string[] = [];
+  for (const nombre of ["phone", "whatsapp"] as const) {
+    const r = campo(nombre);
+    if (r === undefined) continue;
+    elegido[nombre] = r.valor;
+    if (r.propuesto) propuestos.push(nombre);
+  }
+  if (elegido.phone === undefined && elegido.whatsapp === undefined) return undefined;
+  return propuestos.length === 0 ? elegido : { ...elegido, propuestos };
 }
 
 export interface MergeOwnerOptions {
@@ -168,8 +210,13 @@ export function mergeOwnerContent(previous: unknown, next: SiteDocument, opts: M
     .flatMap((p) => p.sections.filter((s) => RESTORE_TYPES.has(s.type)));
   const home = next.pages[0];
 
+  // El contacto confirmado por el dueño sobrevive al rediseño: el agente lo
+  // regenera desde el brief y, sin esta fusión, un número que él corrigió en el
+  // panel volvía al propuesto en la siguiente pasada.
+  const contacto = contactoFusionado(prev.contacto, next.contacto);
   return {
     ...next,
+    ...(contacto === undefined ? {} : { contacto }),
     pages: next.pages.map((nextPage) => {
       const prevPage = findPage(prev.pages, nextPage);
       let sections = prevPage

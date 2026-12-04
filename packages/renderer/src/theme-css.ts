@@ -431,6 +431,16 @@ function themeLayoutCss(theme: Theme): string {
 .hero--center{text-align:center;align-items:center}
 .hero--center h1,.hero--center p{margin-inline:auto}
 
+/* Centrada SOBRE foto (fase 2b): la foto va a sangre de fondo y el titular
+   grande se queda centrado encima, sobre un panel del color del fondo para que
+   el contraste no dependa de lo que salga en la imagen. Es la misma receta que
+   \`hero--full\`, pero con el texto al centro y sin desplazarlo a la izquierda.
+   Reglas nuevas: las de \`hero--center\` y \`hero--full\` de arriba no se tocan. */
+.hero--center.hero--photo{display:grid;place-items:center;justify-items:center;min-height:86vh;padding-bottom:calc(var(--gap) * 1.2);overflow:hidden}
+.hero--center.hero--photo img{position:absolute;inset:0;z-index:0;width:100%;height:100%;border-radius:0;object-fit:cover;min-height:420px}
+.hero--center.hero--photo > div{z-index:10;max-width:46rem;padding:calc(var(--gap) * .8) calc(var(--gap) * .9);border-radius:min(14px,var(--radius));background:var(--ground)}
+.hero--center.hero--photo h1{max-width:22ch;margin-inline:auto}
+
 /* Gráfica: sin foto. La retícula NO es un fondo rayado que cruza la portada (se
    leía como guía de maqueta): es un marco de dos filetes que enmarca el titular
    y una barra de acento que lo abre. Todo sale de --ink y --accent al 12 %, así

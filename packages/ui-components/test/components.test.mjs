@@ -24,6 +24,43 @@ test("external links carry rel noopener noreferrer", () => {
   assert.match(out, /rel="noopener noreferrer"/);
 });
 
+// FASE 2a: la portada LLAMA. El botón del hero y el del cierre llevan `tel:`, y
+// el segundo botón de WhatsApp es el MISMO `Cta` con la prop `whatsapp`: no hay
+// componente nuevo ni clase nueva. La clase se queda en `cta` porque la hoja no
+// tiene (ni puede tener, sin tocar los fixtures) reglas para otra: una clase sin
+// regla detrás es un HTML que promete un aspecto que nadie pinta.
+test("el segundo botón de WhatsApp es el mismo Cta, con la misma clase", () => {
+  const whatsapp = { label: "WhatsApp", href: "https://wa.me/34600000000" };
+  const hero = html({
+    id: "h1",
+    type: "hero",
+    props: { headline: "h", cta: { label: "Contactar", href: "tel:600000000" }, whatsapp },
+  });
+  assert.equal((hero.match(/class="cta"/g) ?? []).length, 2, "el hero lleva dos botones");
+  assert.match(hero, /<a class="cta" href="tel:600000000">Contactar<\/a>/);
+  assert.match(hero, /<a class="cta" href="https:\/\/wa\.me\/34600000000" rel="noopener noreferrer">WhatsApp<\/a>/);
+
+  const cierre = html({
+    id: "c1",
+    type: "cta",
+    props: { headline: "h", cta: { label: "Llamar", href: "tel:600000000" }, whatsapp },
+  });
+  assert.equal((cierre.match(/class="cta"/g) ?? []).length, 2, "el cierre lleva los mismos dos");
+  assert.match(cierre, /href="https:\/\/wa\.me\/34600000000"/);
+
+  // Sin la prop, el botón de siempre: un solo enlace (no se inventa el segundo).
+  const solo = html({ id: "h2", type: "hero", props: { headline: "h", cta: { label: "Ir", href: "tel:600000000" } } });
+  assert.equal((solo.match(/class="cta"/g) ?? []).length, 1);
+
+  // En el editor no enlazan, igual que el CTA principal (los dos son `Cta`).
+  const editor = html(
+    { id: "h3", type: "hero", props: { headline: "h", cta: { label: "Contactar", href: "tel:600000000" }, whatsapp } },
+    { editing: true },
+  );
+  assert.equal((editor.match(/class="cta"/g) ?? []).length, 2);
+  assert.ok(!editor.includes("href="), "dentro del editor ningún botón enlaza");
+});
+
 test("in the editor, links are not live", () => {
   const out = html({ id: "s1", type: "hero", props: { headline: "h", cta: { label: "Ir", href: "https://x.com" } } }, { editing: true });
   assert.ok(!out.includes("href="));

@@ -1,4 +1,4 @@
-import { BRIEF_FIELDS, FIELD_LABEL, PENDING_MARKER, type BriefField, type QuickBrief } from "./brief.js";
+import { BRIEF_FIELDS, FIELD_LABEL, PENDING_MARKER, isPhoneLike, telefonoPuestoSistema, type BriefField, type QuickBrief } from "./brief.js";
 import type { SiteCopy } from "./copy.js";
 import type { Preset, SitePhotos } from "./draft.js";
 import { genericCopy } from "./generic-copy.js";
@@ -917,10 +917,24 @@ function supports(type: string, text: SiteCopy, brief?: QuickBrief, galleryPhoto
  * una sección que sale sin datos.
  */
 export function ownerContact(brief: QuickBrief): { email: string } | { phone: string } | undefined {
+  // El teléfono escrito en su campo propio manda sobre el texto libre, pero SOLO
+  // si lo dio el dueño: el hueco que rellena el sistema no se publica como suyo
+  // (fase de datos propuestos). El corte a 30 es el tope de `contact.phone` en el
+  // esquema del documento.
+  //
+  // FASE 2b: la marca `phone` de `propuestos` ya no basta para decidir. También
+  // se pone cuando el número ES del dueño y lo único conjeturado es su forma
+  // internacional (ciudad fuera de la tabla de países, prefijo neutro). Ahí el
+  // número sí es suyo y la sección de contacto tiene que enseñarlo: lo que se
+  // pregunta es si el valor es el hueco del sistema (`telefonoPuestoSistema`),
+  // no si el campo lleva la marca.
+  if ((brief.phone ?? "") !== "" && (!(brief.propuestos ?? []).includes("phone") || !telefonoPuestoSistema(brief))) {
+    return { phone: brief.phone.length <= 30 ? brief.phone : brief.phone.slice(0, 30).trimEnd() };
+  }
   const raw = brief.contact;
   if (raw === PENDING_MARKER || raw.trim() === "") return undefined;
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) return { email: raw };
-  if (/^[+\d][\d\s().-]{5,}$/.test(raw)) return { phone: raw.length <= 30 ? raw : raw.slice(0, 30).trimEnd() };
+  if (isPhoneLike(raw)) return { phone: raw.length <= 30 ? raw : raw.slice(0, 30).trimEnd() };
   return undefined;
 }
 

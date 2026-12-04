@@ -147,6 +147,10 @@ const SERVICE_GROUPS: ReadonlyArray<{
       { title: "Declaraciones y liquidaciones", body: "Nos ocupamos de presentar lo que toca y en plazo, con la documentación revisada antes." },
       { title: "Asesoría para autónomos y pymes", body: "Te contamos qué opciones hay para tu caso y qué hace falta para cada una." },
       { title: "Revisión de cuentas", body: "Repasamos lo que ya tienes para ver qué falta o qué conviene corregir." },
+      { title: "Altas y cambios de actividad", body: "Te acompañamos al darte de alta, al cambiar de epígrafe o al cerrar la actividad." },
+      { title: "Nóminas y seguros sociales", body: "Preparamos las nóminas del mes y los pagos a la Seguridad Social cuando toca." },
+      { title: "Renta e impuesto de sociedades", body: "Preparamos el modelo del ejercicio con lo que has ido presentando durante el año." },
+      { title: "Requerimientos de Hacienda", body: "Si llega una carta, la leemos contigo, vemos qué pide y contestamos en plazo." },
     ],
   },
   {
@@ -155,6 +159,10 @@ const SERVICE_GROUPS: ReadonlyArray<{
       { title: "Consultas", body: "Nos cuentas el caso y te decimos por dónde se puede empezar." },
       { title: "Documentos y escritos", body: "Preparamos lo que haya que presentar, con el texto revisado contigo." },
       { title: "Acompañamiento en trámites", body: "Te decimos qué pasos hay y en qué punto está cada uno." },
+      { title: "Contratos y cláusulas", body: "Leemos el contrato que te han pasado y te decimos qué cláusulas conviene negociar." },
+      { title: "Reclamaciones y negociación", body: "Escribimos el requerimiento y llevamos la conversación hasta donde haga falta." },
+      { title: "Herencias y sucesiones", body: "Ordenamos los bienes, preparamos el reparto y te contamos qué pasos tiene cada uno." },
+      { title: "Derecho de empresa", body: "Revisamos la sociedad, los pactos entre socios y las obligaciones que van surgiendo." },
     ],
   },
   {
@@ -163,6 +171,10 @@ const SERVICE_GROUPS: ReadonlyArray<{
       { title: "Consultas", body: "Te escuchamos, revisamos tu caso y te explicamos qué se puede hacer." },
       { title: "Revisiones", body: "Seguimos la evolución de lo que ya tratamos y ajustamos si hace falta." },
       { title: "Seguimiento", body: "Te decimos cuándo toca volver y qué conviene hacer mientras tanto." },
+      { title: "Pruebas y diagnóstico", body: "Pedimos las pruebas que hagan falta y te explicamos el resultado en la misma consulta." },
+      { title: "Tratamiento en consulta", body: "Hacemos lo acordado en la consulta y te damos las indicaciones para después." },
+      { title: "Prevención y hábitos", body: "Te contamos qué conviene mantener en casa para que lo tratado se sostenga." },
+      { title: "Informes y justificantes", body: "Preparamos el informe del caso o el justificante que necesites para otra gestión." },
     ],
   },
   {
@@ -171,6 +183,10 @@ const SERVICE_GROUPS: ReadonlyArray<{
       { title: "Corte y peinado", body: "Lo que pidas, con un rato para ver cómo queda antes de terminar." },
       { title: "Color y tratamientos", body: "Te contamos qué opciones hay y cuánto aguanta cada una en tu caso." },
       { title: "Cita previa", body: "Pide hora y te decimos cuándo hay hueco." },
+      { title: "Mechas y reflejos", body: "Miramos tu tono de partida y te contamos qué se puede hacer sin forzar el pelo." },
+      { title: "Lavado y acabado", body: "Lavamos, secamos y peinamos para que salgas con el acabado que pediste." },
+      { title: "Hidratación y reparación", body: "Reponemos lo que el pelo ha perdido con un tratamiento que sigue actuando en casa." },
+      { title: "Peinado para una ocasión", body: "Recogidos y peinados para un día concreto, con la prueba antes si la quieres." },
     ],
   },
   {
@@ -179,6 +195,10 @@ const SERVICE_GROUPS: ReadonlyArray<{
       { title: "Carta", body: "Lo que hay para comer y beber, actualizado con lo que hay en cada momento." },
       { title: "Reservas", body: "Dinos cuántos sois y cuándo, y te confirmamos el hueco." },
       { title: "Pedidos", body: "Pregúntanos por lo que necesites y te decimos cómo funciona." },
+      { title: "Menú del día", body: "Lo que hay para comer entre semana, contado cada mañana al abrir." },
+      { title: "Para llevar", body: "Pides y te lo preparamos para que te lo lleves cuando pases." },
+      { title: "Grupos y celebraciones", body: "Nos dices cuántos venís y qué celebráis, y te contamos qué podemos poner." },
+      { title: "Bebidas y café", body: "Lo que hay en la barra, con las opciones de leche y sin azúcar." },
     ],
   },
   {
@@ -187,6 +207,10 @@ const SERVICE_GROUPS: ReadonlyArray<{
       { title: "Reparaciones", body: "Nos cuentas qué pasa y te decimos qué se puede hacer." },
       { title: "Mantenimiento", body: "Revisamos lo que ya funciona para que siga funcionando." },
       { title: "Presupuestos", body: "Te damos el detalle de lo que costaría antes de empezar." },
+      { title: "Cambio de aceite y filtros", body: "Cambiamos lo que toca y te decimos cuándo vuelve a tocarnos." },
+      { title: "Neumáticos y frenos", body: "Miramos el desgaste, montamos lo que haga falta y comprobamos cómo queda." },
+      { title: "Diagnóstico de averías", body: "Leemos el fallo con el equipo y te explicamos qué lo provoca antes de tocar nada." },
+      { title: "Revisión antes de viajar", body: "Repasamos niveles, frenos y neumáticos antes de un viaje largo." },
     ],
   },
   {
@@ -195,6 +219,10 @@ const SERVICE_GROUPS: ReadonlyArray<{
       { title: "Producto", body: "Lo que hay disponible, contado tal cual, sin adornos." },
       { title: "Pedidos", body: "Pregúntanos por lo que buscas y te decimos cómo conseguirlo." },
       { title: "Atención en tienda", body: "Si vienes, te enseñamos lo que tenemos y resolvemos dudas." },
+      { title: "Tallas y probadores", body: "Te enseñamos qué tallas hay y miramos si queda en el almacén." },
+      { title: "Cambios y devoluciones", body: "Si algo no encaja, te contamos cómo traerlo y qué hace falta para el cambio." },
+      { title: "Encargos y reservas", body: "Si no está en tienda, lo pedimos y te avisamos cuando llegue." },
+      { title: "Novedades en tienda", body: "Te contamos lo que acaba de entrar y en qué tallas está." },
     ],
   },
 ];
@@ -208,14 +236,19 @@ const SECTOR_SERVICES: Readonly<Record<Sector, ReadonlyArray<{ title: string; bo
   taller: SERVICE_GROUPS[5]!.items,
   belleza: SERVICE_GROUPS[3]!.items,
   // Sin sector claro no se inventan servicios del oficio, pero SÍ tienen que ser
-  // tres: `MIN_SERVICES` de `plan.ts` pide tres para que la página tenga sección
-  // de servicios, y con dos el respaldo entregaba una landing sin «Qué hacemos»
-  // (T-002.6 se rompía justo en los negocios de sector desconocido). Estos tres
-  // no dicen nada del oficio, que es lo honesto cuando no se sabe.
+  // seis: la fase 2b pide de 6 a 9 tratamientos con nombre para que la portada
+  // tenga sección de servicios de verdad, y con tres el respaldo entregaba una
+  // página con «Qué hacemos» a medias. Estos no dicen el oficio, que es lo
+  // honesto cuando no se sabe: nombran lo que cualquier encargo tiene (primera
+  // reunión, presupuesto, entrega, revisión) sin afirmar nada del negocio.
   neutro: [
     { title: "Atención directa", body: "Escribes y te contesta una persona, sin formularios largos ni intermediarios." },
     { title: "Trabajo a medida", body: "Cada encargo se ajusta a lo que necesitas y a cómo lo necesitas." },
     { title: "Seguimiento", body: "Te contamos cómo va lo que pediste y resolvemos las dudas que vayan saliendo." },
+    { title: "Primera reunión", body: "Nos cuentas qué necesitas y te decimos si podemos ayudarte y por dónde empezaríamos." },
+    { title: "Presupuesto por escrito", body: "Te pasamos lo que costaría y qué incluye antes de que decidas nada." },
+    { title: "Entrega y revisión", body: "Entregamos lo acordado y lo repasamos contigo para ver qué hay que ajustar." },
+    { title: "Atención después", body: "Si algo de lo entregado da problemas, lo miramos y te decimos cómo seguimos." },
   ],
 };
 

@@ -131,7 +131,11 @@ export const BASES: readonly Base[] = [
     summary: "Titular grande y foto a sangre: la página se lee como un reportaje.",
     imageRole: "Foto a sangre en el hero (mosaico en la galería)",
     sections: [
-      { type: "hero", variant: "graphic" },
+      // FASE 2b: el hero de portada SIEMPRE lleva foto. `graphic` es la portada
+      // sin imagen (se queda para las páginas interiores); `band` mantiene el
+      // titular grande y pone la foto a sangre debajo, que es lo que promete el
+      // `imageRole` de esta base.
+      { type: "hero", variant: "band" },
       { type: "text", variant: "wide" },
       { type: "features", variant: "default" },
       { type: "pricing" },
@@ -199,6 +203,9 @@ export const BASES: readonly Base[] = [
     sections: [
       { type: "hero", variant: "offset" },
       { type: "text", variant: "wide" },
+      // FASE 2b: la ficha también dice QUÉ se ofrece, antes de cómo funciona.
+      // Sin esta sección, ocho de las 24 plantillas salían sin servicios.
+      { type: "features", variant: "default" },
       { type: "process" },
       { type: "pricing" },
       { type: "gallery" },
@@ -211,10 +218,14 @@ export const BASES: readonly Base[] = [
     id: "manifiesto",
     name: "Manifiesto",
     summary: "Texto grande y pocas fotos: la página explica una idea y cierra con una banda.",
-    imageRole: "Sin foto de portada: el texto ocupa el hero",
+    imageRole: "Titular grande y centrado sobre una foto a sangre",
     sections: [
+      // FASE 2b: `center` conserva el carácter (titular grande, centrado) pero
+      // ahora se pinta SOBRE la foto a sangre de fondo; el componente embebe la
+      // imagen y el CSS la pone detrás del titular.
       { type: "hero", variant: "center" },
       { type: "text", variant: "wide" },
+      { type: "features", variant: "default" },
       { type: "gallery" },
       { type: "faq" },
       { type: "contact" },

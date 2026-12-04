@@ -18,6 +18,22 @@ export interface TeamPerson { name: string; role: string; bio?: string; photo?: 
 /** Una fila de horario e informacion practica. */
 export interface HoursRow { label: string; value: string }
 
+/**
+ * Contacto del negocio (fase de datos propuestos).
+ *
+ * `propuestos` son los nombres de los campos que rellenó el sistema porque el
+ * dueño no los dio. El panel los pinta con la marca y los deja corregir; lo que
+ * él cambia deja de estar en la lista, porque entonces el dato es suyo.
+ */
+export interface Contacto {
+  phone: string;
+  whatsapp: string;
+  propuestos: string[];
+}
+
+/** Los dos campos que el sistema puede haber rellenado en el contacto. */
+export const CAMPOS_PROPIABLES = ["phone", "whatsapp"] as const;
+
 /** Todo lo que el dueno puede editar en la pestaña, ya en el estado del panel. */
 export interface ContentEdits {
   metrics: Metric[];
@@ -204,4 +220,67 @@ function cambio(original: any, props: Record<string, unknown>): boolean {
   const claves = Object.keys(props);
   const a = Object.fromEntries(claves.map((k) => [k, original?.[k]]));
   return !mismo(a, props);
+}
+
+// --- Contacto y datos propuestos (fase 1) -----------------------------------
+
+/**
+ * El contacto que hay en el documento, ya en la forma que pinta el panel.
+ *
+ * Un documento guardado antes de esta ronda no lleva el bloque: se lee como dos
+ * campos vacíos y ninguna marca, sin romper nada.
+ */
+export function contactoActual(doc: any): Contacto {
+  const c = doc?.contacto ?? {};
+  return {
+    phone: typeof c.phone === "string" ? c.phone : "",
+    whatsapp: typeof c.whatsapp === "string" ? c.whatsapp : "",
+    propuestos: Array.isArray(c.propuestos) ? c.propuestos.filter((n: unknown): n is string => typeof n === "string") : [],
+  };
+}
+
+/** ¿Este campo lo rellenó el sistema? Es lo que enciende la marca del panel. */
+export function esPropuesto(doc: any, campo: (typeof CAMPOS_PROPIABLES)[number]): boolean {
+  return contactoActual(doc).propuestos.includes(campo);
+}
+
+/**
+ * Guarda el contacto editado en el documento.
+ *
+ * Dos reglas, y las dos son sobre autoría:
+ *  - un campo que el dueño CAMBIA deja de estar en `propuestos`: el valor es suyo
+ *    y desde ese momento la web lo publica como su teléfono;
+ *  - un campo propuesto que se guarda TAL CUAL sigue marcado. Pulsar «Guardar»
+ *    no es confirmar un número: si lo fuera, la marca desaparecería sin que él
+ *    hubiera mirado el teléfono, que es justo lo que la marca evita.
+ *
+ * El teléfono confirmado se copia además a la sección de contacto, que es lo que
+ * el visitante lee. Un teléfono PROPUESTO no se copia: no se publica como del
+ * dueño lo que no ha dicho.
+ */
+export function buildContactoDoc(doc: any, pageId: string, contacto: { phone: string; whatsapp: string }): any {
+  const previo = contactoActual(doc);
+  const phone = contacto.phone.trim().slice(0, 30);
+  const whatsapp = contacto.whatsapp.trim().slice(0, 30);
+  const propuestos = previo.propuestos.filter((nombre: string) => {
+    if (nombre === "phone") return previo.phone !== "" && phone === previo.phone;
+    if (nombre === "whatsapp") return previo.whatsapp !== "" && whatsapp === previo.whatsapp;
+    // Un nombre que no es de estos dos se queda como estaba: no lo pone el panel.
+    return true;
+  });
+
+  const bloque: Record<string, unknown> = {};
+  if (phone !== "") bloque.phone = phone;
+  if (whatsapp !== "") bloque.whatsapp = whatsapp;
+  if (propuestos.length > 0) bloque.propuestos = propuestos;
+
+  const next: any = { ...doc };
+  if (Object.keys(bloque).length === 0) delete next.contacto;
+  else next.contacto = bloque;
+
+  // El teléfono del dueño (no propuesto) es el que se publica en la sección.
+  if (phone === "" || propuestos.includes("phone")) return next;
+  const original = findSection(next, pageId, "contact");
+  const props = { ...(original?.props ?? {}), phone };
+  return withSection(next, pageId, "contact", props);
 }

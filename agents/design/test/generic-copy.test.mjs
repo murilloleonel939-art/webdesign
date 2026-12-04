@@ -61,8 +61,12 @@ for (const [nombre, entrada] of Object.entries(BRIEFS)) {
     assert.doesNotMatch(serializado, MONEY);
     assert.doesNotMatch(serializado, CLAIM);
 
-    // 5. Forma completa: tres servicios, tres pasos, tres preguntas y un about.
-    assert.equal(copy.services.length, 3);
+    // 5. Forma completa: de 6 a 9 servicios (fase 2b), tres pasos, tres
+    //    preguntas y un about.
+    assert.ok(
+      copy.services.length >= 6 && copy.services.length <= 9,
+      `servicios: ${copy.services.length}`,
+    );
     assert.equal(copy.process.length, 3);
     assert.equal(copy.faq.length, 3);
     assert.notEqual(copy.aboutBody, "");
@@ -115,8 +119,11 @@ test("genericCopy: los datos conocidos entran tal cual y el resto se compone con
   assert.equal(copy.aboutHeading, "Cafetería de especialidad");
   assert.match(copy.aboutBody, /^Cafetería de especialidad en Valencia\. /);
   assert.equal(copy.seoDescription, "Cafetería de especialidad en Valencia. Carta, reservas y pedidos, sin complicaciones.");
-  // Los servicios también son del oficio, no las tres ventajas de plantilla.
-  assert.deepEqual(copy.services.map((s) => s.title), ["Carta", "Reservas", "Pedidos"]);
+  // Los servicios también son del oficio, no las tres ventajas de plantilla. Y
+  // desde la fase 2b son de 6 a 9 tratamientos con nombre: los tres del oficio
+  // siguen delante y detrás van los del mismo negocio.
+  assert.deepEqual(copy.services.map((s) => s.title).slice(0, 3), ["Carta", "Reservas", "Pedidos"]);
+  assert.ok(copy.services.length >= 6, `servicios del oficio: ${copy.services.length}`);
   // Los fijos del arquitecto, literales.
   assert.equal(copy.heroCta, "Contactar");
   assert.equal(copy.servicesHeading, "Qué hacemos");

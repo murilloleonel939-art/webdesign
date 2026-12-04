@@ -253,3 +253,38 @@ test("un documento con marcas guardadas sigue validando (compatibilidad)", () =>
   const check = validateSiteDocument(doc([{ ...hero("Mío"), ownerEdited: ["headline", "subline"] }]));
   assert.equal(check.ok, true, check.ok ? "" : check.errors.join("; "));
 });
+
+// --- El contacto sobrevive al rediseño (fase de datos propuestos) ------------
+//
+// El agente reconstruye el documento desde el brief, así que el bloque de
+// contacto se regenera en cada pasada. Lo que el dueño ya confirmó no puede
+// volver a ser un propuesto: eso es lo que fija esta fusión.
+
+test("un teléfono confirmado no vuelve al propuesto del rediseño", () => {
+  const previo = doc([hero("Mío")], {
+    contacto: { phone: "+57 311 222 3344", whatsapp: "+57 311 222 3344" },
+  });
+  const nuevo = doc([hero("Nuevo")], {
+    contacto: { phone: "+57 300 000 0000", whatsapp: "+57 300 000 0000", propuestos: ["phone", "whatsapp"] },
+  });
+  const merged = mergeOwnerContent(previo, nuevo);
+  assert.equal(merged.contacto.phone, "+57 311 222 3344", "el número del dueño manda");
+  assert.equal(merged.contacto.propuestos, undefined, "y no queda marcado como propuesto");
+});
+
+test("un propuesto viejo sí se reemplaza por el teléfono nuevo del brief", () => {
+  const previo = doc([hero("Mío")], {
+    contacto: { phone: "+57 300 000 0000", whatsapp: "+57 300 000 0000", propuestos: ["phone", "whatsapp"] },
+  });
+  const nuevo = doc([hero("Nuevo")], {
+    contacto: { phone: "+34 611 222 333", whatsapp: "+34 611 222 333" },
+  });
+  const merged = mergeOwnerContent(previo, nuevo);
+  assert.equal(merged.contacto.phone, "+34 611 222 333");
+  assert.deepEqual(merged.contacto.propuestos, undefined);
+});
+
+test("sin contacto en ninguno de los dos documentos no se escribe el bloque", () => {
+  const merged = mergeOwnerContent(doc([hero("Mío")]), doc([hero("Nuevo")]));
+  assert.equal("contacto" in merged, false);
+});

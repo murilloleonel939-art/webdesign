@@ -64,6 +64,20 @@ function cambiosDe0029(sql) {
 
 const CAMBIOS = cambiosDe0029(SQL_GALERIA);
 
+// 0032 (fase 2b) es otra corrección de filas de 0028 con la misma forma de
+// `UPDATE`: hero de `editorial` a banda, `features` en `ficha` y `manifiesto`, y
+// el papel de la foto de `manifiesto` al día. Se lee con el mismo patrón —lo que
+// la base tiene al terminar es 0028 + 0029 + 0032— y se suma a `CAMBIOS`, para
+// que la comparación siga siendo contra el estado real y no contra una foto fija.
+const SQL_SERVICIOS = readFileSync(new URL("0032_servicios_y_hero_foto.sql", MIGRACIONES), "utf8");
+const CAMBIOS_32 = cambiosDe0029(SQL_SERVICIOS);
+for (const [id, secciones] of CAMBIOS_32.bases) CAMBIOS.bases.set(id, secciones);
+
+/** `image_role` que deja 0032, por base (lo demás lo sigue diciendo 0028). */
+const PAPEL_32 = new Map(
+  [...SQL_SERVICIOS.matchAll(/image_role = '([^']*)'\s+WHERE id = '([a-z]+)'/gu)].map((m) => [m[2], m[1]]),
+);
+
 // ---------------------------------------------------------------------------
 // 1. Forma del catálogo
 // ---------------------------------------------------------------------------
@@ -256,7 +270,7 @@ test("presetDePlantilla cierra las secciones y no toca el tono", () => {
 // 5. La migración dice lo mismo que el módulo
 // ---------------------------------------------------------------------------
 
-test("0028 y 0029 dejan las 6 bases con las mismas secciones que el módulo", () => {
+test("0028, 0029 y 0032 dejan las 6 bases con las mismas secciones que el módulo", () => {
   for (const base of BASES) {
     // ('id', 'Nombre', 'resumen', 'papel de la foto', '[{...}]', now(), 'active')
     const re = new RegExp(`\\('${base.id}',\\s*'([^']*)',\\s*'([^']*)',\\s*'([^']*)',\\s*'(\\[\\{"type"[\\s\\S]*?\\])'`, "u");
@@ -264,8 +278,8 @@ test("0028 y 0029 dejan las 6 bases con las mismas secciones que el módulo", ()
     assert.ok(m !== null, `${base.id} no está en 0028`);
     assert.equal(m[1], base.name, `${base.id}: nombre`);
     assert.equal(norm(m[2]), norm(base.summary), `${base.id}: resumen`);
-    assert.equal(norm(m[3]), norm(base.imageRole), `${base.id}: papel de la foto`);
-    // Lo que ve la base: el literal de 0028, o el que reescribe 0029 si lo hay.
+    assert.equal(norm(PAPEL_32.get(base.id) ?? m[3]), norm(base.imageRole), `${base.id}: papel de la foto`);
+    // Lo que ve la base: el literal de 0028, o el que reescriben 0029 y 0032.
     const efectivas = CAMBIOS.bases.get(base.id) ?? JSON.parse(m[4]);
     assert.deepEqual(efectivas, JSON.parse(JSON.stringify(base.sections)), `${base.id}: secciones distintas de las del módulo`);
   }
