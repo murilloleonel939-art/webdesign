@@ -1,0 +1,409 @@
+// El lienzo: pinta el plan como página real. Sin panel de bloques, sin cromo.
+// La anatomía sale del plan; una sección omitida no se pinta. Cuando llega
+// `edicion`, cada texto y cada foto llevan su clave para tocarlos en sitio.
+import type { CSSProperties } from "react";
+import type { Foto, Medio, Plan } from "../motor/tipos.ts";
+import { fotoPorUso } from "../motor/fotos.ts";
+import { formatearPrecio } from "../motor/carta.ts";
+import { Editable, PopoverMedio } from "./Editable.tsx";
+import { IconoFlecha, IconoTelefono } from "./iconos.tsx";
+
+/** Lo que la app presta al lienzo para que se pueda editar en sitio. */
+export type Edicion = {
+  texto: (clave: string, valor: string) => void;
+  medio: (uso: string, medio: Medio | null) => void;
+};
+
+type Como = "h1" | "h2" | "h3" | "p" | "span" | "dt" | "dd";
+
+type PropsTexto = {
+  clave: string;
+  valor: string;
+  edicion: Edicion | undefined;
+  como?: Como;
+  className?: string;
+};
+
+/** Un texto del plan: editable si hay edición, texto llano si no (la publicada). */
+function Texto({ clave, valor, edicion, como = "span", className }: PropsTexto) {
+  if (edicion === undefined) {
+    // La publicada no edita, pero guarda la clave: su script repinta con ella.
+    const Etiqueta = como;
+    return (
+      <Etiqueta className={className} data-ed={clave}>
+        {valor}
+      </Etiqueta>
+    );
+  }
+  return (
+    <Editable clave={clave} valor={valor} como={como} className={className} onEditar={edicion.texto} />
+  );
+}
+
+type PropsFoto = {
+  uso: string;
+  foto: Foto;
+  edicion: Edicion | undefined;
+  className: string;
+};
+
+/** Una foto del plan: imagen o vídeo con su póster, y su popover si hay edición. */
+function FotoDelPlan({ uso, foto, edicion, className }: PropsFoto) {
+  return (
+    <figure className={`${className} a-medio`} data-ed-medio={uso}>
+      {foto.video === true ? (
+        <video
+          src={foto.src}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-label={foto.alt}
+          {...(foto.poster === undefined ? {} : { poster: foto.poster })}
+        />
+      ) : (
+        <img src={foto.src} alt={foto.alt} />
+      )}
+      {edicion !== undefined && <PopoverMedio uso={uso} onMedio={edicion.medio} />}
+    </figure>
+  );
+}
+
+function Cabecera({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+  const { datos, copy } = plan;
+  return (
+    <header className="a-cabecera" data-seccion="cabecera">
+      <a className="a-marca" href="#portada">
+        <Texto clave="datos.nombre" valor={datos.nombre} edicion={edicion} />
+      </a>
+      <nav className="a-nav" aria-label="Secciones de la página">
+        {copy.navegacion.map((enlace) => (
+          <a key={enlace.ancla} className="a-nav__enlace" href={enlace.ancla}>
+            {enlace.etiqueta}
+          </a>
+        ))}
+      </nav>
+      <div className="a-contacto">
+        {datos.telefonoEnlace !== "" && (
+          <a className="a-contacto__tel" href={datos.telefonoEnlace}>
+            <IconoTelefono />
+            <Texto clave="datos.telefonoTexto" valor={datos.telefonoTexto} edicion={edicion} />
+          </a>
+        )}
+        {datos.whatsapp !== "" && (
+          <a className="a-contacto__wa" href={datos.whatsapp} rel="noreferrer">
+            WhatsApp
+          </a>
+        )}
+        {datos.telefonoEnlace !== "" && (
+          <a
+            className="a-boton-llamar"
+            href={datos.telefonoEnlace}
+            aria-label={`Llamar a ${datos.nombre}`}
+          >
+            <IconoTelefono />
+          </a>
+        )}
+      </div>
+    </header>
+  );
+}
+
+function Portada({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+  const foto = fotoPorUso(plan.fotos, "portada");
+  const hayCarta = plan.secciones.some((seccion) => seccion.id === "barra");
+  const primera = hayCarta ? { href: "#carta", texto: plan.copy.llamadaPrimaria } : null;
+  const secundaria =
+    plan.datos.whatsapp !== ""
+      ? { href: plan.datos.whatsapp, texto: plan.copy.llamadaSecundaria }
+      : plan.datos.telefonoEnlace !== ""
+        ? { href: plan.datos.telefonoEnlace, texto: plan.copy.llamadaSecundaria }
+        : null;
+
+  return (
+    <section className="a-portada" id="portada" data-seccion="portada">
+      <div className="a-portada__texto">
+        <Texto clave="copy.titular" valor={plan.copy.titular} edicion={edicion} como="h1" className="a-titular" />
+        <Texto
+          clave="copy.entradilla"
+          valor={plan.copy.entradilla}
+          edicion={edicion}
+          como="p"
+          className="a-entradilla"
+        />
+        <p className="a-acciones">
+          {primera !== null && (
+            <a className="a-accion a-accion--primaria" href={primera.href}>
+              {primera.texto}
+            </a>
+          )}
+          {secundaria !== null && (
+            <a className="a-accion a-accion--texto" href={secundaria.href} rel="noreferrer">
+              {secundaria.texto}
+              <IconoFlecha />
+            </a>
+          )}
+        </p>
+      </div>
+      {foto !== null && (
+        <FotoDelPlan uso="portada" foto={foto} edicion={edicion} className="a-portada__foto" />
+      )}
+    </section>
+  );
+}
+
+function Barra({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+  const estilo = { "--columnas": String(plan.reticulaCarta) } as unknown as CSSProperties;
+  return (
+    <section className="a-seccion a-ancho" id="carta" data-seccion="barra">
+      <Texto
+        clave="copy.cartaTitulo"
+        valor={plan.copy.cartaTitulo}
+        edicion={edicion}
+        como="h2"
+        className="a-seccion__titulo"
+      />
+      <div className="a-carta" data-reticula={plan.reticulaCarta} style={estilo}>
+        {plan.carta.familias.map((familia, f) => (
+          <div className="a-familia" key={`${familia.nombre}-${f}`}>
+            <h3 className="a-familia__titulo">{familia.nombre}</h3>
+            <ul className="a-familia__lista">
+              {familia.platos.map((plato, p) => (
+                <li className="a-plato" key={`${plato.nombre}-${p}`}>
+                  <Texto
+                    clave={`carta.familias.${f}.platos.${p}.nombre`}
+                    valor={plato.nombre}
+                    edicion={edicion}
+                    className="a-plato__nombre"
+                  />
+                  <span className="a-plato__guia" aria-hidden="true" />
+                  <Texto
+                    clave={`carta.familias.${f}.platos.${p}.precio`}
+                    valor={plato.precio === null ? "—" : formatearPrecio(plato.precio)}
+                    edicion={edicion}
+                    className="a-plato__precio"
+                  />
+                  {plato.descripcion !== "" && (
+                    <Texto
+                      clave={`carta.familias.${f}.platos.${p}.descripcion`}
+                      valor={plato.descripcion}
+                      edicion={edicion}
+                      className="a-plato__detalle"
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <Texto
+        clave="copy.cartaNota"
+        valor={plan.copy.cartaNota}
+        edicion={edicion}
+        como="p"
+        className="a-seccion__nota"
+      />
+    </section>
+  );
+}
+
+function Local({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+  const foto = fotoPorUso(plan.fotos, "local");
+  const detalle = fotoPorUso(plan.fotos, "detalle");
+  const datos: string[] = [];
+  if (plan.datos.mesas !== null) datos.push(`${plan.datos.mesas} mesas`);
+  if (plan.datos.apertura !== null) datos.push(`abierto desde ${plan.datos.apertura}`);
+
+  return (
+    <section className="a-seccion a-ancho a-local" id="local" data-seccion="local">
+      <div className="a-local__pareja">
+        {foto !== null && (
+          <FotoDelPlan uso="local" foto={foto} edicion={edicion} className="a-local__foto" />
+        )}
+        {detalle !== null && (
+          <FotoDelPlan uso="detalle" foto={detalle} edicion={edicion} className="a-local__detalle" />
+        )}
+      </div>
+      <div className="a-local__texto">
+        <Texto
+          clave="copy.localTitulo"
+          valor={plan.copy.localTitulo}
+          edicion={edicion}
+          como="h2"
+          className="a-seccion__titulo"
+        />
+        {plan.copy.localParrafos.map((parrafo, indice) => (
+          <Texto
+            key={`${parrafo}-${indice}`}
+            clave={`copy.localParrafos.${indice}`}
+            valor={parrafo}
+            edicion={edicion}
+            como="p"
+            className="a-parrafo"
+          />
+        ))}
+        {datos.length > 0 && <p className="a-datos">{datos.join(" · ")}</p>}
+      </div>
+    </section>
+  );
+}
+
+function Horario({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+  const { datos } = plan;
+  return (
+    <section className="a-horario" id="horario" data-seccion="horario">
+      <div className="a-ancho a-horario__cuerpo">
+        <div className="a-horario__dias">
+          <Texto
+            clave="copy.horarioTitulo"
+            valor={plan.copy.horarioTitulo}
+            edicion={edicion}
+            como="h2"
+            className="a-seccion__titulo a-seccion__titulo--papel"
+          />
+          <dl className="a-tramos">
+            {datos.horario.map((tramo, indice) => (
+              <div className="a-tramo" key={`${tramo.dia}-${tramo.horas}-${indice}`}>
+                <Texto
+                  clave={`datos.horario.${indice}.dia`}
+                  valor={tramo.dia}
+                  edicion={edicion}
+                  como="dt"
+                  className="a-tramo__dia"
+                />
+                <Texto
+                  clave={`datos.horario.${indice}.horas`}
+                  valor={tramo.horas}
+                  edicion={edicion}
+                  como="dd"
+                  className="a-tramo__horas"
+                />
+              </div>
+            ))}
+          </dl>
+          {datos.horario.length === 0 && <p className="a-parrafo">Llama antes de venir y te confirmamos.</p>}
+        </div>
+        <div className="a-horario__sitio">
+          <h2 className="a-seccion__titulo a-seccion__titulo--papel">Dónde estamos</h2>
+          {datos.direccion !== "" && (
+            <Texto
+              clave="datos.direccion"
+              valor={datos.direccion}
+              edicion={edicion}
+              como="p"
+              className="a-parrafo"
+            />
+          )}
+          {datos.direccion !== "" && (
+            <Texto
+              clave="datos.ciudad"
+              valor={datos.ciudad}
+              edicion={edicion}
+              como="p"
+              className="a-parrafo a-parrafo--suave"
+            />
+          )}
+          <p className="a-acciones">
+            {datos.mapa !== "" && (
+              <a className="a-accion a-accion--primaria a-accion--sobre-tinta" href={datos.mapa} rel="noreferrer">
+                Ver en el mapa
+                <IconoFlecha />
+              </a>
+            )}
+            {datos.telefonoEnlace !== "" && (
+              <a className="a-accion a-accion--texto" href={datos.telefonoEnlace}>
+                <IconoTelefono />
+                {datos.telefonoTexto}
+              </a>
+            )}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Frase({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+  const testimonio = plan.datos.testimonio;
+  if (testimonio === null) return null;
+  return (
+    <section className="a-seccion a-ancho a-frase" id="frase" data-seccion="frase">
+      <Texto
+        clave="copy.testimonioTitulo"
+        valor={plan.copy.testimonioTitulo}
+        edicion={edicion}
+        como="h2"
+        className="a-seccion__titulo"
+      />
+      <blockquote className="a-frase__cita">
+        <Texto
+          clave="datos.testimonio.texto"
+          valor={testimonio.texto}
+          edicion={edicion}
+          como="p"
+        />
+        <footer className="a-frase__autor">
+          <Texto clave="datos.testimonio.autor" valor={testimonio.autor} edicion={edicion} />
+        </footer>
+      </blockquote>
+    </section>
+  );
+}
+
+function Cierre({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+  const { datos, copy } = plan;
+  const accion = datos.whatsapp !== "" ? datos.whatsapp : datos.telefonoEnlace;
+  return (
+    <section className="a-cierre" id="cierre" data-seccion="cierre">
+      <div className="a-ancho">
+        <Texto
+          clave="copy.cierre.titulo"
+          valor={copy.cierre.titulo}
+          edicion={edicion}
+          como="h2"
+          className="a-cierre__titulo"
+        />
+        <Texto
+          clave="copy.cierre.texto"
+          valor={copy.cierre.texto}
+          edicion={edicion}
+          como="p"
+          className="a-parrafo a-parrafo--suave"
+        />
+        {accion !== "" && (
+          <p className="a-acciones">
+            <a className="a-accion a-accion--primaria a-accion--sobre-tinta" href={accion} rel="noreferrer">
+              {copy.cierre.accion}
+            </a>
+          </p>
+        )}
+        <footer className="a-pie">
+          <span>{datos.nombre}</span>
+          {datos.direccion !== "" && <span>{datos.direccion}</span>}
+          {datos.telefonoTexto !== "" && <span>{datos.telefonoTexto}</span>}
+          <span>{copy.pie}</span>
+        </footer>
+      </div>
+    </section>
+  );
+}
+
+export function Pagina({ plan, edicion }: { plan: Plan; edicion?: Edicion }) {
+  const visible = (id: string): boolean =>
+    plan.secciones.some((seccion) => seccion.id === id);
+
+  return (
+    <div className={`a-pagina a-pagina--${plan.direccion.id}`}>
+      <Cabecera plan={plan} edicion={edicion} />
+      <main>
+        {visible("portada") && <Portada plan={plan} edicion={edicion} />}
+        {visible("barra") && <Barra plan={plan} edicion={edicion} />}
+        {visible("local") && <Local plan={plan} edicion={edicion} />}
+        {visible("horario") && <Horario plan={plan} edicion={edicion} />}
+        {visible("frase") && <Frase plan={plan} edicion={edicion} />}
+      </main>
+      {visible("cierre") && <Cierre plan={plan} edicion={edicion} />}
+    </div>
+  );
+}

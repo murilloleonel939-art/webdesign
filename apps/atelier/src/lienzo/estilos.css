@@ -1,0 +1,998 @@
+/* Atelier — una sola hoja de estilos, sin Tailwind y sin dependencias.
+   Tres tamaños por página: --t1 (titular), --t2 (texto), --t3 (datos).
+   Ningún degradado, ningún Inter/Geist, nada de glasmorfismo. */
+
+/* La página es el documento: sin el margen que pone el navegador. */
+body {
+  margin: 0;
+}
+
+/* Los tres tamaños también fuera de la página: los usa el cromo del estudio. */
+:root {
+  --t1: clamp(2.5rem, 6.4vw, 4.75rem);
+  --t2: 1.25rem;
+  --t3: 0.9375rem;
+}
+
+.a-pagina {
+  --papel: #f6f1e8;
+  --tinta: #16120f;
+  --acento: #a24d22;
+  --hairline: rgba(22, 18, 15, 0.16);
+  --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --texto: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  --datos: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --t1: clamp(2.5rem, 6.4vw, 4.75rem);
+  --t2: 1.25rem;
+  --t3: 0.9375rem;
+  --margen: clamp(1rem, 4vw, 3rem);
+  --ancho: 1180px;
+  --hover-fondo: var(--acento);
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--texto);
+  font-size: var(--t2);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+/* Caja predecible: sin esto, el relleno de `.a-ancho` empuja 32 px y hay scroll. */
+.a-pagina,
+.a-pagina *,
+.a-shell,
+.a-shell * {
+  box-sizing: border-box;
+}
+
+/* Direcciones de arte: mismo esqueleto, otro material. */
+.a-pagina--acero {
+  --papel: #0e0f11;
+  --tinta: #ecedef;
+  --acento: #c7f04a;
+  --hairline: rgba(236, 237, 239, 0.18);
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+}
+
+.a-pagina--sala {
+  --papel: #fbf9f6;
+  --tinta: #1b1a18;
+  --acento: #6e7f6a;
+  --hairline: rgba(27, 26, 24, 0.14);
+  --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --hover-fondo: var(--tinta);
+}
+
+.a-ancho {
+  width: 100%;
+  max-width: var(--ancho);
+  margin-inline: auto;
+  padding-inline: var(--margen);
+}
+
+.a-pagina img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* El color del enlace no debe pisar a los botones: especificidad cero. */
+:where(.a-pagina) a {
+  color: inherit;
+}
+
+.a-pagina a:focus-visible,
+.a-shell a:focus-visible {
+  outline: 2px solid var(--acento, #a24d22);
+  outline-offset: 3px;
+}
+
+/* Reinicio con especificidad cero: los márgenes de los componentes mandan. */
+:where(.a-pagina) :where(h1, h2, h3, p, dl, dd, blockquote, figure) {
+  margin: 0;
+}
+
+/* 1. Cabecera pegajosa y fina: 64 px. */
+.a-cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  height: 64px;
+  padding-inline: var(--margen);
+  background: var(--papel);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.a-marca {
+  font-family: var(--display);
+  font-size: var(--t2);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.a-nav {
+  display: flex;
+  gap: 1.5rem;
+  font-family: var(--datos);
+  font-size: var(--t3);
+}
+
+.a-nav__enlace {
+  padding-block: 0.35rem;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.a-nav__enlace:hover {
+  border-bottom-color: var(--acento);
+}
+
+.a-contacto {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  justify-self: end;
+  font-family: var(--datos);
+  font-size: var(--t3);
+}
+
+.a-contacto__tel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+}
+
+.a-contacto__wa {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--acento);
+}
+
+.a-boton-llamar {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hairline);
+  text-decoration: none;
+}
+
+.a-icono {
+  flex: none;
+}
+
+/* 2. Portada asimétrica 7/5, foto que sangra hasta el borde.
+   Ocupa el primer viewport entero: 100svh menos los 64 px de la cabecera. */
+.a-portada {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  min-height: calc(100svh - 64px);
+}
+
+.a-portada__texto {
+  align-self: end;
+  max-width: 46rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3.25rem) var(--margen);
+}
+
+.a-titular {
+  font-family: var(--display);
+  font-size: var(--t1);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-bottom: 1.25rem;
+}
+
+.a-entradilla {
+  max-width: 46ch;
+  line-height: 1.45;
+  margin-bottom: 2rem;
+}
+
+.a-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.a-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--datos);
+  font-size: var(--t3);
+  text-decoration: none;
+}
+
+.a-accion--primaria {
+  background: var(--tinta);
+  color: var(--papel);
+  padding: 0.95rem 1.4rem;
+  border: 1px solid var(--tinta);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.a-accion--primaria:hover {
+  background: var(--hover-fondo);
+  border-color: var(--hover-fondo);
+}
+
+.a-accion--texto {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+}
+
+.a-accion--texto:hover {
+  text-decoration-color: var(--acento);
+}
+
+.a-accion--sobre-tinta {
+  background: var(--papel);
+  color: var(--tinta);
+  border-color: var(--papel);
+}
+
+.a-accion--sobre-tinta:hover {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--papel);
+}
+
+.a-portada__foto {
+  align-self: stretch;
+  min-height: 0;
+}
+
+.a-portada__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 3. La barra: lista de precios con puntos guía, nunca tarjetas. */
+.a-seccion {
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  scroll-margin-top: 64px;
+}
+
+.a-seccion__titulo {
+  max-width: 46ch;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--display);
+  font-size: var(--t2);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 1.5rem;
+}
+
+.a-carta {
+  display: grid;
+  /* Las columnas salen del plan: la sugerencia de retícula se ve al aplicarla. */
+  grid-template-columns: repeat(var(--columnas, 2), minmax(0, 1fr));
+  gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+}
+
+.a-carta > .a-familia:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.a-familia__titulo {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--t2);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+
+.a-familia__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.a-plato {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.55rem;
+  padding-block: 0.55rem;
+}
+
+.a-plato__nombre {
+  line-height: 1.25;
+}
+
+.a-plato__guia {
+  border-bottom: 1px dotted var(--acento);
+  opacity: 0.6;
+  transform: translateY(-0.2em);
+}
+
+.a-plato__precio {
+  font-family: var(--datos);
+  font-size: var(--t3);
+  font-variant-numeric: tabular-nums;
+}
+
+.a-plato__detalle {
+  grid-column: 1 / -1;
+  margin-top: 0.15rem;
+  font-family: var(--datos);
+  font-size: var(--t3);
+  opacity: 0.72;
+}
+
+.a-seccion__nota {
+  margin-top: 1.75rem;
+  font-family: var(--datos);
+  font-size: var(--t3);
+  opacity: 0.72;
+}
+
+/* 4. El local: foto grande a la izquierda, texto y datos a la derecha. */
+.a-local {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.a-local__foto img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.a-local__texto {
+  padding-top: 0.5rem;
+}
+
+/* Las dos fotos del local van como pareja: misma fila, misma altura, sin hueco. */
+.a-local__pareja {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(0.5rem, 1.5vw, 1rem);
+}
+
+/* Si el cliente quita una de las dos, la que queda ocupa la pareja entera. */
+.a-local__pareja > :only-child {
+  grid-column: 1 / -1;
+}
+
+.a-local__foto {
+  min-height: 0;
+}
+
+.a-local__detalle {
+  min-height: 0;
+}
+
+.a-local__detalle img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.a-parrafo {
+  max-width: 46ch;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.a-parrafo--suave {
+  opacity: 0.82;
+}
+
+.a-datos {
+  margin-top: 1.5rem;
+  font-family: var(--datos);
+  font-size: var(--t3);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* 5. Horario y sitio: banda de tinta. */
+.a-horario {
+  background: var(--tinta);
+  color: var(--papel);
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  scroll-margin-top: 64px;
+}
+
+.a-horario__cuerpo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.a-seccion__titulo--papel {
+  border-top-color: transparent;
+  padding-top: 0;
+}
+
+.a-tramo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.a-tramo__dia {
+  font-family: var(--texto);
+  font-size: var(--t2);
+  line-height: 1.3;
+}
+
+.a-tramo__horas {
+  font-family: var(--datos);
+  font-size: var(--t3);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* 6. Una frase de cliente, o nada. */
+.a-frase__cita {
+  max-width: 34rem;
+}
+
+.a-frase__cita p {
+  font-family: var(--display);
+  font-size: var(--t2);
+  line-height: 1.4;
+  margin-bottom: 1rem;
+}
+
+.a-frase__autor {
+  font-family: var(--datos);
+  font-size: var(--t3);
+  opacity: 0.75;
+}
+
+/* 7. Cierre con la acción grande y el pie. */
+.a-cierre {
+  background: var(--tinta);
+  color: var(--papel);
+  padding-block: clamp(3rem, 7vw, 6rem) 1.5rem;
+  scroll-margin-top: 64px;
+}
+
+.a-cierre__titulo {
+  max-width: 22ch;
+  font-family: var(--display);
+  font-size: var(--t1);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+}
+
+.a-cierre .a-acciones {
+  margin-top: 2rem;
+}
+
+.a-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  font-family: var(--datos);
+  font-size: var(--t3);
+  opacity: 0.82;
+}
+
+/* Adaptación a pantalla estrecha: nada de scroll horizontal a 390 px. */
+@media (max-width: 900px) {
+  .a-portada,
+  .a-local,
+  .a-horario__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* En pantalla estrecha la portada crece con el contenido: no se estira. */
+  .a-portada {
+    min-height: auto;
+  }
+
+  .a-portada__texto {
+    padding-right: var(--margen);
+  }
+
+  .a-portada__foto {
+    min-height: 0;
+    aspect-ratio: 7 / 5;
+  }
+
+  .a-carta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .a-carta > .a-familia:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .a-nav,
+  .a-contacto__tel,
+  .a-contacto__wa {
+    display: none;
+  }
+
+  .a-boton-llamar {
+    display: inline-flex;
+  }
+
+  .a-cabecera {
+    grid-template-columns: minmax(0, 1fr) auto;
+    /* El botón no toca el borde: 20 px como mínimo a cada lado. */
+    padding-inline: max(var(--margen), 1.25rem);
+  }
+}
+
+@media (max-width: 420px) {
+  .a-titular {
+    letter-spacing: -0.015em;
+  }
+
+  .a-acciones {
+    gap: 1rem;
+  }
+
+  .a-accion--primaria {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Movimiento: solo donde no estorba. */
+@media (prefers-reduced-motion: reduce) {
+  .a-pagina *,
+  .a-shell * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* El estudio: chat de 380 px a la izquierda y lienzo con scroll propio. */
+.a-shell {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100svh;
+  background: #111110;
+  color: #ece7dd;
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--t3);
+  line-height: 1.5;
+}
+
+.a-shell__cabecera {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid rgba(236, 231, 221, 0.18);
+  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--t3);
+}
+
+.a-shell__marca {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.a-shell__sitio {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+
+.a-shell__estado {
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+/* El enlace de la publicada se ve como el texto de estado, no como un enlace azul. */
+a.a-shell__estado {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.a-shell__estado:hover {
+  text-decoration: underline;
+}
+
+.a-shell__publicar {
+  flex: none;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #ece7dd;
+  background: #ece7dd;
+  color: #16120f;
+  font: inherit;
+  font-size: var(--t3);
+  cursor: pointer;
+}
+
+.a-shell__publicar:hover {
+  background: #c07a4e;
+  border-color: #c07a4e;
+}
+
+/* El botón que esconde el chat: con él, la página ocupa todo el ancho. */
+.a-shell__alternar {
+  flex: none;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgba(236, 231, 221, 0.35);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--t3);
+  cursor: pointer;
+}
+
+.a-shell__alternar:hover {
+  border-color: #ece7dd;
+}
+
+/* El chat: la frase, lo montado y las sugerencias aplicables. */
+.a-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.25rem 1.25rem 2.5rem;
+  border-right: 1px solid rgba(236, 231, 221, 0.18);
+  background: #171614;
+  font-size: var(--t3);
+}
+
+.a-chat__tirador {
+  display: none;
+}
+
+.a-chat__asa {
+  display: none;
+}
+
+.a-chat__marca {
+  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--t3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.a-chat__dicho {
+  font-family: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: var(--t2);
+  line-height: 1.25;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(236, 231, 221, 0.18);
+}
+
+.a-chat__estudio {
+  opacity: 0.85;
+}
+
+.a-chat__sugerencias {
+  display: grid;
+  gap: 0.7rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.a-chat__tarjeta {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid rgba(236, 231, 221, 0.2);
+  background: #1f1d1a;
+}
+
+.a-chat__texto {
+  margin: 0;
+}
+
+.a-chat__dato {
+  width: 100%;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid rgba(236, 231, 221, 0.3);
+  background: #111110;
+  color: inherit;
+  font: inherit;
+  font-size: var(--t3);
+}
+
+.a-chat__dato::placeholder {
+  color: rgba(236, 231, 221, 0.5);
+}
+
+.a-chat__aplicar {
+  justify-self: start;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #ece7dd;
+  background: #ece7dd;
+  color: #16120f;
+  font: inherit;
+  font-size: var(--t3);
+  cursor: pointer;
+}
+
+.a-chat__aplicar:hover:not(:disabled) {
+  background: #c07a4e;
+  border-color: #c07a4e;
+}
+
+.a-chat__aplicar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* El lienzo: la página a tamaño real, con su propio scroll. */
+.a-lienzo {
+  overflow-y: auto;
+  min-height: 0;
+  background: #f6f1e8;
+  /* El ancho que manda es el del lienzo, no el del viewport: con el chat a la
+     vista quedan 1060 px, y el titular debe caber en tres líneas. */
+  container-type: inline-size;
+}
+
+/* El titular del lienzo se mide contra el lienzo; a todo el ancho (1440 px)
+   el clamp topa en 4.75rem y el tamaño no cambia. La publicada no lleva esta
+   regla: fuera del shell su --t1 sigue atado al viewport. */
+.a-lienzo .a-pagina {
+  --t1: clamp(2.5rem, 6.2cqw, 4.75rem);
+}
+
+/* Sin chat, la página ocupa el ancho completo. Solo en escritorio: en móvil la
+   hoja se abre y se cierra con su tirador. */
+@media (min-width: 901px) {
+  .a-shell--sin-chat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .a-shell--sin-chat .a-chat {
+    display: none;
+  }
+}
+
+/* Edición en sitio: el contorno discontinuo dice que el texto se toca. */
+.a-editable {
+  border-radius: 2px;
+  outline: 1px dashed transparent;
+  outline-offset: 3px;
+  cursor: text;
+}
+
+.a-editable:hover {
+  outline-color: rgba(162, 77, 34, 0.5);
+}
+
+.a-editable:focus {
+  outline: 1px dashed rgba(162, 77, 34, 0.8);
+}
+
+.a-editable[data-editando] {
+  outline: 1px dashed #a24d22;
+  background: rgba(162, 77, 34, 0.07);
+}
+
+/* La foto y el vídeo: el medio y su popover de tres salidas. */
+.a-medio {
+  position: relative;
+  margin: 0;
+}
+
+.a-medio video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.a-medio__capa {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+}
+
+.a-medio__boton {
+  padding: 0.35rem 0.6rem;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  border: 1px solid rgba(22, 18, 15, 0.25);
+  background: rgba(246, 241, 232, 0.92);
+  color: #16120f;
+  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--t3);
+  cursor: pointer;
+}
+
+/* El botón no decora la página: aparece al pasar por encima o al llegar con Tab. */
+.a-medio:hover .a-medio__boton,
+.a-medio__capa:focus-within .a-medio__boton {
+  opacity: 1;
+}
+
+.a-popover {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 0.6rem;
+  width: min(20rem, 72vw);
+  padding: 0.8rem;
+  border: 1px solid rgba(22, 18, 15, 0.25);
+  background: #f6f1e8;
+  color: #16120f;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--t3);
+}
+
+.a-popover__campo {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.a-popover__campo input {
+  padding: 0.35rem 0.4rem;
+  border: 1px solid rgba(22, 18, 15, 0.3);
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: var(--t3);
+}
+
+.a-popover__aviso {
+  margin: 0;
+  min-height: 1em;
+  opacity: 0.75;
+}
+
+.a-popover__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.a-popover__acciones button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid rgba(22, 18, 15, 0.3);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--t3);
+  cursor: pointer;
+}
+
+.a-popover__usar {
+  background: #16120f !important;
+  border-color: #16120f !important;
+  color: #f6f1e8 !important;
+}
+
+.a-popover__acciones button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* En pantalla estrecha la página va primero y el chat es una hoja inferior. */
+@media (max-width: 900px) {
+  .a-shell {
+    --hoja-asa: 56px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Con la hoja cerrada solo se aparta lo que mide su asa. */
+  .a-lienzo {
+    order: 1;
+    padding-bottom: var(--hoja-asa);
+  }
+
+  .a-shell--hoja-abierta .a-lienzo {
+    padding-bottom: 46svh;
+  }
+
+  /* La portada cabe entera entre la cabecera del estudio, la de la página y el
+     asa: así se ve completa con la hoja cerrada. */
+  .a-shell .a-portada {
+    min-height: calc(100svh - 64px - 56px - 56px);
+  }
+
+  .a-shell .a-portada__texto {
+    padding-bottom: 0.75rem;
+  }
+
+  /* El chat de escritorio no se esconde desde aquí: la hoja tiene su asa. */
+  .a-shell__alternar {
+    display: none;
+  }
+
+  .a-chat {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    max-height: 46svh;
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid rgba(236, 231, 221, 0.18);
+    border-right: 0;
+    border-radius: 12px 12px 0 0;
+    overscroll-behavior: contain;
+    transition: transform 0.22s ease;
+    /* Cerrada de arranque: se ve el asa y nada más. */
+    transform: translateY(calc(100% - var(--hoja-asa)));
+  }
+
+  .a-shell--hoja-abierta .a-chat {
+    transform: translateY(0);
+  }
+
+  /* Cerrada, la hoja no se desplaza: lo único que se toca es el asa. */
+  .a-shell:not(.a-shell--hoja-abierta) .a-chat {
+    overflow: hidden;
+  }
+
+  .a-chat__tirador {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    height: var(--hoja-asa);
+    padding: 0.6rem 0 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--t3);
+    text-align: center;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .a-chat__tirador-texto {
+    opacity: 0.75;
+  }
+
+  .a-chat__asa {
+    display: block;
+    width: 44px;
+    height: 4px;
+    background: rgba(236, 231, 221, 0.4);
+  }
+}

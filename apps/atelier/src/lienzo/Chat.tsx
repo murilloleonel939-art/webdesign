@@ -1,0 +1,97 @@
+// El chat del estudio: la frase del cliente, lo que se ha montado y las
+// sugerencias del motor como tarjetas que se aplican en el momento.
+// En móvil es una hoja inferior que arranca cerrada: solo se ve el tirador.
+import { useRef, useState } from "react";
+import type { PointerEvent } from "react";
+import { aplicarSugerencia, sugerencias } from "../motor/index.ts";
+import type { Ediciones, Plan } from "../motor/tipos.ts";
+
+type Props = {
+  plan: Plan;
+  ediciones: Ediciones;
+  /** Actualizador, no valor: dos «Aplicar» seguidos no se pisan entre sí. */
+  onEdiciones: (actualizar: (previas: Ediciones) => Ediciones) => void;
+  /** La hoja está desplegada (solo manda en móvil; en escritorio siempre se ve). */
+  abierta: boolean;
+  /** Abre o cierra la hoja: lo usan el toque, el deslizamiento y la página. */
+  onHoja: (abierta: boolean) => void;
+};
+
+/** Lo que hay que mover el dedo para que un roce no cuente como deslizamiento. */
+const DESLIZ = 20;
+
+export function Chat({ plan, ediciones, onEdiciones, abierta, onHoja }: Props) {
+  const [respuestas, setRespuestas] = useState<Record<string, string>>({});
+  const desde = useRef<number | null>(null);
+  const lista = sugerencias(plan);
+
+  function aplicar(id: string, sugerencia: (typeof lista)[number]) {
+    const respuesta = respuestas[id] ?? "";
+    onEdiciones((previas) => aplicarSugerencia(plan, previas, sugerencia, respuesta));
+  }
+
+  function alBajarDedo(evento: PointerEvent<HTMLButtonElement>) {
+    desde.current = evento.clientY;
+  }
+
+  function alLevantarDedo(evento: PointerEvent<HTMLButtonElement>) {
+    const inicio = desde.current;
+    desde.current = null;
+    if (inicio === null) return;
+    const recorrido = evento.clientY - inicio;
+    if (Math.abs(recorrido) < DESLIZ) return; // un toque lo resuelve el clic
+    onHoja(recorrido < 0);
+  }
+
+  return (
+    <aside className="a-chat" id="chat-estudio" aria-label="Chat del estudio" data-hoja={abierta ? "abierta" : "cerrada"}>
+      <button
+        type="button"
+        className="a-chat__tirador"
+        aria-expanded={abierta}
+        aria-controls="chat-estudio"
+        onClick={() => onHoja(!abierta)}
+        onPointerDown={alBajarDedo}
+        onPointerUp={alLevantarDedo}
+      >
+        <span className="a-chat__asa" aria-hidden="true" />
+        <span className="a-chat__tirador-texto">¿Qué cambiamos?</span>
+      </button>
+      <p className="a-chat__marca">Estudio · {plan.oficio}</p>
+      <p className="a-chat__dicho">«{plan.frase}»</p>
+      <p className="a-chat__estudio">
+        He montado {plan.datos.nombre} con lo que me contaste. Toca el titular, la entradilla o una foto
+        directamente sobre la página: lo que cambies se guarda en este navegador y sale también en la
+        publicada. Debajo van los cambios que te propongo.
+      </p>
+      <ul className="a-chat__sugerencias">
+        {lista.map((sugerencia) => {
+          const pideDato = sugerencia.accion.tipo === "pedir-dato";
+          const respuesta = respuestas[sugerencia.id] ?? "";
+          return (
+            <li key={sugerencia.id} className="a-chat__tarjeta" data-regla={sugerencia.regla}>
+              <p className="a-chat__texto">{sugerencia.texto}</p>
+              {sugerencia.accion.tipo === "pedir-dato" && (
+                <input
+                  className="a-chat__dato"
+                  value={respuesta}
+                  placeholder={sugerencia.accion.pregunta}
+                  aria-label={sugerencia.accion.pregunta}
+                  onChange={(evento) =>
+                    setRespuestas({ ...respuestas, [sugerencia.id]: evento.currentTarget.value })
+                  }
+                />
+              )}
+              <button type="button" className="a-chat__aplicar" disabled={pideDato && respuesta.trim() === ""} onClick={() => aplicar(sugerencia.id, sugerencia)}>Aplicar</button>
+            </li>
+          );
+        })}
+        {lista.length === 0 && (
+          <li className="a-chat__tarjeta">
+            <p className="a-chat__texto">No queda nada pendiente: la página está como debe estar.</p>
+          </li>
+        )}
+      </ul>
+    </aside>
+  );
+}
