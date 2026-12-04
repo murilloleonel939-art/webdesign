@@ -113,3 +113,15 @@ Son las que costaron horas; quien toque esto deberia leerlas antes.
 - No borra los registros DNS al borrar un dominio: eso hoy se hace a mano.
 - No gestiona certificados por dominio. Para `mail.<dominio>` haria falta
   emitir certificado y ampliar `CERT_EXTRA_SANS`, que se lee al arrancar.
+
+## Dos cosas que conviene saber antes de tocar identidades
+
+1. **El webmail no crea alias, y hace bien.** `Identity/set` solo acepta
+   direcciones que el servidor ya conoce; con una nueva responde
+   `E-mail address not configured for this account`. Los alias se crean por
+   `POST /v1/alias` y Stalwart los publica solo como identidad de envio.
+2. **En cuentas con rol `Admin` el selector de remitente sale vacio.** Stalwart
+   les asigna una cuenta de sesion JMAP distinta y `Identity/get` con ese id
+   devuelve cero identidades, aunque el buzon las tenga. Con rol `User`
+   funciona. Si un buzon necesita elegir remitente, que no sea la cuenta de
+   administracion.

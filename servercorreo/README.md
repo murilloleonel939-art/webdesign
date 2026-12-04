@@ -182,11 +182,60 @@ Para Zoho hace falta una **contrasena de aplicacion** (la del buzon da
 Zoho corta la conexion si se piden miles de mensajes de golpe, asi que el script
 reconecta y sigue.
 
+## Filtro de spam: estado actual y por qué
+
+Se empezó rechazando y aplazando, y el operador perdió correo que nunca llegó.
+Quedó así, en el ajuste singleton `x:SpamSettings`:
+
+| Campo | Valor | Significado |
+|---|---|---|
+| `scoreSpam` | 5.0 | lo que puntúa 5 o más va a la carpeta de spam |
+| `scoreReject` | 0.0 | **nada se rechaza** |
+| `scoreDiscard` | 0.0 | nada se descarta en silencio |
+| `greylistFor` | desactivado | nada se aplaza |
+
+La regla que se aprendió: **un servidor de correo pequeño no puede permitirse
+rechazar**. El rebote lo recibe quien envía, así que el dueño del buzón nunca se
+entera de que perdió un mensaje. Mejor aceptar, marcar y dejar que la carpeta de
+spam haga su trabajo.
+
+Ojo con esto al cambiarlo: `x:SpamSettings/set` guarda el valor pero Stalwart lo
+**mantiene cacheado**. Sin lanzar también
+`x:Action/set {"@type":"ReloadSettings"}` la respuesta `452 Greylisted` sigue
+saliendo aunque el campo ya esté vacío. Se comprobó así, no es teoría.
+
+## Cuentas Admin y el selector de remitente (hallazgo)
+
+En una cuenta con rol **Admin**, Stalwart asigna una cuenta de sesión JMAP
+distinta (`Identity/get` con `d333333` en vez del id real) y esa consulta
+devuelve **cero identidades**: el webmail no enseña ninguna dirección y no
+ofrece remitente al redactar. En cuentas con rol `User` funciona.
+
+Comprobado comparando dos buzones del mismo servidor:
+
+| Cuenta | Rol | Cuenta de sesión | Identidades que ve el webmail |
+|---|---|---|---|
+| `alejandro@zottapublicidad.com` | User | `d` | 2 |
+| `alejandro@zottaweb.site` | Admin | `d333333` | 0 |
+
+Si hace falta un buzón usable como administrador, lo sano es tener el admin en
+una cuenta aparte y el buzón del día a día con rol `User`.
+
+## Alias: por API, no por webmail
+
+Los alias se crean con `POST /v1/alias` (objeto `aliases` de la cuenta) y el
+servidor los publica solo como identidad de envío.
+
+El webmail **no puede crearlos**: `Identity/set` rechaza cualquier dirección que
+no exista ya en la cuenta, con `E-mail address not configured for this account`.
+Que es lo correcto: si el cliente pudiera inventarse remitentes, cualquiera
+enviaría en nombre de un dominio ajeno.
+
 ## Pendientes
 
 1. **Backup**: no existe copia automatica del volumen.
-2. **PTR en OVH**: registrado en el panel, los resolvers publicos siguen
-   devolviendo `vps-6deac839.vps.ovh.ca`.
+2. ~~PTR en OVH~~ — resuelto: `158.69.213.190` resuelve a
+   `servercorreo.zottaweb.site`.
 3. **Puerto 587**: eliminado a propósito, no publicado. Usar 465.
 4. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.
 5. **Credenciales de administracion**: se han usado en claro durante la puesta
@@ -198,3 +247,9 @@ reconecta y sigue.
 7. **`sieve-sync`**: escrito y sin subir. Con la API aplicando el Sieve al
    crear la cuenta, el barrido periodico pasa a ser red de seguridad, no la
    via principal.
+8. **Publicacion DNS de la API**: probada con token real de Cloudflare pero no
+   con un dominio recien comprado de punta a punta.
+9. **Borrar un dominio por API no borra sus registros DNS**: hoy se quitan a
+   mano.
+10. **Cuenta admin sin selector de remitente**: ver el hallazgo de arriba. Si
+    molesta, mover el admin a una cuenta aparte y dejar el buzon en `User`.
