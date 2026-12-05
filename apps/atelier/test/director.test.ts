@@ -267,17 +267,17 @@ test("el material cierra pidiendo JSON compacto, sin markdown y sin repetirlo", 
   assert.match(ultima, /sin repetir este material/);
 });
 
-// Medido contra el gateway real: el JSON son ~450 tokens, pero el modelo gasta
-// entre 2.400 y 3.100 razonando antes de escribirlo, y a 3.000 el JSON llegaba
-// vacío o cortado a los 239 caracteres. El tope tiene que cubrir las dos cosas.
-test("el Director pide 6000 tokens de salida: el razonamiento se come el tope", async () => {
+// Medido contra el gateway real, con el razonamiento desactivado: 534–608
+// tokens de salida por llamada y el JSON completo. Antes, con razonamiento,
+// eran 4.093 tokens y 31 s: los 6.000 de tope solo cubrían ese razonamiento.
+test("el Director pide 2000 tokens de salida: el JSON completo y su margen", async () => {
   const { transporte, llamadas } = transporteFalso([BUENA]);
   await crearDirector(transporte).pensar(entradaCafeteria());
   assert.equal(llamadas.length, 1);
   assert.equal(
     llamadas[0]?.maxSalida,
-    6000,
-    "a 3000 el razonamiento del modelo truncaba el JSON antes de cerrarlo",
+    2000,
+    "con sinRazonamiento la respuesta gasta ~600 tokens: 2000 sobran y no reservan para el razonamiento",
   );
 });
 

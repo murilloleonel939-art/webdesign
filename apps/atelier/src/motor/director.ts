@@ -27,13 +27,17 @@ import type {
 } from "./tipos.ts";
 
 /**
- * Tope de salida. El JSON del contrato son ~450 tokens, pero el modelo razona
- * antes de escribirlo y esos tokens salen del mismo presupuesto: medido contra
- * el gateway real, entre 2.400 y 3.100 por llamada. A 3.000 el razonamiento se
- * comía el tope y el JSON llegaba vacío (0 caracteres) o cortado a los 239.
- * 6.000 deja sitio para las dos cosas; el gateway admite 8.000.
+ * Tope de salida. El JSON del contrato son ~450 tokens y, con el razonamiento
+ * desactivado (`sinRazonamiento`), la respuesta entera cabe de sobra: medido
+ * contra el gateway real, 534–608 tokens de salida por llamada.
+ *
+ * POR QUÉ YA NO SON 6.000: con razonamiento el proveedor gastaba 4.093 tokens
+ * (31 s); pidiendo `thinking: disabled` el mismo material gasta ~600 en 6 s. El
+ * tope de 6.000 solo hacía falta para el razonamiento, así que ahora es 2.000:
+ * sigue cubriendo el JSON completo con margen y deja de reservar espacio para
+ * tokens que ya no se escriben.
  */
-const MAX_SALIDA = 6000;
+const MAX_SALIDA = 2000;
 
 /** Sin respuesta en treinta y cinco segundos, la página se queda con el motor.
  *  Medido con razonamiento: 23–26 s por llamada; a 20 s se tiraba entera y el

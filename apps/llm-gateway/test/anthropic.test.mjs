@@ -94,8 +94,43 @@ test("el system va aparte y messages solo lleva user/assistant", async () => {
     assert.equal(sent.model, "claude-sonnet-5");
     assert.equal(sent.max_tokens, 64);
     assert.equal(sent.temperature, 0.4);
+    // Sin `sinRazonamiento` el cuerpo queda EXACTAMENTE como antes: los demás
+    // llamantes no notan nada. Si esto cambia, el proveedor empieza a razonar
+    // (o deja de hacerlo) en llamadas que nadie pidió tocar.
+    assert.equal("thinking" in sent, false);
   } finally {
     f.restore();
+  }
+});
+
+test("con sinRazonamiento el cuerpo pide thinking desactivado y sigue hablando /messages", async () => {
+  const f = fakeFetch();
+  try {
+    const r = await new HttpTransport(undefined, { sinRazonamiento: true }).complete(CLAUDE_REQ);
+    const sent = JSON.parse(f.calls[0].init.body);
+    // El razonamiento del proveedor se comía el tope de salida: ~2.400–3.100
+    // tokens antes de la primera llave del JSON.
+    assert.deepEqual(sent.thinking, { type: "disabled" });
+    // Lo demás no se mueve: mismo camino, mismo tope, mismo texto.
+    assert.equal(f.calls[0].url, "https://proveedor.test/v1/messages");
+    assert.equal(sent.model, "claude-sonnet-5");
+    assert.equal(sent.max_tokens, 64);
+    assert.equal(r.text, "Hola. ¿En qué te ayudo?");
+  } finally {
+    f.restore();
+  }
+});
+
+test("sinRazonamiento en false o ausente no manda thinking", async () => {
+  for (const opciones of [undefined, {}, { sinRazonamiento: false }]) {
+    const f = fakeFetch();
+    try {
+      await new HttpTransport(undefined, opciones).complete(CLAUDE_REQ);
+      const sent = JSON.parse(f.calls[0].init.body);
+      assert.equal("thinking" in sent, false, `opciones ${JSON.stringify(opciones)}`);
+    } finally {
+      f.restore();
+    }
   }
 });
 

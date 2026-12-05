@@ -10,7 +10,9 @@
 //
 // Nada de esto puede tumbar una página: cualquier fallo —sin variables, sin
 // conexión, 4xx/5xx, plazo agotado, texto vacío— devuelve `""` y el Director cae
-// al motor determinista.
+// al motor determinista. Pero el fallo no se calla: cada uno deja una línea en
+// stderr con su motivo, los milisegundos y el `runId`, para no confundir un
+// plazo agotado con un 401 o un 429.
 import { createHash, randomUUID } from "node:crypto";
 import type { TransporteDirector } from "../motor/tipos.ts";
 
@@ -162,6 +164,7 @@ export function crearTransporteDirector(opciones: OpcionesGateway = {}): Transpo
 
       // 2) La llamada. El `jti` es el único secreto que viaja y dura un cuarto de hora.
       let texto = "";
+      const inicioLlamada = Date.now();
       try {
         const respuesta = await llamar({
           gatewayUrl,
@@ -187,10 +190,18 @@ export function crearTransporteDirector(opciones: OpcionesGateway = {}): Transpo
         }
         texto = respuesta.cortadoEnTope ? "" : respuesta.texto;
       } catch (err) {
-        // Una línea en stderr con el motivo, los milisegundos y el id de la
-        // ejecución. Nunca el material ni la clave: eso no se registra.
-        const motivo = err instanceof Error ? err.message : String(err);
-        process.stderr.write(`atelier-director error motivo="${motivo}" ms=${timeoutMs} runId=${runId}\n`);
+        // Una línea en stderr con el motivo, los milisegundos de verdad y el id
+        // de la ejecución. Nunca el material ni la clave: eso no se registra.
+        // `motivo=tiempo` es el plazo, `motivo=red` la conexión y
+        // `motivo=proveedor` un 4xx/5xx, que lleva su `status`.
+        const fallo = comoFallo(err);
+        const campos = [`motivo=${fallo.motivo}`];
+        if (fallo.estado !== null) campos.push(`status=${fallo.estado}`);
+        campos.push(`ms=${Date.now() - inicioLlamada}`);
+        campos.push(`runId=${runId}`);
+        const detalle = aplanar(fallo.message);
+        if (detalle !== "") campos.push(`detalle="${detalle}"`);
+        process.stderr.write(`atelier-director error ${campos.join(" ")}\n`);
         texto = "";
       }
 
@@ -207,8 +218,15 @@ export function crearTransporteDirector(opciones: OpcionesGateway = {}): Transpo
             runId,
           ]);
         });
-      } catch {
-        // Una ejecución sin cerrar no cambia lo que ve el visitante.
+      } catch (err) {
+        // Una ejecución sin cerrar no cambia lo que ve el visitante, pero se
+        // queda en `running` para siempre: si el rol no tiene UPDATE, hay que
+        // enterarse por el log y no por una fila vieja en la tabla.
+        process.stderr.write(
+          `atelier-director cierre-fallido estado=${estado} motivo=base detalle="${aplanar(
+            err instanceof Error ? err.message : String(err),
+          )}" runId=${runId}\n`,
+        );
       }
 
       return texto.trim() === "" ? "" : texto;
@@ -237,57 +255,110 @@ type Respuesta = {
   tokensSalida: number | null;
 };
 
-/** El POST al gateway, con plazo propio: ni una excepción hacia arriba. */
+/** El POST al gateway, con plazo propio: si falla, sube el motivo, nunca un `""`. */
 async function llamar(datos: Llamada): Promise<Respuesta> {
   const control = new AbortController();
   let temporizador: ReturnType<typeof setTimeout> | undefined;
+  // Marca puesta por el plazo: si el aborto llega como `AbortError` en vez de
+  // como rechazo del temporizador, el motivo sigue siendo el plazo.
+  let vencido = false;
   // El plazo se cumple aunque un `fetch` inyectado ignore la señal de aborto.
   const corte = new Promise<Response>((_, rechazar) => {
     temporizador = setTimeout(() => {
+      vencido = true;
       control.abort();
-      rechazar(new Error("timeout"));
+      rechazar(new FalloLlamada("tiempo", "sin respuesta del gateway dentro del plazo"));
     }, datos.timeoutMs);
   });
 
   try {
-    const respuesta = await Promise.race([
-      datos.fetchImpl(`${datos.gatewayUrl}/v1/complete`, {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${datos.jti}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          runId: datos.runId,
-          model: datos.modelo,
-          messages: [
-            { role: "system", content: datos.sistema },
-            { role: "user", content: datos.usuario },
-          ],
-          maxOutputTokens: datos.maxSalida,
-        }),
-        signal: control.signal,
+    const peticion = datos.fetchImpl(`${datos.gatewayUrl}/v1/complete`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${datos.jti}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        runId: datos.runId,
+        model: datos.modelo,
+        messages: [
+          { role: "system", content: datos.sistema },
+          { role: "user", content: datos.usuario },
+        ],
+        maxOutputTokens: datos.maxSalida,
+        // Sin esto el proveedor razona por su cuenta antes de escribir el JSON:
+        // medido, 2.400–3.100 tokens de salida y 23–27 s por llamada, y a veces
+        // el razonamiento se comía el tope y el texto llegaba vacío.
+        sinRazonamiento: true,
       }),
-      corte,
-    ]);
+      signal: control.signal,
+    });
+    // La petición que pierde el plazo rechaza después, al abortarse: se ata aquí
+    // para que no quede un rechazo sin dueño. El motivo ya lo da el plazo.
+    peticion.catch(() => undefined);
 
-    if (!respuesta.ok) return { texto: "", cortadoEnTope: false, tokensSalida: null };
-    const cuerpo = (await respuesta.json()) as {
+    const respuesta = await Promise.race([peticion, corte]);
+
+    if (!respuesta.ok) {
+      // Un 4xx/5xx no es un plazo agotado: viaja con su código para el log.
+      throw new FalloLlamada(
+        "proveedor",
+        `el gateway contestó ${respuesta.status}`,
+        respuesta.status,
+      );
+    }
+    let cuerpo: {
       text?: unknown;
       finishReason?: unknown;
       usage?: { tokensOut?: unknown };
     };
+    try {
+      cuerpo = (await respuesta.json()) as typeof cuerpo;
+    } catch {
+      throw new FalloLlamada("respuesta", `el cuerpo no es JSON (${respuesta.status})`, respuesta.status);
+    }
     const tokens = cuerpo.usage?.tokensOut;
     return {
       texto: typeof cuerpo.text === "string" ? cuerpo.text : "",
       cortadoEnTope: cuerpo.finishReason === "length",
       tokensSalida: typeof tokens === "number" ? tokens : null,
     };
-  } catch {
-    return { texto: "", cortadoEnTope: false, tokensSalida: null };
+  } catch (error) {
+    if (error instanceof FalloLlamada) throw error;
+    if (vencido || (error instanceof Error && error.name === "AbortError")) {
+      throw new FalloLlamada("tiempo", "sin respuesta del gateway dentro del plazo");
+    }
+    throw new FalloLlamada("red", error instanceof Error ? error.message : String(error));
   } finally {
     if (temporizador !== undefined) clearTimeout(temporizador);
   }
+}
+
+/** Por qué falló la llamada: cada motivo se lee distinto en el log. */
+type Motivo = "tiempo" | "red" | "proveedor" | "respuesta" | "desconocido";
+
+/** Un fallo con su motivo y, si lo hubo, el código HTTP del proveedor. */
+class FalloLlamada extends Error {
+  readonly motivo: Motivo;
+  readonly estado: number | null;
+
+  constructor(motivo: Motivo, detalle: string, estado: number | null = null) {
+    super(detalle);
+    this.name = "FalloLlamada";
+    this.motivo = motivo;
+    this.estado = estado;
+  }
+}
+
+/** Nada que suba se queda sin motivo, aunque no sea un `FalloLlamada`. */
+function comoFallo(error: unknown): FalloLlamada {
+  if (error instanceof FalloLlamada) return error;
+  return new FalloLlamada("desconocido", error instanceof Error ? error.message : String(error));
+}
+
+/** Una línea de log no puede partirse ni llevar comillas sueltas. */
+function aplanar(texto: string): string {
+  return texto.replace(/["\r\n\t]+/g, " ").trim().slice(0, 200);
 }
 
 /** Las tres variables a la vez: si falta una, el servidor sigue como siempre. */

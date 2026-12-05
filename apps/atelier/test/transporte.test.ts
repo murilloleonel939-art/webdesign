@@ -58,6 +58,22 @@ function respuestaJson(cuerpo: unknown, estado = 200): Response {
   } as unknown as Response;
 }
 
+/** Toma lo que se escribe en stderr y devuelve el original para soltarlo. */
+function capturarStderr(): { escrituras: string[]; restaurar: () => void } {
+  const escrituras: string[] = [];
+  const original = process.stderr.write;
+  process.stderr.write = ((trozo: string | Uint8Array) => {
+    escrituras.push(String(trozo));
+    return true;
+  }) as typeof process.stderr.write;
+  return {
+    escrituras,
+    restaurar: () => {
+      process.stderr.write = original;
+    },
+  };
+}
+
 /** Un transporte listo para una sola llamada, con todo inyectado. */
 function montar(opciones: {
   respuesta?: () => Promise<Response>;
@@ -163,6 +179,17 @@ test("el jti viaja en la cabecera y en el cuerpo van el runId y las dos partes",
     { role: "system", content: LLAMADA.sistema },
     { role: "user", content: LLAMADA.usuario },
   ]);
+});
+
+test("cada petición pide sin razonamiento", async () => {
+  // El razonamiento del proveedor gastaba 2.400–3.100 tokens de salida antes de
+  // escribir el JSON. Se pide desactivado en TODAS las peticiones, no solo en
+  // las del reintento: el tope de salida es el mismo para todas.
+  const { transporte, peticiones } = montar({});
+  await transporte.completo(LLAMADA);
+  assert.equal(peticiones.length, 1);
+  const cuerpo = JSON.parse(String(peticiones[0]?.init.body));
+  assert.equal(cuerpo.sinRazonamiento, true);
 });
 
 test("el token dura quince minutos desde la marca de arranque", async () => {
@@ -366,10 +393,10 @@ test("al fallar se escribe una línea en stderr con estado=error, milisegundos y
   } finally {
     process.stderr.write = original;
   }
-  // `llamar` captura la excepción internamente y devuelve ""; el cierre escribe
-  // la línea de error. Se verifica que la línea está y no lleva material.
-  const linea = escrituras.find((e) => e.includes("atelier-director"));
+  // `llamar` ya no se traga el motivo: una red caída se registra como tal.
+  const linea = escrituras.find((e) => e.includes("atelier-director error"));
   assert.ok(linea !== undefined, "no se escribió línea en stderr al fallar");
+  assert.match(linea, /motivo=red/, "una red caída no puede parecer otra cosa");
   assert.match(linea, /runId=/);
   assert.match(linea, /ms=/);
   // Ni el material del cliente ni la clave viajan a stderr.
@@ -377,6 +404,91 @@ test("al fallar se escribe una línea en stderr con estado=error, milisegundos y
     assert.ok(!escritura.includes(LLAMADA.usuario), "el material del cliente se registró");
     assert.ok(!escritura.includes(LLAMADA.sistema), "el sistema se registró");
   }
+});
+
+test("un plazo agotado se registra como motivo=tiempo con sus milisegundos", async () => {
+  // Dos formas de agotarse el plazo: el `fetch` real, que rechaza con
+  // `AbortError` al abortar, y uno que ni siquiera mira la señal.
+  const respuestas: ((url: string, init: RequestInit) => Promise<Response>)[] = [
+    (_url, init) =>
+      new Promise<Response>((_, rechazar) => {
+        init.signal?.addEventListener("abort", () => {
+          const abortado = new Error("This operation was aborted");
+          abortado.name = "AbortError";
+          rechazar(abortado);
+        });
+      }),
+    () => new Promise<Response>(() => undefined),
+  ];
+
+  for (const respuesta of respuestas) {
+    const captura = capturarStderr();
+    let texto = "algo";
+    try {
+      const { pool } = poolFalso();
+      const transporte = crearTransporteDirector({
+        gatewayUrl: GATEWAY,
+        databaseUrl: BASE,
+        userId: USUARIO,
+        fetchImpl: ((url: string, init: RequestInit) => respuesta(url, init)) as unknown as typeof fetch,
+        crearPool: () => pool,
+        timeoutMs: 20,
+      });
+      texto = await transporte.completo(LLAMADA);
+    } finally {
+      captura.restaurar();
+    }
+
+    assert.equal(texto, "", "sin respuesta no hay texto");
+    const linea = captura.escrituras.find((e) => e.includes("atelier-director error"));
+    assert.ok(linea !== undefined, "un plazo agotado no se registró");
+    assert.match(linea, /motivo=tiempo/, "el plazo no se distingue de otro fallo");
+    assert.match(linea, /ms=\d+/, "falta el tiempo que se esperó");
+    assert.match(linea, /runId=/);
+    assert.ok(
+      !/motivo=(red|proveedor)/.test(linea),
+      "un plazo agotado no puede parecer un fallo de red ni un invalid_token",
+    );
+  }
+});
+
+test("un 429 del gateway se registra como motivo=proveedor con su código", async () => {
+  const captura = capturarStderr();
+  let texto = "algo";
+  try {
+    const { transporte } = montar({
+      respuesta: () => Promise.resolve(respuestaJson({ error: "cola llena" }, 429)),
+    });
+    texto = await transporte.completo(LLAMADA);
+  } finally {
+    captura.restaurar();
+  }
+
+  assert.equal(texto, "");
+  const linea = captura.escrituras.find((e) => e.includes("atelier-director error"));
+  assert.ok(linea !== undefined, "un 429 no se registró");
+  assert.match(linea, /motivo=proveedor/, "un 429 no es un plazo agotado");
+  assert.match(linea, /status=429/, "falta el código HTTP");
+  assert.ok(!linea.includes("motivo=tiempo"), "un 429 no puede parecer un timeout");
+});
+
+test("si el UPDATE de cierre falla, la respuesta sale igual y queda cierre-fallido", async () => {
+  const captura = capturarStderr();
+  let texto = "";
+  try {
+    // El rol `app_platform` no tiene UPDATE: la base rechaza el cierre.
+    const { transporte } = montar({ fallarEn: "UPDATE agent_runs" });
+    texto = await transporte.completo(LLAMADA);
+  } finally {
+    captura.restaurar();
+  }
+
+  assert.equal(texto, "HOLA", "un cierre que falla no puede comerse el texto");
+  const linea = captura.escrituras.find((e) => e.includes("atelier-director cierre-fallido"));
+  assert.ok(linea !== undefined, "un cierre fallido no dejó rastro");
+  assert.match(linea, /motivo=base/);
+  assert.match(linea, /detalle="la base dijo que no"/);
+  assert.match(linea, /runId=/);
 });
 
 test("finishReason 'length' devuelve '', avisa en stderr y cierra en error", async () => {

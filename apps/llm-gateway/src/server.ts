@@ -147,10 +147,22 @@ export function isAnthropicModel(id: string): boolean {
 /** Versión del protocolo de Anthropic. Sin ella, `/messages` responde 400. */
 const ANTHROPIC_VERSION = "2023-06-01";
 
+/**
+ * Lo que este servicio cambia en el cuerpo según lo que pida quien llama.
+ *
+ * `sinRazonamiento` NO forma parte de `CompleteRequest` a propósito: el
+ * contrato compartido (`packages/llm`) no sabe de dialectos de proveedor. Es un
+ * modificador del cuerpo que solo entiende este transporte.
+ */
+type AjustesProveedor = { sinRazonamiento?: boolean };
+
 export class HttpTransport implements Transport {
   readonly provider = "pateway";
 
-  constructor(private readonly baseUrl: string = PROVIDER_BASE_URL) {}
+  constructor(
+    private readonly baseUrl: string = PROVIDER_BASE_URL,
+    private readonly ajustes: AjustesProveedor = {},
+  ) {}
 
   async complete(req: Parameters<Transport["complete"]>[0]) {
     const started = Date.now();
@@ -174,7 +186,7 @@ export class HttpTransport implements Transport {
             "anthropic-version": ANTHROPIC_VERSION,
             "content-type": "application/json",
           },
-          body: JSON.stringify(anthropicBody(modelId, req)),
+          body: JSON.stringify(anthropicBody(modelId, req, this.ajustes)),
           ...(req.signal ? { signal: req.signal } : {}),
         })
       : await fetch(`${this.baseUrl}/chat/completions`, {
@@ -246,8 +258,17 @@ export class HttpTransport implements Transport {
  * las usa (`LlmClient` no las reenvía y sus llamadas van sin `tools`), así que
  * este camino se traduce por contrato y se prueba con un `ToolSpec` sintético; si
  * algún día se usan de verdad, ya está listo.
+ *
+ * `thinking` SOLO viaja cuando quien llama pide `sinRazonamiento`. Sin ese campo
+ * el cuerpo queda exactamente como antes de existir esta opción: los demás
+ * llamantes no notan nada. Con `{ type: "disabled" }` el proveedor deja de
+ * razonar antes de contestar, que es lo que se comía el tope de salida.
  */
-function anthropicBody(modelId: string, req: Parameters<Transport["complete"]>[0]) {
+function anthropicBody(
+  modelId: string,
+  req: Parameters<Transport["complete"]>[0],
+  ajustes: AjustesProveedor = {},
+) {
   const system = req.messages
     .filter((m) => m.role === "system")
     .map((m) => m.content)
@@ -262,6 +283,7 @@ function anthropicBody(modelId: string, req: Parameters<Transport["complete"]>[0
     ...(system !== "" ? { system } : {}),
     messages,
     ...(req.temperature !== undefined ? { temperature: req.temperature } : {}),
+    ...(ajustes.sinRazonamiento === true ? { thinking: { type: "disabled" } } : {}),
     ...(req.tools?.length
       ? { tools: req.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters })) }
       : {}),
@@ -410,6 +432,10 @@ const completeSchema = z.object({
   model: z.string(),
   messages: z.array(z.object({ role: z.enum(["system", "user", "assistant", "tool"]), content: z.string() })),
   maxOutputTokens: z.number().int().positive().max(8000),
+  // Opcional y estrictamente booleano: quien no lo manda (todos los llamantes de
+  // hoy) recibe el mismo cuerpo de siempre. Un `"si"` es error del llamante, no
+  // una intención: se rechaza con 400 en vez de interpretarse.
+  sinRazonamiento: z.boolean().optional(),
 });
 
 /**
@@ -580,7 +606,9 @@ async function handle(req: import("node:http").IncomingMessage, res: import("nod
     return send(400, { error: "invalid_request", detail: `unknown model alias: ${body.model}` });
   }
 
-  const transport = new HttpTransport();
+  // `sinRazonamiento` viaja al transporte, que es el único que sabe de dialectos
+  // del proveedor. El `LlmClient` sigue sin conocerlo: su contrato es el alias.
+  const transport = new HttpTransport(undefined, { sinRazonamiento: body.sinRazonamiento === true });
   const client = new LlmClient(transport, new BudgetTracker(budget));
   const out = await client.complete({
     model: body.model,
