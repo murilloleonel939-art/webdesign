@@ -267,11 +267,18 @@ test("el material cierra pidiendo JSON compacto, sin markdown y sin repetirlo", 
   assert.match(ultima, /sin repetir este material/);
 });
 
-test("el Director pide 3000 tokens de salida, no 1600", async () => {
+// Medido contra el gateway real: el JSON son ~450 tokens, pero el modelo gasta
+// entre 2.400 y 3.100 razonando antes de escribirlo, y a 3.000 el JSON llegaba
+// vacío o cortado a los 239 caracteres. El tope tiene que cubrir las dos cosas.
+test("el Director pide 6000 tokens de salida: el razonamiento se come el tope", async () => {
   const { transporte, llamadas } = transporteFalso([BUENA]);
   await crearDirector(transporte).pensar(entradaCafeteria());
   assert.equal(llamadas.length, 1);
-  assert.equal(llamadas[0]?.maxSalida, 3000, "el JSON se cortaba en el tope de 1600");
+  assert.equal(
+    llamadas[0]?.maxSalida,
+    6000,
+    "a 3000 el razonamiento del modelo truncaba el JSON antes de cerrarlo",
+  );
 });
 
 test("sin fotos el material lo dice en vez de inventar una portada", () => {

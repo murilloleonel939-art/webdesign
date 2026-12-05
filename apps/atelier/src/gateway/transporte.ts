@@ -176,10 +176,13 @@ export function crearTransporteDirector(opciones: OpcionesGateway = {}): Transpo
         });
         if (respuesta.cortadoEnTope) {
           // El modelo se paró en el tope: el JSON llega a medias y la validación
-          // lo rechaza igual. Se dice en stderr con el tope y los tokens gastados,
-          // que es lo que hace falta para diagnosticarlo sin media hora de dudas.
+          // lo rechaza igual. Se dice en stderr con el tope, los tokens gastados y
+          // los primeros 200 caracteres de lo que escribió: sin esa muestra el
+          // diagnóstico se hace a ciegas (prosa, material repetido o presupuesto
+          // gastado antes de la primera llave).
+          const muestra = respuesta.texto.slice(0, 200).replace(/[\r\n\t]+/g, " ");
           process.stderr.write(
-            `atelier-director truncado motivo="finishReason=length" maxSalida=${entrada.maxSalida} tokensSalida=${respuesta.tokensSalida ?? "desconocido"} runId=${runId}\n`,
+            `atelier-director truncado motivo="finishReason=length" maxSalida=${entrada.maxSalida} tokensSalida=${respuesta.tokensSalida ?? "desconocido"} caracteres=${respuesta.texto.length} muestra="${muestra}" runId=${runId}\n`,
           );
         }
         texto = respuesta.cortadoEnTope ? "" : respuesta.texto;

@@ -25,12 +25,19 @@ import type {
   UsoFoto,
 } from "./tipos.ts";
 
-/** Tope de salida: un plan cabe de sobra; más largo es una fuga del modelo.
- *  A 1600 el JSON se cortaba a medias y caía al motor; el gateway admite 8000. */
-const MAX_SALIDA = 3000;
+/**
+ * Tope de salida. El JSON del contrato son ~450 tokens, pero el modelo razona
+ * antes de escribirlo y esos tokens salen del mismo presupuesto: medido contra
+ * el gateway real, entre 2.400 y 3.100 por llamada. A 3.000 el razonamiento se
+ * comía el tope y el JSON llegaba vacío (0 caracteres) o cortado a los 239.
+ * 6.000 deja sitio para las dos cosas; el gateway admite 8.000.
+ */
+const MAX_SALIDA = 6000;
 
-/** Sin respuesta en veinte segundos, la página sale del motor determinista. */
-const TIMEOUT_MS = 20_000;
+/** Sin respuesta en treinta y cinco segundos, la página se queda con el motor.
+ *  Medido con razonamiento: 23–26 s por llamada; a 20 s se tiraba entera y el
+ *  transporte corta a los 45 s, así que este plazo deja margen dentro del suyo. */
+const TIMEOUT_MS = 35_000;
 
 const USOS: UsoFoto[] = ["portada", "local", "detalle"];
 

@@ -422,6 +422,35 @@ test("finishReason 'length' devuelve '', avisa en stderr y cierra en error", asy
   }
 });
 
+test("el aviso de truncado trae los primeros 200 caracteres de lo que escribió el modelo", async () => {
+  // 252 caracteres con saltos de línea: el aviso recorta a 200 y aplana el texto
+  // para que quepa en una sola línea de log.
+  const cortado = `${"a".repeat(100)}\n${"b".repeat(100)}\n${"c".repeat(50)}`;
+  const escrituras: string[] = [];
+  const original = process.stderr.write;
+  process.stderr.write = ((trozo: string | Uint8Array) => {
+    escrituras.push(String(trozo));
+    return true;
+  }) as typeof process.stderr.write;
+  try {
+    const { transporte } = montar({
+      respuesta: () =>
+        Promise.resolve(
+          respuestaJson({ text: cortado, finishReason: "length", usage: { tokensIn: 2525, tokensOut: 3000 } }),
+        ),
+    });
+    await transporte.completo(LLAMADA);
+  } finally {
+    process.stderr.write = original;
+  }
+
+  const aviso = escrituras.find((linea) => linea.includes("truncado"));
+  assert.ok(aviso !== undefined, "no se avisó del corte en stderr");
+  assert.match(aviso, /caracteres=252/, "falta el largo de lo que llegó a escribir");
+  assert.match(aviso, /muestra="a{100} b{99}"/, "la muestra no son los primeros 200 caracteres aplanados");
+  assert.ok(!aviso.trimEnd().includes("\n"), "la muestra rompe la línea de log con un salto");
+});
+
 test("una respuesta completa con finishReason 'stop' entra tal cual", async () => {
   const completa = '{"direccion":"tostado","titular":"Tostado de barrio"}';
   const { transporte, consultas } = montar({
