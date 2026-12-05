@@ -1,6 +1,6 @@
 // Frase del cliente → sector. Sin modelos de lenguaje: palabras clave con límite
 // de palabra, insensible a mayúsculas y a tildes.
-import type { SectorId } from "./tipos.ts";
+import type { Arquetipo, SectorId } from "./tipos.ts";
 
 /** Minúsculas, sin tildes, espacios colapsados. */
 export function normalizar(texto: string): string {
@@ -75,6 +75,63 @@ export function detectarSector(frase: string): SectorId {
 
 export function oficioDe(sector: SectorId): string {
   return OFICIOS[sector];
+}
+
+/**
+ * Palabras que ya nombran un bien o un servicio que se compra sin ir a ningún
+ * sitio: una landing, una agencia, un curso, un programa. Ninguna es un oficio
+ * con puerta, y por eso no están en `CLAVES`: «agencia» no es un sector, es una
+ * forma de vender.
+ */
+const CLAVES_OFERTA: string[] = [
+  "landing",
+  "pagina web",
+  "paginas web",
+  "sitio web",
+  "diseno web",
+  "agencia",
+  "saas",
+  "software",
+  "aplicacion",
+  "app",
+  "ecommerce",
+  "tienda online",
+  "marketing",
+  "consultoria",
+  "asesoria",
+  "curso",
+  "cursos",
+  "mentoria",
+  "coaching",
+  "freelance",
+  "servicios digitales",
+  "vender servicios",
+  "venta de servicios",
+  "vender por internet",
+  "vender online",
+  "venta online",
+];
+
+/**
+ * ¿La frase llega para vender algo que se compra sin ir, o para montar un negocio
+ * con puerta? Se decide por intención y no por oficio: «una barbería» y «una
+ * agencia» pueden vender lo mismo, pero solo una se visita.
+ *
+ * «Vende» a secas no basta: una panadería que vende pan es un negocio local. Lo
+ * que decide es nombrar lo que se ofrece —un servicio, un curso, un producto
+ * digital—, y por eso la lista son nombres y no verbos.
+ */
+export function detectarArquetipo(frase: string): Arquetipo {
+  const texto = normalizar(frase);
+  if (texto === "") return "local";
+  return CLAVES_OFERTA.some((palabra) => contienePalabraEntera(texto, palabra))
+    ? "oferta"
+    : "local";
+}
+
+/** Como `contiene`, pero exigiendo el final de palabra: «app» no está en «aplicado». */
+function contienePalabraEntera(frase: string, palabra: string): boolean {
+  return new RegExp(`\\b${escaparRegex(palabra)}\\b`, "u").test(frase);
 }
 
 /**

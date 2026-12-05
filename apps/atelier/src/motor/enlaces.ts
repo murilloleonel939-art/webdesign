@@ -2,10 +2,10 @@
 // `mapa` o en un ancla de la navegación acabaría dentro de un `href`. Se valida
 // por esquema permitido y, en las anclas, contra las secciones que la página
 // tiene de verdad.
-import { anclaDe, ORDEN_ANATOMIA } from "./plan.ts";
+import { TODAS_LAS_SECCIONES, anclaDe } from "./plan.ts";
 
 /** Las anclas que existen en la página: una por sección del plan (`#carta`, `#local`…). */
-const ANCLAS_REALES = new Set(ORDEN_ANATOMIA.map((id) => anclaDe(id)));
+const ANCLAS_REALES = new Set(TODAS_LAS_SECCIONES.map((id) => anclaDe(id)));
 
 /** Los únicos esquemas que se publican: web segura, teléfono y correo. */
 const ESQUEMAS = new Set(["https:", "tel:", "mailto:"]);

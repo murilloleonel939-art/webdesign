@@ -65,6 +65,15 @@ function sinContenido(plan: Plan, id: SeccionId): boolean {
       return plan.copy.cierre.titulo.trim() === "" && plan.copy.cierre.accion.trim() === "";
     case "cabecera":
       return plan.datos.nombre.trim() === "";
+    // Anatomía de la oferta: el cuerpo vive en los campos que el lienzo ya lee.
+    case "incluye":
+      return plan.copy.localParrafos.every((parrafo) => parrafo.trim() === "");
+    case "prueba":
+      return plan.datos.testimonio === null;
+    case "precio":
+      return plan.copy.cartaTitulo.trim() === "" && plan.copy.cartaNota.trim() === "";
+    case "objeciones":
+      return plan.copy.horarioTitulo.trim() === "" && plan.copy.horarioNota.trim() === "";
   }
 }
 
