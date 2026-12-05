@@ -25,8 +25,9 @@ import type {
   UsoFoto,
 } from "./tipos.ts";
 
-/** Tope de salida: un plan cabe de sobra; más largo es una fuga del modelo. */
-const MAX_SALIDA = 1600;
+/** Tope de salida: un plan cabe de sobra; más largo es una fuga del modelo.
+ *  A 1600 el JSON se cortaba a medias y caía al motor; el gateway admite 8000. */
+const MAX_SALIDA = 3000;
 
 /** Sin respuesta en veinte segundos, la página sale del motor determinista. */
 const TIMEOUT_MS = 20_000;
@@ -164,6 +165,11 @@ export function construirMaterial(entrada: EntradaNegocio): string {
   lineas.push("COLOR QUE SE COMPRUEBA");
   lineas.push("papel↔tinta con contraste 7.0:1 o más (WCAG AAA). acento↔papel con 3.2:1 o más.");
   lineas.push("El acento no puede ser el papel ni la tinta, ni caer en el morado (matiz 250–320° con saturación alta).");
+
+  lineas.push("");
+  lineas.push(
+    "RESPUESTA: solo el objeto JSON, compacto y en una línea, sin markdown, sin comentarios y sin repetir este material.",
+  );
 
   return lineas.join("\n");
 }

@@ -88,7 +88,7 @@ function montar(opciones: {
   return { transporte, consultas, peticiones, poolsCreados: () => poolsCreados };
 }
 
-const LLAMADA = { sistema: "SISTEMA", usuario: "MATERIAL DEL CLIENTE", maxSalida: 1600 };
+const LLAMADA = { sistema: "SISTEMA", usuario: "MATERIAL DEL CLIENTE", maxSalida: 3000 };
 
 test("la ejecución y el token se insertan antes de llamar al gateway", async () => {
   const { transporte, consultas, peticiones } = montar({});
@@ -158,6 +158,7 @@ test("el jti viaja en la cabecera y en el cuerpo van el runId y las dos partes",
   assert.equal(cuerpo.runId, runId);
   assert.equal(cuerpo.model, "design");
   assert.equal(cuerpo.maxOutputTokens, LLAMADA.maxSalida);
+  assert.equal(cuerpo.maxOutputTokens, 3000, "el tope del Director son 3000 tokens");
   assert.deepEqual(cuerpo.messages, [
     { role: "system", content: LLAMADA.sistema },
     { role: "user", content: LLAMADA.usuario },
@@ -376,4 +377,65 @@ test("al fallar se escribe una línea en stderr con estado=error, milisegundos y
     assert.ok(!escritura.includes(LLAMADA.usuario), "el material del cliente se registró");
     assert.ok(!escritura.includes(LLAMADA.sistema), "el sistema se registró");
   }
+});
+
+test("finishReason 'length' devuelve '', avisa en stderr y cierra en error", async () => {
+  const escrituras: string[] = [];
+  const original = process.stderr.write;
+  process.stderr.write = ((trozo: string | Uint8Array) => {
+    escrituras.push(String(trozo));
+    return true;
+  }) as typeof process.stderr.write;
+  let texto = "algo";
+  let consultas: Consulta[] = [];
+  try {
+    const montaje = montar({
+      respuesta: () =>
+        Promise.resolve(
+          respuestaJson({
+            // El JSON llega a medias: el modelo se paró en el tope.
+            text: '{"direccion":"tostado","paleta":{"papel":"#F6F1E8"',
+            finishReason: "length",
+            usage: { tokensIn: 2553, tokensOut: 3000 },
+          }),
+        ),
+    });
+    consultas = montaje.consultas;
+    texto = await montaje.transporte.completo(LLAMADA);
+  } finally {
+    process.stderr.write = original;
+  }
+
+  assert.equal(texto, "", "un texto cortado en el tope no se devuelve");
+  const cierre = consultas.find((consulta) => consulta.texto.includes("UPDATE agent_runs"));
+  assert.ok(cierre !== undefined, "la ejecución se cierra igual");
+  assert.equal(cierre.valores[0], "error");
+
+  const aviso = escrituras.find((linea) => linea.includes("truncado"));
+  assert.ok(aviso !== undefined, "no se avisó del corte en stderr");
+  assert.match(aviso, /finishReason=length/);
+  assert.match(aviso, /maxSalida=3000/, "falta el tope usado");
+  assert.match(aviso, /tokensSalida=3000/, "faltan los tokens de salida");
+  assert.match(aviso, /runId=/);
+  for (const escritura of escrituras) {
+    assert.ok(!escritura.includes(LLAMADA.usuario), "el material del cliente se registró");
+  }
+});
+
+test("una respuesta completa con finishReason 'stop' entra tal cual", async () => {
+  const completa = '{"direccion":"tostado","titular":"Tostado de barrio"}';
+  const { transporte, consultas } = montar({
+    respuesta: () =>
+      Promise.resolve(
+        respuestaJson({
+          text: completa,
+          finishReason: "stop",
+          usage: { tokensIn: 2553, tokensOut: 420 },
+        }),
+      ),
+  });
+  assert.equal(await transporte.completo(LLAMADA), completa);
+  const cierre = consultas.find((consulta) => consulta.texto.includes("UPDATE agent_runs"));
+  assert.ok(cierre !== undefined);
+  assert.equal(cierre.valores[0], "ok");
 });

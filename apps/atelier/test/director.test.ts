@@ -256,6 +256,24 @@ test("el material lleva el horario, el contacto, la dirección de arte y el esqu
   assert.ok(material.includes("tostado (Tostado)"));
 });
 
+test("el material cierra pidiendo JSON compacto, sin markdown y sin repetirlo", () => {
+  const material = construirMaterial(entradaCafeteria());
+  const lineas = material.split("\n").filter((linea) => linea.trim() !== "");
+  const ultima = lineas[lineas.length - 1] ?? "";
+  assert.match(ultima, /RESPUESTA/);
+  assert.match(ultima, /compacto/);
+  assert.match(ultima, /sin markdown/);
+  assert.match(ultima, /sin comentarios/);
+  assert.match(ultima, /sin repetir este material/);
+});
+
+test("el Director pide 3000 tokens de salida, no 1600", async () => {
+  const { transporte, llamadas } = transporteFalso([BUENA]);
+  await crearDirector(transporte).pensar(entradaCafeteria());
+  assert.equal(llamadas.length, 1);
+  assert.equal(llamadas[0]?.maxSalida, 3000, "el JSON se cortaba en el tope de 1600");
+});
+
 test("sin fotos el material lo dice en vez de inventar una portada", () => {
   const material = construirMaterial(entradaVacia("un estudio de yoga en Cali"));
   assert.ok(material.includes("No hay fotos verificadas"));

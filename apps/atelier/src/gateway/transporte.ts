@@ -163,7 +163,7 @@ export function crearTransporteDirector(opciones: OpcionesGateway = {}): Transpo
       // 2) La llamada. El `jti` es el único secreto que viaja y dura un cuarto de hora.
       let texto = "";
       try {
-        texto = await llamar({
+        const respuesta = await llamar({
           gatewayUrl,
           fetchImpl,
           timeoutMs,
@@ -174,6 +174,15 @@ export function crearTransporteDirector(opciones: OpcionesGateway = {}): Transpo
           usuario: entrada.usuario,
           maxSalida: entrada.maxSalida,
         });
+        if (respuesta.cortadoEnTope) {
+          // El modelo se paró en el tope: el JSON llega a medias y la validación
+          // lo rechaza igual. Se dice en stderr con el tope y los tokens gastados,
+          // que es lo que hace falta para diagnosticarlo sin media hora de dudas.
+          process.stderr.write(
+            `atelier-director truncado motivo="finishReason=length" maxSalida=${entrada.maxSalida} tokensSalida=${respuesta.tokensSalida ?? "desconocido"} runId=${runId}\n`,
+          );
+        }
+        texto = respuesta.cortadoEnTope ? "" : respuesta.texto;
       } catch (err) {
         // Una línea en stderr con el motivo, los milisegundos y el id de la
         // ejecución. Nunca el material ni la clave: eso no se registra.
@@ -216,8 +225,17 @@ type Llamada = {
   maxSalida: number;
 };
 
+/** Lo que devuelve la llamada: el texto, y si el modelo se cortó en el tope. */
+type Respuesta = {
+  texto: string;
+  /** `finishReason === "length"`: el texto viene incompleto y no se usa. */
+  cortadoEnTope: boolean;
+  /** Tokens de salida que contó el gateway, si los dijo. */
+  tokensSalida: number | null;
+};
+
 /** El POST al gateway, con plazo propio: ni una excepción hacia arriba. */
-async function llamar(datos: Llamada): Promise<string> {
+async function llamar(datos: Llamada): Promise<Respuesta> {
   const control = new AbortController();
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   // El plazo se cumple aunque un `fetch` inyectado ignore la señal de aborto.
@@ -250,11 +268,20 @@ async function llamar(datos: Llamada): Promise<string> {
       corte,
     ]);
 
-    if (!respuesta.ok) return "";
-    const cuerpo = (await respuesta.json()) as { text?: unknown };
-    return typeof cuerpo.text === "string" ? cuerpo.text : "";
+    if (!respuesta.ok) return { texto: "", cortadoEnTope: false, tokensSalida: null };
+    const cuerpo = (await respuesta.json()) as {
+      text?: unknown;
+      finishReason?: unknown;
+      usage?: { tokensOut?: unknown };
+    };
+    const tokens = cuerpo.usage?.tokensOut;
+    return {
+      texto: typeof cuerpo.text === "string" ? cuerpo.text : "",
+      cortadoEnTope: cuerpo.finishReason === "length",
+      tokensSalida: typeof tokens === "number" ? tokens : null,
+    };
   } catch {
-    return "";
+    return { texto: "", cortadoEnTope: false, tokensSalida: null };
   } finally {
     if (temporizador !== undefined) clearTimeout(temporizador);
   }
