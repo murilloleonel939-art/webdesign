@@ -41,3 +41,11 @@ services:
       dockerfile: apps/atelier/Dockerfile
     ports: ["127.0.0.1:4400:4400"]
     restart: unless-stopped
+    environment:
+      # Los planes publicados son ficheros: sin volumen, un despliegue los borra.
+      ATELIER_DATA: /data
+    volumes:
+      - atelier_datos:/data
+
+volumes:
+  atelier_datos:
