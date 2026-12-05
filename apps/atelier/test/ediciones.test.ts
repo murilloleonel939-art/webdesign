@@ -170,10 +170,41 @@ test("retirar una sección la saca del plan y de la navegación", () => {
   assert.equal(editado.copy.navegacion.some((enlace) => enlace.ancla === "#frase"), false);
 });
 
-test("la retícula aplicada manda sobre la del plan", () => {
+test("la retícula aplicada manda sobre la del plan, dentro del contrato 2–3", () => {
   const plan = planCompleto();
   assert.equal(plan.reticulaCarta, 2);
-  assert.equal(aplicarEdiciones(plan, editar({ columnas: 4 })).reticulaCarta, 4);
+  assert.equal(aplicarEdiciones(plan, editar({ columnas: 3 })).reticulaCarta, 3);
+  // Cuatro columnas no son del contrato: se recortan a tres, no rompen la edición.
+  assert.equal(aplicarEdiciones(plan, editar({ columnas: 4 })).reticulaCarta, 3);
+  assert.equal(aplicarEdiciones(plan, editar({ columnas: 1 })).reticulaCarta, 2);
+});
+
+test("sanearEdiciones recorta la retícula a 2 o 3 y aguanta lo que no es número", () => {
+  assert.equal(sanearEdiciones({ columnas: 1 }).columnas, 2, "una columna no es del contrato");
+  assert.equal(sanearEdiciones({ columnas: 2 }).columnas, 2);
+  assert.equal(sanearEdiciones({ columnas: 3 }).columnas, 3);
+  assert.equal(sanearEdiciones({ columnas: 4 }).columnas, 3, "cuatro columnas no son del contrato");
+  assert.equal(sanearEdiciones({ columnas: 0 }).columnas, 2);
+  assert.equal(sanearEdiciones({ columnas: 9 }).columnas, 3);
+  assert.equal(sanearEdiciones({ columnas: "4" }).columnas, null, "una retícula de texto no entra");
+});
+
+test("el gesto se coacciona con los medios: foto-completa sin portada pasa a tipográfica", () => {
+  const plan = planCompleto();
+  assert.equal(plan.gesto, "foto-completa");
+  assert.ok(plan.fotos.some((foto) => foto.uso === "portada"));
+
+  const sinFoto = aplicarEdiciones(plan, editar({ medios: { portada: null } }));
+  assert.equal(sinFoto.fotos.some((foto) => foto.uso === "portada"), false);
+  assert.equal(sinFoto.gesto, "tipografica", "una portada sin foto quedó sin salida");
+
+  // Una portada tipográfica no pinta la foto que se quedó guardada.
+  const tipografica: Plan = { ...planCompleto(), gesto: "tipografica" };
+  const pintado = aplicarEdiciones(tipografica, EDICIONES_VACIAS);
+  assert.equal(pintado.gesto, "tipografica");
+  assert.equal(pintado.fotos.some((foto) => foto.uso === "portada"), false, "la foto se sigue pintando");
+  // Y la foto sigue en el plan de partida: no se destruye, solo no se pinta.
+  assert.ok(tipografica.fotos.some((foto) => foto.uso === "portada"));
 });
 
 test("las fotos puestas reponen las tres del oficio", () => {
@@ -241,9 +272,14 @@ test("aplicar retirar y retícula deja el plan como pide la sugerencia", () => {
   assert.ok(retirar !== undefined);
   assert.equal(aplicarEdiciones(conVacio, aplicarSugerencia(conVacio, EDICIONES_VACIAS, retirar)).secciones.some((seccion) => seccion.id === "local"), false);
 
-  const reticula = sugerencias(base).find((candidata) => candidata.regla === "reticula-huerfana");
+  // La retícula heredada de cuatro columnas no es del contrato: se corrige a dos.
+  const conCuatro: Plan = { ...base, reticulaCarta: 4 };
+  const reticula = sugerencias(conCuatro).find((candidata) => candidata.regla === "reticula-huerfana");
   assert.ok(reticula !== undefined);
-  assert.equal(aplicarEdiciones(base, aplicarSugerencia(base, EDICIONES_VACIAS, reticula)).reticulaCarta, 4);
+  assert.equal(
+    aplicarEdiciones(conCuatro, aplicarSugerencia(conCuatro, EDICIONES_VACIAS, reticula)).reticulaCarta,
+    2,
+  );
 });
 
 test("las ediciones se guardan y se leen del almacén, tolerando basura", () => {

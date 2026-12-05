@@ -137,6 +137,15 @@ export type Plan = {
   candidatas: Candidatas;
   secciones: Seccion[];
   omitidas: SeccionOmitida[];
+  /** Gesto de portada decidido: foto a sangre, partida o solo tipos. */
+  gesto: GestoPortada;
+  /** La línea de argumento: por qué esta página es de este negocio y de ningún otro. */
+  defensa: string;
+  /**
+   * Columnas de la carta decididas: 2 por defecto y 3 solo con seis platos o más.
+   * `reticulaCarta` sigue siendo lo que pinta el lienzo mientras el CSS no lea esto.
+   */
+  columnas: ColumnasCarta;
   /** Columnas de la barra. La retícula no deja tarjetas huérfanas (§5 de la carta). */
   reticulaCarta: number;
   /** `director` si la pensó el modelo; `motor` si cayó al determinista. */
@@ -190,6 +199,15 @@ export type Sugerencia = {
 /** Variante de portada que elige el Director (docs/DIRECTOR.md). */
 export type GestoPortada = "foto-completa" | "partida" | "tipografica";
 
+/** Columnas de la carta: dos, o tres cuando la carta tiene seis platos o más. */
+export type ColumnasCarta = 2 | 3;
+
+/**
+ * Las tres fotos que elige el Director: el nombre de archivo de una candidata de
+ * ese uso. La cadena vacía solo es legal cuando el oficio no tiene banco.
+ */
+export type FotosDirector = { portada: string; local: string; detalle: string };
+
 /** Los tres colores de la página, en `#RRGGBB`. */
 export type Paleta = { papel: string; tinta: string; acento: string };
 
@@ -204,7 +222,8 @@ export type SalidaDirector = {
   entradilla: string;
   parrafos: string[];
   gesto: GestoPortada;
-  fotoPortada: string;
+  fotos: FotosDirector;
+  columnas: ColumnasCarta;
   secciones: SeccionId[];
   defensa: string;
   excepcion?: string;

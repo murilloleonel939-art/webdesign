@@ -3,7 +3,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { esFotoValida, sonCandidatasValidas, urlEnlaceSegura } from "../src/motor/index.ts";
+import {
+  crearPlan,
+  esFotoValida,
+  esRutaSinTope,
+  sonCandidatasValidas,
+  textoNoPublicable,
+  topeDe,
+  urlEnlaceSegura,
+} from "../src/motor/index.ts";
+import { entradaDemo } from "../src/demo.ts";
 
 function foto(extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -89,4 +98,104 @@ test("urlEnlaceSegura rechaza esquemas peligrosos, rutas y anclas inventadas", (
   assert.equal(urlEnlaceSegura("#"), false, "ancla sola");
   assert.equal(urlEnlaceSegura("ftp://no-permitido.example/x"), false, "ftp:");
   assert.equal(urlEnlaceSegura("http://sin-tls.example"), false, "http: sin TLS");
+});
+
+// --- Topes del texto publicado: una tabla, no un `if` por campo -------------------
+// `textoNoPublicable` es la misma función que usa `/api/publicar` para decidir el
+// 400, así que una ruta sin regla se ve aquí antes de verla en el navegador.
+
+function planPublicable(): Record<string, unknown> {
+  const copia = structuredClone(crearPlan(entradaDemo())) as unknown as Record<string, unknown>;
+  delete copia.id;
+  return copia;
+}
+
+/** Rompe un texto del plan por su ruta: `copy.titular`, `carta.familias.0.platos.1.nombre`. */
+function conTexto(plan: Record<string, unknown>, ruta: string, valor: unknown): Record<string, unknown> {
+  const copia = structuredClone(plan) as Record<string, unknown>;
+  const partes = ruta.split(".");
+  const ultima = partes.pop() ?? "";
+  let nodo: unknown = copia;
+  for (const parte of partes) {
+    nodo = Array.isArray(nodo) ? nodo[Number(parte)] : (nodo as Record<string, unknown>)[parte];
+  }
+  if (Array.isArray(nodo)) nodo[Number(ultima)] = valor;
+  else (nodo as Record<string, unknown>)[ultima] = valor;
+  return copia;
+}
+
+test("el plan de muestra no tiene un solo texto fuera de su tope", () => {
+  assert.equal(textoNoPublicable(planPublicable()), null, "el plan de muestra no se publica");
+});
+
+test("topeDe lee la tabla por ruta, con los índices tal cual y sin tope para las URLs", () => {
+  assert.deepEqual(topeDe("copy.titular"), { min: 24, max: 68 });
+  assert.deepEqual(topeDe("copy.entradilla"), { min: 40, max: 140 });
+  assert.deepEqual(topeDe("copy.localParrafos.2"), { max: 260 });
+  assert.deepEqual(topeDe("carta.familias.1.platos.3.descripcion"), { max: 200 });
+  assert.deepEqual(topeDe("candidatas.detalle.7.alt"), { max: 160 });
+  for (const ruta of ["datos.mapa", "fotos.0.src", "copy.navegacion.1.ancla", "datos.slug"]) {
+    assert.equal(topeDe(ruta), null, `${ruta} no debe tener tope de caracteres`);
+    assert.equal(esRutaSinTope(ruta), true, `${ruta} debe estar declarada como identificador`);
+  }
+});
+
+test("un carácter de control se rechaza en cualquier texto publicado, no solo en la defensa", () => {
+  const plan = planPublicable();
+  const rutas = ["copy.titular", "copy.entradilla", "datos.nombre", "copy.localParrafos.0", "datos.testimonio.texto"];
+  for (const ruta of rutas) {
+    for (const control of ["\u0000", "\u001f", "\u007f"]) {
+      const roto = textoNoPublicable(conTexto(plan, ruta, `texto${control}con control`));
+      assert.equal(roto?.ruta, ruta, `${ruta} con ${JSON.stringify(control)} no se rechaza`);
+      assert.match(roto?.motivo ?? "", /control/);
+    }
+  }
+});
+
+test("el tope de cada campo es el del contrato, y justo en el borde pasa", () => {
+  const plan = planPublicable();
+  // ruta, longitud que cabe, longitud que ya no
+  const casos: [string, number, number][] = [
+    ["copy.titular", 24, 69],
+    ["copy.entradilla", 140, 141],
+    ["copy.localParrafos.0", 260, 300],
+    ["datos.nombre", 80, 81],
+    ["datos.direccion", 160, 161],
+    ["datos.telefonoTexto", 40, 41],
+    ["datos.testimonio.texto", 400, 401],
+    ["carta.familias.0.platos.1.nombre", 80, 81],
+    ["fotos.0.alt", 160, 161],
+    ["candidatas.local.0.alt", 160, 161],
+  ];
+  for (const [ruta, cabe, noCabe] of casos) {
+    assert.equal(textoNoPublicable(conTexto(plan, ruta, "x".repeat(cabe))), null, `${ruta} de ${cabe} no pasa`);
+    const roto = textoNoPublicable(conTexto(plan, ruta, "x".repeat(noCabe)));
+    assert.equal(roto?.ruta, ruta, `${ruta} de ${noCabe} pasa`);
+    assert.match(roto?.motivo ?? "", new RegExp(`${noCabe} caracteres`));
+  }
+});
+
+test("el mínimo del contrato también se exige: titular y entradilla cortos no publican", () => {
+  const plan = planPublicable();
+  assert.equal(textoNoPublicable(conTexto(plan, "copy.titular", "x".repeat(23)))?.ruta, "copy.titular");
+  assert.equal(textoNoPublicable(conTexto(plan, "copy.entradilla", "x".repeat(39)))?.ruta, "copy.entradilla");
+});
+
+test("los párrafos son de uno a tres, y se cuentan antes de medirlos", () => {
+  const plan = planPublicable();
+  for (const cuantos of [0, 4]) {
+    const roto = textoNoPublicable(conTexto(plan, "copy.localParrafos", Array.from({ length: cuantos }, () => "x".repeat(100))));
+    assert.equal(roto?.ruta, "copy.localParrafos", `${cuantos} párrafos pasan`);
+    assert.match(roto?.motivo ?? "", /entre 1 y 3/);
+  }
+});
+
+test("un texto publicado que no esté en la tabla no se publica: falla cerrado", () => {
+  const plan = planPublicable();
+  const roto = textoNoPublicable(conTexto(plan, "copy.desconocido", "x".repeat(10)));
+  assert.equal(roto?.ruta, "copy.desconocido");
+  assert.match(roto?.motivo ?? "", /no tiene tope declarado/);
+
+  // Lo que el cliente añade fuera de las ramas publicadas no se mira: no llega a la página.
+  assert.equal(textoNoPublicable({ ...plan, ajeno: "x".repeat(5000) }), null);
 });

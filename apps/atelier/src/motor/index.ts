@@ -12,7 +12,16 @@ export {
   normalizarTelefono,
 } from "./datos.ts";
 export { redactarCopy } from "./copy.ts";
-export { candidatasPorUso, elegirFotos, fotoPorUso, tieneBanco } from "./fotos.ts";
+export {
+  PROPORCION_POR_USO,
+  archivoDe,
+  archivosPorDefecto,
+  candidatasPorUso,
+  elegirFotos,
+  fotoPorUso,
+  fotosElegidas,
+  tieneBanco,
+} from "./fotos.ts";
 export { anclaDe, componerSecciones, crearPlan, ORDEN_ANATOMIA, seccionPresente } from "./plan.ts";
 export type { CrearPlanOpciones } from "./plan.ts";
 export { IDENTIDAD } from "./identidad.ts";
@@ -40,6 +49,8 @@ export type {
   ResultadoValidacion,
 } from "./validacion.ts";
 export { acortarTitular, aplicarSugerencia, sugerencias } from "./sugerencias.ts";
+export { esRutaSinTope, textoNoPublicable, textosDelPlan, topeDe } from "./publicable.ts";
+export type { TextoNoPublicable, Tope } from "./publicable.ts";
 export {
   EDICIONES_VACIAS,
   aplicarEdiciones,

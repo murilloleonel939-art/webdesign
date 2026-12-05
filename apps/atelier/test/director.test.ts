@@ -9,6 +9,8 @@ import {
   IDENTIDAD,
   TRANSPORTE_NULO,
   aplicarSalida,
+  archivosPorDefecto,
+  candidatasPorUso,
   construirMaterial,
   contraste,
   crearDirector,
@@ -17,6 +19,7 @@ import {
   entradaVacia,
   extraerJson,
   paletaDe,
+  totalPlatos,
   validarSalida,
 } from "../src/motor/index.ts";
 import type {
@@ -51,7 +54,8 @@ function salidaValida(cambios: Partial<SalidaDirector> = {}): SalidaDirector {
       "La barra es de mármol y el molino está a la vista: si el café se muele en otro sitio, aquí no entra.",
     ],
     gesto: "foto-completa",
-    fotoPortada: "hero-01.jpg",
+    fotos: archivosPorDefecto("cafeteria"),
+    columnas: 2,
     secciones: ["portada", "barra", "local", "horario"],
     defensa: "El molino a la vista no se copia de otra cafetería del barrio.",
   };
@@ -109,14 +113,54 @@ test("el plan del director conserva las tipografías de la dirección elegida", 
   assert.equal(resultado.plan.direccion.display.nombre, DIRECCIONES.tostado.display.nombre);
 });
 
-test("la foto elegida pasa a ser la portada del plan", async () => {
-  const { transporte } = transporteFalso([JSON.stringify(salidaValida({ fotoPortada: "hero-03.jpg" }))]);
+test("las tres fotos elegidas por el Director son las del plan, en su uso", async () => {
+  const { transporte } = transporteFalso([
+    JSON.stringify(
+      salidaValida({
+        fotos: {
+          portada: "restaurante-portada.jpg",
+          local: "cafeteria-local-2.jpg",
+          detalle: "cafeteria-detalle-2.jpg",
+        },
+      }),
+    ),
+  ]);
   const resultado = await crearDirector(transporte).pensar(entradaCafeteria());
-  const portada = resultado.plan.fotos[0];
-  assert.ok(portada !== undefined);
-  assert.ok(portada.src.endsWith("hero-03.jpg"));
-  assert.equal(portada.uso, "portada");
-  assert.equal(resultado.plan.fotos.length, 3);
+
+  assert.deepEqual(
+    resultado.plan.fotos.map((foto) => [foto.uso, foto.src.split("/").pop()]),
+    [
+      ["portada", "restaurante-portada.jpg"],
+      ["local", "cafeteria-local-2.jpg"],
+      ["detalle", "cafeteria-detalle-2.jpg"],
+    ],
+  );
+  assert.deepEqual(resultado.salida?.fotos, {
+    portada: "restaurante-portada.jpg",
+    local: "cafeteria-local-2.jpg",
+    detalle: "cafeteria-detalle-2.jpg",
+  });
+});
+
+test("el alt viaja con la candidata elegida, no con la que estaba antes", async () => {
+  const candidata = candidatasPorUso("cafeteria").detalle[2];
+  assert.ok(candidata !== undefined);
+  const { transporte } = transporteFalso([
+    JSON.stringify(salidaValida({ fotos: { ...archivosPorDefecto("cafeteria"), detalle: "cafeteria-detalle-3.jpg" } })),
+  ]);
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria());
+  const detalle = resultado.plan.fotos.find((foto) => foto.uso === "detalle");
+  assert.equal(detalle?.alt, candidata.alt);
+});
+
+test("el gesto, la defensa y las columnas del Director llegan al plan", async () => {
+  const { transporte } = transporteFalso([
+    JSON.stringify(salidaValida({ gesto: "partida", columnas: 3 })),
+  ]);
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria());
+  assert.equal(resultado.plan.gesto, "partida");
+  assert.equal(resultado.plan.columnas, 3);
+  assert.equal(resultado.plan.defensa, salidaValida().defensa);
 });
 
 test("una violación de contraste pide reintento y el reintento válido entra", async () => {
@@ -185,12 +229,29 @@ test("el material lleva nombre, ciudad, oficio, un precio y cada nombre de archi
   }
 });
 
+test("el material lleva las nueve candidatas, cada una con su archivo y su alt", () => {
+  const material = construirMaterial(entradaCafeteria());
+  const candidatas = candidatasPorUso("cafeteria");
+  const sueltas = Object.values(candidatas).flat();
+  assert.equal(sueltas.length, 9, "la cafetería ofrece tres candidatas por uso");
+
+  for (const [uso, lista] of Object.entries(candidatas)) {
+    assert.ok(material.includes(`${uso}:`), `falta el bloque de ${uso}`);
+    for (const candidata of lista) {
+      const archivo = candidata.src.split("/").pop() ?? "";
+      assert.ok(material.includes(archivo), `falta la candidata ${archivo}`);
+      assert.ok(material.includes(candidata.alt), `falta el alt de ${archivo}`);
+    }
+  }
+  assert.ok(material.includes("COLUMNAS"), "el material dice cuántas columnas caben");
+});
+
 test("el material lleva el horario, el contacto, la dirección de arte y el esquema de salida", () => {
   const material = construirMaterial(entradaCafeteria());
   assert.ok(material.includes("Lunes a jueves: 6:30 — 20:00"));
   assert.ok(material.includes("300 214 7788"));
   assert.ok(material.includes("#F6F1E8") && material.includes("#16120F") && material.includes("#A24D22"));
-  assert.ok(material.includes("fotoPortada"));
+  assert.ok(material.includes('"portada"') && material.includes('"columnas"'), "falta el esquema nuevo");
   assert.ok(material.includes("cabecera, portada, barra, local, horario, frase, cierre"));
   assert.ok(material.includes("tostado (Tostado)"));
 });
@@ -236,12 +297,11 @@ test("crearPlan con transporte devuelve un plan con las decisiones del director"
 
 test("aplicarSalida no toca el plan base ni inventa secciones que el motor no tiene", () => {
   const base = crearPlan(entradaVacia("un taller de motos en Cali"));
-  const contexto = { sector: base.sector, fotos: base.fotos };
+  const contexto = { sector: base.sector, platos: totalPlatos(base.carta) };
   const salida = salidaValida({
     direccion: "acero",
     paleta: paletaDe("acero"),
     secciones: ["portada", "barra", "local", "horario"],
-    fotoPortada: "hero-01.jpg",
   });
   // El taller no tiene carta ni fotos: la regla 10 y la 1 lo impiden.
   assert.equal(validarSalida(salida, contexto).valido, false);
@@ -251,10 +311,48 @@ test("aplicarSalida no toca el plan base ni inventa secciones que el motor no ti
     paleta: paletaDe("acero"),
     secciones: ["portada", "local", "horario", "frase"],
   });
-  const plan = aplicarSalida(base, { ...limpia, fotoPortada: "hero-01.jpg" });
+  const plan = aplicarSalida(base, {
+    ...limpia,
+    gesto: "partida",
+    fotos: { portada: "", local: "", detalle: "" },
+  });
   assert.equal(plan.origen, "director");
   assert.ok(!plan.secciones.some((seccion) => seccion.id === "barra"), "el taller no tiene barra");
+  assert.deepEqual(plan.fotos, [], "un oficio sin banco no inventa fotos");
   assert.equal(base.origen, "motor", "el plan base no se muta");
+});
+
+test("sin transporte el motor determina lo mismo que antes: primera foto, gesto y columnas", () => {
+  const plan = crearPlan(entradaCafeteria());
+  const candidatas = candidatasPorUso("cafeteria");
+
+  assert.deepEqual(
+    plan.fotos.map((foto) => [foto.uso, foto.src, foto.alt]),
+    (["portada", "local", "detalle"] as const).map((uso) => {
+      const primera = candidatas[uso][0];
+      assert.ok(primera !== undefined);
+      return [uso, primera.src, primera.alt];
+    }),
+  );
+  assert.equal(plan.gesto, "foto-completa", "hay foto de portada: gesto de foto completa");
+  assert.equal(plan.columnas, 3, "ocho platos caben en tres columnas");
+  assert.equal(plan.reticulaCarta, 2, "el lienzo sigue pintando dos hasta la fase de CSS");
+  assert.equal(plan.origen, "motor");
+  assert.equal(plan.copy.titular, "Café tostado en la Sierra, servido en Barranquilla");
+});
+
+test("sin banco de fotos el plan determinista sale tipográfico y con dos columnas", () => {
+  const plan = crearPlan(entradaVacia("un estudio de yoga en Cali"));
+  assert.deepEqual(plan.fotos, []);
+  assert.equal(plan.gesto, "tipografica");
+  assert.equal(plan.columnas, 2);
+});
+
+test("la defensa del motor es una línea de argumento que pasa la regla 12", () => {
+  for (const frase of ["una cafetería en Barranquilla", "un taller de motos en Cali", "un estudio de yoga en Cali"]) {
+    const plan = crearPlan(entradaVacia(frase));
+    assert.ok(plan.defensa.length >= 20 && plan.defensa.length <= 140, `defensa fuera de rango: ${plan.defensa}`);
+  }
 });
 
 test("la identidad es el bloque literal de docs/DIRECTOR.md", () => {

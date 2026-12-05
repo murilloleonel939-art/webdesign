@@ -9,6 +9,19 @@ import type { AccionSugerencia, Ediciones, Impacto, Plan, SeccionId, Sugerencia 
 
 const ORDEN_IMPACTO: Record<Impacto, number> = { alta: 0, media: 1, baja: 2 };
 
+/** El contrato solo admite dos o tres columnas, y tres piden seis platos o más (regla 14). */
+const PLATOS_PARA_TRES_COLUMNAS = 6;
+
+/** La anatomía no se publica con menos de cuatro secciones (regla 11). */
+const MINIMO_SECCIONES = 4;
+
+/**
+ * El marco de la página no se retira: sin portada no hay titular que el servidor
+ * acepte, y sin cabecera se van el nombre y la navegación. Eso no es una sección
+ * vacía, es un dato que falta.
+ */
+const NO_RETIRABLES: SeccionId[] = ["cabecera", "portada"];
+
 /** Recorta el titular a `maximo` caracteres sin cortar palabras ni dejar adornos. */
 export function acortarTitular(titular: string, maximo = 56): string {
   const limpio = titular.trim().replace(/\s+/g, " ");
@@ -55,6 +68,52 @@ function sinContenido(plan: Plan, id: SeccionId): boolean {
   }
 }
 
+/** Las columnas que el contrato admite para esta carta: dos siempre, tres desde seis platos. */
+function columnasDelContrato(platos: number): number[] {
+  return platos >= PLATOS_PARA_TRES_COLUMNAS ? [2, 3] : [2];
+}
+
+/** Ninguna fila se queda con una sola tarjeta: el reparto no deja huérfanas. */
+function reparteSinHuerfana(platos: number, columnas: number): boolean {
+  return platos % columnas !== 1;
+}
+
+/** Qué arregla la retícula propuesta: que quepa en el contrato o que no deje huérfanas. */
+type Reticula = { columnas: number; razon: "contrato" | "huerfana" };
+
+/**
+ * La retícula que arregla la barra, o `null` si no hay nada que arreglar o nada legal
+ * que proponer. Nunca sale de dos o tres columnas, y tres piden seis platos (regla 14).
+ * Una retícula fuera de contrato se corrige aunque el reparto deje una tarjeta suelta:
+ * primero la regla, después la estética.
+ */
+function reticulaPendiente(plan: Plan, platos: number): Reticula | null {
+  const legales = columnasDelContrato(platos);
+  const limpias = legales.filter((columnas) => reparteSinHuerfana(platos, columnas));
+  const exacta = (lista: number[]): number | undefined => lista.find((columnas) => platos % columnas === 0);
+  const actual = plan.reticulaCarta;
+
+  if (!legales.includes(actual)) {
+    const destino = exacta(limpias) ?? limpias[0] ?? exacta(legales) ?? legales[0];
+    return destino === undefined || destino === actual ? null : { columnas: destino, razon: "contrato" };
+  }
+  if (limpias.includes(actual)) return null;
+  const destino = exacta(limpias) ?? limpias[0];
+  return destino === undefined ? null : { columnas: destino, razon: "huerfana" };
+}
+
+/** Los platos sin precio que se pueden numerar: su familia o la carta tienen mediana. */
+function platosSinPrecio(plan: Plan): string[] {
+  const nombres: string[] = [];
+  plan.carta.familias.forEach((familia, indice) => {
+    if (precioDeReferencia(plan, indice) === null) return;
+    for (const plato of familia.platos) {
+      if (plato.precio === null) nombres.push(plato.nombre);
+    }
+  });
+  return nombres;
+}
+
 /**
  * Sugerencias ordenadas por impacto (alto primero). Las de falta de dato van primero
  * porque son las que el cliente puede resolver sin tocar el diseño.
@@ -92,14 +151,16 @@ export function sugerencias(plan: Plan): Sugerencia[] {
     });
   }
 
-  const sinPrecio = platosDe(plan.carta).filter((plato) => plato.precio === null);
+  // Solo se numeran los que tienen una mediana de la que copiar: sin referencia,
+  // la sugerencia no cambiaría nada y estaría mintiendo.
+  const sinPrecio = platosSinPrecio(plan);
   if (sinPrecio.length > 0) {
     lista.push({
       id: "precios-sin-precio",
       regla: "precios-sin-precio",
       texto: `Hay ${sinPrecio.length} platos en la barra sin precio. Se numeran y la lista queda pareja.`,
       impacto: "media",
-      accion: { tipo: "numerar-precios", platos: sinPrecio.map((plato) => plato.nombre) },
+      accion: { tipo: "numerar-precios", platos: sinPrecio },
     });
   }
 
@@ -123,10 +184,12 @@ export function sugerencias(plan: Plan): Sugerencia[] {
     seccionPresente(plan, "cierre") &&
     !plan.copy.navegacion.some((enlace) => enlace.ancla === anclaCierre)
   ) {
+    const ultimo = plan.copy.navegacion.at(-1);
+    const termina = ultimo === undefined ? "no lleva a ninguna parte" : `termina en «${ultimo.etiqueta}»`;
     lista.push({
       id: "navegacion-sin-cierre",
       regla: "navegacion-sin-cierre",
-      texto: "La cabecera termina en «Horario»: el cierre, donde está el botón de escribir, no tiene enlace.",
+      texto: `La cabecera ${termina}: el cierre, donde está el botón de escribir, no tiene enlace.`,
       impacto: "media",
       accion: { tipo: "anadir-enlace", etiqueta: "Contacto", ancla: anclaCierre },
     });
@@ -142,38 +205,53 @@ export function sugerencias(plan: Plan): Sugerencia[] {
     });
   }
 
-  if (plan.fotos.length === 1 && plan.fotos[0] !== undefined) {
+  const unica = plan.fotos.length === 1 ? plan.fotos[0] : undefined;
+  if (unica !== undefined) {
     const propuestas = elegirFotos(plan.sector, direccionPara(plan.sector));
-    lista.push({
-      id: "una-sola-foto",
-      regla: "una-sola-foto",
-      texto: `Con una sola foto la página se queda coja. Estas tres son del mismo oficio que ${plan.fotos[0].alt.toLowerCase()}.`,
-      impacto: "media",
-      accion: { tipo: "anadir-fotos", claves: propuestas.map((foto) => foto.clave) },
-    });
-  }
-
-  for (const seccion of plan.secciones) {
-    if (sinContenido(plan, seccion.id)) {
+    // Sin banco no hay tres que ofrecer, y con la portada tipográfica la foto de
+    // portada contradice el gesto (regla 10): en los dos casos no se propone.
+    if (propuestas.length > 0 && plan.gesto !== "tipografica") {
+      const descripcion = unica.alt.trim() === "" ? plan.oficio : unica.alt.toLowerCase();
       lista.push({
-        id: `retirar-${seccion.id}`,
-        regla: "seccion-sin-trabajo",
-        texto: `«${seccion.titulo}» está en la página sin contenido. Se retira hasta que haya algo que decir.`,
+        id: "una-sola-foto",
+        regla: "una-sola-foto",
+        texto: `Con una sola foto la página se queda coja. Estas tres son del mismo oficio que ${descripcion}.`,
         impacto: "media",
-        accion: { tipo: "retirar-seccion", seccion: seccion.id },
+        accion: { tipo: "anadir-fotos", claves: propuestas.map((foto) => foto.clave) },
       });
     }
   }
 
+  // Se mira la página que quedaría: retirar dos secciones vacías a la vez puede
+  // dejarla por debajo de las cuatro que el contrato admite.
+  let restantes = plan.secciones.length;
+  for (const seccion of plan.secciones) {
+    if (NO_RETIRABLES.includes(seccion.id)) continue;
+    if (!sinContenido(plan, seccion.id)) continue;
+    if (restantes - 1 < MINIMO_SECCIONES) break;
+    restantes -= 1;
+    lista.push({
+      id: `retirar-${seccion.id}`,
+      regla: "seccion-sin-trabajo",
+      texto: `«${seccion.titulo}» está en la página sin contenido. Se retira hasta que haya algo que decir.`,
+      impacto: "media",
+      accion: { tipo: "retirar-seccion", seccion: seccion.id },
+    });
+  }
+
   const platos = totalPlatos(plan.carta);
-  const columnas = platos === 4 ? 2 : platos === 8 ? 4 : 0;
-  if (seccionPresente(plan, "barra") && columnas > 0 && plan.reticulaCarta !== columnas) {
+  const reticula = reticulaPendiente(plan, platos);
+  if (seccionPresente(plan, "barra") && reticula !== null) {
+    const porQue =
+      reticula.razon === "contrato"
+        ? "el contrato solo admite dos columnas, o tres desde seis platos"
+        : `en ${reticula.columnas} columnas no queda ninguna tarjeta huérfana`;
     lista.push({
       id: "reticula-huerfana",
       regla: "reticula-huerfana",
-      texto: `La barra tiene ${platos} platos: se reparten en ${columnas} columnas para que no quede ninguno huérfano.`,
+      texto: `La barra tiene ${platos} platos y la retícula va en ${plan.reticulaCarta}: ${porQue}.`,
       impacto: "baja",
-      accion: { tipo: "reticula", columnas },
+      accion: { tipo: "reticula", columnas: reticula.columnas },
     });
   }
 

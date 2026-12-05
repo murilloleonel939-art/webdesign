@@ -64,6 +64,11 @@ export function Chat({ plan, ediciones, onEdiciones, abierta, onHoja }: Props) {
         directamente sobre la página: lo que cambies se guarda en este navegador y sale también en la
         publicada. Debajo van los cambios que te propongo.
       </p>
+      {/* El argumento de la página, en una línea y como un mensaje más del chat.
+          Solo lo dice el Director: el motor ya escribe el suyo sin presumir. */}
+      {plan.origen === "director" && (
+        <p className="a-chat__defensa">{plan.defensa}</p>
+      )}
       <ul className="a-chat__sugerencias">
         {lista.map((sugerencia) => {
           const pideDato = sugerencia.accion.tipo === "pedir-dato";

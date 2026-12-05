@@ -113,8 +113,8 @@ function Cabecera({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined 
   );
 }
 
-function Portada({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
-  const foto = fotoPorUso(plan.fotos, "portada");
+/** Los dos botones de la portada: el del plan, nunca un «Contáctanos» genérico. */
+function Acciones({ plan }: { plan: Plan }) {
   const hayCarta = plan.secciones.some((seccion) => seccion.id === "barra");
   const primera = hayCarta ? { href: "#carta", texto: plan.copy.llamadaPrimaria } : null;
   const secundaria =
@@ -123,47 +123,140 @@ function Portada({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }
       : plan.datos.telefonoEnlace !== ""
         ? { href: plan.datos.telefonoEnlace, texto: plan.copy.llamadaSecundaria }
         : null;
-
+  if (primera === null && secundaria === null) return null;
   return (
-    <section className="a-portada" id="portada" data-seccion="portada">
-      <div className="a-portada__texto">
-        <Texto clave="copy.titular" valor={plan.copy.titular} edicion={edicion} como="h1" className="a-titular" />
-        <Texto
-          clave="copy.entradilla"
-          valor={plan.copy.entradilla}
-          edicion={edicion}
-          como="p"
-          className="a-entradilla"
-        />
-        <p className="a-acciones">
-          {primera !== null && (
-            <a className="a-accion a-accion--primaria" href={primera.href}>
-              {primera.texto}
-            </a>
-          )}
-          {secundaria !== null && (
-            <a className="a-accion a-accion--texto" href={secundaria.href} rel="noreferrer">
-              {secundaria.texto}
-              <IconoFlecha />
-            </a>
-          )}
-        </p>
-      </div>
-      {foto !== null && (
-        <FotoDelPlan
-          uso="portada"
-          foto={foto}
-          edicion={edicion}
-          candidatas={plan.candidatas}
-          className="a-portada__foto"
-        />
+    <p className="a-acciones">
+      {primera !== null && (
+        <a className="a-accion a-accion--primaria" href={primera.href}>
+          {primera.texto}
+        </a>
       )}
-    </section>
+      {secundaria !== null && (
+        <a className="a-accion a-accion--texto" href={secundaria.href} rel="noreferrer">
+          {secundaria.texto}
+          <IconoFlecha />
+        </a>
+      )}
+    </p>
   );
 }
 
+/** El primer tramo de horario, o cadena vacía: es lo que cabe en una línea. */
+function primerTramo(plan: Plan): string {
+  const tramo = plan.datos.horario[0];
+  return tramo === undefined ? "" : `${tramo.dia} · ${tramo.horas}`;
+}
+
+/** La banda de tinta de `foto-completa`: los datos comprobables pegados a la foto. */
+function Banda({ plan }: { plan: Plan }) {
+  const piezas = [plan.datos.ciudad, plan.datos.direccion, plan.datos.telefonoTexto, primerTramo(plan)].filter(
+    (pieza) => pieza !== "",
+  );
+  if (piezas.length === 0) return null;
+  return (
+    <p className="a-portada__banda">
+      {piezas.map((pieza, indice) => (
+        <span key={`${pieza}-${indice}`}>{pieza}</span>
+      ))}
+    </p>
+  );
+}
+
+/** La línea en mono de `tipografica`: ciudad y horario, nada más. */
+function DatosPortada({ plan }: { plan: Plan }) {
+  const piezas = [plan.datos.ciudad, primerTramo(plan)].filter((pieza) => pieza !== "");
+  if (piezas.length === 0) return null;
+  return <p className="a-portada__datos">{piezas.join(" · ")}</p>;
+}
+
+/**
+ * La portada, según el gesto que decidió el plan. Tres anatomías distintas, no
+ * tres capas de la misma: la foto manda, o manda la retícula, o mandan los tipos.
+ */
+function Portada({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+  const { gesto } = plan;
+  // El gesto tipográfico no lleva foto: es la página sin imagen, no sin diseño.
+  const foto: Foto | null = gesto === "tipografica" ? null : fotoPorUso(plan.fotos, "portada");
+  const titular = (
+    <Texto clave="copy.titular" valor={plan.copy.titular} edicion={edicion} como="h1" className="a-titular" />
+  );
+  const entradilla = (
+    <Texto
+      clave="copy.entradilla"
+      valor={plan.copy.entradilla}
+      edicion={edicion}
+      como="p"
+      className="a-entradilla"
+    />
+  );
+  const fotoPortada = foto !== null && (
+    <FotoDelPlan
+      uso="portada"
+      foto={foto}
+      edicion={edicion}
+      candidatas={plan.candidatas}
+      className="a-portada__foto"
+    />
+  );
+  const clases = `a-portada${foto === null && gesto === "partida" ? " a-portada--sin-foto" : ""}`;
+
+  if (gesto === "tipografica") {
+    return (
+      <section className={clases} id="portada" data-seccion="portada" data-gesto={gesto}>
+        <div className="a-portada__texto">
+          <span className="a-portada__filete" aria-hidden="true" />
+          {titular}
+          <DatosPortada plan={plan} />
+          {entradilla}
+          <Acciones plan={plan} />
+        </div>
+      </section>
+    );
+  }
+
+  if (gesto === "partida") {
+    return (
+      <section className={clases} id="portada" data-seccion="portada" data-gesto={gesto}>
+        <div className="a-portada__texto">
+          {titular}
+          {entradilla}
+          <Acciones plan={plan} />
+        </div>
+        {fotoPortada}
+      </section>
+    );
+  }
+
+  if (gesto === "foto-completa") {
+    return (
+      <section className={clases} id="portada" data-seccion="portada" data-gesto={gesto}>
+        {fotoPortada}
+        <Banda plan={plan} />
+        <div className="a-portada__texto">
+          {titular}
+          {entradilla}
+          <Acciones plan={plan} />
+        </div>
+      </section>
+    );
+  }
+
+  // El contrato solo tiene tres gestos: lo que no sea uno de ellos no pinta portada.
+  return null;
+}
+
+/**
+ * Las columnas que pinta la carta: la decisión del plan (2 o 3) y, encima, la
+ * retícula que el cliente haya tocado. El motor deja `reticulaCarta` en su base
+ * (2) mientras nadie la edite en el popover de sugerencias.
+ */
+function columnasDe(plan: Plan): number {
+  return plan.reticulaCarta === 2 ? plan.columnas : plan.reticulaCarta;
+}
+
 function Barra({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
-  const estilo = { "--columnas": String(plan.reticulaCarta) } as unknown as CSSProperties;
+  const columnas = columnasDe(plan);
+  const estilo = { "--columnas": String(columnas) } as unknown as CSSProperties;
   return (
     <section className="a-seccion a-ancho" id="carta" data-seccion="barra">
       <Texto
@@ -173,7 +266,7 @@ function Barra({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) 
         como="h2"
         className="a-seccion__titulo"
       />
-      <div className="a-carta" data-reticula={plan.reticulaCarta} style={estilo}>
+      <div className="a-carta" data-reticula={plan.reticulaCarta} data-columnas={columnas} style={estilo}>
         {plan.carta.familias.map((familia, f) => (
           <div className="a-familia" key={`${familia.nombre}-${f}`}>
             <h3 className="a-familia__titulo">{familia.nombre}</h3>

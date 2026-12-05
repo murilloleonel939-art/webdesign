@@ -61,13 +61,16 @@ de usuario se construye con `construirMaterial(entrada)` y lleva, como mínimo:
 
 - Nombre, oficio, ciudad, año de apertura, horario, contacto y servicios del brief.
 - La carta o servicios con sus precios reales, si los hay.
-- **Las fotos disponibles, cada una con una línea de qué se ve.** El modelo no puede
-  elegir una foto que no existe, y una foto sin descripción es una foto que no elige.
+- **Las nueve fotos candidatas, agrupadas por uso (portada, local, detalle), cada una con
+  su nombre de archivo y una línea de qué se ve.** Tres por uso: el Director elige viendo
+  las tres, no a ciegas con la primera. Una foto fuera de esa lista no existe.
+- Cuántos platos tiene la carta, para decidir la retícula.
 - La dirección de arte que el oficio impone, con sus tres colores.
 - El esquema de salida, literal.
 
 Una prueba comprueba que el mensaje contiene el nombre, la ciudad, el oficio, un precio
-y cada nombre de archivo de foto. Sin eso, el prompt está vacío aunque parezca largo.
+y las nueve candidatas con su archivo y su alt. Sin eso, el prompt está vacío aunque
+parezca largo.
 
 ## El contrato de salida
 
@@ -79,12 +82,22 @@ type SalidaDirector = {
   entradilla: string;
   parrafos: string[];        // 1..3
   gesto: "foto-completa" | "partida" | "tipografica";       // variante de portada
-  fotoPortada: string;       // nombre de archivo de una foto real
+  fotos: {                    // nombre de archivo de una candidata de ese uso
+    portada: string;
+    local: string;
+    detalle: string;
+  };                          // las tres vacías solo si el oficio no tiene banco
+  columnas: 2 | 3;            // 3 solo con seis platos o más
   secciones: string[];       // subconjunto de ORDEN_ANATOMIA
   defensa: string;           // una línea: por qué esta página es de este negocio
   excepcion?: string;        // solo si cambia la dirección que impone el oficio
 };
 ```
+
+El Director decide las tres fotos, el gesto y la retícula; el motor los ejecuta. `fotos` se
+convierte en el array `Plan.fotos` (con el alt literal de la candidata), y `gesto`,
+`defensa` y `columnas` pasan al plan tal cual. `Plan.reticulaCarta` sigue siendo lo que
+pinta el lienzo: la lectura de `columnas` va con la fase de CSS.
 
 ## Reglas que valida el motor (cada una con su prueba)
 
@@ -102,16 +115,19 @@ type SalidaDirector = {
 7. `entradilla`: 40–140 caracteres, sin palabras prohibidas.
 8. `parrafos`: 1–3, cada uno 80–260 caracteres, sin palabras prohibidas.
 9. `gesto` ∈ los tres valores.
-10. Foto de portada, condicional al banco del oficio (docs/FOTOS.md): si el oficio tiene
-    banco de fotos, `fotoPortada` es obligatoria y debe ser una de sus fotos reales. Si no
-    lo tiene, `fotoPortada` se prohíbe y `gesto` no puede ser `foto-completa`: quedan
-    `partida` y `tipografica`. Un oficio sin foto no puede producir una salida inválida por
-    algo que no depende de él.
+10. Las tres fotos, condicionales al banco del oficio (docs/FOTOS.md): si el oficio tiene
+    banco de fotos, cada una de las tres `fotos` es obligatoria y debe pertenecer a
+    `candidatasPorUso(sector)[uso]`: una candidata de otro uso no vale. Si no lo tiene, las
+    tres van vacías y toda foto se rechaza. `gesto: "tipografica"` es incompatible con foto
+    de portada (pide `fotos.portada` vacía) y `foto-completa` la exige. Un oficio sin foto
+    no puede producir una salida inválida por algo que no depende de él.
 11. `secciones` ⊆ `ORDEN_ANATOMIA`, sin duplicados, entre 4 y 8, y se reordena al orden
     de la anatomía (eso no es error; el orden del documento no lo decide el modelo).
 12. `defensa`: 20–140 caracteres, sin "moderno", "impactante" ni "profesional".
 13. Ningún texto lleva marcadores de relleno: `lorem`, `tu texto`, `texto aquí`, `xxx`,
     `{{`, `[`.
+14. `columnas` es 2 o 3. Tres solo si la carta tiene **seis platos o más**: con menos, la
+    retícula deja tarjetas huérfanas.
 
 Palabras prohibidas (reglas 6–8 y 12): moderno, moderna, innovador, innovadora, soluciones
 integrales, de confianza, pasión, excelencia, líder, tu mejor opción, descubre, sumérgete,
@@ -161,5 +177,7 @@ rechaza).
 `apps/atelier/test/director.test.ts` — JSON válido produce plan con `origen: "director"` y
 los valores del modelo; violación de contraste pide reintento y el reintento válido entra;
 dos inválidas caen al motor; JSON envuelto en texto o en cercas de markdown se extrae; el
-material contiene nombre, ciudad, oficio, un precio y cada foto; el transporte falso
-registra exactamente dos llamadas en el caso de dos fallos y una en el caso bueno.
+material contiene nombre, ciudad, oficio, un precio y las nueve candidatas con su archivo
+y su alt; sin transporte el plan sale como siempre (la primera foto de cada uso, el gesto
+según haya portada, las columnas según los platos); el transporte falso registra
+exactamente dos llamadas en el caso de dos fallos y una en el caso bueno.

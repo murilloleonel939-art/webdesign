@@ -9,8 +9,9 @@ import { execFileSync } from "node:child_process";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 
-import { EDICIONES_VACIAS, aplicarEdiciones } from "../src/motor/index.ts";
+import { EDICIONES_VACIAS, aplicarEdiciones, crearPlan, entradaVacia } from "../src/motor/index.ts";
 import type { Medio, Plan } from "../src/motor/index.ts";
+import { PLAN_DEMO, entradaDemo } from "../src/demo.ts";
 
 let crearServidor: () => Server;
 let ARCHIVO_FOTO: Set<string>;
@@ -352,5 +353,142 @@ test("un plan con el titular vacío se rechaza con 400", async () => {
     const espacios = structuredClone(plan);
     espacios.copy.titular = "   ";
     assert.equal((await publicar(base, espacios)).estado, 400, "titular de espacios aceptado");
+  });
+});
+
+test("el plan publicado exige el contrato del Director: retícula, gesto, titular y defensa", async () => {
+  await conServidor(async (base) => {
+    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    delete (plan as { id?: unknown }).id;
+
+    const casos: [string, (copia: Plan) => void, number][] = [
+      ["retícula de 4", (copia) => (copia.reticulaCarta = 4), 400],
+      ["retícula de 1", (copia) => (copia.reticulaCarta = 1), 400],
+      ["gesto inventado", (copia) => (copia.gesto = "x" as Plan["gesto"]), 400],
+      ["titular de 69", (copia) => (copia.copy.titular = "x".repeat(69)), 400],
+      ["titular de 23", (copia) => (copia.copy.titular = "x".repeat(23)), 400],
+      ["defensa de 141", (copia) => (copia.defensa = "x".repeat(141)), 400],
+      ["defensa con control", (copia) => (copia.defensa = `una línea de argumento\u0000 con control`), 400],
+      ["defensa que no es texto", (copia) => ((copia as { defensa: unknown }).defensa = 42), 400],
+      ["titular de 24", (copia) => (copia.copy.titular = "x".repeat(24)), 200],
+      ["titular de 68", (copia) => (copia.copy.titular = "x".repeat(68)), 200],
+      ["defensa de 140", (copia) => (copia.defensa = "x".repeat(140)), 200],
+    ];
+
+    for (const [nombre, romper, esperado] of casos) {
+      const copia: Plan = structuredClone(plan);
+      romper(copia);
+      const respuesta = await publicar(base, copia);
+      assert.equal(respuesta.estado, esperado, `${nombre} dio ${respuesta.estado}, no ${esperado}`);
+    }
+  });
+});
+
+test("ningún plan publicado sale sin <h1>: propiedad sobre los planes de muestra", async () => {
+  await conServidor(async (base) => {
+    const conFotos = structuredClone(PLAN_DEMO);
+    delete (conFotos as { id?: unknown }).id;
+    const sinPortada = aplicarEdiciones(conFotos, { ...EDICIONES_VACIAS, medios: { portada: null } });
+    const partida = aplicarEdiciones({ ...conFotos, gesto: "partida" }, EDICIONES_VACIAS);
+    const tipografica = aplicarEdiciones({ ...conFotos, gesto: "tipografica" }, EDICIONES_VACIAS);
+    const sinBanco = crearPlan(entradaVacia("una librería de viejo en Barranquilla"));
+
+    const muestras: [string, Plan][] = [
+      ["la de ejemplo, con foto a sangre", conFotos],
+      ["la de ejemplo, sin foto de portada", sinPortada],
+      ["la de ejemplo, partida", partida],
+      ["la de ejemplo, tipográfica", tipografica],
+      ["una sin banco de fotos", sinBanco],
+      ["la del motor, en limpio", crearPlan(entradaDemo())],
+    ];
+
+    for (const [nombre, muestra] of muestras) {
+      const publicado = await publicar(base, { ...muestra, id: undefined });
+      assert.equal(publicado.estado, 200, `${nombre} no se publica`);
+      const html = await (await fetch(`${base}/p/${publicado.cuerpo.id ?? ""}`)).text();
+      assert.ok(/<h1[\s>]/.test(html), `${nombre} sale sin <h1>`);
+    }
+  });
+});
+
+test("las columnas de la carta son 2 o 3, nunca una cadena con CSS dentro", async () => {
+  await conServidor(async (base) => {
+    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    delete (plan as { id?: unknown }).id;
+
+    // La inyección: `--columnas:2;position:fixed` acaba en el `style` de la carta.
+    const inyectado = structuredClone(plan) as unknown as Record<string, unknown>;
+    inyectado.columnas = "2;position:fixed";
+    assert.equal((await publicar(base, inyectado)).estado, 400, "columnas con CSS se publican");
+
+    for (const [nombre, valor] of [
+      ["cuatro columnas", 4],
+      ["una columna", 1],
+      ["dos coma cinco", 2.5],
+      ["sin columnas", undefined],
+    ] as [string, unknown][]) {
+      const copia = structuredClone(plan) as unknown as Record<string, unknown>;
+      if (valor === undefined) delete copia.columnas;
+      else copia.columnas = valor;
+      assert.equal((await publicar(base, copia)).estado, 400, `${nombre} se publican`);
+    }
+
+    for (const columnas of [2, 3]) {
+      const copia = structuredClone(plan);
+      copia.columnas = columnas as Plan["columnas"];
+      const publicado = await publicar(base, copia);
+      assert.equal(publicado.estado, 200, `${columnas} columnas no se publican`);
+      const html = await (await fetch(`${base}/p/${publicado.cuerpo.id ?? ""}`)).text();
+      assert.ok(
+        html.includes(`style="--columnas:${columnas}"`),
+        `${columnas} columnas no llegan a la variable de la carta`,
+      );
+    }
+  });
+});
+
+test("un carácter de control en cualquier texto publicado se rechaza con 400", async () => {
+  await conServidor(async (base) => {
+    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    delete (plan as { id?: unknown }).id;
+
+    const casos: [string, (copia: Plan) => void][] = [
+      ["titular", (copia) => (copia.copy.titular = "Café de barrio con pan\u0000 del día y cold brew")],
+      ["entradilla", (copia) => (copia.copy.entradilla = `Abrimos a las seis y media\u0007 con pan caliente del horno de leña.`)],
+      ["nombre", (copia) => (copia.datos.nombre = "Café\u007f Matamba")],
+      ["párrafo", (copia) => (copia.copy.localParrafos[0] = `${copia.copy.localParrafos[0] ?? ""}\u0000`)],
+      ["plato", (copia) => {
+        const plato = copia.carta.familias[0]?.platos[0];
+        if (plato !== undefined) plato.nombre = "Flat\u0000 white";
+      }],
+      ["testimonio", (copia) => {
+        if (copia.datos.testimonio !== null) copia.datos.testimonio.texto = "Vengo\u0000 por el pan";
+      }],
+      ["candidata", (copia) => {
+        const candidata = copia.candidatas.local[0];
+        if (candidata !== undefined) candidata.alt = "Barra\u0000 de café";
+      }],
+    ];
+
+    for (const [nombre, romper] of casos) {
+      const copia: Plan = structuredClone(plan);
+      romper(copia);
+      assert.equal((await publicar(base, copia)).estado, 400, `el control en ${nombre} se publica`);
+    }
+  });
+});
+
+test("un párrafo de 300 caracteres se rechaza con 400 y uno de 260 se publica", async () => {
+  await conServidor(async (base) => {
+    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    delete (plan as { id?: unknown }).id;
+
+    const largo: Plan = structuredClone(plan);
+    largo.copy.localParrafos[0] = "x".repeat(300);
+    assert.equal((await publicar(base, largo)).estado, 400, "un párrafo de 300 se publica");
+
+    const justo: Plan = structuredClone(plan);
+    justo.copy.localParrafos[0] = "x".repeat(260);
+    assert.equal((await publicar(base, justo)).estado, 200, "un párrafo de 260 no se publica");
   });
 });

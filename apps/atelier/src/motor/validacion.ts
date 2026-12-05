@@ -1,18 +1,20 @@
-// Validación de la salida del Director: las reglas 1–13 de docs/DIRECTOR.md.
+// Validación de la salida del Director: las reglas 1–14 de docs/DIRECTOR.md.
 // Funciones puras, sin DOM y sin red. El contraste WCAG y el matiz HSL se calculan a mano:
 // una página ilegible o morada no es una decisión, es un error que el motor no ejecuta.
 import { DIRECCIONES, direccionPara } from "./direcciones.ts";
-import { tieneBanco } from "./fotos.ts";
+import { archivoDe, candidatasPorUso, tieneBanco } from "./fotos.ts";
 import { ORDEN_ANATOMIA } from "./plan.ts";
 import { normalizar } from "./sectores.ts";
 import type {
+  ColumnasCarta,
   DireccionId,
-  Foto,
+  FotosDirector,
   GestoPortada,
   Paleta,
   SalidaDirector,
   SeccionId,
   SectorId,
+  UsoFoto,
 } from "./tipos.ts";
 
 /** Tolerancia para los umbrales flotantes (7.0 y 3.2 se comparan «tal cual»). */
@@ -20,6 +22,10 @@ const EPS = 1e-6;
 
 const DIRECCIONES_VALIDAS: DireccionId[] = ["tostado", "acero", "sala"];
 const GESTOS: GestoPortada[] = ["foto-completa", "partida", "tipografica"];
+const USOS: UsoFoto[] = ["portada", "local", "detalle"];
+
+/** Seis platos caben justo en tres columnas de dos: con menos, la retícula no se sostiene. */
+const PLATOS_PARA_TRES_COLUMNAS = 6;
 
 /** Palabras prohibidas (reglas 6–8 y 12), ya normalizadas como el texto que se compara. */
 const PROHIBIDAS: string[] = [
@@ -49,11 +55,12 @@ const MARCADORES: string[] = ["lorem", "tu texto", "texto aqui", "xxx", "{{", "[
 
 export type ContextoValidacion = {
   sector: SectorId;
-  fotos: Foto[];
+  /** Platos de la carta: decide si caben tres columnas (regla 14). */
+  platos: number;
 };
 
 export type Incumplimiento = {
-  /** 1–13 son las reglas del doc; 0 es «la respuesta no es un objeto JSON». */
+  /** 1–14 son las reglas del doc; 0 es «la respuesta no es un objeto JSON». */
   regla: number;
   campo: string;
   motivo: string;
@@ -151,10 +158,7 @@ function contieneMarcador(texto: string): string | null {
 }
 
 /** Nombre de archivo de una foto del plan («/fotos/hero-01.jpg» → «hero-01.jpg»). */
-export function nombreDeArchivo(src: string): string {
-  const partes = src.split("/");
-  return partes[partes.length - 1] ?? "";
-}
+export const nombreDeArchivo = archivoDe;
 
 /** Cuenta caracteres como los cuenta un lector, no bytes. */
 function largo(texto: string): number {
@@ -313,32 +317,54 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
     malo(9, "gesto", `«${String(gestoCrudo)}» no es un gesto: foto-completa, partida o tipografica`);
   }
 
-  // 10. Con banco, `fotoPortada` es obligatoria y real; sin banco, se prohíbe y el gesto
-  //     `foto-completa` no existe. Un oficio sin foto no produce una salida inválida por
-  //     algo que no depende de él.
-  const fotoCruda = crudo.fotoPortada;
-  const disponibles = contexto.fotos.map((foto) => nombreDeArchivo(foto.src));
+  // 10. Las tres fotos salen de las candidatas de su uso, nunca de la nada: el Director
+  //     elige viendo el banco. Sin banco, las tres van vacías y `foto-completa` no existe:
+  //     un oficio sin foto no puede producir una salida inválida por algo que no depende de él.
+  const fotosCrudas = crudo.fotos;
+  const candidatas = candidatasPorUso(contexto.sector);
   const conBanco = tieneBanco(contexto.sector);
-  let fotoPortada: string | null = null;
-  if (conBanco) {
-    if (typeof fotoCruda !== "string" || !disponibles.includes(fotoCruda)) {
-      malo(10, "fotoPortada", `«${String(fotoCruda)}» no está entre las fotos disponibles: ${disponibles.join(", ")}`);
-    } else {
-      fotoPortada = fotoCruda;
-    }
-  } else if (typeof fotoCruda === "string" && fotoCruda.trim() !== "") {
-    malo(10, "fotoPortada", `«${fotoCruda}»: este oficio no tiene banco de fotos, así que no lleva foto de portada`);
+  let fotos: FotosDirector | null = null;
+  if (!esObjeto(fotosCrudas)) {
+    malo(10, "fotos", "falta «fotos» con portada, local y detalle");
   } else {
-    // Sin banco y sin foto: el contrato sigue diciendo "sin foto", que es la cadena vacía.
-    fotoPortada = "";
+    const elegidas: Partial<FotosDirector> = {};
+    for (const uso of USOS) {
+      const valor = fotosCrudas[uso];
+      const disponibles = candidatas[uso].map((candidata) => archivoDe(candidata.src));
+      if (!conBanco || disponibles.length === 0) {
+        if (typeof valor === "string" && valor.trim() !== "") {
+          malo(10, `fotos.${uso}`, `«${valor}»: este oficio no tiene fotos de ${uso} en el banco`);
+          continue;
+        }
+        elegidas[uso] = "";
+        continue;
+      }
+      if (typeof valor !== "string" || !disponibles.includes(valor)) {
+        malo(
+          10,
+          `fotos.${uso}`,
+          `«${String(valor)}» no está entre las candidatas de ${uso}: ${disponibles.join(", ")}`,
+        );
+        continue;
+      }
+      elegidas[uso] = valor;
+    }
+    if (USOS.every((uso) => elegidas[uso] !== undefined)) fotos = elegidas as FotosDirector;
   }
 
-  // El gesto de portada sin foto: `foto-completa` no tiene qué enseñar (regla 10).
-  if (!conBanco && gesto === "foto-completa") {
+  // El gesto y la foto de portada se contradicen entre ellos, no con el banco.
+  if (gesto === "foto-completa" && fotos !== null && fotos.portada === "") {
     malo(
       10,
       "gesto",
-      "foto-completa pide una foto real y este oficio no tiene banco: quedan partida y tipografica",
+      "foto-completa pide una foto de portada real y este oficio no tiene banco: quedan partida y tipografica",
+    );
+  }
+  if (gesto === "tipografica" && fotos !== null && fotos.portada !== "") {
+    malo(
+      10,
+      "fotos.portada",
+      "tipografica pinta la portada sin foto: deja fotos.portada vacía o elige partida o foto-completa",
     );
   }
 
@@ -391,6 +417,22 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
     if (marca !== null) malo(13, campo, `«${campo}» lleva el marcador de relleno «${marca}»`);
   }
 
+  // 14. Columnas: dos, o tres solo si la carta tiene seis platos o más. Tres columnas
+  //     con dos platos dejan una tarjeta huérfana, que es lo que la retícula evita.
+  const columnasCrudas = crudo.columnas;
+  let columnas: ColumnasCarta | null = null;
+  if (columnasCrudas !== 2 && columnasCrudas !== 3) {
+    malo(14, "columnas", `«${String(columnasCrudas)}» no es una retícula: 2 o 3`);
+  } else if (columnasCrudas === 3 && contexto.platos < PLATOS_PARA_TRES_COLUMNAS) {
+    malo(
+      14,
+      "columnas",
+      `tres columnas piden seis platos o más y la carta tiene ${contexto.platos}`,
+    );
+  } else {
+    columnas = columnasCrudas;
+  }
+
   // Cada dato que falta ya dejó su incumplimiento: si la lista está vacía, están todos.
   if (
     incumplimientos.length > 0 ||
@@ -402,7 +444,8 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
     entradilla === null ||
     parrafos === null ||
     gesto === null ||
-    fotoPortada === null ||
+    fotos === null ||
+    columnas === null ||
     secciones === null ||
     defensa === null
   ) {
@@ -416,7 +459,8 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
     entradilla,
     parrafos,
     gesto,
-    fotoPortada,
+    fotos,
+    columnas,
     secciones,
     defensa,
   };

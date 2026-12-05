@@ -4,16 +4,20 @@
 import { cartaPorSector, formatearPrecio, platosDe } from "./carta.ts";
 import { normalizarDatos } from "./datos.ts";
 import { DIRECCIONES, direccionPara } from "./direcciones.ts";
-import { elegirFotos } from "./fotos.ts";
+import {
+  PROPORCION_POR_USO,
+  archivoDe,
+  candidatasPorUso,
+  fotosElegidas,
+  tieneBanco,
+} from "./fotos.ts";
 import { IDENTIDAD } from "./identidad.ts";
 import { anclaDe, crearPlan, ORDEN_ANATOMIA } from "./plan.ts";
 import { ciudadDe, detectarSector, oficioDe } from "./sectores.ts";
-import { nombreDeArchivo, validarSalida } from "./validacion.ts";
+import { validarSalida } from "./validacion.ts";
 import type { ContextoValidacion, Incumplimiento } from "./validacion.ts";
 import type {
-  DireccionId,
   EntradaNegocio,
-  Foto,
   OrigenPlan,
   Plan,
   SalidaDirector,
@@ -59,7 +63,12 @@ const ESQUEMA = `{
   "entradilla": "40–140 caracteres",
   "parrafos": ["1–3 párrafos de 80–260 caracteres cada uno"],
   "gesto": "foto-completa" | "partida" | "tipografica",
-  "fotoPortada": "nombre de archivo de una de las fotos de la lista",
+  "fotos": {
+    "portada": "archivo de una candidata de portada",
+    "local": "archivo de una candidata de local",
+    "detalle": "archivo de una candidata de detalle"
+  },
+  "columnas": 2 | 3,
   "secciones": ["entre 4 y 8 de las secciones permitidas, sin repetir"],
   "defensa": "20–140 caracteres: por qué esta página es de este negocio",
   "excepcion": "solo si cambias la dirección que impone el oficio, 20–120 caracteres"
@@ -78,7 +87,8 @@ export function construirMaterial(entrada: EntradaNegocio): string {
   const datos = normalizarDatos(entrada, oficio, ciudad);
   const carta = entrada.carta ?? cartaPorSector(sector);
   const platos = platosDe(carta);
-  const fotos = elegirFotos(sector, direccion);
+  const candidatas = candidatasPorUso(sector);
+  const hayBanco = tieneBanco(sector);
 
   const lineas: string[] = [];
   lineas.push("NEGOCIO PARA EL QUE DECIDES");
@@ -116,14 +126,26 @@ export function construirMaterial(entrada: EntradaNegocio): string {
   }
 
   lineas.push("");
-  lineas.push("FOTOS DISPONIBLES (son las únicas; `fotoPortada` es el nombre de archivo exacto)");
-  if (fotos.length === 0) {
-    lineas.push("No hay fotos verificadas de este oficio: no elijas foto, usa el gesto tipografica.");
+  lineas.push(
+    "FOTOS DISPONIBLES (nueve candidatas: tres por uso; `fotos` lleva el nombre de archivo exacto de cada uso)",
+  );
+  if (!hayBanco) {
+    lineas.push("No hay fotos verificadas de este oficio: deja `fotos` con los tres nombres vacíos.");
+    lineas.push("Sin foto de portada, el gesto `foto-completa` no existe: quedan `partida` y `tipografica`.");
   } else {
-    for (const foto of fotos) {
-      lineas.push(`- ${nombreDeArchivo(foto.src)} — ${foto.proporcion} — ${foto.alt}`);
+    for (const uso of USOS) {
+      lineas.push(`${uso}:`);
+      for (const candidata of candidatas[uso]) {
+        lineas.push(`- ${archivoDe(candidata.src)} — ${PROPORCION_POR_USO[uso]} — ${candidata.alt}`);
+      }
     }
+    lineas.push("`tipografica` pinta la portada sin foto: si lo eliges, `fotos.portada` va vacía.");
   }
+
+  lineas.push("");
+  lineas.push(
+    `COLUMNAS: ${platos} platos en la carta. Dos columnas siempre; tres solo con seis platos o más.`,
+  );
 
   lineas.push("");
   lineas.push(`DIRECCIÓN DE ARTE QUE IMPONE EL OFICIO: ${direccion.id} (${direccion.etiqueta}) — ${direccion.usos}`);
@@ -229,22 +251,9 @@ function correccion(incumplimientos: Incumplimiento[]): string {
   return lineas.join("\n");
 }
 
-/** La foto elegida pasa a ser la portada; las demás conservan su orden. */
-function portadaPrimero(fotos: Foto[], archivo: string, direccion: DireccionId): Foto[] {
-  const indice = fotos.findIndex((foto) => nombreDeArchivo(foto.src) === archivo);
-  if (indice < 0) return fotos;
-  const elegida = fotos[indice];
-  if (elegida === undefined) return fotos;
-  const resto = fotos.filter((_, posicion) => posicion !== indice);
-  return [elegida, ...resto].map((foto, posicion) => {
-    const uso: UsoFoto = USOS[posicion] ?? "detalle";
-    return { ...foto, uso, clave: `${direccion}-${uso}` };
-  });
-}
-
 /**
  * Ejecuta lo que el modelo decidió sobre el plan que el motor ya sabe hacer:
- * colores, titular, entradilla, párrafos, secciones y foto de portada.
+ * colores, titular, entradilla, párrafos, secciones, gesto, retícula y las tres fotos.
  */
 export function aplicarSalida(base: Plan, salida: SalidaDirector): Plan {
   const direccion = { ...DIRECCIONES[salida.direccion], ...salida.paleta };
@@ -261,7 +270,10 @@ export function aplicarSalida(base: Plan, salida: SalidaDirector): Plan {
     ...base,
     direccion,
     copy,
-    fotos: portadaPrimero(base.fotos, salida.fotoPortada, salida.direccion),
+    fotos: fotosElegidas(base.sector, direccion, salida.fotos),
+    gesto: salida.gesto,
+    defensa: salida.defensa,
+    columnas: salida.columnas,
     secciones,
     origen: "director",
   };
@@ -280,7 +292,7 @@ export function crearDirector(
   return {
     async pensar(entrada: EntradaNegocio): Promise<ResultadoDirector> {
       const base = crearPlan(entrada);
-      const contexto: ContextoValidacion = { sector: base.sector, fotos: base.fotos };
+      const contexto: ContextoValidacion = { sector: base.sector, platos: platosDe(base.carta).length };
       const material = construirMaterial(entrada);
 
       let llamadas = 0;

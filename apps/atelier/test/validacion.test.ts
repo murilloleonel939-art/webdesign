@@ -1,29 +1,30 @@
-// Pruebas de las reglas 1–13 de docs/DIRECTOR.md, con el caso límite de cada una.
+// Pruebas de las reglas 1–14 de docs/DIRECTOR.md, con el caso límite de cada una.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
   DIRECCIONES,
+  archivosPorDefecto,
+  cartaPorSector,
   contraste,
   direccionPara,
   distanciaRgb,
-  elegirFotos,
   luminancia,
   matizHsl,
   nombreDeArchivo,
   paletaDe,
   rgbDe,
+  totalPlatos,
   validarSalida,
 } from "../src/motor/index.ts";
-import type { ContextoValidacion } from "../src/motor/index.ts";
-import type { SalidaDirector } from "../src/motor/index.ts";
+import type { ContextoValidacion, SalidaDirector } from "../src/motor/index.ts";
 
-/** Contexto de una cafetería en Barranquilla: impone `tostado` y tiene tres fotos. */
+/** Contexto de una cafetería en Barranquilla: impone `tostado` y tiene ocho platos. */
 function contextoCafeteria(): ContextoValidacion {
-  return { sector: "cafeteria", fotos: elegirFotos("cafeteria", DIRECCIONES.tostado) };
+  return { sector: "cafeteria", platos: totalPlatos(cartaPorSector("cafeteria")) };
 }
 
-/** Una salida que pasa las trece reglas; cada prueba rompe solo la suya. */
+/** Una salida que pasa las catorce reglas; cada prueba rompe solo la suya. */
 function salidaValida(cambios: Partial<SalidaDirector> = {}): SalidaDirector {
   const base: SalidaDirector = {
     direccion: "tostado",
@@ -34,7 +35,8 @@ function salidaValida(cambios: Partial<SalidaDirector> = {}): SalidaDirector {
       "La barra es de mármol y el molino está a la vista: si el café se muele en otro sitio, aquí no entra.",
     ],
     gesto: "foto-completa",
-    fotoPortada: "hero-01.jpg",
+    fotos: archivosPorDefecto("cafeteria"),
+    columnas: 2,
     secciones: ["portada", "barra", "local", "horario"],
     defensa: "El molino a la vista no se copia de otra cafetería del barrio.",
   };
@@ -46,7 +48,7 @@ function reglas(crudo: unknown, contexto: ContextoValidacion = contextoCafeteria
   return validarSalida(crudo, contexto).incumplimientos.map((fallo) => fallo.regla);
 }
 
-test("la salida completa pasa las trece reglas y se devuelve normalizada", () => {
+test("la salida completa pasa las catorce reglas y se devuelve normalizada", () => {
   const resultado = validarSalida(salidaValida(), contextoCafeteria());
   assert.deepEqual(resultado.incumplimientos, []);
   assert.equal(resultado.valido, true);
@@ -60,9 +62,10 @@ test("regla 1: cambiar la dirección sin excepción escrita se rechaza", () => {
 });
 
 test("regla 1: excepción de 20–120 caracteres con el oficio negocio-local sí pasa", () => {
-  const contexto: ContextoValidacion = { sector: "negocio-local", fotos: contextoCafeteria().fotos };
+  const contexto: ContextoValidacion = { sector: "negocio-local", platos: 8 };
   const salida = salidaValida({
     direccion: "acero",
+    fotos: archivosPorDefecto("negocio-local"),
     excepcion: "El taller pide gris de máquina, no el tostado de la tabla.",
   });
   const resultado = validarSalida(salida, contexto);
@@ -71,8 +74,12 @@ test("regla 1: excepción de 20–120 caracteres con el oficio negocio-local sí
 });
 
 test("regla 1: excepción corta se rechaza", () => {
-  const contexto: ContextoValidacion = { sector: "negocio-local", fotos: contextoCafeteria().fotos };
-  const salida = salidaValida({ direccion: "acero", excepcion: "porque sí" });
+  const contexto: ContextoValidacion = { sector: "negocio-local", platos: 8 };
+  const salida = salidaValida({
+    direccion: "acero",
+    fotos: archivosPorDefecto("negocio-local"),
+    excepcion: "porque sí",
+  });
   assert.deepEqual(reglas(salida, contexto), [1]);
 });
 
@@ -189,54 +196,78 @@ test("regla 9: un gesto que no está en el contrato se rechaza", () => {
   assert.deepEqual(reglas(salidaValida({ gesto: "diagonal" as SalidaDirector["gesto"] })), [9]);
 });
 
-// 10. La foto de portada existe.
+// 10. Las tres fotos salen de las candidatas de su uso.
+test("regla 10: la elección válida entra y las fotos se devuelven tal cual", () => {
+  const fotos = {
+    portada: "restaurante-portada.jpg",
+    local: "cafeteria-local-2.jpg",
+    detalle: "cafeteria-detalle-3.jpg",
+  };
+  const resultado = validarSalida(salidaValida({ fotos }), contextoCafeteria());
+  assert.deepEqual(resultado.incumplimientos, []);
+  assert.deepEqual(resultado.salida?.fotos, fotos);
+});
+
 test("regla 10: una foto que no existe se rechaza", () => {
-  assert.deepEqual(reglas(salidaValida({ fotoPortada: "hero-99.jpg" })), [10]);
+  assert.deepEqual(
+    reglas(salidaValida({ fotos: { ...archivosPorDefecto("cafeteria"), portada: "hero-99.jpg" } })),
+    [10],
+  );
 });
 
-test("regla 10: sin fotos disponibles no hay portada posible", () => {
-  const contexto: ContextoValidacion = { sector: "cafeteria", fotos: [] };
-  assert.ok(reglas(salidaValida(), contexto).includes(10));
+test("regla 10: una candidata de otro uso no vale como portada", () => {
+  const salida = salidaValida({ fotos: { ...archivosPorDefecto("cafeteria"), portada: "gallery-02.jpg" } });
+  const fallos = validarSalida(salida, contextoCafeteria()).incumplimientos;
+  assert.deepEqual(fallos.map((fallo) => fallo.regla), [10]);
+  assert.ok(fallos[0]?.motivo.includes("portada"), "el motivo dice de qué uso es la que falta");
 });
 
-test("regla 10: un oficio con banco no puede salir sin fotoPortada", () => {
-  assert.deepEqual(reglas(salidaValida({ fotoPortada: "" })), [10]);
+test("regla 10: un oficio con banco no puede salir con la portada vacía", () => {
+  const salida = salidaValida({ fotos: { ...archivosPorDefecto("cafeteria"), portada: "" } });
+  assert.deepEqual(reglas(salida), [10]);
 });
 
-test("regla 10: un oficio sin banco prohíbe la fotoPortada", () => {
-  const contexto: ContextoValidacion = { sector: "bienestar", fotos: [] };
+test("regla 10: sin banco, toda foto se rechaza", () => {
+  const contexto: ContextoValidacion = { sector: "bienestar", platos: 0 };
   const salida = salidaValida({
     direccion: "sala",
     paleta: paletaDe("sala"),
-    gesto: "tipografica",
-    fotoPortada: "hero-01.jpg",
+    gesto: "partida",
+    fotos: { portada: "hero-01.jpg", local: "gallery-02.jpg", detalle: "hero-03.jpg" },
   });
-  assert.deepEqual(reglas(salida, contexto), [10]);
+  assert.deepEqual(reglas(salida, contexto), [10, 10, 10]);
 });
 
 test("regla 10: sin banco, el gesto foto-completa se rechaza", () => {
-  const contexto: ContextoValidacion = { sector: "bienestar", fotos: [] };
+  const contexto: ContextoValidacion = { sector: "bienestar", platos: 0 };
   const salida = salidaValida({
     direccion: "sala",
     paleta: paletaDe("sala"),
     gesto: "foto-completa",
-    fotoPortada: "",
+    fotos: { portada: "", local: "", detalle: "" },
   });
   assert.deepEqual(reglas(salida, contexto), [10]);
 });
 
 test("regla 10: sin banco, tipográfica y sin foto es una salida válida", () => {
-  const contexto: ContextoValidacion = { sector: "bienestar", fotos: [] };
+  const contexto: ContextoValidacion = { sector: "bienestar", platos: 0 };
   const salida = salidaValida({
     direccion: "sala",
     paleta: paletaDe("sala"),
     gesto: "tipografica",
-    fotoPortada: "",
+    fotos: { portada: "", local: "", detalle: "" },
   });
   const resultado = validarSalida(salida, contexto);
   assert.deepEqual(resultado.incumplimientos, []);
   assert.equal(resultado.valido, true);
-  assert.equal(resultado.salida?.fotoPortada, "");
+  assert.deepEqual(resultado.salida?.fotos, { portada: "", local: "", detalle: "" });
+});
+
+test("regla 10: el gesto tipográfico no lleva foto de portada", () => {
+  const salida = salidaValida({ gesto: "tipografica" });
+  const fallos = validarSalida(salida, contextoCafeteria()).incumplimientos;
+  assert.deepEqual(fallos.map((fallo) => fallo.regla), [10]);
+  assert.ok(fallos[0]?.motivo.includes("tipografica"), "el motivo nombra el gesto");
 });
 
 // 11. Secciones.
@@ -289,6 +320,27 @@ test("regla 13: lorem, {{ y [ en cualquier texto se rechazan", () => {
   );
 });
 
+// 14. Columnas de la carta.
+test("regla 14: tres columnas con ocho platos se aceptan y con dos platos se rechazan", () => {
+  assert.deepEqual(reglas(salidaValida({ columnas: 3 })), []);
+  const contexto: ContextoValidacion = { sector: "cafeteria", platos: 2 };
+  const fallos = validarSalida(salidaValida({ columnas: 3 }), contexto).incumplimientos;
+  assert.deepEqual(fallos.map((fallo) => fallo.regla), [14]);
+  assert.ok(fallos[0]?.motivo.includes("seis platos"), "el motivo dice cuántos platos pide");
+});
+
+test("regla 14: dos columnas caben con cualquier carta, incluso sin platos", () => {
+  const contexto: ContextoValidacion = { sector: "cafeteria", platos: 0 };
+  const resultado = validarSalida(salidaValida({ columnas: 2 }), contexto);
+  assert.deepEqual(resultado.incumplimientos, []);
+  assert.equal(resultado.salida?.columnas, 2);
+});
+
+test("regla 14: una retícula que no es 2 ni 3 se rechaza", () => {
+  assert.deepEqual(reglas(salidaValida({ columnas: 4 as SalidaDirector["columnas"] })), [14]);
+  assert.deepEqual(reglas(salidaValida({ columnas: "3" as unknown as SalidaDirector["columnas"] })), [14]);
+});
+
 test("entradas hostiles no rompen la validación: siempre rechazan con motivo", () => {
   const hostiles: unknown[] = [
     {},
@@ -298,7 +350,7 @@ test("entradas hostiles no rompen la validación: siempre rechazan con motivo", 
     undefined,
     true,
     "texto",
-    { paleta: null, secciones: null, parrafos: null, titular: 1, entradilla: 2, defensa: 3, gesto: 4, fotoPortada: 5, direccion: 6 },
+    { paleta: null, secciones: null, parrafos: null, titular: 1, entradilla: 2, defensa: 3, gesto: 4, fotos: 5, columnas: 6, direccion: 6 },
     { paleta: { papel: "#FFFFFF", tinta: "#000000", acento: "#000000" }, secciones: [1, 2, 3], parrafos: [{}, null, 3] },
     { paleta: { papel: "#F6F1E8", tinta: "#16120F", acento: "#A24D22" }, secciones: Array(500).fill("portada") },
     {
@@ -308,7 +360,8 @@ test("entradas hostiles no rompen la validación: siempre rechazan con motivo", 
       entradilla: "y".repeat(100_000),
       parrafos: ["z".repeat(200_000)],
       gesto: "partida",
-      fotoPortada: "hero-01.jpg",
+      fotos: { portada: ["hero-01.jpg"], local: {}, detalle: 3 },
+      columnas: 3.5,
       secciones: ["portada", "barra", "local", "horario"],
       defensa: "d".repeat(50_000),
     },

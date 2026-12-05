@@ -29,6 +29,18 @@ const USOS: UsoFoto[] = ["portada", "local", "detalle"];
 /** Un `alt` nunca pasa de 160 caracteres ni lleva controles: caben pocos y se leen mal. */
 const MAXIMO_ALT = 160;
 
+/** La retícula del contrato: dos columnas, o tres cuando la carta aguanta seis platos. */
+const COLUMNAS_MINIMAS = 2;
+const COLUMNAS_MAXIMAS = 3;
+
+/**
+ * La retícula guardada, dentro del contrato. Lo que llegue de uno o de cuatro se
+ * recorta en vez de tirarse: la edición sigue viva y la página no rompe la retícula.
+ */
+function columnasLegales(valor: number): number {
+  return Math.min(COLUMNAS_MAXIMAS, Math.max(COLUMNAS_MINIMAS, Math.round(valor)));
+}
+
 /** El `alt` guardado, en limpio: sin controles, sin sobras y recortado a 160. */
 export function limpiarAlt(valor: unknown): string {
   if (typeof valor !== "string") return "";
@@ -271,7 +283,7 @@ export function aplicarEdiciones(base: Plan, ediciones: Ediciones): Plan {
   let plan = structuredClone(base);
 
   if (ediciones.fotosCompletas) plan.fotos = elegirFotos(plan.sector, plan.direccion);
-  if (ediciones.columnas !== null) plan.reticulaCarta = ediciones.columnas;
+  if (ediciones.columnas !== null) plan.reticulaCarta = columnasLegales(ediciones.columnas);
 
   if (ediciones.retiradas.length > 0) {
     plan.secciones = plan.secciones.filter((seccion) => !ediciones.retiradas.includes(seccion.id));
@@ -295,6 +307,17 @@ export function aplicarEdiciones(base: Plan, ediciones: Ediciones): Plan {
   }
 
   plan.fotos = aplicarMedios(plan.fotos, ediciones.medios, plan);
+
+  // El gesto no viaja en `Ediciones`: se coacciona con los medios ya aplicados, que son
+  // lo único que decide si hay foto de portada. Una portada tipográfica no pinta foto;
+  // una foto a sangre sin foto no es foto a sangre, es una portada de tipos.
+  const conPortada = plan.fotos.some((foto) => foto.uso === "portada");
+  if (plan.gesto === "tipografica") {
+    if (conPortada) plan.fotos = plan.fotos.filter((foto) => foto.uso !== "portada");
+  } else if (plan.gesto === "foto-completa" && !conPortada) {
+    plan.gesto = "tipografica";
+  }
+
   return plan;
 }
 
@@ -372,8 +395,8 @@ export function sanearEdiciones(crudo: unknown): Ediciones {
   }
 
   const columnas = datos.columnas;
-  if (typeof columnas === "number" && Number.isInteger(columnas) && columnas >= 1 && columnas <= 4) {
-    ediciones.columnas = columnas;
+  if (typeof columnas === "number" && Number.isFinite(columnas)) {
+    ediciones.columnas = columnasLegales(columnas);
   }
 
   ediciones.fotosCompletas = datos.fotosCompletas === true;

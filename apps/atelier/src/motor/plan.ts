@@ -8,11 +8,14 @@ import { candidatasPorUso, elegirFotos } from "./fotos.ts";
 import { ciudadDe, detectarSector, oficioDe } from "./sectores.ts";
 import type {
   Carta,
+  ColumnasCarta,
   EntradaNegocio,
+  GestoPortada,
   Plan,
   Seccion,
   SeccionId,
   SeccionOmitida,
+  SectorId,
   TransporteDirector,
 } from "./tipos.ts";
 import type { ResultadoDirector } from "./director.ts";
@@ -50,6 +53,27 @@ const VARIANTES: Record<SeccionId, Seccion["variante"]> = {
 
 /** Columnas de la barra al salir del estudio: dos, como el documento. */
 const RETICULA_BASE = 2;
+
+/** De seis platos en adelante la carta cabe en tres columnas sin dejar huérfanas. */
+const PLATOS_PARA_TRES_COLUMNAS = 6;
+
+/**
+ * La defensa que escribe el motor cuando no hay Director: una línea de argumento
+ * por oficio, sin adjetivos de folleto (regla 12) y con algo que se pueda comprobar.
+ */
+const DEFENSAS: Record<SectorId, string> = {
+  cafeteria: "El tueste es de la Sierra y el molino se ve desde la barra: nadie muele por ti.",
+  restaurante: "La carta cambia con el mercado de la mañana; lo que no hay, no se promete.",
+  panaderia: "Masa madre fermentada en frío y horneada por tandas: el pan se acaba, no se guarda.",
+  artesania: "Cada pieza sale de un taller y de unas manos; no hay dos iguales ni catálogo.",
+  taller: "Diagnóstico, presupuesto por escrito y factura con el repuesto que se puso.",
+  obra: "Cronograma escrito antes de mover un ladrillo y aviso el mismo día que algo se atrasa.",
+  "servicio-tecnico": "Cada equipo entra con número de orden y sale probado delante del cliente.",
+  belleza: "Se pregunta qué se hizo antes con el pelo y se propone sabiendo lo que aguanta.",
+  clinica: "Historia, diagnóstico y tratamiento explicados sin prisa y con el precio a la vista.",
+  bienestar: "Grupos pequeños y horarios reales: la sala no se llena de gente que no cabe.",
+  "negocio-local": "Lo que se vende está en la estantería y el horario es el que dice la puerta.",
+};
 
 export type Disponibilidad = {
   carta: boolean;
@@ -102,9 +126,14 @@ function planDelMotor(entrada: EntradaNegocio): Plan {
   const copy = redactarCopy(sector, datos);
   const fotos = elegirFotos(sector, direccion);
   const candidatas = candidatasPorUso(sector);
+  const platos = totalPlatos(carta);
+  const columnas: ColumnasCarta = platos >= PLATOS_PARA_TRES_COLUMNAS ? 3 : 2;
+  const gesto: GestoPortada = fotos.some((foto) => foto.uso === "portada")
+    ? "foto-completa"
+    : "tipografica";
 
   const { secciones, omitidas } = componerSecciones({
-    carta: totalPlatos(carta) > 0,
+    carta: platos > 0,
     horario: datos.horario.length > 0 || datos.direccion !== "",
     frase: datos.testimonio !== null,
   });
@@ -127,6 +156,9 @@ function planDelMotor(entrada: EntradaNegocio): Plan {
     candidatas,
     secciones,
     omitidas,
+    gesto,
+    defensa: DEFENSAS[sector],
+    columnas,
     reticulaCarta: RETICULA_BASE,
     origen: "motor",
   };

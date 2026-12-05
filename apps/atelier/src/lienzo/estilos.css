@@ -171,13 +171,84 @@ body {
   flex: none;
 }
 
-/* 2. Portada asimétrica 7/5, foto que sangra hasta el borde.
-   Ocupa el primer viewport entero: 100svh menos los 64 px de la cabecera. */
+/* 2. Portada: tres gestos de verdad, no la misma página con otro nombre.
+   `data-gesto` la marca y cada uno cambia la anatomía. Ocupa el primer
+   viewport entero: 100svh menos los 64 px de la cabecera. */
 .a-portada {
+  min-height: calc(100svh - 64px);
+}
+
+/* 2a. `foto-completa`: la foto a sangre 7/5 manda, la banda de tinta con los
+   datos va pegada a ella y el titular respira debajo, siempre sobre papel. */
+.a-portada[data-gesto="foto-completa"] {
+  display: block;
+  padding-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+
+.a-portada__banda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.75rem;
+  margin: 0;
+  padding: 0.9rem var(--margen);
+  background: var(--tinta);
+  color: var(--papel);
+  font-family: var(--datos);
+  font-size: var(--t3);
+  line-height: 1.4;
+}
+
+.a-portada[data-gesto="foto-completa"] .a-portada__texto {
+  padding-top: clamp(1.75rem, 4vw, 3rem);
+}
+
+/* 2b. `partida`: dos columnas, el titular a un lado y la foto al otro. */
+.a-portada[data-gesto="partida"] {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: end;
-  min-height: calc(100svh - 64px);
+}
+
+/* Una partida sin foto no deja el hueco de la foto: el titular se queda solo. */
+.a-portada.a-portada--sin-foto {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 2c. `tipografica`: sin foto. Filete arriba, el titular al tamaño máximo y
+   la ciudad y el horario en mono debajo. Papel por los cuatro costados. */
+.a-portada[data-gesto="tipografica"] {
+  display: block;
+  padding-block: clamp(3.5rem, 9vw, 7rem) clamp(3rem, 8vw, 6rem);
+}
+
+.a-portada__filete {
+  display: block;
+  width: 100%;
+  max-width: 62rem;
+  height: 3px;
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  background: var(--tinta);
+}
+
+.a-portada[data-gesto="tipografica"] .a-portada__texto {
+  max-width: 62rem;
+  padding-block: 0;
+}
+
+/* El tamaño máximo de la página, sin inventar un cuarto escalón de tipos. */
+.a-portada[data-gesto="tipografica"] .a-titular {
+  --t1: clamp(3.25rem, 9.6vw, 7.5rem);
+  font-size: var(--t1);
+  max-width: 20ch;
+  margin-bottom: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.a-portada__datos {
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  font-family: var(--datos);
+  font-size: var(--t3);
+  letter-spacing: 0.01em;
+  line-height: 1.5;
 }
 
 .a-portada__texto {
@@ -256,6 +327,16 @@ body {
 .a-portada__foto {
   align-self: stretch;
   min-height: 0;
+  margin: 0;
+}
+
+/* La foto a sangre del gesto de foto completa: ancho entero y 7/5 de alto. */
+.a-portada[data-gesto="foto-completa"] .a-portada__foto {
+  width: 100%;
+  aspect-ratio: 7 / 5;
+  /* En un viewport corto, 7/5 se come la pantalla entera. El tope deja ver la
+     banda de datos y el arranque del titular sin hacer scroll. */
+  max-height: calc(100svh - 64px - 14rem);
 }
 
 .a-portada__foto img {
@@ -283,12 +364,13 @@ body {
 
 .a-carta {
   display: grid;
-  /* Las columnas salen del plan: la sugerencia de retícula se ve al aplicarla. */
+  /* Las columnas salen del plan (`columnas`, 2 o 3) o de la retícula editada. */
   grid-template-columns: repeat(var(--columnas, 2), minmax(0, 1fr));
   gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
 }
 
-.a-carta > .a-familia:last-child:nth-child(odd) {
+/* Con dos columnas ninguna familia se queda huérfana en una fila propia. */
+.a-carta[data-columnas="2"] > .a-familia:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
@@ -506,9 +588,15 @@ body {
 /* Adaptación a pantalla estrecha: nada de scroll horizontal a 390 px. */
 @media (max-width: 900px) {
   .a-portada,
+  .a-portada[data-gesto="partida"],
   .a-local,
   .a-horario__cuerpo {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Apilada, la foto de `partida` va debajo del titular y a sangre entera. */
+  .a-portada[data-gesto="partida"] .a-portada__foto {
+    height: auto;
   }
 
   /* En pantalla estrecha la portada crece con el contenido: no se estira. */
@@ -525,12 +613,42 @@ body {
     aspect-ratio: 7 / 5;
   }
 
+  /* La retícula sigue siendo la del plan: dos columnas siguen siendo dos, y
+     tres siguen siendo tres. Solo se aprieta el aire para que quepa. */
   .a-carta {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(var(--columnas, 2), minmax(0, 1fr));
+    gap: 2rem 1.5rem;
   }
 
-  .a-carta > .a-familia:last-child:nth-child(odd) {
-    grid-column: auto;
+  .a-portada[data-gesto="foto-completa"] {
+    padding-bottom: 2rem;
+  }
+
+  .a-portada[data-gesto="tipografica"] .a-portada__texto {
+    padding-inline: var(--margen);
+  }
+}
+
+/* A 390 px la carta es una sola columna, diga lo que diga el plan: tres columnas
+   de menú a 390 px no se leen. Las columnas del Director siguen siendo la decisión
+   de escritorio y `data-columnas` se queda en el HTML para poder leerla. */
+@media (max-width: 560px) {
+  .a-carta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  /* Nombre y precio en la misma línea, la descripción debajo y sin punto de guía. */
+  .a-plato {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .a-plato__guia {
+    display: none;
+  }
+
+  .a-plato__precio {
+    justify-self: end;
   }
 }
 
@@ -700,6 +818,13 @@ a.a-shell__estado:hover {
 
 .a-chat__estudio {
   opacity: 0.85;
+}
+
+/* La defensa es una línea de chat, no una tarjeta: sin caja, sin borde, sin sombra. */
+.a-chat__defensa {
+  font-family: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: var(--t3);
+  line-height: 1.45;
 }
 
 .a-chat__sugerencias {

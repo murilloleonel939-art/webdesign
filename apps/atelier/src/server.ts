@@ -17,6 +17,7 @@ import {
   escaparHtml,
   esFotoValida,
   sonCandidatasValidas,
+  textoNoPublicable,
   urlEnlaceSegura,
 } from "./motor/index.ts";
 import type { Plan } from "./motor/index.ts";
@@ -94,9 +95,22 @@ function todosTexto(crudo: Record<string, unknown>, campos: string[]): boolean {
  */
 function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
   if (!esObjeto(crudo)) return false;
-  if (typeof crudo.reticulaCarta !== "number") return false;
+  // Las columnas de la carta acaban en `--columnas` del `style` de la página
+  // publicada: ahí solo entra un número del contrato, nunca una cadena con CSS.
+  if (crudo.columnas !== 2 && crudo.columnas !== 3) return false;
+  // La retícula del contrato es dos o tres: cuatro columnas no se sirven.
+  if (crudo.reticulaCarta !== 2 && crudo.reticulaCarta !== 3) return false;
+  // El gesto manda la portada entera: uno inventado deja la página sin portada y sin `h1`.
+  if (crudo.gesto !== "foto-completa" && crudo.gesto !== "partida" && crudo.gesto !== "tipografica") {
+    return false;
+  }
   if (typeof crudo.frase !== "string" || typeof crudo.oficio !== "string") return false;
   if (typeof crudo.sector !== "string") return false;
+
+  // Todo el texto publicado pasa por la misma tabla: sin controles y con el tope
+  // de su campo (titular 24–68, entradilla 40–140, párrafos 1–3 de 260, defensa…).
+  if (typeof crudo.defensa !== "string") return false;
+  if (textoNoPublicable(crudo) !== null) return false;
 
   const direccion = crudo.direccion;
   if (!esObjeto(direccion)) return false;
@@ -147,8 +161,8 @@ function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
   if (!copy.navegacion.every((enlace) => urlEnlaceSegura((enlace as { ancla: string }).ancla))) {
     return false;
   }
-  // Un titular vacío deja la página sin h1: no se publica.
-  if (copy.titular === undefined || String(copy.titular).trim() === "") return false;
+  // El titular es el `h1`: su longitud la mide `textoNoPublicable` (regla 6).
+  if (typeof copy.titular !== "string") return false;
   if (!Array.isArray(copy.localParrafos) || !copy.localParrafos.every((p) => typeof p === "string")) return false;
   if (!esObjeto(copy.cierre) || !todosTexto(copy.cierre, ["titulo", "texto", "accion"])) return false;
 

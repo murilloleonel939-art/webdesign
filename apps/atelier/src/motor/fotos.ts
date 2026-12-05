@@ -6,7 +6,14 @@
 // Cada uso guarda TRES candidatas: la primera es la que el plan elige (regla 10 y la
 // anatomía no cambian) y las otras dos son la biblioteca que el cliente abre en el
 // popover de la foto. El orden es de mejor a peor encaje, no alfabético.
-import type { Candidatas, Direccion, Foto, SectorId, UsoFoto } from "./tipos.ts";
+import type {
+  Candidatas,
+  Direccion,
+  Foto,
+  FotosDirector,
+  SectorId,
+  UsoFoto,
+} from "./tipos.ts";
 
 type FotoDeBanco = { archivo: string; alt: string };
 
@@ -365,7 +372,20 @@ const USOS: { uso: UsoFoto; proporcion: Foto["proporcion"] }[] = [
   { uso: "detalle", proporcion: "4/3" },
 ];
 
-/** ¿El oficio tiene banco de fotos? Sin banco, la regla 10 prohíbe `fotoPortada`. */
+/** El tamaño con el que se pinta cada uso. */
+export const PROPORCION_POR_USO: Record<UsoFoto, Foto["proporcion"]> = {
+  portada: "7/5",
+  local: "1/1",
+  detalle: "4/3",
+};
+
+/** `/fotos/hero-01.jpg` → `hero-01.jpg`. Es el nombre con el que habla el Director. */
+export function archivoDe(src: string): string {
+  const partes = src.split("/");
+  return partes[partes.length - 1] ?? "";
+}
+
+/** ¿El oficio tiene banco de fotos? Sin banco, la regla 10 prohíbe toda foto. */
 export function tieneBanco(sector: SectorId): boolean {
   return BANCO[sector] !== undefined;
 }
@@ -384,23 +404,46 @@ export function candidatasPorUso(sector: SectorId): Candidatas {
   return candidatas;
 }
 
-/** Tres fotos como mucho, y solo las que están en el banco: la primera de cada uso. */
-export function elegirFotos(sector: SectorId, direccion: Direccion): Foto[] {
-  const banco = BANCO[sector];
-  if (banco === undefined) return [];
+/**
+ * Las fotos del plan, elegidas por el Director: una candidata por uso, dicha por su
+ * nombre de archivo. Un archivo que no esté en el banco de ese uso no produce foto.
+ */
+export function fotosElegidas(
+  sector: SectorId,
+  direccion: Direccion,
+  archivos: FotosDirector,
+): Foto[] {
+  const candidatas = candidatasPorUso(sector);
   const fotos: Foto[] = [];
-  for (const { uso, proporcion } of USOS) {
-    const foto = banco[uso][0];
-    if (foto === undefined) continue;
+  for (const { uso } of USOS) {
+    const archivo = archivos[uso];
+    if (archivo === "") continue;
+    const candidata = candidatas[uso].find((foto) => archivoDe(foto.src) === archivo);
+    if (candidata === undefined) continue;
     fotos.push({
       clave: `${direccion.id}-${uso}`,
-      alt: foto.alt,
-      src: `/fotos/${foto.archivo}`,
-      proporcion,
+      alt: candidata.alt,
+      src: candidata.src,
+      proporcion: PROPORCION_POR_USO[uso],
       uso,
     });
   }
   return fotos;
+}
+
+/** Los nombres de la primera candidata de cada uso: la elección del motor sin Director. */
+export function archivosPorDefecto(sector: SectorId): FotosDirector {
+  const candidatas = candidatasPorUso(sector);
+  const archivo = (uso: UsoFoto): string => {
+    const primera = candidatas[uso][0];
+    return primera === undefined ? "" : archivoDe(primera.src);
+  };
+  return { portada: archivo("portada"), local: archivo("local"), detalle: archivo("detalle") };
+}
+
+/** Tres fotos como mucho, y solo las que están en el banco: la primera de cada uso. */
+export function elegirFotos(sector: SectorId, direccion: Direccion): Foto[] {
+  return fotosElegidas(sector, direccion, archivosPorDefecto(sector));
 }
 
 export function fotoPorUso(fotos: Foto[], uso: Foto["uso"]): Foto | null {
