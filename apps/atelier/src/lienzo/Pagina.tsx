@@ -6,13 +6,19 @@ import type { Candidatas, Foto, Medio, Plan } from "../motor/tipos.ts";
 import { fotoPorUso } from "../motor/fotos.ts";
 import { formatearPrecio } from "../motor/carta.ts";
 import { Editable, PopoverMedio } from "./Editable.tsx";
-import { IconoFlecha, IconoTelefono } from "./iconos.tsx";
+import { IconoFlecha, IconoTelefono, IconoWhatsApp } from "./iconos.tsx";
 
 /** Lo que la app presta al lienzo para que se pueda editar en sitio. */
 export type Edicion = {
   texto: (clave: string, valor: string) => void;
   medio: (uso: string, medio: Medio | null) => void;
 };
+
+/**
+ * Lo que recibe cada sección. `prefijo` antepone los ids: la tira de propuestas
+ * pinta tres páginas dentro del mismo documento y los ids no pueden repetirse.
+ */
+type PropsSeccion = { plan: Plan; edicion: Edicion | undefined; prefijo: string };
 
 type Como = "h1" | "h2" | "h3" | "p" | "span" | "dt" | "dd";
 
@@ -85,6 +91,7 @@ function Cabecera({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined 
       <a className="a-marca" href="#portada">
         <Texto clave="datos.nombre" valor={datos.nombre} edicion={edicion} />
       </a>
+      <DatosCabecera plan={plan} />
       <nav className="a-nav" aria-label="Secciones de la página">
         {copy.navegacion.map((enlace) => (
           <a key={enlace.ancla} className="a-nav__enlace" href={enlace.ancla}>
@@ -92,28 +99,26 @@ function Cabecera({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined 
           </a>
         ))}
       </nav>
-      <div className="a-contacto">
-        {datos.telefonoEnlace !== "" && (
-          <a className="a-contacto__tel" href={datos.telefonoEnlace}>
-            <IconoTelefono />
-            <Texto clave="datos.telefonoTexto" valor={datos.telefonoTexto} edicion={edicion} />
-          </a>
-        )}
-        {datos.whatsapp !== "" && (
-          <a className="a-contacto__wa" href={datos.whatsapp} rel="noreferrer">
-            WhatsApp
-          </a>
-        )}
-        {datos.telefonoEnlace !== "" && (
-          <a
-            className="a-boton-llamar"
-            href={datos.telefonoEnlace}
-            aria-label={`Llamar a ${datos.nombre}`}
-          >
-            <IconoTelefono />
-          </a>
-        )}
-      </div>
+      {/* Un solo camino al teléfono: el botón sólido de WhatsApp, en el borde
+          derecho. En escritorio lleva el número; en móvil, solo el glifo. */}
+      {datos.whatsapp !== "" && (
+        <a
+          className="a-wa"
+          href={datos.whatsapp}
+          rel="noreferrer"
+          aria-label={datos.telefonoTexto === "" ? "WhatsApp" : `WhatsApp ${datos.telefonoTexto}`}
+        >
+          <IconoWhatsApp />
+          {datos.telefonoTexto !== "" && (
+            <Texto
+              clave="datos.telefonoTexto"
+              valor={datos.telefonoTexto}
+              edicion={edicion}
+              className="a-wa__texto"
+            />
+          )}
+        </a>
+      )}
     </header>
   );
 }
@@ -152,33 +157,23 @@ function primerTramo(plan: Plan): string {
   return tramo === undefined ? "" : `${tramo.dia} · ${tramo.horas}`;
 }
 
-/** La banda de tinta de `foto-completa`: los datos comprobables pegados a la foto. */
-function Banda({ plan }: { plan: Plan }) {
-  const piezas = [plan.datos.ciudad, plan.datos.direccion, plan.datos.telefonoTexto, primerTramo(plan)].filter(
+/**
+ * Los datos comprobables, en una sola línea de la cabecera y en la tipografía de
+ * texto. El teléfono no se repite: ya vive en el botón de WhatsApp y en la llamada.
+ */
+function DatosCabecera({ plan }: { plan: Plan }) {
+  const piezas = [plan.datos.ciudad, plan.datos.direccion, primerTramo(plan)].filter(
     (pieza) => pieza !== "",
   );
   if (piezas.length === 0) return null;
-  return (
-    <p className="a-portada__banda">
-      {piezas.map((pieza, indice) => (
-        <span key={`${pieza}-${indice}`}>{pieza}</span>
-      ))}
-    </p>
-  );
-}
-
-/** La línea en mono de `tipografica`: ciudad y horario, nada más. */
-function DatosPortada({ plan }: { plan: Plan }) {
-  const piezas = [plan.datos.ciudad, primerTramo(plan)].filter((pieza) => pieza !== "");
-  if (piezas.length === 0) return null;
-  return <p className="a-portada__datos">{piezas.join(" · ")}</p>;
+  return <p className="a-cabecera__linea">{piezas.join(" · ")}</p>;
 }
 
 /**
  * La portada, según el gesto que decidió el plan. Tres anatomías distintas, no
  * tres capas de la misma: la foto manda, o manda la retícula, o mandan los tipos.
  */
-function Portada({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+function Portada({ plan, edicion, prefijo }: PropsSeccion) {
   const { gesto } = plan;
   // El gesto tipográfico no lleva foto: es la página sin imagen, no sin diseño.
   const foto: Foto | null = gesto === "tipografica" ? null : fotoPorUso(plan.fotos, "portada");
@@ -207,11 +202,10 @@ function Portada({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }
 
   if (gesto === "tipografica") {
     return (
-      <section className={clases} id="portada" data-seccion="portada" data-gesto={gesto}>
+      <section className={clases} id={`${prefijo}portada`} data-seccion="portada" data-gesto={gesto}>
         <div className="a-portada__texto">
           <span className="a-portada__filete" aria-hidden="true" />
           {titular}
-          <DatosPortada plan={plan} />
           {entradilla}
           <Acciones plan={plan} />
         </div>
@@ -221,7 +215,7 @@ function Portada({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }
 
   if (gesto === "partida") {
     return (
-      <section className={clases} id="portada" data-seccion="portada" data-gesto={gesto}>
+      <section className={clases} id={`${prefijo}portada`} data-seccion="portada" data-gesto={gesto}>
         <div className="a-portada__texto">
           {titular}
           {entradilla}
@@ -234,9 +228,8 @@ function Portada({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }
 
   if (gesto === "foto-completa") {
     return (
-      <section className={clases} id="portada" data-seccion="portada" data-gesto={gesto}>
+      <section className={clases} id={`${prefijo}portada`} data-seccion="portada" data-gesto={gesto}>
         {fotoPortada}
-        <Banda plan={plan} />
         <div className="a-portada__texto">
           {titular}
           {entradilla}
@@ -259,11 +252,11 @@ function columnasDe(plan: Plan): number {
   return plan.reticulaCarta === 2 ? plan.columnas : plan.reticulaCarta;
 }
 
-function Barra({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+function Barra({ plan, edicion, prefijo }: PropsSeccion) {
   const columnas = columnasDe(plan);
   const estilo = { "--columnas": String(columnas) } as unknown as CSSProperties;
   return (
-    <section className="a-seccion a-ancho" id="carta" data-seccion="barra">
+    <section className="a-seccion a-ancho" id={`${prefijo}carta`} data-seccion="barra">
       <Texto
         clave="copy.cartaTitulo"
         valor={plan.copy.cartaTitulo}
@@ -316,7 +309,7 @@ function Barra({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) 
   );
 }
 
-function Local({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+function Local({ plan, edicion, prefijo }: PropsSeccion) {
   const foto = fotoPorUso(plan.fotos, "local");
   const detalle = fotoPorUso(plan.fotos, "detalle");
   const datos: string[] = [];
@@ -324,7 +317,7 @@ function Local({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) 
   if (plan.datos.apertura !== null) datos.push(`abierto desde ${plan.datos.apertura}`);
 
   return (
-    <section className="a-seccion a-ancho a-local" id="local" data-seccion="local">
+    <section className="a-seccion a-ancho a-local" id={`${prefijo}local`} data-seccion="local">
       <div className="a-local__pareja">
         {foto !== null && (
           <FotoDelPlan
@@ -369,10 +362,10 @@ function Local({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) 
   );
 }
 
-function Horario({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+function Horario({ plan, edicion, prefijo }: PropsSeccion) {
   const { datos } = plan;
   return (
-    <section className="a-horario" id="horario" data-seccion="horario">
+    <section className="a-horario" id={`${prefijo}horario`} data-seccion="horario">
       <div className="a-ancho a-horario__cuerpo">
         <div className="a-horario__dias">
           <Texto
@@ -444,11 +437,11 @@ function Horario({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }
   );
 }
 
-function Frase({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+function Frase({ plan, edicion, prefijo }: PropsSeccion) {
   const testimonio = plan.datos.testimonio;
   if (testimonio === null) return null;
   return (
-    <section className="a-seccion a-ancho a-frase" id="frase" data-seccion="frase">
+    <section className="a-seccion a-ancho a-frase" id={`${prefijo}frase`} data-seccion="frase">
       <Texto
         clave="copy.testimonioTitulo"
         valor={plan.copy.testimonioTitulo}
@@ -471,11 +464,11 @@ function Frase({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) 
   );
 }
 
-function Cierre({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+function Cierre({ plan, edicion, prefijo }: PropsSeccion) {
   const { datos, copy } = plan;
   const accion = datos.whatsapp !== "" ? datos.whatsapp : datos.telefonoEnlace;
   return (
-    <section className="a-cierre" id="cierre" data-seccion="cierre">
+    <section className="a-cierre" id={`${prefijo}cierre`} data-seccion="cierre">
       <div className="a-ancho">
         <Texto
           clave="copy.cierre.titulo"
@@ -509,7 +502,16 @@ function Cierre({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined })
   );
 }
 
-export function Pagina({ plan, edicion }: { plan: Plan; edicion?: Edicion }) {
+export function Pagina({
+  plan,
+  edicion,
+  prefijo = "",
+}: {
+  plan: Plan;
+  edicion?: Edicion;
+  /** Prefijo de los ids de sección: vacío en el lienzo, único en cada miniatura. */
+  prefijo?: string;
+}) {
   const visible = (id: string): boolean =>
     plan.secciones.some((seccion) => seccion.id === id);
 
@@ -517,13 +519,13 @@ export function Pagina({ plan, edicion }: { plan: Plan; edicion?: Edicion }) {
     <div className={`a-pagina a-pagina--${plan.direccion.id}`}>
       <Cabecera plan={plan} edicion={edicion} />
       <main>
-        {visible("portada") && <Portada plan={plan} edicion={edicion} />}
-        {visible("barra") && <Barra plan={plan} edicion={edicion} />}
-        {visible("local") && <Local plan={plan} edicion={edicion} />}
-        {visible("horario") && <Horario plan={plan} edicion={edicion} />}
-        {visible("frase") && <Frase plan={plan} edicion={edicion} />}
+        {visible("portada") && <Portada plan={plan} edicion={edicion} prefijo={prefijo} />}
+        {visible("barra") && <Barra plan={plan} edicion={edicion} prefijo={prefijo} />}
+        {visible("local") && <Local plan={plan} edicion={edicion} prefijo={prefijo} />}
+        {visible("horario") && <Horario plan={plan} edicion={edicion} prefijo={prefijo} />}
+        {visible("frase") && <Frase plan={plan} edicion={edicion} prefijo={prefijo} />}
       </main>
-      {visible("cierre") && <Cierre plan={plan} edicion={edicion} />}
+      {visible("cierre") && <Cierre plan={plan} edicion={edicion} prefijo={prefijo} />}
     </div>
   );
 }

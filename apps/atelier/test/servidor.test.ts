@@ -226,7 +226,14 @@ test("la hoja se sirve también a HEAD, con la misma ruta y el mismo tipo", asyn
 
 test("la publicada /p/:id lleva el alt nuevo del medio y no el de la foto anterior", async () => {
   await conServidor(async (base) => {
-    const crudo = (await planDeLaApp(base)) as unknown as Plan;
+    // El plan activo arranca en la propuesta tipográfica, que no pinta foto de
+    // portada: se publica la propuesta que sí la pinta, que es una de las tres.
+    const htmlApp = await (await fetch(`${base}/`)).text();
+    const tanda = JSON.parse(
+      /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(htmlApp)?.[1] ?? "[]",
+    ) as { plan: Plan }[];
+    const crudo = tanda.map((propuesta) => propuesta.plan).find((plan) => plan.gesto === "foto-completa");
+    assert.ok(crudo !== undefined, "ninguna propuesta pinta la foto de portada");
     const viejo = crudo.fotos.find((foto) => foto.uso === "portada")?.alt ?? "";
     const medio: Medio = {
       tipo: "imagen",
@@ -745,7 +752,7 @@ test("si el disco falla al publicar, la respuesta es 503 con motivo y no un 500"
   }, datos);
 });
 
-test("con transporte, la portada la piensa el Director y solo se le pregunta una vez", async () => {
+test("con transporte, la tanda la piensa el Director con una llamada por propuesta", async () => {
   const llamadas: string[] = [];
   const salida = {
     direccion: "tostado",
@@ -767,7 +774,11 @@ test("con transporte, la portada la piensa el Director y solo se le pregunta una
   const transporte = {
     completo: (entrada: { sistema: string; usuario: string; maxSalida: number }) => {
       llamadas.push(entrada.usuario);
-      return Promise.resolve(JSON.stringify(salida)).then((v) => { resolverDirector(); return v; });
+      // La señal salta cuando están las tres: la tanda se resuelve entera.
+      return Promise.resolve(JSON.stringify(salida)).then((v) => {
+        if (llamadas.length >= 3) resolverDirector();
+        return v;
+      });
     },
   };
 
@@ -780,20 +791,60 @@ test("con transporte, la portada la piensa el Director y solo se le pregunta una
     await (await fetch(`${base}/`)).text();
     // Esperar a que el Director resuelva.
     await directorResolvio;
+    // El plan no cambia hasta que la tanda entera está: Promise.all en el motor.
+    await new Promise((ok) => setTimeout(ok, 20));
     // Ahora las siguientes lecturas deben llevar el titular del Director.
     const conDirector = await (await fetch(`${base}/`)).text();
     assert.ok(
       conDirector.includes(salida.titular),
       "tras resolver el Director, la portada no lleva su titular",
     );
+    // La tanda trae las tres direcciones, una por hueco, en el orden del encargo.
+    const tanda = JSON.parse(
+      /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(conDirector)?.[1] ?? "[]",
+    ) as { direccion: string; plan: Plan }[];
+    assert.deepEqual(
+      tanda.map((propuesta) => propuesta.direccion),
+      ["tostado", "acero", "sala"],
+      "la tanda no trae las tres direcciones en orden",
+    );
+    assert.ok(
+      tanda.every((propuesta) => propuesta.plan.copy.titular === salida.titular),
+      "las tres propuestas no llevan el copy del Director",
+    );
     // Segunda petición posterior: mismo resultado, mismo plan.
     const segunda = await (await fetch(`${base}/`)).text();
     assert.equal(segunda, conDirector);
-    assert.equal(llamadas.length, 1, "el Director se consulta una vez por proceso, no por visita");
+    assert.equal(llamadas.length, 3, "el Director se consulta una vez por hueco, no por visita");
   } finally {
     await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
     rmSync(datos, { recursive: true, force: true });
   }
+});
+
+test("el HTML lleva las tres propuestas y la activa es la primera", async () => {
+  await conServidor(async (base) => {
+    const html = await (await fetch(`${base}/`)).text();
+    const json = /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(html)?.[1];
+    assert.ok(json !== undefined, "la app no lleva la tanda de propuestas en el HTML");
+
+    const tanda = JSON.parse(json) as { etiqueta: string; direccion: string; plan: Plan }[];
+    assert.equal(tanda.length, 3, "la tira no trae tres propuestas");
+    assert.deepEqual(
+      tanda.map((propuesta) => propuesta.direccion),
+      ["tostado", "acero", "sala"],
+      "las tres propuestas no son las tres direcciones curadas",
+    );
+    assert.equal(new Set(tanda.map((propuesta) => propuesta.etiqueta)).size, 3, "dos propuestas se llaman igual");
+    for (const propuesta of tanda) {
+      assert.equal(propuesta.plan.direccion.id, propuesta.direccion, "la propuesta no pinta su dirección");
+      assert.ok(propuesta.plan.copy.titular.length > 0, "la propuesta viaja sin plan completo");
+    }
+
+    // El fallback de siempre sigue ahí y es la propuesta activa: la primera.
+    const plan = await planDeLaApp(base);
+    assert.deepEqual(plan, tanda[0]?.plan, "el plan activo no es la primera propuesta");
+  });
 });
 
 test("sin transporte (sin variables) la portada sigue saliendo del motor", async () => {
@@ -805,16 +856,25 @@ test("sin transporte (sin variables) la portada sigue saliendo del motor", async
 
 // ——— El Director en segundo plano: ninguna ruta espera su promesa ———
 
-type MontajeDirector = { base: string; cerrar: () => Promise<void> };
+type MontajeDirector = {
+  base: string;
+  cerrar: () => Promise<void>;
+  /** Contesta a las llamadas pendientes y a las que vengan después (reintentos). */
+  responder: (texto: string) => void;
+};
 
-/** Monta un servidor con un transporte controlable y espera a que el puerto abra. */
-async function montarDirector(opciones: {
-  resolver: (resolver: (texto: string) => void) => void;
-}): Promise<MontajeDirector> {
+/**
+ * Monta un servidor con un transporte controlable y espera a que el puerto abra.
+ * Sin `responder`, las tres llamadas de la tanda se quedan pendientes para siempre.
+ */
+async function montarDirector(): Promise<MontajeDirector> {
+  const pendientes: ((texto: string) => void)[] = [];
+  let siguiente: string | null = null;
   const transporte = {
     completo: () =>
       new Promise<string>((resolver) => {
-        opciones.resolver((texto) => resolver(texto));
+        if (siguiente === null) pendientes.push(resolver);
+        else resolver(siguiente);
       }),
   };
   const datos = mkdtempSync(join(tmpdir(), "atelier-director-"));
@@ -823,6 +883,10 @@ async function montarDirector(opciones: {
   const { port } = servidor.address() as AddressInfo;
   return {
     base: `http://127.0.0.1:${port}`,
+    responder: (texto: string) => {
+      siguiente = texto;
+      for (const resolver of pendientes.splice(0)) resolver(texto);
+    },
     cerrar: async () => {
       await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
       rmSync(datos, { recursive: true, force: true });
@@ -832,7 +896,7 @@ async function montarDirector(opciones: {
 
 test("el healthcheck (/) responde al instante con el plan del motor mientras el Director está pendiente", async () => {
   // El Director nunca resuelve: queda pendiente para siempre.
-  const montaje = await montarDirector({ resolver: () => undefined });
+  const montaje = await montarDirector();
   try {
     const inicio = Date.now();
     const respuesta = await fetch(`${montaje.base}/`);
@@ -864,18 +928,15 @@ test("al resolver el Director, las siguientes lecturas son las suyas", async () 
     secciones: ["portada", "barra", "local", "horario"],
     defensa: "El molino a la vista no se copia de otra cafetería del barrio.",
   });
-  let resolverTransporte!: (texto: string) => void;
-  const montaje = await montarDirector({
-    resolver: (r) => { resolverTransporte = r; },
-  });
+  const montaje = await montarDirector();
   try {
     // Antes de resolver: plan del motor.
     const antes = await (await fetch(`${montaje.base}/`)).text();
     assert.ok(antes.includes("Café Matamba"), "antes de resolver no sale el plan del motor");
     assert.ok(!antes.includes(TITULAR_DIRECTOR), "el titular del Director salió antes de resolver");
 
-    // El Director resuelve; se espera un tick para que la promesa propague.
-    resolverTransporte(salidaJson);
+    // El Director resuelve las tres llamadas; se espera un tick para que propague.
+    montaje.responder(salidaJson);
     await new Promise((ok) => setTimeout(ok, 50));
 
     const despues = await (await fetch(`${montaje.base}/`)).text();
@@ -889,12 +950,9 @@ test("al resolver el Director, las siguientes lecturas son las suyas", async () 
 });
 
 test("si el Director falla (vacío), el servidor se queda con el plan del motor y sigue respondiendo", async () => {
-  let resolverTransporte!: (texto: string) => void;
-  const montaje = await montarDirector({
-    resolver: (r) => { resolverTransporte = r; },
-  });
+  const montaje = await montarDirector();
   try {
-    resolverTransporte(""); // vacío → fallo del Director
+    montaje.responder(""); // vacío → fallo del Director (y del reintento)
     await new Promise((ok) => setTimeout(ok, 50));
     const html = await (await fetch(`${montaje.base}/`)).text();
     assert.equal((await fetch(`${montaje.base}/`)).status, 200, "tras el fallo / no responde 200");
@@ -906,7 +964,7 @@ test("si el Director falla (vacío), el servidor se queda con el plan del motor 
 
 test("un plazo largo del Director no bloquea: / responde mientras está pendiente", async () => {
   // El Director queda pendiente para siempre; / tiene que responder al instante.
-  const montaje = await montarDirector({ resolver: () => undefined });
+  const montaje = await montarDirector();
   try {
     const inicio = Date.now();
     const respuesta = await fetch(`${montaje.base}/`);

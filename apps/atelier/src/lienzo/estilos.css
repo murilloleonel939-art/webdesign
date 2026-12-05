@@ -28,6 +28,11 @@ body {
   --margen: clamp(1rem, 4vw, 3rem);
   --ancho: 1180px;
   --hover-fondo: var(--acento);
+  /* El botón de WhatsApp: el acento de la dirección de fondo y el papel encima.
+     El papel es claro en tostado y sala y casi negro en acero, así que el texto
+     se lee en las tres (sala necesita su propio verde: ver `.a-pagina--sala`). */
+  --wa-fondo: var(--acento);
+  --wa-texto: var(--papel);
   background: var(--papel);
   color: var(--tinta);
   font-family: var(--texto);
@@ -61,6 +66,9 @@ body {
   --hairline: rgba(27, 26, 24, 0.14);
   --display: "Newsreader", Georgia, "Times New Roman", serif;
   --hover-fondo: var(--tinta);
+  /* El acento de sala sobre su papel se queda en 4.1:1: un paso más oscuro da
+     5.5:1 y el botón sigue siendo verde, sólido y legible. */
+  --wa-fondo: #5b6a58;
 }
 
 .a-ancho {
@@ -98,7 +106,7 @@ body {
   top: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 1rem;
   height: 64px;
@@ -117,10 +125,22 @@ body {
   text-overflow: ellipsis;
 }
 
+/* Los datos en una línea: tipografía de texto a 13 px, ni mono ni mayúsculas.
+   Lo que no cabe se recorta con puntos suspensivos, nunca en dos renglones. */
+.a-cabecera__linea {
+  min-width: 0;
+  font-family: var(--texto);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .a-nav {
   display: flex;
   gap: 1.5rem;
-  font-family: var(--datos);
+  font-family: var(--texto);
   font-size: var(--t3);
 }
 
@@ -134,37 +154,30 @@ body {
   border-bottom-color: var(--acento);
 }
 
-.a-contacto {
+.a-wa {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.5rem;
   justify-self: end;
-  font-family: var(--datos);
+  padding: 0.6rem 1rem;
+  background: var(--wa-fondo);
+  color: var(--wa-texto);
+  font-family: var(--texto);
   font-size: var(--t3);
-}
-
-.a-contacto__tel {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+  font-weight: 500;
   text-decoration: none;
+  transition: background-color 0.15s ease;
 }
 
-.a-contacto__wa {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-  text-decoration-color: var(--acento);
+.a-wa:hover {
+  background: var(--tinta);
+  color: var(--papel);
 }
 
-.a-boton-llamar {
-  display: none;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--hairline);
-  text-decoration: none;
+/* El número: cifras tabulares y sin salto de línea junto al glifo. */
+.a-wa__texto {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .a-icono {
@@ -178,24 +191,11 @@ body {
   min-height: calc(100svh - 64px);
 }
 
-/* 2a. `foto-completa`: la foto a sangre 7/5 manda, la banda de tinta con los
-   datos va pegada a ella y el titular respira debajo, siempre sobre papel. */
+/* 2a. `foto-completa`: la foto a sangre 7/5 manda y el titular respira debajo,
+   siempre sobre papel. Los datos viven en la línea de la cabecera. */
 .a-portada[data-gesto="foto-completa"] {
   display: block;
   padding-bottom: clamp(2rem, 5vw, 3.5rem);
-}
-
-.a-portada__banda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.75rem;
-  margin: 0;
-  padding: 0.9rem var(--margen);
-  background: var(--tinta);
-  color: var(--papel);
-  font-family: var(--datos);
-  font-size: var(--t3);
-  line-height: 1.4;
 }
 
 .a-portada[data-gesto="foto-completa"] .a-portada__texto {
@@ -214,8 +214,9 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* 2c. `tipografica`: sin foto. Filete arriba, el titular al tamaño máximo y
-   la ciudad y el horario en mono debajo. Papel por los cuatro costados. */
+/* 2c. `tipografica`: sin foto. Filete arriba, el titular al tamaño máximo y la
+   entradilla debajo. Papel por los cuatro costados; los datos ya van en la
+   línea de la cabecera, así que aquí no se repiten. */
 .a-portada[data-gesto="tipografica"] {
   display: block;
   padding-block: clamp(3.5rem, 9vw, 7rem) clamp(3rem, 8vw, 6rem);
@@ -241,14 +242,6 @@ body {
   font-size: var(--t1);
   max-width: 20ch;
   margin-bottom: clamp(1.25rem, 3vw, 1.75rem);
-}
-
-.a-portada__datos {
-  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
-  font-family: var(--datos);
-  font-size: var(--t3);
-  letter-spacing: 0.01em;
-  line-height: 1.5;
 }
 
 .a-portada__texto {
@@ -284,7 +277,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--datos);
+  font-family: var(--texto);
   font-size: var(--t3);
   text-decoration: none;
 }
@@ -343,6 +336,62 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* 2d. Escritorio: la portada no pasa de 72vh. El titular se lee entero sin
+   desplazar y la única pieza que cede es la foto, recortada por `object-fit`. */
+@media (min-width: 1024px) {
+  .a-portada {
+    min-height: 0;
+    max-height: 72vh;
+  }
+
+  /* `foto-completa` no se estira hasta el pliegue: la foto manda con 46vh y el
+     titular va debajo. La cuenta del pliegue —64 px de cabecera + 46vh + el
+     bloque de texto— deja foto, titular y entradilla dentro de 900 px. */
+  .a-portada[data-gesto="foto-completa"] {
+    display: block;
+    height: auto;
+    max-height: none;
+    /* Sin aire de cierre: la portada termina donde termina el botón y el aire lo
+       pone la sección siguiente. Así la portada entera queda dentro del pliegue. */
+    padding-bottom: 0;
+  }
+
+  .a-portada[data-gesto="foto-completa"] .a-portada__foto {
+    height: 46vh;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    overflow: hidden;
+  }
+
+  .a-portada[data-gesto="foto-completa"] .a-portada__texto {
+    align-self: stretch;
+    padding-block: clamp(1.25rem, 2.6vh, 2rem) 0;
+  }
+
+  /* `partida` reparte el pliegue: la foto al lado y el texto apoyado abajo. */
+  .a-portada[data-gesto="partida"] {
+    height: 72vh;
+  }
+
+  /* `tipografica` no tiene foto que ceder: se ajustan el aire y el titular. */
+  .a-portada[data-gesto="tipografica"] {
+    display: flex;
+    align-items: center;
+    height: 72vh;
+    padding-block: clamp(1.25rem, 3.5vh, 2.5rem);
+  }
+
+  .a-portada[data-gesto="tipografica"] .a-portada__texto {
+    width: 100%;
+  }
+
+  .a-portada[data-gesto="tipografica"] .a-titular {
+    --t1: clamp(2.5rem, 6vw, 5.25rem);
+    font-size: var(--t1);
+  }
 }
 
 /* Cualquier ancla de la página se detiene bajo la cabecera pegajosa: sin esto,
@@ -610,6 +659,11 @@ body {
     min-height: auto;
   }
 
+  /* Los datos largos de la cabecera se retiran antes que el nombre o el botón. */
+  .a-cabecera__linea {
+    display: none;
+  }
+
   .a-portada__texto {
     padding-right: var(--margen);
   }
@@ -659,14 +713,20 @@ body {
 }
 
 @media (max-width: 720px) {
-  .a-nav,
-  .a-contacto__tel,
-  .a-contacto__wa {
+  .a-nav {
     display: none;
   }
 
-  .a-boton-llamar {
-    display: inline-flex;
+  /* El botón de WhatsApp se queda solo con el glifo: 44 px de lado, cuadrado. */
+  .a-wa {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .a-wa__texto {
+    display: none;
   }
 
   .a-cabecera {
@@ -716,6 +776,7 @@ body {
 .a-shell__cabecera {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   min-height: 44px;
@@ -755,12 +816,17 @@ a.a-shell__estado:hover {
 
 .a-shell__publicar {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding: 0.45rem 0.9rem;
   border: 1px solid #ece7dd;
   background: #ece7dd;
   color: #16120f;
-  font: inherit;
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
   font-size: var(--t3);
+  line-height: 1.2;
   cursor: pointer;
 }
 
@@ -769,20 +835,165 @@ a.a-shell__estado:hover {
   border-color: #c07a4e;
 }
 
-/* El botón que esconde el chat: con él, la página ocupa todo el ancho. */
+/* El botón que esconde el chat: solo icono, 44 px y la altura de «Publicar».
+   Con él, la página ocupa todo el ancho. */
 .a-shell__alternar {
   flex: none;
-  padding: 0.45rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
   border: 1px solid rgba(236, 231, 221, 0.35);
   background: transparent;
   color: inherit;
-  font: inherit;
-  font-size: var(--t3);
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
   cursor: pointer;
 }
 
 .a-shell__alternar:hover {
   border-color: #ece7dd;
+}
+
+.a-shell__alternar:focus-visible,
+.a-shell__publicar:focus-visible {
+  outline: 2px solid #ece7dd;
+  outline-offset: 2px;
+}
+
+/* La tira de propuestas: tres páginas de verdad, escaladas, elegibles de un toque.
+   Cada miniatura es un render de la página completa dentro de una caja 4:3; el
+   pliego mide el ancho real de la página y se reduce con `transform: scale()`.
+   La etiqueta nunca se recorta: es una sola palabra y, si no cabe, encoge la
+   miniatura (el número de `--mini-n` es el que fija las dos cosas a la vez). */
+.a-propuestas {
+  display: flex;
+  /* No se encoge: si no cabe junto a «Publicar», la cabecera lo baja de línea. */
+  flex: 0 0 auto;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  align-items: flex-start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+/* El ancho de la caja fija la escala del pliego: 124 / 1180. */
+.a-propuesta {
+  --mini-n: 124;
+  --mini-ancho: calc(var(--mini-n) * 1px);
+  --mini-escala: calc(var(--mini-n) / 1180);
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--mini-ancho);
+  min-width: 0;
+}
+
+.a-propuesta__marco {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(236, 231, 221, 0.28);
+  background: #ece7dd;
+}
+
+.a-propuesta__pliego {
+  display: block;
+  width: 1180px;
+  transform: scale(var(--mini-escala));
+  transform-origin: top left;
+  pointer-events: none;
+  /* Entrada corta: 120 ms y, con movimiento reducido, ninguna. */
+  animation: a-propuesta-entra 120ms ease-out both;
+}
+
+@keyframes a-propuesta-entra {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* El botón cubre la tarjeta entera: la miniatura es la que se toca, no un icono. */
+.a-propuesta__boton {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--t3);
+  text-align: center;
+  cursor: pointer;
+}
+
+.a-propuesta__marco {
+  flex: none;
+}
+
+/* El filete de la dirección: 2 px justo bajo la miniatura. Siempre ocupa su
+   sitio —vacío en las que no están elegidas— para que nada baile al cambiar. */
+.a-propuesta__filete {
+  display: block;
+  height: 2px;
+  margin-top: 4px;
+  background: transparent;
+}
+
+.a-propuesta--activa .a-propuesta__filete {
+  background: var(--filete, #c07a4e);
+}
+
+.a-propuesta__etiqueta {
+  display: block;
+  padding: 0.35rem 0.15rem 0;
+  font-size: 13px;
+  line-height: 1.2;
+  /* Nunca puntos suspensivos: una palabra entera o nada. */
+  white-space: nowrap;
+  overflow: visible;
+  opacity: 0.72;
+}
+
+/* La segunda línea: el gesto de la portada, corto y en minúsculas. */
+.a-propuesta__gesto {
+  display: block;
+  padding: 0.1rem 0.15rem 0;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0.5;
+}
+
+.a-propuesta__boton:hover .a-propuesta__etiqueta,
+.a-propuesta__boton:focus-visible .a-propuesta__etiqueta {
+  opacity: 1;
+}
+
+/* La elegida se ve sin preguntar: filete de su color, marco encendido y etiqueta
+   entera. */
+.a-propuesta--activa .a-propuesta__marco {
+  border-color: var(--filete, #c07a4e);
+  outline: 1px solid var(--filete, #c07a4e);
+  outline-offset: -1px;
+}
+
+.a-propuesta--activa .a-propuesta__etiqueta {
+  opacity: 1;
+}
+
+.a-propuesta__boton:focus-visible {
+  outline: 2px solid #ece7dd;
+  outline-offset: 3px;
 }
 
 /* El chat: la frase, lo montado y las sugerencias aplicables. */
@@ -806,14 +1017,6 @@ a.a-shell__estado:hover {
   display: none;
 }
 
-.a-chat__marca {
-  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: var(--t3);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
 .a-chat__dicho {
   font-family: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   font-size: var(--t2);
@@ -822,8 +1025,12 @@ a.a-shell__estado:hover {
   border-bottom: 1px solid rgba(236, 231, 221, 0.18);
 }
 
+/* La entrada del estudio: dos frases, tipografía de texto y sin hablar de sí misma. */
 .a-chat__estudio {
   opacity: 0.85;
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--t3);
+  line-height: 1.55;
 }
 
 /* La defensa es una línea de chat, no una tarjeta: sin caja, sin borde, sin sombra. */
@@ -835,18 +1042,45 @@ a.a-shell__estado:hover {
 
 .a-chat__sugerencias {
   display: grid;
-  gap: 0.7rem;
+  gap: 0;
   list-style: none;
   margin: 0;
   padding: 0;
+  counter-reset: paso;
 }
 
-.a-chat__tarjeta {
+/* Cada sugerencia es un renglón de una lista numerada, no una caja con botón. */
+.a-chat__sugerencia {
+  counter-increment: paso;
   display: grid;
-  gap: 0.6rem;
-  padding: 0.8rem;
-  border: 1px solid rgba(236, 231, 221, 0.2);
-  background: #1f1d1a;
+  grid-template-columns: 1.15rem minmax(0, 1fr);
+  column-gap: 0.6rem;
+  row-gap: 0.35rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgba(236, 231, 221, 0.16);
+}
+
+.a-chat__sugerencia:first-child {
+  border-top: 0;
+}
+
+.a-chat__sugerencia::before {
+  content: counter(paso) ".";
+  grid-column: 1;
+  grid-row: 1;
+  font-size: var(--t3);
+  line-height: 1.5;
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.a-chat__sugerencia > * {
+  grid-column: 2;
+}
+
+/* Sin nada pendiente no hay número que contar. */
+.a-chat__sugerencia--vacia::before {
+  content: "";
 }
 
 .a-chat__texto {
@@ -867,25 +1101,39 @@ a.a-shell__estado:hover {
   color: rgba(236, 231, 221, 0.5);
 }
 
+/* La acción es un enlace de texto: sin caja, sin relleno, subrayado y a 44 px
+   de alto para que el dedo llegue igual que a un botón. */
 .a-chat__aplicar {
   justify-self: start;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid #ece7dd;
-  background: #ece7dd;
-  color: #16120f;
-  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
   font-size: var(--t3);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
   cursor: pointer;
 }
 
 .a-chat__aplicar:hover:not(:disabled) {
-  background: #c07a4e;
-  border-color: #c07a4e;
+  color: #c07a4e;
+  text-decoration-color: currentColor;
+}
+
+.a-chat__aplicar:focus-visible {
+  outline: 2px solid #ece7dd;
+  outline-offset: 3px;
 }
 
 .a-chat__aplicar:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  text-decoration: none;
 }
 
 /* El lienzo: la página a tamaño real, con su propio scroll. */
@@ -960,7 +1208,8 @@ a.a-shell__estado:hover {
 }
 
 .a-medio__boton {
-  min-height: 2rem;
+  /* Es cromo del editor: se toca con el dedo como el resto, 44 px. */
+  min-height: 44px;
   padding: 0.35rem 0.6rem;
   opacity: 0;
   transition: opacity 0.15s ease;
@@ -1291,7 +1540,21 @@ a.a-shell__estado:hover {
 @media (max-width: 900px) {
   .a-shell {
     --hoja-asa: 56px;
+    /* Alto real de la tira a 390 px (miniatura 84 + filete 2 + etiqueta 25):
+       la portada lo descuenta para seguir cabiendo entera. */
+    --tira: 111px;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* En estrecho caben las tres: miniatura de 84 px de alto (112 de ancho en 4:3)
+     y la etiqueta de una palabra entera debajo, sin recortar. El gesto solo se
+     lee en escritorio: en el móvil la tira no pasa de 150 px. */
+  .a-propuesta {
+    --mini-n: 112;
+  }
+
+  .a-propuesta__gesto {
+    display: none;
   }
 
   /* Con la hoja cerrada solo se aparta lo que mide su asa. */
@@ -1307,7 +1570,7 @@ a.a-shell__estado:hover {
   /* La portada cabe entera entre la cabecera del estudio, la de la página y el
      asa: así se ve completa con la hoja cerrada. */
   .a-shell .a-portada {
-    min-height: calc(100svh - 64px - 56px - 56px);
+    min-height: calc(100svh - 64px - 56px - 56px - var(--tira));
   }
 
   .a-shell .a-portada__texto {
@@ -1373,5 +1636,13 @@ a.a-shell__estado:hover {
     width: 44px;
     height: 4px;
     background: rgba(236, 231, 221, 0.4);
+  }
+}
+
+/* Por debajo de 375 px la miniatura encoge otra vez: la etiqueta se lee entera y
+   las tres caben sin arrastrar la tira de lado. */
+@media (max-width: 374px) {
+  .a-propuesta {
+    --mini-n: 104;
   }
 }

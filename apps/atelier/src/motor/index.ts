@@ -22,8 +22,17 @@ export {
   fotosElegidas,
   tieneBanco,
 } from "./fotos.ts";
-export { anclaDe, componerSecciones, crearPlan, ORDEN_ANATOMIA, seccionPresente } from "./plan.ts";
-export type { CrearPlanOpciones } from "./plan.ts";
+export {
+  ASIGNACIONES,
+  anclaDe,
+  componerSecciones,
+  crearPlan,
+  crearPropuestas,
+  imponerAsignacion,
+  ORDEN_ANATOMIA,
+  seccionPresente,
+} from "./plan.ts";
+export type { CrearPlanOpciones, Propuesta } from "./plan.ts";
 export { IDENTIDAD } from "./identidad.ts";
 export {
   aplicarSalida,

@@ -47,13 +47,15 @@ test("el CSS no tiene degradados, ni Inter/Geist, ni glasmorfismo", () => {
   }
 });
 
-test("el CSS usa exactamente tres tamaños", () => {
+test("el CSS usa los tres tamaños y dos sueltos: 13 px de cabecera y 11 px del gesto", () => {
   const tamanos = new Set(
     [...leerCss().matchAll(/font-size:\s*([^;]+);/g)].map((coincidencia) =>
       (coincidencia[1] ?? "").trim(),
     ),
   );
-  assert.deepEqual([...tamanos].sort(), ["var(--t1)", "var(--t2)", "var(--t3)"]);
+  // Dos sueltos por orden expresa: los 13 px de la cabecera y los 11 px del gesto
+  // de portada que se lee bajo la etiqueta de cada propuesta. Nada más se sale.
+  assert.deepEqual([...tamanos].sort(), ["11px", "13px", "var(--t1)", "var(--t2)", "var(--t3)"]);
 });
 
 test("el CSS cumple lo exigible: foco, movimiento reducido, móvil sin scroll horizontal", () => {
@@ -156,16 +158,58 @@ test("la portada ocupa el primer viewport: 100svh menos la cabecera de 64 px", (
   assert.ok(foto.includes("align-self: stretch"), "la foto no estira hasta el borde");
 });
 
-test("el botón de llamada móvil mide 44×44 reales con borde de 1 px", () => {
-  const css = leerCss();
-  const inicio = css.indexOf(".a-boton-llamar {");
-  const boton = css.slice(inicio, css.indexOf(".a-icono {", inicio));
-  assert.ok(boton.includes("44px"), "el objetivo táctil no llega a 44 px");
-  assert.ok(boton.includes("border: 1px solid"));
+/** El primer bloque de reglas del selector, sin sus llaves de cierre anidadas. */
+function bloque(css: string, selector: string): string {
+  const inicio = css.indexOf(`${selector} {`);
+  if (inicio < 0) return "";
+  return css.slice(inicio, css.indexOf("}", inicio) + 1);
+}
 
+function valorDe(reglas: string, variable: string): string {
+  return new RegExp(`${variable}:\\s*([^;]+);`).exec(reglas)?.[1]?.trim() ?? "";
+}
+
+test("el teléfono vive solo en el botón de WhatsApp de la cabecera", () => {
   const pagina = leerPagina();
-  assert.ok(pagina.includes('aria-label={`Llamar a ${datos.nombre}`}'));
-  assert.ok(pagina.includes("<IconoTelefono />"));
+  const cabecera = pagina.slice(pagina.indexOf("function Cabecera("), pagina.indexOf("function Acciones("));
+  assert.equal(cabecera.includes("a-contacto"), false, "sigue el bloque de contacto antiguo");
+  assert.equal(cabecera.includes("a-boton-llamar"), false, "sigue el botón de auricular");
+  assert.equal(cabecera.includes("<IconoTelefono />"), false, "el auricular sigue en la cabecera");
+  assert.equal(
+    cabecera.split("valor={datos.telefonoTexto}").length - 1,
+    1,
+    "el número se pinta más de una vez en la cabecera",
+  );
+  assert.ok(cabecera.includes("aria-label="), "el botón no se anuncia cuando solo lleva el glifo");
+  assert.ok(cabecera.includes("<IconoWhatsApp />"), "el botón no lleva el glifo de WhatsApp");
+  assert.ok(readFileSync(new URL("../src/lienzo/iconos.tsx", import.meta.url), "utf8").includes("IconoWhatsApp"));
+});
+
+test("el botón de WhatsApp es sólido, medible y legible en las tres direcciones", () => {
+  const css = leerCss();
+  const boton = bloque(css, ".a-wa");
+  assert.ok(boton.length > 0, "falta el botón de WhatsApp");
+  assert.ok(boton.includes("background: var(--wa-fondo)"), "el botón no es sólido");
+  assert.ok(boton.includes("color: var(--wa-texto)"), "el botón no fija su tinta");
+  assert.equal(/var\(--datos\)|mono/.test(boton), false, "el botón va en la fuente mono");
+  assert.equal(/text-decoration: underline/.test(boton), false, "el botón es un enlace subrayado");
+
+  // El fondo es el acento de la dirección; sala lo oscurece un paso porque su
+  // acento se queda en 4.1:1. El texto va en el papel, que en acero es oscuro.
+  assert.equal(valorDe(bloque(css, ".a-pagina"), "--wa-fondo"), "var(--acento)");
+  const sala = valorDe(bloque(css, ".a-pagina--sala"), "--wa-fondo");
+  for (const id of Object.keys(DIRECCIONES) as DireccionId[]) {
+    const direccion = DIRECCIONES[id];
+    const fondo = id === "sala" && sala.startsWith("#") ? sala : direccion.acento;
+    const razon = contraste(direccion.papel, fondo);
+    assert.ok(razon >= 4.5, `${id}: el botón da ${razon.toFixed(2)}:1 y hacen falta 4.5:1`);
+  }
+
+  // En móvil, solo el glifo, con objetivo táctil de 44 px.
+  const movil = css.slice(css.indexOf("@media (max-width: 720px) {"));
+  const cuerpo = movil.slice(0, movil.indexOf("\n}\n"));
+  assert.match(cuerpo, /\.a-wa \{[^}]*width: 44px;[^}]*height: 44px;/, "el botón táctil no mide 44×44");
+  assert.match(cuerpo, /\.a-wa__texto \{\s*display: none;/, "el número sigue en móvil");
 });
 
 test("no quedan fotos de mentira: ni marcador ni svg generado", () => {

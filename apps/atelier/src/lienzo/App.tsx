@@ -2,6 +2,7 @@
 // Todo lo que se toca vive en `ediciones`, se guarda en este navegador y se
 // recalcula con el motor: el lienzo y `/p/:id` cuentan lo mismo.
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import {
   EDICIONES_VACIAS,
   aplicarEdiciones,
@@ -12,6 +13,7 @@ import {
 } from "../motor/index.ts";
 import type { Ediciones, Medio, Plan } from "../motor/tipos.ts";
 import { Chat } from "./Chat.tsx";
+import { IconoPanel } from "./iconos.tsx";
 import { Pagina } from "./Pagina.tsx";
 
 /** El almacén del navegador, tolerando que esté prohibido. */
@@ -30,7 +32,49 @@ function sinId(plan: Plan): Omit<Plan, "id"> {
   return resto;
 }
 
-export function App({ plan: base }: { plan: Plan }) {
+/** Una propuesta tal como la deja el servidor en `datos-propuestas`. */
+export type PropuestaVista = { etiqueta: string; direccion: string; plan: Plan };
+
+/**
+ * El nombre de la propuesta, de una palabra: la etiqueta de su dirección
+ * («Tostado», «Acero», «Sala»). Nunca se recorta: si no cabe, encoge la miniatura.
+ */
+function nombreDe(propuesta: PropuestaVista): string {
+  const propia = propuesta.plan.direccion?.etiqueta ?? "";
+  const fuente = propia.trim() !== "" ? propia : propuesta.etiqueta;
+  return fuente.split(",")[0]!.trim().split(/\s+/)[0] ?? "";
+}
+
+/** El gesto de portada, dicho corto y en minúsculas, para la segunda línea. */
+const GESTOS: Record<string, string> = {
+  tipografica: "solo tipos",
+  partida: "portada partida",
+  "foto-completa": "foto a sangre",
+};
+
+function gestoDe(propuesta: PropuestaVista): string {
+  const cola = propuesta.etiqueta.split(",")[1];
+  if (cola !== undefined && cola.trim() !== "") return cola.trim().toLowerCase();
+  return GESTOS[propuesta.plan.gesto] ?? "";
+}
+
+export function App({ plan: base, propuestas: tanda = [] }: { plan: Plan; propuestas?: PropuestaVista[] }) {
+  /**
+   * Las tres propuestas del estudio. Sin tanda —un HTML viejo o una prueba— queda
+   * el plan de siempre como única propuesta: la app nunca se queda sin página.
+   */
+  const propuestas = useMemo<PropuestaVista[]>(
+    () =>
+      tanda.length > 0
+        ? tanda
+        : [{ etiqueta: base.datos.nombre, direccion: base.direccion.id, plan: base }],
+    [tanda, base],
+  );
+  /** Cuál de las tres se está mirando y se publica. La primera, como el servidor. */
+  const [activa, setActiva] = useState(0);
+  const indice = Math.min(activa, propuestas.length - 1);
+  const baseActiva = propuestas[indice]?.plan ?? base;
+
   const [ediciones, setEdiciones] = useState<Ediciones>(() => {
     const almacen = almacenDelNavegador();
     return almacen === null ? EDICIONES_VACIAS : leerEdiciones(almacen, base.id);
@@ -43,7 +87,13 @@ export function App({ plan: base }: { plan: Plan }) {
   /** En móvil: la hoja del chat arranca cerrada para que se vea la portada. */
   const [hojaAbierta, setHojaAbierta] = useState(false);
 
-  const plan = useMemo(() => aplicarEdiciones(base, ediciones), [base, ediciones]);
+  // Las ediciones son las mismas claves en las tres propuestas: se aplican a todas
+  // para que la miniatura de la activa no se quede contando otra cosa.
+  const vistas = useMemo(
+    () => propuestas.map((propuesta) => aplicarEdiciones(propuesta.plan, ediciones)),
+    [propuestas, ediciones],
+  );
+  const plan = vistas[indice] ?? aplicarEdiciones(baseActiva, ediciones);
 
   useEffect(() => {
     const almacen = almacenDelNavegador();
@@ -116,13 +166,44 @@ export function App({ plan: base }: { plan: Plan }) {
           className="a-shell__alternar"
           aria-expanded={chatVisible}
           aria-controls="chat-estudio"
+          aria-label={chatVisible ? "Ocultar chat" : "Mostrar chat"}
+          title={chatVisible ? "Ocultar chat" : "Mostrar chat"}
           onClick={() => setChatVisible((visible) => !visible)}
         >
-          {chatVisible ? "Ocultar chat" : "Mostrar chat"}
+          <IconoPanel />
         </button>
         <button type="button" className="a-shell__publicar" onClick={publicar}>
           Publicar
         </button>
+        {/* Las tres propuestas, en pequeño y de verdad: cada una es la página
+            renderizada y escalada, no una captura ni un cuadrado de color. */}
+        <div className="a-propuestas" role="group" aria-label="Las tres propuestas del estudio">
+          {propuestas.map((propuesta, posicion) => (
+            <div
+              key={`${propuesta.etiqueta}-${posicion}`}
+              className={posicion === indice ? "a-propuesta a-propuesta--activa" : "a-propuesta"}
+              style={{ "--filete": propuesta.plan.direccion?.acento ?? "#c07a4e" } as CSSProperties}
+            >
+              <button
+                type="button"
+                className="a-propuesta__boton"
+                aria-pressed={posicion === indice}
+                onClick={() => setActiva(posicion)}
+              >
+                {/* `inert`: la miniatura no se toca ni se anuncia; el botón manda. */}
+                <span className="a-propuesta__marco" inert>
+                  <span className="a-propuesta__pliego">
+                    <Pagina plan={vistas[posicion] ?? propuesta.plan} prefijo={`mini-${posicion}-`} />
+                  </span>
+                </span>
+                {/* El filete del color de esa dirección: la elegida se ve sin preguntar. */}
+                <span className="a-propuesta__filete" aria-hidden="true" />
+                <span className="a-propuesta__etiqueta">{nombreDe(propuesta)}</span>
+                <span className="a-propuesta__gesto">{gestoDe(propuesta)}</span>
+              </button>
+            </div>
+          ))}
+        </div>
       </header>
       <Chat
         plan={plan}

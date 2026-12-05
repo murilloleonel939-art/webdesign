@@ -199,6 +199,13 @@ export type Sugerencia = {
 /** Variante de portada que elige el Director (docs/DIRECTOR.md). */
 export type GestoPortada = "foto-completa" | "partida" | "tipografica";
 
+/**
+ * Un hueco de la tanda de propuestas: la dirección y el gesto vienen impuestos
+ * y el modelo no los elige, solo escribe el copy dentro de ellos. `etiqueta` es
+ * lo que se le enseña al cliente para distinguir una propuesta de otra.
+ */
+export type Asignacion = { direccion: DireccionId; gesto: GestoPortada; etiqueta: string };
+
 /** Columnas de la carta: dos, o tres cuando la carta tiene seis platos o más. */
 export type ColumnasCarta = 2 | 3;
 

@@ -282,8 +282,11 @@ test("las secciones con ancla se detienen bajo la cabecera de 64 px", () => {
     /\.a-pagina \[id\] \{\n\s*scroll-margin-top: calc\(64px \+ 1rem\);/.test(css),
     "las anclas no se apartan de la cabecera pegajosa",
   );
-  for (const ancla of ['id="carta"', 'id="local"', 'id="horario"', 'id="cierre"']) {
-    assert.ok(leerFuente("lienzo/Pagina.tsx").includes(ancla), `falta el ancla ${ancla}`);
+  // El id lleva el prefijo de la sección: la tira de propuestas pinta tres páginas
+  // en el mismo documento y los ids no pueden repetirse.
+  for (const ancla of ["carta", "local", "horario", "cierre"]) {
+    const marca = `id={\`\${prefijo}${ancla}\`}`;
+    assert.ok(leerFuente("lienzo/Pagina.tsx").includes(marca), `falta el ancla ${ancla}`);
   }
 });
 

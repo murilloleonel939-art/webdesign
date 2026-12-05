@@ -18,7 +18,9 @@ test("el shell es chat de 380 px a la izquierda y lienzo con scroll propio", () 
 
   const lienzo = css.slice(css.indexOf(".a-lienzo {"), css.indexOf(".a-lienzo {") + 300);
   assert.ok(lienzo.includes("overflow-y: auto"), "el lienzo no tiene scroll propio");
-  assert.equal(css.includes("transform: scale("), false, "el lienzo no va a escala real si se escala");
+  // El lienzo va a tamaño real. Quien se escala es la miniatura de la tira, que es
+  // otra caja: aquí se comprueba que el escalado no se ha filtrado al lienzo.
+  assert.equal(lienzo.includes("transform: scale("), false, "el lienzo no va a escala real si se escala");
 });
 
 test("en móvil la página va primero y el chat es una hoja inferior", () => {
@@ -61,6 +63,15 @@ test("el botón de la cabecera oculta el chat y la página llena el ancho", () =
   assert.ok(app.includes("Ocultar chat") && app.includes("Mostrar chat"), "el botón no dice qué hace");
   assert.ok(app.includes("a-shell--sin-chat"), "el shell no tiene estado sin chat");
   assert.ok(app.includes('aria-controls="chat-estudio"'), "el botón no apunta al chat");
+
+  // Es un control de icono: el texto va en aria-label, no en el cuerpo del botón.
+  assert.ok(/aria-label=\{chatVisible \? "Ocultar chat"/.test(app), "el control de icono no lleva aria-label");
+  assert.ok(app.includes("IconoPanel"), "el control no dibuja su icono");
+  const alternar = css.slice(css.indexOf(".a-shell__alternar {"), css.indexOf(".a-shell__alternar {") + 320);
+  assert.ok(alternar.includes("width: 44px") && alternar.includes("min-height: 44px"), "el control de icono no mide 44 px");
+  const publicar = css.slice(css.indexOf(".a-shell__publicar {"), css.indexOf(".a-shell__publicar {") + 320);
+  assert.ok(publicar.includes("min-height: 44px"), "Publicar no mide 44 px de alto");
+  assert.equal(/font-family:[^;]*Plex/.test(publicar), false, "Publicar se pinta en monoespaciada");
 
   assert.ok(
     /\.a-shell--sin-chat \.a-chat \{[^}]*display: none;/.test(css),
@@ -146,14 +157,23 @@ test("no hay panel de componentes ni inspector: solo la página y el chat", () =
   assert.equal(css.includes(".a-panel"), false);
 });
 
-test("las sugerencias se pintan bajo el chat como tarjetas con Aplicar", () => {
+test("las sugerencias se pintan bajo el chat como lista numerada con «Aplicar»", () => {
   const chat = fuente("lienzo/Chat.tsx");
+  const css = fuente("lienzo/estilos.css");
   assert.ok(chat.includes("sugerencias("), "no se usa el motor de sugerencias");
   assert.ok(chat.includes("aplicarSugerencia("), "las tarjetas no aplican el cambio");
-  assert.ok(chat.includes(">Aplicar<"), "falta el botón Aplicar");
+  assert.ok(chat.includes("Aplicar"), "falta la acción Aplicar");
   assert.ok(chat.includes("a-chat__sugerencias"), "las tarjetas no van bajo el chat");
   assert.ok(chat.includes("data-regla"), "la tarjeta no declara su regla");
   assert.ok(chat.includes("pedir-dato"), "las sugerencias de dato no piden el dato");
+
+  // La acción es un enlace de texto y la lista va numerada: fuera las cajas.
+  assert.ok(/<ol className="a-chat__sugerencias">/.test(chat), "la lista de sugerencias no va numerada");
+  assert.ok(/counter-increment: paso/.test(css), "la lista no numera sus renglones");
+  const accion = css.slice(css.indexOf(".a-chat__aplicar {"), css.indexOf(".a-chat__aplicar {") + 420);
+  assert.ok(accion.includes("text-decoration: underline"), "«Aplicar» no se lee como enlace de texto");
+  assert.equal(accion.includes("background: #ece7dd"), false, "«Aplicar» sigue siendo una caja rellena");
+  assert.ok(accion.includes("min-height: 44px"), "«Aplicar» no llega a 44 px de alto");
 });
 
 test("las seis reglas del motor siguen ahí y todas tienen acción", () => {
@@ -209,4 +229,51 @@ test("la página publicada aplica las ediciones guardadas en localStorage", () =
     id: "</script><script>alert(1)</script>",
   });
   assert.equal(sucio.includes("</script><script>alert(1)"), false);
+});
+
+test("el panel izquierdo: sin etiqueta en mono, dos frases y lista numerada", () => {
+  const chat = fuente("lienzo/Chat.tsx");
+  const css = fuente("lienzo/estilos.css");
+
+  // Fuera la etiqueta en mayúsculas monoespaciada («ESTUDIO · CAFETERÍA»).
+  assert.equal(chat.includes("a-chat__marca"), false, "sigue la etiqueta en mono del panel");
+  assert.equal(css.includes(".a-chat__marca"), false, "el CSS sigue pintando la etiqueta en mono");
+
+  // La entrada: exactamente dos frases y sin hablar de sí misma.
+  const entrada = /<p className="a-chat__estudio">([\s\S]*?)<\/p>/.exec(chat)?.[1] ?? "";
+  const texto = entrada.replace(/\{[^}]*\}/g, "X").replace(/\s+/g, " ").trim();
+  const frases = texto.split(/(?<=[.!?])\s+/).filter((f) => f !== "");
+  assert.equal(frases.length, 2, `la entrada tiene ${frases.length} frases: ${texto}`);
+  for (const voz of ["He montado", "te propongo", "me contaste", "te propongo"]) {
+    assert.equal(texto.includes(voz), false, `la entrada habla de sí misma: «${voz}»`);
+  }
+  const estilo = css.slice(css.indexOf(".a-chat__estudio {"), css.indexOf(".a-chat__estudio {") + 260);
+  assert.equal(/Plex|mono/.test(estilo), false, "la entrada va en monoespaciada");
+
+  // Las sugerencias: lista numerada, sin caja y con «Aplicar» como enlace de texto.
+  assert.ok(/<ol className="a-chat__sugerencias">/.test(chat), "las sugerencias no son una lista ordenada");
+  const renglon = css.slice(css.indexOf(".a-chat__sugerencia {"), css.indexOf(".a-chat__sugerencia {") + 320);
+  assert.equal(renglon.includes("background:"), false, "cada sugerencia sigue siendo una caja");
+  assert.equal(renglon.includes("border: 1px solid"), false, "cada sugerencia sigue teniendo marco");
+});
+
+test("nada interactivo va en monoespaciada y todo objetivo táctil llega a 44 px", () => {
+  const css = fuente("lienzo/estilos.css");
+  const app = fuente("lienzo/App.tsx");
+  const chat = fuente("lienzo/Chat.tsx");
+
+  // Los controles del cromo declaran su propia tipografía de texto.
+  for (const selector of [".a-shell__publicar", ".a-shell__alternar", ".a-chat__aplicar", ".a-propuesta__boton"]) {
+    const regla = css.slice(css.indexOf(`${selector} {`), css.indexOf(`${selector} {`) + 400);
+    assert.ok(regla.length > 0, `falta la regla de ${selector}`);
+    assert.ok(/font-family: "Work Sans"/.test(regla), `${selector} hereda la monoespaciada de la cabecera`);
+  }
+  assert.equal(/font-family:[^;]*Plex/.test(css.slice(css.indexOf(".a-chat__aplicar {"), css.indexOf(".a-chat__aplicar {") + 400)), false);
+
+  // 44 px en todo lo que se toca.
+  for (const selector of [".a-shell__publicar", ".a-shell__alternar", ".a-propuesta__boton", ".a-chat__aplicar"]) {
+    const regla = css.slice(css.indexOf(`${selector} {`), css.indexOf(`${selector} {`) + 400);
+    assert.ok(regla.includes("min-height: 44px"), `${selector} no llega a 44 px de alto`);
+  }
+  assert.ok(chat.includes("a-chat__aplicar"), "«Aplicar» no existe");
 });

@@ -16,15 +16,18 @@ import { Pagina } from "./lienzo/Pagina.tsx";
 import { PLAN_DEMO, entradaDemo } from "./demo.ts";
 import { transporteDesdeEntorno } from "./gateway/transporte.ts";
 import {
+  ASIGNACIONES,
+  crearPropuestas,
   crearPlan,
   documentoPublicado,
   escaparHtml,
   esFotoValida,
+  imponerAsignacion,
   sonCandidatasValidas,
   textoNoPublicable,
   urlEnlaceSegura,
 } from "./motor/index.ts";
-import type { Plan, TransporteDirector } from "./motor/index.ts";
+import type { Plan, Propuesta, TransporteDirector } from "./motor/index.ts";
 
 const PUERTO = Number(process.env.PORT ?? 4400);
 
@@ -250,9 +253,38 @@ function clienteJs(): string | null {
   }
 }
 
-/** Cascarón de la app: el plan viaja como JSON y React pinta la página sobre él. */
-function paginaApp(plan: Plan): string {
+/** Lo que la tira de propuestas necesita de cada una: etiqueta, dirección y plan. */
+type PropuestaVista = { etiqueta: string; direccion: string; plan: Plan };
+
+function propuestasParaLaApp(propuestas: Propuesta[]): PropuestaVista[] {
+  return propuestas.map((propuesta) => ({
+    etiqueta: propuesta.asignacion.etiqueta,
+    direccion: propuesta.plan.direccion.id,
+    plan: propuesta.plan,
+  }));
+}
+
+/**
+ * La tanda que hay antes de que conteste el Director: los planes del motor, uno
+ * por hueco y con su dirección impuesta. Es sincrónica a propósito: `/` no espera
+ * a nadie y sirve esto desde el primer instante.
+ */
+function tandaDelMotor(): Propuesta[] {
+  const base = crearPlan(entradaDemo());
+  return ASIGNACIONES.map((asignacion) => ({
+    plan: imponerAsignacion(base, asignacion),
+    asignacion,
+    origen: "motor",
+  }));
+}
+
+/**
+ * Cascarón de la app: el plan activo viaja como JSON (`datos-plan`, el fallback de
+ * siempre) y la tanda entera en `datos-propuestas`, que es lo que pinta la tira.
+ */
+function paginaApp(plan: Plan, propuestas: Propuesta[]): string {
   const datos = JSON.stringify(plan).replace(/</g, "\\u003c");
+  const tanda = JSON.stringify(propuestasParaLaApp(propuestas)).replace(/</g, "\\u003c");
   return `<!doctype html>
 <html lang="es">
 <head>
@@ -265,6 +297,7 @@ function paginaApp(plan: Plan): string {
 <body>
 <div id="raiz"></div>
 <script type="application/json" id="datos-plan">${datos}</script>
+<script type="application/json" id="datos-propuestas">${tanda}</script>
 <script type="module" src="/cliente.js"></script>
 </body>
 </html>
@@ -380,6 +413,7 @@ async function atender(
   res: ServerResponse,
   planes: Almacen,
   planDeLaApp: () => Plan,
+  propuestasDeLaApp: () => Propuesta[],
 ): Promise<void> {
   // La ruta se toma tal como llegó (sin la query): `new URL` normaliza los
   // segmentos de punto y convertiría `/p/%2e%2e` en `/`, donde ya no queda id
@@ -436,11 +470,10 @@ async function atender(
   }
 
   if (ruta === "/") {
-    // El mejor plan disponible en este instante: el del motor hasta que el
-    // Director resuelva, el suyo desde entonces. Nunca una promesa: la ruta
-    // responde al instante aunque el Director siga pendiente.
-    const plan = planDeLaApp();
-    enviar(res, 200, "text/html; charset=utf-8", paginaApp(plan));
+    // La mejor tanda disponible en este instante: la del motor hasta que el
+    // Director resuelva, la suya desde entonces. Nunca una promesa: la ruta
+    // responde al instante aunque la tanda siga pendiente.
+    enviar(res, 200, "text/html; charset=utf-8", paginaApp(planDeLaApp(), propuestasDeLaApp()));
     return;
   }
 
@@ -534,32 +567,35 @@ export function crearServidor(
 ) {
   const planes = crearAlmacen(datos);
 
-  // El plan disponible en cada momento: arranca con el del motor (o PLAN_DEMO)
-  // y se reemplaza cuando el Director resuelve. Las rutas siempre leen este
-  // valor sincrónico; ninguna espera la promesa del Director.
-  let planActual: Plan = transporte === null ? PLAN_DEMO : crearPlan(entradaDemo());
-  let directorLanzado = false;
+  // La tanda disponible en cada momento: arranca con la del motor y se reemplaza
+  // entera cuando el Director resuelve las tres. Las rutas siempre leen este
+  // valor sincrónico; ninguna espera la promesa de la tanda.
+  let propuestas: Propuesta[] = tandaDelMotor();
+  let tandaLanzada = false;
 
   /**
    * Devuelve el mejor plan disponible en este instante, siempre de forma
-   * sincrónica: el motor hasta que el Director resuelva, el Director desde
-   * entonces. Nunca bloquea ni devuelve una promesa.
+   * sincrónica: la propuesta activa (la primera de la tanda). Nunca bloquea ni
+   * devuelve una promesa.
    */
-  const planDeLaApp = (): Plan => planActual;
+  const planDeLaApp = (): Plan => propuestas[0]?.plan ?? PLAN_DEMO;
+
+  /** La tanda entera, para el HTML: `datos-propuestas`. */
+  const propuestasDeLaApp = (): Propuesta[] => propuestas;
 
   /**
-   * Lanza el Director en segundo plano tras `listen`. Se llama una sola vez
-   * por proceso; si ya se lanzó, no hace nada.
+   * Lanza la tanda en segundo plano tras `listen`. Se llama una sola vez por
+   * proceso; si ya se lanzó, no hace nada.
    */
-  const lanzarDirector = (): void => {
-    if (transporte === null || directorLanzado) return;
-    directorLanzado = true;
-    crearPlan(entradaDemo(), { transporte })
-      .then((plan) => {
-        planActual = plan;
+  const lanzarPropuestas = (): void => {
+    if (transporte === null || tandaLanzada) return;
+    tandaLanzada = true;
+    crearPropuestas(entradaDemo(), transporte)
+      .then((tanda) => {
+        if (tanda.length > 0) propuestas = tanda;
       })
       .catch(() => {
-        // El motor ya es el plan; nada que hacer.
+        // El motor ya es la tanda; nada que hacer.
       });
   };
   // El plan de ejemplo se guarda al arrancar si se puede. Si el volumen no admite
@@ -574,7 +610,7 @@ export function crearServidor(
   }
   const servidor = createServer((req, res) => {
     for (const [nombre, valor] of Object.entries(CABECERAS_SEGURAS)) res.setHeader(nombre, valor);
-    void atender(req, res, planes, planDeLaApp).catch((error: unknown) => {
+    void atender(req, res, planes, planDeLaApp, propuestasDeLaApp).catch((error: unknown) => {
       console.error("atelier: fallo atendiendo", req.url, error);
       if (!res.headersSent) texto(res, 500, "Error interno.");
     });
@@ -583,7 +619,7 @@ export function crearServidor(
   // Antes del `listen` no hay forma de saber si el puerto se abrió; después ya no
   // importa: las rutas no esperan la promesa, sirven el plan del motor mientras.
   servidor.once("listening", () => {
-    lanzarDirector();
+    lanzarPropuestas();
   });
   return servidor;
 }

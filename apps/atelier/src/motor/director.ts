@@ -12,11 +12,12 @@ import {
   tieneBanco,
 } from "./fotos.ts";
 import { IDENTIDAD } from "./identidad.ts";
-import { anclaDe, crearPlan, ORDEN_ANATOMIA } from "./plan.ts";
+import { anclaDe, crearPlan, imponerAsignacion, ORDEN_ANATOMIA } from "./plan.ts";
 import { ciudadDe, detectarSector, oficioDe } from "./sectores.ts";
 import { validarSalida } from "./validacion.ts";
 import type { ContextoValidacion, Incumplimiento } from "./validacion.ts";
 import type {
+  Asignacion,
   EntradaNegocio,
   OrigenPlan,
   Plan,
@@ -60,7 +61,11 @@ export type ResultadoDirector = {
 };
 
 export type Director = {
-  pensar(entrada: EntradaNegocio): Promise<ResultadoDirector>;
+  /**
+   * Con asignación, la dirección y el gesto vienen impuestos: el modelo escribe
+   * el copy y elige fotos dentro de ellos, y lo que diga de más se sobrescribe.
+   */
+  pensar(entrada: EntradaNegocio, asignacion?: Asignacion): Promise<ResultadoDirector>;
 };
 
 /** El esquema de salida, literal: es lo que el modelo tiene que devolver. */
@@ -86,7 +91,7 @@ const ESQUEMA = `{
  * El material que se le manda al modelo. Sin esto el prompt está vacío aunque
  * parezca largo: nombre, oficio, ciudad, precios reales y cada foto con su línea.
  */
-export function construirMaterial(entrada: EntradaNegocio): string {
+export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignacion): string {
   const frase = entrada.frase.trim();
   const sector = detectarSector(frase);
   const oficio = oficioDe(sector);
@@ -177,6 +182,15 @@ export function construirMaterial(entrada: EntradaNegocio): string {
   lineas.push(
     "RESPUESTA: solo el objeto JSON, compacto y en una línea, sin markdown, sin comentarios y sin repetir este material.",
   );
+
+  // Con asignación, el hueco manda: el modelo no elige dirección ni gesto. Va al
+  // final a propósito, que es lo último que se lee antes de contestar.
+  if (asignacion !== undefined) {
+    lineas.push("");
+    lineas.push(
+      `Esta propuesta va en la dirección ${asignacion.direccion}, gesto ${asignacion.gesto}; respétalos.`,
+    );
+  }
 
   return lineas.join("\n");
 }
@@ -303,10 +317,21 @@ export function crearDirector(
   const timeoutMs = opciones.timeoutMs ?? TIMEOUT_MS;
 
   return {
-    async pensar(entrada: EntradaNegocio): Promise<ResultadoDirector> {
+    async pensar(entrada: EntradaNegocio, asignacion?: Asignacion): Promise<ResultadoDirector> {
       const base = crearPlan(entrada);
-      const contexto: ContextoValidacion = { sector: base.sector, platos: platosDe(base.carta).length };
-      const material = construirMaterial(entrada);
+      const contexto: ContextoValidacion = {
+        sector: base.sector,
+        platos: platosDe(base.carta).length,
+        // Con hueco asignado la dirección no se negocia: la pone la tanda y el
+        // modelo solo escribe dentro de ella.
+        ...(asignacion === undefined ? {} : { direccionImpuesta: asignacion.direccion }),
+      };
+      const material = construirMaterial(entrada, asignacion);
+
+      // El hueco de la propuesta es del encargo, no del modelo: se impone igual
+      // cuando el Director acierta y cuando la página cae al plan del motor.
+      const cerrar = (plan: Plan): Plan =>
+        asignacion === undefined ? plan : imponerAsignacion(plan, asignacion);
 
       let llamadas = 0;
       const consultar = async (usuario: string): Promise<unknown> => {
@@ -317,7 +342,7 @@ export function crearDirector(
       const primera = validarSalida(await consultar(material), contexto);
       if (primera.salida !== null) {
         return {
-          plan: aplicarSalida(base, primera.salida),
+          plan: cerrar(aplicarSalida(base, primera.salida)),
           origen: "director",
           salida: primera.salida,
           incumplimientos: [],
@@ -331,7 +356,7 @@ export function crearDirector(
       );
       if (segunda.salida !== null) {
         return {
-          plan: aplicarSalida(base, segunda.salida),
+          plan: cerrar(aplicarSalida(base, segunda.salida)),
           origen: "director",
           salida: segunda.salida,
           incumplimientos: [],
@@ -340,7 +365,7 @@ export function crearDirector(
       }
 
       return {
-        plan: base,
+        plan: cerrar(base),
         origen: "motor",
         salida: null,
         incumplimientos: segunda.incumplimientos,

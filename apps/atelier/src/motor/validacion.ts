@@ -57,6 +57,12 @@ export type ContextoValidacion = {
   sector: SectorId;
   /** Platos de la carta: decide si caben tres columnas (regla 14). */
   platos: number;
+  /**
+   * El hueco de una propuesta: la dirección no la decide el modelo, la impone la
+   * tanda. Entonces la regla 1 no se negocia ni pide excepción escrita, porque la
+   * dirección de la salida se sobrescribe después y no llega a la página.
+   */
+  direccionImpuesta?: DireccionId;
 };
 
 export type Incumplimiento = {
@@ -181,10 +187,13 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   }
 
   // 1. La dirección la impone el oficio; cambiarla exige excepción escrita.
-  const impuesta = direccionPara(contexto.sector);
+  const impuesta = contexto.direccionImpuesta ?? direccionPara(contexto.sector).id;
   const direccionCruda = crudo.direccion;
   let direccion: DireccionId | null = null;
-  if (DIRECCIONES_VALIDAS.includes(direccionCruda as DireccionId)) {
+  if (contexto.direccionImpuesta !== undefined) {
+    // La del hueco: lo que diga el modelo de dirección no se lee.
+    direccion = contexto.direccionImpuesta;
+  } else if (DIRECCIONES_VALIDAS.includes(direccionCruda as DireccionId)) {
     direccion = direccionCruda as DireccionId;
   } else {
     malo(1, "direccion", `«${String(direccionCruda)}» no es una dirección: tostado, acero o sala`);
@@ -192,9 +201,12 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   const excepcionCruda = crudo.excepcion;
   let excepcion: string | null =
     typeof excepcionCruda === "string" && excepcionCruda.trim() !== "" ? excepcionCruda.trim() : null;
-  if (direccion !== null && direccion !== impuesta.id) {
+  if (contexto.direccionImpuesta !== undefined) {
+    // El hueco manda: no hay excepción que valga ni nada que negociar.
+    excepcion = null;
+  } else if (direccion !== null && direccion !== impuesta) {
     if (excepcion === null) {
-      malo(1, "excepcion", `el oficio impone «${impuesta.id}»: cambia la dirección solo con excepcion escrita`);
+      malo(1, "excepcion", `el oficio impone «${impuesta}»: cambia la dirección solo con excepcion escrita`);
     } else if (largo(excepcion) < 20 || largo(excepcion) > 120) {
       malo(1, "excepcion", `excepcion debe tener 20–120 caracteres (tiene ${largo(excepcion)})`);
     } else if (contexto.sector !== "negocio-local") {
@@ -224,30 +236,39 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   }
 
   // 3. Papel y tinta se leen: AAA, contraste ≥ 7.0.
-  if (papel !== null && tinta !== null) {
-    const razon = contraste(papel, tinta);
+  //    Con hueco asignado los colores que llegan al plan son los de la dirección
+  //    impuesta (`imponerAsignacion` pisa la paleta entera), así que se comprueba
+  //    la paleta que se pinta y no la que dijo el modelo: validar la del modelo
+  //    aprueba colores que no salen en la página y tira colores que sí salen.
+  const coloresImpuestos = contexto.direccionImpuesta === undefined ? null : paletaDe(contexto.direccionImpuesta);
+  const papelFinal = coloresImpuestos === null ? papel : coloresImpuestos.papel;
+  const tintaFinal = coloresImpuestos === null ? tinta : coloresImpuestos.tinta;
+  const acentoFinal = coloresImpuestos === null ? acento : coloresImpuestos.acento;
+
+  if (papelFinal !== null && tintaFinal !== null) {
+    const razon = contraste(papelFinal, tintaFinal);
     if (razon < 7 - EPS) {
       malo(3, "paleta", `papel↔tinta da ${razon.toFixed(2)}:1 y hacen falta 7.0:1`);
     }
   }
 
   // 4. El acento se ve sobre el papel y no se confunde con ninguno de los dos.
-  if (papel !== null && tinta !== null && acento !== null) {
-    const razon = contraste(acento, papel);
+  if (papelFinal !== null && tintaFinal !== null && acentoFinal !== null) {
+    const razon = contraste(acentoFinal, papelFinal);
     if (razon < 3.2 - EPS) {
       malo(4, "paleta.acento", `acento↔papel da ${razon.toFixed(2)}:1 y hacen falta 3.2:1`);
     }
-    if (distanciaRgb(acento, papel) <= 24) {
+    if (distanciaRgb(acentoFinal, papelFinal) <= 24) {
       malo(4, "paleta.acento", "el acento es indistinguible del papel");
     }
-    if (distanciaRgb(acento, tinta) <= 24) {
+    if (distanciaRgb(acentoFinal, tintaFinal) <= 24) {
       malo(4, "paleta.acento", "el acento es indistinguible de la tinta");
     }
   }
 
   // 5. Nada de morado: se prohíbe por rango de color, no por palabra.
-  if (acento !== null) {
-    const { h, s } = matizHsl(acento);
+  if (acentoFinal !== null) {
+    const { h, s } = matizHsl(acentoFinal);
     if (s >= 0.35 && h >= 250 && h <= 320) {
       malo(5, "paleta.acento", `acento con matiz ${h.toFixed(1)}° en 250–320° y saturación ${s.toFixed(2)}: es el morado prohibido`);
     }
@@ -454,7 +475,8 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
 
   const salida: SalidaDirector = {
     direccion,
-    paleta: { papel, tinta, acento },
+    // La paleta que sale es la que se pinta: la impuesta si hay hueco.
+    paleta: coloresImpuestos ?? { papel, tinta, acento },
     titular,
     entradilla,
     parrafos,

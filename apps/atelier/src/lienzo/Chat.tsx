@@ -1,5 +1,5 @@
 // El chat del estudio: la frase del cliente, lo que se ha montado y las
-// sugerencias del motor como tarjetas que se aplican en el momento.
+// sugerencias del motor como lista numerada que se aplica en el momento.
 // En móvil es una hoja inferior que arranca cerrada: solo se ve el tirador.
 import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
@@ -57,24 +57,23 @@ export function Chat({ plan, ediciones, onEdiciones, abierta, onHoja }: Props) {
         <span className="a-chat__asa" aria-hidden="true" />
         <span className="a-chat__tirador-texto">¿Qué cambiamos?</span>
       </button>
-      <p className="a-chat__marca">Estudio · {plan.oficio}</p>
       <p className="a-chat__dicho">«{plan.frase}»</p>
       <p className="a-chat__estudio">
-        He montado {plan.datos.nombre} con lo que me contaste. Toca el titular, la entradilla o una foto
-        directamente sobre la página: lo que cambies se guarda en este navegador y sale también en la
-        publicada. Debajo van los cambios que te propongo.
+        {plan.datos.nombre} está abierto al lado: toca el titular, la entradilla o una foto y el cambio se
+        guarda en este navegador y sale también en la publicada. Debajo quedan los cambios pendientes, cada
+        uno con su enlace para aplicarlo.
       </p>
       {/* El argumento de la página, en una línea y como un mensaje más del chat.
           Solo lo dice el Director: el motor ya escribe el suyo sin presumir. */}
       {plan.origen === "director" && (
         <p className="a-chat__defensa">{plan.defensa}</p>
       )}
-      <ul className="a-chat__sugerencias">
+      <ol className="a-chat__sugerencias">
         {lista.map((sugerencia) => {
           const pideDato = sugerencia.accion.tipo === "pedir-dato";
           const respuesta = respuestas[sugerencia.id] ?? "";
           return (
-            <li key={sugerencia.id} className="a-chat__tarjeta" data-regla={sugerencia.regla}>
+            <li key={sugerencia.id} className="a-chat__sugerencia" data-regla={sugerencia.regla}>
               <p className="a-chat__texto">{sugerencia.texto}</p>
               {sugerencia.accion.tipo === "pedir-dato" && (
                 <input
@@ -87,16 +86,23 @@ export function Chat({ plan, ediciones, onEdiciones, abierta, onHoja }: Props) {
                   }
                 />
               )}
-              <button type="button" className="a-chat__aplicar" disabled={pideDato && respuesta.trim() === ""} onClick={() => aplicar(sugerencia.id, sugerencia)}>Aplicar</button>
+              <button
+                type="button"
+                className="a-chat__aplicar"
+                disabled={pideDato && respuesta.trim() === ""}
+                onClick={() => aplicar(sugerencia.id, sugerencia)}
+              >
+                Aplicar
+              </button>
             </li>
           );
         })}
         {lista.length === 0 && (
-          <li className="a-chat__tarjeta">
+          <li className="a-chat__sugerencia a-chat__sugerencia--vacia">
             <p className="a-chat__texto">No queda nada pendiente: la página está como debe estar.</p>
           </li>
         )}
-      </ul>
+      </ol>
     </aside>
   );
 }

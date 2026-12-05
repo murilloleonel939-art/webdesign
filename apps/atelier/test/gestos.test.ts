@@ -51,7 +51,7 @@ test("los tres gestos son tres portadas distintas, no la misma con otro nombre",
   const pagina = fuente("lienzo/Pagina.tsx");
   const css = fuente("lienzo/estilos.css");
 
-  // foto-completa: foto a sangre 7/5, banda de tinta con los datos y titular debajo.
+  // foto-completa: foto a sangre 7/5 y titular debajo, sin cinta de datos encima.
   const completa = css.slice(
     css.indexOf('.a-portada[data-gesto="foto-completa"] {'),
     css.indexOf('.a-portada[data-gesto="partida"] {'),
@@ -63,7 +63,8 @@ test("los tres gestos son tres portadas distintas, no la misma con otro nombre",
     css.indexOf('.a-portada[data-gesto="foto-completa"] .a-portada__foto {') + 120,
   );
   assert.ok(sangrada.includes("aspect-ratio: 7 / 5"), "la foto no va a sangre 7/5");
-  assert.ok(pagina.includes("a-portada__banda"), "falta la banda de tinta con los datos");
+  assert.ok(pagina.includes("a-cabecera__linea"), "los datos no están en la línea de la cabecera");
+  assert.equal(pagina.includes("a-portada__banda"), false, "la cinta de datos sigue en la portada");
 
   // partida: dos columnas de verdad, foto a un lado y titular al otro.
   const partida = css.slice(
@@ -76,7 +77,9 @@ test("los tres gestos son tres portadas distintas, no la misma con otro nombre",
   const tipografica = css.slice(css.indexOf('.a-portada[data-gesto="tipografica"] {'));
   assert.ok(tipografica.includes("--t1:"), "la tipográfica no agranda el titular");
   assert.ok(pagina.includes("a-portada__filete"), "la tipográfica no lleva filete arriba");
-  assert.ok(pagina.includes("a-portada__datos"), "la tipográfica no lleva la línea de datos en mono");
+  // Los datos ya se dicen en la cabecera: la portada tipográfica no los repite.
+  assert.equal(pagina.includes("a-portada__datos"), false, "la tipográfica repite la línea de datos");
+  assert.equal(css.includes(".a-portada__datos"), false, "la hoja conserva la línea de datos de la portada");
 
   // Cada gesto ocupa su propio hueco en el componente: tres ramas, no una.
   for (const gesto of GTESOS) {
@@ -84,12 +87,27 @@ test("los tres gestos son tres portadas distintas, no la misma con otro nombre",
   }
 });
 
-test("la banda de tinta es sólida: tinta llena y papel encima, sin adorno", () => {
+test("los datos van en una línea de cabecera, en texto, sin mayúsculas y sin el teléfono", () => {
   const css = fuente("lienzo/estilos.css");
-  const banda = css.slice(css.indexOf(".a-portada__banda {"), css.indexOf(".a-portada__banda {") + 400);
-  assert.ok(banda.includes("background: var(--tinta)"), "la banda no es sólida");
-  assert.ok(banda.includes("color: var(--papel)"), "el texto de la banda no va en papel");
-  assert.equal(/gradient|opacity: 0\.[0-5]/.test(banda), false, "la banda no puede ser translúcida");
+  const pagina = fuente("lienzo/Pagina.tsx");
+  assert.equal(css.includes(".a-portada__banda"), false, "la cinta de datos de la portada sigue en la hoja");
+
+  const regla = /\.a-cabecera__linea \{[^}]*\}/.exec(css)?.[0] ?? "";
+  assert.ok(regla.length > 0, "falta la línea de datos de la cabecera");
+  assert.ok(regla.includes("font-family: var(--texto)"), "los datos no van en la tipografía de texto");
+  assert.ok(regla.includes("font-size: 13px"), "los datos no van a 13 px");
+  assert.equal(/text-transform|uppercase/.test(regla), false, "los datos van en mayúsculas");
+  assert.equal(/var\(--datos\)|mono/.test(regla), false, "los datos van en mono");
+
+  const linea = pagina.slice(
+    pagina.indexOf("function DatosCabecera("),
+    pagina.indexOf("function Portada("),
+  );
+  assert.ok(linea.length > 0, "no hay línea de datos en la cabecera");
+  assert.ok(linea.includes("plan.datos.ciudad"), "la línea no lleva la ciudad");
+  assert.ok(linea.includes("plan.datos.direccion"), "la línea no lleva la dirección");
+  assert.ok(linea.includes("primerTramo(plan)"), "la línea no lleva el horario");
+  assert.equal(/telefono/i.test(linea), false, "el teléfono se repite en la cabecera");
 });
 
 test("en la tipográfica no se pinta foto de portada", () => {

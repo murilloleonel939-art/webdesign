@@ -3,14 +3,16 @@
 import { cartaPorSector, totalPlatos } from "./carta.ts";
 import { redactarCopy } from "./copy.ts";
 import { normalizarDatos } from "./datos.ts";
-import { direccionPara } from "./direcciones.ts";
+import { DIRECCIONES, direccionPara } from "./direcciones.ts";
 import { candidatasPorUso, elegirFotos } from "./fotos.ts";
 import { ciudadDe, detectarSector, oficioDe } from "./sectores.ts";
 import type {
+  Asignacion,
   Carta,
   ColumnasCarta,
   EntradaNegocio,
   GestoPortada,
+  OrigenPlan,
   Plan,
   Seccion,
   SeccionId,
@@ -174,6 +176,81 @@ async function planDelDirector(
 ): Promise<ResultadoDirector> {
   const { crearDirector } = await import("./director.ts");
   return crearDirector(transporte).pensar(entrada);
+}
+
+/**
+ * Las tres propuestas curadas: cada una es una dirección de arte distinta con
+ * un gesto distinto, para que el cliente elija entre tres páginas de verdad y
+ * no entre tres variaciones del mismo color.
+ */
+export const ASIGNACIONES: Asignacion[] = [
+  { direccion: "tostado", gesto: "tipografica", etiqueta: "Tostado, solo tipos" },
+  { direccion: "acero", gesto: "partida", etiqueta: "Acero, portada partida" },
+  { direccion: "sala", gesto: "foto-completa", etiqueta: "Sala, foto a sangre" },
+];
+
+/**
+ * El gesto que se puede pintar de verdad. `foto-completa` sin foto de portada
+ * deja el hueco vacío en la portada, así que baja a `partida`; un oficio sin
+ * banco entero baja a `tipografica`. La asignación manda, pero no inventa fotos.
+ */
+function gestoPosible(plan: Plan, gesto: GestoPortada): GestoPortada {
+  if (gesto !== "foto-completa") return gesto;
+  if (plan.fotos.some((foto) => foto.uso === "portada" && foto.src !== "")) return gesto;
+  return plan.fotos.length > 0 ? "partida" : "tipografica";
+}
+
+/**
+ * El hueco de una propuesta: la dirección y el gesto los pone la asignación, no
+ * el modelo. Se aplica sobre el plan ya construido —del Director o del motor—
+ * porque es una restricción del encargo, no una decisión de la página.
+ */
+export function imponerAsignacion(plan: Plan, asignacion: Asignacion): Plan {
+  return {
+    ...plan,
+    direccion: { ...DIRECCIONES[asignacion.direccion] },
+    gesto: gestoPosible(plan, asignacion.gesto),
+  };
+}
+
+/** Una propuesta de la tanda: el plan, el hueco que le tocó y de dónde salió. */
+export type Propuesta = { plan: Plan; asignacion: Asignacion; origen: OrigenPlan };
+
+/**
+ * Tres propuestas a la vez. Las llamadas salen en paralelo con `Promise.all` y
+ * se devuelven en el orden de las asignaciones, no en el que contesten: el
+ * cliente ve siempre el mismo hueco en el mismo sitio. Un hueco que falla cae
+ * al plan del motor con su dirección puesta y no tumba a los otros dos.
+ */
+export async function crearPropuestas(
+  entrada: EntradaNegocio,
+  transporte: TransporteDirector | undefined,
+  asignaciones: Asignacion[] = ASIGNACIONES,
+): Promise<Propuesta[]> {
+  const base = planDelMotor(entrada);
+  const respaldo = (asignacion: Asignacion): Propuesta => ({
+    plan: imponerAsignacion(base, asignacion),
+    asignacion,
+    origen: "motor",
+  });
+
+  if (transporte === undefined) return asignaciones.map(respaldo);
+
+  // Mismo motivo que en `planDelDirector`: `director.ts` importa este módulo.
+  const { crearDirector } = await import("./director.ts");
+  const director = crearDirector(transporte);
+
+  return Promise.all(
+    asignaciones.map(async (asignacion) => {
+      try {
+        const resultado = await director.pensar(entrada, asignacion);
+        return { plan: resultado.plan, asignacion, origen: resultado.origen };
+      } catch {
+        // Un transporte que revienta no puede llevarse la tanda entera.
+        return respaldo(asignacion);
+      }
+    }),
+  );
 }
 
 export function crearPlan(entrada: EntradaNegocio): Plan;
