@@ -4,13 +4,14 @@
 import { DIRECCIONES, direccionPara } from "./direcciones.ts";
 import { archivoDe, candidatasPorUso, tieneBanco } from "./fotos.ts";
 import { ORDEN_ANATOMIA } from "./plan.ts";
-import { normalizar } from "./sectores.ts";
+import { esCiudadGenerica, normalizar } from "./sectores.ts";
 import type {
   ColumnasCarta,
   DireccionId,
   FotosDirector,
   GestoPortada,
   Paleta,
+  Prohibicion,
   SalidaDirector,
   SeccionId,
   SectorId,
@@ -57,6 +58,18 @@ export type ContextoValidacion = {
   sector: SectorId;
   /** Platos de la carta: decide si caben tres columnas (regla 14). */
   platos: number;
+  /**
+   * Los términos que este hueco tiene prohibidos en el titular (regla 15), ya
+   * normalizados: el ángulo dice de qué habla la propuesta y esto dice de qué no.
+   * Sin esta lista no se prohíbe nada, que es lo que hace la página sin hueco.
+   */
+  prohibido?: string[];
+  /**
+   * El nombre propio del negocio, tal como lo escribió el cliente. En el titular
+   * queda exento de la regla 15: «Barbería El Cóndor» es cómo se llama el sitio,
+   * no una mención del oficio. Sin nombre no se exime nada.
+   */
+  nombre?: string;
   /**
    * El hueco de una propuesta: la dirección no la decide el modelo, la impone la
    * tanda. Entonces la regla 1 no se negocia ni pide excepción escrita, porque la
@@ -157,9 +170,58 @@ export function distanciaRgb(a: string, b: string): number {
 function contieneProhibida(texto: string, lista: string[]): string | null {
   const limpio = normalizar(texto);
   for (const palabra of lista) {
-    if (new RegExp(`(^|[^a-z0-9])${palabra}([^a-z0-9]|$)`, "u").test(limpio)) return palabra;
+    const termino = palabra.trim();
+    if (termino === "") continue;
+    if (new RegExp(`(^|[^a-z0-9])${escaparRegex(termino)}([^a-z0-9]|$)`, "u").test(limpio)) {
+      return termino;
+    }
   }
   return null;
+}
+
+/** Los términos llegan del oficio y de la ciudad: se escapan por si traen símbolos. */
+function escaparRegex(texto: string): string {
+  return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * El titular sin las apariciones del nombre propio del negocio, normalizado.
+ *
+ * El nombre se quita entero y por palabra completa: buscar el oficio dentro de
+ * «Barbería El Cóndor» no puede eximir a una «barbería» suelta, y al revés, el
+ * nombre largo no se confunde con la palabra sola. Lo que no sea el nombre sigue
+ * en el texto y se mira como siempre, así que un oficio mencionado por su cuenta
+ * fuera del nombre se sigue rechazando.
+ */
+function sinNombrePropio(texto: string, nombre: string | undefined): string {
+  const limpio = normalizar(texto);
+  const propio = normalizar(nombre ?? "");
+  if (propio === "") return limpio;
+  // Se sustituye por un hueco para que las palabras de los extremos no se peguen.
+  return limpio.replace(new RegExp(`(?<![a-z0-9])${escaparRegex(propio)}(?![a-z0-9])`, "gu"), " ");
+}
+
+/**
+ * Lo que un hueco prohíbe nombrar en su titular, ya normalizado para comparar
+ * (minúsculas y sin acentos, igual que el texto que se mira).
+ *
+ * El oficio y la ciudad salen de la entrada: son palabras completas y se pueden
+ * buscar. El horario se prohíbe en el material del hueco y no se compara por
+ * palabra: una hora se escribe de mil maneras y la comparación daría misses.
+ *
+ * La ciudad solo se prohíbe cuando la frase nombró una de verdad: sin ciudad, la
+ * entrada trae el relleno «Colombia» y vetarlo rechaza el titular por algo que el
+ * cliente no dijo nunca.
+ */
+export function terminosProhibidos(
+  prohibe: Prohibicion,
+  oficio: string,
+  ciudad: string,
+): string[] {
+  const terminos: string[] = [];
+  if (prohibe.oficio === true) terminos.push(normalizar(oficio));
+  if (prohibe.ciudad === true && !esCiudadGenerica(ciudad)) terminos.push(normalizar(ciudad));
+  return terminos.filter((termino) => termino !== "");
 }
 
 function contieneMarcador(texto: string): string | null {
@@ -469,6 +531,20 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
     );
   } else {
     columnas = columnasCrudas;
+  }
+
+  // 15. El titular no nombra lo que su hueco tiene prohibido. El ángulo dice de qué
+  //     habla la propuesta y esta lista dice de qué no: con el ángulo solo, dos
+  //     huecos escriben el mismo dato con las comas cambiadas. Se compara por
+  //     palabra completa, nunca por subcadena («sal» no está dentro de «salón»).
+  const prohibido = contexto.prohibido ?? [];
+  if (titular !== null && prohibido.length > 0) {
+    // El nombre propio se descuenta antes de mirar: si el titular es solo el
+    // nombre no queda nada que revisar y no hay incumplimiento por este motivo.
+    const termino = contieneProhibida(sinNombrePropio(titular, contexto.nombre), prohibido);
+    if (termino !== null) {
+      malo(15, "titular", `titular que nombra «${termino}»: este hueco lo tiene prohibido`);
+    }
   }
 
   // Cada dato que falta ya dejó su incumplimiento: si la lista está vacía, están todos.

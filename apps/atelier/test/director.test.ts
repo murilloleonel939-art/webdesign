@@ -23,6 +23,7 @@ import {
   validarSalida,
 } from "../src/motor/index.ts";
 import type {
+  Asignacion,
   EntradaNegocio,
   SalidaDirector,
   TransporteDirector,
@@ -265,6 +266,43 @@ test("el material cierra pidiendo JSON compacto, sin markdown y sin repetirlo", 
   assert.match(ultima, /sin markdown/);
   assert.match(ultima, /sin comentarios/);
   assert.match(ultima, /sin repetir este material/);
+});
+
+/** Un hueco que prohíbe la ciudad, la dirección y el gesto aparte. */
+const HUECO_CIUDAD: Asignacion = {
+  direccion: "tostado",
+  gesto: "partida",
+  etiqueta: "uno",
+  angulo: "el lugar y la gente",
+  prohibe: { ciudad: true },
+};
+
+test("sin ciudad nombrada el material no prohíbe la ciudad: nadie la dijo", () => {
+  const sinCiudad = construirMaterial(entradaVacia("una barbería de barrio"), HUECO_CIUDAD);
+  assert.equal(
+    /no nombres la ciudad/i.test(sinCiudad),
+    false,
+    "el material prohíbe una ciudad que el cliente no nombró",
+  );
+  const conCiudad = construirMaterial(entradaVacia("una barbería en Manizales"), HUECO_CIUDAD);
+  assert.ok(
+    conCiudad.includes("no nombres la ciudad «Manizales»"),
+    "con una ciudad de verdad el material sí la prohíbe",
+  );
+});
+
+test("con ciudad genérica el Director acepta un titular que dice «Colombia»", async () => {
+  const { transporte, llamadas } = transporteFalso([
+    JSON.stringify(
+      salidaValida({ titular: "Café tostado en la Sierra, servido en Colombia" }),
+    ),
+  ]);
+  const resultado = await crearDirector(transporte).pensar(
+    entradaVacia("una cafetería de barrio"),
+    HUECO_CIUDAD,
+  );
+  assert.equal(resultado.origen, "director", "se rechazó por una ciudad que el cliente no dijo");
+  assert.equal(llamadas.length, 1, "no hizo falta reintento");
 });
 
 // Medido contra el gateway real, con el razonamiento desactivado: 534–608

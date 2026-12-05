@@ -111,7 +111,9 @@ test("el chat arranca con la frase del cliente y una respuesta de estudio", () =
   assert.ok(chat.includes("plan.frase"), "no se pinta la frase del cliente");
   assert.ok(chat.includes("a-chat__dicho"), "falta la burbuja de la frase");
   assert.ok(chat.includes("a-chat__estudio"), "falta la respuesta del estudio");
-  assert.ok(/titular|foto/i.test(chat), "la respuesta no dice qué se puede tocar");
+  // El panel no manda al cliente a «tocar el titular»: dice qué decidió el
+  // estudio para este negocio. La frase concreta la prueba `panel-estudio.test.ts`.
+  assert.ok(chat.includes("plan.direccion.id"), "la respuesta no depende de la dirección de la propuesta");
   assert.ok(chat.includes("plan.datos.nombre"), "la respuesta no nombra el sitio");
 });
 
@@ -239,13 +241,15 @@ test("el panel izquierdo: sin etiqueta en mono, dos frases y lista numerada", ()
   assert.equal(chat.includes("a-chat__marca"), false, "sigue la etiqueta en mono del panel");
   assert.equal(css.includes(".a-chat__marca"), false, "el CSS sigue pintando la etiqueta en mono");
 
-  // La entrada: exactamente dos frases y sin hablar de sí misma.
-  const entrada = /<p className="a-chat__estudio">([\s\S]*?)<\/p>/.exec(chat)?.[1] ?? "";
-  const texto = entrada.replace(/\{[^}]*\}/g, "X").replace(/\s+/g, " ").trim();
-  const frases = texto.split(/(?<=[.!?])\s+/).filter((f) => f !== "");
-  assert.equal(frases.length, 2, `la entrada tiene ${frases.length} frases: ${texto}`);
-  for (const voz of ["He montado", "te propongo", "me contaste", "te propongo"]) {
-    assert.equal(texto.includes(voz), false, `la entrada habla de sí misma: «${voz}»`);
+  // La entrada vive en la tabla de lecturas, una por dirección: el panel dice lo
+  // que decidió el estudio, no lo que se puede hacer con la herramienta.
+  const lectura = /const LECTURA: Record<DireccionId, \(nombre: string\) => string> = \{([\s\S]*?)\n\};/.exec(chat)?.[1] ?? "";
+  assert.ok(lectura !== "", "el panel no tiene una lectura por propuesta");
+  for (const direccion of ["tostado", "acero", "sala"]) {
+    assert.ok(new RegExp(`\\b${direccion}:`).test(lectura), `la lectura de ${direccion} no existe`);
+  }
+  for (const voz of ["He montado", "te propongo", "me contaste"]) {
+    assert.equal(lectura.includes(voz), false, `la entrada habla de sí misma: «${voz}»`);
   }
   const estilo = css.slice(css.indexOf(".a-chat__estudio {"), css.indexOf(".a-chat__estudio {") + 260);
   assert.equal(/Plex|mono/.test(estilo), false, "la entrada va en monoespaciada");
@@ -276,4 +280,27 @@ test("nada interactivo va en monoespaciada y todo objetivo táctil llega a 44 px
     assert.ok(regla.includes("min-height: 44px"), `${selector} no llega a 44 px de alto`);
   }
   assert.ok(chat.includes("a-chat__aplicar"), "«Aplicar» no existe");
+});
+
+test("la entrada del panel no explica la herramienta: dice qué decidió el estudio", () => {
+  const chat = fuente("lienzo/Chat.tsx");
+  const texto = /const LECTURA: Record<[\s\S]*?\n\};/.exec(chat)?.[0] ?? "";
+
+  // Nada de la mecánica interna: ni navegador, ni almacenamiento, ni enlaces.
+  for (const mecanica of ["navegador", "guarda", "almacena", "localStorage", "enlace", "publicada"]) {
+    assert.equal(new RegExp(mecanica, "i").test(texto), false, `la entrada habla de la mecánica: «${mecanica}»`);
+  }
+
+  // Tampoco manda al cliente a tocar piezas de la página: ese texto lo rechazó Testing.
+  for (const gesto of ["toca", "tocar", "clic", "titular", "entradilla", "foto"]) {
+    assert.equal(new RegExp(`\\b${gesto}`, "i").test(texto), false, `la entrada manda a tocar: «${gesto}»`);
+  }
+
+  // Lo que sí dice: qué dirección eligió el estudio y desde qué ángulo habla.
+  for (const direccion of ["Tostado", "Acero", "Sala"]) {
+    assert.ok(texto.includes(direccion), `la entrada no dice que el estudio eligió ${direccion}`);
+  }
+  for (const angulo of ["oficio", "origen", "lugar", "ritual", "hora"]) {
+    assert.ok(texto.includes(angulo), `la entrada no nombra el ángulo «${angulo}»`);
+  }
 });

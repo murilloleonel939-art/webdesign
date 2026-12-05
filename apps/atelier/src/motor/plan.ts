@@ -194,18 +194,24 @@ export const ASIGNACIONES: Asignacion[] = [
     gesto: "tipografica",
     etiqueta: "Tostado, solo tipos",
     angulo: "el oficio y el origen",
+    // Escribe del oficio: la ciudad y la hora las dicen los otros dos huecos.
+    prohibe: { ciudad: true, horario: true },
   },
   {
     direccion: "acero",
     gesto: "partida",
     etiqueta: "Acero, portada partida",
     angulo: "el lugar y la gente",
+    // Escribe del lugar: el oficio lo dicen los otros dos huecos.
+    prohibe: { oficio: true },
   },
   {
     direccion: "sala",
     gesto: "foto-completa",
     etiqueta: "Sala, foto a sangre",
     angulo: "el ritual y la hora",
+    // Escribe del ritual y la hora: ni el oficio ni la ciudad.
+    prohibe: { oficio: true, ciudad: true },
   },
 ];
 

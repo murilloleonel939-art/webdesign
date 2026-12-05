@@ -14,6 +14,7 @@ import {
   nombreDeArchivo,
   paletaDe,
   rgbDe,
+  terminosProhibidos,
   totalPlatos,
   validarSalida,
 } from "../src/motor/index.ts";
@@ -339,6 +340,157 @@ test("regla 14: dos columnas caben con cualquier carta, incluso sin platos", () 
 test("regla 14: una retícula que no es 2 ni 3 se rechaza", () => {
   assert.deepEqual(reglas(salidaValida({ columnas: 4 as SalidaDirector["columnas"] })), [14]);
   assert.deepEqual(reglas(salidaValida({ columnas: "3" as unknown as SalidaDirector["columnas"] })), [14]);
+});
+
+// 15. El titular no nombra lo que su hueco tiene prohibido.
+test("regla 15: un titular con el oficio prohibido se rechaza", () => {
+  const contexto: ContextoValidacion = { ...contextoCafeteria(), prohibido: ["cafeteria"] };
+  const salida = salidaValida({ titular: "Café tostado en la Sierra, servido por una cafetería" });
+  assert.deepEqual(reglas(salida, contexto), [15]);
+});
+
+test("regla 15: el mismo titular sin el término prohibido pasa", () => {
+  const contexto: ContextoValidacion = { ...contextoCafeteria(), prohibido: ["cafeteria"] };
+  const salida = salidaValida({ titular: "Café tostado en la Sierra, servido sin prisa" });
+  assert.deepEqual(reglas(salida, contexto), []);
+});
+
+test("regla 15: la ciudad prohibida se reconoce con mayúsculas y sin acentos", () => {
+  const pereira: ContextoValidacion = { ...contextoCafeteria(), prohibido: ["pereira"] };
+  assert.deepEqual(
+    reglas(salidaValida({ titular: "Ruedas armadas a mano en Pereira, radio a radio" }), pereira),
+    [15],
+  );
+  const medellin: ContextoValidacion = { ...contextoCafeteria(), prohibido: ["medellin"] };
+  assert.deepEqual(
+    reglas(salidaValida({ titular: "Ruedas armadas a mano en Medellín, radio a radio" }), medellin),
+    [15],
+  );
+});
+
+test("regla 15: se compara por palabras completas, no por subcadena", () => {
+  const contexto: ContextoValidacion = { ...contextoCafeteria(), prohibido: ["sal"] };
+  const dentro = salidaValida({ titular: "El salón de la esquina huele a café tostado" });
+  assert.deepEqual(reglas(dentro, contexto), [], "«sal» está dentro de «salón» y no debe disparar");
+  const suelto = salidaValida({ titular: "Sal marina y café tostado en la Sierra" });
+  assert.deepEqual(reglas(suelto, contexto), [15], "«sal» suelta sí es el término prohibido");
+});
+
+test("sin términos prohibidos en el contexto la regla 15 no se dispara", () => {
+  assert.deepEqual(reglas(salidaValida()), []);
+  assert.deepEqual(reglas(salidaValida(), { ...contextoCafeteria(), prohibido: [] }), []);
+  assert.deepEqual(reglas(salidaValida(), { ...contextoCafeteria(), prohibido: [""] }), []);
+});
+
+test("terminosProhibidos resuelve oficio y ciudad normalizados y no el horario", () => {
+  assert.deepEqual(terminosProhibidos({ oficio: true, ciudad: true }, "Cafetería", "Bogotá"), [
+    "cafeteria",
+    "bogota",
+  ]);
+  assert.deepEqual(terminosProhibidos({ ciudad: true, horario: true }, "Cafetería", "Bogotá"), ["bogota"]);
+  assert.deepEqual(terminosProhibidos({ oficio: true }, "Cafetería", "Bogotá"), ["cafeteria"]);
+  assert.deepEqual(terminosProhibidos({}, "Cafetería", "Bogotá"), []);
+  assert.deepEqual(terminosProhibidos({ oficio: true }, "", "Bogotá"), [], "un término vacío no prohíbe nada");
+});
+
+test("la ciudad genérica no se prohíbe: la frase no nombró ninguna", () => {
+  assert.deepEqual(
+    terminosProhibidos({ ciudad: true }, "Barbería", "Colombia"),
+    [],
+    "«Colombia» es el relleno de ciudadDe, no una ciudad que dijera el cliente",
+  );
+  assert.deepEqual(
+    terminosProhibidos({ oficio: true, ciudad: true }, "Barbería", "colombia"),
+    ["barberia"],
+    "el oficio sí se sigue prohibiendo",
+  );
+  assert.deepEqual(
+    terminosProhibidos({ ciudad: true }, "Barbería", "Manizales"),
+    ["manizales"],
+    "una ciudad de verdad sí se prohíbe",
+  );
+});
+
+test("regla 15: con ciudad genérica, el titular puede nombrar «Colombia»", () => {
+  const contexto: ContextoValidacion = {
+    ...contextoCafeteria(),
+    prohibido: terminosProhibidos({ ciudad: true }, "cafetería", "Colombia"),
+  };
+  const salida = salidaValida({ titular: "Café tostado en la Sierra, servido en Colombia" });
+  assert.deepEqual(reglas(salida, contexto), [], "se rechazó por una ciudad que el cliente no dijo");
+});
+
+// 15 bis. El nombre propio del negocio queda exento: «Barbería El Cóndor» es un
+// nombre, no una mención del oficio.
+test("regla 15: el nombre del negocio que lleva el oficio no cuenta como oficio", () => {
+  const contexto: ContextoValidacion = {
+    ...contextoCafeteria(),
+    prohibido: ["barberia"],
+    nombre: "Barbería El Cóndor",
+  };
+  const salida = salidaValida({ titular: "Barbería El Cóndor, de martes a sábado" });
+  assert.deepEqual(reglas(salida, contexto), [], "el nombre propio no es una mención del oficio");
+});
+
+test("regla 15: con el nombre exento, un oficio fuera del nombre se sigue rechazando", () => {
+  const contexto: ContextoValidacion = {
+    ...contextoCafeteria(),
+    prohibido: ["barberia"],
+    nombre: "Barbería El Cóndor",
+  };
+  assert.deepEqual(
+    reglas(salidaValida({ titular: "Una barbería de barrio, de martes a sábado" }), contexto),
+    [15],
+    "el titular nombra el oficio por su cuenta",
+  );
+  assert.deepEqual(
+    reglas(salidaValida({ titular: "Barbería El Cóndor, una barbería de barrio" }), contexto),
+    [15],
+    "quitar el nombre no tapa la mención que queda fuera",
+  );
+});
+
+test("regla 15: un nombre que no lleva el oficio no exime la mención del oficio", () => {
+  const contexto: ContextoValidacion = {
+    ...contextoCafeteria(),
+    prohibido: ["barberia"],
+    nombre: "El Cóndor",
+  };
+  assert.deepEqual(
+    reglas(salidaValida({ titular: "El Cóndor, barbería de martes a sábado" }), contexto),
+    [15],
+  );
+});
+
+test("regla 15: la exención es del nombre entero, no de una palabra suelta", () => {
+  const contexto: ContextoValidacion = {
+    ...contextoCafeteria(),
+    prohibido: ["barberia"],
+    nombre: "Barbería El Cóndor",
+  };
+  assert.deepEqual(
+    reglas(salidaValida({ titular: "Barbería, de martes a sábado" }), contexto),
+    [15],
+    "«barbería» a secas no es «Barbería El Cóndor»",
+  );
+});
+
+test("regla 15: el nombre se reconoce sin tildes y en minúsculas", () => {
+  const contexto: ContextoValidacion = {
+    ...contextoCafeteria(),
+    prohibido: ["barberia"],
+    nombre: "barberia el condor",
+  };
+  assert.deepEqual(reglas(salidaValida({ titular: "Barbería El Cóndor, de martes a sábado" }), contexto), []);
+});
+
+test("regla 15: un titular que solo es el nombre no incumple por este motivo", () => {
+  const contexto: ContextoValidacion = {
+    ...contextoCafeteria(),
+    prohibido: ["barberia"],
+    nombre: "Barbería El Cóndor de la Sierra",
+  };
+  assert.deepEqual(reglas(salidaValida({ titular: "Barbería El Cóndor de la Sierra" }), contexto), []);
 });
 
 test("entradas hostiles no rompen la validación: siempre rechazan con motivo", () => {

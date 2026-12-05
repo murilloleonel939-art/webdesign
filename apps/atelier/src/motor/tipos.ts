@@ -200,6 +200,21 @@ export type Sugerencia = {
 export type GestoPortada = "foto-completa" | "partida" | "tipografica";
 
 /**
+ * Lo que un hueco tiene prohibido nombrar en su titular: la otra mitad del
+ * ángulo. El ángulo dice de qué habla la propuesta; esto dice de qué no, porque
+ * un tema compartido no basta: dos huecos acaban diciendo el mismo dato con las
+ * comas cambiadas.
+ */
+export type Prohibicion = {
+  /** No puede nombrar el oficio del negocio. */
+  oficio?: boolean;
+  /** No puede nombrar la ciudad. */
+  ciudad?: boolean;
+  /** No puede nombrar el horario ni la hora. */
+  horario?: boolean;
+};
+
+/**
  * Un hueco de la tanda de propuestas: la dirección y el gesto vienen impuestos
  * y el modelo no los elige, solo escribe el copy dentro de ellos. `etiqueta` es
  * lo que se le enseña al cliente para distinguir una propuesta de otra.
@@ -214,6 +229,11 @@ export type Asignacion = {
    * otros, para que las tres propuestas no digan lo mismo con otro color.
    */
   angulo: string;
+  /**
+   * El material que este hueco no puede nombrar. Es obligatorio declararlo —aunque
+   * no prohíba nada— para que ningún hueco salga sin decidir de qué no habla.
+   */
+  prohibe: Prohibicion;
 };
 
 /** Columnas de la carta: dos, o tres cuando la carta tiene seis platos o más. */

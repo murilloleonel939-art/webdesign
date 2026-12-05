@@ -4,7 +4,7 @@
 import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { aplicarSugerencia, sugerencias } from "../motor/index.ts";
-import type { Ediciones, Plan } from "../motor/tipos.ts";
+import type { DireccionId, Ediciones, Plan } from "../motor/tipos.ts";
 
 type Props = {
   plan: Plan;
@@ -19,6 +19,28 @@ type Props = {
 
 /** Lo que hay que mover el dedo para que un roce no cuente como deslizamiento. */
 const DESLIZ = 20;
+
+/**
+ * Lo que el estudio dice de la propuesta que se está viendo: qué dirección lleva,
+ * desde qué ángulo se escribió y en qué se separa de las otras dos. Cada propuesta
+ * trae una dirección distinta —la impone la asignación—, así que el panel nunca
+ * repite la misma frase: si se cambia de propuesta, cambia lo que se lee.
+ * Se habla de la marca del cliente, nunca de la mecánica de esta herramienta.
+ */
+const LECTURA: Record<DireccionId, (nombre: string) => string> = {
+  tostado: (nombre) =>
+    `Para ${nombre} el estudio eligió Tostado: papel cálido, serif de libro y la marca sostenida en la palabra. ` +
+    "Esta es la propuesta del oficio y el origen, la de cómo se hace lo que se sirve y de dónde viene; " +
+    "las otras dos miran al lugar y su gente, y al ritual y la hora.",
+  acero: (nombre) =>
+    `Para ${nombre} el estudio eligió Acero: fondo oscuro, señalética y una retícula que aguanta el pulso de la calle. ` +
+    "Esta es la propuesta del lugar y la gente que lo sostiene, la de la puerta abierta y quien está detrás; " +
+    "las otras dos miran al oficio y el origen, y al ritual y la hora.",
+  sala: (nombre) =>
+    `Para ${nombre} el estudio eligió Sala: papel claro, serif de lectura y aire alrededor de cada línea. ` +
+    "Esta es la propuesta del ritual y la hora, la de la visita contada de principio a fin; " +
+    "las otras dos miran al oficio y el origen, y al lugar y su gente.",
+};
 
 export function Chat({ plan, ediciones, onEdiciones, abierta, onHoja }: Props) {
   const [respuestas, setRespuestas] = useState<Record<string, string>>({});
@@ -58,11 +80,7 @@ export function Chat({ plan, ediciones, onEdiciones, abierta, onHoja }: Props) {
         <span className="a-chat__tirador-texto">¿Qué cambiamos?</span>
       </button>
       <p className="a-chat__dicho">«{plan.frase}»</p>
-      <p className="a-chat__estudio">
-        {plan.datos.nombre} está abierto al lado: toca el titular, la entradilla o una foto y el cambio se
-        guarda en este navegador y sale también en la publicada. Debajo quedan los cambios pendientes, cada
-        uno con su enlace para aplicarlo.
-      </p>
+      <p className="a-chat__estudio">{LECTURA[plan.direccion.id](plan.datos.nombre)}</p>
       {/* El argumento de la página, en una línea y como un mensaje más del chat.
           Solo lo dice el Director: el motor ya escribe el suyo sin presumir. */}
       {plan.origen === "director" && (

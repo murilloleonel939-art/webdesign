@@ -51,6 +51,7 @@ export {
   nombreDeArchivo,
   paletaDe,
   rgbDe,
+  terminosProhibidos,
   validarSalida,
 } from "./validacion.ts";
 export type {

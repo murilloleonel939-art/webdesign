@@ -42,7 +42,8 @@ function entradaCafeteria(): EntradaNegocio {
 }
 
 const TITULARES: Record<DireccionId, string> = {
-  tostado: "Café tostado en la Sierra, servido en Barranquilla",
+  // El hueco de tostado tiene prohibida la ciudad: aquí no puede nombrarla.
+  tostado: "Café tostado en la Sierra, molido cuando lo pides",
   acero: "El molino se ve desde la barra del Café Matamba",
   sala: "Catorce mesas, un tueste propio y la puerta abierta",
 };
@@ -75,6 +76,8 @@ function hueco(material: string): Asignacion | null {
     gesto: coincidencia[2] as Asignacion["gesto"],
     etiqueta: `hueco ${direccion}`,
     angulo: "",
+    // El hueco que se lee del material no trae vetos: estas pruebas miran el paralelismo.
+    prohibe: {},
   };
 }
 
@@ -285,8 +288,86 @@ test("sin ángulo en la asignación no se inventa la línea del hueco", () => {
     gesto: "partida",
     etiqueta: "hueco sin ángulo",
     angulo: "",
+    prohibe: {},
   });
   assert.equal(material.includes("ÁNGULO DE ESTE HUECO"), false, "se pinta un ángulo vacío");
+});
+
+test("cada hueco declara lo que prohíbe nombrar en su titular", () => {
+  assert.deepEqual(
+    ASIGNACIONES.map((asignacion) => asignacion.prohibe),
+    [{ ciudad: true, horario: true }, { oficio: true }, { oficio: true, ciudad: true }],
+    "los tres huecos no declaran la prohibición que les toca",
+  );
+});
+
+test("el material de cada hueco lleva su prohibición y no la de los otros", () => {
+  const materiales = ASIGNACIONES.map((asignacion) => construirMaterial(entradaCafeteria(), asignacion));
+  const [tostado, acero, sala] = materiales as [string, string, string];
+
+  for (const [indice, material] of materiales.entries()) {
+    assert.ok(
+      material.includes("PROHIBIDO EN EL TITULAR DE ESTE HUECO"),
+      `el material del hueco ${indice + 1} no prohíbe nada: el ángulo es un tema y no basta`,
+    );
+    assert.ok(
+      material.includes("No es una sugerencia"),
+      `el material del hueco ${indice + 1} lo pide como consejo y no como prohibición`,
+    );
+  }
+
+  // Hueco 1 (el oficio y el origen): ni la ciudad ni el horario.
+  assert.ok(tostado.includes("no nombres la ciudad «Barranquilla»"), "el hueco 1 no prohíbe la ciudad");
+  assert.ok(tostado.includes("no nombres el horario"), "el hueco 1 no prohíbe el horario");
+  assert.equal(tostado.includes("no nombres el oficio"), false, "el hueco 1 se prohíbe a sí mismo el oficio");
+
+  // Hueco 2 (el lugar y la gente): el oficio, y nada más.
+  assert.ok(acero.includes("no nombres el oficio «cafetería»"), "el hueco 2 no prohíbe el oficio");
+  assert.equal(acero.includes("no nombres la ciudad"), false, "el hueco 2 es el del lugar y prohíbe la ciudad");
+  assert.equal(acero.includes("no nombres el horario"), false, "el hueco 2 prohíbe un horario que no le toca");
+
+  // Hueco 3 (el ritual y la hora): ni el oficio ni la ciudad; la hora, sí puede.
+  assert.ok(sala.includes("no nombres el oficio «cafetería»"), "el hueco 3 no prohíbe el oficio");
+  assert.ok(sala.includes("no nombres la ciudad «Barranquilla»"), "el hueco 3 no prohíbe la ciudad");
+  assert.equal(sala.includes("no nombres el horario"), false, "el hueco 3 es el de la hora y prohíbe el horario");
+});
+
+test("un titular que nombra el oficio prohibido gasta el reintento y cae al motor", async () => {
+  let llamadas = 0;
+  const transporte: TransporteDirector = {
+    completo: () => {
+      llamadas += 1;
+      // El hueco 2 tiene prohibido el oficio y el modelo insiste en nombrarlo.
+      return Promise.resolve(
+        JSON.stringify({
+          ...salidaContraria("acero"),
+          titular: "El molino que muelen en toda cafetería del barrio",
+        }),
+      );
+    },
+  };
+
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria(), ASIGNACIONES[1] as Asignacion);
+
+  assert.equal(llamadas, 2, "la prohibición del hueco no entra por el reintento que ya existe");
+  assert.equal(resultado.origen, "motor", "un titular prohibido dos veces no llega al plan");
+  assert.deepEqual(
+    resultado.incumplimientos.map((fallo) => fallo.regla),
+    [15],
+    "el incumplimiento que se le devuelve al modelo no es la regla del hueco",
+  );
+});
+
+test("un titular limpio del mismo hueco sí sale del Director", async () => {
+  const transporte: TransporteDirector = {
+    completo: () => Promise.resolve(JSON.stringify(salidaContraria("acero"))),
+  };
+
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria(), ASIGNACIONES[1] as Asignacion);
+
+  assert.equal(resultado.origen, "director", "el titular limpio se rechaza por la prohibición del hueco");
+  assert.equal(resultado.llamadas, 1, "un titular limpio no gasta reintento");
+  assert.equal(resultado.plan.copy.titular, TITULARES.acero);
 });
 
 test("un hueco que falla se reintenta una vez antes de caer al motor", async () => {
@@ -319,7 +400,13 @@ test("un transporte que revienta al llamarlo también se intenta dos veces por h
     },
   };
   const propuestas = await crearPropuestas(entradaCafeteria(), roto, [
-    ASIGNACIONES[0] ?? { direccion: "tostado", gesto: "tipografica", etiqueta: "uno", angulo: "el oficio y el origen" },
+    ASIGNACIONES[0] ?? {
+      direccion: "tostado",
+      gesto: "tipografica",
+      etiqueta: "uno",
+      angulo: "el oficio y el origen",
+      prohibe: { ciudad: true, horario: true },
+    },
   ]);
 
   assert.equal(llamadas, 2, "el hueco no se reintenta antes de caer al motor");
@@ -347,6 +434,7 @@ test("un oficio sin banco no se queda con una portada a sangre vacía", () => {
       gesto: "foto-completa",
       etiqueta: "sala",
       angulo: "el ritual y la hora",
+      prohibe: { oficio: true, ciudad: true },
     },
   ]);
   return tanda.then(([propuesta]) => {
@@ -363,6 +451,7 @@ test("imponerAsignacion no muta el plan que recibe", () => {
     gesto: "tipografica",
     etiqueta: "tostado",
     angulo: "el oficio y el origen",
+    prohibe: { ciudad: true, horario: true },
   }]).then(([primera]) => {
     assert.ok(primera !== undefined);
     const base = primera.plan;
@@ -372,6 +461,7 @@ test("imponerAsignacion no muta el plan que recibe", () => {
       gesto: "partida",
       etiqueta: "otra",
       angulo: "el lugar y la gente",
+      prohibe: { oficio: true },
     });
     assert.equal(JSON.stringify(base), antes, "el plan de entrada queda intacto");
     assert.equal(impuesto.direccion.id, "sala");

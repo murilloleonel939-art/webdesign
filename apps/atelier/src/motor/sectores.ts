@@ -126,14 +126,26 @@ const CIUDADES: Record<string, string> = {
   "san andres": "San Andrés",
 };
 
+/**
+ * La ciudad que se usa cuando la frase no nombra ninguna: el país, que no es una
+ * ciudad. Sirve para que el nombre deducido («Barbería en Colombia») y el mapa
+ * tengan algo, pero no es un dato que el cliente haya dicho.
+ */
+export const CIUDAD_SIN_NOMBRAR = "Colombia";
+
+/** ¿Es el relleno de `ciudadDe` y no una ciudad que la frase nombrara? */
+export function esCiudadGenerica(ciudad: string): boolean {
+  return normalizar(ciudad) === normalizar(CIUDAD_SIN_NOMBRAR);
+}
+
 /** Ciudad colombiana nombrada en la frase; «Colombia» si no nombra ninguna. */
 export function ciudadDe(frase: string): string {
   const texto = normalizar(frase);
   const nombres = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
   for (const nombre of nombres) {
     if (contiene(texto, nombre)) {
-      return CIUDADES[nombre] ?? "Colombia";
+      return CIUDADES[nombre] ?? CIUDAD_SIN_NOMBRAR;
     }
   }
-  return "Colombia";
+  return CIUDAD_SIN_NOMBRAR;
 }

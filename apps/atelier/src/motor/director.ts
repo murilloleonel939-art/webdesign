@@ -13,14 +13,15 @@ import {
 } from "./fotos.ts";
 import { IDENTIDAD } from "./identidad.ts";
 import { anclaDe, crearPlan, imponerAsignacion, ORDEN_ANATOMIA } from "./plan.ts";
-import { ciudadDe, detectarSector, oficioDeFrase } from "./sectores.ts";
-import { validarSalida } from "./validacion.ts";
+import { ciudadDe, detectarSector, esCiudadGenerica, oficioDeFrase } from "./sectores.ts";
+import { terminosProhibidos, validarSalida } from "./validacion.ts";
 import type { ContextoValidacion, Incumplimiento } from "./validacion.ts";
 import type {
   Asignacion,
   EntradaNegocio,
   OrigenPlan,
   Plan,
+  Prohibicion,
   SalidaDirector,
   TransporteDirector,
   UsoFoto,
@@ -203,6 +204,14 @@ export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignaci
         "Escribe desde este ángulo y desde ninguno más: no te apoyes en un dato que no sea el de este ángulo, y no escribas la propuesta que escribiría otro hueco.",
       );
     }
+    // El ángulo es un tema y un tema compartido no separa nada: medido en producción,
+    // dos huecos titulaban lo mismo con las comas cambiadas. Esto es la prohibición
+    // explícita del material que este hueco no puede nombrar en su titular.
+    const vetos = lineasDeProhibicion(asignacion.prohibe, oficio, ciudad);
+    if (vetos.length > 0) {
+      lineas.push("");
+      lineas.push(...vetos);
+    }
     lineas.push("");
     // El gesto tipográfico es el único que se contradice con una foto de portada.
     // Sin esta orden el modelo obedece el gesto y, aun así, elige portada: la
@@ -220,6 +229,30 @@ export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignaci
   }
 
   return lineas.join("\n");
+}
+
+/**
+ * La prohibición del hueco, escrita como prohibición: «no nombres» y la
+ * consecuencia si la incumple. Un «conviene no hablar de» es un consejo y el
+ * modelo lo ignora; esto es material del encargo, y la regla 15 lo comprueba.
+ *
+ * La ciudad solo entra si la frase nombró una: con el relleno «Colombia» no hay
+ * nada que prohibir y la línea sobra (el modelo acabaría evitando una palabra
+ * que el cliente nunca dijo).
+ */
+function lineasDeProhibicion(prohibe: Prohibicion, oficio: string, ciudad: string): string[] {
+  const vetos: string[] = [];
+  if (prohibe.ciudad === true && !esCiudadGenerica(ciudad)) {
+    vetos.push(`- no nombres la ciudad «${ciudad}»`);
+  }
+  if (prohibe.horario === true) vetos.push("- no nombres el horario");
+  if (prohibe.oficio === true) vetos.push(`- no nombres el oficio «${oficio}»`);
+  if (vetos.length === 0) return [];
+  return [
+    "PROHIBIDO EN EL TITULAR DE ESTE HUECO",
+    ...vetos,
+    "No es una sugerencia: si el titular nombra algo de esta lista, la propuesta se rechaza.",
+  ];
 }
 
 /** Primer objeto JSON del texto, aguantando cercas de markdown y charla alrededor. */
@@ -349,6 +382,15 @@ export function crearDirector(
       const contexto: ContextoValidacion = {
         sector: base.sector,
         platos: platosDe(base.carta).length,
+        // La regla 15 se juzga con los términos del hueco resueltos desde la
+        // entrada: el oficio y la ciudad que se pintan en esta página.
+        prohibido:
+          asignacion === undefined
+            ? []
+            : terminosProhibidos(asignacion.prohibe, base.oficio, base.datos.ciudad),
+        // El nombre propio queda exento: la regla 15 mira lo que el titular dice
+        // por su cuenta, no cómo se llama el negocio.
+        nombre: base.datos.nombre,
         // Con hueco asignado la dirección no se negocia: la pone la tanda y el
         // modelo solo escribe dentro de ella.
         ...(asignacion === undefined

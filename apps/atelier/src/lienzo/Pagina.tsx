@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import type { Candidatas, Foto, Medio, Plan } from "../motor/tipos.ts";
 import { fotoPorUso } from "../motor/fotos.ts";
 import { formatearPrecio } from "../motor/carta.ts";
+import { normalizar } from "../motor/sectores.ts";
 import { Editable, PopoverMedio } from "./Editable.tsx";
 import { IconoFlecha, IconoTelefono, IconoWhatsApp } from "./iconos.tsx";
 
@@ -158,11 +159,26 @@ function primerTramo(plan: Plan): string {
 }
 
 /**
+ * ¿El nombre del negocio ya dice la ciudad? Así la cabecera no la repite:
+ * «Barbería en Manizales» no necesita «· Manizales» detrás. Se compara sin
+ * acentos ni mayúsculas y por palabra completa: «Cali» no está dentro de
+ * «Calidad» y «Bogotá» sí está en «Bogota Barber Shop».
+ */
+function nombreDiceCiudad(nombre: string, ciudad: string): boolean {
+  const buscada = normalizar(ciudad);
+  if (buscada === "") return false;
+  const escapada = buscada.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z0-9])${escapada}([^a-z0-9]|$)`, "u").test(normalizar(nombre));
+}
+
+/**
  * Los datos comprobables, en una sola línea de la cabecera y en la tipografía de
  * texto. El teléfono no se repite: ya vive en el botón de WhatsApp y en la llamada.
  */
 function DatosCabecera({ plan }: { plan: Plan }) {
-  const piezas = [plan.datos.ciudad, plan.datos.direccion, primerTramo(plan)].filter(
+  // La ciudad que el nombre ya dice no se repite debajo del nombre.
+  const ciudad = nombreDiceCiudad(plan.datos.nombre, plan.datos.ciudad) ? "" : plan.datos.ciudad;
+  const piezas = [ciudad, plan.datos.direccion, primerTramo(plan)].filter(
     (pieza) => pieza !== "",
   );
   if (piezas.length === 0) return null;
