@@ -37,56 +37,88 @@ function scriptEdiciones(id: string): string {
 (function () {
   var CLAVE = ${idSeguro(`atelier:ediciones:${id}`)};
   var crudo = null;
-  try { crudo = window.localStorage.getItem(CLAVE); } catch (error) { return; }
+  try { crudo = window.localStorage.getItem(CLAVE); } catch (e) { return; }
   if (!crudo) return;
   var ediciones = null;
-  try { ediciones = JSON.parse(crudo); } catch (error) { return; }
+  try { ediciones = JSON.parse(crudo); } catch (e) { return; }
   if (!ediciones || typeof ediciones !== "object") return;
 
-  var parches = ediciones.parches || {};
-  document.querySelectorAll("[data-ed]").forEach(function (nodo) {
-    var campo = nodo.getAttribute("data-ed");
-    if (!campo || !Object.prototype.hasOwnProperty.call(parches, campo)) return;
-    if (typeof parches[campo] === "string") nodo.textContent = parches[campo];
-  });
-
-  var medios = ediciones.medios || {};
-  document.querySelectorAll("[data-ed-medio]").forEach(function (nodo) {
-    var uso = nodo.getAttribute("data-ed-medio");
-    if (!uso || !Object.prototype.hasOwnProperty.call(medios, uso)) return;
-    var medio = medios[uso];
-    if (medio === null) { nodo.remove(); return; }
-    if (!medio || typeof medio.src !== "string") return;
-    var video = nodo.querySelector("video");
-    var imagen = nodo.querySelector("img");
-    if (medio.tipo === "video") {
-      var reproductor = video || document.createElement("video");
-      reproductor.autoplay = true;
-      reproductor.muted = true;
-      reproductor.loop = true;
-      reproductor.playsInline = true;
-      reproductor.setAttribute("src", medio.src);
-      if (medio.poster) reproductor.setAttribute("poster", medio.poster);
-      if (!video && imagen) imagen.replaceWith(reproductor);
-      else if (!video) nodo.appendChild(reproductor);
-    } else if (imagen) {
-      imagen.setAttribute("src", medio.src);
-    }
-  });
-
-  var retiradas = Array.isArray(ediciones.retiradas) ? ediciones.retiradas : [];
-  retiradas.forEach(function (seccion) {
-    if (typeof seccion !== "string") return;
-    document.querySelectorAll('[data-seccion="' + seccion + '"]').forEach(function (nodo) {
-      nodo.remove();
-    });
-  });
-
-  if (typeof ediciones.columnas === "number" && ediciones.columnas > 0) {
-    document.querySelectorAll("[data-reticula]").forEach(function (nodo) {
-      nodo.style.setProperty("--columnas", String(ediciones.columnas));
-    });
+  /* Comprueba que una URL sea segura antes de ponerla en src/poster/href. */
+  function urlSegura(src) {
+    if (typeof src !== "string" || src === "") return false;
+    if (src.startsWith("/fotos/")) return /^\\/fotos\\/[a-z0-9][a-z0-9.-]*$/i.test(src);
+    if (/^data:(image|video)\\//i.test(src)) return /^data:(image|video)\\/[a-z0-9+/-]+;base64,[a-z0-9+/=]+$/i.test(src);
+    try { var u = new URL(src); return u.protocol === "https:" || u.protocol === "http:"; } catch (e) { return false; }
   }
+
+  /* alt sin controles, ≤ 160 caracteres. */
+  function altDe(medio) {
+    if (!medio || typeof medio.alt !== "string") return "";
+    return medio.alt.replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 160);
+  }
+
+  try {
+    var parches = ediciones.parches || {};
+    document.querySelectorAll("[data-ed]").forEach(function (nodo) {
+      try {
+        var campo = nodo.getAttribute("data-ed");
+        if (!campo || !Object.prototype.hasOwnProperty.call(parches, campo)) return;
+        if (typeof parches[campo] === "string") nodo.textContent = parches[campo];
+      } catch (e) {}
+    });
+  } catch (e) {}
+
+  try {
+    var medios = ediciones.medios || {};
+    document.querySelectorAll("[data-ed-medio]").forEach(function (nodo) {
+      try {
+        var uso = nodo.getAttribute("data-ed-medio");
+        if (!uso || !Object.prototype.hasOwnProperty.call(medios, uso)) return;
+        var medio = medios[uso];
+        if (medio === null) { nodo.remove(); return; }
+        if (!medio || typeof medio.src !== "string") return;
+        if (!urlSegura(medio.src)) return;
+        var alt = altDe(medio);
+        var video = nodo.querySelector("video");
+        var imagen = nodo.querySelector("img");
+        if (medio.tipo === "video") {
+          var reproductor = video || document.createElement("video");
+          reproductor.autoplay = true;
+          reproductor.muted = true;
+          reproductor.loop = true;
+          reproductor.playsInline = true;
+          reproductor.setAttribute("src", medio.src);
+          reproductor.setAttribute("aria-label", alt);
+          if (medio.poster && urlSegura(medio.poster)) reproductor.setAttribute("poster", medio.poster);
+          if (!video && imagen) imagen.replaceWith(reproductor);
+          else if (!video) nodo.appendChild(reproductor);
+        } else if (imagen) {
+          imagen.setAttribute("src", medio.src);
+          imagen.setAttribute("alt", alt);
+        }
+      } catch (e) {}
+    });
+  } catch (e) {}
+
+  try {
+    var retiradas = Array.isArray(ediciones.retiradas) ? ediciones.retiradas : [];
+    retiradas.forEach(function (seccion) {
+      try {
+        if (typeof seccion !== "string" || !/^[a-z][a-z0-9-]*$/.test(seccion)) return;
+        document.querySelectorAll("[data-seccion]").forEach(function (nodo) {
+          try { if (nodo.getAttribute("data-seccion") === seccion) nodo.remove(); } catch (e) {}
+        });
+      } catch (e) {}
+    });
+  } catch (e) {}
+
+  try {
+    if (typeof ediciones.columnas === "number" && ediciones.columnas > 0) {
+      document.querySelectorAll("[data-reticula]").forEach(function (nodo) {
+        try { nodo.style.setProperty("--columnas", String(ediciones.columnas)); } catch (e) {}
+      });
+    }
+  } catch (e) {}
 })();
 </script>`;
 }

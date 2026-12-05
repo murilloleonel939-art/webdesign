@@ -1,0 +1,434 @@
+// Validación de la salida del Director: las reglas 1–13 de docs/DIRECTOR.md.
+// Funciones puras, sin DOM y sin red. El contraste WCAG y el matiz HSL se calculan a mano:
+// una página ilegible o morada no es una decisión, es un error que el motor no ejecuta.
+import { DIRECCIONES, direccionPara } from "./direcciones.ts";
+import { tieneBanco } from "./fotos.ts";
+import { ORDEN_ANATOMIA } from "./plan.ts";
+import { normalizar } from "./sectores.ts";
+import type {
+  DireccionId,
+  Foto,
+  GestoPortada,
+  Paleta,
+  SalidaDirector,
+  SeccionId,
+  SectorId,
+} from "./tipos.ts";
+
+/** Tolerancia para los umbrales flotantes (7.0 y 3.2 se comparan «tal cual»). */
+const EPS = 1e-6;
+
+const DIRECCIONES_VALIDAS: DireccionId[] = ["tostado", "acero", "sala"];
+const GESTOS: GestoPortada[] = ["foto-completa", "partida", "tipografica"];
+
+/** Palabras prohibidas (reglas 6–8 y 12), ya normalizadas como el texto que se compara. */
+const PROHIBIDAS: string[] = [
+  "moderno",
+  "moderna",
+  "innovador",
+  "innovadora",
+  "soluciones integrales",
+  "de confianza",
+  "pasion",
+  "excelencia",
+  "lider",
+  "tu mejor opcion",
+  "descubre",
+  "sumergete",
+  "revolucionario",
+  "unico en su clase",
+  "calidad garantizada",
+  "impactante",
+];
+
+/** La defensa es una línea de argumento: además de lo anterior, no puede ser un folleto. */
+const PROHIBIDAS_DEFENSA: string[] = [...PROHIBIDAS, "profesional"];
+
+/** Marcadores de relleno (regla 13). `{{` y `[` se buscan literales en el texto crudo. */
+const MARCADORES: string[] = ["lorem", "tu texto", "texto aqui", "xxx", "{{", "["];
+
+export type ContextoValidacion = {
+  sector: SectorId;
+  fotos: Foto[];
+};
+
+export type Incumplimiento = {
+  /** 1–13 son las reglas del doc; 0 es «la respuesta no es un objeto JSON». */
+  regla: number;
+  campo: string;
+  motivo: string;
+};
+
+export type ResultadoValidacion = {
+  valido: boolean;
+  incumplimientos: Incumplimiento[];
+  /** La salida normalizada (colores en mayúsculas, secciones en orden de anatomía). */
+  salida: SalidaDirector | null;
+};
+
+function esObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === "object" && valor !== null && !Array.isArray(valor);
+}
+
+/** `#RRGGBB` → [r, g, b] en 0..255. Cualquier otra cosa, null. */
+export function rgbDe(color: string): [number, number, number] | null {
+  if (!/^#[0-9a-fA-F]{6}$/.test(color)) return null;
+  const valor = Number.parseInt(color.slice(1), 16);
+  return [(valor >> 16) & 255, (valor >> 8) & 255, valor & 255];
+}
+
+/** Luminancia relativa WCAG 2.x de un `#RRGGBB`. */
+export function luminancia(color: string): number {
+  const rgb = rgbDe(color);
+  if (rgb === null) return 0;
+  const lineal = (canal: number): number => {
+    const s = canal / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const [r, g, b] = rgb;
+  return 0.2126 * lineal(r) + 0.7152 * lineal(g) + 0.0722 * lineal(b);
+}
+
+/** Razón de contraste WCAG entre dos colores: (L claro + 0.05) / (L oscuro + 0.05). */
+export function contraste(a: string, b: string): number {
+  const la = luminancia(a);
+  const lb = luminancia(b);
+  const claro = Math.max(la, lb);
+  const oscuro = Math.min(la, lb);
+  return (claro + 0.05) / (oscuro + 0.05);
+}
+
+/** Matiz, saturación y luminosidad HSL de un `#RRGGBB`, calculados a mano. */
+export function matizHsl(color: string): { h: number; s: number; l: number } {
+  const rgb = rgbDe(color);
+  if (rgb === null) return { h: 0, s: 0, l: 0 };
+  const [r0, g0, b0] = rgb;
+  const r = r0 / 255;
+  const g = g0 / 255;
+  const b = b0 / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const delta = max - min;
+  if (delta === 0 || l === 0 || l === 1) return { h: 0, s: 0, l };
+  const s = delta / (1 - Math.abs(2 * l - 1));
+  let h: number;
+  if (max === r) {
+    h = 60 * (((g - b) / delta) % 6);
+  } else if (max === g) {
+    h = 60 * ((b - r) / delta + 2);
+  } else {
+    h = 60 * ((r - g) / delta + 4);
+  }
+  if (h < 0) h += 360;
+  return { h, s, l };
+}
+
+/** Distancia RGB euclídea: dos colores a menos de 24 no se distinguen. */
+export function distanciaRgb(a: string, b: string): number {
+  const uno = rgbDe(a);
+  const otro = rgbDe(b);
+  if (uno === null || otro === null) return 0;
+  const [r1, g1, b1] = uno;
+  const [r2, g2, b2] = otro;
+  return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
+}
+
+function contieneProhibida(texto: string, lista: string[]): string | null {
+  const limpio = normalizar(texto);
+  for (const palabra of lista) {
+    if (new RegExp(`(^|[^a-z0-9])${palabra}([^a-z0-9]|$)`, "u").test(limpio)) return palabra;
+  }
+  return null;
+}
+
+function contieneMarcador(texto: string): string | null {
+  const limpio = normalizar(texto);
+  for (const marca of MARCADORES) {
+    if (limpio.includes(marca)) return marca;
+  }
+  return null;
+}
+
+/** Nombre de archivo de una foto del plan («/fotos/hero-01.jpg» → «hero-01.jpg»). */
+export function nombreDeArchivo(src: string): string {
+  const partes = src.split("/");
+  return partes[partes.length - 1] ?? "";
+}
+
+/** Cuenta caracteres como los cuenta un lector, no bytes. */
+function largo(texto: string): number {
+  return [...texto].length;
+}
+
+/**
+ * Valida una salida del Director contra las reglas del doc. Devuelve todos los
+ * incumplimientos, no el primero: el reintento se pide con la lista entera.
+ */
+export function validarSalida(crudo: unknown, contexto: ContextoValidacion): ResultadoValidacion {
+  const incumplimientos: Incumplimiento[] = [];
+  const malo = (regla: number, campo: string, motivo: string): void => {
+    incumplimientos.push({ regla, campo, motivo });
+  };
+
+  if (!esObjeto(crudo)) {
+    malo(0, "salida", "la respuesta no es un objeto JSON");
+    return { valido: false, incumplimientos, salida: null };
+  }
+
+  // 1. La dirección la impone el oficio; cambiarla exige excepción escrita.
+  const impuesta = direccionPara(contexto.sector);
+  const direccionCruda = crudo.direccion;
+  let direccion: DireccionId | null = null;
+  if (DIRECCIONES_VALIDAS.includes(direccionCruda as DireccionId)) {
+    direccion = direccionCruda as DireccionId;
+  } else {
+    malo(1, "direccion", `«${String(direccionCruda)}» no es una dirección: tostado, acero o sala`);
+  }
+  const excepcionCruda = crudo.excepcion;
+  let excepcion: string | null =
+    typeof excepcionCruda === "string" && excepcionCruda.trim() !== "" ? excepcionCruda.trim() : null;
+  if (direccion !== null && direccion !== impuesta.id) {
+    if (excepcion === null) {
+      malo(1, "excepcion", `el oficio impone «${impuesta.id}»: cambia la dirección solo con excepcion escrita`);
+    } else if (largo(excepcion) < 20 || largo(excepcion) > 120) {
+      malo(1, "excepcion", `excepcion debe tener 20–120 caracteres (tiene ${largo(excepcion)})`);
+    } else if (contexto.sector !== "negocio-local") {
+      malo(1, "excepcion", "solo el oficio negocio-local puede cambiar la dirección de la tabla");
+    }
+  }
+
+  // 2. Los tres colores, `#RRGGBB`, normalizados a mayúsculas.
+  const paletaCruda = crudo.paleta;
+  let papel: string | null = null;
+  let tinta: string | null = null;
+  let acento: string | null = null;
+  if (!esObjeto(paletaCruda)) {
+    malo(2, "paleta", "falta la paleta con papel, tinta y acento");
+  } else {
+    for (const clave of ["papel", "tinta", "acento"] as const) {
+      const valor = paletaCruda[clave];
+      if (typeof valor !== "string" || rgbDe(valor) === null) {
+        malo(2, `paleta.${clave}`, `«${String(valor)}» no es un color #RRGGBB`);
+        continue;
+      }
+      const color = valor.toUpperCase();
+      if (clave === "papel") papel = color;
+      if (clave === "tinta") tinta = color;
+      if (clave === "acento") acento = color;
+    }
+  }
+
+  // 3. Papel y tinta se leen: AAA, contraste ≥ 7.0.
+  if (papel !== null && tinta !== null) {
+    const razon = contraste(papel, tinta);
+    if (razon < 7 - EPS) {
+      malo(3, "paleta", `papel↔tinta da ${razon.toFixed(2)}:1 y hacen falta 7.0:1`);
+    }
+  }
+
+  // 4. El acento se ve sobre el papel y no se confunde con ninguno de los dos.
+  if (papel !== null && tinta !== null && acento !== null) {
+    const razon = contraste(acento, papel);
+    if (razon < 3.2 - EPS) {
+      malo(4, "paleta.acento", `acento↔papel da ${razon.toFixed(2)}:1 y hacen falta 3.2:1`);
+    }
+    if (distanciaRgb(acento, papel) <= 24) {
+      malo(4, "paleta.acento", "el acento es indistinguible del papel");
+    }
+    if (distanciaRgb(acento, tinta) <= 24) {
+      malo(4, "paleta.acento", "el acento es indistinguible de la tinta");
+    }
+  }
+
+  // 5. Nada de morado: se prohíbe por rango de color, no por palabra.
+  if (acento !== null) {
+    const { h, s } = matizHsl(acento);
+    if (s >= 0.35 && h >= 250 && h <= 320) {
+      malo(5, "paleta.acento", `acento con matiz ${h.toFixed(1)}° en 250–320° y saturación ${s.toFixed(2)}: es el morado prohibido`);
+    }
+  }
+
+  // 6. Titular.
+  const titularCrudo = crudo.titular;
+  let titular: string | null = null;
+  if (typeof titularCrudo !== "string" || titularCrudo.trim() === "") {
+    malo(6, "titular", "falta el titular");
+  } else {
+    const texto = titularCrudo.trim();
+    if (largo(texto) < 24 || largo(texto) > 68) {
+      malo(6, "titular", `titular de ${largo(texto)} caracteres: hacen falta 24–68`);
+    }
+    if (texto.endsWith(".")) malo(6, "titular", "el titular no termina en punto");
+    const prohibida = contieneProhibida(texto, PROHIBIDAS);
+    if (prohibida !== null) malo(6, "titular", `titular con «${prohibida}»`);
+    titular = texto;
+  }
+
+  // 7. Entradilla.
+  const entradillaCruda = crudo.entradilla;
+  let entradilla: string | null = null;
+  if (typeof entradillaCruda !== "string" || entradillaCruda.trim() === "") {
+    malo(7, "entradilla", "falta la entradilla");
+  } else {
+    const texto = entradillaCruda.trim();
+    if (largo(texto) < 40 || largo(texto) > 140) {
+      malo(7, "entradilla", `entradilla de ${largo(texto)} caracteres: hacen falta 40–140`);
+    }
+    const prohibida = contieneProhibida(texto, PROHIBIDAS);
+    if (prohibida !== null) malo(7, "entradilla", `entradilla con «${prohibida}»`);
+    entradilla = texto;
+  }
+
+  // 8. Párrafos: de uno a tres, cada uno 80–260.
+  const parrafosCrudos = crudo.parrafos;
+  let parrafos: string[] | null = null;
+  if (!Array.isArray(parrafosCrudos) || parrafosCrudos.length < 1 || parrafosCrudos.length > 3) {
+    const cuantos = Array.isArray(parrafosCrudos) ? parrafosCrudos.length : "ninguno";
+    malo(8, "parrafos", `parrafos debe traer 1–3 párrafos (trae ${cuantos})`);
+  } else {
+    const validos: string[] = [];
+    for (const [indice, parrafoCrudo] of parrafosCrudos.entries()) {
+      if (typeof parrafoCrudo !== "string") {
+        malo(8, `parrafos[${indice}]`, "el párrafo no es texto");
+        continue;
+      }
+      const texto = parrafoCrudo.trim();
+      if (largo(texto) < 80 || largo(texto) > 260) {
+        malo(8, `parrafos[${indice}]`, `párrafo de ${largo(texto)} caracteres: hacen falta 80–260`);
+      }
+      const prohibida = contieneProhibida(texto, PROHIBIDAS);
+      if (prohibida !== null) malo(8, `parrafos[${indice}]`, `párrafo con «${prohibida}»`);
+      validos.push(texto);
+    }
+    parrafos = validos;
+  }
+
+  // 9. Gesto de portada.
+  const gestoCrudo = crudo.gesto;
+  let gesto: GestoPortada | null = null;
+  if (GESTOS.includes(gestoCrudo as GestoPortada)) {
+    gesto = gestoCrudo as GestoPortada;
+  } else {
+    malo(9, "gesto", `«${String(gestoCrudo)}» no es un gesto: foto-completa, partida o tipografica`);
+  }
+
+  // 10. Con banco, `fotoPortada` es obligatoria y real; sin banco, se prohíbe y el gesto
+  //     `foto-completa` no existe. Un oficio sin foto no produce una salida inválida por
+  //     algo que no depende de él.
+  const fotoCruda = crudo.fotoPortada;
+  const disponibles = contexto.fotos.map((foto) => nombreDeArchivo(foto.src));
+  const conBanco = tieneBanco(contexto.sector);
+  let fotoPortada: string | null = null;
+  if (conBanco) {
+    if (typeof fotoCruda !== "string" || !disponibles.includes(fotoCruda)) {
+      malo(10, "fotoPortada", `«${String(fotoCruda)}» no está entre las fotos disponibles: ${disponibles.join(", ")}`);
+    } else {
+      fotoPortada = fotoCruda;
+    }
+  } else if (typeof fotoCruda === "string" && fotoCruda.trim() !== "") {
+    malo(10, "fotoPortada", `«${fotoCruda}»: este oficio no tiene banco de fotos, así que no lleva foto de portada`);
+  } else {
+    // Sin banco y sin foto: el contrato sigue diciendo "sin foto", que es la cadena vacía.
+    fotoPortada = "";
+  }
+
+  // El gesto de portada sin foto: `foto-completa` no tiene qué enseñar (regla 10).
+  if (!conBanco && gesto === "foto-completa") {
+    malo(
+      10,
+      "gesto",
+      "foto-completa pide una foto real y este oficio no tiene banco: quedan partida y tipografica",
+    );
+  }
+
+  // 11. Secciones: subconjunto de la anatomía, sin duplicados, 4–8; el orden lo pone el motor.
+  const seccionesCrudas = crudo.secciones;
+  let secciones: SeccionId[] | null = null;
+  if (!Array.isArray(seccionesCrudas)) {
+    malo(11, "secciones", "secciones debe ser una lista");
+  } else {
+    const pedidas = seccionesCrudas.filter((id): id is SeccionId =>
+      typeof id === "string" && ORDEN_ANATOMIA.includes(id as SeccionId),
+    );
+    for (const id of seccionesCrudas) {
+      if (typeof id !== "string" || !ORDEN_ANATOMIA.includes(id as SeccionId)) {
+        malo(11, "secciones", `«${String(id)}» no está en la anatomía: ${ORDEN_ANATOMIA.join(", ")}`);
+      }
+    }
+    if (new Set(pedidas).size !== pedidas.length) {
+      malo(11, "secciones", "secciones repite alguna sección");
+    }
+    if (pedidas.length < 4 || pedidas.length > 8) {
+      malo(11, "secciones", `secciones trae ${pedidas.length}: hacen falta entre 4 y 8`);
+    }
+    secciones = ORDEN_ANATOMIA.filter((id) => pedidas.includes(id));
+  }
+
+  // 12. Defensa: una línea de argumento, no un folleto.
+  const defensaCruda = crudo.defensa;
+  let defensa: string | null = null;
+  if (typeof defensaCruda !== "string" || defensaCruda.trim() === "") {
+    malo(12, "defensa", "falta la defensa");
+  } else {
+    const texto = defensaCruda.trim();
+    if (largo(texto) < 20 || largo(texto) > 140) {
+      malo(12, "defensa", `defensa de ${largo(texto)} caracteres: hacen falta 20–140`);
+    }
+    const prohibida = contieneProhibida(texto, PROHIBIDAS_DEFENSA);
+    if (prohibida !== null) malo(12, "defensa", `defensa con «${prohibida}»`);
+    defensa = texto;
+  }
+
+  // 13. Nada de marcadores de relleno, en ningún texto.
+  const textos: [string, string][] = [];
+  if (titular !== null) textos.push(["titular", titular]);
+  if (entradilla !== null) textos.push(["entradilla", entradilla]);
+  for (const [indice, parrafo] of (parrafos ?? []).entries()) textos.push([`parrafos[${indice}]`, parrafo]);
+  if (defensa !== null) textos.push(["defensa", defensa]);
+  for (const [campo, texto] of textos) {
+    const marca = contieneMarcador(texto);
+    if (marca !== null) malo(13, campo, `«${campo}» lleva el marcador de relleno «${marca}»`);
+  }
+
+  // Cada dato que falta ya dejó su incumplimiento: si la lista está vacía, están todos.
+  if (
+    incumplimientos.length > 0 ||
+    direccion === null ||
+    papel === null ||
+    tinta === null ||
+    acento === null ||
+    titular === null ||
+    entradilla === null ||
+    parrafos === null ||
+    gesto === null ||
+    fotoPortada === null ||
+    secciones === null ||
+    defensa === null
+  ) {
+    return { valido: false, incumplimientos, salida: null };
+  }
+
+  const salida: SalidaDirector = {
+    direccion,
+    paleta: { papel, tinta, acento },
+    titular,
+    entradilla,
+    parrafos,
+    gesto,
+    fotoPortada,
+    secciones,
+    defensa,
+  };
+  return {
+    valido: true,
+    incumplimientos,
+    salida: excepcion === null ? salida : { ...salida, excepcion },
+  };
+}
+
+/** Los tres colores que impone una dirección, en el formato del contrato. */
+export function paletaDe(direccion: DireccionId): Paleta {
+  const elegida = DIRECCIONES[direccion];
+  return { papel: elegida.papel, tinta: elegida.tinta, acento: elegida.acento };
+}

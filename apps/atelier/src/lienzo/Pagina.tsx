@@ -2,7 +2,7 @@
 // La anatomía sale del plan; una sección omitida no se pinta. Cuando llega
 // `edicion`, cada texto y cada foto llevan su clave para tocarlos en sitio.
 import type { CSSProperties } from "react";
-import type { Foto, Medio, Plan } from "../motor/tipos.ts";
+import type { Candidatas, Foto, Medio, Plan } from "../motor/tipos.ts";
 import { fotoPorUso } from "../motor/fotos.ts";
 import { formatearPrecio } from "../motor/carta.ts";
 import { Editable, PopoverMedio } from "./Editable.tsx";
@@ -44,11 +44,13 @@ type PropsFoto = {
   uso: string;
   foto: Foto;
   edicion: Edicion | undefined;
+  /** La biblioteca del plan, para el popover: tres fotos por uso. */
+  candidatas: Candidatas;
   className: string;
 };
 
 /** Una foto del plan: imagen o vídeo con su póster, y su popover si hay edición. */
-function FotoDelPlan({ uso, foto, edicion, className }: PropsFoto) {
+function FotoDelPlan({ uso, foto, edicion, candidatas, className }: PropsFoto) {
   return (
     <figure className={`${className} a-medio`} data-ed-medio={uso}>
       {foto.video === true ? (
@@ -64,7 +66,9 @@ function FotoDelPlan({ uso, foto, edicion, className }: PropsFoto) {
       ) : (
         <img src={foto.src} alt={foto.alt} />
       )}
-      {edicion !== undefined && <PopoverMedio uso={uso} onMedio={edicion.medio} />}
+      {edicion !== undefined && (
+        <PopoverMedio uso={uso} candidatas={candidatas} onMedio={edicion.medio} />
+      )}
     </figure>
   );
 }
@@ -146,7 +150,13 @@ function Portada({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }
         </p>
       </div>
       {foto !== null && (
-        <FotoDelPlan uso="portada" foto={foto} edicion={edicion} className="a-portada__foto" />
+        <FotoDelPlan
+          uso="portada"
+          foto={foto}
+          edicion={edicion}
+          candidatas={plan.candidatas}
+          className="a-portada__foto"
+        />
       )}
     </section>
   );
@@ -219,10 +229,22 @@ function Local({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) 
     <section className="a-seccion a-ancho a-local" id="local" data-seccion="local">
       <div className="a-local__pareja">
         {foto !== null && (
-          <FotoDelPlan uso="local" foto={foto} edicion={edicion} className="a-local__foto" />
+          <FotoDelPlan
+            uso="local"
+            foto={foto}
+            edicion={edicion}
+            candidatas={plan.candidatas}
+            className="a-local__foto"
+          />
         )}
         {detalle !== null && (
-          <FotoDelPlan uso="detalle" foto={detalle} edicion={edicion} className="a-local__detalle" />
+          <FotoDelPlan
+            uso="detalle"
+            foto={detalle}
+            edicion={edicion}
+            candidatas={plan.candidatas}
+            className="a-local__detalle"
+          />
         )}
       </div>
       <div className="a-local__texto">

@@ -875,6 +875,46 @@ a.a-shell__estado:hover {
   font-size: var(--t3);
 }
 
+/* La biblioteca del popover: una miniatura por candidata del uso, en una sola fila. */
+.a-biblioteca {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.a-biblioteca__fila {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.35rem;
+}
+
+.a-biblioteca__miniatura {
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 1px solid rgba(22, 18, 15, 0.25);
+  background: #fff;
+  cursor: pointer;
+}
+
+.a-biblioteca__miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* La elegida se marca al pasar por encima; con Tab, el foco del navegador manda. */
+.a-biblioteca__miniatura:hover,
+.a-biblioteca__miniatura:focus-visible {
+  border-color: #16120f;
+}
+
+.a-biblioteca__miniatura:focus-visible {
+  outline: 2px solid #a24d22;
+  outline-offset: 2px;
+}
+
 .a-popover__aviso {
   margin: 0;
   min-height: 1em;

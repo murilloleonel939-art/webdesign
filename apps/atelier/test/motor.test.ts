@@ -174,6 +174,6 @@ test("las fotos son tres, reales, y están en el disco", () => {
 });
 
 test("un oficio sin fotos verificadas no inventa huecos", () => {
-  assert.deepEqual(elegirFotos("taller", direccionPara("taller")), []);
-  assert.equal(crearPlan({ ...entradaVacia("un taller de motos en Cali") }).fotos.length, 0);
+  assert.deepEqual(elegirFotos("bienestar", direccionPara("bienestar")), []);
+  assert.equal(crearPlan({ ...entradaVacia("un estudio de yoga en Cali") }).fotos.length, 0);
 });

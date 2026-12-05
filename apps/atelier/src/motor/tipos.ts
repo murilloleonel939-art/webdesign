@@ -71,6 +71,12 @@ export type EntradaNegocio = {
 
 export type UsoFoto = "portada" | "local" | "detalle";
 
+/** Una foto del banco tal como la ofrece la biblioteca: su archivo y su alt literal. */
+export type Candidata = { src: string; alt: string };
+
+/** Las tres candidatas de cada uso. Sin banco, las tres listas van vacías. */
+export type Candidatas = Record<UsoFoto, Candidata[]>;
+
 export type Foto = {
   clave: string;
   alt: string;
@@ -114,6 +120,9 @@ export type Variante = "papel" | "tinta";
 export type Seccion = { id: SeccionId; titulo: string; variante: Variante };
 export type SeccionOmitida = { id: SeccionId; motivo: string };
 
+/** De dónde salieron las decisiones de la página: del Director o del motor determinista. */
+export type OrigenPlan = "director" | "motor";
+
 export type Plan = {
   id: string;
   frase: string;
@@ -124,14 +133,22 @@ export type Plan = {
   carta: Carta;
   copy: CopyNegocio;
   fotos: Foto[];
+  /** La biblioteca del popover: tres fotos por uso, la primera es la del plan. */
+  candidatas: Candidatas;
   secciones: Seccion[];
   omitidas: SeccionOmitida[];
   /** Columnas de la barra. La retícula no deja tarjetas huérfanas (§5 de la carta). */
   reticulaCarta: number;
+  /** `director` si la pensó el modelo; `motor` si cayó al determinista. */
+  origen: OrigenPlan;
 };
 
-/** Un medio puesto por el cliente: una imagen o un vídeo con su `poster`. */
-export type Medio = { tipo: "imagen" | "video"; src: string; poster: string };
+/**
+ * Un medio puesto por el cliente: una imagen o un vídeo con su `poster`.
+ * `alt` viaja con el medio —el de la candidata de la biblioteca o vacío— y nunca
+ * se hereda de la foto que estaba antes: vacío significa «no se sabe».
+ */
+export type Medio = { tipo: "imagen" | "video"; src: string; poster: string; alt: string };
 
 /**
  * Todo lo que el cliente ha tocado, en un solo documento serializable. El plan no se
@@ -169,3 +186,31 @@ export type Sugerencia = {
   impacto: Impacto;
   accion: AccionSugerencia;
 };
+
+/** Variante de portada que elige el Director (docs/DIRECTOR.md). */
+export type GestoPortada = "foto-completa" | "partida" | "tipografica";
+
+/** Los tres colores de la página, en `#RRGGBB`. */
+export type Paleta = { papel: string; tinta: string; acento: string };
+
+/**
+ * Lo que devuelve el Director: decisiones, nunca código. El motor las valida
+ * (`validacion.ts`) y las ejecuta; una salida inválida no llega al plan.
+ */
+export type SalidaDirector = {
+  direccion: DireccionId;
+  paleta: Paleta;
+  titular: string;
+  entradilla: string;
+  parrafos: string[];
+  gesto: GestoPortada;
+  fotoPortada: string;
+  secciones: SeccionId[];
+  defensa: string;
+  excepcion?: string;
+};
+
+/** El único idioma que habla `director.ts`: mandar texto, recibir texto. */
+export interface TransporteDirector {
+  completo(entrada: { sistema: string; usuario: string; maxSalida: number }): Promise<string>;
+}

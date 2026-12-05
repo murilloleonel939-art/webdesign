@@ -1,0 +1,269 @@
+// Pruebas del Director: JSON válido, reintento, extracción y caída al motor.
+// Sin red: se inyecta un transporte falso con respuestas grabadas.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import {
+  DIRECCIONES,
+  IDENTIDAD,
+  TRANSPORTE_NULO,
+  aplicarSalida,
+  construirMaterial,
+  contraste,
+  crearDirector,
+  crearPlan,
+  elegirFotos,
+  entradaVacia,
+  extraerJson,
+  paletaDe,
+  validarSalida,
+} from "../src/motor/index.ts";
+import type {
+  EntradaNegocio,
+  SalidaDirector,
+  TransporteDirector,
+} from "../src/motor/index.ts";
+
+function entradaCafeteria(): EntradaNegocio {
+  return {
+    ...entradaVacia("una cafetería en Barranquilla"),
+    nombre: "Café Matamba",
+    telefono: "300 214 7788",
+    direccion: "Carrera 52 #76-24, El Prado",
+    horario: [
+      { dia: "Lunes a jueves", horas: "6:30 — 20:00" },
+      { dia: "Sábado", horas: "7:00 — 22:00" },
+    ],
+    mesas: 12,
+    apertura: 2018,
+    testimonio: { texto: "El mejor cold brew del barrio.", autor: "Laura M." },
+  };
+}
+
+function salidaValida(cambios: Partial<SalidaDirector> = {}): SalidaDirector {
+  const base: SalidaDirector = {
+    direccion: "tostado",
+    paleta: paletaDe("tostado"),
+    titular: "Café tostado en la Sierra, servido en Barranquilla",
+    entradilla: "Abrimos a las seis y media. Tostamos los martes y el café se muele cuando lo pides.",
+    parrafos: [
+      "La barra es de mármol y el molino está a la vista: si el café se muele en otro sitio, aquí no entra.",
+    ],
+    gesto: "foto-completa",
+    fotoPortada: "hero-01.jpg",
+    secciones: ["portada", "barra", "local", "horario"],
+    defensa: "El molino a la vista no se copia de otra cafetería del barrio.",
+  };
+  return { ...base, ...cambios };
+}
+
+type Registro = { sistema: string; usuario: string; maxSalida: number };
+
+/** Transporte falso: devuelve las respuestas grabadas, en orden, y las apunta. */
+function transporteFalso(respuestas: string[]): {
+  transporte: TransporteDirector;
+  llamadas: Registro[];
+} {
+  const llamadas: Registro[] = [];
+  let indice = 0;
+  return {
+    llamadas,
+    transporte: {
+      completo: (entrada) => {
+        llamadas.push(entrada);
+        const respuesta = respuestas[indice] ?? "";
+        indice += 1;
+        return Promise.resolve(respuesta);
+      },
+    },
+  };
+}
+
+const BUENA = JSON.stringify(salidaValida());
+
+test("un JSON válido produce un plan con origen director y los valores del modelo", async () => {
+  const { transporte, llamadas } = transporteFalso([BUENA]);
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria());
+
+  assert.equal(resultado.origen, "director");
+  assert.equal(resultado.plan.origen, "director");
+  assert.equal(resultado.plan.copy.titular, salidaValida().titular);
+  assert.equal(resultado.plan.copy.entradilla, salidaValida().entradilla);
+  assert.deepEqual(resultado.plan.copy.localParrafos, salidaValida().parrafos);
+  assert.equal(resultado.plan.direccion.papel, "#F6F1E8");
+  assert.equal(resultado.plan.direccion.tinta, "#16120F");
+  assert.equal(resultado.plan.direccion.acento, "#A24D22");
+  assert.deepEqual(
+    resultado.plan.secciones.map((seccion) => seccion.id),
+    ["portada", "barra", "local", "horario"],
+  );
+  assert.equal(resultado.salida?.gesto, "foto-completa");
+  assert.equal(llamadas.length, 1, "una respuesta buena es una sola llamada");
+  assert.equal(llamadas[0]?.sistema, IDENTIDAD);
+});
+
+test("el plan del director conserva las tipografías de la dirección elegida", async () => {
+  const { transporte } = transporteFalso([BUENA]);
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria());
+  assert.equal(resultado.plan.direccion.display.nombre, DIRECCIONES.tostado.display.nombre);
+});
+
+test("la foto elegida pasa a ser la portada del plan", async () => {
+  const { transporte } = transporteFalso([JSON.stringify(salidaValida({ fotoPortada: "hero-03.jpg" }))]);
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria());
+  const portada = resultado.plan.fotos[0];
+  assert.ok(portada !== undefined);
+  assert.ok(portada.src.endsWith("hero-03.jpg"));
+  assert.equal(portada.uso, "portada");
+  assert.equal(resultado.plan.fotos.length, 3);
+});
+
+test("una violación de contraste pide reintento y el reintento válido entra", async () => {
+  const rota = JSON.stringify(
+    salidaValida({ paleta: { papel: "#FFFFFF", tinta: "#5A5A5A", acento: "#A24D22" } }),
+  );
+  assert.ok(contraste("#FFFFFF", "#5A5A5A") < 7);
+  const { transporte, llamadas } = transporteFalso([rota, BUENA]);
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria());
+
+  assert.equal(resultado.origen, "director");
+  assert.equal(resultado.plan.origen, "director");
+  assert.equal(llamadas.length, 2, "un fallo se negocia una sola vez");
+  assert.ok(llamadas[1]?.usuario.includes("regla 3"), "el reintento lleva el incumplimiento concreto");
+  assert.ok(llamadas[1]?.usuario.includes("7.0"), "el reintento dice qué hacía falta");
+});
+
+test("dos respuestas inválidas caen al motor determinista con dos llamadas exactas", async () => {
+  const rota = JSON.stringify(
+    salidaValida({ paleta: { papel: "#FFFFFF", tinta: "#5A5A5A", acento: "#A24D22" } }),
+  );
+  const { transporte, llamadas } = transporteFalso([rota, rota]);
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria());
+
+  assert.equal(resultado.origen, "motor");
+  assert.equal(resultado.plan.origen, "motor");
+  assert.equal(resultado.salida, null);
+  assert.equal(llamadas.length, 2, "el segundo fallo no se negocia");
+  assert.ok(resultado.incumplimientos.some((fallo) => fallo.regla === 3));
+  assert.deepEqual(resultado.plan, crearPlan(entradaCafeteria()), "la página sale igual que sin director");
+});
+
+test("un JSON envuelto en texto o en cercas de markdown se extrae", async () => {
+  const envuelto = `Claro, aquí tienes el plan:\n\n\`\`\`json\n${BUENA}\n\`\`\`\n\nEspero que sirva.`;
+  const { transporte, llamadas } = transporteFalso([envuelto]);
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria());
+  assert.equal(resultado.origen, "director");
+  assert.equal(llamadas.length, 1);
+});
+
+test("extraerJson aguanta texto alrededor, cercas y llaves sueltas antes", () => {
+  assert.deepEqual(extraerJson(`antes ${BUENA} después`), salidaValida());
+  assert.deepEqual(extraerJson("```json\n" + BUENA + "\n```"), salidaValida());
+  assert.deepEqual(extraerJson(`{esto no} y luego ${BUENA}`), salidaValida());
+  assert.equal(extraerJson("no hay objeto aquí"), null);
+  assert.equal(extraerJson(""), null);
+  assert.equal(extraerJson(`{"titular": "llave sin cerrar"`), null);
+  assert.equal(extraerJson("{".repeat(5000)), null, "mil llaves no cuelgan la extracción");
+  assert.equal(extraerJson(`{"a": "texto con } dentro"}`)?.constructor, Object);
+});
+
+test("el material lleva nombre, ciudad, oficio, un precio y cada nombre de archivo de foto", () => {
+  const entrada = entradaCafeteria();
+  const material = construirMaterial(entrada);
+  const fotos = elegirFotos("cafeteria", DIRECCIONES.tostado);
+
+  assert.ok(material.includes("Café Matamba"), "falta el nombre");
+  assert.ok(material.includes("Barranquilla"), "falta la ciudad");
+  assert.ok(material.includes("cafetería"), "falta el oficio");
+  assert.ok(material.includes("6.000"), "falta un precio real de la carta");
+  assert.equal(fotos.length, 3);
+  for (const foto of fotos) {
+    const archivo = foto.src.split("/").pop() ?? "";
+    assert.ok(material.includes(archivo), `falta el archivo de foto ${archivo}`);
+    assert.ok(material.includes(foto.alt), `falta la línea de qué se ve en ${archivo}`);
+  }
+});
+
+test("el material lleva el horario, el contacto, la dirección de arte y el esquema de salida", () => {
+  const material = construirMaterial(entradaCafeteria());
+  assert.ok(material.includes("Lunes a jueves: 6:30 — 20:00"));
+  assert.ok(material.includes("300 214 7788"));
+  assert.ok(material.includes("#F6F1E8") && material.includes("#16120F") && material.includes("#A24D22"));
+  assert.ok(material.includes("fotoPortada"));
+  assert.ok(material.includes("cabecera, portada, barra, local, horario, frase, cierre"));
+  assert.ok(material.includes("tostado (Tostado)"));
+});
+
+test("sin fotos el material lo dice en vez de inventar una portada", () => {
+  const material = construirMaterial(entradaVacia("un estudio de yoga en Cali"));
+  assert.ok(material.includes("No hay fotos verificadas"));
+  assert.ok(material.includes("no hay carta" ) === false);
+});
+
+test("TRANSPORTE_NULO cae al motor: sin gateway la página sale determinista", async () => {
+  const resultado = await crearDirector(TRANSPORTE_NULO).pensar(entradaCafeteria());
+  assert.equal(resultado.origen, "motor");
+  assert.equal(resultado.plan.origen, "motor");
+  assert.deepEqual(resultado.plan, crearPlan(entradaCafeteria()));
+});
+
+test("un transporte que se cuelga cae al motor al agotarse el tiempo", async () => {
+  const colgado: TransporteDirector = { completo: () => new Promise<string>(() => undefined) };
+  const resultado = await crearDirector(colgado, { timeoutMs: 20 }).pensar(entradaCafeteria());
+  assert.equal(resultado.origen, "motor");
+});
+
+test("un transporte que revienta cae al motor sin subir el error", async () => {
+  const roto: TransporteDirector = { completo: () => Promise.reject(new Error("sin red")) };
+  const resultado = await crearDirector(roto).pensar(entradaCafeteria());
+  assert.equal(resultado.origen, "motor");
+});
+
+test("crearPlan sin transporte se comporta como siempre: plan inmediato y origen motor", () => {
+  const plan = crearPlan(entradaCafeteria());
+  assert.equal(plan.origen, "motor");
+  assert.ok(Array.isArray(plan.secciones));
+  assert.equal(plan.copy.titular, "Café tostado en la Sierra, servido en Barranquilla");
+});
+
+test("crearPlan con transporte devuelve un plan con las decisiones del director", async () => {
+  const { transporte, llamadas } = transporteFalso([BUENA]);
+  const plan = await crearPlan(entradaCafeteria(), { transporte });
+  assert.equal(plan.origen, "director");
+  assert.equal(llamadas.length, 1);
+});
+
+test("aplicarSalida no toca el plan base ni inventa secciones que el motor no tiene", () => {
+  const base = crearPlan(entradaVacia("un taller de motos en Cali"));
+  const contexto = { sector: base.sector, fotos: base.fotos };
+  const salida = salidaValida({
+    direccion: "acero",
+    paleta: paletaDe("acero"),
+    secciones: ["portada", "barra", "local", "horario"],
+    fotoPortada: "hero-01.jpg",
+  });
+  // El taller no tiene carta ni fotos: la regla 10 y la 1 lo impiden.
+  assert.equal(validarSalida(salida, contexto).valido, false);
+
+  const limpia = salidaValida({
+    direccion: "acero",
+    paleta: paletaDe("acero"),
+    secciones: ["portada", "local", "horario", "frase"],
+  });
+  const plan = aplicarSalida(base, { ...limpia, fotoPortada: "hero-01.jpg" });
+  assert.equal(plan.origen, "director");
+  assert.ok(!plan.secciones.some((seccion) => seccion.id === "barra"), "el taller no tiene barra");
+  assert.equal(base.origen, "motor", "el plan base no se muta");
+});
+
+test("la identidad es el bloque literal de docs/DIRECTOR.md", () => {
+  const doc = readFileSync(new URL("../../../docs/DIRECTOR.md", import.meta.url), "utf8").split("\n");
+  const desde = doc.findIndex((linea) => linea.startsWith("## Identidad"));
+  assert.ok(desde >= 0, "el doc tiene la sección de identidad");
+  const abre = doc.findIndex((linea, indice) => indice > desde && linea.trim() === "```");
+  const cierra = doc.findIndex((linea, indice) => indice > abre && linea.trim() === "```");
+  assert.ok(abre > desde && cierra > abre, "el bloque va entre cercas");
+  const bloque = doc.slice(abre + 1, cierra).join("\n");
+  assert.equal(IDENTIDAD, bloque);
+});

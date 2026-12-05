@@ -1,0 +1,326 @@
+// El Director: una llamada al modelo que devuelve decisiones, no código.
+// El motor las valida (`validacion.ts`) y las ejecuta; si no sirven, cae al plan
+// determinista. Atelier no se queda en blanco porque un modelo no conteste.
+import { cartaPorSector, formatearPrecio, platosDe } from "./carta.ts";
+import { normalizarDatos } from "./datos.ts";
+import { DIRECCIONES, direccionPara } from "./direcciones.ts";
+import { elegirFotos } from "./fotos.ts";
+import { IDENTIDAD } from "./identidad.ts";
+import { anclaDe, crearPlan, ORDEN_ANATOMIA } from "./plan.ts";
+import { ciudadDe, detectarSector, oficioDe } from "./sectores.ts";
+import { nombreDeArchivo, validarSalida } from "./validacion.ts";
+import type { ContextoValidacion, Incumplimiento } from "./validacion.ts";
+import type {
+  DireccionId,
+  EntradaNegocio,
+  Foto,
+  OrigenPlan,
+  Plan,
+  SalidaDirector,
+  TransporteDirector,
+  UsoFoto,
+} from "./tipos.ts";
+
+/** Tope de salida: un plan cabe de sobra; más largo es una fuga del modelo. */
+const MAX_SALIDA = 1600;
+
+/** Sin respuesta en veinte segundos, la página sale del motor determinista. */
+const TIMEOUT_MS = 20_000;
+
+const USOS: UsoFoto[] = ["portada", "local", "detalle"];
+
+/** Transporte del modo sin gateway: no hay con quién hablar, y lo dice con "". */
+export const TRANSPORTE_NULO: TransporteDirector = {
+  completo: () => Promise.resolve(""),
+};
+
+export type OpcionesDirector = { timeoutMs?: number };
+
+export type ResultadoDirector = {
+  plan: Plan;
+  origen: OrigenPlan;
+  /** Las decisiones del modelo, ya validadas. `null` si se cayó al motor. */
+  salida: SalidaDirector | null;
+  /** Lo que rompió el último intento, para poder enseñarlo. */
+  incumplimientos: Incumplimiento[];
+  /** Llamadas al transporte: una si salió bien, dos si hubo reintento. */
+  llamadas: number;
+};
+
+export type Director = {
+  pensar(entrada: EntradaNegocio): Promise<ResultadoDirector>;
+};
+
+/** El esquema de salida, literal: es lo que el modelo tiene que devolver. */
+const ESQUEMA = `{
+  "direccion": "tostado" | "acero" | "sala",
+  "paleta": { "papel": "#RRGGBB", "tinta": "#RRGGBB", "acento": "#RRGGBB" },
+  "titular": "24–68 caracteres, sin punto final",
+  "entradilla": "40–140 caracteres",
+  "parrafos": ["1–3 párrafos de 80–260 caracteres cada uno"],
+  "gesto": "foto-completa" | "partida" | "tipografica",
+  "fotoPortada": "nombre de archivo de una de las fotos de la lista",
+  "secciones": ["entre 4 y 8 de las secciones permitidas, sin repetir"],
+  "defensa": "20–140 caracteres: por qué esta página es de este negocio",
+  "excepcion": "solo si cambias la dirección que impone el oficio, 20–120 caracteres"
+}`;
+
+/**
+ * El material que se le manda al modelo. Sin esto el prompt está vacío aunque
+ * parezca largo: nombre, oficio, ciudad, precios reales y cada foto con su línea.
+ */
+export function construirMaterial(entrada: EntradaNegocio): string {
+  const frase = entrada.frase.trim();
+  const sector = detectarSector(frase);
+  const oficio = oficioDe(sector);
+  const ciudad = ciudadDe(frase);
+  const direccion = direccionPara(sector);
+  const datos = normalizarDatos(entrada, oficio, ciudad);
+  const carta = entrada.carta ?? cartaPorSector(sector);
+  const platos = platosDe(carta);
+  const fotos = elegirFotos(sector, direccion);
+
+  const lineas: string[] = [];
+  lineas.push("NEGOCIO PARA EL QUE DECIDES");
+  lineas.push(`Nombre: ${datos.nombre}`);
+  lineas.push(`Oficio: ${oficio}`);
+  lineas.push(`Ciudad: ${ciudad}`);
+  lineas.push(`Apertura: ${datos.apertura === null ? "no la dio" : String(datos.apertura)}`);
+  lineas.push(`Dirección: ${datos.direccion === "" ? "no la dio" : datos.direccion}`);
+  lineas.push(`Teléfono: ${datos.telefonoTexto === "" ? "no lo dio" : datos.telefonoTexto}`);
+  lineas.push(`WhatsApp: ${datos.whatsapp === "" ? "no lo dio" : datos.whatsapp}`);
+  lineas.push(`Mesas: ${datos.mesas === null ? "no las dio" : String(datos.mesas)}`);
+  if (datos.horario.length > 0) {
+    lineas.push("Horario:");
+    for (const tramo of datos.horario) lineas.push(`- ${tramo.dia}: ${tramo.horas}`);
+  } else {
+    lineas.push("Horario: no lo dio");
+  }
+  if (datos.testimonio !== null) {
+    lineas.push(`Lo que dijo un cliente: «${datos.testimonio.texto}» — ${datos.testimonio.autor}`);
+  }
+  lineas.push(`Frase con la que llegó el encargo: «${frase}»`);
+
+  lineas.push("");
+  lineas.push("LO QUE OFRECE, CON SUS PRECIOS REALES");
+  if (platos.length === 0) {
+    lineas.push("No hay carta ni precios en los datos: no escribas precios ni servicios que no estén aquí.");
+  } else {
+    for (const familia of carta.familias) {
+      lineas.push(familia.nombre);
+      for (const plato of familia.platos) {
+        const precio = plato.precio === null ? "sin precio" : formatearPrecio(plato.precio);
+        lineas.push(`- ${plato.nombre} — ${precio} — ${plato.descripcion}`);
+      }
+    }
+  }
+
+  lineas.push("");
+  lineas.push("FOTOS DISPONIBLES (son las únicas; `fotoPortada` es el nombre de archivo exacto)");
+  if (fotos.length === 0) {
+    lineas.push("No hay fotos verificadas de este oficio: no elijas foto, usa el gesto tipografica.");
+  } else {
+    for (const foto of fotos) {
+      lineas.push(`- ${nombreDeArchivo(foto.src)} — ${foto.proporcion} — ${foto.alt}`);
+    }
+  }
+
+  lineas.push("");
+  lineas.push(`DIRECCIÓN DE ARTE QUE IMPONE EL OFICIO: ${direccion.id} (${direccion.etiqueta}) — ${direccion.usos}`);
+  lineas.push(`papel ${direccion.papel} / tinta ${direccion.tinta} / acento ${direccion.acento}`);
+  lineas.push("Puedes cambiarla solo con `excepcion` escrita de 20–120 caracteres.");
+
+  lineas.push("");
+  lineas.push("SECCIONES PERMITIDAS (elige entre 4 y 8, sin repetir; el orden lo pone el motor)");
+  lineas.push(ORDEN_ANATOMIA.join(", "));
+
+  lineas.push("");
+  lineas.push("CONTRATO DE SALIDA (un solo objeto JSON, sin markdown y sin nada alrededor)");
+  lineas.push(ESQUEMA);
+
+  lineas.push("");
+  lineas.push("COLOR QUE SE COMPRUEBA");
+  lineas.push("papel↔tinta con contraste 7.0:1 o más (WCAG AAA). acento↔papel con 3.2:1 o más.");
+  lineas.push("El acento no puede ser el papel ni la tinta, ni caer en el morado (matiz 250–320° con saturación alta).");
+
+  return lineas.join("\n");
+}
+
+/** Primer objeto JSON del texto, aguantando cercas de markdown y charla alrededor. */
+export function extraerJson(crudo: string): unknown {
+  for (const candidato of candidatos(crudo)) {
+    try {
+      return JSON.parse(candidato);
+    } catch {
+      // Siguiente candidato: el modelo a veces deja una llave suelta antes del objeto.
+    }
+  }
+  return null;
+}
+
+function candidatos(crudo: string): string[] {
+  const sinCercas = crudo.replace(/```[A-Za-z]*/g, "\n");
+  const lista: string[] = [];
+  for (const base of [sinCercas, crudo]) {
+    for (let indice = base.indexOf("{"); indice >= 0 && lista.length < 40; indice = base.indexOf("{", indice + 1)) {
+      const recorte = recortarObjeto(base, indice);
+      if (recorte !== null) lista.push(recorte);
+    }
+  }
+  return lista;
+}
+
+/** Desde la primera llave, hasta la que cierra el objeto: respeta cadenas y escapes. */
+function recortarObjeto(texto: string, inicio: number): string | null {
+  let profundidad = 0;
+  let enCadena = false;
+  let escapado = false;
+  for (let i = inicio; i < texto.length; i += 1) {
+    const caracter = texto[i];
+    if (enCadena) {
+      if (escapado) escapado = false;
+      else if (caracter === "\\") escapado = true;
+      else if (caracter === '"') enCadena = false;
+      continue;
+    }
+    if (caracter === '"') {
+      enCadena = true;
+      continue;
+    }
+    if (caracter === "{") profundidad += 1;
+    if (caracter === "}") {
+      profundidad -= 1;
+      if (profundidad === 0) return texto.slice(inicio, i + 1);
+    }
+  }
+  return null;
+}
+
+/** Una petición al transporte, con tope de tiempo y sin dejar que un fallo suba. */
+async function pedir(
+  transporte: TransporteDirector,
+  usuario: string,
+  timeoutMs: number,
+): Promise<string> {
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const corte = new Promise<string>((resolver) => {
+    temporizador = setTimeout(() => resolver(""), timeoutMs);
+  });
+  try {
+    const respuesta = transporte
+      .completo({ sistema: IDENTIDAD, usuario, maxSalida: MAX_SALIDA })
+      .then((texto) => (typeof texto === "string" ? texto : ""))
+      .catch(() => "");
+    return await Promise.race([respuesta, corte]);
+  } finally {
+    if (temporizador !== undefined) clearTimeout(temporizador);
+  }
+}
+
+/** El reintento: los incumplimientos concretos, tal cual, para que los corrija. */
+function correccion(incumplimientos: Incumplimiento[]): string {
+  const lineas = ["", "", "ESTO ES LO QUE ROMPISTE. CORRÍGELO Y DEVUELVE EL MISMO OBJETO JSON:"];
+  if (incumplimientos.length === 0) {
+    lineas.push("- La respuesta no traía un objeto JSON válido.");
+  }
+  for (const fallo of incumplimientos) {
+    lineas.push(`- regla ${fallo.regla} (${fallo.campo}): ${fallo.motivo}`);
+  }
+  return lineas.join("\n");
+}
+
+/** La foto elegida pasa a ser la portada; las demás conservan su orden. */
+function portadaPrimero(fotos: Foto[], archivo: string, direccion: DireccionId): Foto[] {
+  const indice = fotos.findIndex((foto) => nombreDeArchivo(foto.src) === archivo);
+  if (indice < 0) return fotos;
+  const elegida = fotos[indice];
+  if (elegida === undefined) return fotos;
+  const resto = fotos.filter((_, posicion) => posicion !== indice);
+  return [elegida, ...resto].map((foto, posicion) => {
+    const uso: UsoFoto = USOS[posicion] ?? "detalle";
+    return { ...foto, uso, clave: `${direccion}-${uso}` };
+  });
+}
+
+/**
+ * Ejecuta lo que el modelo decidió sobre el plan que el motor ya sabe hacer:
+ * colores, titular, entradilla, párrafos, secciones y foto de portada.
+ */
+export function aplicarSalida(base: Plan, salida: SalidaDirector): Plan {
+  const direccion = { ...DIRECCIONES[salida.direccion], ...salida.paleta };
+  const secciones = base.secciones.filter((seccion) => salida.secciones.includes(seccion.id));
+  const anclas = new Set(secciones.map((seccion) => anclaDe(seccion.id)));
+  const copy = {
+    ...base.copy,
+    titular: salida.titular,
+    entradilla: salida.entradilla,
+    localParrafos: salida.parrafos,
+    navegacion: base.copy.navegacion.filter((enlace) => anclas.has(enlace.ancla)),
+  };
+  return {
+    ...base,
+    direccion,
+    copy,
+    fotos: portadaPrimero(base.fotos, salida.fotoPortada, salida.direccion),
+    secciones,
+    origen: "director",
+  };
+}
+
+/**
+ * Crea un Director sobre un transporte. Solo conoce la interfaz: en pruebas se
+ * inyecta un transporte falso y la suite no toca la red.
+ */
+export function crearDirector(
+  transporte: TransporteDirector,
+  opciones: OpcionesDirector = {},
+): Director {
+  const timeoutMs = opciones.timeoutMs ?? TIMEOUT_MS;
+
+  return {
+    async pensar(entrada: EntradaNegocio): Promise<ResultadoDirector> {
+      const base = crearPlan(entrada);
+      const contexto: ContextoValidacion = { sector: base.sector, fotos: base.fotos };
+      const material = construirMaterial(entrada);
+
+      let llamadas = 0;
+      const consultar = async (usuario: string): Promise<unknown> => {
+        llamadas += 1;
+        return extraerJson(await pedir(transporte, usuario, timeoutMs));
+      };
+
+      const primera = validarSalida(await consultar(material), contexto);
+      if (primera.salida !== null) {
+        return {
+          plan: aplicarSalida(base, primera.salida),
+          origen: "director",
+          salida: primera.salida,
+          incumplimientos: [],
+          llamadas,
+        };
+      }
+
+      const segunda = validarSalida(
+        await consultar(material + correccion(primera.incumplimientos)),
+        contexto,
+      );
+      if (segunda.salida !== null) {
+        return {
+          plan: aplicarSalida(base, segunda.salida),
+          origen: "director",
+          salida: segunda.salida,
+          incumplimientos: [],
+          llamadas,
+        };
+      }
+
+      return {
+        plan: base,
+        origen: "motor",
+        salida: null,
+        incumplimientos: segunda.incumplimientos,
+        llamadas,
+      };
+    },
+  };
+}

@@ -26,6 +26,18 @@ const ANCLAS = new Set(["#carta", "#local", "#horario", "#frase", "#cierre"]);
 const SECCIONES: SeccionId[] = ["cabecera", "portada", "barra", "local", "horario", "frase", "cierre"];
 const USOS: UsoFoto[] = ["portada", "local", "detalle"];
 
+/** Un `alt` nunca pasa de 160 caracteres ni lleva controles: caben pocos y se leen mal. */
+const MAXIMO_ALT = 160;
+
+/** El `alt` guardado, en limpio: sin controles, sin sobras y recortado a 160. */
+export function limpiarAlt(valor: unknown): string {
+  if (typeof valor !== "string") return "";
+  return valor
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .trim()
+    .slice(0, MAXIMO_ALT);
+}
+
 const CAMPOS_COPY = [
   "titular",
   "entradilla",
@@ -72,6 +84,39 @@ export function urlMedioSegura(src: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Valida un objeto `Foto` que llega del cliente (campo `fotos[]` del plan publicable).
+ * Devuelve true solo si todos los campos tienen el tipo y los valores esperados.
+ */
+export function esFotoValida(foto: unknown): boolean {
+  if (typeof foto !== "object" || foto === null || Array.isArray(foto)) return false;
+  const f = foto as Record<string, unknown>;
+  if (typeof f.clave !== "string" || typeof f.proporcion !== "string" || typeof f.uso !== "string") return false;
+  if (typeof f.src !== "string") return false;
+  if (f.src !== "" && !urlMedioSegura(f.src)) return false;
+  if (f.poster !== undefined && f.poster !== "" && (typeof f.poster !== "string" || !urlMedioSegura(f.poster as string))) return false;
+  if (typeof f.alt !== "string") return false;
+  if (/[\u0000-\u001f\u007f]/.test(f.alt)) return false;
+  if ([...f.alt].length > 160) return false;
+  if (f.video !== undefined && typeof f.video !== "boolean") return false;
+  return true;
+}
+
+/**
+ * Valida el array `candidatas[uso]` del plan publicable: array de {src, alt}, ≤ 12 ítems.
+ */
+export function sonCandidatasValidas(candidatas: unknown): boolean {
+  if (!Array.isArray(candidatas)) return false;
+  if (candidatas.length > 12) return false;
+  for (const c of candidatas) {
+    if (typeof c !== "object" || c === null) return false;
+    const item = c as Record<string, unknown>;
+    if (typeof item.src !== "string" || typeof item.alt !== "string") return false;
+    if (item.src !== "" && !urlMedioSegura(item.src)) return false;
+  }
+  return true;
 }
 
 /** Una URL de vídeo es la que termina en mp4 o webm. */
@@ -166,12 +211,17 @@ export function fijarTexto(plan: Plan, clave: string, valor: string): Plan {
   return copia;
 }
 
-/** La foto con el medio encima. Sin `poster` no se escribe la clave. */
-function fotoConMedio(base: Foto, medio: Medio): Foto {
+/**
+ * La foto con el medio encima. El `alt` es el del medio —recortado a 160— y, si viene
+ * vacío, «Foto de <nombre>»: nunca se hereda el de la foto anterior. Sin `poster` no se
+ * escribe la clave.
+ */
+function fotoConMedio(base: Foto, medio: Medio, nombre: string): Foto {
   const video = medio.tipo === "video" && esVideo(medio.src);
+  const alt = limpiarAlt(medio.alt);
   const foto: Foto = {
     clave: base.clave,
-    alt: base.alt,
+    alt: alt === "" ? `Foto de ${nombre}` : alt,
     src: medio.src,
     proporcion: base.proporcion,
     uso: base.uso,
@@ -193,17 +243,23 @@ function aplicarMedios(fotos: Foto[], medios: Record<string, Medio | null>, plan
     if (!urlMedioSegura(medio.src)) continue;
     const existente = resultado.find((foto) => foto.uso === uso);
     if (existente !== undefined) {
-      resultado = resultado.map((foto) => (foto.uso === uso ? fotoConMedio(foto, medio) : foto));
+      resultado = resultado.map((foto) =>
+        foto.uso === uso ? fotoConMedio(foto, medio, plan.datos.nombre) : foto,
+      );
     } else {
       resultado = [
         ...resultado,
-        fotoConMedio({
-          clave: `${plan.direccion.id}-${uso}`,
-          alt: `Foto de ${plan.datos.nombre}`,
-          src: "",
-          proporcion: uso === "portada" ? "7/5" : uso === "local" ? "1/1" : "4/3",
-          uso,
-        }, medio),
+        fotoConMedio(
+          {
+            clave: `${plan.direccion.id}-${uso}`,
+            alt: "",
+            src: "",
+            proporcion: uso === "portada" ? "7/5" : uso === "local" ? "1/1" : "4/3",
+            uso,
+          },
+          medio,
+          plan.datos.nombre,
+        ),
       ];
     }
   }
@@ -296,10 +352,12 @@ export function sanearEdiciones(crudo: unknown): Ediciones {
       const poster = typeof medio.poster === "string" ? medio.poster.trim().slice(0, 2000) : "";
       if (!urlMedioSegura(src)) continue;
       // Un vídeo se reconoce por su URL; el `poster` es opcional y no lo convierte en imagen.
+      // El `alt` raro (número, objeto, controls) cae a cadena vacía sin tirar la edición.
       ediciones.medios[uso] = {
         tipo: medio.tipo === "video" && esVideo(src) ? "video" : "imagen",
         src,
         poster: urlMedioSegura(poster) ? poster : "",
+        alt: limpiarAlt(medio.alt),
       };
     }
   }

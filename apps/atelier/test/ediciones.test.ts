@@ -14,10 +14,11 @@ import {
   esVideo,
   guardarEdiciones,
   leerEdiciones,
+  sanearEdiciones,
   sugerencias,
   urlMedioSegura,
 } from "../src/motor/index.ts";
-import { crearPlan, entradaVacia } from "../src/motor/index.ts";
+import { candidatasPorUso, crearPlan, entradaVacia } from "../src/motor/index.ts";
 import type { Ediciones, EntradaNegocio, Plan } from "../src/motor/index.ts";
 
 const FRASE = "una cafetería en Barranquilla";
@@ -125,14 +126,21 @@ test("los medios sustituyen la foto, admiten vídeo y se pueden quitar", () => {
   const plan = planCompleto();
   const conImagen = aplicarEdiciones(
     plan,
-    editar({ medios: { portada: { tipo: "imagen", src: "https://cdn.example/foto.jpg", poster: "" } } }),
+    editar({ medios: { portada: { tipo: "imagen", src: "https://cdn.example/foto.jpg", poster: "", alt: "" } } }),
   );
   assert.equal(conImagen.fotos.find((foto) => foto.uso === "portada")?.src, "https://cdn.example/foto.jpg");
 
   const conVideo = aplicarEdiciones(
     plan,
     editar({
-      medios: { local: { tipo: "video", src: "https://cdn.example/local.mp4", poster: "https://cdn.example/p.jpg" } },
+      medios: {
+        local: {
+          tipo: "video",
+          src: "https://cdn.example/local.mp4",
+          poster: "https://cdn.example/p.jpg",
+          alt: "",
+        },
+      },
     }),
   );
   const video = conVideo.fotos.find((foto) => foto.uso === "local");
@@ -250,7 +258,7 @@ test("las ediciones se guardan y se leen del almacén, tolerando basura", () => 
   const ediciones = conMedio(
     conParche(EDICIONES_VACIAS, "copy.titular", "Café de la esquina"),
     "portada",
-    { tipo: "imagen", src: "https://cdn.example/a.jpg", poster: "" },
+    { tipo: "imagen", src: "https://cdn.example/a.jpg", poster: "", alt: "" },
   );
   guardarEdiciones(almacen, "cafe-matamba-barranquilla", ediciones);
   const leidas = leerEdiciones(almacen, "cafe-matamba-barranquilla");
@@ -265,4 +273,78 @@ test("las ediciones se guardan y se leen del almacén, tolerando basura", () => 
   assert.deepEqual(saneada.parches, {});
   assert.deepEqual(saneada.retiradas, []);
   assert.equal(leerEdiciones(almacen, "no-existe"), EDICIONES_VACIAS);
+});
+
+test("cambiar el medio por la biblioteca deja el alt de la candidata, no el viejo", () => {
+  const plan = planCompleto();
+  const candidata = candidatasPorUso("cafeteria").portada[1];
+  assert.ok(candidata !== undefined, "cafetería no ofrece candidatas de portada");
+  const viejo = plan.fotos.find((foto) => foto.uso === "portada")?.alt;
+  assert.notEqual(viejo, candidata.alt, "la prueba necesita un alt distinto del de partida");
+
+  const editado = aplicarEdiciones(
+    plan,
+    editar({ medios: { portada: { tipo: "imagen", src: candidata.src, poster: "", alt: candidata.alt } } }),
+  );
+  const portada = editado.fotos.find((foto) => foto.uso === "portada");
+  assert.equal(portada?.src, candidata.src);
+  assert.equal(portada?.alt, candidata.alt, "el alt no viajó con la candidata");
+});
+
+test("un medio sin alt cae a «Foto de <nombre>» y no hereda el de la foto anterior", () => {
+  const plan = planCompleto();
+  const viejo = plan.fotos.find((foto) => foto.uso === "local")?.alt;
+  assert.ok(viejo !== undefined && viejo !== "Foto de Café Matamba");
+
+  const subido = aplicarEdiciones(
+    plan,
+    editar({ medios: { local: { tipo: "imagen", src: "data:image/png;base64,AAA", poster: "", alt: "" } } }),
+  );
+  assert.equal(subido.fotos.find((foto) => foto.uso === "local")?.alt, "Foto de Café Matamba");
+
+  // Un uso que no tenía foto también recibe el respaldo, no la cadena vacía.
+  const sinFoto = aplicarEdiciones(
+    plan,
+    editar({ medios: { portada: null, detalle: { tipo: "imagen", src: "https://cdn.example/d.jpg", poster: "", alt: "" } } }),
+  );
+  assert.equal(sinFoto.fotos.find((foto) => foto.uso === "detalle")?.alt, "Foto de Café Matamba");
+});
+
+test("un alt de 300 caracteres se recorta a 160", () => {
+  const plan = planCompleto();
+  const largo = `${"Alt".repeat(100)}`;
+  assert.equal(largo.length, 300);
+  const editado = aplicarEdiciones(
+    plan,
+    editar({ medios: { portada: { tipo: "imagen", src: "https://cdn.example/x.jpg", poster: "", alt: largo } } }),
+  );
+  const alt = editado.fotos.find((foto) => foto.uso === "portada")?.alt ?? "";
+  assert.equal(alt.length, 160);
+  assert.equal(alt, largo.slice(0, 160));
+});
+
+test("un alt numérico en localStorage no rompe la edición", () => {
+  const saneadas = sanearEdiciones({
+    medios: { portada: { tipo: "imagen", src: "https://cdn.example/a.jpg", poster: "", alt: 42 } },
+    parches: { "copy.titular": "Café de la esquina" },
+  });
+  assert.equal(saneadas.medios["portada"]?.src, "https://cdn.example/a.jpg", "la edición entera se perdió");
+  assert.equal(saneadas.medios["portada"]?.alt, "", "un alt que no es texto no cae a cadena vacía");
+  assert.equal(saneadas.parches["copy.titular"], "Café de la esquina");
+
+  const plan = planCompleto();
+  const alt = aplicarEdiciones(plan, saneadas).fotos.find((foto) => foto.uso === "portada")?.alt;
+  assert.equal(alt, "Foto de Café Matamba");
+});
+
+test("sanearEdiciones limpia el alt: recorta a 160 y quita caracteres de control", () => {
+  const saneadas = sanearEdiciones({
+    medios: {
+      local: { tipo: "imagen", src: "https://cdn.example/b.jpg", poster: "", alt: `  Bar\u0000ra de café${"x".repeat(300)}  ` },
+    },
+  });
+  const alt = saneadas.medios["local"]?.alt ?? "";
+  assert.equal(alt.includes("\u0000"), false, "quedó un carácter de control");
+  assert.ok(alt.startsWith("Barra de café"), "el alt se perdió al limpiarlo");
+  assert.equal(alt.length <= 160, true, "el alt saneado pasa de 160");
 });

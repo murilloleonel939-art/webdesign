@@ -12,8 +12,33 @@ export {
   normalizarTelefono,
 } from "./datos.ts";
 export { redactarCopy } from "./copy.ts";
-export { elegirFotos, fotoPorUso } from "./fotos.ts";
+export { candidatasPorUso, elegirFotos, fotoPorUso, tieneBanco } from "./fotos.ts";
 export { anclaDe, componerSecciones, crearPlan, ORDEN_ANATOMIA, seccionPresente } from "./plan.ts";
+export type { CrearPlanOpciones } from "./plan.ts";
+export { IDENTIDAD } from "./identidad.ts";
+export {
+  aplicarSalida,
+  construirMaterial,
+  crearDirector,
+  extraerJson,
+  TRANSPORTE_NULO,
+} from "./director.ts";
+export type { Director, OpcionesDirector, ResultadoDirector } from "./director.ts";
+export {
+  contraste,
+  distanciaRgb,
+  luminancia,
+  matizHsl,
+  nombreDeArchivo,
+  paletaDe,
+  rgbDe,
+  validarSalida,
+} from "./validacion.ts";
+export type {
+  ContextoValidacion,
+  Incumplimiento,
+  ResultadoValidacion,
+} from "./validacion.ts";
 export { acortarTitular, aplicarSugerencia, sugerencias } from "./sugerencias.ts";
 export {
   EDICIONES_VACIAS,
@@ -22,12 +47,15 @@ export {
   clavePermitida,
   conMedio,
   conParche,
+  esFotoValida,
   esVideo,
   fijarTexto,
   guardarEdiciones,
   leerEdiciones,
   sanearEdiciones,
+  sonCandidatasValidas,
   urlMedioSegura,
 } from "./ediciones.ts";
 export { documentoPublicado, escaparHtml } from "./publicacion.ts";
+export { urlEnlaceSegura } from "./enlaces.ts";
 export type * from "./tipos.ts";

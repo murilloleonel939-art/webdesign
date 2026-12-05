@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { KeyboardEvent, FocusEvent } from "react";
 import { esVideo, urlMedioSegura } from "../motor/index.ts";
-import type { Medio } from "../motor/tipos.ts";
+import type { Candidata, Medio } from "../motor/tipos.ts";
 
 type Etiqueta = "h1" | "h2" | "h3" | "p" | "span" | "dt" | "dd";
 
@@ -71,14 +71,52 @@ export function Editable({ clave, valor, onEditar, como = "span", className }: P
   );
 }
 
-type PropsMedio = { uso: string; onMedio: (uso: string, medio: Medio | null) => void };
+type PropsBiblioteca = {
+  uso: string;
+  candidatas: Candidata[];
+  onMedio: (uso: string, medio: Medio | null) => void;
+};
 
-/** Las tres salidas de un medio: subir un archivo, pegar una URL o quitarlo. */
-export function PopoverMedio({ uso, onMedio }: PropsMedio) {
+/**
+ * La fila «De la biblioteca»: las fotos del banco para ese uso, en miniatura.
+ * Al pulsar una, la foto entra en el lienzo como imagen de ese uso; el alt viaja con ella.
+ */
+export function FilaBiblioteca({ uso, candidatas, onMedio }: PropsBiblioteca) {
+  return (
+    <div className="a-biblioteca">
+      <span className="a-popover__rotulo">De la biblioteca</span>
+      <div className="a-biblioteca__fila">
+        {candidatas.map((candidata) => (
+          <button
+            key={candidata.src}
+            type="button"
+            className="a-biblioteca__miniatura"
+            onClick={() =>
+              onMedio(uso, { tipo: "imagen", src: candidata.src, poster: "", alt: candidata.alt })
+            }
+          >
+            <img src={candidata.src} alt={candidata.alt} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type PropsMedio = {
+  uso: string;
+  /** La biblioteca del plan: tres fotos por uso. Sin candidatas, la fila no aparece. */
+  candidatas: Record<string, Candidata[] | undefined>;
+  onMedio: (uso: string, medio: Medio | null) => void;
+};
+
+/** Las salidas de un medio: la biblioteca, subir un archivo, pegar una URL o quitarlo. */
+export function PopoverMedio({ uso, candidatas, onMedio }: PropsMedio) {
   const [abierto, setAbierto] = useState(false);
   const [url, setUrl] = useState("");
   const [poster, setPoster] = useState("");
   const [aviso, setAviso] = useState("");
+  const deBiblioteca = candidatas[uso] ?? [];
 
   function cerrar() {
     setAbierto(false);
@@ -92,6 +130,12 @@ export function PopoverMedio({ uso, onMedio }: PropsMedio) {
     cerrar();
   }
 
+  /** Elegir de la biblioteca cierra el popover, como cualquier otra salida del medio. */
+  function elegirDeBiblioteca(_uso: string, medio: Medio | null) {
+    if (medio === null) return;
+    soltar(medio);
+  }
+
   function subirArchivo(archivo: File | undefined) {
     if (archivo === undefined) return;
     const lector = new FileReader();
@@ -101,7 +145,8 @@ export function PopoverMedio({ uso, onMedio }: PropsMedio) {
         setAviso("Ese archivo no es una imagen ni un vídeo que se pueda usar.");
         return;
       }
-      soltar({ tipo: archivo.type.startsWith("video/") ? "video" : "imagen", src, poster: "" });
+      // Un archivo subido no trae alt: el motor pone «Foto de <nombre>».
+      soltar({ tipo: archivo.type.startsWith("video/") ? "video" : "imagen", src, poster: "", alt: "" });
     };
     lector.onerror = () => setAviso("No se pudo leer el archivo.");
     lector.readAsDataURL(archivo);
@@ -150,6 +195,9 @@ export function PopoverMedio({ uso, onMedio }: PropsMedio) {
               />
             </label>
           )}
+          {deBiblioteca.length > 0 && (
+            <FilaBiblioteca uso={uso} candidatas={deBiblioteca} onMedio={elegirDeBiblioteca} />
+          )}
           <p className="a-popover__aviso" role="status">
             {aviso}
           </p>
@@ -163,6 +211,7 @@ export function PopoverMedio({ uso, onMedio }: PropsMedio) {
                   tipo: video ? "video" : "imagen",
                   src: url.trim(),
                   poster: urlMedioSegura(poster) ? poster.trim() : "",
+                  alt: "",
                 })
               }
             >

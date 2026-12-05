@@ -4,7 +4,7 @@ import { cartaPorSector, totalPlatos } from "./carta.ts";
 import { redactarCopy } from "./copy.ts";
 import { normalizarDatos } from "./datos.ts";
 import { direccionPara } from "./direcciones.ts";
-import { elegirFotos } from "./fotos.ts";
+import { candidatasPorUso, elegirFotos } from "./fotos.ts";
 import { ciudadDe, detectarSector, oficioDe } from "./sectores.ts";
 import type {
   Carta,
@@ -13,7 +13,9 @@ import type {
   Seccion,
   SeccionId,
   SeccionOmitida,
+  TransporteDirector,
 } from "./tipos.ts";
+import type { ResultadoDirector } from "./director.ts";
 
 /** Orden fijo de la anatomía (docs/ATELIER.md). No se reordena por dirección. */
 export const ORDEN_ANATOMIA: SeccionId[] = [
@@ -82,8 +84,14 @@ export function componerSecciones(disponibles: Disponibilidad): {
   return { secciones, omitidas };
 }
 
+/**
+ * Con transporte, el plan lo piensa el Director (asíncrono). Sin él, se comporta
+ * exactamente como siempre: determinista, sin red y sin esperas.
+ */
+export type CrearPlanOpciones = { transporte?: TransporteDirector };
+
 /** De la frase del cliente al plan completo. Función pura y determinista. */
-export function crearPlan(entrada: EntradaNegocio): Plan {
+function planDelMotor(entrada: EntradaNegocio): Plan {
   const frase = entrada.frase.trim();
   const sector = detectarSector(frase);
   const oficio = oficioDe(sector);
@@ -93,6 +101,7 @@ export function crearPlan(entrada: EntradaNegocio): Plan {
   const carta: Carta = entrada.carta ?? cartaPorSector(sector);
   const copy = redactarCopy(sector, datos);
   const fotos = elegirFotos(sector, direccion);
+  const candidatas = candidatasPorUso(sector);
 
   const { secciones, omitidas } = componerSecciones({
     carta: totalPlatos(carta) > 0,
@@ -115,10 +124,39 @@ export function crearPlan(entrada: EntradaNegocio): Plan {
     carta,
     copy: copyFinal,
     fotos,
+    candidatas,
     secciones,
     omitidas,
     reticulaCarta: RETICULA_BASE,
+    origen: "motor",
   };
+}
+
+/**
+ * La llamada al Director vive en `director.ts`, que importa este módulo: se carga
+ * en el momento de usarla para no cerrar un ciclo de módulos.
+ */
+async function planDelDirector(
+  entrada: EntradaNegocio,
+  transporte: TransporteDirector,
+): Promise<ResultadoDirector> {
+  const { crearDirector } = await import("./director.ts");
+  return crearDirector(transporte).pensar(entrada);
+}
+
+export function crearPlan(entrada: EntradaNegocio): Plan;
+export function crearPlan(
+  entrada: EntradaNegocio,
+  opciones: { transporte: TransporteDirector },
+): Promise<Plan>;
+export function crearPlan(
+  entrada: EntradaNegocio,
+  opciones?: CrearPlanOpciones,
+): Plan | Promise<Plan> {
+  const plan = planDelMotor(entrada);
+  const transporte = opciones?.transporte;
+  if (transporte === undefined) return plan;
+  return planDelDirector(entrada, transporte).then((resultado) => resultado.plan);
 }
 
 export function seccionPresente(plan: Plan, id: SeccionId): boolean {

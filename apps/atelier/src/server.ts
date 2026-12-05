@@ -12,7 +12,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import estilos from "./lienzo/estilos.css";
 import { Pagina } from "./lienzo/Pagina.tsx";
 import { PLAN_DEMO } from "./demo.ts";
-import { documentoPublicado, escaparHtml } from "./motor/index.ts";
+import {
+  documentoPublicado,
+  escaparHtml,
+  esFotoValida,
+  sonCandidatasValidas,
+  urlEnlaceSegura,
+} from "./motor/index.ts";
 import type { Plan } from "./motor/index.ts";
 
 const PUERTO = Number(process.env.PORT ?? 4400);
@@ -118,6 +124,12 @@ function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
   const horario = datos.horario;
   if (!Array.isArray(horario)) return false;
   if (!horario.every((tramo) => esObjeto(tramo) && todosTexto(tramo, ["dia", "horas"]))) return false;
+  // Un campo vacío es un enlace que no está; uno con valor tiene que ser seguro.
+  for (const campo of ["telefonoEnlace", "whatsapp", "mapa"]) {
+    const valor = datos[campo];
+    if (typeof valor !== "string") return false;
+    if (valor !== "" && !urlEnlaceSegura(valor)) return false;
+  }
   if (datos.testimonio !== null) {
     if (!esObjeto(datos.testimonio) || !todosTexto(datos.testimonio, ["texto", "autor"])) return false;
   }
@@ -131,6 +143,12 @@ function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
   if (!copy.navegacion.every((enlace) => esObjeto(enlace) && todosTexto(enlace, ["etiqueta", "ancla"]))) {
     return false;
   }
+  // El ancla de la navegación acaba en un `href`: tiene que ser un ancla real.
+  if (!copy.navegacion.every((enlace) => urlEnlaceSegura((enlace as { ancla: string }).ancla))) {
+    return false;
+  }
+  // Un titular vacío deja la página sin h1: no se publica.
+  if (copy.titular === undefined || String(copy.titular).trim() === "") return false;
   if (!Array.isArray(copy.localParrafos) || !copy.localParrafos.every((p) => typeof p === "string")) return false;
   if (!esObjeto(copy.cierre) || !todosTexto(copy.cierre, ["titulo", "texto", "accion"])) return false;
 
@@ -146,9 +164,13 @@ function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
   }
 
   const fotos = crudo.fotos;
-  if (!Array.isArray(fotos)) return false;
-  for (const foto of fotos) {
-    if (!esObjeto(foto) || !todosTexto(foto, ["clave", "alt", "src", "proporcion", "uso"])) return false;
+  if (!Array.isArray(fotos) || fotos.length > 6) return false;
+  if (!fotos.every((foto) => esFotoValida(foto))) return false;
+
+  const candidatas = crudo.candidatas;
+  if (!esObjeto(candidatas)) return false;
+  for (const uso of ["portada", "local", "detalle"]) {
+    if (!sonCandidatasValidas((candidatas as Record<string, unknown>)[uso])) return false;
   }
 
   const secciones = crudo.secciones;
@@ -164,18 +186,40 @@ function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
 function leerCuerpo(req: IncomingMessage): Promise<string> {
   return new Promise((resolver, rechazar) => {
     let total = 0;
+    let excedido = false;
     const trozos: Buffer[] = [];
     req.on("data", (trozo: Buffer) => {
+      if (excedido) return;
       total += trozo.byteLength;
       if (total > CUERPO_MAXIMO) {
+        // No se corta aquí: si el socket se destruye con datos sin leer, el cliente
+        // ve ECONNRESET y nunca llega a leer el 413. Se avisa y se sigue vaciando.
+        excedido = true;
+        trozos.length = 0;
         rechazar(new Error("cuerpo demasiado grande"));
-        req.destroy();
         return;
       }
       trozos.push(trozo);
     });
     req.on("end", () => resolver(Buffer.concat(trozos).toString("utf8")));
     req.on("error", rechazar);
+  });
+}
+
+/**
+ * Responde 413 y cierra el socket solo cuando la petición terminó de llegar:
+ * los datos que el cliente sigue enviando se descartan, no se cortan. Si se
+ * destruye antes, el navegador recibe un reinicio de conexión y no el código.
+ */
+function rechazarPorTamano(req: IncomingMessage, res: ServerResponse): void {
+  texto(res, 413, "El plan no cabe en lo que el servidor acepta.");
+  req.resume();
+  const cerrar = (): void => {
+    if (!req.destroyed) req.destroy();
+  };
+  res.on("finish", () => {
+    if (req.readableEnded || req.destroyed) cerrar();
+    else req.once("end", cerrar);
   });
 }
 
@@ -219,11 +263,72 @@ const TIPOS_FOTO: Record<string, string> = {
   webp: "image/webp",
 };
 
-/** Nombre de archivo seguro: sin barras, sin `..`, solo la extensión servible. */
-const ARCHIVO_FOTO = /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp)$/i;
+/**
+ * Lista blanca de fotos: solo estos archivos, que son los del banco de `src/motor/fotos.ts`
+ * (docs/FOTOS.md). Sin barras, sin `..` y sin nada que no esté aquí escrito.
+ */
+export const ARCHIVO_FOTO = new Set([
+  "hero-01.jpg",
+  "gallery-02.jpg",
+  "hero-03.jpg",
+  "restaurante-portada.jpg",
+  "restaurante-local.jpg",
+  "restaurante-detalle.jpg",
+  "panaderia-portada.jpg",
+  "panaderia-local.jpg",
+  "panaderia-detalle.jpg",
+  "artesania-portada.jpg",
+  "artesania-local.jpg",
+  "artesania-detalle.jpg",
+  "taller-portada.jpg",
+  "taller-local.jpg",
+  "taller-detalle.jpg",
+  "obra-portada.jpg",
+  "obra-local.jpg",
+  "obra-detalle.jpg",
+  "servicio-tecnico-portada.jpg",
+  "servicio-tecnico-local.jpg",
+  "servicio-tecnico-detalle.jpg",
+  "belleza-portada.jpg",
+  "belleza-local.jpg",
+  "belleza-detalle.jpg",
+  "clinica-portada.jpg",
+  "clinica-local.jpg",
+  "clinica-detalle.jpg",
+  "negocio-local-portada.jpg",
+  "negocio-local-local.jpg",
+  "negocio-local-detalle.jpg",
+  "cafeteria-portada-3.jpg",
+  "cafeteria-local-2.jpg",
+  "cafeteria-local-3.jpg",
+  "cafeteria-detalle-2.jpg",
+  "cafeteria-detalle-3.jpg",
+  "restaurante-portada-2.jpg",
+  "restaurante-local-2.jpg",
+  "belleza-portada-2.jpg",
+  "belleza-portada-3.jpg",
+  "belleza-local-2.jpg",
+  "belleza-local-3.jpg",
+  "belleza-detalle-2.jpg",
+  "belleza-detalle-3.jpg",
+  "clinica-portada-2.jpg",
+  "clinica-portada-3.jpg",
+  "clinica-local-2.jpg",
+  "clinica-local-3.jpg",
+  "clinica-detalle-2.jpg",
+  "clinica-detalle-3.jpg",
+  "negocio-local-portada-2.jpg",
+  "negocio-local-portada-3.jpg",
+  "negocio-local-local-2.jpg",
+  "negocio-local-local-3.jpg",
+  "negocio-local-detalle-2.jpg",
+  "negocio-local-detalle-3.jpg",
+  "taller-portada-2.jpg",
+  "taller-portada-3.jpg",
+]);
 
 function leerFoto(archivo: string): { cuerpo: Buffer; tipo: string } | null {
-  if (!ARCHIVO_FOTO.test(archivo)) return null;
+  if (!ARCHIVO_FOTO.has(archivo)) return null;
   const tipo = TIPOS_FOTO[archivo.slice(archivo.lastIndexOf(".") + 1).toLowerCase()];
   if (tipo === undefined) return null;
   try {
@@ -261,7 +366,7 @@ async function atender(req: IncomingMessage, res: ServerResponse): Promise<void>
     try {
       cuerpo = await leerCuerpo(req);
     } catch {
-      texto(res, 413, "El plan no cabe en lo que el servidor acepta.");
+      rechazarPorTamano(req, res);
       return;
     }
     let crudo: unknown;
@@ -310,7 +415,13 @@ async function atender(req: IncomingMessage, res: ServerResponse): Promise<void>
   }
 
   if (ruta.startsWith("/p/")) {
-    const id = decodeURIComponent(ruta.slice(3));
+    let id: string;
+    try {
+      id = decodeURIComponent(ruta.slice(3));
+    } catch {
+      texto(res, 404, "URI mal codificada.");
+      return;
+    }
     const hoja = planes.get(id);
     if (hoja === undefined) {
       texto(res, 404, "Ese sitio no está publicado en este proceso.");
@@ -330,7 +441,14 @@ async function atender(req: IncomingMessage, res: ServerResponse): Promise<void>
   }
 
   if (ruta.startsWith("/fotos/")) {
-    const foto = leerFoto(decodeURIComponent(ruta.slice("/fotos/".length)));
+    let archivoFoto: string;
+    try {
+      archivoFoto = decodeURIComponent(ruta.slice("/fotos/".length));
+    } catch {
+      texto(res, 404, "URI mal codificada.");
+      return;
+    }
+    const foto = leerFoto(archivoFoto);
     if (foto === null) {
       texto(res, 404, "Foto no encontrada.");
       return;
