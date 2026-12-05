@@ -182,11 +182,31 @@ async function planDelDirector(
  * Las tres propuestas curadas: cada una es una dirección de arte distinta con
  * un gesto distinto, para que el cliente elija entre tres páginas de verdad y
  * no entre tres variaciones del mismo color.
+ *
+ * Y cada una con su ángulo editorial: las tres llamadas salen a la vez y no se
+ * ven entre sí, así que lo único que las separa es la orden. Sin ángulo, tres
+ * huecos paralelos escriben el mismo dato —«dieciocho horas en frío»— y el
+ * cliente elige entre tres copias.
  */
 export const ASIGNACIONES: Asignacion[] = [
-  { direccion: "tostado", gesto: "tipografica", etiqueta: "Tostado, solo tipos" },
-  { direccion: "acero", gesto: "partida", etiqueta: "Acero, portada partida" },
-  { direccion: "sala", gesto: "foto-completa", etiqueta: "Sala, foto a sangre" },
+  {
+    direccion: "tostado",
+    gesto: "tipografica",
+    etiqueta: "Tostado, solo tipos",
+    angulo: "el oficio y el origen",
+  },
+  {
+    direccion: "acero",
+    gesto: "partida",
+    etiqueta: "Acero, portada partida",
+    angulo: "el lugar y la gente",
+  },
+  {
+    direccion: "sala",
+    gesto: "foto-completa",
+    etiqueta: "Sala, foto a sangre",
+    angulo: "el ritual y la hora",
+  },
 ];
 
 /**
@@ -242,15 +262,33 @@ export async function crearPropuestas(
 
   return Promise.all(
     asignaciones.map(async (asignacion) => {
-      try {
-        const resultado = await director.pensar(entrada, asignacion);
-        return { plan: resultado.plan, asignacion, origen: resultado.origen };
-      } catch {
-        // Un transporte que revienta no puede llevarse la tanda entera.
-        return respaldo(asignacion);
+      // Dos intentos por hueco antes de rendirse, nunca uno. `pensar` ya repite
+      // con los incumplimientos del primer intento; este bucle cubre el otro
+      // camino: la llamada que ni siquiera llega a hacerse porque el transporte
+      // revienta al invocarlo. Sin él, ese hueco caía al motor con un intento.
+      for (let intento = 0; intento < 2; intento += 1) {
+        try {
+          const resultado = await director.pensar(entrada, asignacion);
+          return { plan: resultado.plan, asignacion, origen: resultado.origen };
+        } catch {
+          // Se reintenta una vez; si vuelve a reventar, este hueco cae al motor
+          // y no se lleva por delante a los otros dos.
+        }
       }
+      return respaldo(asignacion);
     }),
   );
+}
+
+/**
+ * La propuesta que se enseña —y se publica— al abrir: la primera que escribió el
+ * Director. Si ninguna lo hizo (sin gateway, o los tres huecos cayeron), la
+ * primera. El índice 0 a ciegas enseñaba la plantilla del motor como si fuera la
+ * propuesta buena.
+ */
+export function indiceActivo(tanda: readonly { origen: OrigenPlan }[]): number {
+  const indice = tanda.findIndex((propuesta) => propuesta.origen === "director");
+  return indice >= 0 ? indice : 0;
 }
 
 export function crearPlan(entrada: EntradaNegocio): Plan;

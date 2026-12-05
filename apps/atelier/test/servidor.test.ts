@@ -949,6 +949,62 @@ test("al resolver el Director, las siguientes lecturas son las suyas", async () 
   }
 });
 
+test("si el primer hueco cae al motor, la activa es la del Director", async () => {
+  const titular = (direccion: string): string => `Un titular que solo puede venir del hueco ${direccion}`;
+  /** El hueco que pide el material: la dirección va en la última línea. */
+  const salida = (direccion: string): string =>
+    JSON.stringify({
+      direccion,
+      paleta: paletaDe(direccion as "tostado"),
+      titular: titular(direccion),
+      entradilla: "Abrimos a las seis y media. Tostamos los martes y el café se muele cuando lo pides.",
+      parrafos: [
+        "La barra es de mármol y el molino está a la vista: si el café se muele en otro sitio, aquí no entra.",
+      ],
+      gesto: "partida",
+      fotos: archivosPorDefecto("cafeteria"),
+      columnas: 2,
+      secciones: ["portada", "barra", "local", "horario"],
+      defensa: "El molino a la vista no se copia de otra cafetería del barrio.",
+    });
+
+  const transporte = {
+    completo: (peticion: { usuario: string }) => {
+      const direccion = /dirección (\w+), gesto/.exec(peticion.usuario)?.[1] ?? "tostado";
+      // El hueco de tostado no contesta nunca: cae al motor tras sus dos intentos.
+      if (direccion === "tostado") return Promise.resolve("");
+      return Promise.resolve(salida(direccion));
+    },
+  };
+
+  const datos = datosNuevos();
+  const servidor = crearServidor(datos, transporte);
+  await new Promise<void>((listo) => servidor.listen(0, "127.0.0.1", () => listo()));
+  const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
+  try {
+    await (await fetch(`${base}/`)).text();
+    await new Promise((ok) => setTimeout(ok, 100));
+
+    const html = await (await fetch(`${base}/`)).text();
+    const json = /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(html)?.[1];
+    const tanda = JSON.parse(json ?? "[]") as { direccion: string; origen: string; plan: Plan }[];
+    assert.deepEqual(
+      tanda.map((propuesta) => propuesta.origen),
+      ["motor", "director", "director"],
+      "la tanda no dice de dónde salió cada propuesta",
+    );
+
+    // La primera cayó al motor: la app no puede abrir en ella.
+    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    assert.equal(plan.direccion.id, "acero", "la activa sigue siendo la primera, la del motor");
+    assert.equal(plan.copy.titular, titular("acero"), "la activa no es la del Director");
+    assert.equal(plan.origen, "director");
+  } finally {
+    await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
+    rmSync(datos, { recursive: true, force: true });
+  }
+});
+
 test("si el Director falla (vacío), el servidor se queda con el plan del motor y sigue respondiendo", async () => {
   const montaje = await montarDirector();
   try {

@@ -144,6 +144,40 @@ test("la elegida lleva un filete de 2 px del acento de su dirección", () => {
   assert.match(activa, /background: var\(--filete/, "el filete de la elegida no usa el acento de su dirección");
 });
 
+test("la que cayó al motor lo dice en la etiqueta, en el title y en el aria-label", () => {
+  const app = fuente("lienzo/App.tsx");
+  const css = fuente("lienzo/estilos.css");
+
+  // El aviso va en la etiqueta y se ve: «Tostado del motor».
+  assert.ok(app.includes("a-propuesta__motor"), "la miniatura no lleva el aviso de que es del motor");
+  assert.ok(app.includes(">del motor<"), "el aviso no dice «del motor»");
+  assert.ok(
+    app.includes("no la escribió el Director"),
+    "el aviso no explica que esa propuesta no la escribió el Director",
+  );
+  assert.ok(/title=\{/.test(app), "la miniatura del motor no lleva title");
+  assert.ok(app.includes("aria-label="), "la miniatura del motor no se anuncia con aria-label");
+
+  // Discreto: más pequeño que la etiqueta, sin gritar y sin recortar.
+  const aviso = bloque(css, ".a-propuesta__motor");
+  assert.ok(aviso.length > 0, "falta el estilo del aviso del motor");
+  assert.match(aviso, /font-size: 11px/, "el aviso no es más discreto que la etiqueta");
+  assert.equal(aviso.includes("display: none"), false, "el aviso no se ve");
+});
+
+test("la activa arranca en la propuesta del Director, no en el índice 0 a ciegas", () => {
+  const app = fuente("lienzo/App.tsx");
+  const servidor = fuente("server.ts");
+
+  assert.ok(app.includes("indiceActivo"), "la app arranca en la primera propuesta a ciegas");
+  assert.equal(
+    /useState\(\s*0\s*\)/.test(app),
+    false,
+    "la propuesta activa sigue siendo el índice 0",
+  );
+  assert.ok(servidor.includes("indiceActivo"), "el servidor publica la primera propuesta a ciegas");
+});
+
 test("el gesto va debajo en 11 px y en minúsculas; en móvil no se pinta", () => {
   const app = fuente("lienzo/App.tsx");
   const css = fuente("lienzo/estilos.css");

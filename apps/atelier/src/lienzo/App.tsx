@@ -9,9 +9,10 @@ import {
   conMedio,
   conParche,
   guardarEdiciones,
+  indiceActivo,
   leerEdiciones,
 } from "../motor/index.ts";
-import type { Ediciones, Medio, Plan } from "../motor/tipos.ts";
+import type { Ediciones, Medio, OrigenPlan, Plan } from "../motor/tipos.ts";
 import { Chat } from "./Chat.tsx";
 import { IconoPanel } from "./iconos.tsx";
 import { Pagina } from "./Pagina.tsx";
@@ -33,7 +34,13 @@ function sinId(plan: Plan): Omit<Plan, "id"> {
 }
 
 /** Una propuesta tal como la deja el servidor en `datos-propuestas`. */
-export type PropuestaVista = { etiqueta: string; direccion: string; plan: Plan };
+export type PropuestaVista = {
+  etiqueta: string;
+  direccion: string;
+  /** `director` si la escribió el modelo; `motor` si ese hueco cayó a la plantilla. */
+  origen: OrigenPlan;
+  plan: Plan;
+};
 
 /**
  * El nombre de la propuesta, de una palabra: la etiqueta de su dirección
@@ -58,6 +65,11 @@ function gestoDe(propuesta: PropuestaVista): string {
   return GESTOS[propuesta.plan.gesto] ?? "";
 }
 
+/** Lo que se lee y se anuncia cuando esa propuesta no la escribió el Director. */
+function avisoDeMotor(propuesta: PropuestaVista): string {
+  return `${nombreDe(propuesta)}: esta propuesta no la escribió el Director, sale del motor del estudio.`;
+}
+
 export function App({ plan: base, propuestas: tanda = [] }: { plan: Plan; propuestas?: PropuestaVista[] }) {
   /**
    * Las tres propuestas del estudio. Sin tanda —un HTML viejo o una prueba— queda
@@ -67,11 +79,15 @@ export function App({ plan: base, propuestas: tanda = [] }: { plan: Plan; propue
     () =>
       tanda.length > 0
         ? tanda
-        : [{ etiqueta: base.datos.nombre, direccion: base.direccion.id, plan: base }],
+        : [{ etiqueta: base.datos.nombre, direccion: base.direccion.id, origen: base.origen, plan: base }],
     [tanda, base],
   );
-  /** Cuál de las tres se está mirando y se publica. La primera, como el servidor. */
-  const [activa, setActiva] = useState(0);
+  /**
+   * Cuál de las tres se está mirando y se publica: la primera que escribió el
+   * Director, como en el servidor. Abrir en la primera a ciegas enseñaba la
+   * plantilla del motor como si fuera la propuesta buena.
+   */
+  const [activa, setActiva] = useState(() => indiceActivo(propuestas));
   const indice = Math.min(activa, propuestas.length - 1);
   const baseActiva = propuestas[indice]?.plan ?? base;
 
@@ -178,31 +194,41 @@ export function App({ plan: base, propuestas: tanda = [] }: { plan: Plan; propue
         {/* Las tres propuestas, en pequeño y de verdad: cada una es la página
             renderizada y escalada, no una captura ni un cuadrado de color. */}
         <div className="a-propuestas" role="group" aria-label="Las tres propuestas del estudio">
-          {propuestas.map((propuesta, posicion) => (
-            <div
-              key={`${propuesta.etiqueta}-${posicion}`}
-              className={posicion === indice ? "a-propuesta a-propuesta--activa" : "a-propuesta"}
-              style={{ "--filete": propuesta.plan.direccion?.acento ?? "#c07a4e" } as CSSProperties}
-            >
-              <button
-                type="button"
-                className="a-propuesta__boton"
-                aria-pressed={posicion === indice}
-                onClick={() => setActiva(posicion)}
+          {propuestas.map((propuesta, posicion) => {
+            // La que cayó al motor no se disimula: se dice en la etiqueta y se explica.
+            const esDelMotor = propuesta.origen !== "director";
+            const aviso = esDelMotor ? avisoDeMotor(propuesta) : undefined;
+            return (
+              <div
+                key={`${propuesta.etiqueta}-${posicion}`}
+                className={posicion === indice ? "a-propuesta a-propuesta--activa" : "a-propuesta"}
+                style={{ "--filete": propuesta.plan.direccion?.acento ?? "#c07a4e" } as CSSProperties}
               >
-                {/* `inert`: la miniatura no se toca ni se anuncia; el botón manda. */}
-                <span className="a-propuesta__marco" inert>
-                  <span className="a-propuesta__pliego">
-                    <Pagina plan={vistas[posicion] ?? propuesta.plan} prefijo={`mini-${posicion}-`} />
+                <button
+                  type="button"
+                  className="a-propuesta__boton"
+                  aria-pressed={posicion === indice}
+                  title={aviso}
+                  aria-label={aviso}
+                  onClick={() => setActiva(posicion)}
+                >
+                  {/* `inert`: la miniatura no se toca ni se anuncia; el botón manda. */}
+                  <span className="a-propuesta__marco" inert>
+                    <span className="a-propuesta__pliego">
+                      <Pagina plan={vistas[posicion] ?? propuesta.plan} prefijo={`mini-${posicion}-`} />
+                    </span>
                   </span>
-                </span>
-                {/* El filete del color de esa dirección: la elegida se ve sin preguntar. */}
-                <span className="a-propuesta__filete" aria-hidden="true" />
-                <span className="a-propuesta__etiqueta">{nombreDe(propuesta)}</span>
-                <span className="a-propuesta__gesto">{gestoDe(propuesta)}</span>
-              </button>
-            </div>
-          ))}
+                  {/* El filete del color de esa dirección: la elegida se ve sin preguntar. */}
+                  <span className="a-propuesta__filete" aria-hidden="true" />
+                  <span className="a-propuesta__etiqueta">
+                    {nombreDe(propuesta)}
+                    {esDelMotor ? <span className="a-propuesta__motor">del motor</span> : null}
+                  </span>
+                  <span className="a-propuesta__gesto">{gestoDe(propuesta)}</span>
+                </button>
+              </div>
+            );
+          })}
         </div>
       </header>
       <Chat

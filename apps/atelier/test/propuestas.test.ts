@@ -8,9 +8,11 @@ import {
   DIRECCIONES,
   archivosPorDefecto,
   contraste,
+  construirMaterial,
   crearDirector,
   crearPropuestas,
   entradaVacia,
+  indiceActivo,
   imponerAsignacion,
   paletaDe,
 } from "../src/motor/index.ts";
@@ -67,7 +69,12 @@ function hueco(material: string): Asignacion | null {
   const coincidencia = /dirección (\w+), gesto ([\w-]+)/.exec(material);
   if (coincidencia === null) return null;
   const direccion = coincidencia[1] as DireccionId;
-  return { direccion, gesto: coincidencia[2] as Asignacion["gesto"], etiqueta: `hueco ${direccion}` };
+  return {
+    direccion,
+    gesto: coincidencia[2] as Asignacion["gesto"],
+    etiqueta: `hueco ${direccion}`,
+    angulo: "",
+  };
 }
 
 type Marca = { activas: number; maximo: number; llamadas: number };
@@ -233,9 +240,113 @@ test("ASIGNACIONES son las tres combinaciones curadas, sin repetir", () => {
   assert.equal(new Set(ASIGNACIONES.map((asignacion) => asignacion.etiqueta)).size, 3);
 });
 
+test("cada hueco lleva su ángulo editorial y los tres son distintos", () => {
+  assert.deepEqual(
+    ASIGNACIONES.map((asignacion) => asignacion.angulo),
+    ["el oficio y el origen", "el lugar y la gente", "el ritual y la hora"],
+    "los ángulos de los tres huecos no son los del encargo",
+  );
+  assert.equal(
+    new Set(ASIGNACIONES.map((asignacion) => asignacion.angulo)).size,
+    3,
+    "dos huecos comparten ángulo: las propuestas se pisan",
+  );
+});
+
+test("cada material lleva SOLO su ángulo y la orden de no apoyarse en otro dato", () => {
+  const materiales = ASIGNACIONES.map((asignacion) => construirMaterial(entradaCafeteria(), asignacion));
+  assert.equal(new Set(materiales).size, 3, "los tres materiales salen iguales: el ángulo no viaja");
+
+  for (const [indice, material] of materiales.entries()) {
+    const propio = ASIGNACIONES[indice]?.angulo ?? "";
+    assert.ok(
+      material.includes(`«${propio}»`),
+      `el material del hueco ${indice + 1} no dice su ángulo (${propio})`,
+    );
+    assert.ok(
+      material.includes("no te apoyes en un dato que no sea el de este ángulo"),
+      `el material del hueco ${indice + 1} no prohíbe apoyarse en otro dato`,
+    );
+    for (const [otro, asignacion] of ASIGNACIONES.entries()) {
+      if (otro === indice) continue;
+      assert.equal(
+        material.includes(`«${asignacion.angulo}»`),
+        false,
+        `el material del hueco ${indice + 1} ve el ángulo del hueco ${otro + 1}: las propuestas se pisan`,
+      );
+    }
+  }
+});
+
+test("sin ángulo en la asignación no se inventa la línea del hueco", () => {
+  const material = construirMaterial(entradaCafeteria(), {
+    direccion: "acero",
+    gesto: "partida",
+    etiqueta: "hueco sin ángulo",
+    angulo: "",
+  });
+  assert.equal(material.includes("ÁNGULO DE ESTE HUECO"), false, "se pinta un ángulo vacío");
+});
+
+test("un hueco que falla se reintenta una vez antes de caer al motor", async () => {
+  const intentos: Record<string, number> = {};
+  const transporte: TransporteDirector = {
+    completo: (peticion) => {
+      const clave = hueco(peticion.usuario)?.direccion ?? "tostado";
+      intentos[clave] = (intentos[clave] ?? 0) + 1;
+      // Tostado nunca devuelve el JSON del contrato: falla las dos veces.
+      if (clave === "tostado") return Promise.resolve("no es el objeto que pediste");
+      return Promise.resolve(JSON.stringify(salidaContraria(clave)));
+    },
+  };
+
+  const propuestas = await crearPropuestas(entradaCafeteria(), transporte, ASIGNACIONES);
+
+  assert.equal(intentos.tostado, 2, "el hueco fallido se queda con un solo intento");
+  assert.equal(intentos.acero, 1, "un hueco que acierta a la primera no se repite");
+  assert.equal(intentos.sala, 1, "un hueco que acierta a la primera no se repite");
+  assert.deepEqual(propuestas.map((propuesta) => propuesta.origen), ["motor", "director", "director"]);
+  assert.equal(propuestas[0]?.plan.direccion.id, "tostado", "el hueco que cae conserva su dirección");
+});
+
+test("un transporte que revienta al llamarlo también se intenta dos veces por hueco", async () => {
+  let llamadas = 0;
+  const roto: TransporteDirector = {
+    completo: () => {
+      llamadas += 1;
+      throw new Error("el transporte ni siquiera devuelve una promesa");
+    },
+  };
+  const propuestas = await crearPropuestas(entradaCafeteria(), roto, [
+    ASIGNACIONES[0] ?? { direccion: "tostado", gesto: "tipografica", etiqueta: "uno", angulo: "el oficio y el origen" },
+  ]);
+
+  assert.equal(llamadas, 2, "el hueco no se reintenta antes de caer al motor");
+  assert.equal(propuestas[0]?.origen, "motor");
+});
+
+test("la activa es la del Director aunque venga en segunda posición", async () => {
+  const tanda = await crearPropuestas(entradaCafeteria(), undefined, ASIGNACIONES);
+  const delMotor = tanda.map((propuesta) => ({ ...propuesta, origen: "motor" as const }));
+
+  assert.equal(indiceActivo(delMotor), 0, "sin ninguna del Director, la primera");
+  // El caso de producción: la primera cayó al motor y la segunda la escribió el Director.
+  const mixta = [
+    delMotor[0]!,
+    { ...delMotor[1]!, origen: "director" as const },
+    delMotor[2]!,
+  ];
+  assert.equal(indiceActivo(mixta), 1, "la activa es la primera a ciegas, no la del Director");
+});
+
 test("un oficio sin banco no se queda con una portada a sangre vacía", () => {
   const tanda = crearPropuestas(entradaVacia("un estudio de yoga en Cali"), undefined, [
-    ASIGNACIONES[2] ?? { direccion: "sala", gesto: "foto-completa", etiqueta: "sala" },
+    ASIGNACIONES[2] ?? {
+      direccion: "sala",
+      gesto: "foto-completa",
+      etiqueta: "sala",
+      angulo: "el ritual y la hora",
+    },
   ]);
   return tanda.then(([propuesta]) => {
     assert.ok(propuesta !== undefined);
@@ -250,11 +361,17 @@ test("imponerAsignacion no muta el plan que recibe", () => {
     direccion: "tostado",
     gesto: "tipografica",
     etiqueta: "tostado",
+    angulo: "el oficio y el origen",
   }]).then(([primera]) => {
     assert.ok(primera !== undefined);
     const base = primera.plan;
     const antes = JSON.stringify(base);
-    const impuesto = imponerAsignacion(base, { direccion: "sala", gesto: "partida", etiqueta: "otra" });
+    const impuesto = imponerAsignacion(base, {
+      direccion: "sala",
+      gesto: "partida",
+      etiqueta: "otra",
+      angulo: "el lugar y la gente",
+    });
     assert.equal(JSON.stringify(base), antes, "el plan de entrada queda intacto");
     assert.equal(impuesto.direccion.id, "sala");
     assert.equal(impuesto.gesto, "partida");

@@ -204,7 +204,17 @@ export type GestoPortada = "foto-completa" | "partida" | "tipografica";
  * y el modelo no los elige, solo escribe el copy dentro de ellos. `etiqueta` es
  * lo que se le enseña al cliente para distinguir una propuesta de otra.
  */
-export type Asignacion = { direccion: DireccionId; gesto: GestoPortada; etiqueta: string };
+export type Asignacion = {
+  direccion: DireccionId;
+  gesto: GestoPortada;
+  etiqueta: string;
+  /**
+   * El enfoque editorial de este hueco: «el oficio y el origen», «el lugar y la
+   * gente», «el ritual y la hora». Cada hueco escribe desde el suyo y no ve los
+   * otros, para que las tres propuestas no digan lo mismo con otro color.
+   */
+  angulo: string;
+};
 
 /** Columnas de la carta: dos, o tres cuando la carta tiene seis platos o más. */
 export type ColumnasCarta = 2 | 3;

@@ -974,6 +974,15 @@ a.a-shell__estado:hover {
   opacity: 0.5;
 }
 
+/* Cuando el hueco cayó al motor, la etiqueta lo dice: más pequeño que el nombre,
+   en la misma línea y sin empujar nada. No se disimula ni se esconde en móvil. */
+.a-propuesta__motor {
+  margin-left: 0.35em;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  opacity: 0.7;
+}
+
 .a-propuesta__boton:hover .a-propuesta__etiqueta,
 .a-propuesta__boton:focus-visible .a-propuesta__etiqueta {
   opacity: 1;

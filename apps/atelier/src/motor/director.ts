@@ -190,6 +190,19 @@ export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignaci
   // Con asignación, el hueco manda: el modelo no elige dirección ni gesto. Va al
   // final a propósito, que es lo último que se lee antes de contestar.
   if (asignacion !== undefined) {
+    // El ángulo es lo único que separa a las tres propuestas: salen en paralelo y
+    // no se ven entre sí. Sin esto, los tres huecos escriben el mismo dato.
+    const angulo = asignacion.angulo.trim();
+    if (angulo !== "") {
+      lineas.push("");
+      lineas.push(`ÁNGULO DE ESTE HUECO: «${angulo}»`);
+      lineas.push(
+        "Las otras dos propuestas se escriben a la vez desde otro ángulo y tú no ves lo suyo: este hueco es solo el tuyo.",
+      );
+      lineas.push(
+        "Escribe desde este ángulo y desde ninguno más: no te apoyes en un dato que no sea el de este ángulo, y no escribas la propuesta que escribiría otro hueco.",
+      );
+    }
     lineas.push("");
     lineas.push(
       `Esta propuesta va en la dirección ${asignacion.direccion}, gesto ${asignacion.gesto}; respétalos.`,

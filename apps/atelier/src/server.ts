@@ -22,12 +22,13 @@ import {
   documentoPublicado,
   escaparHtml,
   esFotoValida,
+  indiceActivo,
   imponerAsignacion,
   sonCandidatasValidas,
   textoNoPublicable,
   urlEnlaceSegura,
 } from "./motor/index.ts";
-import type { Plan, Propuesta, TransporteDirector } from "./motor/index.ts";
+import type { OrigenPlan, Plan, Propuesta, TransporteDirector } from "./motor/index.ts";
 
 const PUERTO = Number(process.env.PORT ?? 4400);
 
@@ -253,13 +254,18 @@ function clienteJs(): string | null {
   }
 }
 
-/** Lo que la tira de propuestas necesita de cada una: etiqueta, dirección y plan. */
-type PropuestaVista = { etiqueta: string; direccion: string; plan: Plan };
+/**
+ * Lo que la tira de propuestas necesita de cada una: etiqueta, dirección, de dónde
+ * salió y el plan. El `origen` viaja para que la miniatura pueda avisar de la que
+ * cayó al motor y para que la app abra en la del Director.
+ */
+type PropuestaVista = { etiqueta: string; direccion: string; origen: OrigenPlan; plan: Plan };
 
 function propuestasParaLaApp(propuestas: Propuesta[]): PropuestaVista[] {
   return propuestas.map((propuesta) => ({
     etiqueta: propuesta.asignacion.etiqueta,
     direccion: propuesta.plan.direccion.id,
+    origen: propuesta.origen,
     plan: propuesta.plan,
   }));
 }
@@ -575,10 +581,11 @@ export function crearServidor(
 
   /**
    * Devuelve el mejor plan disponible en este instante, siempre de forma
-   * sincrónica: la propuesta activa (la primera de la tanda). Nunca bloquea ni
-   * devuelve una promesa.
+   * sincrónica: la propuesta activa, que es la primera que escribió el Director.
+   * Solo si ninguna lo hizo se abre en la primera, que es la plantilla del motor.
+   * Nunca bloquea ni devuelve una promesa.
    */
-  const planDeLaApp = (): Plan => propuestas[0]?.plan ?? PLAN_DEMO;
+  const planDeLaApp = (): Plan => propuestas[indiceActivo(propuestas)]?.plan ?? PLAN_DEMO;
 
   /** La tanda entera, para el HTML: `datos-propuestas`. */
   const propuestasDeLaApp = (): Propuesta[] => propuestas;

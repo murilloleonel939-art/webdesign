@@ -28,6 +28,7 @@ export {
   componerSecciones,
   crearPlan,
   crearPropuestas,
+  indiceActivo,
   imponerAsignacion,
   ORDEN_ANATOMIA,
   seccionPresente,
