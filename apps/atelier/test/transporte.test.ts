@@ -334,12 +334,12 @@ test("un user_id que no es un UUID no llega a la base", async () => {
   assert.equal(peticiones.length, 0);
 });
 
-test("el plazo por defecto es 45 s y ATELIER_DIRECTOR_TIMEOUT_MS lo cambia", async () => {
-  // El default: 45_000.
-  assert.equal(TIMEOUT_MS, 45_000);
+test("el plazo por defecto es 150 s y ATELIER_DIRECTOR_TIMEOUT_MS lo cambia", async () => {
+  // El default: 150_000, por encima de los 140 s del Director.
+  assert.equal(TIMEOUT_MS, 150_000);
 
   // Con ATELIER_DIRECTOR_TIMEOUT_MS=20: una respuesta que tarda 200 ms se corta.
-  // Con timeoutMs=45_000: la misma respuesta llega.
+  // Con el plazo por defecto: la misma respuesta llega.
   // En ambos casos se inyecta un pool de mentira para que el INSERT no falle.
   const { pool } = poolFalso();
   const { fetch: fetchLento } = fetchFalso(
@@ -367,7 +367,7 @@ test("el plazo por defecto es 45 s y ATELIER_DIRECTOR_TIMEOUT_MS lo cambia", asy
     userId: USUARIO,
     fetchImpl: fetchLento2,
     crearPool: () => pool2,
-    // Sin ATELIER_DIRECTOR_TIMEOUT_MS: el plazo sale de TIMEOUT_MS (45 s).
+    // Sin ATELIER_DIRECTOR_TIMEOUT_MS: el plazo sale de TIMEOUT_MS (150 s).
     // La respuesta llega a los 50 ms: tiene que pasar.
   });
   assert.equal(await sinVariable.completo(LLAMADA), "TARDE", "el plazo por defecto corta una respuesta normal");

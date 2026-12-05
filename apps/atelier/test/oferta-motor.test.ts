@@ -133,26 +133,53 @@ test("una página local no lleva bloque oferta: lo que venga de más no se juzga
   assert.equal(resultado.salida?.oferta, undefined);
 });
 
-test("incluye trae de 3 a 6 frases y no menos ni más", () => {
-  const dos = fallosDeOferta(conBloque({ incluye: bloque().incluye.slice(0, 2) }));
-  assert.ok(dos.some((fallo) => fallo.campo === "oferta.incluye"), dos.map((f) => f.motivo).join(" | "));
+test("incluye acepta de 2 a 8 frases y se queda con 6", () => {
+  const una = fallosDeOferta(conBloque({ incluye: bloque().incluye.slice(0, 1) }));
+  assert.ok(una.some((fallo) => fallo.campo === "oferta.incluye"), una.map((f) => f.motivo).join(" | "));
 
-  const siete = fallosDeOferta(conBloque({ incluye: [...bloque().incluye, "Una", "Dos", "Tres", "Cuatro"] }));
-  assert.ok(siete.some((fallo) => fallo.campo === "oferta.incluye"));
+  const nueve = fallosDeOferta(
+    conBloque({ incluye: Array.from({ length: 9 }, (_, i) => `${bloque().incluye[i % 3]!} (${i})`) }),
+  );
+  assert.ok(nueve.some((fallo) => fallo.campo === "oferta.incluye"), "nueve frases pasan de la tolerancia");
+
+  const dos = validarSalida(salida({ oferta: conBloque({ incluye: bloque().incluye.slice(0, 2) }) }), contexto());
+  assert.deepEqual(dos.incumplimientos, [], "dos frases entran en la tolerancia");
+  assert.equal(dos.salida?.oferta?.incluye.length, 2);
+
+  const siete = validarSalida(
+    salida({
+      oferta: conBloque({
+        incluye: [...bloque().incluye, "Una cuarta frase del encargo", "Una quinta frase distinta", "Una sexta frase del encargo", "Una séptima frase suelta"],
+      }),
+    }),
+    contexto(),
+  );
+  assert.deepEqual(siete.incumplimientos, []);
+  assert.equal(siete.salida?.oferta?.incluye.length, 6, "de más no tumba la página: se recorta al tope");
 });
 
-test("cada frase de incluye mide entre 20 y 90 caracteres", () => {
+test("cada frase de incluye mide entre 20 y 90 caracteres, y la que se pasa se recorta", () => {
   const corta = fallosDeOferta(conBloque({ incluye: ["Una landing corta", ...bloque().incluye.slice(1)] }));
   assert.ok(corta.some((fallo) => fallo.campo === "oferta.incluye.0"));
 
-  const frase = "Una landing de una página con dos revisiones y una tercera de regalo, para que sobre sitio de sobra";
-  assert.ok(frase.length > 90, `la frase de prueba mide ${frase.length}`);
+  const frase = "Una landing de una página con dos revisiones y una tercera de regalo, para que sobre sitio de sobra siempre";
+  assert.ok(frase.length > 103, `la frase de prueba mide ${frase.length}`);
   const larga = fallosDeOferta(conBloque({ incluye: [frase, ...bloque().incluye.slice(1)] }));
-  assert.ok(larga.some((fallo) => fallo.campo === "oferta.incluye.0"));
+  assert.ok(larga.some((fallo) => fallo.campo === "oferta.incluye.0"), "más de un 15 % por encima del tope cae");
+
+  const justa = "Una landing de una página con dos revisiones y una tercera de regalo, para que sobre sitio de sobra";
+  assert.ok(justa.length > 90 && justa.length <= 103, `la frase tolerada mide ${justa.length}`);
+  const resultado = validarSalida(
+    salida({ oferta: conBloque({ incluye: [justa, ...bloque().incluye.slice(1)] }) }),
+    contexto(),
+  );
+  assert.deepEqual(resultado.incumplimientos, []);
+  const recortada = resultado.salida?.oferta?.incluye[0] ?? "";
+  assert.ok(recortada.length <= 90, `la frase recortada mide ${recortada.length}`);
 });
 
 test("la cifra mide entre 2 y 24 caracteres y lleva su moneda", () => {
-  assert.ok(fallosDeOferta(conBloque({ cifra: "2.400.000 pesos colombianos" })).some(
+  assert.ok(fallosDeOferta(conBloque({ cifra: "dos mil cuatrocientos pesos colombianos" })).some(
     (fallo) => fallo.campo === "oferta.cifra",
   ));
   assert.ok(fallosDeOferta(conBloque({ cifra: "2.400.000" })).some((fallo) => fallo.campo === "oferta.cifra"));
@@ -161,17 +188,37 @@ test("la cifra mide entre 2 y 24 caracteres y lleva su moneda", () => {
 
 test("la condición mide entre 20 y 140 caracteres", () => {
   assert.ok(fallosDeOferta(conBloque({ condicion: "Cubre todo" })).some((fallo) => fallo.campo === "oferta.condicion"));
-  const larga = "Cubre el diseño, los textos, la publicación y la primera revisión, y además el dominio, el correo y una segunda revisión con cambios de estructura";
-  assert.ok(larga.length > 140, `la condición de prueba mide ${larga.length}`);
+  const larga = "Cubre el diseño, los textos, la publicación y la primera revisión, y además el dominio, el correo y una segunda revisión con cambios de estructura y una tercera de regalo";
+  assert.ok(larga.length > 161, `la condición de prueba mide ${larga.length}`);
   assert.ok(fallosDeOferta(conBloque({ condicion: larga })).some((fallo) => fallo.campo === "oferta.condicion"));
 });
 
-test("objeciones trae de 2 a 4 pares", () => {
-  const uno = fallosDeOferta(conBloque({ objeciones: bloque().objeciones.slice(0, 1) }));
-  assert.ok(uno.some((fallo) => fallo.campo === "oferta.objeciones"));
+test("objeciones acepta de 1 a 5 pares y se queda con 4", () => {
+  const ninguno = fallosDeOferta(conBloque({ objeciones: [] }));
+  assert.ok(ninguno.some((fallo) => fallo.campo === "oferta.objeciones"));
 
-  const cinco = [...bloque().objeciones, ...bloque().objeciones, bloque().objeciones[0]!];
-  assert.ok(fallosDeOferta(conBloque({ objeciones: cinco })).some((fallo) => fallo.campo === "oferta.objeciones"));
+  const seis = [...bloque().objeciones, ...bloque().objeciones, ...bloque().objeciones];
+  assert.ok(fallosDeOferta(conBloque({ objeciones: seis })).some((fallo) => fallo.campo === "oferta.objeciones"));
+
+  const uno = validarSalida(salida({ oferta: conBloque({ objeciones: bloque().objeciones.slice(0, 1) }) }), contexto());
+  assert.deepEqual(uno.incumplimientos, [], "una objeción entra en la tolerancia");
+  assert.equal(uno.salida?.oferta?.objeciones.length, 1);
+
+  const cinco = validarSalida(
+    salida({
+      oferta: conBloque({
+        objeciones: [
+          ...bloque().objeciones,
+          { pregunta: "¿Y si quiero cambiar algo?", respuesta: "Se revisa dos veces sin coste y se deja cerrado antes de publicar." },
+          { pregunta: "¿Trabajas por fuera de la ciudad?", respuesta: "Todo el encargo va por escrito y se revisa en línea, sin visitas." },
+          { pregunta: "¿Quién pone las fotos?", respuesta: "Las fotos las pones tú; si no las tienes, se buscan con licencia libre." },
+        ],
+      }),
+    }),
+    contexto(),
+  );
+  assert.deepEqual(cinco.incumplimientos, []);
+  assert.equal(cinco.salida?.oferta?.objeciones.length, 4, "de más no tumba la página: se recorta al tope");
 });
 
 test("la pregunta mide entre 10 y 60 y termina en interrogante", () => {
@@ -311,7 +358,7 @@ test("con el bloque del modelo, la página de oferta lo monta tal cual", async (
 });
 
 test("un bloque inválido manda la página al motor, como cualquier otra regla", async () => {
-  const roto = salida({ oferta: conBloque({ incluye: bloque().incluye.slice(0, 2) }) });
+  const roto = salida({ oferta: conBloque({ incluye: bloque().incluye.slice(0, 1) }) });
   const { transporte, llamadas } = transporteFalso([JSON.stringify(roto), JSON.stringify(roto)]);
   const resultado = await crearDirector(transporte).pensar(ofertaEntrada());
 

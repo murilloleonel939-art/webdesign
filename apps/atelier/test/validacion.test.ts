@@ -158,10 +158,19 @@ test("regla 6: un titular de 23 caracteres se rechaza", () => {
   assert.deepEqual(reglas(salida), [6]);
 });
 
-test("regla 6: un titular de 69 caracteres se rechaza", () => {
-  const salida = salidaValida({ titular: "Café ".repeat(20).slice(0, 69) });
-  assert.equal(salida.titular.length, 69);
-  assert.deepEqual(reglas(salida), [6]);
+// 6. Titular. Hasta un 15 % por encima del tope se recorta; de ahí para arriba, cae.
+test("regla 6: un titular de 69 caracteres se recorta al tope y no cae, y uno de 90 se rechaza", () => {
+  const largo = "Café ".repeat(20).slice(0, 69);
+  assert.equal(largo.length, 69);
+  const resultado = validarSalida(salidaValida({ titular: largo }), contextoCafeteria());
+  assert.deepEqual(resultado.incumplimientos, [], "69 con tope 68 entra en la tolerancia");
+  const titular = resultado.salida?.titular ?? "";
+  assert.ok(titular.length <= 68, `el titular recortado mide ${titular.length}`);
+  assert.equal(titular.endsWith("Café"), true, "el recorte parte por el último espacio, no a mitad de palabra");
+
+  const excesivo = "Café ".repeat(20).slice(0, 90);
+  assert.equal(excesivo.length, 90);
+  assert.deepEqual(reglas(salidaValida({ titular: excesivo })), [6], "90 pasa del 15 % y cae");
 });
 
 test("regla 6: un titular que termina en punto se rechaza", () => {
@@ -172,12 +181,24 @@ test("regla 6: «soluciones integrales» en el titular se rechaza", () => {
   assert.deepEqual(reglas(salidaValida({ titular: "Nuestras soluciones integrales para tu negocio" })), [6]);
 });
 
-// 7. Entradilla.
-test("regla 7: una entradilla de 39 y de 141 caracteres se rechazan", () => {
+// 7. Entradilla. La de 39 sigue corta; la de 161 también cae, la de 150 se recorta.
+test("regla 7: una entradilla de 39 y de 170 caracteres se rechazan", () => {
   const corta = "Abrimos a las seis y media. Tostamos los martes".slice(0, 39);
   assert.equal(corta.length, 39);
   assert.deepEqual(reglas(salidaValida({ entradilla: corta })), [7]);
-  assert.deepEqual(reglas(salidaValida({ entradilla: "A".repeat(141) })), [7]);
+  const larga = `${"Se muele al pedirlo ".repeat(10)}`.slice(0, 170);
+  assert.equal(larga.length, 170);
+  assert.deepEqual(reglas(salidaValida({ entradilla: larga })), [7]);
+});
+
+test("regla 7: una entradilla de 150 se recorta al tope y la salida sigue en pie", () => {
+  const entradilla = "Se muele al pedirlo ".repeat(9).slice(0, 150).trimEnd();
+  assert.ok(entradilla.length <= 150 && entradilla.length > 140);
+  const resultado = validarSalida(salidaValida({ entradilla }), contextoCafeteria());
+  assert.deepEqual(resultado.incumplimientos, []);
+  const recortada = resultado.salida?.entradilla ?? "";
+  assert.ok(recortada.length <= 140, `la entradilla recortada mide ${recortada.length}`);
+  assert.equal(recortada.endsWith("pedirlo"), true, "el recorte no parte la última palabra");
 });
 
 // 8. Párrafos.
@@ -187,9 +208,20 @@ test("regla 8: cero párrafos y cuatro párrafos se rechazan", () => {
   assert.deepEqual(reglas(salidaValida({ parrafos: [parrafo, parrafo, parrafo, parrafo] })), [8]);
 });
 
-test("regla 8: un párrafo de 79 y de 261 caracteres se rechaza", () => {
+test("regla 8: un párrafo de 79 y de 300 caracteres se rechaza", () => {
   assert.deepEqual(reglas(salidaValida({ parrafos: ["B".repeat(79)] })), [8]);
-  assert.deepEqual(reglas(salidaValida({ parrafos: ["B".repeat(261)] })), [8]);
+  assert.deepEqual(reglas(salidaValida({ parrafos: ["B".repeat(300)] })), [8]);
+});
+
+test("regla 8: un párrafo de 270 se recorta al tope y la salida sigue en pie", () => {
+  const parrafo = "La barra es de mármol y el molino está a la vista. ".repeat(6).slice(0, 270).trimEnd();
+  assert.ok(parrafo.length > 260 && parrafo.length <= 299, `el párrafo mide ${parrafo.length}`);
+  const resultado = validarSalida(salidaValida({ parrafos: [parrafo] }), contextoCafeteria());
+  assert.deepEqual(resultado.incumplimientos, []);
+  const recortado = resultado.salida?.parrafos[0] ?? "";
+  assert.ok(recortado.length <= 260, `el párrafo recortado mide ${recortado.length}`);
+  assert.equal(parrafo.startsWith(recortado), true, "el recorte no inventa texto");
+  assert.equal(parrafo[recortado.length], " ", "el recorte parte por un espacio, no a mitad de palabra");
 });
 
 // 9. Gesto.
@@ -271,6 +303,27 @@ test("regla 10: el gesto tipográfico no lleva foto de portada", () => {
   assert.ok(fallos[0]?.motivo.includes("tipografica"), "el motivo nombra el gesto");
 });
 
+// 10 bis. En una oferta no hay banco ni fotos: el material pide las tres vacías y
+// la página pinta la portada en tipos, así que la regla no tiene nada que juzgar.
+test("regla 10: en una oferta las fotos vacías pasan y la salida las deja en «»", () => {
+  const contexto: ContextoValidacion = { sector: "negocio-local", platos: 0, arquetipo: "oferta" };
+  const resultado = validarSalida(salidaValida({ gesto: "tipografica", fotos: { portada: "", local: "", detalle: "" } }), contexto);
+  assert.deepEqual(resultado.incumplimientos, []);
+  assert.deepEqual(resultado.salida?.fotos, { portada: "", local: "", detalle: "" });
+});
+
+test("regla 10: en una oferta un nombre de foto inventado también pasa, porque no se pinta", () => {
+  const contexto: ContextoValidacion = { sector: "negocio-local", platos: 0, arquetipo: "oferta" };
+  const inventadas = { portada: "hero-01.jpg", local: "gallery-02.jpg", detalle: "hero-03.jpg" };
+  const resultado = validarSalida(salidaValida({ gesto: "partida", fotos: inventadas }), contexto);
+  assert.deepEqual(resultado.incumplimientos, []);
+  assert.deepEqual(
+    resultado.salida?.fotos,
+    { portada: "", local: "", detalle: "" },
+    "la oferta sale sin fotos: lo que dijera el modelo no llega a la página",
+  );
+});
+
 // 11. Secciones.
 test("regla 11: secciones repetidas se rechazan", () => {
   assert.deepEqual(reglas(salidaValida({ secciones: ["portada", "portada", "local", "horario"] })), [11]);
@@ -305,6 +358,21 @@ test("regla 12: una defensa corta se rechaza", () => {
 
 test("regla 12: «profesional» en la defensa se rechaza", () => {
   assert.deepEqual(reglas(salidaValida({ defensa: "Una página profesional para el barrio entero." })), [12]);
+});
+
+test("regla 12: una defensa de 150 se recorta al tope y no cae; una de 170 se rechaza", () => {
+  const defensa = "El molino a la vista no se copia de otra cafetería del barrio. ".repeat(4).slice(0, 150).trimEnd();
+  assert.ok(defensa.length > 140 && defensa.length <= 161, `la defensa mide ${defensa.length}`);
+  const resultado = validarSalida(salidaValida({ defensa }), contextoCafeteria());
+  assert.deepEqual(resultado.incumplimientos, []);
+  const recortada = resultado.salida?.defensa ?? "";
+  assert.ok(recortada.length <= 140, `la defensa recortada mide ${recortada.length}`);
+  assert.equal(defensa.startsWith(recortada), true, "el recorte no inventa texto");
+  assert.equal(defensa[recortada.length], " ", "el recorte parte por un espacio, no a mitad de palabra");
+
+  const excesiva = "El molino a la vista no se copia de otra cafetería del barrio. ".repeat(4).slice(0, 170);
+  assert.equal(excesiva.length, 170);
+  assert.deepEqual(reglas(salidaValida({ defensa: excesiva })), [12]);
 });
 
 // 13. Sin marcadores de relleno.

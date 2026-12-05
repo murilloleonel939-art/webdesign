@@ -78,6 +78,24 @@ const OFERTA_RANGOS = {
   objeciones: { min: 2, max: 4, preguntaMin: 10, preguntaMax: 60, respuestaMin: 40, respuestaMax: 160 },
 } as const;
 
+/**
+ * De cuántas frases o parejas se acepta una lista del bloque `oferta` antes de
+ * recortarla al tope del doc. Pasarse de una no puede tirar la página entera: el
+ * motor se queda con las que caben.
+ */
+const OFERTA_TOLERANCIA = {
+  incluye: { aceptaMin: 2, aceptaMax: 8 },
+  objeciones: { aceptaMin: 1, aceptaMax: 5 },
+} as const;
+
+/**
+ * Margen sobre el tope de un texto: se acepta hasta un 15 % de más y se recorta.
+ * Medido: un titular de 69 con tope 68 y una defensa de 150 con tope 140 caían
+ * enteros por un carácter de más. Por debajo del mínimo no se tolera nada:
+ * acortar no arregla un texto que ya viene corto.
+ */
+const TOLERANCIA_TOPE = 0.15;
+
 export type ContextoValidacion = {
   sector: SectorId;
   /** Platos de la carta: decide si caben tres columnas (regla 14). */
@@ -282,6 +300,32 @@ function largo(texto: string): number {
 }
 
 /**
+ * Recorta al tope cortando por el último espacio: nunca a mitad de palabra. Sin
+ * espacio donde cortar el texto se queda entero —partir una palabra no es pintar
+ * menos, es pintar mal— y quien llama decide si eso sigue sirviendo.
+ */
+function recortarAlTope(texto: string, tope: number): string {
+  const letras = [...texto];
+  if (letras.length <= tope) return texto;
+  const corte = letras.lastIndexOf(" ", tope);
+  return corte > 0 ? letras.slice(0, corte).join("").trimEnd() : texto;
+}
+
+/**
+ * Un texto que sirve dentro de su rango: por debajo del mínimo, null; dentro del
+ * rango, tal cual; hasta un 15 % por encima del tope, recortado al tope.
+ */
+function acotar(texto: string, minimo: number, tope: number): string | null {
+  const cuantos = largo(texto);
+  if (cuantos < minimo) return null;
+  if (cuantos <= tope) return texto;
+  if (cuantos > Math.floor(tope * (1 + TOLERANCIA_TOPE))) return null;
+  const recortado = recortarAlTope(texto, tope);
+  // Sin espacio donde cortar el recorte no llega al tope: el texto no sirve.
+  return largo(recortado) <= tope ? recortado : null;
+}
+
+/**
  * Valida una salida del Director contra las reglas del doc. Devuelve todos los
  * incumplimientos, no el primero: el reintento se pide con la lista entera.
  */
@@ -390,14 +434,15 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   if (typeof titularCrudo !== "string" || titularCrudo.trim() === "") {
     malo(6, "titular", "falta el titular");
   } else {
-    const texto = titularCrudo.trim();
-    if (largo(texto) < 24 || largo(texto) > 68) {
-      malo(6, "titular", `titular de ${largo(texto)} caracteres: hacen falta 24–68`);
+    const texto = acotar(titularCrudo.trim(), 24, 68);
+    if (texto === null) {
+      malo(6, "titular", `titular de ${largo(titularCrudo.trim())} caracteres: hacen falta 24–68`);
+    } else {
+      if (texto.endsWith(".")) malo(6, "titular", "el titular no termina en punto");
+      const prohibida = contieneProhibida(texto, PROHIBIDAS);
+      if (prohibida !== null) malo(6, "titular", `titular con «${prohibida}»`);
+      titular = texto;
     }
-    if (texto.endsWith(".")) malo(6, "titular", "el titular no termina en punto");
-    const prohibida = contieneProhibida(texto, PROHIBIDAS);
-    if (prohibida !== null) malo(6, "titular", `titular con «${prohibida}»`);
-    titular = texto;
   }
 
   // 7. Entradilla.
@@ -406,13 +451,18 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   if (typeof entradillaCruda !== "string" || entradillaCruda.trim() === "") {
     malo(7, "entradilla", "falta la entradilla");
   } else {
-    const texto = entradillaCruda.trim();
-    if (largo(texto) < 40 || largo(texto) > 140) {
-      malo(7, "entradilla", `entradilla de ${largo(texto)} caracteres: hacen falta 40–140`);
+    const texto = acotar(entradillaCruda.trim(), 40, 140);
+    if (texto === null) {
+      malo(
+        7,
+        "entradilla",
+        `entradilla de ${largo(entradillaCruda.trim())} caracteres: hacen falta 40–140`,
+      );
+    } else {
+      const prohibida = contieneProhibida(texto, PROHIBIDAS);
+      if (prohibida !== null) malo(7, "entradilla", `entradilla con «${prohibida}»`);
+      entradilla = texto;
     }
-    const prohibida = contieneProhibida(texto, PROHIBIDAS);
-    if (prohibida !== null) malo(7, "entradilla", `entradilla con «${prohibida}»`);
-    entradilla = texto;
   }
 
   // 8. Párrafos: de uno a tres, cada uno 80–260.
@@ -428,9 +478,14 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
         malo(8, `parrafos[${indice}]`, "el párrafo no es texto");
         continue;
       }
-      const texto = parrafoCrudo.trim();
-      if (largo(texto) < 80 || largo(texto) > 260) {
-        malo(8, `parrafos[${indice}]`, `párrafo de ${largo(texto)} caracteres: hacen falta 80–260`);
+      const texto = acotar(parrafoCrudo.trim(), 80, 260);
+      if (texto === null) {
+        malo(
+          8,
+          `parrafos[${indice}]`,
+          `párrafo de ${largo(parrafoCrudo.trim())} caracteres: hacen falta 80–260`,
+        );
+        continue;
       }
       const prohibida = contieneProhibida(texto, PROHIBIDAS);
       if (prohibida !== null) malo(8, `parrafos[${indice}]`, `párrafo con «${prohibida}»`);
@@ -454,11 +509,17 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   // 10. Las tres fotos salen de las candidatas de su uso, nunca de la nada: el Director
   //     elige viendo el banco. Sin banco, las tres van vacías y `foto-completa` no existe:
   //     un oficio sin foto no puede producir una salida inválida por algo que no depende de él.
+  //     Una oferta no lleva fotos: el material le pide las tres vacías y el motor pinta la
+  //     portada en tipos, así que aquí no hay banco que mirar ni elección que juzgar.
   const fotosCrudas = crudo.fotos;
   const candidatas = candidatasPorUso(contexto.sector);
   const conBanco = tieneBanco(contexto.sector);
+  const esOferta = contexto.arquetipo === "oferta";
   let fotos: FotosDirector | null = null;
-  if (!esObjeto(fotosCrudas)) {
+  if (esOferta) {
+    // Lo que diga el modelo no llega a la página: la oferta va sin ninguna foto.
+    fotos = { portada: "", local: "", detalle: "" };
+  } else if (!esObjeto(fotosCrudas)) {
     malo(10, "fotos", "falta «fotos» con portada, local y detalle");
   } else {
     const elegidas: Partial<FotosDirector> = {};
@@ -493,15 +554,16 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   }
 
   // El gesto y la foto de portada se contradicen entre ellos, no con el banco.
-  // Con gesto impuesto la contradicción no es del modelo y no se le reprocha.
-  if (contexto.gestoImpuesto === undefined && gesto === "foto-completa" && fotos !== null && fotos.portada === "") {
+  // Con gesto impuesto la contradicción no es del modelo y no se le reprocha, y en
+  // una oferta el gesto lo pone el motor: tampoco hay nada que reprochar.
+  if (!esOferta && contexto.gestoImpuesto === undefined && gesto === "foto-completa" && fotos !== null && fotos.portada === "") {
     malo(
       10,
       "gesto",
       "foto-completa pide una foto de portada real y este oficio no tiene banco: quedan partida y tipografica",
     );
   }
-  if (contexto.gestoImpuesto === undefined && gesto === "tipografica" && fotos !== null && fotos.portada !== "") {
+  if (!esOferta && contexto.gestoImpuesto === undefined && gesto === "tipografica" && fotos !== null && fotos.portada !== "") {
     malo(
       10,
       "fotos.portada",
@@ -538,13 +600,14 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   if (typeof defensaCruda !== "string" || defensaCruda.trim() === "") {
     malo(12, "defensa", "falta la defensa");
   } else {
-    const texto = defensaCruda.trim();
-    if (largo(texto) < 20 || largo(texto) > 140) {
-      malo(12, "defensa", `defensa de ${largo(texto)} caracteres: hacen falta 20–140`);
+    const texto = acotar(defensaCruda.trim(), 20, 140);
+    if (texto === null) {
+      malo(12, "defensa", `defensa de ${largo(defensaCruda.trim())} caracteres: hacen falta 20–140`);
+    } else {
+      const prohibida = contieneProhibida(texto, PROHIBIDAS_DEFENSA);
+      if (prohibida !== null) malo(12, "defensa", `defensa con «${prohibida}»`);
+      defensa = texto;
     }
-    const prohibida = contieneProhibida(texto, PROHIBIDAS_DEFENSA);
-    if (prohibida !== null) malo(12, "defensa", `defensa con «${prohibida}»`);
-    defensa = texto;
   }
 
   // 13. Nada de marcadores de relleno, en ningún texto.
@@ -666,22 +729,22 @@ function validarOferta(
       return null;
     }
     const limpio = valor.trim();
-    const cuantos = largo(limpio);
-    if (cuantos < minimo || cuantos > tope) {
-      falta(campo, `«${campo}» mide ${cuantos} caracteres: hacen falta ${minimo}–${tope}`);
+    const acotado = acotar(limpio, minimo, tope);
+    if (acotado === null) {
+      falta(campo, `«${campo}» mide ${largo(limpio)} caracteres: hacen falta ${minimo}–${tope}`);
       return null;
     }
-    const prohibida = contieneProhibida(limpio, PROHIBIDAS);
+    const prohibida = contieneProhibida(acotado, PROHIBIDAS);
     if (prohibida !== null) {
       falta(campo, `«${campo}» lleva «${prohibida}», que la regla 6 no admite`);
       return null;
     }
-    const marca = contieneMarcador(limpio);
+    const marca = contieneMarcador(acotado);
     if (marca !== null) {
       falta(campo, `«${campo}» lleva el marcador de relleno «${marca}»`);
       return null;
     }
-    return limpio;
+    return acotado;
   };
 
   const tituloIncluye = revisar("oferta.tituloIncluye", crudo.tituloIncluye, 2, TOPE_TITULO_OFERTA);
@@ -702,7 +765,12 @@ function validarOferta(
   const incluyeCruda = crudo.incluye;
   const incluye: string[] = [];
   const rango = OFERTA_RANGOS.incluye;
-  if (!Array.isArray(incluyeCruda) || incluyeCruda.length < rango.min || incluyeCruda.length > rango.max) {
+  const toleraIncluye = OFERTA_TOLERANCIA.incluye;
+  if (
+    !Array.isArray(incluyeCruda) ||
+    incluyeCruda.length < toleraIncluye.aceptaMin ||
+    incluyeCruda.length > toleraIncluye.aceptaMax
+  ) {
     const cuantas = Array.isArray(incluyeCruda) ? incluyeCruda.length : "ninguna";
     falta("oferta.incluye", `«incluye» trae ${cuantas} frases: hacen falta entre ${rango.min} y ${rango.max}`);
   } else {
@@ -710,15 +778,18 @@ function validarOferta(
       const limpia = revisar(`oferta.incluye.${indice}`, frase, rango.fraseMin, rango.fraseMax);
       if (limpia !== null) incluye.push(limpia);
     }
+    // De más no tumba la página: se queda con las frases que caben en el tope.
+    if (incluye.length > rango.max) incluye.length = rango.max;
   }
 
   const objecionesCrudas = crudo.objeciones;
   const objeciones: Objecion[] = [];
   const rangoObjeciones = OFERTA_RANGOS.objeciones;
+  const toleraObjeciones = OFERTA_TOLERANCIA.objeciones;
   if (
     !Array.isArray(objecionesCrudas) ||
-    objecionesCrudas.length < rangoObjeciones.min ||
-    objecionesCrudas.length > rangoObjeciones.max
+    objecionesCrudas.length < toleraObjeciones.aceptaMin ||
+    objecionesCrudas.length > toleraObjeciones.aceptaMax
   ) {
     const cuantas = Array.isArray(objecionesCrudas) ? objecionesCrudas.length : "ninguna";
     falta(
@@ -748,6 +819,8 @@ function validarOferta(
       );
       if (pregunta !== null && respuesta !== null) objeciones.push({ pregunta, respuesta });
     }
+    // De más no tumba la página: se queda con las parejas que caben en el tope.
+    if (objeciones.length > rangoObjeciones.max) objeciones.length = rangoObjeciones.max;
   }
 
   // Ninguna frase repetida: decir dos veces lo mismo con otro espacio o sin tildes

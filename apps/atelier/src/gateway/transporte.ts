@@ -22,9 +22,10 @@ export const USUARIO_POR_DEFECTO = "d5432d64-4323-4ade-a14e-d05af932dd48";
 /** Tope de tokens de la ejecución: lo fija el arranque, no el modelo. */
 export const TOKENS_MAX = 20_000;
 
-/** Cuarenta y cinco segundos: cubre las ~32 s del gateway real con margen.
- *  Configurable con la variable de entorno `ATELIER_DIRECTOR_TIMEOUT_MS`. */
-export const TIMEOUT_MS = 45_000;
+/** Ciento cincuenta segundos: el modelo razona antes de contestar y el Director
+ *  espera 140 s, así que el transporte corta después. Configurable con la variable
+ *  de entorno `ATELIER_DIRECTOR_TIMEOUT_MS`, que sigue mandando. */
+export const TIMEOUT_MS = 150_000;
 
 /** El token corto vive quince minutos: una llamada, no una sesión. */
 export const VIDA_TOKEN_MS = 15 * 60 * 1000;

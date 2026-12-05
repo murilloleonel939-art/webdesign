@@ -320,17 +320,17 @@ test("con ciudad genérica el Director acepta un titular que dice «Colombia»",
   assert.equal(llamadas.length, 1, "no hizo falta reintento");
 });
 
-// El esquema de la oferta pide bastante más texto que antes: con 2.000 el corte
-// por longitud podía matar una respuesta que iba bien, y el Director caía al
-// motor sin decirlo. El tope vuelve a 6.000 para descartar el corte.
-test("el Director pide 6000 tokens de salida: el esquema nuevo cabe sin corte", async () => {
+// El modelo razona de verdad: el log da 6.000 tokens para 2.220 caracteres de
+// JSON, así que con 6.000 el presupuesto se gastaba pensando y la respuesta se
+// cortaba. El tope va a 8.000 para que el razonamiento y el JSON quepan juntos.
+test("el Director pide 8000 tokens de salida: el razonamiento y el JSON caben sin corte", async () => {
   const { transporte, llamadas } = transporteFalso([BUENA]);
   await crearDirector(transporte).pensar(entradaCafeteria());
   assert.equal(llamadas.length, 1);
   assert.equal(
     llamadas[0]?.maxSalida,
-    6000,
-    "el esquema de la oferta pide más texto: por debajo de 6000 se corta la respuesta buena",
+    8000,
+    "el modelo razona antes de contestar: por debajo de 8000 se corta la respuesta buena",
   );
 });
 

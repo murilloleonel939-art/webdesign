@@ -40,15 +40,15 @@ import type {
  * con su condición y hasta cuatro pares de pregunta y respuesta: bastante más
  * texto que antes. Con 2.000 el corte por longitud (`finishReason=length`) podía
  * matar una respuesta que iba bien y la página caía al motor sin decir por qué.
- * 6.000 deja ese esquema entero dentro con margen; el razonamiento sigue
- * apagado (`sinRazonamiento`) y no vuelve a gastar tokens en pensar.
+ * 6.000 dejó ese esquema dentro, pero el modelo razona de verdad: el log da 6.000
+ * tokens para 2.220 caracteres de JSON, así que el presupuesto va a 8.000.
  */
-const MAX_SALIDA = 6000;
+const MAX_SALIDA = 8000;
 
-/** Sin respuesta en treinta y cinco segundos, la página se queda con el motor.
- *  Medido con razonamiento: 23–26 s por llamada; a 20 s se tiraba entera y el
- *  transporte corta a los 45 s, así que este plazo deja margen dentro del suyo. */
-const TIMEOUT_MS = 35_000;
+/** Sin respuesta en dos minutos veinte, la página se queda con el motor.
+ *  Medido con razonamiento: el presupuesto de 8.000 tokens se gasta razonando, y
+ *  el transporte corta a los 150 s; este plazo deja margen dentro del suyo. */
+const TIMEOUT_MS = 140_000;
 
 const USOS: UsoFoto[] = ["portada", "local", "detalle"];
 
