@@ -90,6 +90,10 @@ foto y detalle. El plan de la página sale del oficio del negocio, no de la dire
 8. Cada página: cabecera con navegación y teléfono, y termina en la acción.
 9. Contraste AA, foco visible, `prefers-reduced-motion` respetado, cero scroll
    horizontal a 390 px.
+10. Ningún control nativo visible: nada de `input[type=file]` a la vista, ni botones
+    grises del navegador, ni borde azul del sistema. Todo control es botón o campo
+    propios, porque el control del sistema rompe el material de la página y delata
+    que lo que se está viendo es un formulario.
 
 ## Anatomía de una página de cafetería (la vara para `tostado`)
 

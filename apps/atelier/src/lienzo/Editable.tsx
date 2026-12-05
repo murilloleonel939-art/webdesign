@@ -1,9 +1,11 @@
 // Edición en sitio: el texto se toca sobre la página y la foto se cambia desde
-// su propio popover. Esc revierte, Enter y salir del campo confirman.
-import { useRef, useState } from "react";
+// su propio panel, anclado dentro del marco de la foto. Esc revierte, Enter y
+// salir del campo confirman.
+import { useId, useRef, useState } from "react";
 import type { KeyboardEvent, FocusEvent } from "react";
 import { esVideo, urlMedioSegura } from "../motor/index.ts";
 import type { Candidata, Medio } from "../motor/tipos.ts";
+import { IconoCerrar, IconoMarca } from "./iconos.tsx";
 
 type Etiqueta = "h1" | "h2" | "h3" | "p" | "span" | "dt" | "dd";
 
@@ -74,31 +76,201 @@ export function Editable({ clave, valor, onEditar, como = "span", className }: P
 type PropsBiblioteca = {
   uso: string;
   candidatas: Candidata[];
+  /** El `src` de la foto que el medio ya tiene: su ficha va marcada. */
+  elegida?: string;
   onMedio: (uso: string, medio: Medio | null) => void;
 };
 
 /**
- * La fila «De la biblioteca»: las fotos del banco para ese uso, en miniatura.
- * Al pulsar una, la foto entra en el lienzo como imagen de ese uso; el alt viaja con ella.
+ * Las fichas «De la biblioteca»: una por candidata del uso, 4:3, borde de tinta
+ * y, la que ya está puesta, borde de acento y su marca. Al pulsar una, la foto
+ * entra en el lienzo como imagen de ese uso; el alt viaja con ella.
  */
-export function FilaBiblioteca({ uso, candidatas, onMedio }: PropsBiblioteca) {
+export function FilaBiblioteca({ uso, candidatas, elegida = "", onMedio }: PropsBiblioteca) {
   return (
     <div className="a-biblioteca">
       <span className="a-popover__rotulo">De la biblioteca</span>
       <div className="a-biblioteca__fila">
-        {candidatas.map((candidata) => (
-          <button
-            key={candidata.src}
-            type="button"
-            className="a-biblioteca__miniatura"
-            onClick={() =>
-              onMedio(uso, { tipo: "imagen", src: candidata.src, poster: "", alt: candidata.alt })
-            }
-          >
-            <img src={candidata.src} alt={candidata.alt} />
-          </button>
-        ))}
+        {candidatas.map((candidata) => {
+          const puesta = candidata.src === elegida;
+          return (
+            <button
+              key={candidata.src}
+              type="button"
+              className="a-biblioteca__miniatura"
+              aria-label={candidata.alt}
+              aria-pressed={puesta}
+              title={candidata.alt}
+              onClick={() =>
+                onMedio(uso, { tipo: "imagen", src: candidata.src, poster: "", alt: candidata.alt })
+              }
+            >
+              <img src={candidata.src} alt={candidata.alt} />
+              {puesta && (
+                <span className="a-biblioteca__marca" aria-hidden="true">
+                  <IconoMarca />
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
+    </div>
+  );
+}
+
+type PropsUrl = {
+  valor: string;
+  poster: string;
+  video: boolean;
+  onUrl: (valor: string) => void;
+  onPoster: (valor: string) => void;
+  onUsar: () => void;
+};
+
+/** El campo de URL: nuestro, en Work Sans, y con «Usar» solo si la URL es un medio. */
+export function CampoUrl({ valor, poster, video, onUrl, onPoster, onUsar }: PropsUrl) {
+  const idUrl = useId();
+  const idPoster = useId();
+  const valida = urlMedioSegura(valor);
+
+  return (
+    <div className="a-popover__bloque a-medio__url">
+      <label className="a-popover__rotulo" htmlFor={idUrl}>
+        o pega una URL
+      </label>
+      <div className="a-medio__url-fila">
+        <input
+          id={idUrl}
+          className="a-medio__campo"
+          type="url"
+          inputMode="url"
+          autoComplete="off"
+          spellCheck={false}
+          value={valor}
+          placeholder="https://… o /fotos/…"
+          onChange={(evento) => onUrl(evento.currentTarget.value)}
+        />
+        <button type="button" className="a-medio__usar" disabled={!valida} onClick={onUsar}>
+          Usar
+        </button>
+      </div>
+      {video && (
+        <>
+          <label className="a-popover__rotulo" htmlFor={idPoster}>
+            Imagen del póster
+          </label>
+          <input
+            id={idPoster}
+            className="a-medio__campo"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+            value={poster}
+            placeholder="https://… (opcional)"
+            onChange={(evento) => onPoster(evento.currentTarget.value)}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+type PropsPanel = {
+  uso: string;
+  deBiblioteca: Candidata[];
+  /** El `src` de la foto que se está editando, para marcar su ficha. */
+  elegida: string;
+  url: string;
+  poster: string;
+  nombreArchivo: string;
+  aviso: string;
+  onUrl: (valor: string) => void;
+  onPoster: (valor: string) => void;
+  onUsar: () => void;
+  onSubir: (archivo: File | undefined) => void;
+  onElegir: (uso: string, medio: Medio | null) => void;
+  onQuitar: () => void;
+  onCerrar: () => void;
+};
+
+/**
+ * El panel de cambiar foto, sin estado: la biblioteca manda, la URL y el archivo
+ * son las otras dos salidas y quitar la foto es una línea de texto al pie.
+ * Ningún control nativo a la vista: el `input[type=file]` va oculto tras un botón.
+ */
+export function PanelMedio({
+  uso,
+  deBiblioteca,
+  elegida,
+  url,
+  poster,
+  nombreArchivo,
+  aviso,
+  onUrl,
+  onPoster,
+  onUsar,
+  onSubir,
+  onElegir,
+  onQuitar,
+  onCerrar,
+}: PropsPanel) {
+  const entrada = useRef<HTMLInputElement>(null);
+  const video = esVideo(url);
+
+  return (
+    <div
+      className="a-popover"
+      role="dialog"
+      aria-label="Cambiar foto"
+      onKeyDown={(evento) => {
+        if (evento.key === "Escape") {
+          evento.preventDefault();
+          onCerrar();
+        }
+      }}
+    >
+      <div className="a-popover__cabecera">
+        <h2 className="a-popover__titulo">Cambiar foto</h2>
+        <button type="button" className="a-popover__cerrar" aria-label="Cerrar" onClick={onCerrar}>
+          <IconoCerrar />
+        </button>
+      </div>
+
+      {deBiblioteca.length > 0 && (
+        <FilaBiblioteca uso={uso} candidatas={deBiblioteca} elegida={elegida} onMedio={onElegir} />
+      )}
+
+      <CampoUrl valor={url} poster={poster} video={video} onUrl={onUrl} onPoster={onPoster} onUsar={onUsar} />
+
+      <div className="a-popover__bloque a-medio__subir">
+        <button
+          type="button"
+          className="a-medio__subir-boton"
+          onClick={() => entrada.current?.click()}
+        >
+          Subir una foto
+        </button>
+        <input
+          ref={entrada}
+          className="a-medio__archivo"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
+          hidden
+          tabIndex={-1}
+          onChange={(evento) => onSubir(evento.currentTarget.files?.[0])}
+        />
+        {nombreArchivo !== "" && <span className="a-medio__nombre">{nombreArchivo}</span>}
+      </div>
+
+      <p className="a-popover__aviso" role="status">
+        {aviso}
+      </p>
+
+      <button type="button" className="a-medio__quitar" onClick={onQuitar}>
+        Quitar la foto
+      </button>
     </div>
   );
 }
@@ -107,15 +279,21 @@ type PropsMedio = {
   uso: string;
   /** La biblioteca del plan: tres fotos por uso. Sin candidatas, la fila no aparece. */
   candidatas: Record<string, Candidata[] | undefined>;
+  /** La foto que el uso tiene ahora, para marcar su ficha como puesta. */
+  actual?: string;
   onMedio: (uso: string, medio: Medio | null) => void;
 };
 
-/** Las salidas de un medio: la biblioteca, subir un archivo, pegar una URL o quitarlo. */
-export function PopoverMedio({ uso, candidatas, onMedio }: PropsMedio) {
+/**
+ * Las salidas de un medio: la biblioteca, pegar una URL, subir una foto o
+ * quitarla. El panel nace dentro del marco de la foto; a 560 px o menos es hoja.
+ */
+export function PopoverMedio({ uso, actual = "", candidatas, onMedio }: PropsMedio) {
   const [abierto, setAbierto] = useState(false);
   const [url, setUrl] = useState("");
   const [poster, setPoster] = useState("");
   const [aviso, setAviso] = useState("");
+  const [nombreArchivo, setNombreArchivo] = useState("");
   const deBiblioteca = candidatas[uso] ?? [];
 
   function cerrar() {
@@ -130,14 +308,25 @@ export function PopoverMedio({ uso, candidatas, onMedio }: PropsMedio) {
     cerrar();
   }
 
-  /** Elegir de la biblioteca cierra el popover, como cualquier otra salida del medio. */
+  /** Elegir de la biblioteca cierra el panel, como cualquier otra salida del medio. */
   function elegirDeBiblioteca(_uso: string, medio: Medio | null) {
     if (medio === null) return;
     soltar(medio);
   }
 
+  function usarUrl() {
+    soltar({ tipo: esVideo(url) ? "video" : "imagen", src: url.trim(), poster: urlMedioSegura(poster) ? poster.trim() : "", alt: "" });
+  }
+
+  function quitarFoto() {
+    setNombreArchivo("");
+    onMedio(uso, null);
+    cerrar();
+  }
+
   function subirArchivo(archivo: File | undefined) {
     if (archivo === undefined) return;
+    setNombreArchivo(archivo.name);
     const lector = new FileReader();
     lector.onload = () => {
       const src = String(lector.result ?? "");
@@ -152,80 +341,37 @@ export function PopoverMedio({ uso, candidatas, onMedio }: PropsMedio) {
     lector.readAsDataURL(archivo);
   }
 
-  const urlValida = urlMedioSegura(url);
-  const video = esVideo(url);
-
   return (
-    <div className="a-medio__capa">
-      <button
-        type="button"
-        className="a-medio__boton"
-        aria-expanded={abierto}
-        onClick={() => (abierto ? cerrar() : setAbierto(true))}
-      >
-        Cambiar foto
-      </button>
+    <>
+      <div className={`a-medio__capa${abierto ? " a-medio__capa--abierta" : ""}`}>
+        <button
+          type="button"
+          className="a-medio__boton"
+          aria-haspopup="dialog"
+          aria-expanded={abierto}
+          onClick={() => (abierto ? cerrar() : setAbierto(true))}
+        >
+          Cambiar foto
+        </button>
+      </div>
       {abierto && (
-        <div className="a-popover" role="dialog" aria-label="Cambiar la foto">
-          <label className="a-popover__campo">
-            <span className="a-popover__rotulo">Subir archivo</span>
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
-              onChange={(evento) => subirArchivo(evento.currentTarget.files?.[0])}
-            />
-          </label>
-          <label className="a-popover__campo">
-            <span className="a-popover__rotulo">Pegar URL</span>
-            <input
-              type="url"
-              value={url}
-              placeholder="https://… o /fotos/…"
-              onChange={(evento) => setUrl(evento.currentTarget.value)}
-            />
-          </label>
-          {video && (
-            <label className="a-popover__campo">
-              <span className="a-popover__rotulo">Imagen del póster</span>
-              <input
-                type="url"
-                value={poster}
-                placeholder="https://… (opcional)"
-                onChange={(evento) => setPoster(evento.currentTarget.value)}
-              />
-            </label>
-          )}
-          {deBiblioteca.length > 0 && (
-            <FilaBiblioteca uso={uso} candidatas={deBiblioteca} onMedio={elegirDeBiblioteca} />
-          )}
-          <p className="a-popover__aviso" role="status">
-            {aviso}
-          </p>
-          <div className="a-popover__acciones">
-            <button
-              type="button"
-              className="a-popover__usar"
-              disabled={!urlValida}
-              onClick={() =>
-                soltar({
-                  tipo: video ? "video" : "imagen",
-                  src: url.trim(),
-                  poster: urlMedioSegura(poster) ? poster.trim() : "",
-                  alt: "",
-                })
-              }
-            >
-              Usar esta URL
-            </button>
-            <button type="button" className="a-popover__quitar" onClick={() => onMedio(uso, null)}>
-              Quitar
-            </button>
-            <button type="button" className="a-popover__cerrar" onClick={cerrar}>
-              Cancelar
-            </button>
-          </div>
-        </div>
+        <PanelMedio
+          uso={uso}
+          deBiblioteca={deBiblioteca}
+          elegida={actual}
+          url={url}
+          poster={poster}
+          nombreArchivo={nombreArchivo}
+          aviso={aviso}
+          onUrl={setUrl}
+          onPoster={setPoster}
+          onUsar={usarUrl}
+          onSubir={subirArchivo}
+          onElegir={elegirDeBiblioteca}
+          onQuitar={quitarFoto}
+          onCerrar={cerrar}
+        />
       )}
-    </div>
+    </>
   );
 }

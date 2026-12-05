@@ -17,6 +17,10 @@ ENV NODE_ENV=production PORT=4400
 COPY --from=bundle /out ./
 COPY --from=build /repo/apps/atelier/dist ./dist
 COPY --from=build /repo/apps/atelier/public ./public
+# El volumen de `ATELIER_DATA` se monta sobre `/data` y hereda el dueño del
+# directorio de la imagen. Sin esto es root:root, `USER node` no puede escribir
+# y todo `POST /api/publicar` responde 503 mientras el healthcheck sigue en verde.
+RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 4400
 HEALTHCHECK --interval=10s --timeout=3s CMD wget -qO- http://127.0.0.1:4400/ || exit 1

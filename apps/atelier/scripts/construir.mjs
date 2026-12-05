@@ -34,7 +34,7 @@ await build({
   target: "node22",
   jsx: "automatic",
   loader: { ".css": "text" },
-  external: ["react", "react-dom", "react-dom/server", "react/jsx-runtime"],
+  external: ["react", "react-dom", "react-dom/server", "react/jsx-runtime", "pg"],
 });
 
 console.log("atelier: dist/cliente.js, dist/cliente.css y dist/servidor.js listos");

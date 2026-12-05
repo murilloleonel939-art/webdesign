@@ -6,14 +6,24 @@
 import { before, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-import { EDICIONES_VACIAS, aplicarEdiciones, crearPlan, entradaVacia } from "../src/motor/index.ts";
+import {
+  EDICIONES_VACIAS,
+  aplicarEdiciones,
+  archivosPorDefecto,
+  crearPlan,
+  entradaVacia,
+  paletaDe,
+} from "../src/motor/index.ts";
 import type { Medio, Plan } from "../src/motor/index.ts";
 import { PLAN_DEMO, entradaDemo } from "../src/demo.ts";
 
-let crearServidor: () => Server;
+let crearServidor: (datos?: string, transporte?: unknown) => Server;
 let ARCHIVO_FOTO: Set<string>;
 
 before(async () => {
@@ -22,21 +32,35 @@ before(async () => {
   // El artefacto no trae tipos: se declara con el `@ts-expect-error` del import.
   // @ts-expect-error — `dist/servidor.js` se compila aquí mismo y no lleva `.d.ts`.
   const modulo = (await import("../dist/servidor.js")) as {
-    crearServidor: () => Server;
+    crearServidor: (datos?: string, transporte?: unknown) => Server;
     ARCHIVO_FOTO: Set<string>;
   };
   crearServidor = modulo.crearServidor;
   ARCHIVO_FOTO = modulo.ARCHIVO_FOTO;
 });
 
-async function conServidor<T>(trabajo: (base: string) => Promise<T>): Promise<T> {
-  const servidor = crearServidor();
+/** Un directorio de datos nuevo por servidor: una prueba no ve los planes de otra. */
+function datosNuevos(): string {
+  return mkdtempSync(join(tmpdir(), "atelier-servidor-"));
+}
+
+/**
+ * Levanta el servidor real en un puerto libre. `datos` permite reabrir el mismo
+ * directorio en otro servidor, que es lo que se ve tras un reinicio del proceso.
+ */
+async function conServidor<T>(
+  trabajo: (base: string) => Promise<T>,
+  datos: string = datosNuevos(),
+  conservar = false,
+): Promise<T> {
+  const servidor = crearServidor(datos);
   await new Promise<void>((listo) => servidor.listen(0, "127.0.0.1", () => listo()));
   const direccion = servidor.address() as AddressInfo;
   try {
     return await trabajo(`http://127.0.0.1:${direccion.port}`);
   } finally {
     await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
+    if (!conservar) rmSync(datos, { recursive: true, force: true });
   }
 }
 
@@ -89,6 +113,24 @@ async function publicar(base: string, plan: unknown): Promise<{ estado: number; 
 /** Código de estado de una publicada, sin descargarla. */
 async function estadoDe(base: string, id: string): Promise<number> {
   return (await fetch(`${base}/p/${id}`, { method: "HEAD" })).status;
+}
+
+/**
+ * Pide una ruta sin que el cliente la normalice. `fetch` convierte `/p/%2e%2e`
+ * en `/p/` antes de enviarla, así que el servidor no llega a ver el ataque: para
+ * eso se escribe la ruta a mano con `http.request`.
+ */
+async function pedirCrudo(base: string, ruta: string): Promise<number> {
+  const { request } = await import("node:http");
+  const { hostname, port } = new URL(base);
+  return new Promise<number>((listo, falla) => {
+    const peticion = request({ hostname, port, path: ruta, method: "GET" }, (respuesta) => {
+      respuesta.resume();
+      respuesta.on("end", () => listo(respuesta.statusCode ?? 0));
+    });
+    peticion.on("error", falla);
+    peticion.end();
+  });
 }
 
 test("el id de publicación lo genera el servidor: no se elige y no se repite", async () => {
@@ -490,5 +532,264 @@ test("un párrafo de 300 caracteres se rechaza con 400 y uno de 260 se publica",
     const justo: Plan = structuredClone(plan);
     justo.copy.localParrafos[0] = "x".repeat(260);
     assert.equal((await publicar(base, justo)).estado, 200, "un párrafo de 260 no se publica");
+  });
+});
+
+test("publicar escribe el plan en disco: con otro servidor sobre el mismo directorio sigue vivo", async () => {
+  const datos = datosNuevos();
+  let id = "";
+  await conServidor(async (base) => {
+    const plan = await planDeLaApp(base);
+    delete plan.id;
+    const publicado = await publicar(base, plan);
+    assert.equal(publicado.estado, 200, "no se publicó el plan");
+    id = publicado.cuerpo.id ?? "";
+    assert.equal(await estadoDe(base, id), 200, "la publicada no se sirve en este proceso");
+  }, datos, true);
+
+  // El fichero del plan tiene que estar ahí antes de simular el reinicio.
+  assert.ok(existsSync(join(datos, `${id}.json`)), "la publicada no está en disco");
+
+  await conServidor(async (base) => {
+    // Servidor nuevo, mismo directorio: es lo que queda tras reiniciar el proceso.
+    assert.equal(await estadoDe(base, id), 200, "un reinicio borra la publicada");
+    const html = await (await fetch(`${base}/p/${id}`)).text();
+    assert.ok(/<h1[\s>]/.test(html), "la publicada servida tras el reinicio no es la página");
+  }, datos);
+});
+
+test("el directorio de datos sale de ATELIER_DATA cuando no se le pasa ninguno", async () => {
+  const datos = datosNuevos();
+  const anterior = process.env.ATELIER_DATA;
+  process.env.ATELIER_DATA = datos;
+  // Sin argumento: el directorio tiene que salir de `process.env`.
+  const servidor = crearServidor();
+  await new Promise<void>((listo) => servidor.listen(0, "127.0.0.1", () => listo()));
+  const { port } = servidor.address() as AddressInfo;
+  try {
+    const base = `http://127.0.0.1:${port}`;
+    const plan = await planDeLaApp(base);
+    delete plan.id;
+    const publicado = await publicar(base, plan);
+    assert.equal(publicado.estado, 200, "no se publicó el plan");
+    assert.ok(
+      existsSync(join(datos, `${publicado.cuerpo.id ?? ""}.json`)),
+      "ATELIER_DATA no se lee de process.env",
+    );
+  } finally {
+    await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
+    if (anterior === undefined) delete process.env.ATELIER_DATA;
+    else process.env.ATELIER_DATA = anterior;
+    rmSync(datos, { recursive: true, force: true });
+  }
+});
+
+test("ids hostiles en /p/: 404, y en el directorio de datos solo hay ficheros de plan", async () => {
+  const datos = datosNuevos();
+  await conServidor(async (base) => {
+    // Los mismos ataques que la ruta del almacén: `../`, `/`, `%2e%2e` y 200 caracteres.
+    for (const ruta of [
+      "/p/..%2f..%2fpackage.json",
+      "/p/un%2fid",
+      // `%2e%2e` suelto lo convierte el parser de URL en `/` (segmento de punto);
+      "/p/%2e%2e%2fx",
+      "/p/%2e%2e%2f..%2fpackage.json",
+      "/p/sitio%2e%2e",
+      "/p/..%2e",
+      "/p/..%2f..%2f..%2fetc%2fpasswd",
+      `/p/${"x".repeat(200)}`,
+      "/p/MAYUSCULAS",
+      "/p/con%20espacio",
+    ]) {
+      const respuesta = await fetch(`${base}${ruta}`);
+      assert.equal(respuesta.status, 404, `${ruta} no da 404`);
+      await respuesta.text();
+    }
+
+    // Y el mismo ataque tal cual llega al servidor, sin que el cliente lo normalice.
+    for (const ruta of ["/p/%2e%2e", "/p/%2e%2e/", "/p/..%2f..%2fpackage.json", "/p/%2E%2E"]) {
+      assert.equal(await pedirCrudo(base, ruta), 404, `${ruta} cruda no da 404`);
+    }
+
+    const nombres = readdirSync(datos).filter((nombre) => !nombre.startsWith("."));
+    for (const nombre of nombres) {
+      assert.match(nombre, /^[a-z0-9][a-z0-9-]{0,59}\.json$/, `${nombre} no es un fichero de plan`);
+    }
+    assert.ok(!nombres.includes("../../package.json"), "un id hostil escribió fuera del directorio");
+  }, datos);
+});
+
+test("publicar y servir con el almacén de disco: el HTML es el del plan", async () => {
+  await conServidor(async (base) => {
+    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    delete (plan as { id?: unknown }).id;
+    const publicado = await publicar(base, plan);
+    assert.equal(publicado.estado, 200);
+
+    const html = await (await fetch(`${base}/p/${publicado.cuerpo.id ?? ""}`)).text();
+    assert.ok(html.includes(plan.datos.nombre), "la publicada no lleva el nombre del negocio");
+    assert.ok(html.includes(plan.copy.entradilla), "la publicada no lleva la entradilla");
+    assert.equal(
+      (await fetch(`${base}/p/no-existe-000000`, { method: "HEAD" })).status,
+      404,
+      "un id inexistente no da 404",
+    );
+  });
+});
+
+test("un slug larguísimo da un id de 60 como mucho: el que se genera cabe en su fichero", async () => {
+  const datos = datosNuevos();
+  await conServidor(async (base) => {
+    const plan = await planDeLaApp(base);
+    delete plan.id;
+    (plan.datos as { slug: string }).slug = "sitio-".repeat(40); // 240 caracteres
+    const publicado = await publicar(base, plan);
+    assert.equal(publicado.estado, 200, "un slug largo no se publica");
+
+    const id = publicado.cuerpo.id ?? "";
+    assert.ok(id.length <= 60, `el id generado mide ${id.length}: no cabría como fichero`);
+    assert.match(id, /^[a-z0-9][a-z0-9-]{0,59}$/, "el id generado no cumple el patrón del almacén");
+    assert.equal(await estadoDe(base, id), 200, "la publicada de id largo no se sirve");
+    assert.ok(existsSync(join(datos, `${id}.json`)), "el id largo no acabó en su fichero");
+  }, datos);
+});
+
+test("un enlace simbólico sembrado en ATELIER_DATA no se sirve: /p/<id> da 404", async () => {
+  const datos = datosNuevos();
+  const fuera = mkdtempSync(join(tmpdir(), "atelier-fuera-"));
+  const ajeno = join(fuera, "ajeno.json");
+  const cuerpoAjeno = JSON.stringify({ ...PLAN_DEMO, oficio: "fuera del directorio de datos" });
+  writeFileSync(ajeno, cuerpoAjeno, "utf8");
+  symlinkSync(ajeno, join(datos, "plan-enlazado.json"));
+
+  try {
+    await conServidor(async (base) => {
+      const respuesta = await fetch(`${base}/p/plan-enlazado`);
+      assert.equal(respuesta.status, 404, "un enlace simbólico se sirvió por HTTP");
+      const cuerpo = await respuesta.text();
+      assert.ok(!cuerpo.includes("fuera del directorio de datos"), "el HTML servido es el del fichero de fuera");
+      assert.equal(await estadoDe(base, "plan-enlazado"), 404, "el enlace responde a HEAD");
+    }, datos);
+  } finally {
+    // El fichero de fuera no se tocó: nadie escribió a través del enlace.
+    assert.equal(readFileSync(ajeno, "utf8"), cuerpoAjeno, "el servidor escribió a través del enlace");
+    rmSync(fuera, { recursive: true, force: true });
+  }
+});
+
+test("sin ATELIER_DATA escribible el servidor arranca, sirve / y publicar da 503", async () => {
+  const raiz = mkdtempSync(join(tmpdir(), "atelier-bloqueado-"));
+  // Un fichero donde debería ir el directorio: `mkdir` falla con ENOTDIR. Con root
+  // un `chmod 0555` no bloquea nada, este sí.
+  const estorbo = join(raiz, "estorbo");
+  writeFileSync(estorbo, "no soy un directorio", "utf8");
+  const datos = join(estorbo, "datos");
+
+  try {
+    await conServidor(async (base) => {
+      // Arranca y sirve la app: con `restart: unless-stopped`, caerse aquí sería un bucle.
+      const inicio = await fetch(`${base}/`);
+      assert.equal(inicio.status, 200, "sin directorio escribible no se sirve la app");
+      await inicio.text();
+
+      const plan = await planDeLaApp(base);
+      delete plan.id;
+      const respuesta = await fetch(`${base}/api/publicar`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(plan),
+      });
+      assert.equal(respuesta.status, 503, "publicar sin escritura no da 503");
+      const motivo = await respuesta.text();
+      assert.match(motivo, /ATELIER_DATA/, "el 503 no dice qué directorio falla");
+      assert.match(motivo, /no admite escritura/i, "el 503 no dice que no se puede escribir");
+      assert.match(motivo, /publicar/i, "el 503 no dice que no se puede publicar");
+      assert.ok(!/Error interno/.test(motivo), "el 503 es el 500 genérico");
+
+      // Ni directorio ni temporales: el fallo no deja basura en el camino.
+      assert.deepEqual(readdirSync(raiz), ["estorbo"], "se creó algo junto al estorbo");
+    }, datos);
+  } finally {
+    rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test("el directorio de datos que crea el servidor queda en 0700", async () => {
+  const raiz = datosNuevos();
+  const datos = join(raiz, "datos");
+  await conServidor(async () => {
+    assert.equal((statSync(datos).mode & 0o777).toString(8), "700", "el servidor crea el directorio con 0755");
+  }, datos);
+  rmSync(raiz, { recursive: true, force: true });
+});
+
+test("si el disco falla al publicar, la respuesta es 503 con motivo y no un 500", async () => {
+  const datos = datosNuevos();
+  await conServidor(async (base) => {
+    const plan = await planDeLaApp(base);
+    delete plan.id;
+    assert.equal((await publicar(base, plan)).estado, 200, "no se pudo publicar antes de romper el disco");
+
+    // El volumen desaparece bajo los pies del proceso: la escritura falla de verdad.
+    rmSync(datos, { recursive: true, force: true });
+    const respuesta = await fetch(`${base}/api/publicar`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(plan),
+    });
+    assert.equal(respuesta.status, 503, "un fallo de escritura en caliente no da 503");
+    const motivo = await respuesta.text();
+    assert.match(motivo, /ATELIER_DATA/, "el 503 en caliente no dice qué directorio falla");
+    assert.ok(!/Error interno/.test(motivo), "el fallo de escritura sale como 500 genérico");
+    assert.equal(existsSync(datos), false, "el servidor resucitó el directorio borrado");
+  }, datos);
+});
+
+test("con transporte, la portada la piensa el Director y solo se le pregunta una vez", async () => {
+  const llamadas: string[] = [];
+  const salida = {
+    direccion: "tostado",
+    paleta: paletaDe("tostado"),
+    titular: "Un titular que solo puede venir del Director",
+    entradilla: "Abrimos a las seis y media. Tostamos los martes y el café se muele cuando lo pides.",
+    parrafos: [
+      "La barra es de mármol y el molino está a la vista: si el café se muele en otro sitio, aquí no entra.",
+    ],
+    gesto: "foto-completa",
+    fotos: archivosPorDefecto("cafeteria"),
+    columnas: 2,
+    secciones: ["portada", "barra", "local", "horario"],
+    defensa: "El molino a la vista no se copia de otra cafetería del barrio.",
+  };
+  const transporte = {
+    completo: (entrada: { sistema: string; usuario: string; maxSalida: number }) => {
+      llamadas.push(entrada.usuario);
+      return Promise.resolve(JSON.stringify(salida));
+    },
+  };
+
+  const datos = datosNuevos();
+  const servidor = crearServidor(datos, transporte);
+  await new Promise<void>((listo) => servidor.listen(0, "127.0.0.1", () => listo()));
+  const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
+  try {
+    const primera = await (await fetch(`${base}/`)).text();
+    const segunda = await (await fetch(`${base}/`)).text();
+    assert.ok(
+      primera.includes(salida.titular),
+      "la portada no lleva el titular del Director: el plan se construyó con el motor",
+    );
+    assert.equal(segunda, primera);
+    assert.equal(llamadas.length, 1, "el Director se consulta una vez por proceso, no por visita");
+  } finally {
+    await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
+    rmSync(datos, { recursive: true, force: true });
+  }
+});
+
+test("sin transporte (sin variables) la portada sigue saliendo del motor", async () => {
+  await conServidor(async (base) => {
+    const html = await (await fetch(`${base}/`)).text();
+    assert.ok(html.includes("Café Matamba"), "la portada sin gateway no es la de siempre");
   });
 });

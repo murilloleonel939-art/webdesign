@@ -345,10 +345,16 @@ body {
   object-fit: cover;
 }
 
+/* Cualquier ancla de la página se detiene bajo la cabecera pegajosa: sin esto,
+   `#carta` aterriza tapada por los 64 px de la cabecera. */
+.a-pagina [id] {
+  scroll-margin-top: calc(64px + 1rem);
+}
+
 /* 3. La barra: lista de precios con puntos guía, nunca tarjetas. */
 .a-seccion {
   padding-block: clamp(2.5rem, 6vw, 5rem);
-  scroll-margin-top: 64px;
+  scroll-margin-top: calc(64px + 1rem);
 }
 
 .a-seccion__titulo {
@@ -498,7 +504,7 @@ body {
   background: var(--tinta);
   color: var(--papel);
   padding-block: clamp(2.5rem, 6vw, 5rem);
-  scroll-margin-top: 64px;
+  scroll-margin-top: calc(64px + 1rem);
 }
 
 .a-horario__cuerpo {
@@ -556,7 +562,7 @@ body {
   background: var(--tinta);
   color: var(--papel);
   padding-block: clamp(3rem, 7vw, 6rem) 1.5rem;
-  scroll-margin-top: 64px;
+  scroll-margin-top: calc(64px + 1rem);
 }
 
 .a-cierre__titulo {
@@ -932,7 +938,7 @@ a.a-shell__estado:hover {
   background: rgba(162, 77, 34, 0.07);
 }
 
-/* La foto y el vídeo: el medio y su popover de tres salidas. */
+/* La foto y el vídeo: el medio, su disparador y el panel de cambiar foto. */
 .a-medio {
   position: relative;
   margin: 0;
@@ -945,80 +951,141 @@ a.a-shell__estado:hover {
   object-fit: cover;
 }
 
+/* El disparador vive en la esquina de la foto, por encima de la imagen. */
 .a-medio__capa {
   position: absolute;
   top: 0.6rem;
   right: 0.6rem;
+  z-index: 2;
 }
 
 .a-medio__boton {
+  min-height: 2rem;
   padding: 0.35rem 0.6rem;
   opacity: 0;
   transition: opacity 0.15s ease;
-  border: 1px solid rgba(22, 18, 15, 0.25);
-  background: rgba(246, 241, 232, 0.92);
-  color: #16120f;
-  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  border: 1px solid var(--tinta, #16120f);
+  border-radius: 0;
+  background: var(--papel, #f6f1e8);
+  color: var(--tinta, #16120f);
+  font-family: var(--texto);
   font-size: var(--t3);
+  line-height: 1.2;
   cursor: pointer;
 }
 
-/* El botón no decora la página: aparece al pasar por encima o al llegar con Tab. */
+/* El botón no decora la página: aparece al pasar por encima, al llegar con Tab
+   y mientras el panel está abierto. */
 .a-medio:hover .a-medio__boton,
-.a-medio__capa:focus-within .a-medio__boton {
+.a-medio__capa:focus-within .a-medio__boton,
+.a-medio__capa--abierta .a-medio__boton {
   opacity: 1;
 }
 
+.a-medio__boton:focus-visible {
+  outline: 2px solid var(--acento, #a24d22);
+  outline-offset: 2px;
+}
+
+/* El panel de cambiar foto: nace dentro del marco de la foto que edita, pegado a
+   su esquina, y nunca como un cuadro flotando en el centro de la pantalla. */
 .a-popover {
   position: absolute;
-  top: calc(100% + 0.4rem);
-  right: 0;
-  z-index: 30;
+  top: 0.6rem;
+  right: 0.6rem;
+  left: 0.6rem;
+  z-index: 40;
   display: grid;
-  gap: 0.6rem;
-  width: min(20rem, 72vw);
-  padding: 0.8rem;
-  border: 1px solid rgba(22, 18, 15, 0.25);
-  background: #f6f1e8;
-  color: #16120f;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
-  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  gap: 0.9rem;
+  max-width: 22rem;
+  max-height: calc(100% - 1.2rem);
+  margin-left: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.9rem;
+  border: 1px solid var(--tinta, #16120f);
+  background: var(--papel, #f6f1e8);
+  color: var(--tinta, #16120f);
+  font-family: var(--texto);
   font-size: var(--t3);
+  line-height: 1.4;
 }
 
-.a-popover__campo {
-  display: grid;
-  gap: 0.25rem;
+.a-popover__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--tinta, #16120f) 16%, transparent);
 }
 
-.a-popover__campo input {
-  padding: 0.35rem 0.4rem;
-  border: 1px solid rgba(22, 18, 15, 0.3);
-  background: #fff;
+.a-popover__titulo {
+  margin: 0;
+  font-family: var(--texto);
+  font-size: var(--t2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+/* La × es nuestra: un botón sin caja y con el trazo del icono. */
+.a-popover__cerrar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: inherit;
   font: inherit;
-  font-size: var(--t3);
+  cursor: pointer;
 }
 
-/* La biblioteca del popover: una miniatura por candidata del uso, en una sola fila. */
+.a-popover__cerrar:hover {
+  color: var(--acento, #a24d22);
+}
+
+.a-popover__bloque {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.a-popover__rotulo {
+  display: block;
+  font-family: var(--texto);
+  font-size: var(--t3);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* La biblioteca: una ficha 4:3 por candidata, borde de tinta de 1 px. */
 .a-biblioteca {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.45rem;
+  min-width: 0;
 }
 
 .a-biblioteca__fila {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: 0.35rem;
+  gap: 0.5rem;
 }
 
 .a-biblioteca__miniatura {
+  position: relative;
   padding: 0;
   overflow: hidden;
   aspect-ratio: 4 / 3;
-  border: 1px solid rgba(22, 18, 15, 0.25);
-  background: #fff;
+  border: 1px solid var(--tinta, #16120f);
+  border-radius: 0;
+  background: var(--papel, #f6f1e8);
   cursor: pointer;
 }
 
@@ -1029,48 +1096,195 @@ a.a-shell__estado:hover {
   object-fit: cover;
 }
 
-/* La elegida se marca al pasar por encima; con Tab, el foco del navegador manda. */
-.a-biblioteca__miniatura:hover,
-.a-biblioteca__miniatura:focus-visible {
-  border-color: #16120f;
+.a-biblioteca__miniatura:hover {
+  border-color: var(--acento, #a24d22);
 }
 
-.a-biblioteca__miniatura:focus-visible {
-  outline: 2px solid #a24d22;
+/* La que ya está puesta se marca con el acento y su visto. */
+.a-biblioteca__miniatura[aria-pressed="true"] {
+  border: 2px solid var(--acento, #a24d22);
+}
+
+.a-biblioteca__marca {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--acento, #a24d22);
+  color: var(--papel, #f6f1e8);
+}
+
+/* El campo de URL: papel, borde de tinta, Work Sans y la pista al 40 %. */
+.a-medio__url-fila {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.a-medio__campo {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--tinta, #16120f);
+  border-radius: 0;
+  background: var(--papel, #f6f1e8);
+  color: inherit;
+  font-family: var(--texto);
+  font-size: var(--t3);
+  line-height: 1.3;
+  appearance: none;
+}
+
+.a-medio__campo::placeholder {
+  color: color-mix(in srgb, var(--tinta, #16120f) 40%, transparent);
+  opacity: 1;
+}
+
+.a-medio__campo:focus {
+  outline: none;
+}
+
+.a-medio__campo:focus-visible {
+  outline: 2px solid var(--acento, #a24d22);
   outline-offset: 2px;
 }
 
-.a-popover__aviso {
-  margin: 0;
-  min-height: 1em;
-  opacity: 0.75;
-}
-
-.a-popover__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.a-popover__acciones button {
-  padding: 0.35rem 0.6rem;
-  border: 1px solid rgba(22, 18, 15, 0.3);
-  background: transparent;
-  color: inherit;
-  font: inherit;
+.a-medio__usar {
+  flex: none;
+  padding: 0 0.9rem;
+  border: 1px solid var(--tinta, #16120f);
+  border-radius: 0;
+  background: var(--tinta, #16120f);
+  color: var(--papel, #f6f1e8);
+  font-family: var(--texto);
   font-size: var(--t3);
   cursor: pointer;
 }
 
-.a-popover__usar {
-  background: #16120f !important;
-  border-color: #16120f !important;
-  color: #f6f1e8 !important;
+.a-medio__usar:hover:not(:disabled) {
+  border-color: var(--acento, #a24d22);
+  background: var(--acento, #a24d22);
+  color: var(--papel, #f6f1e8);
 }
 
-.a-popover__acciones button:disabled {
-  opacity: 0.4;
+/* Apagado no se pinta como el gris del sistema: sin relleno y con la tinta al 40 %. */
+.a-medio__usar:disabled {
+  border-color: color-mix(in srgb, var(--tinta, #16120f) 40%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--tinta, #16120f) 40%, transparent);
   cursor: not-allowed;
+}
+
+/* Subir: nuestro botón delante, el selector de archivo oculto detrás. */
+.a-medio__subir-boton {
+  justify-self: start;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--tinta, #16120f);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--texto);
+  font-size: var(--t3);
+  cursor: pointer;
+}
+
+.a-medio__subir-boton:hover {
+  border-color: var(--acento, #a24d22);
+  color: var(--acento, #a24d22);
+}
+
+.a-medio__archivo {
+  display: none;
+}
+
+.a-medio__nombre {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--texto);
+  font-size: var(--t3);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.72;
+}
+
+/* El aviso ocupa su línea solo cuando hay algo que decir. */
+.a-popover__aviso {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.a-popover__aviso:empty {
+  display: none;
+}
+
+/* Quitar la foto: una línea de texto discreta al pie, sin caja ni borde. */
+.a-medio__quitar {
+  justify-self: start;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--texto);
+  font-size: var(--t3);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--tinta, #16120f) 40%, transparent);
+  text-underline-offset: 0.35em;
+  cursor: pointer;
+}
+
+.a-medio__quitar:hover {
+  color: var(--acento, #a24d22);
+  text-decoration-color: currentColor;
+}
+
+/* Ningún anillo del sistema dentro del panel: el foco es nuestro y va en acento. */
+.a-popover :where(button, input):focus {
+  outline: none;
+}
+
+.a-popover :where(button, input):focus-visible {
+  outline: 2px solid var(--acento, #a24d22);
+  outline-offset: 2px;
+}
+
+/* Con el dedo, todo lo que se toca llega a los 44 px. */
+@media (pointer: coarse) {
+  .a-popover :where(button, input) {
+    min-height: 44px;
+  }
+
+  .a-popover__cerrar {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* A 560 px o menos el panel es hoja inferior: se ancla al borde de la pantalla
+   y no tapa la foto que se está cambiando. */
+@media (max-width: 560px) {
+  .a-popover {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    max-width: none;
+    max-height: 86svh;
+    margin: 0;
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    border-width: 1px 1px 0;
+    border-radius: 12px 12px 0 0;
+  }
 }
 
 /* En pantalla estrecha la página va primero y el chat es una hoja inferior. */

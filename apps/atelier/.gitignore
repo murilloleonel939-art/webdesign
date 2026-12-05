@@ -1,2 +1,4 @@
 # previsualizaciones de los gestos: de usar y tirar
 .previsualizacion/
+# planes publicados en desarrollo (uno por fichero): no se versionan
+.datos/

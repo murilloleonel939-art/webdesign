@@ -67,7 +67,12 @@ function FotoDelPlan({ uso, foto, edicion, candidatas, className }: PropsFoto) {
         <img src={foto.src} alt={foto.alt} />
       )}
       {edicion !== undefined && (
-        <PopoverMedio uso={uso} candidatas={candidatas} onMedio={edicion.medio} />
+        <PopoverMedio
+          uso={uso}
+          actual={foto.src}
+          candidatas={candidatas}
+          onMedio={edicion.medio}
+        />
       )}
     </figure>
   );

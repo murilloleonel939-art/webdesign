@@ -1,7 +1,7 @@
 // Servidor propio de Atelier: Node `http`, sin Postgres y sin sesión.
 //   GET  /            → la app (React) con la página de ejemplo ya generada
 //   GET  /p/:id       → el sitio publicado, HTML autocontenido
-//   POST /api/publicar→ deja el plan en memoria para que `/p/:id` lo sirva
+//   POST /api/publicar→ guarda el plan en disco (`ATELIER_DATA`) para `/p/:id`
 //   GET  /fotos/:x    → las fotos reales de `public/fotos/`
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -9,10 +9,14 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { pathToFileURL } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { DATOS_POR_DEFECTO, crearAlmacen } from "./almacen/planes.ts";
+import type { Almacen } from "./almacen/planes.ts";
 import estilos from "./lienzo/estilos.css";
 import { Pagina } from "./lienzo/Pagina.tsx";
-import { PLAN_DEMO } from "./demo.ts";
+import { PLAN_DEMO, entradaDemo } from "./demo.ts";
+import { transporteDesdeEntorno } from "./gateway/transporte.ts";
 import {
+  crearPlan,
   documentoPublicado,
   escaparHtml,
   esFotoValida,
@@ -20,7 +24,7 @@ import {
   textoNoPublicable,
   urlEnlaceSegura,
 } from "./motor/index.ts";
-import type { Plan } from "./motor/index.ts";
+import type { Plan, TransporteDirector } from "./motor/index.ts";
 
 const PUERTO = Number(process.env.PORT ?? 4400);
 
@@ -28,33 +32,33 @@ const PUERTO = Number(process.env.PORT ?? 4400);
 export const RUTA_ESTILOS = "/estilos.css";
 
 /**
- * Las publicadas viven en memoria: como no hay base de datos, el servidor se
- * protege solo. Tope de planes y tope de bytes, con expulsión de la más antigua
- * (`Map` conserva el orden de inserción, así que la primera clave es la más vieja).
+ * Las publicadas viven en disco (`src/almacen/planes.ts`): un reinicio ya no borra
+ * la página de nadie. El servidor se protege solo igual que antes: tope de planes
+ * y tope de bytes, con expulsión de la más antigua, que ahora borra su fichero.
  */
 const MAXIMO_PLANES = 200;
 const MAXIMO_BYTES = 8 * 1024 * 1024;
-type Hoja = { plan: Plan; bytes: number };
-const planes = new Map<string, Hoja>();
-let bytesPlanes = 0;
 
-function recordarPlan(id: string, plan: Plan): void {
-  const bytes = Buffer.byteLength(JSON.stringify(plan));
-  planes.set(id, { plan, bytes });
-  bytesPlanes += bytes;
+/** Lo que se responde cuando el volumen de datos no admite escritura. */
+const MENSAJE_SIN_ESCRITURA =
+  "No se puede publicar: el directorio de datos (ATELIER_DATA) no admite escritura.";
+
+function recordarPlan(planes: Almacen, id: string, plan: Plan): void {
+  planes.guardar(id, plan);
   // La publicada de ejemplo no se expulsa: `/` y su enlace no deben romperse.
-  while ((planes.size > MAXIMO_PLANES || bytesPlanes > MAXIMO_BYTES) && planes.size > 1) {
-    const masVieja = [...planes.keys()].find((clave) => clave !== PLAN_DEMO.id);
+  while ((planes.tamano() > MAXIMO_PLANES || planes.bytes() > MAXIMO_BYTES) && planes.tamano() > 1) {
+    const masVieja = planes.claves().find((clave) => clave !== PLAN_DEMO.id);
     if (masVieja === undefined) break;
-    bytesPlanes -= planes.get(masVieja)?.bytes ?? 0;
-    planes.delete(masVieja);
+    planes.purgar(masVieja);
   }
 }
 
-recordarPlan(PLAN_DEMO.id, PLAN_DEMO);
-
-/** Lo que se acepta publicar: el plan entero. El id no lo elige el cliente. */
-const ID_VALIDO_MAX = 80;
+/**
+ * Lo que se acepta publicar: el plan entero. El id no lo elige el cliente.
+ * El tope lo manda el almacén (`ID_PLAN`: 60 caracteres), porque el id es el
+ * nombre del fichero: uno más largo no cabría en disco.
+ */
+const ID_VALIDO_MAX = 60;
 const ID_VALIDO = new RegExp(`^[a-z0-9][a-z0-9-]{0,${ID_VALIDO_MAX - 1}}$`);
 const CUERPO_MAXIMO = 512 * 1024;
 
@@ -73,11 +77,11 @@ function sanearSlug(texto: string): string {
   return ID_VALIDO.test(limpio) ? limpio : "sitio";
 }
 
-function idDePublicacion(slug: string): string {
+function idDePublicacion(planes: Almacen, slug: string): string {
   const base = sanearSlug(slug);
   for (;;) {
     const id = `${base}-${randomBytes(ALEATORIO / 2).toString("hex")}`;
-    if (!planes.has(id)) return id;
+    if (!planes.existe(id)) return id;
   }
 }
 
@@ -371,11 +375,28 @@ function texto(res: ServerResponse, estado: number, mensaje: string): void {
   enviar(res, estado, "text/plain; charset=utf-8", `${mensaje}\n`);
 }
 
-async function atender(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
-  const ruta = url.pathname;
+async function atender(
+  req: IncomingMessage,
+  res: ServerResponse,
+  planes: Almacen,
+  planDeLaApp: () => Plan | Promise<Plan>,
+): Promise<void> {
+  // La ruta se toma tal como llegó (sin la query): `new URL` normaliza los
+  // segmentos de punto y convertiría `/p/%2e%2e` en `/`, donde ya no queda id
+  // que validar. Con la ruta cruda, ese ataque llega al almacén y da 404.
+  const pedida = (req.url ?? "/").split("?")[0] ?? "/";
+  const ruta = pedida.startsWith("/")
+    ? pedida
+    : new URL(pedida, `http://${req.headers.host ?? "localhost"}`).pathname;
 
   if (req.method === "POST" && ruta === "/api/publicar") {
+    // Sin escritura no hay publicación posible. Se dice con 503 y un motivo: un
+    // 500 opaco no le dice a nadie que el volumen está montado en solo lectura.
+    if (!planes.escribible) {
+      req.resume();
+      texto(res, 503, MENSAJE_SIN_ESCRITURA);
+      return;
+    }
     let cuerpo: string;
     try {
       cuerpo = await leerCuerpo(req);
@@ -396,8 +417,15 @@ async function atender(req: IncomingMessage, res: ServerResponse): Promise<void>
     }
     // El id lo pone el servidor, nunca el cliente: el `id` que venga se descarta.
     const plan: Plan = { ...crudo, id: sanearSlug(crudo.datos.slug) };
-    const id = idDePublicacion(plan.id);
-    recordarPlan(id, plan);
+    const id = idDePublicacion(planes, plan.id);
+    try {
+      recordarPlan(planes, id, plan);
+    } catch {
+      // El disco dijo que no en el último momento (lleno, permisos, volumen caído):
+      // es un problema del almacenamiento, no del plan. 503, no 500.
+      texto(res, 503, MENSAJE_SIN_ESCRITURA);
+      return;
+    }
     enviar(res, 200, "application/json; charset=utf-8", JSON.stringify({ id, enlace: `/p/${id}` }));
     return;
   }
@@ -408,7 +436,10 @@ async function atender(req: IncomingMessage, res: ServerResponse): Promise<void>
   }
 
   if (ruta === "/") {
-    enviar(res, 200, "text/html; charset=utf-8", paginaApp(PLAN_DEMO));
+    // Con gateway configurado el plan lo piensa el Director; sin él, el de
+    // siempre. Una sola construcción: la primera visita la paga, las demás no.
+    const plan = await planDeLaApp();
+    enviar(res, 200, "text/html; charset=utf-8", paginaApp(plan));
     return;
   }
 
@@ -436,9 +467,9 @@ async function atender(req: IncomingMessage, res: ServerResponse): Promise<void>
       texto(res, 404, "URI mal codificada.");
       return;
     }
-    const hoja = planes.get(id);
-    if (hoja === undefined) {
-      texto(res, 404, "Ese sitio no está publicado en este proceso.");
+    const hoja = planes.leer(id);
+    if (hoja === null) {
+      texto(res, 404, "Ese sitio no está publicado.");
       return;
     }
     const plan = hoja.plan;
@@ -490,10 +521,39 @@ const CABECERAS_SEGURAS: Record<string, string> = {
     "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
 };
 
-export function crearServidor() {
+/**
+ * Cada servidor abre su almacén con el directorio que le digan: en producción,
+ * `ATELIER_DATA` (por defecto `./.datos`, montado como volumen en `compose.yaml`).
+ */
+export function crearServidor(
+  datos: string = process.env.ATELIER_DATA ?? DATOS_POR_DEFECTO,
+  // Inyectable para las pruebas; por defecto, encendido solo si están las tres
+  // variables (`LLM_GATEWAY_URL`, `DATABASE_URL`, `ATELIER_USER_ID`).
+  transporte: TransporteDirector | null = transporteDesdeEntorno(),
+) {
+  const planes = crearAlmacen(datos);
+
+  // El Director se interroga una sola vez por proceso. Si el gateway no
+  // contesta, el plan determinista de siempre; la página nunca se queda en blanco.
+  let planDirector: Promise<Plan> | null = null;
+  const planDeLaApp = (): Plan | Promise<Plan> => {
+    if (transporte === null) return PLAN_DEMO;
+    planDirector ??= crearPlan(entradaDemo(), { transporte }).catch(() => PLAN_DEMO);
+    return planDirector;
+  };
+  // El plan de ejemplo se guarda al arrancar si se puede. Si el volumen no admite
+  // escritura el servidor tiene que arrancar igual: `/` se sirve de memoria. Con
+  // `restart: unless-stopped`, morir aquí sería un bucle de reinicios.
+  if (planes.escribible) {
+    try {
+      recordarPlan(planes, PLAN_DEMO.id, PLAN_DEMO);
+    } catch {
+      // El disco falló en el arranque: queda el modo lectura y publicar dará 503.
+    }
+  }
   return createServer((req, res) => {
     for (const [nombre, valor] of Object.entries(CABECERAS_SEGURAS)) res.setHeader(nombre, valor);
-    void atender(req, res).catch((error: unknown) => {
+    void atender(req, res, planes, planDeLaApp).catch((error: unknown) => {
       console.error("atelier: fallo atendiendo", req.url, error);
       if (!res.headersSent) texto(res, 500, "Error interno.");
     });

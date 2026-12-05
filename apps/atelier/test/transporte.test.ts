@@ -1,0 +1,303 @@
+// El transporte del Director contra `llm-gateway`: sin red y sin base.
+// Se inyectan `pg` (un pool de mentira) y `fetch`: la prueba mira el orden de las
+// consultas, el `jti` de la cabecera y qué pasa cuando algo falla.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  TOKENS_MAX,
+  USUARIO_POR_DEFECTO,
+  crearTransporteDirector,
+  transporteDesdeEntorno,
+} from "../src/gateway/transporte.ts";
+import type { ClienteBase, PoolBase } from "../src/gateway/transporte.ts";
+
+const GATEWAY = "http://llm-gateway:3001";
+const BASE = "postgres://postgres:local-only@postgres:5432/webdesign";
+const USUARIO = "d5432d64-4323-4ade-a14e-d05af932dd48";
+
+type Consulta = { texto: string; valores: unknown[] };
+
+/** Pool de mentira: apunta cada consulta y devuelve lo que se le diga. */
+function poolFalso(opciones: { fallarEn?: string } = {}): {
+  pool: PoolBase;
+  consultas: Consulta[];
+} {
+  const consultas: Consulta[] = [];
+  const cliente: ClienteBase = {
+    query: (texto: string, valores: unknown[] = []) => {
+      if (opciones.fallarEn !== undefined && texto.includes(opciones.fallarEn)) {
+        return Promise.reject(new Error("la base dijo que no"));
+      }
+      consultas.push({ texto, valores });
+      return Promise.resolve({ rows: [], rowCount: 1 });
+    },
+    release: () => undefined,
+  };
+  return { consultas, pool: { connect: () => Promise.resolve(cliente) } };
+}
+
+/** `fetch` de mentira: guarda la petición y contesta lo que se le pida. */
+function fetchFalso(respuesta: () => Promise<Response>): {
+  fetch: typeof fetch;
+  peticiones: { url: string; init: RequestInit }[];
+} {
+  const peticiones: { url: string; init: RequestInit }[] = [];
+  const falso = ((url: string, init: RequestInit) => {
+    peticiones.push({ url, init });
+    return respuesta();
+  }) as unknown as typeof fetch;
+  return { fetch: falso, peticiones };
+}
+
+function respuestaJson(cuerpo: unknown, estado = 200): Response {
+  return {
+    ok: estado >= 200 && estado < 300,
+    status: estado,
+    json: () => Promise.resolve(cuerpo),
+  } as unknown as Response;
+}
+
+/** Un transporte listo para una sola llamada, con todo inyectado. */
+function montar(opciones: {
+  respuesta?: () => Promise<Response>;
+  fallarEn?: string;
+  timeoutMs?: number;
+  sinBase?: boolean;
+  ahora?: () => Date;
+}) {
+  const { pool, consultas } = poolFalso(
+    opciones.fallarEn === undefined ? {} : { fallarEn: opciones.fallarEn },
+  );
+  const { fetch, peticiones } = fetchFalso(
+    opciones.respuesta ?? (() => Promise.resolve(respuestaJson({ text: "HOLA" }))),
+  );
+  let poolsCreados = 0;
+  const transporte = crearTransporteDirector({
+    gatewayUrl: GATEWAY,
+    databaseUrl: BASE,
+    userId: USUARIO,
+    fetchImpl: fetch,
+    crearPool: () => {
+      poolsCreados += 1;
+      return opciones.sinBase === true ? { connect: () => Promise.reject(new Error("sin base")) } : pool;
+    },
+    ...(opciones.timeoutMs === undefined ? {} : { timeoutMs: opciones.timeoutMs }),
+    ...(opciones.ahora === undefined ? {} : { ahora: opciones.ahora }),
+  });
+  return { transporte, consultas, peticiones, poolsCreados: () => poolsCreados };
+}
+
+const LLAMADA = { sistema: "SISTEMA", usuario: "MATERIAL DEL CLIENTE", maxSalida: 1600 };
+
+test("la ejecución y el token se insertan antes de llamar al gateway", async () => {
+  const { transporte, consultas, peticiones } = montar({});
+  await transporte.completo(LLAMADA);
+
+  const textos = consultas.map((consulta) => consulta.texto.trim());
+  const run = textos.findIndex((texto) => texto.startsWith("INSERT INTO agent_runs"));
+  const token = textos.findIndex((texto) => texto.startsWith("INSERT INTO agent_tokens"));
+  assert.ok(run >= 0, "falta el INSERT de agent_runs");
+  assert.ok(token > run, "el token va después de la ejecución");
+  assert.equal(peticiones.length, 1);
+  const cierre = textos.findIndex((texto) => texto.startsWith("UPDATE agent_runs"));
+  assert.ok(cierre > token, "el cierre va después de la llamada");
+});
+
+test("la ejecución se abre 'running' con agent_id, modelo 'design' y tope 20000", async () => {
+  const { transporte, consultas } = montar({});
+  await transporte.completo(LLAMADA);
+
+  const insert = consultas.find((consulta) => consulta.texto.includes("INSERT INTO agent_runs"));
+  assert.ok(insert !== undefined);
+  assert.match(insert.texto, /'atelier'/);
+  assert.match(insert.texto, /'running'/);
+  assert.match(insert.texto, /'design'/);
+  assert.ok(insert.valores.includes(TOKENS_MAX), "falta el tope de tokens");
+  assert.equal(TOKENS_MAX, 20000);
+  assert.ok(insert.valores.includes(USUARIO), "falta el user_id");
+  assert.match(insert.texto, /site_id[\s\S]*NULL/, "site_id va nulo");
+});
+
+test("el trace_id es el hash del material, nunca el texto del cliente", async () => {
+  const { transporte, consultas } = montar({});
+  await transporte.completo(LLAMADA);
+
+  const insert = consultas.find((consulta) => consulta.texto.includes("INSERT INTO agent_runs"));
+  assert.ok(insert !== undefined);
+  const trace = insert.valores.find(
+    (valor) => typeof valor === "string" && /^[0-9a-f]{64}$/.test(valor),
+  );
+  assert.ok(trace !== undefined, "el trace_id no es un sha256 en hexadecimal");
+  assert.ok(
+    !insert.valores.some((valor) => valor === LLAMADA.usuario || valor === LLAMADA.sistema),
+    "el material del cliente se ha guardado tal cual",
+  );
+});
+
+test("el jti viaja en la cabecera y en el cuerpo van el runId y las dos partes", async () => {
+  const { transporte, consultas, peticiones } = montar({});
+  await transporte.completo(LLAMADA);
+
+  const token = consultas.find((consulta) => consulta.texto.includes("INSERT INTO agent_tokens"));
+  const run = consultas.find((consulta) => consulta.texto.includes("INSERT INTO agent_runs"));
+  assert.ok(token !== undefined && run !== undefined);
+
+  const jti = token.valores[0];
+  const runId = run.valores[0];
+  assert.equal(typeof jti, "string");
+  assert.match(token.texto, /llm:complete/);
+  assert.ok(token.valores.includes(runId as string), "el token apunta a su ejecución");
+
+  const peticion = peticiones[0];
+  assert.ok(peticion !== undefined);
+  assert.equal(peticion.url, `${GATEWAY}/v1/complete`);
+  const cabeceras = new Headers(peticion.init.headers);
+  assert.equal(cabeceras.get("authorization"), `Bearer ${String(jti)}`);
+  const cuerpo = JSON.parse(String(peticion.init.body));
+  assert.equal(cuerpo.runId, runId);
+  assert.equal(cuerpo.model, "design");
+  assert.equal(cuerpo.maxOutputTokens, LLAMADA.maxSalida);
+  assert.deepEqual(cuerpo.messages, [
+    { role: "system", content: LLAMADA.sistema },
+    { role: "user", content: LLAMADA.usuario },
+  ]);
+});
+
+test("el token dura quince minutos desde la marca de arranque", async () => {
+  const { transporte, consultas } = montar({ ahora: () => new Date("2026-12-05T12:00:00.000Z") });
+  await transporte.completo(LLAMADA);
+  const token = consultas.find((consulta) => consulta.texto.includes("INSERT INTO agent_tokens"));
+  assert.ok(token !== undefined);
+  const expira = token.valores.find((valor) => typeof valor === "string" && String(valor) !== "");
+  assert.equal(new Date(String(token.valores[2])).toISOString(), "2026-12-05T12:15:00.000Z");
+  assert.ok(expira !== undefined);
+});
+
+test("SET LOCAL app.user_id va dentro de la transacción, en las dos", async () => {
+  const { transporte, consultas } = montar({});
+  await transporte.completo(LLAMADA);
+
+  const marcas = consultas
+    .map((consulta, indice) => ({ texto: consulta.texto.trim(), indice }))
+    .filter((consulta) => consulta.texto.startsWith("SET LOCAL app.user_id"));
+  assert.equal(marcas.length, 2, "una marca por transacción (alta y cierre)");
+  for (const marca of marcas) {
+    assert.ok(
+      consultas[marca.indice - 1]?.texto.trim().startsWith("BEGIN"),
+      "la marca va dentro de una transacción abierta",
+    );
+    assert.match(marca.texto, /app\.user_id\s*=\s*'[0-9a-f-]{36}'/i);
+  }
+});
+
+test("con texto la ejecución cierra en 'ok' y el texto se devuelve", async () => {
+  const { transporte, consultas } = montar({
+    respuesta: () => Promise.resolve(respuestaJson({ text: "{\"direccion\":\"tostado\"}" })),
+  });
+  const texto = await transporte.completo(LLAMADA);
+  assert.equal(texto, "{\"direccion\":\"tostado\"}");
+
+  const cierre = consultas.find((consulta) => consulta.texto.includes("UPDATE agent_runs"));
+  assert.ok(cierre !== undefined);
+  assert.match(cierre.texto, /ended_at/);
+  assert.equal(cierre.valores[0], "ok");
+});
+
+test("sin texto la ejecución cierra en 'error' y se devuelve cadena vacía", async () => {
+  const { transporte, consultas } = montar({
+    respuesta: () => Promise.resolve(respuestaJson({ text: "   " })),
+  });
+  assert.equal(await transporte.completo(LLAMADA), "");
+
+  const cierre = consultas.find((consulta) => consulta.texto.includes("UPDATE agent_runs"));
+  assert.ok(cierre !== undefined);
+  assert.equal(cierre.valores[0], "error");
+});
+
+test("401, 502, red caída y respuesta ilegible devuelven '' sin lanzar", async () => {
+  const casos: ((() => Promise<Response>) | Error)[] = [
+    () => Promise.resolve(respuestaJson({ error: "token" }, 401)),
+    () => Promise.resolve(respuestaJson({ error: "arriba" }, 502)),
+    new Error("sin red"),
+    () => Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(new Error("x")) } as unknown as Response),
+    // Un `text` que no es cadena tampoco es texto: se trata como vacío.
+    () => Promise.resolve(respuestaJson({ text: 42 })),
+  ];
+  for (const caso of casos) {
+    const { transporte, consultas } = montar({
+      respuesta: caso instanceof Error ? () => Promise.reject(caso) : caso,
+    });
+    assert.equal(await transporte.completo(LLAMADA), "");
+    const cierre = consultas.find((consulta) => consulta.texto.includes("UPDATE agent_runs"));
+    assert.ok(cierre !== undefined, "un fallo también cierra la ejecución");
+    assert.equal(cierre.valores[0], "error");
+  }
+});
+
+test("sin respuesta en el plazo devuelve '' y cierra en error", async () => {
+  const { transporte, consultas } = montar({
+    respuesta: () => new Promise<Response>(() => undefined),
+    timeoutMs: 20,
+  });
+  assert.equal(await transporte.completo(LLAMADA), "");
+  const cierre = consultas.find((consulta) => consulta.texto.includes("UPDATE agent_runs"));
+  assert.ok(cierre !== undefined);
+  assert.equal(cierre.valores[0], "error");
+});
+
+test("si la base no responde al abrir, no se llama al gateway", async () => {
+  const { transporte, peticiones } = montar({ fallarEn: "INSERT INTO agent_runs" });
+  assert.equal(await transporte.completo(LLAMADA), "");
+  assert.equal(peticiones.length, 0);
+});
+
+test("sin variables no toca ni la red ni la base", async () => {
+  const { fetch, peticiones } = fetchFalso(() => Promise.resolve(respuestaJson({ text: "NO" })));
+  const transporte = crearTransporteDirector({ fetchImpl: fetch, crearPool: () => {
+    throw new Error("no debería abrirse un pool");
+  } });
+  assert.equal(await transporte.completo(LLAMADA), "");
+  assert.equal(peticiones.length, 0);
+
+  assert.equal(transporteDesdeEntorno({}), null);
+  assert.equal(transporteDesdeEntorno({ LLM_GATEWAY_URL: GATEWAY }), null);
+  assert.equal(
+    transporteDesdeEntorno({ LLM_GATEWAY_URL: GATEWAY, DATABASE_URL: BASE }),
+    null,
+    "falta ATELIER_USER_ID",
+  );
+});
+
+test("con las tres variables el servidor usa el Director y el usuario por defecto", () => {
+  const transporte = transporteDesdeEntorno({
+    LLM_GATEWAY_URL: GATEWAY,
+    DATABASE_URL: BASE,
+    ATELIER_USER_ID: USUARIO,
+  });
+  assert.notEqual(transporte, null);
+  assert.equal(USUARIO_POR_DEFECTO, USUARIO);
+});
+
+test("un user_id que no es un UUID no llega a la base", async () => {
+  const consultas: Consulta[] = [];
+  const { fetch, peticiones } = fetchFalso(() => Promise.resolve(respuestaJson({ text: "NO" })));
+  const transporte = crearTransporteDirector({
+    gatewayUrl: GATEWAY,
+    databaseUrl: BASE,
+    userId: "no-es-uuid'; DROP TABLE agent_runs; --",
+    fetchImpl: fetch,
+    crearPool: () => ({
+      connect: () =>
+        Promise.resolve({
+          query: (texto: string, valores: unknown[] = []) => {
+            consultas.push({ texto, valores });
+            return Promise.resolve({});
+          },
+          release: () => undefined,
+        }),
+    }),
+  });
+  assert.equal(await transporte.completo(LLAMADA), "");
+  assert.equal(consultas.length, 0);
+  assert.equal(peticiones.length, 0);
+});

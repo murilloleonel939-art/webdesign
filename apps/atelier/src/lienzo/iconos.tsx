@@ -41,3 +41,46 @@ export function IconoFlecha({ className }: Props) {
     </svg>
   );
 }
+
+/** La × del cierre: trazo propio, nunca el «Cancelar» del navegador. */
+export function IconoCerrar({ className }: Props) {
+  return (
+    <svg
+      className={className ?? "a-icono"}
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="m6 6 12 12" />
+      <path d="m18 6-12 12" />
+    </svg>
+  );
+}
+
+/** La marca de la ficha puesta: un visto, no un borde grueso sin más. */
+export function IconoMarca({ className }: Props) {
+  return (
+    <svg
+      className={className ?? "a-icono"}
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="m5 12.5 4.5 4.5L19 7" />
+    </svg>
+  );
+}

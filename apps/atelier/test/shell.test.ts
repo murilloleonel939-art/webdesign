@@ -125,7 +125,7 @@ test("cada edición persiste en localStorage y la lectura está en el cliente", 
 
 test("la foto y el vídeo se editan con un popover de tres opciones", () => {
   const editable = fuente("lienzo/App.tsx") + fuente("lienzo/Editable.tsx");
-  for (const opcion of ["Subir archivo", "Pegar URL", "Quitar"]) {
+  for (const opcion of ["Subir una foto", "o pega una URL", "Quitar la foto"]) {
     assert.ok(editable.includes(opcion), `falta la opción «${opcion}»`);
   }
   assert.ok(editable.includes('type="file"'), "no hay subida de archivo");

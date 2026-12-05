@@ -166,7 +166,7 @@ test("el estudio no enseña la defensa más que como línea de chat", () => {
   assert.equal(app.includes("defensa"), false, "la defensa no va en la cabecera del estudio");
 });
 
-test("la previsualización escribe tres HTML sueltos con el CSS de dist y sin dependencias nuevas", () => {
+test("la previsualización escribe tres HTML sueltos con el CSS de dist y las dependencias justas", () => {
   const ruta = new URL("../scripts/previsualizar.mjs", import.meta.url);
   assert.ok(existsSync(ruta), "falta scripts/previsualizar.mjs");
 
@@ -184,9 +184,12 @@ test("la previsualización escribe tres HTML sueltos con el CSS de dist y sin de
   const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).sort();
   assert.deepEqual(deps, [
     "@types/node",
+    // `pg` solo para el transporte del Director: la única dependencia de servidor.
+    "@types/pg",
     "@types/react",
     "@types/react-dom",
     "esbuild",
+    "pg",
     "react",
     "react-dom",
     "typescript",
