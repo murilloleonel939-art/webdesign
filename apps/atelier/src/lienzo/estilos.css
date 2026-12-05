@@ -969,12 +969,161 @@ body {
   opacity: 0.82;
 }
 
+/* 8. La oferta: qué incluye, prueba, precio y objeciones. Nada de tres tarjetas
+   iguales ni de rejilla de features: filas con filete, una cita grande y una
+   banda de tinta con la condición del precio. */
+
+/* 8a. Qué incluye: el título en su columna y la lista a la derecha, fila a fila,
+   con filete entre filas. Es una lista de lo que entra, no un catálogo de cajas. */
+.a-incluye {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.a-incluye__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.a-incluye__fila {
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.a-incluye__texto {
+  max-width: 52ch;
+  font-size: var(--t2);
+  line-height: 1.4;
+}
+
+/* 8b. La prueba: una cita que se lee como resultado, en la display mayor. Larga,
+   baja al tamaño de texto: a 76 px deja de ser una prueba y es un muro. */
+.a-prueba__cita {
+  max-width: 46rem;
+}
+
+.a-prueba__texto {
+  max-width: 22ch;
+  font-family: var(--display);
+  font-size: var(--t1);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.25rem;
+}
+
+.a-prueba__texto--larga {
+  max-width: 34ch;
+  font-size: var(--t2);
+  line-height: 1.4;
+  letter-spacing: 0;
+  margin-bottom: 1rem;
+}
+
+.a-prueba__autor {
+  font-family: var(--texto);
+  font-size: var(--t3);
+  opacity: 0.75;
+}
+
+/* 8c. El precio: banda de tinta. El rótulo dice qué es; debajo, a tamaño de
+   titular y en la display, lo que el precio incluye y lo que no. Sin caja, sin
+   borde y sin tabla: la cifra manda sobre el resto de la banda. */
+.a-precio {
+  background: var(--tinta);
+  color: var(--papel);
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  scroll-margin-top: calc(64px + 1rem);
+}
+
+.a-precio__cuerpo {
+  display: grid;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  justify-items: start;
+}
+
+.a-precio__rotulo {
+  font-family: var(--texto);
+  font-size: var(--t3);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.a-precio__cifra {
+  max-width: 24ch;
+  font-family: var(--display);
+  font-size: var(--t1);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+/* La condición del precio: debajo de la cifra, pequeña y en color suave. Lo que
+   entra y lo que no se lee, pero no compite con lo que cuesta. */
+.a-precio__condicion {
+  max-width: 44ch;
+  font-family: var(--texto);
+  font-size: var(--t3);
+  line-height: 1.5;
+  opacity: 0.72;
+}
+
+/* 8d. Las objeciones: título a un lado y la respuesta en texto corrido al otro.
+   Sin cajas, sin acordeón y sin fila de iconos. */
+.a-objeciones {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1rem, 3vw, 3rem);
+  align-items: start;
+}
+
+.a-objeciones__texto {
+  max-width: 46ch;
+  font-size: var(--t2);
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+/* Cada objeción: la pregunta en la display a tamaño medio y su respuesta debajo,
+   en texto corrido. Una detrás de otra, sin caja que las separe. */
+.a-objeciones__pares {
+  display: grid;
+  gap: clamp(1.5rem, 3.5vw, 2.25rem);
+}
+
+.a-objeciones__par {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.a-objeciones__pregunta {
+  max-width: 34ch;
+  font-family: var(--display);
+  font-size: var(--t2);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.a-objeciones__par .a-objeciones__texto {
+  max-width: 52ch;
+  font-size: var(--t3);
+  line-height: 1.6;
+}
+
 /* Adaptación a pantalla estrecha: nada de scroll horizontal a 390 px. */
 @media (max-width: 900px) {
   .a-portada,
   .a-portada[data-gesto="partida"],
   .a-local,
-  .a-horario__cuerpo {
+  .a-horario__cuerpo,
+  .a-incluye,
+  .a-objeciones {
     grid-template-columns: minmax(0, 1fr);
   }
 

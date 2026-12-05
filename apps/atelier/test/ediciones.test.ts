@@ -384,3 +384,105 @@ test("sanearEdiciones limpia el alt: recorta a 160 y quita caracteres de control
   assert.ok(alt.startsWith("Barra de café"), "el alt se perdió al limpiarlo");
   assert.equal(alt.length <= 160, true, "el alt saneado pasa de 160");
 });
+
+/** La oferta del motor: la landing de este paquete, con su bloque de respaldo. */
+function planOferta(): Plan {
+  const plan = crearPlan(entradaVacia("quiero una landing page para vender páginas web"));
+  assert.equal(plan.arquetipo, "oferta", "el encargo no salió como oferta");
+  return plan;
+}
+
+test("las claves de la oferta están en la lista blanca y las demás no", () => {
+  const permitidas = [
+    "oferta.tituloIncluye",
+    "oferta.rotuloPrecio",
+    "oferta.cifra",
+    "oferta.condicion",
+    "oferta.tituloObjeciones",
+    "oferta.incluye.0",
+    "oferta.incluye.5",
+    "oferta.objeciones.0.pregunta",
+    "oferta.objeciones.3.respuesta",
+  ];
+  for (const clave of permitidas) {
+    assert.equal(clavePermitida(clave), true, `«${clave}» no se puede editar`);
+  }
+  const vetadas = [
+    "oferta",
+    "oferta.incluye",
+    "oferta.incluye.0.descuento",
+    "oferta.incluye.123",
+    "oferta.objeciones.0.precio",
+    "oferta.objeciones.0",
+    "oferta.inventado",
+    "__proto__.oferta.cifra",
+  ];
+  for (const clave of vetadas) {
+    assert.equal(clavePermitida(clave), false, `«${clave}» entra y no debería`);
+  }
+});
+
+test("la oferta se edita en sitio: sus textos, sus filas y sus pares", () => {
+  const plan = planOferta();
+  const antes = structuredClone(plan.oferta);
+  const editado = aplicarEdiciones(
+    plan,
+    editar({
+      parches: {
+        "oferta.tituloIncluye": "Qué entra",
+        "oferta.incluye.0": "Una portada con la promesa y la llamada a la acción.",
+        "oferta.rotuloPrecio": "Desde",
+        "oferta.cifra": "1.900.000 COP",
+        "oferta.condicion": "Mitad al empezar y mitad al publicar, sin mensualidades.",
+        "oferta.tituloObjeciones": "Antes de escribir",
+        "oferta.objeciones.0.pregunta": "¿Cuánto tarda la página?",
+        "oferta.objeciones.1.respuesta": "Diez días hábiles y una semana de ajustes.",
+      },
+    }),
+  );
+  assert.equal(editado.oferta?.tituloIncluye, "Qué entra");
+  assert.equal(editado.oferta?.incluye[0], "Una portada con la promesa y la llamada a la acción.");
+  assert.equal(editado.oferta?.rotuloPrecio, "Desde");
+  assert.equal(editado.oferta?.cifra, "1.900.000 COP");
+  assert.equal(editado.oferta?.condicion, "Mitad al empezar y mitad al publicar, sin mensualidades.");
+  assert.equal(editado.oferta?.tituloObjeciones, "Antes de escribir");
+  assert.equal(editado.oferta?.objeciones[0]?.pregunta, "¿Cuánto tarda la página?");
+  assert.equal(editado.oferta?.objeciones[1]?.respuesta, "Diez días hábiles y una semana de ajustes.");
+  assert.deepEqual(plan.oferta, antes, "el plan original se mutó");
+});
+
+test("una fila o un par que no existen no se inventan al editar", () => {
+  const plan = planOferta();
+  const filas = plan.oferta?.incluye.length ?? 0;
+  const pares = plan.oferta?.objeciones.length ?? 0;
+  const editado = aplicarEdiciones(
+    plan,
+    editar({
+      parches: {
+        "oferta.incluye.7": "Una fila que nadie escribió.",
+        "oferta.objeciones.3.pregunta": "¿Y esta?",
+      },
+    }),
+  );
+  assert.equal(editado.oferta?.incluye.length, filas, "la edición añadió una fila");
+  assert.equal(editado.oferta?.objeciones.length, pares, "la edición añadió un par");
+});
+
+test("un plan sin bloque de oferta no lo estrena al editar sus claves", () => {
+  const sinBloque: Plan = { ...planOferta() };
+  delete sinBloque.oferta;
+  const editado = aplicarEdiciones(
+    sinBloque,
+    editar({ parches: { "oferta.cifra": "2.400.000 COP", "oferta.tituloIncluye": "Qué entra" } }),
+  );
+  assert.equal(editado.oferta, undefined, "la edición inventó el bloque");
+});
+
+test("las claves de la oferta sobreviven al saneado del almacén", () => {
+  const saneadas = sanearEdiciones({
+    parches: { "oferta.cifra": "2.400.000 COP", "oferta.incluye.0": "Una portada", "oferta.otra": "x" },
+  });
+  assert.equal(saneadas.parches["oferta.cifra"], "2.400.000 COP");
+  assert.equal(saneadas.parches["oferta.incluye.0"], "Una portada");
+  assert.equal("oferta.otra" in saneadas.parches, false, "entró una clave que no existe");
+});

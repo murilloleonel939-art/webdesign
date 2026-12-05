@@ -41,6 +41,16 @@ const TOPES: [RegExp, Tope][] = [
   [/^copy\.pie$/, { max: 120 }],
   [/^copy\.navegacion\.\d+\.etiqueta$/, { max: 40 }],
 
+  // El bloque de la oferta: los mismos topes que la regla 16 del Director, para
+  // que un bloque que pasa la validación se pueda publicar sin sorpresas.
+  [/^oferta\.(tituloIncluye|tituloObjeciones)$/, { max: 80 }],
+  [/^oferta\.rotuloPrecio$/, { max: 40 }],
+  [/^oferta\.incluye\.\d+$/, { max: 90 }],
+  [/^oferta\.cifra$/, { max: 24 }],
+  [/^oferta\.condicion$/, { max: 140 }],
+  [/^oferta\.objeciones\.\d+\.pregunta$/, { max: 60 }],
+  [/^oferta\.objeciones\.\d+\.respuesta$/, { max: 160 }],
+
   // Los datos comprobables del negocio y el testimonio del cliente.
   [/^datos\.nombre$/, { max: 80 }],
   [/^datos\.ciudad$/, { max: 60 }],
@@ -92,6 +102,7 @@ const RAIZ: string[] = [
   "oficio",
   "defensa",
   "copy",
+  "oferta",
   "datos",
   "carta",
   "secciones",

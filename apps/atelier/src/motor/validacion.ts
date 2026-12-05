@@ -3,13 +3,16 @@
 // una página ilegible o morada no es una decisión, es un error que el motor no ejecuta.
 import { DIRECCIONES, direccionPara } from "./direcciones.ts";
 import { archivoDe, candidatasPorUso, tieneBanco } from "./fotos.ts";
-import { ORDEN_ANATOMIA } from "./plan.ts";
+import { TODAS_LAS_SECCIONES } from "./plan.ts";
 import { esCiudadGenerica, normalizar } from "./sectores.ts";
 import type {
+  Arquetipo,
   ColumnasCarta,
   DireccionId,
   FotosDirector,
   GestoPortada,
+  Objecion,
+  OfertaPlan,
   Paleta,
   Prohibicion,
   SalidaDirector,
@@ -54,10 +57,37 @@ const PROHIBIDAS_DEFENSA: string[] = [...PROHIBIDAS, "profesional"];
 /** Marcadores de relleno (regla 13). `{{` y `[` se buscan literales en el texto crudo. */
 const MARCADORES: string[] = ["lorem", "tu texto", "texto aqui", "xxx", "{{", "["];
 
+/**
+ * La moneda de la cifra (regla 16): un número suelto no dice cuánto cuesta.
+ * Vale el símbolo, el código ISO o la palabra, que es como se escribe en un
+ * presupuesto de verdad.
+ */
+const MONEDA = /[$€£¥]|\b(COP|USD|EUR|MXN|ARS|CLP|PEN|BRL)\b|\b(pesos?|d[óo]lares?|euros?)\b/i;
+
+/** Topes de los dos títulos del bloque `oferta`: los de un título de sección. */
+const TOPE_TITULO_OFERTA = 80;
+
+/** Rótulo del precio: la etiqueta pequeña que va encima de la cifra. */
+const TOPE_ROTULO = 40;
+
+/** Rangos del bloque `oferta` (`docs/DIRECTOR.md`, regla 16). */
+const OFERTA_RANGOS = {
+  incluye: { min: 3, max: 6, fraseMin: 20, fraseMax: 90 },
+  cifra: { min: 2, max: 24 },
+  condicion: { min: 20, max: 140 },
+  objeciones: { min: 2, max: 4, preguntaMin: 10, preguntaMax: 60, respuestaMin: 40, respuestaMax: 160 },
+} as const;
+
 export type ContextoValidacion = {
   sector: SectorId;
   /** Platos de la carta: decide si caben tres columnas (regla 14). */
   platos: number;
+  /**
+   * Qué es la página. El bloque `oferta` solo se juzga en una oferta: un negocio
+   * con puerta no tiene precio cerrado ni objeciones que mirar, y lo que llegue
+   * en ese campo no se lee.
+   */
+  arquetipo?: Arquetipo;
   /**
    * Los términos que este hueco tiene prohibidos en el titular (regla 15), ya
    * normalizados: el ángulo dice de qué habla la propuesta y esto dice de qué no.
@@ -475,11 +505,11 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
     malo(11, "secciones", "secciones debe ser una lista");
   } else {
     const pedidas = seccionesCrudas.filter((id): id is SeccionId =>
-      typeof id === "string" && ORDEN_ANATOMIA.includes(id as SeccionId),
+      typeof id === "string" && TODAS_LAS_SECCIONES.includes(id as SeccionId),
     );
     for (const id of seccionesCrudas) {
-      if (typeof id !== "string" || !ORDEN_ANATOMIA.includes(id as SeccionId)) {
-        malo(11, "secciones", `«${String(id)}» no está en la anatomía: ${ORDEN_ANATOMIA.join(", ")}`);
+      if (typeof id !== "string" || !TODAS_LAS_SECCIONES.includes(id as SeccionId)) {
+        malo(11, "secciones", `«${String(id)}» no está en la anatomía: ${TODAS_LAS_SECCIONES.join(", ")}`);
       }
     }
     if (new Set(pedidas).size !== pedidas.length) {
@@ -488,7 +518,7 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
     if (pedidas.length < 4 || pedidas.length > 8) {
       malo(11, "secciones", `secciones trae ${pedidas.length}: hacen falta entre 4 y 8`);
     }
-    secciones = ORDEN_ANATOMIA.filter((id) => pedidas.includes(id));
+    secciones = TODAS_LAS_SECCIONES.filter((id) => pedidas.includes(id));
   }
 
   // 12. Defensa: una línea de argumento, no un folleto.
@@ -547,6 +577,12 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
     }
   }
 
+  // 16. El bloque de la oferta: qué incluye, precio y objeciones, con sus rangos y
+  //     sin frases repetidas. Sin bloque no se reprocha nada —la página cae al
+  //     respaldo del motor—; con bloque inválido, la página entera cae al motor,
+  //     igual que con cualquier otra regla.
+  const oferta = validarOferta(crudo.oferta, contexto.arquetipo, malo);
+
   // Cada dato que falta ya dejó su incumplimiento: si la lista está vacía, están todos.
   if (
     incumplimientos.length > 0 ||
@@ -578,12 +614,164 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
     columnas,
     secciones,
     defensa,
+    ...(oferta === null ? {} : { oferta }),
   };
   return {
     valido: true,
     incumplimientos,
     salida: excepcion === null ? salida : { ...salida, excepcion },
   };
+}
+
+/**
+ * El bloque `oferta` del contrato (regla 16): los rangos de sus textos, la cifra
+ * con su moneda y ninguna frase repetida. Solo se juzga en una oferta y solo si
+ * vino; sin bloque la página cae al respaldo del motor, no al rechazo.
+ *
+ * Devuelve el bloque normalizado (sin espacios de sobra) o null. Los motivos se
+ * acumulan en `problemas` y se anotan al final, para que el reintento los lleve
+ * todos de una vez y no uno por llamada.
+ */
+function validarOferta(
+  crudo: unknown,
+  arquetipo: Arquetipo | undefined,
+  malo: (regla: number, campo: string, motivo: string) => void,
+): OfertaPlan | null {
+  if (arquetipo !== "oferta" || crudo === undefined) return null;
+  if (!esObjeto(crudo)) {
+    malo(16, "oferta", "«oferta» tiene que ser un objeto con lo que se vende");
+    return null;
+  }
+
+  const problemas: { campo: string; motivo: string }[] = [];
+  const falta = (campo: string, motivo: string): void => {
+    problemas.push({ campo, motivo });
+  };
+
+  /** Un texto del bloque: no vacío, dentro de su rango, sin relleno ni folleto. */
+  const revisar = (campo: string, valor: unknown, minimo: number, tope: number): string | null => {
+    if (typeof valor !== "string" || valor.trim() === "") {
+      falta(campo, `falta «${campo}»`);
+      return null;
+    }
+    const limpio = valor.trim();
+    const cuantos = largo(limpio);
+    if (cuantos < minimo || cuantos > tope) {
+      falta(campo, `«${campo}» mide ${cuantos} caracteres: hacen falta ${minimo}–${tope}`);
+      return null;
+    }
+    const prohibida = contieneProhibida(limpio, PROHIBIDAS);
+    if (prohibida !== null) {
+      falta(campo, `«${campo}» lleva «${prohibida}», que la regla 6 no admite`);
+      return null;
+    }
+    const marca = contieneMarcador(limpio);
+    if (marca !== null) {
+      falta(campo, `«${campo}» lleva el marcador de relleno «${marca}»`);
+      return null;
+    }
+    return limpio;
+  };
+
+  const tituloIncluye = revisar("oferta.tituloIncluye", crudo.tituloIncluye, 2, TOPE_TITULO_OFERTA);
+  const tituloObjeciones = revisar("oferta.tituloObjeciones", crudo.tituloObjeciones, 2, TOPE_TITULO_OFERTA);
+  const rotuloPrecio = revisar("oferta.rotuloPrecio", crudo.rotuloPrecio, 2, TOPE_ROTULO);
+
+  const cifra = revisar("oferta.cifra", crudo.cifra, OFERTA_RANGOS.cifra.min, OFERTA_RANGOS.cifra.max);
+  if (cifra !== null && !MONEDA.test(cifra)) {
+    falta("oferta.cifra", `«${cifra}» no lleva su moneda: escribe la cifra con la suya, «2.400.000 COP»`);
+  }
+  const condicion = revisar(
+    "oferta.condicion",
+    crudo.condicion,
+    OFERTA_RANGOS.condicion.min,
+    OFERTA_RANGOS.condicion.max,
+  );
+
+  const incluyeCruda = crudo.incluye;
+  const incluye: string[] = [];
+  const rango = OFERTA_RANGOS.incluye;
+  if (!Array.isArray(incluyeCruda) || incluyeCruda.length < rango.min || incluyeCruda.length > rango.max) {
+    const cuantas = Array.isArray(incluyeCruda) ? incluyeCruda.length : "ninguna";
+    falta("oferta.incluye", `«incluye» trae ${cuantas} frases: hacen falta entre ${rango.min} y ${rango.max}`);
+  } else {
+    for (const [indice, frase] of incluyeCruda.entries()) {
+      const limpia = revisar(`oferta.incluye.${indice}`, frase, rango.fraseMin, rango.fraseMax);
+      if (limpia !== null) incluye.push(limpia);
+    }
+  }
+
+  const objecionesCrudas = crudo.objeciones;
+  const objeciones: Objecion[] = [];
+  const rangoObjeciones = OFERTA_RANGOS.objeciones;
+  if (
+    !Array.isArray(objecionesCrudas) ||
+    objecionesCrudas.length < rangoObjeciones.min ||
+    objecionesCrudas.length > rangoObjeciones.max
+  ) {
+    const cuantas = Array.isArray(objecionesCrudas) ? objecionesCrudas.length : "ninguna";
+    falta(
+      "oferta.objeciones",
+      `«objeciones» trae ${cuantas} parejas: hacen falta entre ${rangoObjeciones.min} y ${rangoObjeciones.max}`,
+    );
+  } else {
+    for (const [indice, par] of objecionesCrudas.entries()) {
+      if (!esObjeto(par)) {
+        falta(`oferta.objeciones.${indice}`, "cada objeción es un par con pregunta y respuesta");
+        continue;
+      }
+      const pregunta = revisar(
+        `oferta.objeciones.${indice}.pregunta`,
+        par.pregunta,
+        rangoObjeciones.preguntaMin,
+        rangoObjeciones.preguntaMax,
+      );
+      if (pregunta !== null && !pregunta.endsWith("?")) {
+        falta(`oferta.objeciones.${indice}.pregunta`, `«${pregunta}» tiene que terminar en «?»`);
+      }
+      const respuesta = revisar(
+        `oferta.objeciones.${indice}.respuesta`,
+        par.respuesta,
+        rangoObjeciones.respuestaMin,
+        rangoObjeciones.respuestaMax,
+      );
+      if (pregunta !== null && respuesta !== null) objeciones.push({ pregunta, respuesta });
+    }
+  }
+
+  // Ninguna frase repetida: decir dos veces lo mismo con otro espacio o sin tildes
+  // sigue siendo la misma frase, y en una lista de entregables se nota.
+  const vistos = new Map<string, string>();
+  const registrar = (campo: string, valor: string): void => {
+    const clave = normalizar(valor);
+    if (clave === "") return;
+    const antes = vistos.get(clave);
+    if (antes !== undefined) {
+      falta(campo, `repite la frase de «${antes}»`);
+      return;
+    }
+    vistos.set(clave, campo);
+  };
+  for (const [indice, frase] of incluye.entries()) registrar(`oferta.incluye.${indice}`, frase);
+  for (const [indice, par] of objeciones.entries()) {
+    registrar(`oferta.objeciones.${indice}.pregunta`, par.pregunta);
+    registrar(`oferta.objeciones.${indice}.respuesta`, par.respuesta);
+  }
+
+  if (problemas.length > 0) {
+    for (const problema of problemas) malo(16, problema.campo, problema.motivo);
+    return null;
+  }
+  if (
+    tituloIncluye === null ||
+    tituloObjeciones === null ||
+    rotuloPrecio === null ||
+    cifra === null ||
+    condicion === null
+  ) {
+    return null;
+  }
+  return { tituloIncluye, incluye, rotuloPrecio, cifra, condicion, tituloObjeciones, objeciones };
 }
 
 /** Los tres colores que impone una dirección, en el formato del contrato. */

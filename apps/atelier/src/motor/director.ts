@@ -12,13 +12,20 @@ import {
   tieneBanco,
 } from "./fotos.ts";
 import { IDENTIDAD } from "./identidad.ts";
-import { anclaDe, crearPlan, imponerAsignacion, ORDEN_ANATOMIA } from "./plan.ts";
-import { ciudadDe, detectarSector, esCiudadGenerica, oficioDeFrase } from "./sectores.ts";
+import { anclaDe, anatomiaDe, crearPlan, imponerAsignacion } from "./plan.ts";
+import {
+  ciudadDe,
+  detectarArquetipo,
+  detectarSector,
+  esCiudadGenerica,
+  oficioDeFrase,
+} from "./sectores.ts";
 import { terminosProhibidos, validarSalida } from "./validacion.ts";
 import type { ContextoValidacion, Incumplimiento } from "./validacion.ts";
 import type {
   Asignacion,
   EntradaNegocio,
+  OfertaPlan,
   OrigenPlan,
   Plan,
   Prohibicion,
@@ -73,8 +80,25 @@ export type Director = {
   pensar(entrada: EntradaNegocio, asignacion?: Asignacion): Promise<ResultadoDirector>;
 };
 
+/**
+ * El bloque de la oferta dentro del esquema. Solo viaja cuando la página es una
+ * oferta: pedirle «qué incluye» y «cuánto cuesta» a una barbería es pedirle datos
+ * que esa página no tiene, y el modelo los inventaría.
+ */
+const ESQUEMA_OFERTA = `  "oferta": {
+    "tituloIncluye": "2–80 caracteres, el título de «qué incluye»",
+    "incluye": ["3–6 frases de 20–90 caracteres, sin repetir"],
+    "rotuloPrecio": "2–40 caracteres: el rótulo pequeño del precio",
+    "cifra": "2–24 caracteres, con su moneda",
+    "condicion": "20–140 caracteres: qué entra y qué no en ese precio",
+    "tituloObjeciones": "2–80 caracteres, el título de las objeciones",
+    "objeciones": [{ "pregunta": "10–60, termina en «?»", "respuesta": "40–160" }]
+  },
+`;
+
 /** El esquema de salida, literal: es lo que el modelo tiene que devolver. */
-const ESQUEMA = `{
+function esquema(oferta: boolean): string {
+  return `{
   "direccion": "tostado" | "acero" | "sala",
   "paleta": { "papel": "#RRGGBB", "tinta": "#RRGGBB", "acento": "#RRGGBB" },
   "titular": "24–68 caracteres, sin punto final",
@@ -88,9 +112,10 @@ const ESQUEMA = `{
   },
   "columnas": 2 | 3,
   "secciones": ["entre 4 y 8 de las secciones permitidas, sin repetir"],
-  "defensa": "20–140 caracteres: por qué esta página es de este negocio",
+${oferta ? ESQUEMA_OFERTA : ""}  "defensa": "20–140 caracteres: por qué esta página es de este negocio",
   "excepcion": "solo si cambias la dirección que impone el oficio, 20–120 caracteres"
 }`;
+}
 
 /**
  * El material que se le manda al modelo. Sin esto el prompt está vacío aunque
@@ -103,10 +128,13 @@ export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignaci
   const ciudad = ciudadDe(frase);
   const direccion = direccionPara(sector);
   const datos = normalizarDatos(entrada, oficio, ciudad);
-  const carta = entrada.carta ?? cartaPorSector(sector);
+  // Una oferta no tiene carta ni banco: ni se le mandan platos que no existen ni
+  // fotos de un oficio que no es el suyo.
+  const oferta = detectarArquetipo(frase) === "oferta";
+  const carta = oferta ? { familias: [] } : (entrada.carta ?? cartaPorSector(sector));
   const platos = platosDe(carta);
-  const candidatas = candidatasPorUso(sector);
-  const hayBanco = tieneBanco(sector);
+  const candidatas = oferta ? { portada: [], local: [], detalle: [] } : candidatasPorUso(sector);
+  const hayBanco = !oferta && tieneBanco(sector);
 
   const lineas: string[] = [];
   lineas.push("NEGOCIO PARA EL QUE DECIDES");
@@ -172,11 +200,31 @@ export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignaci
 
   lineas.push("");
   lineas.push("SECCIONES PERMITIDAS (elige entre 4 y 8, sin repetir; el orden lo pone el motor)");
-  lineas.push(ORDEN_ANATOMIA.join(", "));
+  // La anatomía la manda el arquetipo: pedirle «barra» o «horario» a una oferta
+  // es pedirle secciones que esa página no tiene.
+  lineas.push(anatomiaDe(detectarArquetipo(frase)).join(", "));
+
+  // El bloque de la oferta solo en una oferta: es lo que la distingue de
+  // cualquier otra página. Sin él, todas salen con el mismo relleno del motor.
+  if (oferta) {
+    lineas.push("");
+    lineas.push("LO QUE VENDE ESTE ENCARGO (bloque `oferta`, obligatorio aquí)");
+    lineas.push(
+      "Nombra este encargo concreto —qué se entrega, en qué plazo y con qué condiciones—, no la categoría de negocio.",
+    );
+    lineas.push(
+      "Prohibidas las frases que valdrían para cualquier negocio: si cambias el oficio y la frase sigue encajando, no sirve y la página se queda con la del motor.",
+    );
+    lineas.push("`incluye`: 3–6 frases de 20–90 caracteres, cada una un entregable o una condición real de este encargo.");
+    lineas.push("`cifra`: 2–24 caracteres con su moneda. `condicion`: 20–140, qué entra y qué no en ese precio.");
+    lineas.push(
+      "`objeciones`: 2–4 pares; la pregunta de 10–60 y terminada en «?», la respuesta de 40–160, las dos sobre este encargo y sin repetir ninguna frase.",
+    );
+  }
 
   lineas.push("");
   lineas.push("CONTRATO DE SALIDA (un solo objeto JSON, sin markdown y sin nada alrededor)");
-  lineas.push(ESQUEMA);
+  lineas.push(esquema(oferta));
 
   lineas.push("");
   lineas.push("COLOR QUE SE COMPRUEBA");
@@ -357,8 +405,13 @@ export function aplicarSalida(base: Plan, salida: SalidaDirector): Plan {
     ...base,
     direccion,
     copy,
-    fotos: fotosElegidas(base.sector, direccion, salida.fotos),
-    gesto: salida.gesto,
+    // El bloque de la oferta que validó el motor manda; si el modelo no lo trajo,
+    // se queda el respaldo que ya montó `planDeOferta`.
+    ...(salida.oferta === undefined ? {} : { oferta: salida.oferta }),
+    // En una oferta el gesto y las fotos los decide el motor, no el modelo: no
+    // hay banco que ilustre lo que se vende y la portada va en tipos.
+    fotos: base.arquetipo === "oferta" ? [] : fotosElegidas(base.sector, direccion, salida.fotos),
+    gesto: base.arquetipo === "oferta" ? "tipografica" : salida.gesto,
     defensa: salida.defensa,
     columnas: salida.columnas,
     secciones,
@@ -382,6 +435,9 @@ export function crearDirector(
       const contexto: ContextoValidacion = {
         sector: base.sector,
         platos: platosDe(base.carta).length,
+        // El arquetipo decide si el bloque `oferta` de la respuesta se juzga y se
+        // monta: en un negocio con puerta no hay precio ni objeciones que mirar.
+        arquetipo: base.arquetipo,
         // La regla 15 se juzga con los términos del hueco resueltos desde la
         // entrada: el oficio y la ciudad que se pintan en esta página.
         prohibido:
@@ -392,9 +448,12 @@ export function crearDirector(
         // por su cuenta, no cómo se llama el negocio.
         nombre: base.datos.nombre,
         // Con hueco asignado la dirección no se negocia: la pone la tanda y el
-        // modelo solo escribe dentro de ella.
+        // modelo solo escribe dentro de ella. En una oferta el gesto tampoco se
+        // negocia aunque no haya hueco: sin banco, la portada va en tipos.
         ...(asignacion === undefined
-          ? {}
+          ? base.arquetipo === "oferta"
+            ? { gestoImpuesto: "tipografica" as const }
+            : {}
           : { direccionImpuesta: asignacion.direccion, gestoImpuesto: asignacion.gesto }),
       };
       const material = construirMaterial(entrada, asignacion);

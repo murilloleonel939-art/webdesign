@@ -1,0 +1,622 @@
+{
+  "barberia": {
+    "id": "barberia-el-condor-manizales",
+    "frase": "una barbería en Manizales",
+    "sector": "belleza",
+    "oficio": "barbería",
+    "direccion": {
+      "id": "sala",
+      "etiqueta": "Sala",
+      "usos": "belleza, clínica, bienestar",
+      "papel": "#FBF9F6",
+      "tinta": "#1B1A18",
+      "acento": "#6E7F6A",
+      "display": {
+        "nombre": "Newsreader",
+        "respaldo": "Georgia, 'Times New Roman', serif"
+      },
+      "texto": {
+        "nombre": "Work Sans",
+        "respaldo": "'Helvetica Neue', Arial, sans-serif"
+      },
+      "datos": {
+        "nombre": "IBM Plex Mono",
+        "respaldo": "ui-monospace, 'SFMono-Regular', Menlo, monospace"
+      }
+    },
+    "datos": {
+      "nombre": "Barbería El Cóndor",
+      "ciudad": "Manizales",
+      "telefono": "+573002147788",
+      "telefonoEnlace": "tel:+573002147788",
+      "whatsapp": "https://wa.me/573002147788",
+      "direccion": "Carrera 23 #45-12",
+      "mapa": "https://www.google.com/maps/search/?api=1&query=Carrera%2023%20%2345-12%2C%20Manizales",
+      "telefonoTexto": "300 214 7788",
+      "horario": [
+        {
+          "dia": "Lunes a sábado",
+          "horas": "9:00 — 19:00"
+        }
+      ],
+      "mesas": null,
+      "apertura": 2015,
+      "testimonio": {
+        "texto": "Corte impecable.",
+        "autor": "Andrés"
+      },
+      "slug": "barberia-el-condor-manizales"
+    },
+    "carta": {
+      "familias": []
+    },
+    "copy": {
+      "titular": "Color, corte y una mano que no improvisa",
+      "entradilla": "Cita previa, tiempo de sobra y un espejo donde te ves antes de salir.",
+      "llamadaPrimaria": "Pedir cita",
+      "llamadaSecundaria": "Escríbenos por WhatsApp",
+      "navegacion": [
+        {
+          "etiqueta": "El local",
+          "ancla": "#local"
+        },
+        {
+          "etiqueta": "Horario",
+          "ancla": "#horario"
+        }
+      ],
+      "cartaTitulo": "La barra",
+      "cartaNota": "Precios en pesos colombianos. IVA incluido.",
+      "localTitulo": "El local",
+      "localParrafos": [
+        "Escuchamos primero qué quieres y qué has hecho antes con tu pelo; después proponemos.",
+        "Trabajamos con marcas que podemos nombrar, y te decimos qué llevas puesto y cómo mantenerlo en casa."
+      ],
+      "horarioTitulo": "Horario y sitio",
+      "horarioNota": "Si vienes en grupo, avísanos antes por WhatsApp.",
+      "testimonioTitulo": "Lo que dice la gente",
+      "cierre": {
+        "titulo": "Escríbenos y cuadramos la hora",
+        "texto": "Por WhatsApp respondemos rápido. Si prefieres, llama y te contesta alguien del local.",
+        "accion": "Escríbenos por WhatsApp"
+      },
+      "pie": "© Barbería El Cóndor"
+    },
+    "fotos": [
+      {
+        "clave": "sala-portada",
+        "alt": "Interior de una peluquería con sillones alineados y mostrador",
+        "src": "/fotos/belleza-portada.jpg",
+        "proporcion": "7/5",
+        "uso": "portada"
+      },
+      {
+        "clave": "sala-local",
+        "alt": "Peluquería con espejos y sillones sobre suelo de mármol",
+        "src": "/fotos/belleza-local.jpg",
+        "proporcion": "1/1",
+        "uso": "local"
+      },
+      {
+        "clave": "sala-detalle",
+        "alt": "Sillón de barbero de piel negra con detalles de acero",
+        "src": "/fotos/belleza-detalle.jpg",
+        "proporcion": "4/3",
+        "uso": "detalle"
+      }
+    ],
+    "candidatas": {
+      "portada": [
+        {
+          "src": "/fotos/belleza-portada.jpg",
+          "alt": "Interior de una peluquería con sillones alineados y mostrador"
+        },
+        {
+          "src": "/fotos/belleza-portada-2.jpg",
+          "alt": "Peluquería con sillones y espejos sobre suelo de mármol"
+        },
+        {
+          "src": "/fotos/belleza-portada-3.jpg",
+          "alt": "Sillón de barbería de piel junto al ventanal"
+        }
+      ],
+      "local": [
+        {
+          "src": "/fotos/belleza-local.jpg",
+          "alt": "Peluquería con espejos y sillones sobre suelo de mármol"
+        },
+        {
+          "src": "/fotos/belleza-local-2.jpg",
+          "alt": "Rincón de un salón con sillón, mesa auxiliar y un cuadro"
+        },
+        {
+          "src": "/fotos/belleza-local-3.jpg",
+          "alt": "Sala de peluquería con varios sillones y espejos"
+        }
+      ],
+      "detalle": [
+        {
+          "src": "/fotos/belleza-detalle.jpg",
+          "alt": "Sillón de barbero de piel negra con detalles de acero"
+        },
+        {
+          "src": "/fotos/belleza-detalle-2.jpg",
+          "alt": "Barbería con sillones dorados, plantas y espejo de arco"
+        },
+        {
+          "src": "/fotos/belleza-detalle-3.jpg",
+          "alt": "Peluquería con espejos y letreros de neón"
+        }
+      ]
+    },
+    "secciones": [
+      {
+        "id": "cabecera",
+        "titulo": "Cabecera",
+        "variante": "papel"
+      },
+      {
+        "id": "portada",
+        "titulo": "Portada",
+        "variante": "papel"
+      },
+      {
+        "id": "local",
+        "titulo": "El local",
+        "variante": "papel"
+      },
+      {
+        "id": "horario",
+        "titulo": "Horario y sitio",
+        "variante": "tinta"
+      },
+      {
+        "id": "frase",
+        "titulo": "Lo que dice la gente",
+        "variante": "papel"
+      },
+      {
+        "id": "cierre",
+        "titulo": "Cierre",
+        "variante": "tinta"
+      }
+    ],
+    "omitidas": [
+      {
+        "id": "barra",
+        "motivo": "no hay carta publicada todavía"
+      }
+    ],
+    "gesto": "foto-completa",
+    "defensa": "Se pregunta qué se hizo antes con el pelo y se propone sabiendo lo que aguanta.",
+    "columnas": 2,
+    "reticulaCarta": 2,
+    "origen": "motor"
+  },
+  "simple": {
+    "id": "barberia-en-manizales-manizales",
+    "frase": "una barbería en Manizales",
+    "sector": "belleza",
+    "oficio": "barbería",
+    "direccion": {
+      "id": "sala",
+      "etiqueta": "Sala",
+      "usos": "belleza, clínica, bienestar",
+      "papel": "#FBF9F6",
+      "tinta": "#1B1A18",
+      "acento": "#6E7F6A",
+      "display": {
+        "nombre": "Newsreader",
+        "respaldo": "Georgia, 'Times New Roman', serif"
+      },
+      "texto": {
+        "nombre": "Work Sans",
+        "respaldo": "'Helvetica Neue', Arial, sans-serif"
+      },
+      "datos": {
+        "nombre": "IBM Plex Mono",
+        "respaldo": "ui-monospace, 'SFMono-Regular', Menlo, monospace"
+      }
+    },
+    "datos": {
+      "nombre": "Barbería en Manizales",
+      "ciudad": "Manizales",
+      "telefono": "",
+      "telefonoEnlace": "",
+      "whatsapp": "",
+      "direccion": "",
+      "mapa": "",
+      "telefonoTexto": "",
+      "horario": [],
+      "mesas": null,
+      "apertura": null,
+      "testimonio": null,
+      "slug": "barberia-en-manizales-manizales"
+    },
+    "carta": {
+      "familias": []
+    },
+    "copy": {
+      "titular": "Color, corte y una mano que no improvisa",
+      "entradilla": "Cita previa, tiempo de sobra y un espejo donde te ves antes de salir.",
+      "llamadaPrimaria": "Pedir cita",
+      "llamadaSecundaria": "Llámanos",
+      "navegacion": [
+        {
+          "etiqueta": "El local",
+          "ancla": "#local"
+        }
+      ],
+      "cartaTitulo": "La barra",
+      "cartaNota": "Precios en pesos colombianos. IVA incluido.",
+      "localTitulo": "El local",
+      "localParrafos": [
+        "Escuchamos primero qué quieres y qué has hecho antes con tu pelo; después proponemos.",
+        "Trabajamos con marcas que podemos nombrar, y te decimos qué llevas puesto y cómo mantenerlo en casa."
+      ],
+      "horarioTitulo": "Horario y sitio",
+      "horarioNota": "Si vienes en grupo, avísanos antes por WhatsApp.",
+      "testimonioTitulo": "Lo que dice la gente",
+      "cierre": {
+        "titulo": "Escríbenos y cuadramos la hora",
+        "texto": "Llama y te contesta alguien del local.",
+        "accion": "Llamar ahora"
+      },
+      "pie": "© Barbería en Manizales"
+    },
+    "fotos": [
+      {
+        "clave": "sala-portada",
+        "alt": "Interior de una peluquería con sillones alineados y mostrador",
+        "src": "/fotos/belleza-portada.jpg",
+        "proporcion": "7/5",
+        "uso": "portada"
+      },
+      {
+        "clave": "sala-local",
+        "alt": "Peluquería con espejos y sillones sobre suelo de mármol",
+        "src": "/fotos/belleza-local.jpg",
+        "proporcion": "1/1",
+        "uso": "local"
+      },
+      {
+        "clave": "sala-detalle",
+        "alt": "Sillón de barbero de piel negra con detalles de acero",
+        "src": "/fotos/belleza-detalle.jpg",
+        "proporcion": "4/3",
+        "uso": "detalle"
+      }
+    ],
+    "candidatas": {
+      "portada": [
+        {
+          "src": "/fotos/belleza-portada.jpg",
+          "alt": "Interior de una peluquería con sillones alineados y mostrador"
+        },
+        {
+          "src": "/fotos/belleza-portada-2.jpg",
+          "alt": "Peluquería con sillones y espejos sobre suelo de mármol"
+        },
+        {
+          "src": "/fotos/belleza-portada-3.jpg",
+          "alt": "Sillón de barbería de piel junto al ventanal"
+        }
+      ],
+      "local": [
+        {
+          "src": "/fotos/belleza-local.jpg",
+          "alt": "Peluquería con espejos y sillones sobre suelo de mármol"
+        },
+        {
+          "src": "/fotos/belleza-local-2.jpg",
+          "alt": "Rincón de un salón con sillón, mesa auxiliar y un cuadro"
+        },
+        {
+          "src": "/fotos/belleza-local-3.jpg",
+          "alt": "Sala de peluquería con varios sillones y espejos"
+        }
+      ],
+      "detalle": [
+        {
+          "src": "/fotos/belleza-detalle.jpg",
+          "alt": "Sillón de barbero de piel negra con detalles de acero"
+        },
+        {
+          "src": "/fotos/belleza-detalle-2.jpg",
+          "alt": "Barbería con sillones dorados, plantas y espejo de arco"
+        },
+        {
+          "src": "/fotos/belleza-detalle-3.jpg",
+          "alt": "Peluquería con espejos y letreros de neón"
+        }
+      ]
+    },
+    "secciones": [
+      {
+        "id": "cabecera",
+        "titulo": "Cabecera",
+        "variante": "papel"
+      },
+      {
+        "id": "portada",
+        "titulo": "Portada",
+        "variante": "papel"
+      },
+      {
+        "id": "local",
+        "titulo": "El local",
+        "variante": "papel"
+      },
+      {
+        "id": "cierre",
+        "titulo": "Cierre",
+        "variante": "tinta"
+      }
+    ],
+    "omitidas": [
+      {
+        "id": "barra",
+        "motivo": "no hay carta publicada todavía"
+      },
+      {
+        "id": "horario",
+        "motivo": "el cliente no dio horario ni dirección"
+      },
+      {
+        "id": "frase",
+        "motivo": "no hay una frase de cliente real"
+      }
+    ],
+    "gesto": "foto-completa",
+    "defensa": "Se pregunta qué se hizo antes con el pelo y se propone sabiendo lo que aguanta.",
+    "columnas": 2,
+    "reticulaCarta": 2,
+    "origen": "motor"
+  },
+  "cafeteria": {
+    "id": "cafeteria-en-barranquilla-barranquilla",
+    "frase": "una cafetería en Barranquilla",
+    "sector": "cafeteria",
+    "oficio": "cafetería",
+    "direccion": {
+      "id": "tostado",
+      "etiqueta": "Tostado",
+      "usos": "café, comida, artesanía",
+      "papel": "#F6F1E8",
+      "tinta": "#16120F",
+      "acento": "#A24D22",
+      "display": {
+        "nombre": "Fraunces",
+        "respaldo": "'Iowan Old Style', 'Palatino Linotype', Georgia, serif"
+      },
+      "texto": {
+        "nombre": "Work Sans",
+        "respaldo": "'Helvetica Neue', Arial, sans-serif"
+      },
+      "datos": {
+        "nombre": "IBM Plex Mono",
+        "respaldo": "ui-monospace, 'SFMono-Regular', Menlo, monospace"
+      }
+    },
+    "datos": {
+      "nombre": "Cafetería en Barranquilla",
+      "ciudad": "Barranquilla",
+      "telefono": "",
+      "telefonoEnlace": "",
+      "whatsapp": "",
+      "direccion": "",
+      "mapa": "",
+      "telefonoTexto": "",
+      "horario": [],
+      "mesas": null,
+      "apertura": null,
+      "testimonio": null,
+      "slug": "cafeteria-en-barranquilla-barranquilla"
+    },
+    "carta": {
+      "familias": [
+        {
+          "nombre": "Espresso",
+          "platos": [
+            {
+              "nombre": "Espresso solo",
+              "descripcion": "Tueste de la casa, 30 ml",
+              "precio": 6000
+            },
+            {
+              "nombre": "Cortado",
+              "descripcion": "Espresso con un dedo de leche",
+              "precio": 7000
+            }
+          ]
+        },
+        {
+          "nombre": "Con leche",
+          "platos": [
+            {
+              "nombre": "Capuchino",
+              "descripcion": "160 ml, espuma fina",
+              "precio": 9000
+            },
+            {
+              "nombre": "Latte de panela",
+              "descripcion": "Leche entera y panela raspada",
+              "precio": 10000
+            }
+          ]
+        },
+        {
+          "nombre": "Frío",
+          "platos": [
+            {
+              "nombre": "Cold brew",
+              "descripcion": "Dieciocho horas en frío",
+              "precio": 11000
+            },
+            {
+              "nombre": "Limonada de café",
+              "descripcion": "Con cáscara de limón",
+              "precio": 12000
+            }
+          ]
+        },
+        {
+          "nombre": "Del horno",
+          "platos": [
+            {
+              "nombre": "Croissant de mantequilla",
+              "descripcion": "Sale del horno a las 7",
+              "precio": 8000
+            },
+            {
+              "nombre": "Pan de bono",
+              "descripcion": "Queso costeño",
+              "precio": 3500
+            }
+          ]
+        }
+      ]
+    },
+    "copy": {
+      "titular": "Café tostado en la Sierra, servido en Barranquilla",
+      "entradilla": "Abrimos a las seis y media. Tostamos los martes y el café se muele cuando lo pides.",
+      "llamadaPrimaria": "Ver la carta",
+      "llamadaSecundaria": "Llámanos",
+      "navegacion": [
+        {
+          "etiqueta": "Carta",
+          "ancla": "#carta"
+        },
+        {
+          "etiqueta": "El local",
+          "ancla": "#local"
+        }
+      ],
+      "cartaTitulo": "La barra",
+      "cartaNota": "Precios en pesos colombianos. IVA incluido.",
+      "localTitulo": "El local",
+      "localParrafos": [
+        "La barra es de mármol y el molino está a la vista: si el café se muele en otro sitio, aquí no entra.",
+        "Servimos tueste de la Sierra Nevada, comprado por saco a tres familias caficultoras del Caribe. La repostería sale de la misma cocina, todas las mañanas."
+      ],
+      "horarioTitulo": "Horario y sitio",
+      "horarioNota": "Si vienes en grupo, avísanos antes por WhatsApp.",
+      "testimonioTitulo": "Lo que dice la gente",
+      "cierre": {
+        "titulo": "El café ya está listo, la mesa también",
+        "texto": "Llama y te contesta alguien del local.",
+        "accion": "Llamar ahora"
+      },
+      "pie": "© Cafetería en Barranquilla"
+    },
+    "fotos": [
+      {
+        "clave": "tostado-portada",
+        "alt": "Interior de un café con suelo ajedrezado, barra y taburetes",
+        "src": "/fotos/hero-01.jpg",
+        "proporcion": "7/5",
+        "uso": "portada"
+      },
+      {
+        "clave": "tostado-local",
+        "alt": "Café luminoso con mesas, sillas y cuadros en la pared",
+        "src": "/fotos/gallery-02.jpg",
+        "proporcion": "1/1",
+        "uso": "local"
+      },
+      {
+        "clave": "tostado-detalle",
+        "alt": "Sala de restaurante con techo de paneles y mesas de madera",
+        "src": "/fotos/hero-03.jpg",
+        "proporcion": "4/3",
+        "uso": "detalle"
+      }
+    ],
+    "candidatas": {
+      "portada": [
+        {
+          "src": "/fotos/hero-01.jpg",
+          "alt": "Interior de un café con suelo ajedrezado, barra y taburetes"
+        },
+        {
+          "src": "/fotos/restaurante-portada.jpg",
+          "alt": "Comedor de restaurante con mesas de madera y lámparas colgantes"
+        },
+        {
+          "src": "/fotos/cafeteria-portada-3.jpg",
+          "alt": "Interior de restaurante con mesas de madera y sillas oscuras"
+        }
+      ],
+      "local": [
+        {
+          "src": "/fotos/gallery-02.jpg",
+          "alt": "Café luminoso con mesas, sillas y cuadros en la pared"
+        },
+        {
+          "src": "/fotos/cafeteria-local-2.jpg",
+          "alt": "Rincón de café con plantas y muebles de madera"
+        },
+        {
+          "src": "/fotos/cafeteria-local-3.jpg",
+          "alt": "Rincón de cafetería con planta y mesa alta junto a la pared"
+        }
+      ],
+      "detalle": [
+        {
+          "src": "/fotos/hero-03.jpg",
+          "alt": "Sala de restaurante con techo de paneles y mesas de madera"
+        },
+        {
+          "src": "/fotos/cafeteria-detalle-2.jpg",
+          "alt": "Barra de bar con copas de vino preparadas"
+        },
+        {
+          "src": "/fotos/cafeteria-detalle-3.jpg",
+          "alt": "Mesa larga con copas de vino alineadas"
+        }
+      ]
+    },
+    "secciones": [
+      {
+        "id": "cabecera",
+        "titulo": "Cabecera",
+        "variante": "papel"
+      },
+      {
+        "id": "portada",
+        "titulo": "Portada",
+        "variante": "papel"
+      },
+      {
+        "id": "barra",
+        "titulo": "La barra",
+        "variante": "papel"
+      },
+      {
+        "id": "local",
+        "titulo": "El local",
+        "variante": "papel"
+      },
+      {
+        "id": "cierre",
+        "titulo": "Cierre",
+        "variante": "tinta"
+      }
+    ],
+    "omitidas": [
+      {
+        "id": "horario",
+        "motivo": "el cliente no dio horario ni dirección"
+      },
+      {
+        "id": "frase",
+        "motivo": "no hay una frase de cliente real"
+      }
+    ],
+    "gesto": "foto-completa",
+    "defensa": "El tueste es de la Sierra y el molino se ve desde la barra: nadie muele por ti.",
+    "columnas": 3,
+    "reticulaCarta": 2,
+    "origen": "motor"
+  }
+}

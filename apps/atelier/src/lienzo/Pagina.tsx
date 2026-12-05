@@ -124,10 +124,19 @@ function Cabecera({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined 
   );
 }
 
-/** Los dos botones de la portada: el del plan, nunca un «Contáctanos» genérico. */
+/**
+ * Los dos botones de la portada: el del plan, nunca un «Contáctanos» genérico.
+ * En una oferta no hay carta a la que bajar: el botón sólido lleva al precio, que
+ * es lo que se mira antes de escribir. Es la llamada que el cierre repite.
+ */
 function Acciones({ plan }: { plan: Plan }) {
   const hayCarta = plan.secciones.some((seccion) => seccion.id === "barra");
-  const primera = hayCarta ? { href: "#carta", texto: plan.copy.llamadaPrimaria } : null;
+  const hayPrecio = plan.secciones.some((seccion) => seccion.id === "precio");
+  const primera = hayCarta
+    ? { href: "#carta", texto: plan.copy.llamadaPrimaria }
+    : plan.arquetipo === "oferta" && hayPrecio
+      ? { href: "#precio", texto: plan.copy.llamadaPrimaria }
+      : null;
   const secundaria =
     plan.datos.whatsapp !== ""
       ? { href: plan.datos.whatsapp, texto: plan.copy.llamadaSecundaria }
@@ -480,9 +489,211 @@ function Frase({ plan, edicion, prefijo }: PropsSeccion) {
   );
 }
 
+/**
+ * Qué incluye: una lista de filas con filete, no una rejilla de tarjetas. Las
+ * filas son lo que la oferta dice que incluye (`oferta.incluye`), una por fila y
+ * retocables en sitio. Sin bloque `oferta` —planes ya en disco— se pinta como
+ * siempre, con el título y los párrafos del arquetipo local.
+ */
+function Incluye({ plan, edicion, prefijo }: PropsSeccion) {
+  const oferta = plan.oferta;
+  const filas =
+    oferta === undefined
+      ? plan.copy.localParrafos.map((texto, indice) => ({ texto, clave: `copy.localParrafos.${indice}` }))
+      : oferta.incluye.map((texto, indice) => ({ texto, clave: `oferta.incluye.${indice}` }));
+  return (
+    <section className="a-seccion a-ancho a-incluye" id={`${prefijo}incluye`} data-seccion="incluye">
+      {oferta === undefined ? (
+        <Texto
+          clave="copy.localTitulo"
+          valor={plan.copy.localTitulo}
+          edicion={edicion}
+          como="h2"
+          className="a-seccion__titulo"
+        />
+      ) : (
+        <Texto
+          clave="oferta.tituloIncluye"
+          valor={oferta.tituloIncluye}
+          edicion={edicion}
+          como="h2"
+          className="a-seccion__titulo"
+        />
+      )}
+      <ul className="a-incluye__lista">
+        {filas.map(({ texto, clave }) =>
+          texto.trim() === "" ? null : (
+            <li className="a-incluye__fila" key={clave}>
+              <Texto
+                clave={clave}
+                valor={texto}
+                edicion={edicion}
+                como="p"
+                className="a-incluye__texto"
+              />
+            </li>
+          ),
+        )}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * La prueba: la cita de un cliente, a tamaño de declaración. Corta se pinta en
+ * la display mayor; larga, en la misma display al tamaño de texto, porque cuatro
+ * renglones a 76 px dejan de ser una prueba y pasan a ser un muro.
+ */
+function Prueba({ plan, edicion, prefijo }: PropsSeccion) {
+  const testimonio = plan.datos.testimonio;
+  if (testimonio === null) return null;
+  const larga = testimonio.texto.length > 90;
+  return (
+    <section className="a-seccion a-ancho a-prueba" id={`${prefijo}prueba`} data-seccion="prueba">
+      <Texto
+        clave="copy.testimonioTitulo"
+        valor={plan.copy.testimonioTitulo}
+        edicion={edicion}
+        como="h2"
+        className="a-seccion__titulo"
+      />
+      <blockquote className="a-prueba__cita">
+        <Texto
+          clave="datos.testimonio.texto"
+          valor={testimonio.texto}
+          edicion={edicion}
+          como="p"
+          className={larga ? "a-prueba__texto a-prueba__texto--larga" : "a-prueba__texto"}
+        />
+        <footer className="a-prueba__autor">
+          <Texto clave="datos.testimonio.autor" valor={testimonio.autor} edicion={edicion} />
+        </footer>
+      </blockquote>
+    </section>
+  );
+}
+
+/**
+ * El precio, en banda de tinta: el rótulo pequeño arriba, la cifra a tamaño de
+ * titular en la display y la condición debajo, en texto pequeño y color suave.
+ * Nada de la banda compite con la cifra: el rótulo y la condición son los dos
+ * menores. Sin bloque `oferta` la banda se pinta como siempre, con el rótulo y
+ * la nota de la carta en los dos puestos.
+ *
+ * Cuando la cifra empieza por la misma palabra del rótulo («Precio cerrado»),
+ * repetirla en pequeño y en grande no dice nada: el rótulo solo se pinta cuando
+ * la cifra no la dice ya.
+ */
+function Precio({ plan, edicion, prefijo }: PropsSeccion) {
+  const oferta = plan.oferta;
+  const rotulo = oferta === undefined ? plan.copy.cartaTitulo : oferta.rotuloPrecio;
+  const cifra = oferta === undefined ? plan.copy.cartaNota : oferta.cifra;
+  const claveRotulo = oferta === undefined ? "copy.cartaTitulo" : "oferta.rotuloPrecio";
+  const claveCifra = oferta === undefined ? "copy.cartaNota" : "oferta.cifra";
+  const repite = rotulo.trim() !== "" && normalizar(cifra).startsWith(normalizar(rotulo));
+  return (
+    <section className="a-precio" id={`${prefijo}precio`} data-seccion="precio">
+      <div className="a-ancho a-precio__cuerpo">
+        {!repite && (
+          <Texto
+            clave={claveRotulo}
+            valor={rotulo}
+            edicion={edicion}
+            como="h2"
+            className="a-precio__rotulo"
+          />
+        )}
+        <Texto
+          clave={claveCifra}
+          valor={cifra}
+          edicion={edicion}
+          como="p"
+          className="a-precio__cifra"
+        />
+        {oferta !== undefined && oferta.condicion.trim() !== "" && (
+          <Texto
+            clave="oferta.condicion"
+            valor={oferta.condicion}
+            edicion={edicion}
+            como="p"
+            className="a-precio__condicion"
+          />
+        )}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Lo que se pregunta uno antes de escribir: cada objeción con la pregunta en la
+ * display, a tamaño medio, y la respuesta en texto corrido debajo. Sin cajas,
+ * sin acordeón y sin una fila de iconos. Sin bloque `oferta`, el título y la
+ * nota de siempre.
+ */
+function Objeciones({ plan, edicion, prefijo }: PropsSeccion) {
+  const oferta = plan.oferta;
+  if (oferta === undefined) {
+    return (
+      <section className="a-seccion a-ancho a-objeciones" id={`${prefijo}objeciones`} data-seccion="objeciones">
+        <Texto
+          clave="copy.horarioTitulo"
+          valor={plan.copy.horarioTitulo}
+          edicion={edicion}
+          como="h2"
+          className="a-seccion__titulo"
+        />
+        <Texto
+          clave="copy.horarioNota"
+          valor={plan.copy.horarioNota}
+          edicion={edicion}
+          como="p"
+          className="a-objeciones__texto"
+        />
+      </section>
+    );
+  }
+  return (
+    <section className="a-seccion a-ancho a-objeciones" id={`${prefijo}objeciones`} data-seccion="objeciones">
+      <Texto
+        clave="oferta.tituloObjeciones"
+        valor={oferta.tituloObjeciones}
+        edicion={edicion}
+        como="h2"
+        className="a-seccion__titulo"
+      />
+      <div className="a-objeciones__pares">
+        {oferta.objeciones.map((par, indice) => (
+          <div className="a-objeciones__par" key={`${par.pregunta}-${indice}`}>
+            <Texto
+              clave={`oferta.objeciones.${indice}.pregunta`}
+              valor={par.pregunta}
+              edicion={edicion}
+              como="h3"
+              className="a-objeciones__pregunta"
+            />
+            <Texto
+              clave={`oferta.objeciones.${indice}.respuesta`}
+              valor={par.respuesta}
+              edicion={edicion}
+              como="p"
+              className="a-objeciones__texto"
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Cierre({ plan, edicion, prefijo }: PropsSeccion) {
   const { datos, copy } = plan;
-  const accion = datos.whatsapp !== "" ? datos.whatsapp : datos.telefonoEnlace;
+  const contacto = datos.whatsapp !== "" ? datos.whatsapp : datos.telefonoEnlace;
+  // Sin teléfono ni WhatsApp no se deja el cierre sin botón: en una oferta se
+  // repite la llamada del encabezado, que lleva al precio.
+  const hayPrecio = plan.secciones.some((seccion) => seccion.id === "precio");
+  const accion =
+    contacto !== "" ? contacto : plan.arquetipo === "oferta" && hayPrecio ? "#precio" : "";
+  const etiqueta = contacto !== "" ? copy.cierre.accion : copy.llamadaPrimaria;
   return (
     <section className="a-cierre" id={`${prefijo}cierre`} data-seccion="cierre">
       <div className="a-ancho">
@@ -503,7 +714,7 @@ function Cierre({ plan, edicion, prefijo }: PropsSeccion) {
         {accion !== "" && (
           <p className="a-acciones">
             <a className="a-accion a-accion--primaria a-accion--sobre-tinta" href={accion} rel="noreferrer">
-              {copy.cierre.accion}
+              {etiqueta}
             </a>
           </p>
         )}
@@ -530,6 +741,10 @@ export function Pagina({
 }) {
   const visible = (id: string): boolean =>
     plan.secciones.some((seccion) => seccion.id === id);
+  // La anatomía de la oferta es otra: sus secciones no existen en un negocio con
+  // puerta y `visible` basta, pero el arquetipo se comprueba para que ninguna
+  // página local pinte un precio por un plan mal formado.
+  const oferta = plan.arquetipo === "oferta";
 
   return (
     <div className={`a-pagina a-pagina--${plan.direccion.id}`}>
@@ -540,6 +755,12 @@ export function Pagina({
         {visible("local") && <Local plan={plan} edicion={edicion} prefijo={prefijo} />}
         {visible("horario") && <Horario plan={plan} edicion={edicion} prefijo={prefijo} />}
         {visible("frase") && <Frase plan={plan} edicion={edicion} prefijo={prefijo} />}
+        {oferta && visible("incluye") && <Incluye plan={plan} edicion={edicion} prefijo={prefijo} />}
+        {oferta && visible("prueba") && <Prueba plan={plan} edicion={edicion} prefijo={prefijo} />}
+        {oferta && visible("precio") && <Precio plan={plan} edicion={edicion} prefijo={prefijo} />}
+        {oferta && visible("objeciones") && (
+          <Objeciones plan={plan} edicion={edicion} prefijo={prefijo} />
+        )}
       </main>
       {visible("cierre") && <Cierre plan={plan} edicion={edicion} prefijo={prefijo} />}
     </div>

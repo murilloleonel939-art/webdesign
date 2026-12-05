@@ -310,7 +310,26 @@ function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
   }
 
   const omitidas = crudo.omitidas;
-  return Array.isArray(omitidas);
+  if (!Array.isArray(omitidas)) return false;
+
+  // El bloque propio de la oferta: si viaja, su forma se comprueba campo a campo
+  // como el resto del plan. Es opcional porque las páginas de negocio no lo
+  // llevan y las ya publicadas sin él siguen sirviéndose.
+  const oferta = crudo.oferta;
+  if (oferta === undefined) return true;
+  if (!esObjeto(oferta)) return false;
+  if (
+    !todosTexto(oferta, ["tituloIncluye", "rotuloPrecio", "cifra", "condicion", "tituloObjeciones"])
+  ) {
+    return false;
+  }
+  // Los topes de cada texto los mide `textoNoPublicable`; aquí solo la forma.
+  if (!Array.isArray(oferta.incluye) || oferta.incluye.length > 6) return false;
+  if (!oferta.incluye.every((frase) => typeof frase === "string")) return false;
+  if (!Array.isArray(oferta.objeciones) || oferta.objeciones.length > 4) return false;
+  return oferta.objeciones.every(
+    (par) => esObjeto(par) && todosTexto(par, ["pregunta", "respuesta"]),
+  );
 }
 
 function leerCuerpo(req: IncomingMessage): Promise<string> {

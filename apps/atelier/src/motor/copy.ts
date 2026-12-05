@@ -129,6 +129,53 @@ export function redactarCopy(sector: SectorId, datos: DatosNegocio): CopyNegocio
   };
 }
 
+/**
+ * El copy del arquetipo `oferta`: una página que vende algo que no está en una
+ * vitrina. No habla de barra, de local ni de horario porque esas secciones no
+ * existen en su anatomía; habla de qué incluye, qué cuesta y qué se pregunta uno
+ * antes de escribir. El cuerpo de «qué incluye» viaja en `localParrafos` para no
+ * inventar campos que el lienzo todavía no pinta: la anatomía ya es la suya, el
+ * cuerpo llegará cuando el lienzo la pinte.
+ */
+export function redactarCopyOferta(datos: DatosNegocio): CopyNegocio {
+  const escribe = datos.whatsapp !== "" ? "Escríbenos por WhatsApp" : "Llámanos";
+
+  return {
+    titular: "Tu oferta, explicada en una página que se entiende",
+    entradilla:
+      "Qué es, qué incluye y cuánto cuesta, sin rodeos y sin formularios que nadie llena.",
+    llamadaPrimaria: "Ver el precio",
+    llamadaSecundaria: escribe,
+    navegacion: [
+      { etiqueta: "Qué incluye", ancla: "#incluye" },
+      { etiqueta: "Precio", ancla: "#precio" },
+      { etiqueta: "Escribir", ancla: "#cierre" },
+    ],
+    // Una oferta no tiene barra ni horario, pero el lienzo lee los títulos de
+    // sección en estos campos: aquí llevan el precio y las objeciones, que es lo
+    // que ocupa su sitio en la anatomía.
+    cartaTitulo: "Precio",
+    cartaNota:
+      "Precio cerrado antes de empezar: lo que no está en la lista no se cobra después.",
+    localTitulo: "Qué incluye",
+    localParrafos: [
+      "Qué entra en el precio y qué no, con la lista cerrada antes de firmar.",
+      "Cómo se trabaja, en qué orden y cuánto tarda cada parte.",
+      "Qué necesitas de tu lado para que esto arranque.",
+    ],
+    horarioTitulo: "Lo que se pregunta antes",
+    horarioNota: "Se pregunta sin compromiso y la respuesta no se cobra.",
+    testimonioTitulo: "Resultados",
+    cierre: {
+      titulo: "Si te encaja, empieza por una llamada",
+      texto:
+        "Escríbenos y te contestamos con un precio y un plazo, no con un formulario.",
+      accion: escribe,
+    },
+    pie: `© ${datos.nombre}`,
+  };
+}
+
 /** El nombre que dio el cliente; `null` si el motor lo dedujo del oficio y la ciudad. */
 function nombreDado(datos: DatosNegocio, oficio: string): string | null {
   const deducido = `${oficio.charAt(0).toUpperCase()}${oficio.slice(1)} en ${datos.ciudad}`;

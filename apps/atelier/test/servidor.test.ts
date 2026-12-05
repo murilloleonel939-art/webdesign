@@ -338,6 +338,65 @@ test("un plan hostil en fotos y candidatas se rechaza con 400", async () => {
   });
 });
 
+/** El bloque de la oferta que se publica: los topes son los de la regla 16. */
+function bloqueOferta(): Record<string, unknown> {
+  return {
+    tituloIncluye: "Qué entra en el encargo",
+    incluye: [
+      "Una portada con la promesa del negocio y la llamada a la acción.",
+      "Cuatro secciones escritas para este negocio, no de plantilla.",
+      "Publicación en tu dominio y una semana de ajustes incluidos.",
+    ],
+    rotuloPrecio: "Precio cerrado",
+    cifra: "2.400.000 COP",
+    condicion: "Entero antes de empezar: sin mensualidades ni sorpresas después.",
+    tituloObjeciones: "Lo que se pregunta antes de escribir",
+    objeciones: [
+      {
+        pregunta: "¿Cuánto tarda la página?",
+        respuesta: "Diez días hábiles desde que llega el material del negocio.",
+      },
+      {
+        pregunta: "¿Puedo cambiar los textos después?",
+        respuesta: "Sí: cada texto se retoca en el estudio y se publica en el momento.",
+      },
+    ],
+  };
+}
+
+test("un plan con bloque de oferta se publica, y el bloque mal formado se rechaza", async () => {
+  await conServidor(async (base) => {
+    const plan = await planDeEjemplo();
+    delete plan.id;
+    assert.equal((await publicar(base, { ...plan })).estado, 200, "un plan sin bloque no se publica");
+
+    const conOferta = structuredClone({ ...plan, oferta: bloqueOferta() });
+    assert.equal((await publicar(base, conOferta)).estado, 200, "un bloque válido no se publica");
+
+    const cifraNumerica = structuredClone(conOferta);
+    (cifraNumerica.oferta as Record<string, unknown>).cifra = 2400000;
+    assert.equal((await publicar(base, cifraNumerica)).estado, 400, "cifra numérica aceptada");
+
+    const sieteFilas = structuredClone(conOferta);
+    (sieteFilas.oferta as Record<string, unknown>).incluye = Array.from({ length: 7 }, () =>
+      "Una fila más de las que el contrato admite en una oferta.",
+    );
+    assert.equal((await publicar(base, sieteFilas)).estado, 400, "siete filas aceptadas");
+
+    const parRoto = structuredClone(conOferta);
+    (parRoto.oferta as Record<string, unknown>).objeciones = [{ pregunta: "¿Y esto?" }, { respuesta: "x" }];
+    assert.equal((await publicar(base, parRoto)).estado, 400, "una objeción sin respuesta aceptada");
+
+    const control = structuredClone(conOferta);
+    ((control.oferta as Record<string, unknown>).incluye as string[])[0] = "Una fila con \u0000 dentro";
+    assert.equal((await publicar(base, control)).estado, 400, "un control en una fila aceptado");
+
+    const larga = structuredClone(conOferta);
+    ((larga.oferta as Record<string, unknown>).incluye as string[])[0] = "x".repeat(120);
+    assert.equal((await publicar(base, larga)).estado, 400, "una fila de 120 caracteres aceptada");
+  });
+});
+
 test("una URI mal codificada da 404 y no 500, en /p/ y en /fotos/", async () => {
   await conServidor(async (base) => {
     assert.equal((await fetch(`${base}/p/%E0%A4%A`)).status, 404, "/p/ con URI rota no da 404");

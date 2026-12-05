@@ -1,17 +1,22 @@
 // Plan de la página: la anatomía del documento, decidida por el oficio del negocio.
 // Una sección sin datos reales no se pinta: se omite y se convierte en sugerencia.
 import { cartaPorSector, totalPlatos } from "./carta.ts";
-import { redactarCopy, titularPorAngulo } from "./copy.ts";
+import { redactarCopy, redactarCopyOferta, titularPorAngulo } from "./copy.ts";
 import { normalizarDatos } from "./datos.ts";
 import { DIRECCIONES, direccionPara } from "./direcciones.ts";
 import { candidatasPorUso, elegirFotos } from "./fotos.ts";
-import { ciudadDe, detectarSector, oficioDeFrase } from "./sectores.ts";
+import { ciudadDe, detectarArquetipo, detectarSector, oficioDeFrase } from "./sectores.ts";
 import type {
+  Arquetipo,
   Asignacion,
   Carta,
+  Candidatas,
   ColumnasCarta,
+  CopyNegocio,
   EntradaNegocio,
+  Foto,
   GestoPortada,
+  OfertaPlan,
   OrigenPlan,
   Plan,
   Seccion,
@@ -22,7 +27,10 @@ import type {
 } from "./tipos.ts";
 import type { ResultadoDirector } from "./director.ts";
 
-/** Orden fijo de la anatomía (docs/ATELIER.md). No se reordena por dirección. */
+/**
+ * Orden fijo de la anatomía local (docs/ATELIER.md). No se reordena por dirección.
+ * Es la de un negocio con puerta: barra, local y horario. La oferta tiene la suya.
+ */
 export const ORDEN_ANATOMIA: SeccionId[] = [
   "cabecera",
   "portada",
@@ -33,6 +41,35 @@ export const ORDEN_ANATOMIA: SeccionId[] = [
   "cierre",
 ];
 
+/**
+ * La anatomía de lo que se vende sin local: promesa y llamada a la acción, qué
+ * incluye, prueba, precio, objeciones y cierre. Nada de barra, local ni horario,
+ * porque no hay nada que visitar ni nada que servir.
+ */
+export const ORDEN_OFERTA: SeccionId[] = [
+  "cabecera",
+  "portada",
+  "incluye",
+  "prueba",
+  "precio",
+  "objeciones",
+  "cierre",
+];
+
+/** La anatomía que corresponde a cada arquetipo. El local no cambia. */
+export function anatomiaDe(arquetipo: Arquetipo): SeccionId[] {
+  return arquetipo === "oferta" ? ORDEN_OFERTA : ORDEN_ANATOMIA;
+}
+
+/**
+ * Todas las secciones que existen en algún arquetipo. La usa lo que valida una
+ * salida del Director sin saber todavía de qué arquetipo habla.
+ */
+export const TODAS_LAS_SECCIONES: SeccionId[] = [
+  ...ORDEN_ANATOMIA,
+  ...ORDEN_OFERTA.filter((id) => !ORDEN_ANATOMIA.includes(id)),
+];
+
 const TITULOS: Record<SeccionId, string> = {
   cabecera: "Cabecera",
   portada: "Portada",
@@ -41,6 +78,10 @@ const TITULOS: Record<SeccionId, string> = {
   horario: "Horario y sitio",
   frase: "Lo que dice la gente",
   cierre: "Cierre",
+  incluye: "Qué incluye",
+  prueba: "Resultados",
+  precio: "Precio",
+  objeciones: "Lo que se pregunta antes",
 };
 
 const VARIANTES: Record<SeccionId, Seccion["variante"]> = {
@@ -51,6 +92,10 @@ const VARIANTES: Record<SeccionId, Seccion["variante"]> = {
   horario: "tinta",
   frase: "papel",
   cierre: "tinta",
+  incluye: "papel",
+  prueba: "papel",
+  precio: "tinta",
+  objeciones: "papel",
 };
 
 /** Columnas de la barra al salir del estudio: dos, como el documento. */
@@ -77,19 +122,63 @@ const DEFENSAS: Record<SectorId, string> = {
   "negocio-local": "Lo que se vende está en la estantería y el horario es el que dice la puerta.",
 };
 
+/** La defensa de una oferta: no hay puerta que enseñar, así que se explica el trato. */
+const DEFENSA_OFERTA =
+  "Lo que se vende, lo que entra en el precio y lo que pasa después: escrito antes de cobrar.";
+
+/**
+ * El bloque propio de la oferta cuando no lo escribió el modelo. Sale de lo que
+ * ya redacta `redactarCopyOferta` —los mismos textos que el lienzo pinta hoy— para
+ * que la página no pierda nada y el hueco quede con la forma del contrato.
+ *
+ * La cifra no se inventa: el motor no conoce el precio de lo que se vende, así
+ * que dice «A consultar» en vez de poner un número que nadie ha dado.
+ */
+function ofertaDeRespaldo(copy: CopyNegocio): OfertaPlan {
+  return {
+    tituloIncluye: copy.localTitulo,
+    incluye: copy.localParrafos,
+    rotuloPrecio: copy.cartaTitulo,
+    cifra: "A consultar",
+    condicion: copy.cartaNota,
+    tituloObjeciones: copy.horarioTitulo,
+    objeciones: [
+      { pregunta: "¿Qué entra en el precio y qué no?", respuesta: copy.cartaNota },
+      { pregunta: "¿Hay que decidir algo antes de empezar?", respuesta: copy.horarioNota },
+    ],
+  };
+}
+
 export type Disponibilidad = {
   carta: boolean;
   horario: boolean;
   frase: boolean;
+  /** Solo lo mira el arquetipo `oferta`: sin resultados ni casos, no hay prueba. */
+  prueba?: boolean;
 };
 
 /** Qué se pinta y qué se omite, con el motivo escrito para poder enseñarlo. */
-export function componerSecciones(disponibles: Disponibilidad): {
+export function componerSecciones(
+  disponibles: Disponibilidad,
+  arquetipo: Arquetipo = "local",
+): {
   secciones: Seccion[];
   omitidas: SeccionOmitida[];
 } {
   const secciones: Seccion[] = [];
   const omitidas: SeccionOmitida[] = [];
+
+  if (arquetipo === "oferta") {
+    for (const id of ORDEN_OFERTA) {
+      // Vender sin resultados que enseñar es pedir confianza sin motivo.
+      if (id === "prueba" && disponibles.prueba !== true) {
+        omitidas.push({ id, motivo: "no hay resultados ni casos que enseñar" });
+        continue;
+      }
+      secciones.push({ id, titulo: TITULOS[id], variante: VARIANTES[id] });
+    }
+    return { secciones, omitidas };
+  }
 
   for (const id of ORDEN_ANATOMIA) {
     if (id === "barra" && !disponibles.carta) {
@@ -116,8 +205,63 @@ export function componerSecciones(disponibles: Disponibilidad): {
  */
 export type CrearPlanOpciones = { transporte?: TransporteDirector };
 
+/**
+ * El plan de una oferta: lo que se compra sin ir a ningún sitio. Se parece a una
+ * landing y no a una página de negocio, y por eso no se le pide lo que no tiene:
+ * ni banco de fotos del sector —vender software no se ilustra con una barbería—,
+ * ni carta, ni horario, ni una portada con foto que no existe.
+ *
+ * El gesto y las fotos los decide el motor en este arquetipo, no el modelo: un
+ * modelo al que se le pide una portada elige foto, y aquí no hay foto que valga.
+ */
+function planDeOferta(entrada: EntradaNegocio): Plan {
+  const frase = entrada.frase.trim();
+  const sector = detectarSector(frase);
+  const oficio = oficioDeFrase(frase);
+  const ciudad = ciudadDe(frase);
+  const datos = normalizarDatos(entrada, oficio, ciudad);
+  const copy = redactarCopyOferta(datos);
+  const carta: Carta = { familias: [] };
+  const fotos: Foto[] = [];
+  const candidatas: Candidatas = { portada: [], local: [], detalle: [] };
+  const hayPrueba = datos.testimonio !== null;
+
+  const { secciones, omitidas } = componerSecciones(
+    { carta: false, horario: false, frase: hayPrueba, prueba: hayPrueba },
+    "oferta",
+  );
+
+  // La navegación solo enlaza secciones que existen, como en el arquetipo local.
+  const anclas = new Set(secciones.map((seccion) => anclaDe(seccion.id)));
+  const navegacion = copy.navegacion.filter((enlace) => anclas.has(enlace.ancla));
+
+  return {
+    id: datos.slug,
+    frase,
+    arquetipo: "oferta",
+    sector,
+    oficio,
+    direccion: direccionPara(sector),
+    datos,
+    carta,
+    copy: { ...copy, navegacion },
+    fotos,
+    candidatas,
+    secciones,
+    omitidas,
+    gesto: "tipografica",
+    defensa: DEFENSA_OFERTA,
+    columnas: RETICULA_BASE,
+    reticulaCarta: RETICULA_BASE,
+    origen: "motor",
+    oferta: ofertaDeRespaldo(copy),
+  };
+}
+
 /** De la frase del cliente al plan completo. Función pura y determinista. */
 function planDelMotor(entrada: EntradaNegocio): Plan {
+  if (detectarArquetipo(entrada.frase) === "oferta") return planDeOferta(entrada);
+
   const frase = entrada.frase.trim();
   const sector = detectarSector(frase);
   const oficio = oficioDeFrase(frase);
@@ -148,6 +292,7 @@ function planDelMotor(entrada: EntradaNegocio): Plan {
   return {
     id: datos.slug,
     frase,
+    arquetipo: "local",
     sector,
     oficio,
     direccion,
@@ -237,6 +382,18 @@ function gestoPosible(plan: Plan, gesto: GestoPortada): GestoPortada {
  * las tres propuestas decían lo mismo con otra paleta.
  */
 export function imponerAsignacion(plan: Plan, asignacion: Asignacion): Plan {
+  // En una oferta el gesto no se negocia: sin banco de fotos solo hay tipos, y
+  // cambiarlo pediría una imagen que no existe. El titular tampoco se reescribe
+  // por ángulo: la promesa de una oferta no es «<oficio> en <ciudad>».
+  if (plan.arquetipo === "oferta") {
+    return {
+      ...plan,
+      direccion: { ...DIRECCIONES[asignacion.direccion] },
+      gesto: "tipografica",
+      fotos: [],
+    };
+  }
+
   const gesto = gestoPosible(plan, asignacion.gesto);
   return {
     ...plan,

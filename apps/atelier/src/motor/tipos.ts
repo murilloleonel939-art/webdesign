@@ -2,6 +2,14 @@
 
 export type DireccionId = "tostado" | "acero" | "sala";
 
+/**
+ * Qué es la página. `local` es un negocio con puerta, horario y carta; `oferta`
+ * es algo que se vende sin local: una landing, un servicio, un curso. El oficio
+ * no decide esto —una barbería y una agencia pueden vender igual—, lo decide la
+ * intención con la que llega la frase (`sectores.ts`).
+ */
+export type Arquetipo = "local" | "oferta";
+
 export type SectorId =
   | "cafeteria"
   | "restaurante"
@@ -112,7 +120,12 @@ export type SeccionId =
   | "local"
   | "horario"
   | "frase"
-  | "cierre";
+  | "cierre"
+  /** Anatomía del arquetipo `oferta`: qué incluye, prueba, precio y objeciones. */
+  | "incluye"
+  | "prueba"
+  | "precio"
+  | "objeciones";
 
 /** Fondo de la sección: papel (claro), tinta (banda oscura) o foto. */
 export type Variante = "papel" | "tinta";
@@ -120,12 +133,46 @@ export type Variante = "papel" | "tinta";
 export type Seccion = { id: SeccionId; titulo: string; variante: Variante };
 export type SeccionOmitida = { id: SeccionId; motivo: string };
 
+/** Una objeción real del que compra: la pregunta que se hace y su respuesta. */
+export type Objecion = { pregunta: string; respuesta: string };
+
+/**
+ * Lo que una oferta dice de sí misma y no se puede sacar de ningún otro sitio:
+ * qué incluye, cuánto cuesta y qué se pregunta uno antes de escribir. Lo escribe
+ * el Director para ESTE encargo (`docs/DIRECTOR.md`, regla 16) y el motor lo
+ * valida; sin él, el plan cae al respaldo de `redactarCopyOferta`.
+ *
+ * Solo lo lleva el arquetipo `oferta`: un negocio con puerta tiene carta, local
+ * y horario, y nada de esto.
+ */
+export type OfertaPlan = {
+  /** Título de la sección «qué incluye». */
+  tituloIncluye: string;
+  /** De 3 a 6 frases: cada una un entregable o una condición de este encargo. */
+  incluye: string[];
+  /** Rótulo pequeño del precio («Precio cerrado»). */
+  rotuloPrecio: string;
+  /** La cifra con su moneda («2.400.000 COP»). */
+  cifra: string;
+  /** Qué entra y qué no en esa cifra. */
+  condicion: string;
+  /** Título de la sección de objeciones. */
+  tituloObjeciones: string;
+  /** De 2 a 4 preguntas con su respuesta. */
+  objeciones: Objecion[];
+};
+
 /** De dónde salieron las decisiones de la página: del Director o del motor determinista. */
 export type OrigenPlan = "director" | "motor";
 
 export type Plan = {
   id: string;
   frase: string;
+  /**
+   * El arquetipo decide la anatomía, el banco de fotos y el gesto de portada.
+   * La interfaz y el Director lo leen para no pedirle horario a una landing.
+   */
+  arquetipo: Arquetipo;
   sector: SectorId;
   oficio: string;
   direccion: Direccion;
@@ -150,6 +197,11 @@ export type Plan = {
   reticulaCarta: number;
   /** `director` si la pensó el modelo; `motor` si cayó al determinista. */
   origen: OrigenPlan;
+  /**
+   * El bloque propio de la oferta. Opcional porque el arquetipo `local` no lo
+   * tiene: en una oferta siempre está, escrito por el modelo o por el respaldo.
+   */
+  oferta?: OfertaPlan;
 };
 
 /**
@@ -264,6 +316,8 @@ export type SalidaDirector = {
   secciones: SeccionId[];
   defensa: string;
   excepcion?: string;
+  /** El bloque propio de la oferta (regla 16). Solo en el arquetipo `oferta`. */
+  oferta?: OfertaPlan;
 };
 
 /** El único idioma que habla `director.ts`: mandar texto, recibir texto. */

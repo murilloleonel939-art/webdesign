@@ -3,7 +3,7 @@
 // una clave que no está en la lista blanca se descarta sin ruido.
 import { elegirFotos } from "./fotos.ts";
 import { enlaceMapa, enlaceWhatsApp, mostrarTelefono, normalizarTelefono } from "./datos.ts";
-import { anclaDe } from "./plan.ts";
+import { TODAS_LAS_SECCIONES, anclaDe } from "./plan.ts";
 import type { Ediciones, Foto, Medio, Plan, SeccionId, UsoFoto } from "./tipos.ts";
 
 export type Almacen = {
@@ -21,9 +21,10 @@ export const EDICIONES_VACIAS: Ediciones = {
 };
 
 /** Anclas a las que se puede enlazar la cabecera: las que existen de verdad. */
-const ANCLAS = new Set(["#carta", "#local", "#horario", "#frase", "#cierre"]);
+const ANCLAS = new Set(TODAS_LAS_SECCIONES.map((id) => anclaDe(id)));
 
-const SECCIONES: SeccionId[] = ["cabecera", "portada", "barra", "local", "horario", "frase", "cierre"];
+/** Las secciones de los dos arquetipos: la oferta tiene las suyas y también se retiran. */
+const SECCIONES: SeccionId[] = TODAS_LAS_SECCIONES;
 const USOS: UsoFoto[] = ["portada", "local", "detalle"];
 
 /** Un `alt` nunca pasa de 160 caracteres ni lleva controles: caben pocos y se leen mal. */
@@ -73,6 +74,11 @@ const CLAVES: RegExp[] = [
   /^datos\.horario\.\d{1,2}\.(dia|horas)$/,
   /^datos\.testimonio\.(texto|autor)$/,
   /^carta\.familias\.\d{1,2}\.platos\.\d{1,2}\.(nombre|descripcion|precio)$/,
+  // El bloque de la oferta: sus cinco textos sueltos, las filas de «qué incluye»
+  // y cada par de objeción. Sin ellos, lo que se vende no se puede retocar.
+  /^oferta\.(tituloIncluye|rotuloPrecio|cifra|condicion|tituloObjeciones)$/,
+  /^oferta\.incluye\.\d{1,2}$/,
+  /^oferta\.objeciones\.\d{1,2}\.(pregunta|respuesta)$/,
 ];
 
 /** Clave de texto que la página puede editar y guardar. */
@@ -216,6 +222,43 @@ export function fijarTexto(plan: Plan, clave: string, valor: string): Plan {
       plato.precio = digitos === "" ? null : Number(digitos);
     } else if (campo === "nombre" || campo === "descripcion") {
       plato[campo] = valor;
+    }
+    return copia;
+  }
+
+  if (raiz === "oferta") {
+    const bloque = copia.oferta;
+    // Un plan sin bloque de oferta no estrena secciones al editarlo: la página
+    // publicada sigue pintando lo que tenía.
+    if (bloque === undefined || segundo === undefined) return copia;
+    if (segundo === "incluye") {
+      const indice = entero(tercero, 9);
+      if (indice !== null && indice < bloque.incluye.length) bloque.incluye[indice] = valor;
+      return copia;
+    }
+    if (segundo === "objeciones") {
+      const par = bloque.objeciones[entero(tercero, 9) ?? -1];
+      if (par === undefined) return copia;
+      if (cuarto === "pregunta" || cuarto === "respuesta") par[cuarto] = valor;
+      return copia;
+    }
+    // Los cinco textos sueltos del bloque, uno por caso: sin índice que crear.
+    switch (segundo) {
+      case "tituloIncluye":
+        bloque.tituloIncluye = valor;
+        break;
+      case "rotuloPrecio":
+        bloque.rotuloPrecio = valor;
+        break;
+      case "cifra":
+        bloque.cifra = valor;
+        break;
+      case "condicion":
+        bloque.condicion = valor;
+        break;
+      case "tituloObjeciones":
+        bloque.tituloObjeciones = valor;
+        break;
     }
     return copia;
   }

@@ -1,0 +1,335 @@
+// Pruebas del bloque `oferta` del motor: los datos propios de una página que
+// vende algo sin local (qué incluye, precio, objeciones) los escribe el Director,
+// el motor los valida y, si no vienen o no sirven, caen al respaldo determinista.
+// El arquetipo `local` no cambia: su plan sigue sin bloque `oferta`.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import {
+  construirMaterial,
+  crearDirector,
+  crearPlan,
+  entradaVacia,
+  paletaDe,
+  textoNoPublicable,
+  validarSalida,
+} from "../src/motor/index.ts";
+import type {
+  Arquetipo,
+  EntradaNegocio,
+  OfertaPlan,
+  SalidaDirector,
+  TransporteDirector,
+} from "../src/motor/index.ts";
+
+const LANDING = "quiero una landing page para vender páginas web";
+
+function ofertaEntrada(): EntradaNegocio {
+  return {
+    ...entradaVacia(LANDING),
+    nombre: "Estudio Marea",
+    whatsapp: "300 214 7788",
+  };
+}
+
+function barberia(): EntradaNegocio {
+  return {
+    ...entradaVacia("una barbería en Manizales"),
+    nombre: "Barbería El Cóndor",
+    telefono: "300 214 7788",
+    direccion: "Carrera 23 #45-12",
+    horario: [{ dia: "Lunes a sábado", horas: "9:00 — 19:00" }],
+    apertura: 2015,
+    testimonio: { texto: "Corte impecable.", autor: "Andrés" },
+  };
+}
+
+/** El bloque tal como lo devuelve el modelo, con todos sus rangos cumplidos. */
+function bloque(): OfertaPlan {
+  return {
+    tituloIncluye: "Qué incluye esta landing",
+    incluye: [
+      "Una landing de una página, con dos revisiones",
+      "Los textos escritos para tu oferta, no de plantilla",
+      "Publicación y dominio a tu nombre desde el día uno",
+    ],
+    rotuloPrecio: "Precio cerrado",
+    cifra: "2.400.000 COP",
+    condicion: "El precio cubre diseño, textos y publicación; las fotos las pones tú.",
+    tituloObjeciones: "Antes de escribir",
+    objeciones: [
+      {
+        pregunta: "¿Cuánto tarda en estar publicada?",
+        respuesta:
+          "Diez días desde que apruebas los textos; si no los tienes, los escribo yo la primera semana.",
+      },
+      {
+        pregunta: "¿Qué pasa si no me gusta el diseño?",
+        respuesta:
+          "Se revisa dos veces sin coste; si aun así no encaja, no se cobra la segunda revisión.",
+      },
+    ],
+  };
+}
+
+/** Una salida del Director válida para una oferta, con el bloque que se le pase. */
+function salida(cambios: Partial<SalidaDirector> = {}): SalidaDirector {
+  return {
+    direccion: "tostado",
+    paleta: paletaDe("tostado"),
+    titular: "Una landing que vende tu oferta sin prometer de más",
+    entradilla: "Qué es, qué incluye y cuánto cuesta, escrito antes de que lo preguntes tú.",
+    parrafos: [
+      "Qué entra en el precio y qué no, cerrado antes de empezar: la lista se firma contigo y no cambia sola.",
+    ],
+    gesto: "tipografica",
+    fotos: { portada: "", local: "negocio-local-local.jpg", detalle: "negocio-local-detalle.jpg" },
+    columnas: 2,
+    secciones: ["portada", "incluye", "precio", "cierre"],
+    defensa: "Lo que entra en el precio, lo que no y lo que pasa después, escrito antes de cobrar.",
+    oferta: bloque(),
+    ...cambios,
+  };
+}
+
+function contexto(arquetipo: Arquetipo = "oferta") {
+  return {
+    sector: "negocio-local" as const,
+    platos: 0,
+    arquetipo,
+    gestoImpuesto: "tipografica" as const,
+  };
+}
+
+/** Los incumplimientos del bloque `oferta` (regla 16) de una salida concreta. */
+function fallosDeOferta(bloqueCrudo: unknown): { regla: number; campo: string; motivo: string }[] {
+  const resultado = validarSalida(salida({ oferta: bloqueCrudo as OfertaPlan }), contexto());
+  return resultado.salida === null
+    ? resultado.incumplimientos.filter((fallo) => fallo.regla === 16)
+    : [];
+}
+
+function conBloque(cambios: Partial<OfertaPlan>): OfertaPlan {
+  return { ...bloque(), ...cambios };
+}
+
+test("el bloque oferta válido pasa y vuelve en la salida", () => {
+  const resultado = validarSalida(salida(), contexto());
+  assert.deepEqual(resultado.incumplimientos, []);
+  assert.deepEqual(resultado.salida?.oferta, bloque());
+});
+
+test("sin bloque oferta la salida es válida: se cae al respaldo y no se inventa nada", () => {
+  const { oferta: _omitida, ...resto } = salida();
+  const resultado = validarSalida(resto, contexto());
+  assert.deepEqual(resultado.incumplimientos, []);
+  assert.equal(resultado.salida?.oferta, undefined);
+});
+
+test("una página local no lleva bloque oferta: lo que venga de más no se juzga", () => {
+  const resultado = validarSalida(salida({ oferta: { basura: true } as unknown as OfertaPlan }), contexto("local"));
+  assert.deepEqual(resultado.incumplimientos, []);
+  assert.equal(resultado.salida?.oferta, undefined);
+});
+
+test("incluye trae de 3 a 6 frases y no menos ni más", () => {
+  const dos = fallosDeOferta(conBloque({ incluye: bloque().incluye.slice(0, 2) }));
+  assert.ok(dos.some((fallo) => fallo.campo === "oferta.incluye"), dos.map((f) => f.motivo).join(" | "));
+
+  const siete = fallosDeOferta(conBloque({ incluye: [...bloque().incluye, "Una", "Dos", "Tres", "Cuatro"] }));
+  assert.ok(siete.some((fallo) => fallo.campo === "oferta.incluye"));
+});
+
+test("cada frase de incluye mide entre 20 y 90 caracteres", () => {
+  const corta = fallosDeOferta(conBloque({ incluye: ["Una landing corta", ...bloque().incluye.slice(1)] }));
+  assert.ok(corta.some((fallo) => fallo.campo === "oferta.incluye.0"));
+
+  const frase = "Una landing de una página con dos revisiones y una tercera de regalo, para que sobre sitio de sobra";
+  assert.ok(frase.length > 90, `la frase de prueba mide ${frase.length}`);
+  const larga = fallosDeOferta(conBloque({ incluye: [frase, ...bloque().incluye.slice(1)] }));
+  assert.ok(larga.some((fallo) => fallo.campo === "oferta.incluye.0"));
+});
+
+test("la cifra mide entre 2 y 24 caracteres y lleva su moneda", () => {
+  assert.ok(fallosDeOferta(conBloque({ cifra: "2.400.000 pesos colombianos" })).some(
+    (fallo) => fallo.campo === "oferta.cifra",
+  ));
+  assert.ok(fallosDeOferta(conBloque({ cifra: "2.400.000" })).some((fallo) => fallo.campo === "oferta.cifra"));
+  assert.equal(fallosDeOferta(conBloque({ cifra: "USD 640" })).length, 0);
+});
+
+test("la condición mide entre 20 y 140 caracteres", () => {
+  assert.ok(fallosDeOferta(conBloque({ condicion: "Cubre todo" })).some((fallo) => fallo.campo === "oferta.condicion"));
+  const larga = "Cubre el diseño, los textos, la publicación y la primera revisión, y además el dominio, el correo y una segunda revisión con cambios de estructura";
+  assert.ok(larga.length > 140, `la condición de prueba mide ${larga.length}`);
+  assert.ok(fallosDeOferta(conBloque({ condicion: larga })).some((fallo) => fallo.campo === "oferta.condicion"));
+});
+
+test("objeciones trae de 2 a 4 pares", () => {
+  const uno = fallosDeOferta(conBloque({ objeciones: bloque().objeciones.slice(0, 1) }));
+  assert.ok(uno.some((fallo) => fallo.campo === "oferta.objeciones"));
+
+  const cinco = [...bloque().objeciones, ...bloque().objeciones, bloque().objeciones[0]!];
+  assert.ok(fallosDeOferta(conBloque({ objeciones: cinco })).some((fallo) => fallo.campo === "oferta.objeciones"));
+});
+
+test("la pregunta mide entre 10 y 60 y termina en interrogante", () => {
+  const corta = [bloque().objeciones[0]!, { ...bloque().objeciones[1]!, pregunta: "¿Y ya?" }];
+  assert.ok(fallosDeOferta(conBloque({ objeciones: corta })).some((fallo) => fallo.campo.startsWith("oferta.objeciones.1")));
+
+  const sinSigno = [bloque().objeciones[0]!, { ...bloque().objeciones[1]!, pregunta: "Cuánto tarda esto en estar listo" }];
+  assert.ok(
+    fallosDeOferta(conBloque({ objeciones: sinSigno })).some((fallo) =>
+      fallo.campo.startsWith("oferta.objeciones.1"),
+    ),
+  );
+});
+
+test("la respuesta mide entre 40 y 160 caracteres", () => {
+  const corta = [bloque().objeciones[0]!, { ...bloque().objeciones[1]!, respuesta: "Diez días" }];
+  assert.ok(fallosDeOferta(conBloque({ objeciones: corta })).some((fallo) => fallo.campo.startsWith("oferta.objeciones.1")));
+
+  const larga = [
+    bloque().objeciones[0]!,
+    {
+      ...bloque().objeciones[1]!,
+      respuesta:
+        "Diez días desde que apruebas los textos, y si no los tienes los escribo yo la primera semana, con dos revisiones incluidas en el precio y una tercera revisión de estructura que se cobra aparte cuando haga falta",
+    },
+  ];
+  assert.ok(
+    fallosDeOferta(conBloque({ objeciones: larga })).some((fallo) => fallo.campo.startsWith("oferta.objeciones.1")),
+  );
+});
+
+test("una frase repetida no vale, aunque cambie de mayúsculas o de tildes", () => {
+  const repetida = [
+    bloque().incluye[0]!,
+    bloque().incluye[1]!,
+    `  ${bloque().incluye[0]!.toUpperCase().replace("PÁGINA", "PAGINA")}  `,
+  ];
+  assert.ok(fallosDeOferta(conBloque({ incluye: repetida })).some((fallo) => fallo.campo === "oferta.incluye.2"));
+
+  const respuestaRepetida = [
+    bloque().objeciones[0]!,
+    { ...bloque().objeciones[1]!, respuesta: bloque().objeciones[0]!.respuesta },
+  ];
+  assert.ok(
+    fallosDeOferta(conBloque({ objeciones: respuestaRepetida })).some((fallo) =>
+      fallo.campo.startsWith("oferta.objeciones.1"),
+    ),
+  );
+});
+
+test("los títulos del bloque no van vacíos", () => {
+  assert.ok(fallosDeOferta(conBloque({ tituloIncluye: "  " })).some((fallo) => fallo.campo === "oferta.tituloIncluye"));
+  assert.ok(
+    fallosDeOferta(conBloque({ tituloObjeciones: "" })).some((fallo) => fallo.campo === "oferta.tituloObjeciones"),
+  );
+});
+
+test("el material pide el bloque solo cuando la página es una oferta", () => {
+  const ofertaMaterial = construirMaterial(ofertaEntrada());
+  for (const campo of ["tituloIncluye", "incluye", "rotuloPrecio", "cifra", "condicion", "tituloObjeciones", "objeciones"]) {
+    assert.ok(ofertaMaterial.includes(campo), `el material de una oferta no pide «${campo}»`);
+  }
+  assert.match(ofertaMaterial, /oferta/i);
+
+  const localMaterial = construirMaterial(barberia());
+  for (const campo of ["tituloIncluye", "rotuloPrecio", "tituloObjeciones"]) {
+    assert.equal(localMaterial.includes(campo), false, `el material de un local pide «${campo}»`);
+  }
+});
+
+test("el material exige nombrar este encargo y prohíbe frases de cualquier negocio", () => {
+  const material = construirMaterial(ofertaEntrada());
+  assert.match(material, /cualquier negocio/i);
+  assert.match(material, /este encargo concreto/i);
+});
+
+test("sin bloque del modelo, el plan de una oferta monta el respaldo de redactarCopyOferta", () => {
+  const plan = crearPlan(ofertaEntrada());
+  assert.equal(plan.arquetipo, "oferta");
+  assert.ok(plan.oferta !== undefined, "la oferta no trae bloque");
+  assert.equal(plan.oferta.tituloIncluye, plan.copy.localTitulo);
+  assert.deepEqual(plan.oferta.incluye, plan.copy.localParrafos);
+  assert.equal(plan.oferta.rotuloPrecio, plan.copy.cartaTitulo);
+  assert.equal(plan.oferta.condicion, plan.copy.cartaNota);
+  assert.equal(plan.oferta.tituloObjeciones, plan.copy.horarioTitulo);
+  assert.equal(plan.oferta.objeciones.length, 2);
+  // El respaldo también cumple los rangos del contrato: si no, no sería publicable.
+  for (const frase of plan.oferta.incluye) {
+    assert.ok(frase.length >= 20 && frase.length <= 90, `«${frase}» mide ${frase.length}`);
+  }
+  for (const { pregunta, respuesta } of plan.oferta.objeciones) {
+    assert.ok(pregunta.length >= 10 && pregunta.length <= 60, pregunta);
+    assert.ok(pregunta.trimEnd().endsWith("?"), pregunta);
+    assert.ok(respuesta.length >= 40 && respuesta.length <= 160, respuesta);
+  }
+});
+
+test("un plan local no lleva bloque oferta: el arquetipo local queda igual que en HEAD", () => {
+  const antes = JSON.parse(
+    readFileSync(new URL("./fixtures/plan-local-antes.json", import.meta.url), "utf8"),
+  ) as Record<string, Record<string, unknown>>;
+
+  const casos: [string, EntradaNegocio][] = [
+    ["barberia", barberia()],
+    ["simple", entradaVacia("una barbería en Manizales")],
+    ["cafeteria", entradaVacia("una cafetería en Barranquilla")],
+  ];
+  for (const [nombre, entrada] of casos) {
+    const plan = crearPlan(entrada) as unknown as Record<string, unknown> & { arquetipo: string };
+    assert.equal(plan.arquetipo, "local", nombre);
+    assert.equal("oferta" in plan, false, `«${nombre}» lleva un bloque oferta`);
+    const { arquetipo: _omitido, ...resto } = plan;
+    assert.deepEqual(resto, antes[nombre], `«${nombre}» cambió respecto de HEAD`);
+  }
+});
+
+function transporteFalso(respuestas: string[]): { transporte: TransporteDirector; llamadas: string[] } {
+  const llamadas: string[] = [];
+  let indice = 0;
+  const transporte: TransporteDirector = {
+    completo: (entrada) => {
+      llamadas.push(entrada.usuario);
+      const respuesta = respuestas[indice] ?? "";
+      indice += 1;
+      return Promise.resolve(respuesta);
+    },
+  };
+  return { transporte, llamadas };
+}
+
+test("con el bloque del modelo, la página de oferta lo monta tal cual", async () => {
+  const { transporte } = transporteFalso([JSON.stringify(salida())]);
+  const resultado = await crearDirector(transporte).pensar(ofertaEntrada());
+
+  assert.equal(resultado.origen, "director");
+  assert.deepEqual(resultado.plan.oferta, bloque());
+});
+
+test("un bloque inválido manda la página al motor, como cualquier otra regla", async () => {
+  const roto = salida({ oferta: conBloque({ incluye: bloque().incluye.slice(0, 2) }) });
+  const { transporte, llamadas } = transporteFalso([JSON.stringify(roto), JSON.stringify(roto)]);
+  const resultado = await crearDirector(transporte).pensar(ofertaEntrada());
+
+  assert.equal(llamadas.length, 2, "el bloque roto se corrige una vez y no dos");
+  assert.equal(resultado.origen, "motor");
+  assert.deepEqual(
+    resultado.incumplimientos.map((fallo) => [fallo.regla, fallo.campo]),
+    [[16, "oferta.incluye"]],
+    "el bloque roto es lo único que se rechaza",
+  );
+  assert.deepEqual(resultado.plan.oferta, crearPlan(ofertaEntrada()).oferta);
+});
+
+test("el bloque oferta se publica: ningún texto suyo se queda sin tope", () => {
+  const plan = crearPlan(ofertaEntrada()) as unknown as Record<string, unknown>;
+  assert.equal(textoNoPublicable(JSON.parse(JSON.stringify(plan))), null);
+
+  const conModelo = { ...plan, oferta: { ...bloque(), condicion: `${bloque().condicion} ${"y".repeat(200)}` } };
+  const fallo = textoNoPublicable(JSON.parse(JSON.stringify(conModelo)));
+  assert.equal(fallo?.ruta, "oferta.condicion");
+});
