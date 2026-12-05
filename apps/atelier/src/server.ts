@@ -379,7 +379,7 @@ async function atender(
   req: IncomingMessage,
   res: ServerResponse,
   planes: Almacen,
-  planDeLaApp: () => Plan | Promise<Plan>,
+  planDeLaApp: () => Plan,
 ): Promise<void> {
   // La ruta se toma tal como llegó (sin la query): `new URL` normaliza los
   // segmentos de punto y convertiría `/p/%2e%2e` en `/`, donde ya no queda id
@@ -436,9 +436,10 @@ async function atender(
   }
 
   if (ruta === "/") {
-    // Con gateway configurado el plan lo piensa el Director; sin él, el de
-    // siempre. Una sola construcción: la primera visita la paga, las demás no.
-    const plan = await planDeLaApp();
+    // El mejor plan disponible en este instante: el del motor hasta que el
+    // Director resuelva, el suyo desde entonces. Nunca una promesa: la ruta
+    // responde al instante aunque el Director siga pendiente.
+    const plan = planDeLaApp();
     enviar(res, 200, "text/html; charset=utf-8", paginaApp(plan));
     return;
   }
@@ -533,13 +534,33 @@ export function crearServidor(
 ) {
   const planes = crearAlmacen(datos);
 
-  // El Director se interroga una sola vez por proceso. Si el gateway no
-  // contesta, el plan determinista de siempre; la página nunca se queda en blanco.
-  let planDirector: Promise<Plan> | null = null;
-  const planDeLaApp = (): Plan | Promise<Plan> => {
-    if (transporte === null) return PLAN_DEMO;
-    planDirector ??= crearPlan(entradaDemo(), { transporte }).catch(() => PLAN_DEMO);
-    return planDirector;
+  // El plan disponible en cada momento: arranca con el del motor (o PLAN_DEMO)
+  // y se reemplaza cuando el Director resuelve. Las rutas siempre leen este
+  // valor sincrónico; ninguna espera la promesa del Director.
+  let planActual: Plan = transporte === null ? PLAN_DEMO : crearPlan(entradaDemo());
+  let directorLanzado = false;
+
+  /**
+   * Devuelve el mejor plan disponible en este instante, siempre de forma
+   * sincrónica: el motor hasta que el Director resuelva, el Director desde
+   * entonces. Nunca bloquea ni devuelve una promesa.
+   */
+  const planDeLaApp = (): Plan => planActual;
+
+  /**
+   * Lanza el Director en segundo plano tras `listen`. Se llama una sola vez
+   * por proceso; si ya se lanzó, no hace nada.
+   */
+  const lanzarDirector = (): void => {
+    if (transporte === null || directorLanzado) return;
+    directorLanzado = true;
+    crearPlan(entradaDemo(), { transporte })
+      .then((plan) => {
+        planActual = plan;
+      })
+      .catch(() => {
+        // El motor ya es el plan; nada que hacer.
+      });
   };
   // El plan de ejemplo se guarda al arrancar si se puede. Si el volumen no admite
   // escritura el servidor tiene que arrancar igual: `/` se sirve de memoria. Con
@@ -551,13 +572,20 @@ export function crearServidor(
       // El disco falló en el arranque: queda el modo lectura y publicar dará 503.
     }
   }
-  return createServer((req, res) => {
+  const servidor = createServer((req, res) => {
     for (const [nombre, valor] of Object.entries(CABECERAS_SEGURAS)) res.setHeader(nombre, valor);
     void atender(req, res, planes, planDeLaApp).catch((error: unknown) => {
       console.error("atelier: fallo atendiendo", req.url, error);
       if (!res.headersSent) texto(res, 500, "Error interno.");
     });
   });
+  // El Director arranca en segundo plano en cuanto el servidor empiece a escuchar.
+  // Antes del `listen` no hay forma de saber si el puerto se abrió; después ya no
+  // importa: las rutas no esperan la promesa, sirven el plan del motor mientras.
+  servidor.once("listening", () => {
+    lanzarDirector();
+  });
+  return servidor;
 }
 
 const ejecutadoDirectamente =

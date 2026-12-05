@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   TOKENS_MAX,
+  TIMEOUT_MS,
   USUARIO_POR_DEFECTO,
   crearTransporteDirector,
   transporteDesdeEntorno,
@@ -300,4 +301,79 @@ test("un user_id que no es un UUID no llega a la base", async () => {
   assert.equal(await transporte.completo(LLAMADA), "");
   assert.equal(consultas.length, 0);
   assert.equal(peticiones.length, 0);
+});
+
+test("el plazo por defecto es 45 s y ATELIER_DIRECTOR_TIMEOUT_MS lo cambia", async () => {
+  // El default: 45_000.
+  assert.equal(TIMEOUT_MS, 45_000);
+
+  // Con ATELIER_DIRECTOR_TIMEOUT_MS=20: una respuesta que tarda 200 ms se corta.
+  // Con timeoutMs=45_000: la misma respuesta llega.
+  // En ambos casos se inyecta un pool de mentira para que el INSERT no falle.
+  const { pool } = poolFalso();
+  const { fetch: fetchLento } = fetchFalso(
+    () => new Promise<Response>((resolver) => setTimeout(() => resolver(respuestaJson({ text: "TARDE" })), 200)),
+  );
+
+  const conVariable = crearTransporteDirector({
+    gatewayUrl: GATEWAY,
+    databaseUrl: BASE,
+    userId: USUARIO,
+    fetchImpl: fetchLento,
+    crearPool: () => pool,
+    entorno: { ATELIER_DIRECTOR_TIMEOUT_MS: "20" },
+  });
+  assert.equal(await conVariable.completo(LLAMADA), "", "ATELIER_DIRECTOR_TIMEOUT_MS no se respeta");
+
+  // Con el pool nuevo (el anterior ya usó sus conexiones) y plazo largo:
+  const { pool: pool2 } = poolFalso();
+  const { fetch: fetchLento2 } = fetchFalso(
+    () => new Promise<Response>((resolver) => setTimeout(() => resolver(respuestaJson({ text: "TARDE" })), 50)),
+  );
+  const sinVariable = crearTransporteDirector({
+    gatewayUrl: GATEWAY,
+    databaseUrl: BASE,
+    userId: USUARIO,
+    fetchImpl: fetchLento2,
+    crearPool: () => pool2,
+    // Sin ATELIER_DIRECTOR_TIMEOUT_MS: el plazo sale de TIMEOUT_MS (45 s).
+    // La respuesta llega a los 50 ms: tiene que pasar.
+  });
+  assert.equal(await sinVariable.completo(LLAMADA), "TARDE", "el plazo por defecto corta una respuesta normal");
+});
+
+test("al fallar se escribe una línea en stderr con estado=error, milisegundos y runId", async () => {
+  const escrituras: string[] = [];
+  const original = process.stderr.write;
+  process.stderr.write = ((trozo: string | Uint8Array) => {
+    escrituras.push(String(trozo));
+    return true;
+  }) as typeof process.stderr.write;
+  try {
+    // La red cae: fetch rechaza con error. La base tiene que funcionar para
+    // llegar a la llamada; se inyecta un pool de mentira que acepta los INSERTs.
+    const { pool } = poolFalso();
+    const { fetch } = fetchFalso(() => Promise.reject(new Error("red caída")));
+    const transporte = crearTransporteDirector({
+      gatewayUrl: GATEWAY,
+      databaseUrl: BASE,
+      userId: USUARIO,
+      fetchImpl: fetch,
+      crearPool: () => pool,
+    });
+    assert.equal(await transporte.completo(LLAMADA), "");
+  } finally {
+    process.stderr.write = original;
+  }
+  // `llamar` captura la excepción internamente y devuelve ""; el cierre escribe
+  // la línea de error. Se verifica que la línea está y no lleva material.
+  const linea = escrituras.find((e) => e.includes("atelier-director"));
+  assert.ok(linea !== undefined, "no se escribió línea en stderr al fallar");
+  assert.match(linea, /runId=/);
+  assert.match(linea, /ms=/);
+  // Ni el material del cliente ni la clave viajan a stderr.
+  for (const escritura of escrituras) {
+    assert.ok(!escritura.includes(LLAMADA.usuario), "el material del cliente se registró");
+    assert.ok(!escritura.includes(LLAMADA.sistema), "el sistema se registró");
+  }
 });

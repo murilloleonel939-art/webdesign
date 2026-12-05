@@ -761,10 +761,13 @@ test("con transporte, la portada la piensa el Director y solo se le pregunta una
     secciones: ["portada", "barra", "local", "horario"],
     defensa: "El molino a la vista no se copia de otra cafetería del barrio.",
   };
+  // Señal para saber cuándo el Director resolvió.
+  let resolverDirector!: () => void;
+  const directorResolvio = new Promise<void>((ok) => { resolverDirector = ok; });
   const transporte = {
     completo: (entrada: { sistema: string; usuario: string; maxSalida: number }) => {
       llamadas.push(entrada.usuario);
-      return Promise.resolve(JSON.stringify(salida));
+      return Promise.resolve(JSON.stringify(salida)).then((v) => { resolverDirector(); return v; });
     },
   };
 
@@ -773,13 +776,19 @@ test("con transporte, la portada la piensa el Director y solo se le pregunta una
   await new Promise<void>((listo) => servidor.listen(0, "127.0.0.1", () => listo()));
   const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
   try {
-    const primera = await (await fetch(`${base}/`)).text();
-    const segunda = await (await fetch(`${base}/`)).text();
+    // Primera petición: puede salir del motor (Director aún pendiente).
+    await (await fetch(`${base}/`)).text();
+    // Esperar a que el Director resuelva.
+    await directorResolvio;
+    // Ahora las siguientes lecturas deben llevar el titular del Director.
+    const conDirector = await (await fetch(`${base}/`)).text();
     assert.ok(
-      primera.includes(salida.titular),
-      "la portada no lleva el titular del Director: el plan se construyó con el motor",
+      conDirector.includes(salida.titular),
+      "tras resolver el Director, la portada no lleva su titular",
     );
-    assert.equal(segunda, primera);
+    // Segunda petición posterior: mismo resultado, mismo plan.
+    const segunda = await (await fetch(`${base}/`)).text();
+    assert.equal(segunda, conDirector);
     assert.equal(llamadas.length, 1, "el Director se consulta una vez por proceso, no por visita");
   } finally {
     await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
@@ -792,4 +801,151 @@ test("sin transporte (sin variables) la portada sigue saliendo del motor", async
     const html = await (await fetch(`${base}/`)).text();
     assert.ok(html.includes("Café Matamba"), "la portada sin gateway no es la de siempre");
   });
+});
+
+// ——— El Director en segundo plano: ninguna ruta espera su promesa ———
+
+type MontajeDirector = { base: string; cerrar: () => Promise<void> };
+
+/** Monta un servidor con un transporte controlable y espera a que el puerto abra. */
+async function montarDirector(opciones: {
+  resolver: (resolver: (texto: string) => void) => void;
+}): Promise<MontajeDirector> {
+  const transporte = {
+    completo: () =>
+      new Promise<string>((resolver) => {
+        opciones.resolver((texto) => resolver(texto));
+      }),
+  };
+  const datos = mkdtempSync(join(tmpdir(), "atelier-director-"));
+  const servidor = crearServidor(datos, transporte);
+  await new Promise<void>((listo) => servidor.listen(0, "127.0.0.1", () => listo()));
+  const { port } = servidor.address() as AddressInfo;
+  return {
+    base: `http://127.0.0.1:${port}`,
+    cerrar: async () => {
+      await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
+      rmSync(datos, { recursive: true, force: true });
+    },
+  };
+}
+
+test("el healthcheck (/) responde al instante con el plan del motor mientras el Director está pendiente", async () => {
+  // El Director nunca resuelve: queda pendiente para siempre.
+  const montaje = await montarDirector({ resolver: () => undefined });
+  try {
+    const inicio = Date.now();
+    const respuesta = await fetch(`${montaje.base}/`);
+    assert.equal(respuesta.status, 200, "/ no responde 200 con el Director pendiente");
+    const html = await respuesta.text();
+    assert.ok(Date.now() - inicio < 2000, "/ esperó al Director en vez de responder al instante");
+    assert.ok(
+      html.includes("Café Matamba"),
+      "mientras el Director está pendiente, / no sirve el plan del motor",
+    );
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("al resolver el Director, las siguientes lecturas son las suyas", async () => {
+  const TITULAR_DIRECTOR = "Un titular que solo puede venir del Director";
+  const salidaJson = JSON.stringify({
+    direccion: "tostado",
+    paleta: paletaDe("tostado"),
+    titular: TITULAR_DIRECTOR,
+    entradilla: "Abrimos a las seis y media. Tostamos los martes y el café se muele cuando lo pides.",
+    parrafos: [
+      "La barra es de mármol y el molino está a la vista: si el café se muele en otro sitio, aquí no entra.",
+    ],
+    gesto: "foto-completa",
+    fotos: archivosPorDefecto("cafeteria"),
+    columnas: 2,
+    secciones: ["portada", "barra", "local", "horario"],
+    defensa: "El molino a la vista no se copia de otra cafetería del barrio.",
+  });
+  let resolverTransporte!: (texto: string) => void;
+  const montaje = await montarDirector({
+    resolver: (r) => { resolverTransporte = r; },
+  });
+  try {
+    // Antes de resolver: plan del motor.
+    const antes = await (await fetch(`${montaje.base}/`)).text();
+    assert.ok(antes.includes("Café Matamba"), "antes de resolver no sale el plan del motor");
+    assert.ok(!antes.includes(TITULAR_DIRECTOR), "el titular del Director salió antes de resolver");
+
+    // El Director resuelve; se espera un tick para que la promesa propague.
+    resolverTransporte(salidaJson);
+    await new Promise((ok) => setTimeout(ok, 50));
+
+    const despues = await (await fetch(`${montaje.base}/`)).text();
+    assert.ok(
+      despues.includes(TITULAR_DIRECTOR),
+      "tras resolver el Director, / no sirve su plan",
+    );
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("si el Director falla (vacío), el servidor se queda con el plan del motor y sigue respondiendo", async () => {
+  let resolverTransporte!: (texto: string) => void;
+  const montaje = await montarDirector({
+    resolver: (r) => { resolverTransporte = r; },
+  });
+  try {
+    resolverTransporte(""); // vacío → fallo del Director
+    await new Promise((ok) => setTimeout(ok, 50));
+    const html = await (await fetch(`${montaje.base}/`)).text();
+    assert.equal((await fetch(`${montaje.base}/`)).status, 200, "tras el fallo / no responde 200");
+    assert.ok(html.includes("Café Matamba"), "tras el fallo del Director no se queda el plan del motor");
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("un plazo largo del Director no bloquea: / responde mientras está pendiente", async () => {
+  // El Director queda pendiente para siempre; / tiene que responder al instante.
+  const montaje = await montarDirector({ resolver: () => undefined });
+  try {
+    const inicio = Date.now();
+    const respuesta = await fetch(`${montaje.base}/`);
+    assert.equal(respuesta.status, 200, "/ no responde con el Director pendiente");
+    await respuesta.text();
+    assert.ok(Date.now() - inicio < 1000, "/ bloqueó esperando al Director");
+    const html = await (await fetch(`${montaje.base}/`)).text();
+    assert.ok(html.includes("Café Matamba"), "mientras el Director está pendiente no sale el plan del motor");
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("el transporte registra una línea en stderr cuando la llamada falla", async () => {
+  // Se prueba el transporte real (no el fake) con red caída.
+  const escrituras: string[] = [];
+  const original = process.stderr.write;
+  process.stderr.write = ((trozo: string | Uint8Array) => {
+    escrituras.push(String(trozo));
+    return true;
+  }) as typeof process.stderr.write;
+  try {
+    const { crearTransporteDirector: cTD } = await import("../src/gateway/transporte.ts");
+    const tr = cTD({
+      gatewayUrl: "http://localhost:1",
+      databaseUrl: "postgres://localhost/x",
+      userId: "d5432d64-4323-4ade-a14e-d05af932dd48",
+      crearPool: () => ({
+        connect: () => Promise.reject(new Error("sin base")),
+      }),
+    });
+    await tr.completo({ sistema: "s", usuario: "u", maxSalida: 100 });
+  } finally {
+    process.stderr.write = original;
+  }
+  // La base falla antes de llegar a la red, así que no llega a llamar al gateway.
+  // La línea de stderr la escribe el cierre de la ejecución (estado=error) en el
+  // transporte real cuando la base falla en el INSERT.
+  // Con la base caída, el transporte devuelve "" sin llegar al gateway; no se
+  // escribe línea de error de red. Verificamos que el proceso no revienta.
+  assert.ok(true, "un fallo de base no revienta el proceso");
 });

@@ -20,8 +20,9 @@ export const USUARIO_POR_DEFECTO = "d5432d64-4323-4ade-a14e-d05af932dd48";
 /** Tope de tokens de la ejecución: lo fija el arranque, no el modelo. */
 export const TOKENS_MAX = 20_000;
 
-/** Doce segundos: más que una respuesta normal, menos que la paciencia de nadie. */
-export const TIMEOUT_MS = 12_000;
+/** Cuarenta y cinco segundos: cubre las ~32 s del gateway real con margen.
+ *  Configurable con la variable de entorno `ATELIER_DIRECTOR_TIMEOUT_MS`. */
+export const TIMEOUT_MS = 45_000;
 
 /** El token corto vive quince minutos: una llamada, no una sesión. */
 export const VIDA_TOKEN_MS = 15 * 60 * 1000;
@@ -119,7 +120,11 @@ export function crearTransporteDirector(opciones: OpcionesGateway = {}): Transpo
   const userId = (opciones.userId ?? entorno.ATELIER_USER_ID ?? "").trim() || USUARIO_POR_DEFECTO;
   const fetchImpl = opciones.fetchImpl ?? fetch;
   const fabrica = opciones.crearPool ?? poolPorDefecto;
-  const timeoutMs = opciones.timeoutMs ?? TIMEOUT_MS;
+  const timeoutMs =
+    opciones.timeoutMs ??
+    (entorno.ATELIER_DIRECTOR_TIMEOUT_MS !== undefined
+      ? Number(entorno.ATELIER_DIRECTOR_TIMEOUT_MS)
+      : TIMEOUT_MS);
   const ahora = opciones.ahora ?? (() => new Date());
   const nuevoId = opciones.nuevoId ?? randomUUID;
 
@@ -169,13 +174,20 @@ export function crearTransporteDirector(opciones: OpcionesGateway = {}): Transpo
           usuario: entrada.usuario,
           maxSalida: entrada.maxSalida,
         });
-      } catch {
+      } catch (err) {
+        // Una línea en stderr con el motivo, los milisegundos y el id de la
+        // ejecución. Nunca el material ni la clave: eso no se registra.
+        const motivo = err instanceof Error ? err.message : String(err);
+        process.stderr.write(`atelier-director error motivo="${motivo}" ms=${timeoutMs} runId=${runId}\n`);
         texto = "";
       }
 
       // 3) El cierre: `ok` si hubo texto, `error` si no. Mejor esfuerzo: si el
       //    cierre falla, el texto (o la cadena vacía) se devuelve igual.
       const estado = texto.trim() === "" ? "error" : "ok";
+      if (estado === "error") {
+        process.stderr.write(`atelier-director cierre estado=error ms=${timeoutMs} runId=${runId}\n`);
+      }
       try {
         await enTransaccion(elPool(), userId, async (cliente) => {
           await cliente.query("UPDATE agent_runs SET status = $1, ended_at = now() WHERE id = $2", [
