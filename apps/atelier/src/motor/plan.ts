@@ -1,11 +1,11 @@
 // Plan de la página: la anatomía del documento, decidida por el oficio del negocio.
 // Una sección sin datos reales no se pinta: se omite y se convierte en sugerencia.
 import { cartaPorSector, totalPlatos } from "./carta.ts";
-import { redactarCopy } from "./copy.ts";
+import { redactarCopy, titularPorAngulo } from "./copy.ts";
 import { normalizarDatos } from "./datos.ts";
 import { DIRECCIONES, direccionPara } from "./direcciones.ts";
 import { candidatasPorUso, elegirFotos } from "./fotos.ts";
-import { ciudadDe, detectarSector, oficioDe } from "./sectores.ts";
+import { ciudadDe, detectarSector, oficioDeFrase } from "./sectores.ts";
 import type {
   Asignacion,
   Carta,
@@ -120,7 +120,7 @@ export type CrearPlanOpciones = { transporte?: TransporteDirector };
 function planDelMotor(entrada: EntradaNegocio): Plan {
   const frase = entrada.frase.trim();
   const sector = detectarSector(frase);
-  const oficio = oficioDe(sector);
+  const oficio = oficioDeFrase(frase);
   const ciudad = ciudadDe(frase);
   const direccion = direccionPara(sector);
   const datos = normalizarDatos(entrada, oficio, ciudad);
@@ -224,12 +224,26 @@ function gestoPosible(plan: Plan, gesto: GestoPortada): GestoPortada {
  * El hueco de una propuesta: la dirección y el gesto los pone la asignación, no
  * el modelo. Se aplica sobre el plan ya construido —del Director o del motor—
  * porque es una restricción del encargo, no una decisión de la página.
+ *
+ * Con el gesto `tipografica` la portada no pinta foto: se quita del plan aunque
+ * el modelo (o el motor) la hubiera elegido, porque la decisión es del hueco.
+ * Y si el plan es el del motor, el titular cambia con el ángulo: sin Director,
+ * las tres propuestas decían lo mismo con otra paleta.
  */
 export function imponerAsignacion(plan: Plan, asignacion: Asignacion): Plan {
+  const gesto = gestoPosible(plan, asignacion.gesto);
   return {
     ...plan,
     direccion: { ...DIRECCIONES[asignacion.direccion] },
-    gesto: gestoPosible(plan, asignacion.gesto),
+    gesto,
+    fotos: gesto === "tipografica" ? plan.fotos.filter((foto) => foto.uso !== "portada") : plan.fotos,
+    copy:
+      plan.origen === "motor"
+        ? {
+            ...plan.copy,
+            titular: titularPorAngulo(asignacion.angulo, plan.oficio, plan.datos, plan.copy.titular),
+          }
+        : plan.copy,
   };
 }
 

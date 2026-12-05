@@ -77,6 +77,28 @@ export function oficioDe(sector: SectorId): string {
   return OFICIOS[sector];
 }
 
+/**
+ * Oficios que comparten sector pero no se llaman igual. Una barbería y una
+ * peluquería usan el banco de fotos, la dirección y la defensa de `belleza`,
+ * pero nadie las llama «estudio de belleza»: el nombre va por la frase.
+ */
+const OFICIOS_PROPIOS: { oficio: string; palabras: string[] }[] = [
+  { oficio: "barbería", palabras: ["barberia", "barbero", "barberos", "barbershop"] },
+  { oficio: "peluquería", palabras: ["peluqueria", "peluquero", "peluquera", "corte de pelo"] },
+];
+
+/**
+ * El oficio que se pinta para esta frase: el propio si la frase lo nombra
+ * (barbería, peluquería) y si no el del sector. El sector no cambia.
+ */
+export function oficioDeFrase(frase: string): string {
+  const texto = normalizar(frase);
+  for (const { oficio, palabras } of OFICIOS_PROPIOS) {
+    if (palabras.some((palabra) => contiene(texto, palabra))) return oficio;
+  }
+  return oficioDe(detectarSector(frase));
+}
+
 const CIUDADES: Record<string, string> = {
   barranquilla: "Barranquilla",
   bogota: "Bogotá",

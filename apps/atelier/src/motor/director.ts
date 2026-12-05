@@ -13,7 +13,7 @@ import {
 } from "./fotos.ts";
 import { IDENTIDAD } from "./identidad.ts";
 import { anclaDe, crearPlan, imponerAsignacion, ORDEN_ANATOMIA } from "./plan.ts";
-import { ciudadDe, detectarSector, oficioDe } from "./sectores.ts";
+import { ciudadDe, detectarSector, oficioDeFrase } from "./sectores.ts";
 import { validarSalida } from "./validacion.ts";
 import type { ContextoValidacion, Incumplimiento } from "./validacion.ts";
 import type {
@@ -98,7 +98,7 @@ const ESQUEMA = `{
 export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignacion): string {
   const frase = entrada.frase.trim();
   const sector = detectarSector(frase);
-  const oficio = oficioDe(sector);
+  const oficio = oficioDeFrase(frase);
   const ciudad = ciudadDe(frase);
   const direccion = direccionPara(sector);
   const datos = normalizarDatos(entrada, oficio, ciudad);
@@ -204,6 +204,16 @@ export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignaci
       );
     }
     lineas.push("");
+    // El gesto tipográfico es el único que se contradice con una foto de portada.
+    // Sin esta orden el modelo obedece el gesto y, aun así, elige portada: la
+    // respuesta se caía por una decisión que la tanda ya había tomado.
+    if (asignacion.gesto === "tipografica") {
+      lineas.push("PORTADA DE ESTE HUECO");
+      lineas.push(
+        "El gesto impuesto es `tipografica`: `fotos.portada` va vacía (\"\") en este hueco, aunque el banco tenga portadas. La foto de portada no se pinta aquí: elige solo `fotos.local` y `fotos.detalle`.",
+      );
+      lineas.push("");
+    }
     lineas.push(
       `Esta propuesta va en la dirección ${asignacion.direccion}, gesto ${asignacion.gesto}; respétalos.`,
     );
@@ -341,7 +351,9 @@ export function crearDirector(
         platos: platosDe(base.carta).length,
         // Con hueco asignado la dirección no se negocia: la pone la tanda y el
         // modelo solo escribe dentro de ella.
-        ...(asignacion === undefined ? {} : { direccionImpuesta: asignacion.direccion }),
+        ...(asignacion === undefined
+          ? {}
+          : { direccionImpuesta: asignacion.direccion, gestoImpuesto: asignacion.gesto }),
       };
       const material = construirMaterial(entrada, asignacion);
 

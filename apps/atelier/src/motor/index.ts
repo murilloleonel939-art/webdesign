@@ -1,5 +1,5 @@
 // Punto de entrada del motor: todo lo que no toca el DOM.
-export { detectarSector, oficioDe, ciudadDe, normalizar } from "./sectores.ts";
+export { detectarSector, oficioDe, oficioDeFrase, ciudadDe, normalizar } from "./sectores.ts";
 export { DIRECCIONES, direccionPara } from "./direcciones.ts";
 export { cartaPorSector, formatearPrecio, platosDe, totalPlatos } from "./carta.ts";
 export {
@@ -11,7 +11,7 @@ export {
   normalizarDatos,
   normalizarTelefono,
 } from "./datos.ts";
-export { redactarCopy } from "./copy.ts";
+export { redactarCopy, titularPorAngulo } from "./copy.ts";
 export {
   PROPORCION_POR_USO,
   archivoDe,

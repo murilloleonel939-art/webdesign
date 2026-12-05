@@ -1,5 +1,6 @@
 // Copy en español para ESE negocio, no para una plantilla.
 // La cafetería (`tostado`) va escrita a mano; el resto, en una línea base honesta.
+import { normalizar } from "./sectores.ts";
 import type { CopyNegocio, DatosNegocio, SectorId } from "./tipos.ts";
 
 type Base = { titular: string; entradilla: string; parrafos: string[] };
@@ -126,4 +127,61 @@ export function redactarCopy(sector: SectorId, datos: DatosNegocio): CopyNegocio
     },
     pie: `© ${datos.nombre}`,
   };
+}
+
+/** El nombre que dio el cliente; `null` si el motor lo dedujo del oficio y la ciudad. */
+function nombreDado(datos: DatosNegocio, oficio: string): string | null {
+  const deducido = `${oficio.charAt(0).toUpperCase()}${oficio.slice(1)} en ${datos.ciudad}`;
+  return normalizar(datos.nombre) === normalizar(deducido) ? null : datos.nombre;
+}
+
+/**
+ * De qué habla un hueco. Los ángulos son los de `ASIGNACIONES`; se leen por
+ * palabra para que un ángulo nuevo no obligue a tocar el respaldo.
+ */
+export type Enfoque = "oficio" | "lugar" | "ritual";
+
+export function enfoqueDeAngulo(angulo: string): Enfoque {
+  const texto = normalizar(angulo);
+  if (texto === "") return "oficio";
+  if (/origen|oficio|producto|trabajo|manos|hechura/.test(texto)) return "oficio";
+  if (/lugar|gente|barrio|ciudad|calle|zona|vecino/.test(texto)) return "lugar";
+  if (/ritual|hora|dia|tiempo|momento|costumbre|ritmo/.test(texto)) return "ritual";
+  return "oficio";
+}
+
+/**
+ * El titular del respaldo del motor, distinto por hueco. Sin Director, las tres
+ * propuestas caían en el mismo titular y el cliente elegía entre tres copias con
+ * otra paleta; aquí cada ángulo dice lo suyo con los datos que sí trae la entrada
+ * (oficio, nombre, ciudad, apertura, horario) y con ninguno más.
+ */
+export function titularPorAngulo(
+  angulo: string,
+  oficio: string,
+  datos: DatosNegocio,
+  base: string,
+): string {
+  const enfoque = enfoqueDeAngulo(angulo);
+  if (enfoque === "oficio") return base;
+
+  const propio = nombreDado(datos, oficio);
+  const sujeto = propio ?? `${oficio.charAt(0).toUpperCase()}${oficio.slice(1)}`;
+  // Con nombre, el oficio va detrás; sin él, el sujeto ya es el oficio y la
+  // ciudad cierra la frase sin repetirla dos veces. Y si el nombre ya dice el
+  // oficio («Barbería El Cóndor»), no se repite: «Barbería El Cóndor, en Manizales».
+  const presentacion =
+    propio === null
+      ? `${sujeto} en ${datos.ciudad}`
+      : normalizar(propio).includes(normalizar(oficio))
+        ? `${propio}, en ${datos.ciudad}`
+        : `${propio}: ${oficio} en ${datos.ciudad}`;
+
+  if (enfoque === "lugar") return `${presentacion}, con la puerta abierta`;
+
+  const apertura = datos.apertura;
+  if (apertura !== null) return `${presentacion} desde ${apertura}`;
+  const tramo = datos.horario[0];
+  if (tramo !== undefined) return `${sujeto} abre ${tramo.dia.toLowerCase()}: ${tramo.horas}`;
+  return `${presentacion}, a la hora que se acuerde`;
 }

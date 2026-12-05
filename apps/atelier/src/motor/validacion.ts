@@ -63,6 +63,13 @@ export type ContextoValidacion = {
    * dirección de la salida se sobrescribe después y no llega a la página.
    */
   direccionImpuesta?: DireccionId;
+  /**
+   * El gesto del hueco, por el mismo motivo: `tipografica` sin foto de portada no
+   * es una contradicción del modelo, es una decisión de la tanda. Con gesto
+   * impuesto no se lee el del modelo ni se comprueba la contradicción entre gesto
+   * y portada — la portada se descarta después.
+   */
+  gestoImpuesto?: GestoPortada;
 };
 
 export type Incumplimiento = {
@@ -332,7 +339,10 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   // 9. Gesto de portada.
   const gestoCrudo = crudo.gesto;
   let gesto: GestoPortada | null = null;
-  if (GESTOS.includes(gestoCrudo as GestoPortada)) {
+  if (contexto.gestoImpuesto !== undefined) {
+    // El del hueco: lo que diga el modelo de gesto no se lee, igual que la dirección.
+    gesto = contexto.gestoImpuesto;
+  } else if (GESTOS.includes(gestoCrudo as GestoPortada)) {
     gesto = gestoCrudo as GestoPortada;
   } else {
     malo(9, "gesto", `«${String(gestoCrudo)}» no es un gesto: foto-completa, partida o tipografica`);
@@ -351,6 +361,12 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
     const elegidas: Partial<FotosDirector> = {};
     for (const uso of USOS) {
       const valor = fotosCrudas[uso];
+      // Portada de un hueco tipográfico: no se pinta, así que no se juzga. El
+      // modelo puede elegirla (el banco la ofrece) y aun así la página no la lleva.
+      if (uso === "portada" && contexto.gestoImpuesto === "tipografica") {
+        elegidas.portada = "";
+        continue;
+      }
       const disponibles = candidatas[uso].map((candidata) => archivoDe(candidata.src));
       if (!conBanco || disponibles.length === 0) {
         if (typeof valor === "string" && valor.trim() !== "") {
@@ -374,14 +390,15 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   }
 
   // El gesto y la foto de portada se contradicen entre ellos, no con el banco.
-  if (gesto === "foto-completa" && fotos !== null && fotos.portada === "") {
+  // Con gesto impuesto la contradicción no es del modelo y no se le reprocha.
+  if (contexto.gestoImpuesto === undefined && gesto === "foto-completa" && fotos !== null && fotos.portada === "") {
     malo(
       10,
       "gesto",
       "foto-completa pide una foto de portada real y este oficio no tiene banco: quedan partida y tipografica",
     );
   }
-  if (gesto === "tipografica" && fotos !== null && fotos.portada !== "") {
+  if (contexto.gestoImpuesto === undefined && gesto === "tipografica" && fotos !== null && fotos.portada !== "") {
     malo(
       10,
       "fotos.portada",

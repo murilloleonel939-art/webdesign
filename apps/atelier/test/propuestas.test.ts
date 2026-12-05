@@ -10,6 +10,7 @@ import {
   contraste,
   construirMaterial,
   crearDirector,
+  crearPlan,
   crearPropuestas,
   entradaVacia,
   indiceActivo,
@@ -410,4 +411,65 @@ test("con hueco, el contraste se comprueba sobre la paleta que se pinta, no la d
       `${propuesta.asignacion.direccion}: el acento final no se validó`,
     );
   }
+});
+
+test("un hueco tipográfico con portada del modelo sale del Director, no del motor", async () => {
+  let llamadas = 0;
+  const transporte: TransporteDirector = {
+    completo: () => {
+      llamadas += 1;
+      // Lo que pasaba en producción: el modelo obedece el gesto impuesto y, aun
+      // así, elige una foto de portada. La contradicción no es suya.
+      return Promise.resolve(
+        JSON.stringify({
+          ...salidaContraria("tostado"),
+          gesto: "tipografica",
+          fotos: archivosPorDefecto("cafeteria"),
+        }),
+      );
+    },
+  };
+
+  const resultado = await crearDirector(transporte).pensar(entradaCafeteria(), ASIGNACIONES[0]);
+
+  assert.equal(llamadas, 1, "la contradicción del gesto impuesto gasta un reintento");
+  assert.equal(resultado.origen, "director", "el hueco 1 cae al motor por una decisión que no tomó el modelo");
+  assert.equal(resultado.plan.gesto, "tipografica");
+  assert.deepEqual(
+    resultado.plan.fotos.map((foto) => foto.uso),
+    ["local", "detalle"],
+    "la portada tipográfica se queda con la foto del modelo",
+  );
+});
+
+test("el material del hueco tipográfico pide la portada vacía y el de partida no", () => {
+  const tipografico = construirMaterial(entradaCafeteria(), ASIGNACIONES[0]);
+  assert.ok(tipografico.includes("PORTADA DE ESTE HUECO"), "el material no dice qué hacer con la portada");
+  assert.ok(tipografico.includes("fotos.portada` va vacía"), "el material no pide vaciar fotos.portada");
+  assert.equal(
+    construirMaterial(entradaCafeteria(), ASIGNACIONES[1]).includes("PORTADA DE ESTE HUECO"),
+    false,
+    "el hueco de portada partida no pide una portada vacía",
+  );
+});
+
+test("el respaldo del motor no repite el titular en las tres propuestas", async () => {
+  const tanda = await crearPropuestas(entradaCafeteria(), undefined, ASIGNACIONES);
+  const titulares = tanda.map((propuesta) => propuesta.plan.copy.titular);
+
+  assert.equal(
+    new Set(titulares).size,
+    3,
+    `los tres huecos dicen lo mismo con distinta paleta: ${titulares.join(" | ")}`,
+  );
+  for (const [indice, titular] of titulares.entries()) {
+    const largo = [...titular].length;
+    assert.ok(largo >= 24 && largo <= 68, `titular del hueco ${indice + 1} fuera de medida (${largo})`);
+    assert.ok(
+      titular.includes("Barranquilla"),
+      `el titular del hueco ${indice + 1} no sale de los datos de la entrada: ${titular}`,
+    );
+  }
+  // El primer ángulo es el del oficio: ahí el motor se queda con su copy de siempre.
+  assert.equal(titulares[0], crearPlan(entradaCafeteria()).copy.titular);
 });

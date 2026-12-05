@@ -18,6 +18,7 @@ import {
   mostrarTelefono,
   normalizarTelefono,
   oficioDe,
+  oficioDeFrase,
   seccionPresente,
 } from "../src/motor/index.ts";
 import type { EntradaNegocio } from "../src/motor/index.ts";
@@ -176,4 +177,21 @@ test("las fotos son tres, reales, y están en el disco", () => {
 test("un oficio sin fotos verificadas no inventa huecos", () => {
   assert.deepEqual(elegirFotos("bienestar", direccionPara("bienestar")), []);
   assert.equal(crearPlan({ ...entradaVacia("un estudio de yoga en Cali") }).fotos.length, 0);
+});
+
+test("una barbería o una peluquería se nombran por su oficio, no como estudio de belleza", () => {
+  // El sector sigue siendo el de belleza: el banco de fotos y la defensa son los mismos.
+  assert.equal(detectarSector("una barbería de barrio en Manizales"), "belleza");
+  assert.equal(oficioDeFrase("una barbería de barrio en Manizales"), "barbería");
+  assert.equal(oficioDeFrase("Peluquería Doña Rosa en Cali"), "peluquería");
+
+  // Lo que ya funcionaba no se mueve.
+  assert.equal(oficioDeFrase("un estudio de belleza con uñas y maquillaje"), "estudio de belleza");
+  assert.equal(oficioDeFrase(FRASE), "cafetería");
+  assert.equal(oficioDe("belleza"), "estudio de belleza");
+
+  const plan = crearPlan(entradaVacia("una barbería de barrio en Manizales"));
+  assert.equal(plan.sector, "belleza");
+  assert.equal(plan.oficio, "barbería");
+  assert.equal(plan.datos.ciudad, "Manizales");
 });
