@@ -23,7 +23,7 @@ import {
 import type { Medio, Plan } from "../src/motor/index.ts";
 import { PLAN_DEMO, entradaDemo } from "../src/demo.ts";
 
-let crearServidor: (datos?: string, transporte?: unknown) => Server;
+let crearServidor: (datos?: string, transporte?: unknown, opciones?: { trasProxy?: boolean }) => Server;
 let ARCHIVO_FOTO: Set<string>;
 
 before(async () => {
@@ -84,12 +84,12 @@ test("la hoja que declara el HTML responde 200 y text/css", async () => {
   });
 });
 
-/** El plan de la app viaja en el HTML: vale tal cual para publicar. */
-async function planDeLaApp(base: string): Promise<Record<string, unknown>> {
-  const html = await (await fetch(`${base}/`)).text();
-  const json = /<script type="application\/json" id="datos-plan">([\s\S]*?)<\/script>/.exec(html)?.[1];
-  assert.ok(json !== undefined, "la app no lleva el plan en el HTML");
-  return JSON.parse(json) as Record<string, unknown>;
+/**
+ * Un plan válido para publicar. `/<` ya no sirve el plan de ejemplo —abre en la
+ * pantalla de encargo—, así que se copia aquí: lo que se prueba es publicar.
+ */
+function planDeEjemplo(): Record<string, unknown> {
+  return structuredClone(PLAN_DEMO) as unknown as Record<string, unknown>;
 }
 
 type Publicado = { id?: string; enlace?: string };
@@ -135,14 +135,14 @@ async function pedirCrudo(base: string, ruta: string): Promise<number> {
 
 test("el id de publicación lo genera el servidor: no se elige y no se repite", async () => {
   await conServidor(async (base) => {
-    const plan = await planDeLaApp(base);
+    const plan = await planDeEjemplo();
     const slug = (plan.datos as { slug: string }).slug;
     delete plan.id;
 
     const primera = await publicar(base, plan);
     assert.equal(primera.estado, 200, "el plan sin id del cliente no se acepta");
     const idPrimera = primera.cuerpo.id ?? "";
-    assert.match(idPrimera, /^[a-z0-9][a-z0-9-]{0,79}-[0-9a-f]{6}$/, "el id no es slug + 6 aleatorios");
+    assert.match(idPrimera, /^[a-z0-9][a-z0-9-]{0,79}-[0-9a-f]{16}$/, "el id no es slug + 16 aleatorios");
     assert.ok(idPrimera.startsWith(`${slug}-`), "el id no lleva el slug del sitio delante");
 
     const segunda = await publicar(base, plan);
@@ -166,7 +166,7 @@ test("el id de publicación lo genera el servidor: no se elige y no se repite", 
 
 test("el mapa de planes tiene tope: lo más antiguo se expulsa", async () => {
   await conServidor(async (base) => {
-    const plan = await planDeLaApp(base);
+    const plan = await planDeEjemplo();
     delete plan.id;
 
     const ids: string[] = [];
@@ -183,7 +183,7 @@ test("el mapa de planes tiene tope: lo más antiguo se expulsa", async () => {
 
 test("el tope también se aplica al tamaño total en memoria", async () => {
   await conServidor(async (base) => {
-    const plan = await planDeLaApp(base);
+    const plan = await planDeEjemplo();
     delete plan.id;
     const hinchado = { ...plan, relleno: "x".repeat(400_000) };
 
@@ -201,7 +201,7 @@ test("el tope también se aplica al tamaño total en memoria", async () => {
 
 test("todas las respuestas llevan nosniff y una CSP mínima", async () => {
   await conServidor(async (base) => {
-    const plan = await planDeLaApp(base);
+    const plan = await planDeEjemplo();
     const publicado = await publicar(base, plan);
     assert.equal(publicado.estado, 200);
 
@@ -226,12 +226,14 @@ test("la hoja se sirve también a HEAD, con la misma ruta y el mismo tipo", asyn
 
 test("la publicada /p/:id lleva el alt nuevo del medio y no el de la foto anterior", async () => {
   await conServidor(async (base) => {
-    // El plan activo arranca en la propuesta tipográfica, que no pinta foto de
-    // portada: se publica la propuesta que sí la pinta, que es una de las tres.
-    const htmlApp = await (await fetch(`${base}/`)).text();
-    const tanda = JSON.parse(
-      /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(htmlApp)?.[1] ?? "[]",
-    ) as { plan: Plan }[];
+    // Sin gateway la tanda sale del motor: se publica la propuesta que pinta foto
+    // de portada, que es una de las tres.
+    const respuesta = await fetch(`${base}/api/generar`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ frase: "una cafetería en Barranquilla" }),
+    });
+    const tanda = ((await respuesta.json()) as { propuestas: { plan: Plan }[] }).propuestas;
     const crudo = tanda.map((propuesta) => propuesta.plan).find((plan) => plan.gesto === "foto-completa");
     assert.ok(crudo !== undefined, "ninguna propuesta pinta la foto de portada");
     const viejo = crudo.fotos.find((foto) => foto.uso === "portada")?.alt ?? "";
@@ -300,7 +302,7 @@ test("POST /api/publicar rechaza cuerpos que no son un plan: 400", async () => {
 
 test("un plan hostil en fotos y candidatas se rechaza con 400", async () => {
   await conServidor(async (base) => {
-    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    const plan = (await planDeEjemplo()) as unknown as Plan;
     delete (plan as { id?: unknown }).id;
 
     const conPoster = structuredClone(plan);
@@ -349,7 +351,7 @@ test("una URI mal codificada da 404 y no 500, en /p/ y en /fotos/", async () => 
 
 test("un enlace hostil en datos o navegación se rechaza con 400", async () => {
   await conServidor(async (base) => {
-    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    const plan = (await planDeEjemplo()) as unknown as Plan;
     delete (plan as { id?: unknown }).id;
 
     const conMapa = structuredClone(plan);
@@ -392,7 +394,7 @@ test("un cuerpo por encima del tope recibe el 413 y no un corte de conexión", a
 
 test("un plan con el titular vacío se rechaza con 400", async () => {
   await conServidor(async (base) => {
-    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    const plan = (await planDeEjemplo()) as unknown as Plan;
     delete (plan as { id?: unknown }).id;
 
     const vacio = structuredClone(plan);
@@ -407,7 +409,7 @@ test("un plan con el titular vacío se rechaza con 400", async () => {
 
 test("el plan publicado exige el contrato del Director: retícula, gesto, titular y defensa", async () => {
   await conServidor(async (base) => {
-    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    const plan = (await planDeEjemplo()) as unknown as Plan;
     delete (plan as { id?: unknown }).id;
 
     const casos: [string, (copia: Plan) => void, number][] = [
@@ -462,7 +464,7 @@ test("ningún plan publicado sale sin <h1>: propiedad sobre los planes de muestr
 
 test("las columnas de la carta son 2 o 3, nunca una cadena con CSS dentro", async () => {
   await conServidor(async (base) => {
-    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    const plan = (await planDeEjemplo()) as unknown as Plan;
     delete (plan as { id?: unknown }).id;
 
     // La inyección: `--columnas:2;position:fixed` acaba en el `style` de la carta.
@@ -498,7 +500,7 @@ test("las columnas de la carta son 2 o 3, nunca una cadena con CSS dentro", asyn
 
 test("un carácter de control en cualquier texto publicado se rechaza con 400", async () => {
   await conServidor(async (base) => {
-    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    const plan = (await planDeEjemplo()) as unknown as Plan;
     delete (plan as { id?: unknown }).id;
 
     const casos: [string, (copia: Plan) => void][] = [
@@ -529,7 +531,7 @@ test("un carácter de control en cualquier texto publicado se rechaza con 400", 
 
 test("un párrafo de 300 caracteres se rechaza con 400 y uno de 260 se publica", async () => {
   await conServidor(async (base) => {
-    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    const plan = (await planDeEjemplo()) as unknown as Plan;
     delete (plan as { id?: unknown }).id;
 
     const largo: Plan = structuredClone(plan);
@@ -546,7 +548,7 @@ test("publicar escribe el plan en disco: con otro servidor sobre el mismo direct
   const datos = datosNuevos();
   let id = "";
   await conServidor(async (base) => {
-    const plan = await planDeLaApp(base);
+    const plan = await planDeEjemplo();
     delete plan.id;
     const publicado = await publicar(base, plan);
     assert.equal(publicado.estado, 200, "no se publicó el plan");
@@ -575,7 +577,7 @@ test("el directorio de datos sale de ATELIER_DATA cuando no se le pasa ninguno",
   const { port } = servidor.address() as AddressInfo;
   try {
     const base = `http://127.0.0.1:${port}`;
-    const plan = await planDeLaApp(base);
+    const plan = await planDeEjemplo();
     delete plan.id;
     const publicado = await publicar(base, plan);
     assert.equal(publicado.estado, 200, "no se publicó el plan");
@@ -628,7 +630,7 @@ test("ids hostiles en /p/: 404, y en el directorio de datos solo hay ficheros de
 
 test("publicar y servir con el almacén de disco: el HTML es el del plan", async () => {
   await conServidor(async (base) => {
-    const plan = (await planDeLaApp(base)) as unknown as Plan;
+    const plan = (await planDeEjemplo()) as unknown as Plan;
     delete (plan as { id?: unknown }).id;
     const publicado = await publicar(base, plan);
     assert.equal(publicado.estado, 200);
@@ -647,7 +649,7 @@ test("publicar y servir con el almacén de disco: el HTML es el del plan", async
 test("un slug larguísimo da un id de 60 como mucho: el que se genera cabe en su fichero", async () => {
   const datos = datosNuevos();
   await conServidor(async (base) => {
-    const plan = await planDeLaApp(base);
+    const plan = await planDeEjemplo();
     delete plan.id;
     (plan.datos as { slug: string }).slug = "sitio-".repeat(40); // 240 caracteres
     const publicado = await publicar(base, plan);
@@ -699,7 +701,7 @@ test("sin ATELIER_DATA escribible el servidor arranca, sirve / y publicar da 503
       assert.equal(inicio.status, 200, "sin directorio escribible no se sirve la app");
       await inicio.text();
 
-      const plan = await planDeLaApp(base);
+      const plan = await planDeEjemplo();
       delete plan.id;
       const respuesta = await fetch(`${base}/api/publicar`, {
         method: "POST",
@@ -733,7 +735,7 @@ test("el directorio de datos que crea el servidor queda en 0700", async () => {
 test("si el disco falla al publicar, la respuesta es 503 con motivo y no un 500", async () => {
   const datos = datosNuevos();
   await conServidor(async (base) => {
-    const plan = await planDeLaApp(base);
+    const plan = await planDeEjemplo();
     delete plan.id;
     assert.equal((await publicar(base, plan)).estado, 200, "no se pudo publicar antes de romper el disco");
 
@@ -752,7 +754,7 @@ test("si el disco falla al publicar, la respuesta es 503 con motivo y no un 500"
   }, datos);
 });
 
-test("con transporte, la tanda la piensa el Director con una llamada por propuesta", async () => {
+test("con transporte, una tanda pedida llama al Director una vez por hueco y solo entonces", async () => {
   const llamadas: string[] = [];
   const salida = {
     direccion: "tostado",
@@ -768,17 +770,10 @@ test("con transporte, la tanda la piensa el Director con una llamada por propues
     secciones: ["portada", "barra", "local", "horario"],
     defensa: "El molino a la vista no se copia de otra cafetería del barrio.",
   };
-  // Señal para saber cuándo el Director resolvió.
-  let resolverDirector!: () => void;
-  const directorResolvio = new Promise<void>((ok) => { resolverDirector = ok; });
   const transporte = {
     completo: (entrada: { sistema: string; usuario: string; maxSalida: number }) => {
       llamadas.push(entrada.usuario);
-      // La señal salta cuando están las tres: la tanda se resuelve entera.
-      return Promise.resolve(JSON.stringify(salida)).then((v) => {
-        if (llamadas.length >= 3) resolverDirector();
-        return v;
-      });
+      return Promise.resolve(JSON.stringify(salida));
     },
   };
 
@@ -787,95 +782,77 @@ test("con transporte, la tanda la piensa el Director con una llamada por propues
   await new Promise<void>((listo) => servidor.listen(0, "127.0.0.1", () => listo()));
   const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
   try {
-    // Primera petición: puede salir del motor (Director aún pendiente).
+    // `/` no llama a nadie: la tanda no arranca sola.
     await (await fetch(`${base}/`)).text();
-    // Esperar a que el Director resuelva.
-    await directorResolvio;
-    // El plan no cambia hasta que la tanda entera está: Promise.all en el motor.
     await new Promise((ok) => setTimeout(ok, 20));
-    // Ahora las siguientes lecturas deben llevar el titular del Director.
-    const conDirector = await (await fetch(`${base}/`)).text();
+    assert.equal(llamadas.length, 0, "/ lanzó la tanda sin que el cliente la pidiera");
+
+    const respuesta = await fetch(`${base}/api/generar`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ frase: "una cafetería en Barranquilla" }),
+    });
+    assert.equal(respuesta.status, 200, "la tanda pedida no responde 200");
+    const cuerpo = (await respuesta.json()) as { propuestas: { plan: Plan }[] };
+    assert.equal(llamadas.length, 3, "la tanda no son tres llamadas, una por hueco");
+    // Las tres propuestas llevan el copy del Director, no el del motor.
     assert.ok(
-      conDirector.includes(salida.titular),
-      "tras resolver el Director, la portada no lleva su titular",
-    );
-    // La tanda trae las tres direcciones, una por hueco, en el orden del encargo.
-    const tanda = JSON.parse(
-      /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(conDirector)?.[1] ?? "[]",
-    ) as { direccion: string; plan: Plan }[];
-    assert.deepEqual(
-      tanda.map((propuesta) => propuesta.direccion),
-      ["tostado", "acero", "sala"],
-      "la tanda no trae las tres direcciones en orden",
-    );
-    assert.ok(
-      tanda.every((propuesta) => propuesta.plan.copy.titular === salida.titular),
+      cuerpo.propuestas.every((propuesta) => propuesta.plan.copy.titular === salida.titular),
       "las tres propuestas no llevan el copy del Director",
     );
-    // Segunda petición posterior: mismo resultado, mismo plan.
-    const segunda = await (await fetch(`${base}/`)).text();
-    assert.equal(segunda, conDirector);
-    assert.equal(llamadas.length, 3, "el Director se consulta una vez por hueco, no por visita");
   } finally {
     await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
     rmSync(datos, { recursive: true, force: true });
   }
 });
 
-test("el HTML lleva las tres propuestas y la activa es la primera", async () => {
+test("la cáscara de / viaja sin plan y sin tira: el estudio abre en el encargo", async () => {
   await conServidor(async (base) => {
     const html = await (await fetch(`${base}/`)).text();
-    const json = /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(html)?.[1];
-    assert.ok(json !== undefined, "la app no lleva la tanda de propuestas en el HTML");
-
-    const tanda = JSON.parse(json) as { etiqueta: string; direccion: string; plan: Plan }[];
-    assert.equal(tanda.length, 3, "la tira no trae tres propuestas");
-    assert.deepEqual(
-      tanda.map((propuesta) => propuesta.direccion),
-      ["tostado", "acero", "sala"],
-      "las tres propuestas no son las tres direcciones curadas",
-    );
-    assert.equal(new Set(tanda.map((propuesta) => propuesta.etiqueta)).size, 3, "dos propuestas se llaman igual");
-    for (const propuesta of tanda) {
-      assert.equal(propuesta.plan.direccion.id, propuesta.direccion, "la propuesta no pinta su dirección");
-      assert.ok(propuesta.plan.copy.titular.length > 0, "la propuesta viaja sin plan completo");
-    }
-
-    // El fallback de siempre sigue ahí y es la propuesta activa: la primera.
-    const plan = await planDeLaApp(base);
-    assert.deepEqual(plan, tanda[0]?.plan, "el plan activo no es la primera propuesta");
+    const tanda = /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(html)?.[1];
+    assert.equal(tanda, "[]", "la cáscara llega con propuestas que nadie pidió");
+    // El plan de ejemplo ya no se sirve: la primera pantalla es la del encargo.
+    const plan = /<script type="application\/json" id="datos-plan">([\s\S]*?)<\/script>/.exec(html)?.[1];
+    assert.equal(plan, "null", "la cáscara sigue sirviendo el plan de ejemplo");
+    assert.equal(html.includes("Café Matamba"), false, "/ sirve el negocio de ejemplo");
+    assert.ok(/<title>Atelier/.test(html), "la cáscara no se anuncia como Atelier");
   });
 });
 
-test("sin transporte (sin variables) la portada sigue saliendo del motor", async () => {
+test("sin transporte (sin variables) / tampoco levanta una portada de ejemplo", async () => {
   await conServidor(async (base) => {
     const html = await (await fetch(`${base}/`)).text();
-    assert.ok(html.includes("Café Matamba"), "la portada sin gateway no es la de siempre");
+    assert.equal(html.includes("Café Matamba"), false, "/ montó el negocio de ejemplo sin que nadie lo pidiera");
   });
 });
 
-// ——— El Director en segundo plano: ninguna ruta espera su promesa ———
+// ——— La tanda que pide el cliente: ninguna ruta espera su promesa ———
 
 type MontajeDirector = {
   base: string;
   cerrar: () => Promise<void>;
   /** Contesta a las llamadas pendientes y a las que vengan después (reintentos). */
   responder: (texto: string) => void;
+  /** Llamadas al modelo pedidas hasta ahora: `/` no debe sumar ninguna. */
+  llamadas: () => number;
 };
 
 /**
  * Monta un servidor con un transporte controlable y espera a que el puerto abra.
- * Sin `responder`, las tres llamadas de la tanda se quedan pendientes para siempre.
+ * Sin `responder`, las llamadas de una tanda pedida se quedan pendientes para siempre.
  */
 async function montarDirector(): Promise<MontajeDirector> {
   const pendientes: ((texto: string) => void)[] = [];
   let siguiente: string | null = null;
+  let contador = 0;
   const transporte = {
-    completo: () =>
-      new Promise<string>((resolver) => {
+    completo: () => {
+      contador += 1;
+      return new Promise<string>((resolver) => {
         if (siguiente === null) pendientes.push(resolver);
         else resolver(siguiente);
-      }),
+      });
+    },
   };
   const datos = mkdtempSync(join(tmpdir(), "atelier-director-"));
   const servidor = crearServidor(datos, transporte);
@@ -883,6 +860,7 @@ async function montarDirector(): Promise<MontajeDirector> {
   const { port } = servidor.address() as AddressInfo;
   return {
     base: `http://127.0.0.1:${port}`,
+    llamadas: () => contador,
     responder: (texto: string) => {
       siguiente = texto;
       for (const resolver of pendientes.splice(0)) resolver(texto);
@@ -894,25 +872,23 @@ async function montarDirector(): Promise<MontajeDirector> {
   };
 }
 
-test("el healthcheck (/) responde al instante con el plan del motor mientras el Director está pendiente", async () => {
-  // El Director nunca resuelve: queda pendiente para siempre.
+test("el healthcheck (/) responde al instante y no pide ninguna tanda", async () => {
   const montaje = await montarDirector();
   try {
     const inicio = Date.now();
     const respuesta = await fetch(`${montaje.base}/`);
-    assert.equal(respuesta.status, 200, "/ no responde 200 con el Director pendiente");
+    assert.equal(respuesta.status, 200, "/ no responde 200");
     const html = await respuesta.text();
-    assert.ok(Date.now() - inicio < 2000, "/ esperó al Director en vez de responder al instante");
-    assert.ok(
-      html.includes("Café Matamba"),
-      "mientras el Director está pendiente, / no sirve el plan del motor",
-    );
+    assert.ok(Date.now() - inicio < 2000, "/ esperó a alguien en vez de responder al instante");
+    assert.equal(html.includes("Café Matamba"), false, "/ sirve el negocio de ejemplo");
+    assert.ok(html.includes('id="datos-plan">null<'), "/ no sirve la cáscara sin plan");
+    assert.equal(montaje.llamadas(), 0, "/ lanzó una tanda que nadie pidió");
   } finally {
     await montaje.cerrar();
   }
 });
 
-test("al resolver el Director, las siguientes lecturas son las suyas", async () => {
+test("al resolver el Director, la tanda pedida trae su copy", async () => {
   const TITULAR_DIRECTOR = "Un titular que solo puede venir del Director";
   const salidaJson = JSON.stringify({
     direccion: "tostado",
@@ -930,26 +906,30 @@ test("al resolver el Director, las siguientes lecturas son las suyas", async () 
   });
   const montaje = await montarDirector();
   try {
-    // Antes de resolver: plan del motor.
-    const antes = await (await fetch(`${montaje.base}/`)).text();
-    assert.ok(antes.includes("Café Matamba"), "antes de resolver no sale el plan del motor");
-    assert.ok(!antes.includes(TITULAR_DIRECTOR), "el titular del Director salió antes de resolver");
-
-    // El Director resuelve las tres llamadas; se espera un tick para que propague.
-    montaje.responder(salidaJson);
+    // La petición se queda esperando al Director hasta que contesta.
+    const peticion = fetch(`${montaje.base}/api/generar`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ frase: "una cafetería en Barranquilla" }),
+    });
     await new Promise((ok) => setTimeout(ok, 50));
-
-    const despues = await (await fetch(`${montaje.base}/`)).text();
+    // El Director resuelve las tres llamadas; la respuesta llega con su copy.
+    montaje.responder(salidaJson);
+    const respuesta = await peticion;
+    assert.equal(respuesta.status, 200, "la tanda pedida no responde 200");
+    const cuerpo = (await respuesta.json()) as { propuestas: { plan: Plan }[] };
+    assert.equal(cuerpo.propuestas.length, 3, "la tanda no trae tres propuestas");
     assert.ok(
-      despues.includes(TITULAR_DIRECTOR),
-      "tras resolver el Director, / no sirve su plan",
+      cuerpo.propuestas.every((propuesta) => propuesta.plan.copy.titular === TITULAR_DIRECTOR),
+      "la tanda pedida no lleva el copy del Director",
     );
+    assert.equal(montaje.llamadas(), 3, "la tanda no son tres llamadas, una por hueco");
   } finally {
     await montaje.cerrar();
   }
 });
 
-test("si el primer hueco cae al motor, la activa es la del Director", async () => {
+test("si un hueco cae al motor, la tanda lo dice y el resto es del Director", async () => {
   const titular = (direccion: string): string => `Un titular que solo puede venir del hueco ${direccion}`;
   /** El hueco que pide el material: la dirección va en la última línea. */
   const salida = (direccion: string): string =>
@@ -982,53 +962,71 @@ test("si el primer hueco cae al motor, la activa es la del Director", async () =
   await new Promise<void>((listo) => servidor.listen(0, "127.0.0.1", () => listo()));
   const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
   try {
-    await (await fetch(`${base}/`)).text();
-    await new Promise((ok) => setTimeout(ok, 100));
-
-    const html = await (await fetch(`${base}/`)).text();
-    const json = /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(html)?.[1];
-    const tanda = JSON.parse(json ?? "[]") as { direccion: string; origen: string; plan: Plan }[];
+    const respuesta = await fetch(`${base}/api/generar`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ frase: "una cafetería en Barranquilla" }),
+    });
+    assert.equal(respuesta.status, 200, "la tanda con un hueco caído no responde 200");
+    const cuerpo = (await respuesta.json()) as { propuestas: { direccion: string; origen: string; plan: Plan }[] };
     assert.deepEqual(
-      tanda.map((propuesta) => propuesta.origen),
+      cuerpo.propuestas.map((propuesta) => propuesta.origen),
       ["motor", "director", "director"],
       "la tanda no dice de dónde salió cada propuesta",
     );
-
-    // La primera cayó al motor: la app no puede abrir en ella.
-    const plan = (await planDeLaApp(base)) as unknown as Plan;
-    assert.equal(plan.direccion.id, "acero", "la activa sigue siendo la primera, la del motor");
-    assert.equal(plan.copy.titular, titular("acero"), "la activa no es la del Director");
-    assert.equal(plan.origen, "director");
+    assert.equal(cuerpo.propuestas[1]?.plan.copy.titular, titular("acero"), "el hueco que contestó no lleva su copy");
+    assert.deepEqual(
+      cuerpo.propuestas.map((propuesta) => propuesta.direccion),
+      ["tostado", "acero", "sala"],
+      "la tanda no respeta el orden de los huecos",
+    );
   } finally {
     await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
     rmSync(datos, { recursive: true, force: true });
   }
 });
 
-test("si el Director falla (vacío), el servidor se queda con el plan del motor y sigue respondiendo", async () => {
+test("si el Director falla (vacío), la tanda cae al motor y responde igual", async () => {
   const montaje = await montarDirector();
   try {
     montaje.responder(""); // vacío → fallo del Director (y del reintento)
-    await new Promise((ok) => setTimeout(ok, 50));
-    const html = await (await fetch(`${montaje.base}/`)).text();
+    const respuesta = await fetch(`${montaje.base}/api/generar`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ frase: "una cafetería en Barranquilla" }),
+    });
+    assert.equal(respuesta.status, 200, "tras el fallo del Director la tanda no responde 200");
+    const cuerpo = (await respuesta.json()) as { propuestas: { origen: string }[] };
+    assert.equal(cuerpo.propuestas.length, 3, "la tanda no trae tres propuestas");
+    assert.ok(
+      cuerpo.propuestas.every((propuesta) => propuesta.origen === "motor"),
+      "un hueco sin contestación no cae al motor",
+    );
     assert.equal((await fetch(`${montaje.base}/`)).status, 200, "tras el fallo / no responde 200");
-    assert.ok(html.includes("Café Matamba"), "tras el fallo del Director no se queda el plan del motor");
   } finally {
     await montaje.cerrar();
   }
 });
 
-test("un plazo largo del Director no bloquea: / responde mientras está pendiente", async () => {
-  // El Director queda pendiente para siempre; / tiene que responder al instante.
+test("un plazo largo del Director no bloquea: / responde mientras la tanda está pendiente", async () => {
   const montaje = await montarDirector();
   try {
+    // La tanda se queda esperando al Director; `/` no puede esperarla.
+    const peticion = fetch(`${montaje.base}/api/generar`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ frase: "una cafetería en Barranquilla" }),
+    });
+    await new Promise((ok) => setTimeout(ok, 50));
     const inicio = Date.now();
     const respuesta = await fetch(`${montaje.base}/`);
     assert.equal(respuesta.status, 200, "/ no responde con el Director pendiente");
     await respuesta.text();
     assert.ok(Date.now() - inicio < 1000, "/ bloqueó esperando al Director");
-    const html = await (await fetch(`${montaje.base}/`)).text();
-    assert.ok(html.includes("Café Matamba"), "mientras el Director está pendiente no sale el plan del motor");
+
+    // Se cierra la tanda pendiente para que el servidor pueda apagarse.
+    montaje.responder("");
+    assert.equal((await peticion).status, 200, "la tanda pendiente no acaba en 200");
   } finally {
     await montaje.cerrar();
   }
@@ -1062,4 +1060,267 @@ test("el transporte registra una línea en stderr cuando la llamada falla", asyn
   // Con la base caída, el transporte devuelve "" sin llegar al gateway; no se
   // escribe línea de error de red. Verificamos que el proceso no revienta.
   assert.ok(true, "un fallo de base no revienta el proceso");
+});
+
+// ——— POST /api/generar: la tanda la pide el cliente ———
+
+type PropuestaJson = {
+  id?: string;
+  etiqueta: string;
+  direccion: string;
+  gesto: string;
+  origen: string;
+  plan: Plan;
+};
+
+/** Una salida del Director válida para el hueco que la pide. */
+function salidaDelDirector(direccion: string): string {
+  return JSON.stringify({
+    direccion,
+    paleta: paletaDe(direccion as "tostado"),
+    titular: `Un titular del Director para el hueco ${direccion}`,
+    entradilla: "Abrimos a las seis y media. Tostamos los martes y el café se muele cuando lo pides.",
+    parrafos: [
+      "La barra es de mármol y el molino está a la vista: si el café se muele en otro sitio, aquí no entra.",
+    ],
+    gesto: "partida",
+    fotos: archivosPorDefecto("cafeteria"),
+    columnas: 2,
+    secciones: ["portada", "barra", "local", "horario"],
+    defensa: "El molino a la vista no se copia de otra cafetería del barrio.",
+  });
+}
+
+/** Transporte de mentira: contesta a cada hueco con su propia dirección. */
+function transportePorHueco(llamadas: string[]): { completo: (peticion: { usuario: string }) => Promise<string> } {
+  return {
+    completo: (peticion: { usuario: string }) => {
+      llamadas.push(peticion.usuario);
+      const direccion = /dirección (\w+), gesto/.exec(peticion.usuario)?.[1] ?? "tostado";
+      return Promise.resolve(salidaDelDirector(direccion));
+    },
+  };
+}
+
+/**
+ * Servidor con transporte y opciones de proxy. `transporte` es el de mentira: aquí
+ * no se llama al gateway de verdad ni se gasta un céntimo.
+ */
+async function montarGenerador(
+  transporte: unknown,
+  opciones: { trasProxy?: boolean } = { trasProxy: false },
+): Promise<{ base: string; cerrar: () => Promise<void> }> {
+  const datos = mkdtempSync(join(tmpdir(), "atelier-generar-"));
+  const servidor = crearServidor(datos, transporte, opciones);
+  await new Promise<void>((listo) => servidor.listen(0, "127.0.0.1", () => listo()));
+  const { port } = servidor.address() as AddressInfo;
+  return {
+    base: `http://127.0.0.1:${port}`,
+    cerrar: async () => {
+      await new Promise<void>((cerrado) => servidor.close(() => cerrado()));
+      rmSync(datos, { recursive: true, force: true });
+    },
+  };
+}
+
+type RespuestaTanda = {
+  estado: number;
+  texto: string;
+  propuestas: PropuestaJson[];
+  retry: string | null;
+};
+
+async function pedirTanda(
+  base: string,
+  cuerpo: unknown,
+  cabeceras: Record<string, string> = {},
+): Promise<RespuestaTanda> {
+  const respuesta = await fetch(`${base}/api/generar`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...cabeceras },
+    body: typeof cuerpo === "string" ? cuerpo : JSON.stringify(cuerpo),
+  });
+  const texto = await respuesta.text();
+  let propuestas: PropuestaJson[] = [];
+  try {
+    propuestas = ((JSON.parse(texto) as { propuestas?: PropuestaJson[] }).propuestas ?? []) as PropuestaJson[];
+  } catch {
+    propuestas = [];
+  }
+  return { estado: respuesta.status, texto, propuestas, retry: respuesta.headers.get("retry-after") };
+}
+
+test("POST /api/generar: frase ausente, corta, larga, con HTML o con controles → 400 y motivo", async () => {
+  const llamadas: string[] = [];
+  const montaje = await montarGenerador(transportePorHueco(llamadas));
+  try {
+    const casos: { nombre: string; cuerpo: unknown; motivo: RegExp }[] = [
+      { nombre: "sin frase", cuerpo: {}, motivo: /frase/i },
+      { nombre: "frase que no es texto", cuerpo: { frase: 42 }, motivo: /frase/i },
+      { nombre: "cuerpo que no es JSON", cuerpo: "{frase: rota", motivo: /JSON/i },
+      { nombre: "frase de dos caracteres", cuerpo: { frase: "ab" }, motivo: /corta/i },
+      { nombre: "frase de 402 caracteres", cuerpo: { frase: "caf".repeat(134) }, motivo: /larga/i },
+      { nombre: "frase con etiquetas", cuerpo: { frase: "una <b>cafetería</b> en Pasto" }, motivo: /HTML/i },
+      { nombre: "frase con controles", cuerpo: { frase: "cafetería\u0007 en Pasto" }, motivo: /control/i },
+    ];
+    for (const caso of casos) {
+      const respuesta = await pedirTanda(montaje.base, caso.cuerpo);
+      assert.equal(respuesta.estado, 400, `${caso.nombre}: no responde 400`);
+      assert.match(respuesta.texto, caso.motivo, `${caso.nombre}: el motivo no dice qué pasa`);
+    }
+    assert.equal(llamadas.length, 0, "una frase inválida llegó a llamar al modelo");
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("POST /api/generar: una frase de 3 y otra de 400 caracteres son válidas", async () => {
+  const corta = await montarGenerador(transportePorHueco([]));
+  try {
+    const respuesta = await pedirTanda(corta.base, { frase: "  spa  " });
+    assert.equal(respuesta.estado, 200, "una frase de tres caracteres no se acepta");
+    assert.equal(respuesta.propuestas.length, 3, "la tanda corta no trae tres propuestas");
+  } finally {
+    await corta.cerrar();
+  }
+  const larga = await montarGenerador(transportePorHueco([]));
+  try {
+    const frase = "una cafetería de barrio ".repeat(17).slice(0, 400);
+    assert.equal(frase.length, 400);
+    const respuesta = await pedirTanda(larga.base, { frase });
+    assert.equal(respuesta.estado, 200, "una frase de 400 caracteres no se acepta");
+  } finally {
+    await larga.cerrar();
+  }
+});
+
+test("POST /api/generar: devuelve tres propuestas con sus orígenes y las deja publicables", async () => {
+  const llamadas: string[] = [];
+  const montaje = await montarGenerador(transportePorHueco(llamadas));
+  try {
+    const respuesta = await pedirTanda(montaje.base, { frase: "una cafetería en Pasto" });
+    assert.equal(respuesta.estado, 200, "la tanda válida no responde 200");
+    assert.equal(llamadas.length, 3, "la tanda no son tres llamadas, una por hueco");
+
+    const propuestas = respuesta.propuestas;
+    assert.equal(propuestas.length, 3, "la tanda no trae tres propuestas");
+    assert.deepEqual(
+      propuestas.map((propuesta) => propuesta.direccion),
+      ["tostado", "acero", "sala"],
+      "la tanda no trae las tres direcciones curadas en orden",
+    );
+    assert.equal(new Set(propuestas.map((propuesta) => propuesta.etiqueta)).size, 3, "dos propuestas se llaman igual");
+    for (const propuesta of propuestas) {
+      assert.equal(propuesta.origen, "director", "una propuesta con transporte dice que salió del motor");
+      assert.equal(propuesta.plan.direccion.id, propuesta.direccion, "la propuesta no pinta su dirección");
+      assert.ok(propuesta.plan.copy.titular.includes("Director"), "la propuesta viaja sin el copy del Director");
+      assert.equal(propuesta.plan.frase.trim(), "una cafetería en Pasto", "el plan no es el del cliente");
+      assert.equal(propuesta.plan.sector, "cafeteria", "el plan no leyó el negocio de la frase");
+      assert.ok(propuesta.gesto.length > 0, "la propuesta no dice su gesto");
+
+      // Guardada con id derivado de la frase: se puede publicar y abrir después.
+      assert.ok(propuesta.id !== undefined, "la propuesta no trae id de publicación");
+      assert.match(String(propuesta.id), /^una-cafeteria-en-pasto-[0-9a-f]{16}$/, "el id no sale del slug de la frase");
+      const publicada = await fetch(`${montaje.base}/p/${propuesta.id}`);
+      assert.equal(publicada.status, 200, "la propuesta no quedó en el almacén de disco");
+      assert.ok((await publicada.text()).includes("Director"), "la publicada no es el plan de la propuesta");
+    }
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("una tanda cada 20 s por IP: la cuarta petición seguida responde 429 con Retry-After", async () => {
+  const montaje = await montarGenerador(transportePorHueco([]));
+  try {
+    const primera = await pedirTanda(montaje.base, { frase: "una cafetería en Cali" });
+    assert.equal(primera.estado, 200, "la primera tanda no responde 200");
+    for (const intento of [2, 3, 4]) {
+      const respuesta = await pedirTanda(montaje.base, { frase: "una cafetería en Cali" });
+      assert.equal(respuesta.estado, 429, `la petición ${intento} en menos de 20 s no está limitada`);
+      assert.match(respuesta.texto, /20|espera|tanda/i, "el 429 no dice qué pasa");
+      const retry = Number(respuesta.retry);
+      assert.ok(Number.isInteger(retry) && retry >= 1 && retry <= 20, `Retry-After no son segundos: ${respuesta.retry}`);
+    }
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("el proceso no pasa de 20 tandas: la 21 responde 429", async () => {
+  const montaje = await montarGenerador(transportePorHueco([]), { trasProxy: true });
+  try {
+    for (let tanda = 1; tanda <= 20; tanda += 1) {
+      const respuesta = await pedirTanda(
+        montaje.base,
+        { frase: "una cafetería en Cali" },
+        { "x-forwarded-for": `10.0.0.${tanda}` },
+      );
+      assert.equal(respuesta.estado, 200, `la tanda ${tanda}, dentro del cupo, no responde 200`);
+    }
+    const fuera = await pedirTanda(
+      montaje.base,
+      { frase: "una cafetería en Cali" },
+      { "x-forwarded-for": "10.0.0.200" },
+    );
+    assert.equal(fuera.estado, 429, "la tanda 21 de un proceso no está limitada");
+    assert.ok(Number(fuera.retry) >= 1, "el 429 del proceso no trae Retry-After");
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("sin proxy declarado, la cabecera x-forwarded-for no se cree", async () => {
+  const montaje = await montarGenerador(transportePorHueco([]), { trasProxy: false });
+  try {
+    const primera = await pedirTanda(montaje.base, { frase: "una cafetería en Cali" }, { "x-forwarded-for": "10.1.1.1" });
+    assert.equal(primera.estado, 200, "la primera tanda no responde 200");
+    // Otra IP inventada por el cliente no abre una ventana nueva: se cuenta la de verdad.
+    const segunda = await pedirTanda(montaje.base, { frase: "una cafetería en Cali" }, { "x-forwarded-for": "10.2.2.2" });
+    assert.equal(segunda.estado, 429, "la cabecera del cliente saltó el límite por IP");
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("detrás de un proxy se usa el último salto de x-forwarded-for, no el que escribe el cliente", async () => {
+  const montaje = await montarGenerador(transportePorHueco([]), { trasProxy: true });
+  try {
+    // El cliente se inventa los dos primeros saltos; el último lo pone el proxy.
+    const primera = await pedirTanda(
+      montaje.base,
+      { frase: "una cafetería en Cali" },
+      { "x-forwarded-for": "1.1.1.1, 2.2.2.2, 10.9.9.9" },
+    );
+    assert.equal(primera.estado, 200, "la primera tanda tras el proxy no responde 200");
+    // Otro salto inventado por delante, misma IP real: sigue siendo la misma ventana.
+    const segunda = await pedirTanda(
+      montaje.base,
+      { frase: "una cafetería en Cali" },
+      { "x-forwarded-for": "8.8.8.8, 10.9.9.9" },
+    );
+    assert.equal(segunda.estado, 429, "un salto inventado por el cliente abrió otra ventana");
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("/ no lanza ninguna llamada al modelo y sirve la tira vacía", async () => {
+  const llamadas: string[] = [];
+  const montaje = await montarGenerador(transportePorHueco(llamadas));
+  try {
+    const html = await (await fetch(`${montaje.base}/`)).text();
+    assert.equal(llamadas.length, 0, "/ arrancó la tanda sin que el cliente la pidiera");
+    await new Promise((ok) => setTimeout(ok, 100));
+    assert.equal(llamadas.length, 0, "una llamada al modelo salió por detrás desde /");
+    const json = /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(html)?.[1];
+    assert.equal(json, "[]", "la cáscara no viaja con datos-propuestas vacío");
+    // Y tras pedir una tanda, `/` sigue sin publicar nada por su cuenta.
+    await pedirTanda(montaje.base, { frase: "una panadería en Pasto" });
+    const despues = await (await fetch(`${montaje.base}/`)).text();
+    const jsonDespues = /<script type="application\/json" id="datos-propuestas">([\s\S]*?)<\/script>/.exec(despues)?.[1];
+    assert.equal(jsonDespues, "[]", "/ publicó una tanda que el cliente no pidió en esta visita");
+  } finally {
+    await montaje.cerrar();
+  }
 });

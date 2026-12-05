@@ -4,10 +4,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  MAX_LLAMADAS_EN_VUELO,
   TOKENS_MAX,
   TIMEOUT_MS,
   USUARIO_POR_DEFECTO,
+  crearSemaforo,
   crearTransporteDirector,
+  poolCompartido,
   transporteDesdeEntorno,
 } from "../src/gateway/transporte.ts";
 import type { ClienteBase, PoolBase } from "../src/gateway/transporte.ts";
@@ -579,4 +582,90 @@ test("una respuesta completa con finishReason 'stop' entra tal cual", async () =
   const cierre = consultas.find((consulta) => consulta.texto.includes("UPDATE agent_runs"));
   assert.ok(cierre !== undefined);
   assert.equal(cierre.valores[0], "ok");
+});
+
+test("poolCompartido construye un solo Pool y todas las llamadas lo comparten", async () => {
+  // El fallo de la auditoría: un `new Pool` dentro de `connect` abría un pool por
+  // llamada y el `max` no acotaba nada. Ahora el Pool nace una vez.
+  let construcciones = 0;
+  const conexiones: string[] = [];
+  const pool = poolCompartido(BASE, () => {
+    return Promise.resolve(
+      class {
+        constructor(opciones: { connectionString: string; max: number }) {
+          construcciones += 1;
+          assert.equal(opciones.connectionString, BASE);
+          assert.equal(opciones.max, 2, "el Pool no limita sus conexiones");
+        }
+        connect() {
+          conexiones.push("conectado");
+          return Promise.resolve({ query: () => Promise.resolve({}), release: () => undefined });
+        }
+      } as unknown as new (opciones: { connectionString: string; max: number }) => {
+        connect: () => Promise<{ query: () => Promise<unknown>; release: () => void }>;
+      },
+    );
+  });
+
+  await pool.connect();
+  await pool.connect();
+  assert.equal(construcciones, 1, "se abrió más de un Pool para la misma cadena");
+  assert.equal(conexiones.length, 2, "las conexiones no salen del Pool compartido");
+});
+
+test("dos tandas seguidas usan la misma fábrica de pool, no una por llamada", async () => {
+  const { transporte, poolsCreados } = montar({});
+  await transporte.completo(LLAMADA);
+  await transporte.completo(LLAMADA);
+  assert.equal(poolsCreados(), 1, "cada tanda abrió su propio pool");
+});
+
+test("cuatro llamadas al Director en vuelo como máximo: la quinta espera su turno", async () => {
+  assert.equal(MAX_LLAMADAS_EN_VUELO, 4);
+
+  // Cada llamada se queda colgada hasta que la prueba la libera a mano.
+  const liberar: (() => void)[] = [];
+  let enVuelo = 0;
+  let maximoVisto = 0;
+  const { pool } = poolFalso();
+  const transporte = crearTransporteDirector({
+    gatewayUrl: GATEWAY,
+    databaseUrl: BASE,
+    userId: USUARIO,
+    crearPool: () => pool,
+    fetchImpl: (() => {
+      enVuelo += 1;
+      maximoVisto = Math.max(maximoVisto, enVuelo);
+      return new Promise<Response>((resolver) => {
+        liberar.push(() => {
+          enVuelo -= 1;
+          resolver(respuestaJson({ text: "HOLA" }));
+        });
+      });
+    }) as unknown as typeof fetch,
+  });
+
+  const vuelos = Array.from({ length: 5 }, () => transporte.completo(LLAMADA));
+  const esperar = (ms: number) => new Promise((resolver) => setTimeout(resolver, ms));
+
+  await esperar(50);
+  assert.equal(liberar.length, 4, "se lanzaron más de cuatro llamadas a la vez");
+  assert.equal(maximoVisto, 4, "el tope de llamadas en vuelo no se respeta");
+
+  // Sale una: la quinta, que estaba esperando, arranca.
+  liberar[0]?.();
+  await esperar(50);
+  assert.equal(liberar.length, 5, "la quinta no arrancó al quedar un hueco libre");
+  assert.equal(maximoVisto, 4, "la quinta se coló antes de tiempo");
+
+  for (let indice = 1; indice < liberar.length; indice += 1) liberar[indice]?.();
+  const textos = await Promise.all(vuelos);
+  assert.deepEqual(textos, ["HOLA", "HOLA", "HOLA", "HOLA", "HOLA"], "alguna llamada esperó de más");
+  assert.equal(enVuelo, 0, "quedaron llamadas sin cerrar");
+});
+
+test("una llamada que falla suelta su turno del semáforo", async () => {
+  const turno = crearSemaforo(1);
+  await assert.rejects(turno(() => Promise.reject(new Error("falla"))), /falla/);
+  assert.equal(await turno(() => Promise.resolve("sigue")), "sigue", "el semáforo se quedó cerrado");
 });

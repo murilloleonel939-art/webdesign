@@ -175,7 +175,17 @@ test("la activa arranca en la propuesta del Director, no en el índice 0 a ciega
     false,
     "la propuesta activa sigue siendo el índice 0",
   );
-  assert.ok(servidor.includes("indiceActivo"), "el servidor publica la primera propuesta a ciegas");
+  // La tanda la pide el cliente: el servidor sirve la cáscara sin propuestas, sin
+  // plan de ejemplo y sin elegir activa por nadie.
+  assert.ok(
+    /paginaApp\(null, \[\]\)/.test(servidor),
+    "el servidor publica una tanda que el cliente no pidió",
+  );
+  assert.equal(
+    /paginaApp\(PLAN_DEMO, \[\]\)/.test(servidor),
+    false,
+    "/ sigue sirviendo el plan de ejemplo",
+  );
 });
 
 test("el gesto va debajo en 11 px y en minúsculas; en móvil no se pinta", () => {

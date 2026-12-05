@@ -29,6 +29,12 @@ export const TIMEOUT_MS = 45_000;
 /** El token corto vive quince minutos: una llamada, no una sesión. */
 export const VIDA_TOKEN_MS = 15 * 60 * 1000;
 
+/** Conexiones del Pool: dos bastan para el alta y el cierre de una ejecución. */
+export const MAX_CONEXIONES = 2;
+
+/** Llamadas al Director en vuelo a la vez: las demás esperan turno, no se pierden. */
+export const MAX_LLAMADAS_EN_VUELO = 4;
+
 /** El `app.user_id` va como literal en `SET LOCAL`, así que se valida antes. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -40,6 +46,12 @@ export type ClienteBase = {
 
 /** Lo mínimo de un `pg.Pool`. */
 export type PoolBase = { connect: () => Promise<ClienteBase> };
+
+/** Un Pool ya construido: solo se le piden conexiones. */
+export type InstanciaPool = { connect: () => Promise<ClienteBase> };
+
+/** El constructor de `pg.Pool`, sin arrastrar el tipo del paquete. */
+export type ConstructorPool = new (opciones: { connectionString: string; max: number }) => InstanciaPool;
 
 export type OpcionesGateway = {
   /** Origen de `llm-gateway`, con o sin barra final. */
@@ -55,21 +67,84 @@ export type OpcionesGateway = {
   timeoutMs?: number;
   ahora?: () => Date;
   nuevoId?: () => string;
+  /** Llamadas al Director en vuelo a la vez (por defecto, `MAX_LLAMADAS_EN_VUELO`). */
+  maxEnVuelo?: number;
   /** Para leer el entorno en pruebas sin tocar `process.env`. */
   entorno?: Record<string, string | undefined>;
 };
 
-/** El pool de verdad, cargado solo cuando hace falta (el paquete `pg` es grande). */
-const poolPorDefecto = (cadena: string): PoolBase =>
-  // `pg` se pide en el momento: si nadie configura el gateway, no se carga.
-  ({
-    connect: async () => {
-      const pg = await import("pg");
-      const Pool = pg.default.Pool;
-      const pool = new Pool({ connectionString: cadena, max: 2 });
-      return pool.connect();
-    },
-  }) as PoolBase;
+/**
+ * Un Pool perezoso y compartido: se construye UNA vez, la primera vez que se pide
+ * una conexión, y todas las llamadas toman conexiones de ese mismo Pool. Si la
+ * carga o la construcción fallan, el siguiente intento lo vuelve a probar.
+ */
+export function poolCompartido(
+  cadena: string,
+  cargar: () => Promise<ConstructorPool>,
+  max: number = MAX_CONEXIONES,
+): PoolBase {
+  let pool: Promise<InstanciaPool> | null = null;
+  const elPool = (): Promise<InstanciaPool> => {
+    pool ??= cargar()
+      .then((Pool) => new Pool({ connectionString: cadena, max }))
+      .catch((error: unknown) => {
+        pool = null;
+        throw error;
+      });
+    return pool;
+  };
+  return { connect: async () => (await elPool()).connect() };
+}
+
+/** Un Pool por cadena de conexión, para todo el proceso: nadie abre el suyo. */
+const poolsPorCadena = new Map<string, PoolBase>();
+
+/** El pool de verdad, cargado el paquete `pg` solo cuando hace falta (es grande). */
+const poolPorDefecto = (cadena: string): PoolBase => {
+  const existente = poolsPorCadena.get(cadena);
+  if (existente !== undefined) return existente;
+  const creado = poolCompartido(cadena, async () => {
+    const pg = await import("pg");
+    return pg.default.Pool as unknown as ConstructorPool;
+  });
+  poolsPorCadena.set(cadena, creado);
+  return creado;
+};
+
+/**
+ * Un semáforo: como mucho `max` tareas en vuelo. La que no cabe espera su turno
+ * —nunca se rechaza— y arranca en cuanto una de las que están dentro termina.
+ */
+export function crearSemaforo(max: number): <T>(tarea: () => Promise<T>) => Promise<T> {
+  const tope = Math.max(1, Math.trunc(max));
+  let enVuelo = 0;
+  const cola: (() => void)[] = [];
+  const entrar = (): Promise<void> =>
+    new Promise<void>((resolver) => {
+      if (enVuelo < tope) {
+        enVuelo += 1;
+        resolver();
+        return;
+      }
+      cola.push(() => {
+        enVuelo += 1;
+        resolver();
+      });
+    });
+  const salir = (): void => {
+    enVuelo -= 1;
+    const siguiente = cola.shift();
+    if (siguiente !== undefined) siguiente();
+  };
+  return async <T>(tarea: () => Promise<T>): Promise<T> => {
+    await entrar();
+    try {
+      return await tarea();
+    } finally {
+      salir();
+    }
+  };
+}
 
 /** Hash del material: el `trace_id` correlaciona sin guardar lo que escribió el cliente. */
 function hashDe(sistema: string, usuario: string): string {
@@ -129,6 +204,8 @@ export function crearTransporteDirector(opciones: OpcionesGateway = {}): Transpo
       : TIMEOUT_MS);
   const ahora = opciones.ahora ?? (() => new Date());
   const nuevoId = opciones.nuevoId ?? randomUUID;
+  // El semáforo es del transporte, no de cada llamada: el tope es del proceso.
+  const turno = crearSemaforo(opciones.maxEnVuelo ?? MAX_LLAMADAS_EN_VUELO);
 
   // El pool se crea una vez y se reutiliza; si se cae, el reintento es del motor.
   let pool: PoolBase | null = null;
@@ -137,99 +214,111 @@ export function crearTransporteDirector(opciones: OpcionesGateway = {}): Transpo
     return pool;
   };
 
-  return {
-    async completo(entrada): Promise<string> {
-      if (gatewayUrl === "" || databaseUrl === "" || !esUuid(userId)) return "";
+  /** Una tanda del Director: la ejecución, la llamada y el cierre. */
+  async function completo(entrada: {
+    sistema: string;
+    usuario: string;
+    maxSalida: number;
+  }): Promise<string> {
+    const runId = nuevoId();
+    const jti = nuevoId();
+    const traceId = hashDe(entrada.sistema, entrada.usuario);
+    const expira = new Date(ahora().getTime() + VIDA_TOKEN_MS);
 
-      const runId = nuevoId();
-      const jti = nuevoId();
-      const traceId = hashDe(entrada.sistema, entrada.usuario);
-      const expira = new Date(ahora().getTime() + VIDA_TOKEN_MS);
+    // 1) La ejecución y su token, en una transacción con el usuario puesto.
+    try {
+      await enTransaccion(elPool(), userId, async (cliente) => {
+        await cliente.query(
+          "INSERT INTO agent_runs (id, agent_id, user_id, site_id, status, model, prompt_tokens_max, trace_id) VALUES ($1, 'atelier', $2, NULL, 'running', 'design', $3, $4)",
+          [runId, userId, TOKENS_MAX, traceId],
+        );
+        await cliente.query(
+          "INSERT INTO agent_tokens (jti, run_id, scopes, site_id, expires_at) VALUES ($1, $2, ARRAY['llm:complete'], NULL, $3)",
+          [jti, runId, expira.toISOString()],
+        );
+      });
+    } catch {
+      return "";
+    }
 
-      // 1) La ejecución y su token, en una transacción con el usuario puesto.
-      try {
-        await enTransaccion(elPool(), userId, async (cliente) => {
-          await cliente.query(
-            "INSERT INTO agent_runs (id, agent_id, user_id, site_id, status, model, prompt_tokens_max, trace_id) VALUES ($1, 'atelier', $2, NULL, 'running', 'design', $3, $4)",
-            [runId, userId, TOKENS_MAX, traceId],
-          );
-          await cliente.query(
-            "INSERT INTO agent_tokens (jti, run_id, scopes, site_id, expires_at) VALUES ($1, $2, ARRAY['llm:complete'], NULL, $3)",
-            [jti, runId, expira.toISOString()],
-          );
-        });
-      } catch {
-        return "";
-      }
-
-      // 2) La llamada. El `jti` es el único secreto que viaja y dura un cuarto de hora.
-      let texto = "";
-      const inicioLlamada = Date.now();
-      try {
-        const respuesta = await llamar({
-          gatewayUrl,
-          fetchImpl,
-          timeoutMs,
-          jti,
-          runId,
-          modelo: "design",
-          sistema: entrada.sistema,
-          usuario: entrada.usuario,
-          maxSalida: entrada.maxSalida,
-        });
-        if (respuesta.cortadoEnTope) {
-          // El modelo se paró en el tope: el JSON llega a medias y la validación
-          // lo rechaza igual. Se dice en stderr con el tope, los tokens gastados y
-          // los primeros 200 caracteres de lo que escribió: sin esa muestra el
-          // diagnóstico se hace a ciegas (prosa, material repetido o presupuesto
-          // gastado antes de la primera llave).
-          const muestra = respuesta.texto.slice(0, 200).replace(/[\r\n\t]+/g, " ");
-          process.stderr.write(
-            `atelier-director truncado motivo="finishReason=length" maxSalida=${entrada.maxSalida} tokensSalida=${respuesta.tokensSalida ?? "desconocido"} caracteres=${respuesta.texto.length} muestra="${muestra}" runId=${runId}\n`,
-          );
-        }
-        texto = respuesta.cortadoEnTope ? "" : respuesta.texto;
-      } catch (err) {
-        // Una línea en stderr con el motivo, los milisegundos de verdad y el id
-        // de la ejecución. Nunca el material ni la clave: eso no se registra.
-        // `motivo=tiempo` es el plazo, `motivo=red` la conexión y
-        // `motivo=proveedor` un 4xx/5xx, que lleva su `status`.
-        const fallo = comoFallo(err);
-        const campos = [`motivo=${fallo.motivo}`];
-        if (fallo.estado !== null) campos.push(`status=${fallo.estado}`);
-        campos.push(`ms=${Date.now() - inicioLlamada}`);
-        campos.push(`runId=${runId}`);
-        const detalle = aplanar(fallo.message);
-        if (detalle !== "") campos.push(`detalle="${detalle}"`);
-        process.stderr.write(`atelier-director error ${campos.join(" ")}\n`);
-        texto = "";
-      }
-
-      // 3) El cierre: `ok` si hubo texto, `error` si no. Mejor esfuerzo: si el
-      //    cierre falla, el texto (o la cadena vacía) se devuelve igual.
-      const estado = texto.trim() === "" ? "error" : "ok";
-      if (estado === "error") {
-        process.stderr.write(`atelier-director cierre estado=error ms=${timeoutMs} runId=${runId}\n`);
-      }
-      try {
-        await enTransaccion(elPool(), userId, async (cliente) => {
-          await cliente.query("UPDATE agent_runs SET status = $1, ended_at = now() WHERE id = $2", [
-            estado,
-            runId,
-          ]);
-        });
-      } catch (err) {
-        // Una ejecución sin cerrar no cambia lo que ve el visitante, pero se
-        // queda en `running` para siempre: si el rol no tiene UPDATE, hay que
-        // enterarse por el log y no por una fila vieja en la tabla.
+    // 2) La llamada. El `jti` es el único secreto que viaja y dura un cuarto de hora.
+    let texto = "";
+    const inicioLlamada = Date.now();
+    try {
+      const respuesta = await llamar({
+        gatewayUrl,
+        fetchImpl,
+        timeoutMs,
+        jti,
+        runId,
+        modelo: "design",
+        sistema: entrada.sistema,
+        usuario: entrada.usuario,
+        maxSalida: entrada.maxSalida,
+      });
+      if (respuesta.cortadoEnTope) {
+        // El modelo se paró en el tope: el JSON llega a medias y la validación
+        // lo rechaza igual. Se dice en stderr con el tope, los tokens gastados y
+        // los primeros 200 caracteres de lo que escribió: sin esa muestra el
+        // diagnóstico se hace a ciegas (prosa, material repetido o presupuesto
+        // gastado antes de la primera llave).
+        const muestra = respuesta.texto.slice(0, 200).replace(/[\r\n\t]+/g, " ");
         process.stderr.write(
-          `atelier-director cierre-fallido estado=${estado} motivo=base detalle="${aplanar(
-            err instanceof Error ? err.message : String(err),
-          )}" runId=${runId}\n`,
+          `atelier-director truncado motivo="finishReason=length" maxSalida=${entrada.maxSalida} tokensSalida=${respuesta.tokensSalida ?? "desconocido"} caracteres=${respuesta.texto.length} muestra="${muestra}" runId=${runId}\n`,
         );
       }
+      texto = respuesta.cortadoEnTope ? "" : respuesta.texto;
+    } catch (err) {
+      // Una línea en stderr con el motivo, los milisegundos de verdad y el id
+      // de la ejecución. Nunca el material ni la clave: eso no se registra.
+      // `motivo=tiempo` es el plazo, `motivo=red` la conexión y
+      // `motivo=proveedor` un 4xx/5xx, que lleva su `status`.
+      const fallo = comoFallo(err);
+      const campos = [`motivo=${fallo.motivo}`];
+      if (fallo.estado !== null) campos.push(`status=${fallo.estado}`);
+      campos.push(`ms=${Date.now() - inicioLlamada}`);
+      campos.push(`runId=${runId}`);
+      const detalle = aplanar(fallo.message);
+      if (detalle !== "") campos.push(`detalle="${detalle}"`);
+      process.stderr.write(`atelier-director error ${campos.join(" ")}\n`);
+      texto = "";
+    }
 
-      return texto.trim() === "" ? "" : texto;
+    // 3) El cierre: `ok` si hubo texto, `error` si no. Mejor esfuerzo: si el
+    //    cierre falla, el texto (o la cadena vacía) se devuelve igual.
+    const estado = texto.trim() === "" ? "error" : "ok";
+    if (estado === "error") {
+      process.stderr.write(`atelier-director cierre estado=error ms=${timeoutMs} runId=${runId}\n`);
+    }
+    try {
+      await enTransaccion(elPool(), userId, async (cliente) => {
+        await cliente.query("UPDATE agent_runs SET status = $1, ended_at = now() WHERE id = $2", [
+          estado,
+          runId,
+        ]);
+      });
+    } catch (err) {
+      // Una ejecución sin cerrar no cambia lo que ve el visitante, pero se
+      // queda en `running` para siempre: si el rol no tiene UPDATE, hay que
+      // enterarse por el log y no por una fila vieja en la tabla.
+      process.stderr.write(
+        `atelier-director cierre-fallido estado=${estado} motivo=base detalle="${aplanar(
+          err instanceof Error ? err.message : String(err),
+        )}" runId=${runId}\n`,
+      );
+    }
+
+    return texto.trim() === "" ? "" : texto;
+  }
+
+  return {
+    /**
+     * Con las variables sin configurar no se toca ni la red ni la base (y no se
+     * ocupa un hueco del semáforo). Con ellas, cada llamada espera su turno.
+     */
+    completo(entrada): Promise<string> {
+      if (gatewayUrl === "" || databaseUrl === "" || !esUuid(userId)) return Promise.resolve("");
+      return turno(() => completo(entrada));
     },
   };
 }

@@ -1,11 +1,13 @@
 // Servidor propio de Atelier: Node `http`, sin Postgres y sin sesión.
-//   GET  /            → la app (React) con la página de ejemplo ya generada
+//   GET  /            → la cáscara de la app (React), sin tanda y sin llamadas
+//   POST /api/generar → la frase del cliente: tres propuestas del Director
 //   GET  /p/:id       → el sitio publicado, HTML autocontenido
 //   POST /api/publicar→ guarda el plan en disco (`ATELIER_DATA`) para `/p/:id`
 //   GET  /fotos/:x    → las fotos reales de `public/fotos/`
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { isIP } from "node:net";
 import { pathToFileURL } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -13,17 +15,15 @@ import { DATOS_POR_DEFECTO, crearAlmacen } from "./almacen/planes.ts";
 import type { Almacen } from "./almacen/planes.ts";
 import estilos from "./lienzo/estilos.css";
 import { Pagina } from "./lienzo/Pagina.tsx";
-import { PLAN_DEMO, entradaDemo } from "./demo.ts";
+import { PLAN_DEMO } from "./demo.ts";
 import { transporteDesdeEntorno } from "./gateway/transporte.ts";
 import {
   ASIGNACIONES,
   crearPropuestas,
-  crearPlan,
   documentoPublicado,
+  entradaVacia,
   escaparHtml,
   esFotoValida,
-  indiceActivo,
-  imponerAsignacion,
   sonCandidatasValidas,
   textoNoPublicable,
   urlEnlaceSegura,
@@ -66,8 +66,9 @@ const ID_VALIDO_MAX = 60;
 const ID_VALIDO = new RegExp(`^[a-z0-9][a-z0-9-]{0,${ID_VALIDO_MAX - 1}}$`);
 const CUERPO_MAXIMO = 512 * 1024;
 
-/** El id de publicación lo pone el servidor: slug saneado + 6 hex aleatorios. */
-const ALEATORIO = 6;
+/** El id de publicación lo pone el servidor: slug saneado + 8 bytes al azar (16 hex).
+ *  Con 6 hex (24 bits) el id se adivinaba por fuerza bruta; con 64 bits, no. */
+const ALEATORIO = 16;
 
 function sanearSlug(texto: string): string {
   const limpio = texto
@@ -89,8 +90,115 @@ function idDePublicacion(planes: Almacen, slug: string): string {
   }
 }
 
+/**
+ * Una tanda son tres llamadas de pago: se cobra una cada 20 s por IP y 20 por
+ * proceso. Sin tope, un bucle vacía la cuenta del gateway.
+ */
+const VENTANA_TANDA_MS = 20_000;
+const RETRY_TANDA_SEG = Math.ceil(VENTANA_TANDA_MS / 1000);
+const MAXIMO_TANDAS = 20;
+const RETRY_PROCESO_SEG = 60;
+/** IPs recordadas a la vez: por encima se podan las ventanas ya vencidas. */
+const MAXIMO_IPS = 1000;
+
+/** El 429: cuántos segundos esperar y por qué. */
+type Cobro = { espera: number; mensaje: string };
+
+/**
+ * La IP del cliente. Sin proxy declarado manda el socket: `x-forwarded-for` la
+ * escribe cualquiera, y creerla regalaría una ventana nueva por petición. Con
+ * proxy (`ATELIER_TRAS_PROXY=1`) se toma el ÚLTIMO salto, que es el que añadió
+ * nuestro proxy; los de su izquierda los pone el cliente y se pueden inventar.
+ */
+function ipDelCliente(req: IncomingMessage, trasProxy: boolean): string {
+  if (trasProxy) {
+    const cabecera = req.headers["x-forwarded-for"];
+    const valor = Array.isArray(cabecera) ? cabecera[cabecera.length - 1] : cabecera;
+    if (typeof valor === "string") {
+      const saltos = valor
+        .split(",")
+        .map((salto) => salto.trim())
+        .filter((salto) => salto !== "");
+      const ultimo = saltos[saltos.length - 1];
+      if (ultimo !== undefined && isIP(ultimo) !== 0) return ultimo;
+    }
+  }
+  return req.socket.remoteAddress ?? "desconocida";
+}
+
+/** Lo que viaja de cada propuesta: lo justo para pintarla y publicarla después. */
+type PropuestaGuardada = {
+  id: string;
+  etiqueta: string;
+  direccion: string;
+  gesto: string;
+  origen: OrigenPlan;
+  plan: Plan;
+  enlace: string;
+};
+
+/**
+ * Las tres propuestas van a disco con un id derivado de la frase: con él se
+ * publican después (`/p/<id>`). Si el volumen no admite escritura se contestan
+ * igual, porque la tanda ya está hecha y cobrada; solo no se podrá publicar.
+ */
+function guardarTanda(planes: Almacen, frase: string, tanda: Propuesta[]): PropuestaGuardada[] {
+  const slug = sanearSlug(frase);
+  return tanda.map((propuesta) => {
+    const id = idDePublicacion(planes, slug);
+    // El id del plan es el del fichero: `/p/:id` y el guardado no pueden discrepar.
+    const plan: Plan = { ...propuesta.plan, id };
+    try {
+      recordarPlan(planes, id, plan);
+    } catch {
+      // Sin escritura: la propuesta se devuelve; publicarla dará 503.
+    }
+    return {
+      id,
+      etiqueta: propuesta.asignacion.etiqueta,
+      direccion: plan.direccion.id,
+      gesto: plan.gesto,
+      origen: propuesta.origen,
+      plan,
+      enlace: `/p/${id}`,
+    };
+  });
+}
+
 function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor);
+}
+
+// ——— La frase del cliente: de 3 a 400 caracteres, sin HTML ni controles ———
+const FRASE_MIN = 3;
+const FRASE_MAX = 400;
+
+type FraseLeida = { frase: string } | { motivo: string };
+
+/**
+ * Lo que se acepta como encargo. La frase acaba en la página publicada y en el
+ * material del Director, así que se mide, se recorta y se le prohíbe lo que no
+ * es texto de un negocio: etiquetas y caracteres de control.
+ */
+function leerFrase(crudo: unknown): FraseLeida {
+  if (!esObjeto(crudo) || typeof crudo.frase !== "string") {
+    return { motivo: 'Falta la frase del negocio: manda {"frase": "una cafetería en Pasto"}.' };
+  }
+  if (/[<>]/.test(crudo.frase)) {
+    return { motivo: "La frase no puede llevar HTML: cuenta el negocio en texto." };
+  }
+  // Controles (C0 y DEL): no son texto de nadie y rompen el JSON y la página.
+  if (/[\u0000-\u001f\u007f]/.test(crudo.frase)) {
+    return { motivo: "La frase no puede llevar caracteres de control." };
+  }
+  const frase = crudo.frase.trim();
+  if (frase.length < FRASE_MIN) {
+    return { motivo: `La frase es demasiado corta: ${FRASE_MIN} caracteres como mínimo.` };
+  }
+  if (frase.length > FRASE_MAX) {
+    return { motivo: `La frase es demasiado larga: ${FRASE_MAX} caracteres como máximo.` };
+  }
+  return { frase };
 }
 
 function todosTexto(crudo: Record<string, unknown>, campos: string[]): boolean {
@@ -271,33 +379,26 @@ function propuestasParaLaApp(propuestas: Propuesta[]): PropuestaVista[] {
 }
 
 /**
- * La tanda que hay antes de que conteste el Director: los planes del motor, uno
- * por hueco y con su dirección impuesta. Es sincrónica a propósito: `/` no espera
- * a nadie y sirve esto desde el primer instante.
+ * Cascarón de la app: el plan, si lo hay, viaja como JSON (`datos-plan`) y la
+ * tanda en `datos-propuestas`. La tanda la pide el cliente a `/api/generar`: aquí
+ * llega vacía porque nadie la ha pedido. Sin plan (`null`) el estudio abre en su
+ * pantalla de encargo: no se sirve el negocio de ejemplo como si fuera de nadie.
  */
-function tandaDelMotor(): Propuesta[] {
-  const base = crearPlan(entradaDemo());
-  return ASIGNACIONES.map((asignacion) => ({
-    plan: imponerAsignacion(base, asignacion),
-    asignacion,
-    origen: "motor",
-  }));
-}
-
-/**
- * Cascarón de la app: el plan activo viaja como JSON (`datos-plan`, el fallback de
- * siempre) y la tanda entera en `datos-propuestas`, que es lo que pinta la tira.
- */
-function paginaApp(plan: Plan, propuestas: Propuesta[]): string {
-  const datos = JSON.stringify(plan).replace(/</g, "\\u003c");
+function paginaApp(plan: Plan | null, propuestas: Propuesta[]): string {
+  const datos = plan === null ? "null" : JSON.stringify(plan).replace(/</g, "\\u003c");
   const tanda = JSON.stringify(propuestasParaLaApp(propuestas)).replace(/</g, "\\u003c");
+  const titulo = plan === null ? "Atelier · un estudio de diseño en una caja" : `Atelier · ${escaparHtml(plan.datos.nombre)}`;
+  const descripcion =
+    plan === null
+      ? "Cuenta tu negocio en una frase y el estudio devuelve tres páginas terminadas."
+      : escaparHtml(plan.copy.entradilla);
   return `<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atelier · ${escaparHtml(plan.datos.nombre)}</title>
-<meta name="description" content="${escaparHtml(plan.copy.entradilla)}">
+<title>${titulo}</title>
+<meta name="description" content="${descripcion}">
 <link rel="stylesheet" href="${RUTA_ESTILOS}">
 </head>
 <body>
@@ -401,25 +502,41 @@ function enviar(
   tipo: string,
   cuerpo: string,
   cache: string = "no-store",
+  extra: Record<string, string> = {},
 ): void {
   res.writeHead(estado, {
     "content-type": tipo,
     "content-length": Buffer.byteLength(cuerpo),
     "cache-control": cache,
+    ...extra,
   });
   res.end(cuerpo);
 }
 
-function texto(res: ServerResponse, estado: number, mensaje: string): void {
-  enviar(res, estado, "text/plain; charset=utf-8", `${mensaje}\n`);
+function texto(
+  res: ServerResponse,
+  estado: number,
+  mensaje: string,
+  extra: Record<string, string> = {},
+): void {
+  enviar(res, estado, "text/plain; charset=utf-8", `${mensaje}\n`, "no-store", extra);
 }
+
+/** Lo que la tanda a petición necesita del proceso: transporte, IP y cupo. */
+type Encargo = {
+  /** `null` sin gateway: `crearPropuestas` devuelve la tanda del motor. */
+  transporte: TransporteDirector | null;
+  /** IP del cliente, ya resuelta con la regla del proxy. */
+  ip: string;
+  /** Cobra una tanda; `null` si está dentro del cupo. */
+  cobrar: (ip: string) => Cobro | null;
+};
 
 async function atender(
   req: IncomingMessage,
   res: ServerResponse,
   planes: Almacen,
-  planDeLaApp: () => Plan,
-  propuestasDeLaApp: () => Propuesta[],
+  encargo: Encargo,
 ): Promise<void> {
   // La ruta se toma tal como llegó (sin la query): `new URL` normaliza los
   // segmentos de punto y convertiría `/p/%2e%2e` en `/`, donde ya no queda id
@@ -428,6 +545,50 @@ async function atender(
   const ruta = pedida.startsWith("/")
     ? pedida
     : new URL(pedida, `http://${req.headers.host ?? "localhost"}`).pathname;
+
+  if (req.method === "POST" && ruta === "/api/generar") {
+    let cuerpo: string;
+    try {
+      cuerpo = await leerCuerpo(req);
+    } catch {
+      rechazarPorTamano(req, res);
+      return;
+    }
+    let crudo: unknown;
+    try {
+      crudo = JSON.parse(cuerpo);
+    } catch {
+      texto(res, 400, 'El cuerpo no es JSON: manda {"frase": "..."}.');
+      return;
+    }
+    const leida = leerFrase(crudo);
+    if ("motivo" in leida) {
+      texto(res, 400, leida.motivo);
+      return;
+    }
+    // Una frase inválida no gasta cupo; una válida se cobra antes de llamar, para
+    // que dos peticiones a la vez no se cuelen las dos.
+    const cobro = encargo.cobrar(encargo.ip);
+    if (cobro !== null) {
+      texto(res, 429, cobro.mensaje, { "retry-after": String(cobro.espera) });
+      return;
+    }
+    let tanda: Propuesta[];
+    try {
+      tanda = await crearPropuestas(entradaVacia(leida.frase), encargo.transporte ?? undefined, ASIGNACIONES);
+    } catch {
+      // `crearPropuestas` ya cae al motor por hueco: esto es el fallo de todo.
+      texto(res, 502, "El estudio no pudo terminar la tanda. Prueba de nuevo.");
+      return;
+    }
+    enviar(
+      res,
+      200,
+      "application/json; charset=utf-8",
+      JSON.stringify({ propuestas: guardarTanda(planes, leida.frase, tanda) }),
+    );
+    return;
+  }
 
   if (req.method === "POST" && ruta === "/api/publicar") {
     // Sin escritura no hay publicación posible. Se dice con 503 y un motivo: un
@@ -471,15 +632,15 @@ async function atender(
   }
 
   if (req.method !== "GET" && req.method !== "HEAD") {
-    texto(res, 405, "Atelier solo responde a GET, salvo /api/publicar.");
+    texto(res, 405, "Atelier solo responde a GET, salvo /api/publicar y /api/generar.");
     return;
   }
 
   if (ruta === "/") {
-    // La mejor tanda disponible en este instante: la del motor hasta que el
-    // Director resuelva, la suya desde entonces. Nunca una promesa: la ruta
-    // responde al instante aunque la tanda siga pendiente.
-    enviar(res, 200, "text/html; charset=utf-8", paginaApp(planDeLaApp(), propuestasDeLaApp()));
+    // La cáscara, sin plan y sin tanda: nada sale hasta que el cliente escribe su
+    // negocio y pide la tanda en `/api/generar`. Servir el plan de ejemplo hacía
+    // que cualquiera abriera el estudio en un negocio que no era el suyo.
+    enviar(res, 200, "text/html; charset=utf-8", paginaApp(null, []));
     return;
   }
 
@@ -565,46 +726,59 @@ const CABECERAS_SEGURAS: Record<string, string> = {
  * Cada servidor abre su almacén con el directorio que le digan: en producción,
  * `ATELIER_DATA` (por defecto `./.datos`, montado como volumen en `compose.yaml`).
  */
+export type OpcionesServidor = {
+  /**
+   * El servidor está detrás de un proxy propio: se acepta `x-forwarded-for`.
+   * Por defecto, `ATELIER_TRAS_PROXY=1`. Sin esto la cabecera se ignora: la
+   * escribe cualquiera y creerla saltaría el límite por IP.
+   */
+  trasProxy?: boolean;
+};
+
 export function crearServidor(
   datos: string = process.env.ATELIER_DATA ?? DATOS_POR_DEFECTO,
   // Inyectable para las pruebas; por defecto, encendido solo si están las tres
   // variables (`LLM_GATEWAY_URL`, `DATABASE_URL`, `ATELIER_USER_ID`).
   transporte: TransporteDirector | null = transporteDesdeEntorno(),
+  opciones: OpcionesServidor = {},
 ) {
   const planes = crearAlmacen(datos);
+  const trasProxy = opciones.trasProxy ?? process.env.ATELIER_TRAS_PROXY === "1";
 
-  // La tanda disponible en cada momento: arranca con la del motor y se reemplaza
-  // entera cuando el Director resuelve las tres. Las rutas siempre leen este
-  // valor sincrónico; ninguna espera la promesa de la tanda.
-  let propuestas: Propuesta[] = tandaDelMotor();
-  let tandaLanzada = false;
+  // El cupo es del proceso, no del HTML: se cobra solo cuando el cliente pide una
+  // tanda y se guarda aquí, así que un reinicio lo deja a cero (es un tope de gasto).
+  const ultimaTanda = new Map<string, number>();
+  let tandasDelProceso = 0;
 
-  /**
-   * Devuelve el mejor plan disponible en este instante, siempre de forma
-   * sincrónica: la propuesta activa, que es la primera que escribió el Director.
-   * Solo si ninguna lo hizo se abre en la primera, que es la plantilla del motor.
-   * Nunca bloquea ni devuelve una promesa.
-   */
-  const planDeLaApp = (): Plan => propuestas[indiceActivo(propuestas)]?.plan ?? PLAN_DEMO;
-
-  /** La tanda entera, para el HTML: `datos-propuestas`. */
-  const propuestasDeLaApp = (): Propuesta[] => propuestas;
-
-  /**
-   * Lanza la tanda en segundo plano tras `listen`. Se llama una sola vez por
-   * proceso; si ya se lanzó, no hace nada.
-   */
-  const lanzarPropuestas = (): void => {
-    if (transporte === null || tandaLanzada) return;
-    tandaLanzada = true;
-    crearPropuestas(entradaDemo(), transporte)
-      .then((tanda) => {
-        if (tanda.length > 0) propuestas = tanda;
-      })
-      .catch(() => {
-        // El motor ya es la tanda; nada que hacer.
-      });
+  const cobrarTanda = (ip: string): Cobro | null => {
+    if (tandasDelProceso >= MAXIMO_TANDAS) {
+      return {
+        espera: RETRY_PROCESO_SEG,
+        mensaje: `El estudio ya hizo ${MAXIMO_TANDAS} tandas en este proceso. Prueba más tarde.`,
+      };
+    }
+    const ahora = Date.now();
+    const anterior = ultimaTanda.get(ip);
+    const transcurrido = anterior === undefined ? VENTANA_TANDA_MS : ahora - anterior;
+    if (transcurrido < VENTANA_TANDA_MS) {
+      const espera = Math.max(1, Math.ceil((VENTANA_TANDA_MS - transcurrido) / 1000));
+      return {
+        espera,
+        mensaje: `Una tanda cada ${RETRY_TANDA_SEG} segundos por cliente: espera ${espera} s.`,
+      };
+    }
+    // Sin esta poda, una IP nueva por petición engordaría el mapa sin tope.
+    if (ultimaTanda.size >= MAXIMO_IPS) {
+      for (const [clave, marca] of ultimaTanda) {
+        if (ahora - marca >= VENTANA_TANDA_MS) ultimaTanda.delete(clave);
+      }
+      if (ultimaTanda.size >= MAXIMO_IPS) ultimaTanda.clear();
+    }
+    ultimaTanda.set(ip, ahora);
+    tandasDelProceso += 1;
+    return null;
   };
+
   // El plan de ejemplo se guarda al arrancar si se puede. Si el volumen no admite
   // escritura el servidor tiene que arrancar igual: `/` se sirve de memoria. Con
   // `restart: unless-stopped`, morir aquí sería un bucle de reinicios.
@@ -617,16 +791,14 @@ export function crearServidor(
   }
   const servidor = createServer((req, res) => {
     for (const [nombre, valor] of Object.entries(CABECERAS_SEGURAS)) res.setHeader(nombre, valor);
-    void atender(req, res, planes, planDeLaApp, propuestasDeLaApp).catch((error: unknown) => {
+    void atender(req, res, planes, {
+      transporte,
+      ip: ipDelCliente(req, trasProxy),
+      cobrar: cobrarTanda,
+    }).catch((error: unknown) => {
       console.error("atelier: fallo atendiendo", req.url, error);
       if (!res.headersSent) texto(res, 500, "Error interno.");
     });
-  });
-  // El Director arranca en segundo plano en cuanto el servidor empiece a escuchar.
-  // Antes del `listen` no hay forma de saber si el puerto se abrió; después ya no
-  // importa: las rutas no esperan la promesa, sirven el plan del motor mientras.
-  servidor.once("listening", () => {
-    lanzarPropuestas();
   });
   return servidor;
 }

@@ -46,8 +46,337 @@ body {
 .a-pagina,
 .a-pagina *,
 .a-shell,
-.a-shell * {
+.a-shell *,
+.a-entrada,
+.a-entrada * {
   box-sizing: border-box;
+}
+
+/* La pantalla de entrada: sin propuestas no hay lienzo, hay un encargo que pedir.
+   El mismo fondo de sala que el estudio, la display grande y un solo campo. */
+.a-entrada {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 3rem 1.5rem;
+  background: #111110;
+  color: #ece7dd;
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--t3);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  overflow-y: auto;
+}
+
+.a-entrada__caja {
+  /* Una columna en el móvil. En la ventana ancha se abre en dos y la del encargo
+     se queda con el ancho: ver el `@media (min-width: 900px)`. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  width: 100%;
+  max-width: 720px;
+}
+
+.a-entrada__dicho {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.a-entrada__formulario {
+  display: grid;
+  gap: 1.35rem;
+}
+
+/* La pregunta manda: display de estudio, no mono y no una tarjeta. */
+.a-entrada__pregunta {
+  max-width: 20ch;
+  margin: 0;
+  font-family: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: var(--t1);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.a-entrada__pie {
+  max-width: 52ch;
+  margin: 0;
+  font-size: var(--t3);
+  line-height: 1.6;
+  opacity: 0.72;
+}
+
+/* Un campo que se ve como campo: superficie propia, borde de un pelo, tres líneas
+   de alto y cursor dentro. Sin caja de formulario alrededor. */
+.a-entrada__campo {
+  width: 100%;
+  min-height: 8.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #3a362f;
+  border-radius: 0;
+  background: #1a1917;
+  color: #f2ede3;
+  caret-color: #e3a173;
+  font-family: inherit;
+  font-size: var(--t2);
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+}
+
+.a-entrada__campo::placeholder {
+  /* 5.18:1 sobre la superficie del campo: se lee, pero no compite con lo escrito. */
+  color: #8f8b84;
+}
+
+.a-entrada__campo:hover:enabled {
+  border-color: #4d473e;
+}
+
+.a-entrada__campo:focus {
+  border-color: #c07a4e;
+}
+
+.a-entrada__campo:focus-visible {
+  outline: 2px solid #e3a173;
+  outline-offset: 2px;
+}
+
+.a-entrada__campo:disabled {
+  background: #151311;
+  border-color: #2e2b25;
+  color: #c9c3b8;
+  cursor: progress;
+}
+
+/* El botón es sólido: es la única acción de la pantalla. */
+.a-entrada__generar {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-width: 17.5rem;
+  min-height: 52px;
+  padding: 0.75rem 1.6rem;
+  border: 1px solid #ece7dd;
+  background: #ece7dd;
+  color: #16120f;
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--t3);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.a-entrada__generar:hover:enabled {
+  background: #c07a4e;
+  border-color: #c07a4e;
+  color: #111110;
+}
+
+.a-entrada__generar:focus-visible {
+  outline: 2px solid #ece7dd;
+  outline-offset: 3px;
+}
+
+/* Ocupado no es el botón sólido ni un fantasma: el filo se enciende en acento, el
+   relleno se hunde y una barra dice que algo se está moviendo. */
+.a-entrada__generar[data-ocupado="true"] {
+  border-color: #c07a4e;
+  background: #1e1b17;
+  color: #f0c9a9;
+  cursor: progress;
+}
+
+/* El atributo solo no basta: el navegador apaga el botón y lo pinta él. */
+.a-entrada__generar:disabled {
+  border-color: #c07a4e;
+  background: #1e1b17;
+  color: #f0c9a9;
+  cursor: progress;
+}
+
+/* La barra de la espera: dos píxeles que recorren la ranura mientras se pide. */
+.a-entrada__generar-pulso {
+  position: relative;
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  background: rgba(240, 201, 169, 0.3);
+  overflow: hidden;
+}
+
+.a-entrada__generar-pulso::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: #f0c9a9;
+  animation: a-generar-pulso 1.1s ease-in-out infinite;
+}
+
+@keyframes a-generar-pulso {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(240%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a-entrada__generar-pulso::after {
+    width: 100%;
+    animation: none;
+  }
+}
+
+/* La otra mitad de la pantalla: lo que hace el estudio, paso a paso. */
+.a-entrada__estudio {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+}
+
+.a-entrada__estudio-titulo {
+  margin: 0;
+  color: #cbc5ba;
+  font-family: inherit;
+  font-size: var(--t3);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.a-pasos {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.a-pasos__paso {
+  counter-increment: paso;
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  gap: 0.65rem;
+  /* 8.5:1 sobre el fondo de la entrada: se lee incluso el paso que no ha llegado. */
+  color: #b3aea5;
+  font-size: var(--t3);
+  line-height: 1.5;
+}
+
+.a-pasos__paso::before {
+  content: counter(paso) ".";
+  color: #b3aea5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Por venir no se disimula con opacidad: baja un escalón de tinta y se sigue leyendo. */
+.a-pasos__paso[data-estado="hecho"] {
+  color: #cbc5ba;
+}
+
+.a-pasos__paso[data-estado="hecho"]::before {
+  color: #cbc5ba;
+}
+
+/* El que consta lleva marca propia: barra de acento a la izquierda y tinta llena.
+   El margen negativo compensa el relleno, así el número no salta de sitio. */
+.a-pasos__paso[data-estado="activo"] {
+  margin-left: -0.5rem;
+  padding-left: 0.5rem;
+  box-shadow: inset 2px 0 0 #e3a173;
+  color: #f4efe6;
+  font-weight: 500;
+}
+
+.a-pasos__paso[data-estado="activo"]::before {
+  color: #e3a173;
+  font-weight: 600;
+}
+
+.a-pasos__aviso {
+  margin: 0;
+  color: #cbc5ba;
+  font-size: var(--t3);
+  line-height: 1.5;
+}
+
+/* En la ventana ancha la pantalla se abre en dos: el encargo manda a la izquierda
+   y el estudio se apoya abajo a la derecha, en una columna más estrecha. El filete
+   separa las dos mitades sin encerrar nada en una tarjeta. */
+@media (min-width: 900px) {
+  .a-entrada__caja {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.42fr);
+    grid-template-areas:
+      "dicho estudio"
+      "formulario estudio";
+    column-gap: clamp(2.5rem, 7vw, 6.5rem);
+    row-gap: 2.25rem;
+    align-items: start;
+    max-width: 1020px;
+  }
+
+  .a-entrada__dicho {
+    grid-area: dicho;
+    align-content: end;
+  }
+
+  .a-entrada__formulario {
+    grid-area: formulario;
+  }
+
+  .a-entrada__estudio {
+    grid-area: estudio;
+    /* Arranca a la altura del titular, no al pie, y el filete mide lo que mide la
+       nota: una columna corta, no un divisor largo con hueco debajo. */
+    align-self: start;
+    align-content: start;
+    padding: 0.35rem 0 0 1.75rem;
+    border-left: 1px solid rgba(236, 231, 221, 0.16);
+  }
+}
+
+/* Lo que dijo el servidor, con su motivo: filete, ni caja ni icono. */
+.a-entrada__aviso {
+  margin: 0;
+  padding: 0.15rem 0 0.15rem 0.85rem;
+  border-left: 2px solid #c07a4e;
+  font-size: var(--t3);
+  line-height: 1.5;
+}
+
+/* En 390 la pregunta sigue mandando, el campo no hace zoom y el botón se alcanza. */
+@media (max-width: 600px) {
+  .a-entrada {
+    padding-block: 1.75rem;
+    padding-inline: 1.25rem;
+  }
+
+  /* En el móvil la pantalla no se estira: los pasos apilan lo que haga falta. */
+  .a-entrada__caja {
+    min-height: 0;
+    gap: 1.5rem;
+  }
+
+  .a-entrada__campo {
+    /* Tres líneas también en el móvil: 7.5rem de caja con el mismo relleno. */
+    min-height: 7.5rem;
+  }
+
+  /* La marca del paso activo entra en el margen del móvil sin salirse del borde. */
+  .a-pasos {
+    padding-left: 0.5rem;
+  }
+
+  .a-entrada__generar {
+    width: 100%;
+    min-height: 48px;
+  }
 }
 
 /* Direcciones de arte: mismo esqueleto, otro material. */

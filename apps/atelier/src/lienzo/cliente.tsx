@@ -1,8 +1,9 @@
-// Entrada del navegador: monta la app con el plan y la tanda que el servidor
-// dejó en la página.
+// Entrada del navegador: monta el estudio con lo que el servidor dejó en la página.
+// `/` ya no sirve un plan de ejemplo, así que sin plan el estudio abre en su
+// pantalla de encargo: se pide el negocio y la tanda la trae el cliente.
 import { createRoot } from "react-dom/client";
 import type { Plan } from "../motor/tipos.ts";
-import { App } from "./App.tsx";
+import { Lienzo } from "./App.tsx";
 import type { PropuestaVista } from "./App.tsx";
 import "./estilos.css";
 
@@ -18,10 +19,10 @@ function leer<T>(nodo: HTMLElement | null): T | null {
   }
 }
 
-const plan = leer<Plan>(document.getElementById("datos-plan"));
-// Sin tanda —un HTML de antes de la tira— la app se queda con el plan activo.
+const plan = leer<Plan | null>(document.getElementById("datos-plan"));
+// Sin tanda —un HTML de antes de la tira— el lienzo se queda con el plan activo.
 const propuestas = leer<PropuestaVista[]>(document.getElementById("datos-propuestas")) ?? [];
 
-if (plan !== null && raiz !== null) {
-  createRoot(raiz).render(<App plan={plan} propuestas={propuestas} />);
+if (raiz !== null) {
+  createRoot(raiz).render(<Lienzo plan={plan} propuestas={propuestas} />);
 }
