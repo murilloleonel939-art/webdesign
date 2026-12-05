@@ -60,6 +60,7 @@ export {
   matizHsl,
   nombreDeArchivo,
   paletaDe,
+  primerIncumplimiento,
   rgbDe,
   terminosProhibidos,
   validarSalida,

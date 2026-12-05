@@ -129,6 +129,17 @@ export type ResultadoValidacion = {
   salida: SalidaDirector | null;
 };
 
+/**
+ * El primer incumplimiento, con su número de regla y su campo.
+ *
+ * `validarSalida` devuelve la lista entera porque el reintento se pide con todos
+ * los fallos de una vez. El log del Director solo tiene sitio para uno —una línea
+ * por intento—, y lo saca de aquí en vez de recorrer la lista por su cuenta.
+ */
+export function primerIncumplimiento(incumplimientos: Incumplimiento[]): Incumplimiento | null {
+  return incumplimientos[0] ?? null;
+}
+
 function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor);
 }

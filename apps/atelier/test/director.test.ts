@@ -87,6 +87,21 @@ function transporteFalso(respuestas: string[]): {
 
 const BUENA = JSON.stringify(salidaValida());
 
+/** Espía sobre `console.warn`: recoge los avisos y los quita de la salida de la suite. */
+async function conAvisos(funcion: () => Promise<void>): Promise<string[]> {
+  const avisos: string[] = [];
+  const original = console.warn;
+  console.warn = (...partes: unknown[]) => {
+    avisos.push(partes.map((parte) => String(parte)).join(" "));
+  };
+  try {
+    await funcion();
+  } finally {
+    console.warn = original;
+  }
+  return avisos;
+}
+
 test("un JSON válido produce un plan con origen director y los valores del modelo", async () => {
   const { transporte, llamadas } = transporteFalso([BUENA]);
   const resultado = await crearDirector(transporte).pensar(entradaCafeteria());
@@ -305,18 +320,57 @@ test("con ciudad genérica el Director acepta un titular que dice «Colombia»",
   assert.equal(llamadas.length, 1, "no hizo falta reintento");
 });
 
-// Medido contra el gateway real, con el razonamiento desactivado: 534–608
-// tokens de salida por llamada y el JSON completo. Antes, con razonamiento,
-// eran 4.093 tokens y 31 s: los 6.000 de tope solo cubrían ese razonamiento.
-test("el Director pide 2000 tokens de salida: el JSON completo y su margen", async () => {
+// El esquema de la oferta pide bastante más texto que antes: con 2.000 el corte
+// por longitud podía matar una respuesta que iba bien, y el Director caía al
+// motor sin decirlo. El tope vuelve a 6.000 para descartar el corte.
+test("el Director pide 6000 tokens de salida: el esquema nuevo cabe sin corte", async () => {
   const { transporte, llamadas } = transporteFalso([BUENA]);
   await crearDirector(transporte).pensar(entradaCafeteria());
   assert.equal(llamadas.length, 1);
   assert.equal(
     llamadas[0]?.maxSalida,
-    2000,
-    "con sinRazonamiento la respuesta gasta ~600 tokens: 2000 sobran y no reservan para el razonamiento",
+    6000,
+    "el esquema de la oferta pide más texto: por debajo de 6000 se corta la respuesta buena",
   );
+});
+
+test("un fallo de validación deja un aviso con la regla, el campo y el largo del texto crudo", async () => {
+  // Falla solo el titular (palabra prohibida): la regla 6 y su campo son lo que
+  // tiene que aparecer en el aviso, sin volcar el JSON que devolvió el modelo.
+  const rota = JSON.stringify(salidaValida({ titular: "Café moderno y tostado en la Sierra" }));
+  const { transporte } = transporteFalso([rota, rota]);
+  let origen = "";
+  const avisos = await conAvisos(async () => {
+    origen = (await crearDirector(transporte).pensar(entradaCafeteria())).origen;
+  });
+
+  assert.equal(origen, "motor", "dos intentos inválidos siguen cayendo al motor");
+  assert.equal(avisos.length, 2, "cada intento fallido deja una sola línea");
+  for (const [indice, aviso] of avisos.entries()) {
+    assert.match(aviso, new RegExp(`intento ${indice + 1}`), "el aviso numera el intento");
+    assert.match(aviso, /regla 6/, "el aviso dice la regla que se rompió");
+    assert.match(aviso, /titular/, "el aviso dice el campo que se rompió");
+    assert.match(
+      aviso,
+      new RegExp(`crudo de ${[...rota].length} caracteres`),
+      "el aviso da el largo del texto crudo",
+    );
+    assert.equal(aviso.includes("parrafos"), false, "el aviso no vuelca el texto crudo");
+    assert.equal(aviso.includes("tostado en la Sierra"), false, "el aviso no vuelca el titular");
+  }
+});
+
+test("un intento sin respuesta deja aviso de transporte y el texto crudo a cero caracteres", async () => {
+  const { transporte } = transporteFalso([""]);
+  const avisos = await conAvisos(async () => {
+    await crearDirector(transporte).pensar(entradaCafeteria());
+  });
+
+  assert.equal(avisos.length, 2, "los dos intentos dejan su línea");
+  assert.match(avisos[0] ?? "", /intento 1/);
+  assert.match(avisos[0] ?? "", /transporte/);
+  assert.match(avisos[0] ?? "", /crudo de 0 caracteres/);
+  assert.equal(/regla/.test(avisos[0] ?? ""), false, "sin validación no hay regla que citar");
 });
 
 test("sin fotos el material lo dice en vez de inventar una portada", () => {

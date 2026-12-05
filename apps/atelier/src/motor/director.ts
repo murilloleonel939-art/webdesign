@@ -20,7 +20,7 @@ import {
   esCiudadGenerica,
   oficioDeFrase,
 } from "./sectores.ts";
-import { terminosProhibidos, validarSalida } from "./validacion.ts";
+import { primerIncumplimiento, terminosProhibidos, validarSalida } from "./validacion.ts";
 import type { ContextoValidacion, Incumplimiento } from "./validacion.ts";
 import type {
   Asignacion,
@@ -35,17 +35,15 @@ import type {
 } from "./tipos.ts";
 
 /**
- * Tope de salida. El JSON del contrato son ~450 tokens y, con el razonamiento
- * desactivado (`sinRazonamiento`), la respuesta entera cabe de sobra: medido
- * contra el gateway real, 534–608 tokens de salida por llamada.
- *
- * POR QUÉ YA NO SON 6.000: con razonamiento el proveedor gastaba 4.093 tokens
- * (31 s); pidiendo `thinking: disabled` el mismo material gasta ~600 en 6 s. El
- * tope de 6.000 solo hacía falta para el razonamiento, así que ahora es 2.000:
- * sigue cubriendo el JSON completo con margen y deja de reservar espacio para
- * tokens que ya no se escriben.
+ * Tope de salida. El JSON del contrato clásico son ~450 tokens, pero el esquema
+ * de la oferta pide de golpe tres títulos, de tres a seis entregables, la cifra
+ * con su condición y hasta cuatro pares de pregunta y respuesta: bastante más
+ * texto que antes. Con 2.000 el corte por longitud (`finishReason=length`) podía
+ * matar una respuesta que iba bien y la página caía al motor sin decir por qué.
+ * 6.000 deja ese esquema entero dentro con margen; el razonamiento sigue
+ * apagado (`sinRazonamiento`) y no vuelve a gastar tokens en pensar.
  */
-const MAX_SALIDA = 2000;
+const MAX_SALIDA = 6000;
 
 /** Sin respuesta en treinta y cinco segundos, la página se queda con el motor.
  *  Medido con razonamiento: 23–26 s por llamada; a 20 s se tiraba entera y el
@@ -387,6 +385,27 @@ function correccion(incumplimientos: Incumplimiento[]): string {
 }
 
 /**
+ * La línea de un intento fallido, en `console.warn`: una por intento y nada más.
+ *
+ * Sin esto el Director cae al motor en silencio y no hay manera de saber si
+ * falló el transporte, si la respuesta llegó vacía o si rompió una regla
+ * concreta. Se apunta el intento, el motivo —con la regla y el campo cuando es
+ * de validación— y el largo del texto crudo: el largo basta para distinguir una
+ * respuesta cortada de una que nunca llegó. El texto no se vuelca.
+ */
+function avisarIntento(intento: number, crudo: string, fallo: Incumplimiento | null): void {
+  const detalle =
+    crudo.trim() === ""
+      ? "transporte: no devolvió texto (vacío, error o tiempo agotado)"
+      : fallo === null
+        ? "validación: la salida no pasó las reglas"
+        : `regla ${fallo.regla} (${fallo.campo}): ${fallo.motivo}`;
+  console.warn(
+    `[director] intento ${intento} fallido · ${detalle} · crudo de ${[...crudo].length} caracteres`,
+  );
+}
+
+/**
  * Ejecuta lo que el modelo decidió sobre el plan que el motor ya sabe hacer:
  * colores, titular, entradilla, párrafos, secciones, gesto, retícula y las tres fotos.
  */
@@ -464,12 +483,15 @@ export function crearDirector(
         asignacion === undefined ? plan : imponerAsignacion(plan, asignacion);
 
       let llamadas = 0;
-      const consultar = async (usuario: string): Promise<unknown> => {
+      /** Una llamada al transporte: se guarda el texto crudo para poder medirlo. */
+      const consultar = async (usuario: string): Promise<{ crudo: string; salida: unknown }> => {
         llamadas += 1;
-        return extraerJson(await pedir(transporte, usuario, timeoutMs));
+        const crudo = await pedir(transporte, usuario, timeoutMs);
+        return { crudo, salida: extraerJson(crudo) };
       };
 
-      const primera = validarSalida(await consultar(material), contexto);
+      const primeraCruda = await consultar(material);
+      const primera = validarSalida(primeraCruda.salida, contexto);
       if (primera.salida !== null) {
         return {
           plan: cerrar(aplicarSalida(base, primera.salida)),
@@ -479,11 +501,10 @@ export function crearDirector(
           llamadas,
         };
       }
+      avisarIntento(1, primeraCruda.crudo, primerIncumplimiento(primera.incumplimientos));
 
-      const segunda = validarSalida(
-        await consultar(material + correccion(primera.incumplimientos)),
-        contexto,
-      );
+      const segundaCruda = await consultar(material + correccion(primera.incumplimientos));
+      const segunda = validarSalida(segundaCruda.salida, contexto);
       if (segunda.salida !== null) {
         return {
           plan: cerrar(aplicarSalida(base, segunda.salida)),
@@ -493,6 +514,7 @@ export function crearDirector(
           llamadas,
         };
       }
+      avisarIntento(2, segundaCruda.crudo, primerIncumplimiento(segunda.incumplimientos));
 
       return {
         plan: cerrar(base),
