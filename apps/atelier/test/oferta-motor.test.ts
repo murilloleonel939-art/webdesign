@@ -7,6 +7,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import {
+  ASIGNACIONES,
+  ORDEN_OFERTA,
+  TITULOS_OFERTA,
+  anguloDeHueco,
   construirMaterial,
   crearDirector,
   crearPlan,
@@ -20,6 +24,7 @@ import type {
   EntradaNegocio,
   OfertaPlan,
   SalidaDirector,
+  SeccionId,
   TransporteDirector,
 } from "../src/motor/index.ts";
 
@@ -167,7 +172,7 @@ test("cada frase de incluye mide entre 20 y 90 caracteres, y la que se pasa se r
   const larga = fallosDeOferta(conBloque({ incluye: [frase, ...bloque().incluye.slice(1)] }));
   assert.ok(larga.some((fallo) => fallo.campo === "oferta.incluye.0"), "más de un 15 % por encima del tope cae");
 
-  const justa = "Una landing de una página con dos revisiones y una tercera de regalo, para que sobre sitio de sobra";
+  const justa = "Una landing de una página, con dos revisiones y una tercera de regalo. Y sobra sitio de sobra.";
   assert.ok(justa.length > 90 && justa.length <= 103, `la frase tolerada mide ${justa.length}`);
   const resultado = validarSalida(
     salida({ oferta: conBloque({ incluye: [justa, ...bloque().incluye.slice(1)] }) }),
@@ -175,7 +180,21 @@ test("cada frase de incluye mide entre 20 y 90 caracteres, y la que se pasa se r
   );
   assert.deepEqual(resultado.incumplimientos, []);
   const recortada = resultado.salida?.oferta?.incluye[0] ?? "";
+  assert.equal(
+    recortada,
+    "Una landing de una página, con dos revisiones y una tercera de regalo.",
+    "el recorte deja la frase cerrada y no una cola suelta",
+  );
   assert.ok(recortada.length <= 90, `la frase recortada mide ${recortada.length}`);
+
+  const sinCierre = "Una landing de una página con dos revisiones y una tercera de regalo, para que sobre sitio de más";
+  assert.ok(sinCierre.length > 90 && sinCierre.length <= 103, `la frase sin cierre mide ${sinCierre.length}`);
+  assert.ok(
+    fallosDeOferta(conBloque({ incluye: [sinCierre, ...bloque().incluye.slice(1)] })).some(
+      (fallo) => fallo.campo === "oferta.incluye.0",
+    ),
+    "sin un punto donde cortar la frase se rechaza en vez de quedar a mitad",
+  );
 });
 
 test("la cifra mide entre 2 y 24 caracteres y lleva su moneda", () => {
@@ -184,6 +203,38 @@ test("la cifra mide entre 2 y 24 caracteres y lleva su moneda", () => {
   ));
   assert.ok(fallosDeOferta(conBloque({ cifra: "2.400.000" })).some((fallo) => fallo.campo === "oferta.cifra"));
   assert.equal(fallosDeOferta(conBloque({ cifra: "USD 640" })).length, 0);
+});
+
+test("una sola moneda: «$1.200.000 COP» dice dos y se rechaza", () => {
+  const doble = fallosDeOferta(conBloque({ cifra: "desde $1.200.000 COP" }));
+  assert.ok(
+    doble.some((fallo) => fallo.campo === "oferta.cifra" && /dos monedas/.test(fallo.motivo)),
+    "el símbolo y el código en la misma cifra no pasan",
+  );
+  for (const una of ["$1.200.000", "1.200.000 COP", "€1.200", "USD 640", "1.200.000 pesos"]) {
+    assert.equal(fallosDeOferta(conBloque({ cifra: una })).length, 0, `«${una}» lleva una sola moneda`);
+  }
+  for (const dos of ["€1.200 COP", "USD 640 COP", "$1.200 USD"]) {
+    assert.ok(
+      fallosDeOferta(conBloque({ cifra: dos })).some((fallo) => fallo.campo === "oferta.cifra"),
+      `«${dos}» lleva dos monedas`,
+    );
+  }
+});
+
+test("el recorte no parte una cifra por el punto de los miles", () => {
+  const condicion =
+    "El precio cubre el diseño y los textos de la página, y la publicación en tu dominio. Las fotos las pones tú. Desde $1.200.000 el paquete sale con revisión.";
+  assert.ok(condicion.length > 140 && condicion.length <= 161, `la condición mide ${condicion.length}`);
+  const resultado = validarSalida(salida({ oferta: conBloque({ condicion }) }), contexto());
+  assert.deepEqual(resultado.incumplimientos, []);
+  const recortada = resultado.salida?.oferta?.condicion ?? "";
+  assert.equal(
+    recortada,
+    "El precio cubre el diseño y los textos de la página, y la publicación en tu dominio. Las fotos las pones tú.",
+    "el corte va al último punto de frase, no al de los miles",
+  );
+  assert.equal(recortada.includes("$"), false, "la cifra no se queda a medias");
 });
 
 test("la condición mide entre 20 y 140 caracteres", () => {
@@ -269,11 +320,49 @@ test("una frase repetida no vale, aunque cambie de mayúsculas o de tildes", () 
   );
 });
 
-test("los títulos del bloque no van vacíos", () => {
-  assert.ok(fallosDeOferta(conBloque({ tituloIncluye: "  " })).some((fallo) => fallo.campo === "oferta.tituloIncluye"));
-  assert.ok(
-    fallosDeOferta(conBloque({ tituloObjeciones: "" })).some((fallo) => fallo.campo === "oferta.tituloObjeciones"),
+test("un título que falta no tumba el hueco: se toma el del respaldo del motor", () => {
+  const resultado = validarSalida(salida({ oferta: conBloque({ tituloObjeciones: "" }) }), contexto());
+  assert.deepEqual(resultado.incumplimientos, [], "un rótulo vacío no es motivo de rechazo");
+  assert.equal(resultado.salida?.oferta?.tituloObjeciones, TITULOS_OFERTA.tituloObjeciones);
+
+  const plano = validarSalida(
+    salida({
+      oferta: {
+        incluye: bloque().incluye,
+        cifra: bloque().cifra,
+        condicion: bloque().condicion,
+        objeciones: bloque().objeciones,
+      } as unknown as OfertaPlan,
+    }),
+    contexto(),
   );
+  assert.deepEqual(plano.incumplimientos, [], "sin los tres títulos el bloque sigue en pie");
+  assert.deepEqual(
+    [plano.salida?.oferta?.tituloIncluye, plano.salida?.oferta?.rotuloPrecio, plano.salida?.oferta?.tituloObjeciones],
+    [TITULOS_OFERTA.tituloIncluye, TITULOS_OFERTA.rotuloPrecio, TITULOS_OFERTA.tituloObjeciones],
+  );
+});
+
+test("la página de una oferta sin tituloObjeciones se publica: el hueco no cae al motor", async () => {
+  const sinTitulo = conBloque({ tituloObjeciones: undefined as unknown as string });
+  const { transporte, llamadas } = transporteFalso([JSON.stringify(salida({ oferta: sinTitulo }))]);
+  const resultado = await crearDirector(transporte).pensar(ofertaEntrada());
+
+  assert.equal(llamadas.length, 1, "el título ausente no pide reintento");
+  assert.equal(resultado.origen, "director");
+  assert.equal(resultado.plan.oferta?.tituloObjeciones, crearPlan(ofertaEntrada()).oferta?.tituloObjeciones);
+  assert.equal(resultado.plan.oferta?.tituloObjeciones, "Lo que se pregunta antes");
+});
+
+test("sin incluye, cifra u objeciones, el bloque sí cae", () => {
+  for (const campo of ["incluye", "cifra", "objeciones"] as const) {
+    const roto = { ...bloque() } as Record<string, unknown>;
+    delete roto[campo];
+    assert.ok(
+      fallosDeOferta(roto as unknown as OfertaPlan).some((fallo) => fallo.campo === `oferta.${campo}`),
+      `falta «${campo}» y el bloque no cae`,
+    );
+  }
 });
 
 test("el material pide el bloque solo cuando la página es una oferta", () => {
@@ -379,4 +468,53 @@ test("el bloque oferta se publica: ningún texto suyo se queda sin tope", () => 
   const conModelo = { ...plan, oferta: { ...bloque(), condicion: `${bloque().condicion} ${"y".repeat(200)}` } };
   const fallo = textoNoPublicable(JSON.parse(JSON.stringify(conModelo)));
   assert.equal(fallo?.ruta, "oferta.condicion");
+});
+
+test("en una oferta los tres huecos hablan del precio, del plazo y de la prueba", () => {
+  const angulos = ASIGNACIONES.map((asignacion) => anguloDeHueco(asignacion, "oferta"));
+  assert.deepEqual(
+    angulos,
+    [
+      "el precio cerrado y lo que entra en él",
+      "el plazo y lo que no se cobra después",
+      "la prueba y el miedo a que quede mal",
+    ],
+    "los ángulos de la oferta son los del encargo, no los de un negocio con puerta",
+  );
+  for (const asignacion of ASIGNACIONES) {
+    assert.equal(anguloDeHueco(asignacion, "local"), asignacion.angulo, "la página local no cambia de ángulo");
+  }
+
+  const materiales = ASIGNACIONES.map((asignacion) => construirMaterial(ofertaEntrada(), asignacion));
+  assert.equal(new Set(materiales).size, 3, "los tres materiales salen iguales: el ángulo no viaja");
+  for (const [indice, material] of materiales.entries()) {
+    const propio = angulos[indice] ?? "";
+    assert.ok(material.includes(`«${propio}»`), `el material del hueco ${indice + 1} no dice su ángulo de oferta`);
+    assert.equal(/pan de la esquina|espacio de trabajo/.test(material), false, "el material de oferta no trae el ángulo de la puerta");
+    assert.equal(
+      material.includes("PROHIBIDO EN EL TITULAR"),
+      false,
+      "en una oferta no se veta nada del titular: la regla 15 no se juzga ahí",
+    );
+  }
+});
+
+test("el material de una oferta prohíbe escribir del proceso interno y del código", () => {
+  const material = construirMaterial(ofertaEntrada());
+  assert.match(material, /proceso interno del estudio/);
+  assert.match(material, /c[óo]digo/);
+});
+
+test("en una oferta la regla 15 no se aplica: el titular puede nombrar el oficio", async () => {
+  const titular = "Una página que vende páginas web sin prometer de más";
+  const hueco = ASIGNACIONES[1];
+  assert.ok(hueco !== undefined);
+  assert.equal(hueco.prohibe.oficio, true, "el hueco dos prohíbe el oficio en una página local");
+
+  const { transporte, llamadas } = transporteFalso([JSON.stringify(salida({ titular }))]);
+  const resultado = await crearDirector(transporte).pensar(ofertaEntrada(), hueco);
+
+  assert.equal(llamadas.length, 1, "no hay reintento: la regla 15 no rechaza en una oferta");
+  assert.equal(resultado.origen, "director");
+  assert.equal(resultado.plan.copy.titular, titular);
 });

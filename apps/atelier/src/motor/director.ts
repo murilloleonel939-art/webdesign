@@ -12,7 +12,7 @@ import {
   tieneBanco,
 } from "./fotos.ts";
 import { IDENTIDAD } from "./identidad.ts";
-import { anclaDe, anatomiaDe, crearPlan, imponerAsignacion } from "./plan.ts";
+import { anguloDeHueco, anclaDe, anatomiaDe, crearPlan, imponerAsignacion } from "./plan.ts";
 import {
   ciudadDe,
   detectarArquetipo,
@@ -213,6 +213,9 @@ export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignaci
     lineas.push(
       "Prohibidas las frases que valdrían para cualquier negocio: si cambias el oficio y la frase sigue encajando, no sirve y la página se queda con la del motor.",
     );
+    lineas.push(
+      "No escribas del proceso interno del estudio ni del código de la página: el cliente compra el resultado, no cómo lo montas.",
+    );
     lineas.push("`incluye`: 3–6 frases de 20–90 caracteres, cada una un entregable o una condición real de este encargo.");
     lineas.push("`cifra`: 2–24 caracteres con su moneda. `condicion`: 20–140, qué entra y qué no en ese precio.");
     lineas.push(
@@ -238,8 +241,9 @@ export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignaci
   // final a propósito, que es lo último que se lee antes de contestar.
   if (asignacion !== undefined) {
     // El ángulo es lo único que separa a las tres propuestas: salen en paralelo y
-    // no se ven entre sí. Sin esto, los tres huecos escriben el mismo dato.
-    const angulo = asignacion.angulo.trim();
+    // no se ven entre sí. Sin esto, los tres huecos escriben el mismo dato. En una
+    // oferta el ángulo es el suyo: el de la puerta pide «el pan de la esquina».
+    const angulo = anguloDeHueco(asignacion, oferta ? "oferta" : "local").trim();
     if (angulo !== "") {
       lineas.push("");
       lineas.push(`ÁNGULO DE ESTE HUECO: «${angulo}»`);
@@ -253,7 +257,12 @@ export function construirMaterial(entrada: EntradaNegocio, asignacion?: Asignaci
     // El ángulo es un tema y un tema compartido no separa nada: medido en producción,
     // dos huecos titulaban lo mismo con las comas cambiadas. Esto es la prohibición
     // explícita del material que este hueco no puede nombrar en su titular.
-    const vetos = lineasDeProhibicion(asignacion.prohibe, oficio, ciudad);
+    //
+    // En una oferta no se veta nada: lo que la prohibición protege es que los tres
+    // huecos no cuenten el mismo dato de un negocio con puerta, y ahí el titular ni
+    // siquiera se reescribe por ángulo. Vetar solo rechazaría («no nombres el oficio»
+    // en una página que vende páginas web deja el titular sin qué decir).
+    const vetos = oferta ? [] : lineasDeProhibicion(asignacion.prohibe, oficio, ciudad);
     if (vetos.length > 0) {
       lineas.push("");
       lineas.push(...vetos);
@@ -458,9 +467,11 @@ export function crearDirector(
         // monta: en un negocio con puerta no hay precio ni objeciones que mirar.
         arquetipo: base.arquetipo,
         // La regla 15 se juzga con los términos del hueco resueltos desde la
-        // entrada: el oficio y la ciudad que se pintan en esta página.
+        // entrada: el oficio y la ciudad que se pintan en esta página. En una
+        // oferta no se juzga: el motor no reescribe el titular por ángulo ahí, así
+        // que prohibir no separa nada y solo rechaza titulares válidos.
         prohibido:
-          asignacion === undefined
+          asignacion === undefined || base.arquetipo === "oferta"
             ? []
             : terminosProhibidos(asignacion.prohibe, base.oficio, base.datos.ciudad),
         // El nombre propio queda exento: la regla 15 mira lo que el titular dice

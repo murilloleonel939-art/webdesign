@@ -158,15 +158,12 @@ test("regla 6: un titular de 23 caracteres se rechaza", () => {
   assert.deepEqual(reglas(salida), [6]);
 });
 
-// 6. Titular. Hasta un 15 % por encima del tope se recorta; de ahí para arriba, cae.
-test("regla 6: un titular de 69 caracteres se recorta al tope y no cae, y uno de 90 se rechaza", () => {
+// 6. Titular. El recorte solo corta en un cierre de frase y un titular no termina en
+// punto, así que el que se pasa se reescribe: nunca se pinta medio titular.
+test("regla 6: un titular de 69 caracteres se rechaza en vez de pintarse a mitad de frase", () => {
   const largo = "Café ".repeat(20).slice(0, 69);
   assert.equal(largo.length, 69);
-  const resultado = validarSalida(salidaValida({ titular: largo }), contextoCafeteria());
-  assert.deepEqual(resultado.incumplimientos, [], "69 con tope 68 entra en la tolerancia");
-  const titular = resultado.salida?.titular ?? "";
-  assert.ok(titular.length <= 68, `el titular recortado mide ${titular.length}`);
-  assert.equal(titular.endsWith("Café"), true, "el recorte parte por el último espacio, no a mitad de palabra");
+  assert.deepEqual(reglas(salidaValida({ titular: largo })), [6], "sin cierre donde cortar, el titular cae");
 
   const excesivo = "Café ".repeat(20).slice(0, 90);
   assert.equal(excesivo.length, 90);
@@ -181,7 +178,7 @@ test("regla 6: «soluciones integrales» en el titular se rechaza", () => {
   assert.deepEqual(reglas(salidaValida({ titular: "Nuestras soluciones integrales para tu negocio" })), [6]);
 });
 
-// 7. Entradilla. La de 39 sigue corta; la de 161 también cae, la de 150 se recorta.
+// 7. Entradilla. La de 39 sigue corta; la de 161 se recorta en su último punto.
 test("regla 7: una entradilla de 39 y de 170 caracteres se rechazan", () => {
   const corta = "Abrimos a las seis y media. Tostamos los martes".slice(0, 39);
   assert.equal(corta.length, 39);
@@ -191,14 +188,26 @@ test("regla 7: una entradilla de 39 y de 170 caracteres se rechazan", () => {
   assert.deepEqual(reglas(salidaValida({ entradilla: larga })), [7]);
 });
 
-test("regla 7: una entradilla de 150 se recorta al tope y la salida sigue en pie", () => {
-  const entradilla = "Se muele al pedirlo ".repeat(9).slice(0, 150).trimEnd();
-  assert.ok(entradilla.length <= 150 && entradilla.length > 140);
+test("regla 7: una entradilla larga se recorta en el último punto, no a mitad de frase", () => {
+  const entradilla =
+    "Abrimos a las seis y media y tostamos los martes. El café se muele cuando lo pides y la barra es de mármol con el molino a la vista. Y la mesa es tuya sin prisa.";
+  assert.equal(entradilla.length, 161);
   const resultado = validarSalida(salidaValida({ entradilla }), contextoCafeteria());
   assert.deepEqual(resultado.incumplimientos, []);
   const recortada = resultado.salida?.entradilla ?? "";
-  assert.ok(recortada.length <= 140, `la entradilla recortada mide ${recortada.length}`);
-  assert.equal(recortada.endsWith("pedirlo"), true, "el recorte no parte la última palabra");
+  assert.deepEqual(
+    recortada,
+    "Abrimos a las seis y media y tostamos los martes. El café se muele cuando lo pides y la barra es de mármol con el molino a la vista.",
+    "el recorte deja las frases que caben, no un fragmento",
+  );
+  assert.equal(recortada.endsWith("."), true, "el recorte cierra la frase");
+});
+
+test("regla 7: sin un punto donde cortar, la entradilla larga se rechaza en vez de quedar a mitad", () => {
+  const entradilla =
+    "Se muele al pedirlo y la barra es de marmol con el molino a la vista para que cualquiera lo vea desde la puerta y no haya duda de nada nunca jamas";
+  assert.equal(entradilla.length, 146);
+  assert.deepEqual(reglas(salidaValida({ entradilla })), [7], "no hay fragmento terminado en palabra");
 });
 
 // 8. Párrafos.

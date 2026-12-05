@@ -130,6 +130,18 @@ export function redactarCopy(sector: SectorId, datos: DatosNegocio): CopyNegocio
 }
 
 /**
+ * Los títulos del bloque `oferta` tal como los escribe el motor. Son los mismos
+ * que pinta `redactarCopyOferta` y los que usa `ofertaDeRespaldo`, así que un
+ * bloque al que le falte un rótulo —o lo mande ilegible— se queda con estos y
+ * el hueco sigue: el título no es la oferta.
+ */
+export const TITULOS_OFERTA = {
+  tituloIncluye: "Qué incluye",
+  rotuloPrecio: "Precio",
+  tituloObjeciones: "Lo que se pregunta antes",
+} as const;
+
+/**
  * El copy del arquetipo `oferta`: una página que vende algo que no está en una
  * vitrina. No habla de barra, de local ni de horario porque esas secciones no
  * existen en su anatomía; habla de qué incluye, qué cuesta y qué se pregunta uno
@@ -154,16 +166,16 @@ export function redactarCopyOferta(datos: DatosNegocio): CopyNegocio {
     // Una oferta no tiene barra ni horario, pero el lienzo lee los títulos de
     // sección en estos campos: aquí llevan el precio y las objeciones, que es lo
     // que ocupa su sitio en la anatomía.
-    cartaTitulo: "Precio",
+    cartaTitulo: TITULOS_OFERTA.rotuloPrecio,
     cartaNota:
       "Precio cerrado antes de empezar: lo que no está en la lista no se cobra después.",
-    localTitulo: "Qué incluye",
+    localTitulo: TITULOS_OFERTA.tituloIncluye,
     localParrafos: [
       "Qué entra en el precio y qué no, con la lista cerrada antes de firmar.",
       "Cómo se trabaja, en qué orden y cuánto tarda cada parte.",
       "Qué necesitas de tu lado para que esto arranque.",
     ],
-    horarioTitulo: "Lo que se pregunta antes",
+    horarioTitulo: TITULOS_OFERTA.tituloObjeciones,
     horarioNota: "Se pregunta sin compromiso y la respuesta no se cobra.",
     testimonioTitulo: "Resultados",
     cierre: {

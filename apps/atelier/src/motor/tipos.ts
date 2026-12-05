@@ -282,6 +282,12 @@ export type Asignacion = {
    */
   angulo: string;
   /**
+   * El mismo enfoque cuando la página es una oferta. Una oferta no tiene oficio
+   * ni puerta que contar —ese ángulo pide «el pan de la esquina» y «espacio de
+   * trabajo»—, así que habla del precio, del plazo y de la prueba.
+   */
+  anguloOferta?: string;
+  /**
    * El material que este hueco no puede nombrar. Es obligatorio declararlo —aunque
    * no prohíba nada— para que ningún hueco salga sin decidir de qué no habla.
    */

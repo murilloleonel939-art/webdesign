@@ -339,6 +339,7 @@ export const ASIGNACIONES: Asignacion[] = [
     gesto: "tipografica",
     etiqueta: "Tostado, solo tipos",
     angulo: "el oficio y el origen",
+    anguloOferta: "el precio cerrado y lo que entra en él",
     // Escribe del oficio: la ciudad y la hora las dicen los otros dos huecos.
     prohibe: { ciudad: true, horario: true },
   },
@@ -347,6 +348,7 @@ export const ASIGNACIONES: Asignacion[] = [
     gesto: "partida",
     etiqueta: "Acero, portada partida",
     angulo: "el lugar y la gente",
+    anguloOferta: "el plazo y lo que no se cobra después",
     // Escribe del lugar: el oficio lo dicen los otros dos huecos.
     prohibe: { oficio: true },
   },
@@ -355,10 +357,23 @@ export const ASIGNACIONES: Asignacion[] = [
     gesto: "foto-completa",
     etiqueta: "Sala, foto a sangre",
     angulo: "el ritual y la hora",
+    anguloOferta: "la prueba y el miedo a que quede mal",
     // Escribe del ritual y la hora: ni el oficio ni la ciudad.
     prohibe: { oficio: true, ciudad: true },
   },
 ];
+
+/**
+ * El ángulo que se le manda al hueco según lo que sea la página. Los tres ángulos
+ * de `ASIGNACIONES` están escritos para un negocio con puerta —oficio, lugar,
+ * ritual— y en una oferta producían «como el pan de la esquina» y «espacio de
+ * trabajo»: material de otro negocio. En una oferta el hueco habla del precio, del
+ * plazo o de la prueba, que es lo que se pregunta quien va a pagar.
+ */
+export function anguloDeHueco(asignacion: Asignacion, arquetipo: Arquetipo): string {
+  if (arquetipo === "oferta" && asignacion.anguloOferta !== undefined) return asignacion.anguloOferta;
+  return asignacion.angulo;
+}
 
 /**
  * El gesto que se puede pintar de verdad. `foto-completa` sin foto de portada

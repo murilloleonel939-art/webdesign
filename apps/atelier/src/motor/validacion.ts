@@ -1,6 +1,7 @@
 // Validación de la salida del Director: las reglas 1–14 de docs/DIRECTOR.md.
 // Funciones puras, sin DOM y sin red. El contraste WCAG y el matiz HSL se calculan a mano:
 // una página ilegible o morada no es una decisión, es un error que el motor no ejecuta.
+import { TITULOS_OFERTA } from "./copy.ts";
 import { DIRECCIONES, direccionPara } from "./direcciones.ts";
 import { archivoDe, candidatasPorUso, tieneBanco } from "./fotos.ts";
 import { TODAS_LAS_SECCIONES } from "./plan.ts";
@@ -58,11 +59,35 @@ const PROHIBIDAS_DEFENSA: string[] = [...PROHIBIDAS, "profesional"];
 const MARCADORES: string[] = ["lorem", "tu texto", "texto aqui", "xxx", "{{", "["];
 
 /**
- * La moneda de la cifra (regla 16): un número suelto no dice cuánto cuesta.
- * Vale el símbolo, el código ISO o la palabra, que es como se escribe en un
- * presupuesto de verdad.
+ * Las monedas que se reconocen en la cifra (regla 16): el símbolo, el código ISO
+ * o la palabra, que es como se escribe en un presupuesto de verdad.
  */
-const MONEDA = /[$€£¥]|\b(COP|USD|EUR|MXN|ARS|CLP|PEN|BRL)\b|\b(pesos?|d[óo]lares?|euros?)\b/i;
+const MONEDAS: [string, RegExp][] = [
+  ["$", /\$/],
+  ["€", /€/],
+  ["£", /£/],
+  ["¥", /¥/],
+  ["COP", /\bCOP\b/i],
+  ["USD", /\bUSD\b/i],
+  ["EUR", /\bEUR\b/i],
+  ["MXN", /\bMXN\b/i],
+  ["ARS", /\bARS\b/i],
+  ["CLP", /\bCLP\b/i],
+  ["PEN", /\bPEN\b/i],
+  ["BRL", /\bBRL\b/i],
+  ["pesos", /\bpesos?\b/i],
+  ["dólares", /\bd[óo]lares?\b/i],
+  ["euros", /\beuros?\b/i],
+];
+
+/**
+ * Las unidades de moneda que lleva un texto. Una cifra escrita con dos —«$1.200.000
+ * COP», que es lo que salió en producción— dice dos precios para el mismo número:
+ * la regla 16 pide una sola, o el símbolo o la cantidad con su código.
+ */
+function monedasDe(texto: string): string[] {
+  return MONEDAS.filter(([, patron]) => patron.test(texto)).map(([nombre]) => nombre);
+}
 
 /** Topes de los dos títulos del bloque `oferta`: los de un título de sección. */
 const TOPE_TITULO_OFERTA = 80;
@@ -299,30 +324,58 @@ function largo(texto: string): number {
   return [...texto].length;
 }
 
+/** Signos que cierran una frase: el recorte deja el texto terminado en uno de ellos. */
+const CIERRES = [".", "!", "?"] as const;
+
 /**
- * Recorta al tope cortando por el último espacio: nunca a mitad de palabra. Sin
- * espacio donde cortar el texto se queda entero —partir una palabra no es pintar
- * menos, es pintar mal— y quien llama decide si eso sigue sirviendo.
+ * Recorta al tope cortando en el último cierre de frase —`.`, `!` o `?`— que
+ * quede por encima del mínimo y dentro del tope. Nunca a mitad de frase: medido
+ * en producción, el corte por el último espacio dejaba el texto colgando («…sin
+ * promesas que no se puedan», «…una página que no»), que es peor que no pintarlo.
+ *
+ * Un punto seguido de dígito no cierra frase: es el separador de miles de la
+ * cifra («$1.200.000»), y cortar ahí diría otro precio. Sin un cierre donde
+ * cortar devuelve null: el texto no sirve y el modelo lo reescribe.
  */
-function recortarAlTope(texto: string, tope: number): string {
+function recortarAlTope(texto: string, minimo: number, tope: number): string | null {
   const letras = [...texto];
   if (letras.length <= tope) return texto;
-  const corte = letras.lastIndexOf(" ", tope);
-  return corte > 0 ? letras.slice(0, corte).join("").trimEnd() : texto;
+  const corte = cierreAntesDe(letras, tope);
+  if (corte < 0) return null;
+  const recortado = letras.slice(0, corte + 1).join("");
+  return largo(recortado) >= minimo ? recortado : null;
+}
+
+/** La posición del último cierre de frase que cabe en el tope, o -1 si no hay. */
+function cierreAntesDe(letras: string[], tope: number): number {
+  let corte = -1;
+  for (const signo of CIERRES) {
+    for (
+      let indice = letras.lastIndexOf(signo, tope - 1);
+      indice > corte;
+      indice = letras.lastIndexOf(signo, indice - 1)
+    ) {
+      const siguiente = letras[indice + 1];
+      if (siguiente !== undefined && /[0-9]/.test(siguiente)) continue;
+      corte = indice;
+      break;
+    }
+  }
+  return corte;
 }
 
 /**
  * Un texto que sirve dentro de su rango: por debajo del mínimo, null; dentro del
- * rango, tal cual; hasta un 15 % por encima del tope, recortado al tope.
+ * rango, tal cual; hasta un 15 % por encima del tope, recortado en el último
+ * cierre de frase. Sin cierre donde cortar no se recorta a mitad de palabra: el
+ * texto se rechaza entero y el reintento lo reescribe más corto.
  */
 function acotar(texto: string, minimo: number, tope: number): string | null {
   const cuantos = largo(texto);
   if (cuantos < minimo) return null;
   if (cuantos <= tope) return texto;
   if (cuantos > Math.floor(tope * (1 + TOLERANCIA_TOPE))) return null;
-  const recortado = recortarAlTope(texto, tope);
-  // Sin espacio donde cortar el recorte no llega al tope: el texto no sirve.
-  return largo(recortado) <= tope ? recortado : null;
+  return recortarAlTope(texto, minimo, tope);
 }
 
 /**
@@ -722,38 +775,75 @@ function validarOferta(
     problemas.push({ campo, motivo });
   };
 
-  /** Un texto del bloque: no vacío, dentro de su rango, sin relleno ni folleto. */
-  const revisar = (campo: string, valor: unknown, minimo: number, tope: number): string | null => {
-    if (typeof valor !== "string" || valor.trim() === "") {
-      falta(campo, `falta «${campo}»`);
-      return null;
-    }
+  /**
+   * Lo que tiene un texto del bloque si sirve: su valor limpio y acotado, o el
+   * motivo por el que no. No anota nada: quien llama decide si eso tumba el
+   * bloque o si solo pide el respaldo del motor.
+   */
+  const medir = (
+    campo: string,
+    valor: unknown,
+    minimo: number,
+    tope: number,
+  ): { valor: string } | { motivo: string } => {
+    if (typeof valor !== "string" || valor.trim() === "") return { motivo: `falta «${campo}»` };
     const limpio = valor.trim();
     const acotado = acotar(limpio, minimo, tope);
     if (acotado === null) {
-      falta(campo, `«${campo}» mide ${largo(limpio)} caracteres: hacen falta ${minimo}–${tope}`);
-      return null;
+      return { motivo: `«${campo}» mide ${largo(limpio)} caracteres: hacen falta ${minimo}–${tope}` };
     }
     const prohibida = contieneProhibida(acotado, PROHIBIDAS);
     if (prohibida !== null) {
-      falta(campo, `«${campo}» lleva «${prohibida}», que la regla 6 no admite`);
-      return null;
+      return { motivo: `«${campo}» lleva «${prohibida}», que la regla 6 no admite` };
     }
     const marca = contieneMarcador(acotado);
-    if (marca !== null) {
-      falta(campo, `«${campo}» lleva el marcador de relleno «${marca}»`);
-      return null;
-    }
-    return acotado;
+    if (marca !== null) return { motivo: `«${campo}» lleva el marcador de relleno «${marca}»` };
+    return { valor: acotado };
   };
 
-  const tituloIncluye = revisar("oferta.tituloIncluye", crudo.tituloIncluye, 2, TOPE_TITULO_OFERTA);
-  const tituloObjeciones = revisar("oferta.tituloObjeciones", crudo.tituloObjeciones, 2, TOPE_TITULO_OFERTA);
-  const rotuloPrecio = revisar("oferta.rotuloPrecio", crudo.rotuloPrecio, 2, TOPE_ROTULO);
+  /** Un texto obligatorio del bloque: sin él, el bloque no sirve y se pide otro. */
+  const revisar = (campo: string, valor: unknown, minimo: number, tope: number): string | null => {
+    const medido = medir(campo, valor, minimo, tope);
+    if ("valor" in medido) return medido.valor;
+    falta(campo, medido.motivo);
+    return null;
+  };
+
+  /**
+   * Un título del bloque. Si no llega —o llega de una forma que no se pinta— se
+   * toma el del respaldo del motor y el hueco sigue: medido en producción, un
+   * `falta oferta.tituloObjeciones` tumbaba el hueco entero por un rótulo.
+   */
+  const titulo = (campo: string, valor: unknown, tope: number, respaldo: string): string => {
+    const medido = medir(campo, valor, 2, tope);
+    return "valor" in medido ? medido.valor : respaldo;
+  };
+
+  const tituloIncluye = titulo(
+    "oferta.tituloIncluye",
+    crudo.tituloIncluye,
+    TOPE_TITULO_OFERTA,
+    TITULOS_OFERTA.tituloIncluye,
+  );
+  const tituloObjeciones = titulo(
+    "oferta.tituloObjeciones",
+    crudo.tituloObjeciones,
+    TOPE_TITULO_OFERTA,
+    TITULOS_OFERTA.tituloObjeciones,
+  );
+  const rotuloPrecio = titulo("oferta.rotuloPrecio", crudo.rotuloPrecio, TOPE_ROTULO, TITULOS_OFERTA.rotuloPrecio);
 
   const cifra = revisar("oferta.cifra", crudo.cifra, OFERTA_RANGOS.cifra.min, OFERTA_RANGOS.cifra.max);
-  if (cifra !== null && !MONEDA.test(cifra)) {
-    falta("oferta.cifra", `«${cifra}» no lleva su moneda: escribe la cifra con la suya, «2.400.000 COP»`);
+  if (cifra !== null) {
+    const monedas = monedasDe(cifra);
+    if (monedas.length === 0) {
+      falta("oferta.cifra", `«${cifra}» no lleva su moneda: escribe la cifra con la suya, «2.400.000 COP»`);
+    } else if (monedas.length > 1) {
+      falta(
+        "oferta.cifra",
+        `«${cifra}» lleva dos monedas («${monedas.join("» y «")}»): una sola, el símbolo con su cantidad o la cantidad con su código`,
+      );
+    }
   }
   const condicion = revisar(
     "oferta.condicion",
@@ -846,13 +936,9 @@ function validarOferta(
     for (const problema of problemas) malo(16, problema.campo, problema.motivo);
     return null;
   }
-  if (
-    tituloIncluye === null ||
-    tituloObjeciones === null ||
-    rotuloPrecio === null ||
-    cifra === null ||
-    condicion === null
-  ) {
+  // Los tres títulos nunca llegan aquí en null: sin ellos el bloque usa el del
+  // respaldo del motor, porque un rótulo no puede tumbar lo que se vende.
+  if (cifra === null || condicion === null) {
     return null;
   }
   return { tituloIncluye, incluye, rotuloPrecio, cifra, condicion, tituloObjeciones, objeciones };

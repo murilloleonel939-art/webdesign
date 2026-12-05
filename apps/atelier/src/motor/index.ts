@@ -18,7 +18,7 @@ export {
   normalizarDatos,
   normalizarTelefono,
 } from "./datos.ts";
-export { redactarCopy, redactarCopyOferta, titularPorAngulo } from "./copy.ts";
+export { TITULOS_OFERTA, redactarCopy, redactarCopyOferta, titularPorAngulo } from "./copy.ts";
 export {
   PROPORCION_POR_USO,
   archivoDe,
@@ -34,6 +34,7 @@ export {
   ORDEN_OFERTA,
   TODAS_LAS_SECCIONES,
   anclaDe,
+  anguloDeHueco,
   anatomiaDe,
   componerSecciones,
   crearPlan,
