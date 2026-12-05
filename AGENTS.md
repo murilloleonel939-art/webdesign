@@ -6,13 +6,31 @@ Guía para agentes que trabajan en este repositorio. Ver también `README.md`,
 
 ## Cadena de roles (obligatoria)
 
-Lector (Haiku 5.5) → Arquitecto (Fable 5.2) → Constructor (Sonnet 5.5) →
-Constructor Senior (Opus 5.5, solo para errores no resueltos) → Testing (Baize) →
-Security (Baize) → aprobación del Arquitecto → GitHub (Haiku 5.5).
+Lector (Haiku 5.5) → Arquitecto (Fable 5.2) → Constructor (Sonnet 5) →
+Constructor Senior (Opus 5.5, solo para errores no resueltos) → Testing (gpt-5.6-sol) →
+Security (gpt-5.6-sol) → aprobación del Arquitecto → GitHub (Haiku 5.5).
 
-Testing y Security van por la ruta `model-baize` (`provider` y `model`: `model-baize`), decidida
-por el operador. Las rutas OpenAI (`gpt-6-1sol`, `security`/`gpt-6.2-astra`) dieron errores
-seguidos y no se usan salvo que el operador lo pida.
+Testing y Security van por la ruta `gpt-5-6-sol` (`provider` y `model`: `gpt-5.6-sol`).
+
+Rutas en uso, tal como se pasan al subagente:
+
+| rol | `provider` | `model` |
+|---|---|---|
+| Constructor | `constructor` | `claude-sonnet-5` |
+| Testing | `gpt-5-6-sol` | `gpt-5.6-sol` |
+| Security | `gpt-5-6-sol` | `gpt-5.6-sol` |
+| GitHub | `testypruebas` | `claude-haiku-5-5` |
+
+Lo medido en la sesión del 5-dic, para no repetirlo:
+
+- `model-baize` y `gpt-6-1sol` se cortan a mitad de faena en Testing y Security, casi siempre
+  al llegar a la llamada real contra el gateway, y dejan el árbol sin veredicto. `gpt-5.6-sol`
+  responde a la primera.
+- Las rutas `security`/`gpt-6.2-astra` no se usan.
+- **La longitud de la orden importa más que el modelo.** Un encargo único con seis
+  comprobaciones mata al agente; el mismo trabajo partido en órdenes de una sola pregunta
+  sale a la primera. Si una verificación se cae dos veces, se parte en trozos cortos antes
+  de cambiar de proveedor.
 
 - El Arquitecto decide la ruta y es el único que la cambia. **No escribe código, no corrige
   código, no commitea y no hace push.** Diagnostica, delega con órdenes explícitas y aprueba.
