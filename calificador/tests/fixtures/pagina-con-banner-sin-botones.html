@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Página con banner de cookies sin botones reconocibles</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        color: #111111;
+        background: #ffffff;
+      }
+      h1 {
+        font-size: 48px;
+        margin: 48px 40px 16px;
+      }
+      p {
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0 40px 16px;
+        max-width: 640px;
+      }
+      /* Overlay sin ningún control: no se puede cerrar, solo ocultar. */
+      #cookie-banner {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 0;
+        z-index: 2147483000;
+        background: #1b1b1b;
+        color: #ffffff;
+        padding: 32px 40px;
+        min-height: 25vh;
+      }
+      #cookie-banner p {
+        margin: 0 0 12px;
+        color: #eeeeee;
+      }
+      /* Un enlace normal no es un botón de consentimiento: la heurística no
+         debe confundirlo con "aceptar". */
+      #cookie-banner a {
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Abogados para empresas en Barcelona</h1>
+      <p>
+        Asesoramos a compañías medianas en sus operaciones societarias, en los conflictos laborales
+        que pueden detener la actividad y en la defensa contenciosa de sus intereses.
+      </p>
+      <p>
+        Cada expediente tiene un socio responsable identificado y un calendario de hitos por
+        escrito, para que la dirección sepa en qué punto está el asunto en todo momento.
+      </p>
+    </main>
+
+    <div id="cookie-banner">
+      <p>
+        Este sitio utiliza cookies técnicas y de medición. Al continuar navegando consideramos que
+        las aceptas.
+      </p>
+      <p><a href="/privacidad">Política de privacidad</a></p>
+    </div>
+  </body>
+</html>

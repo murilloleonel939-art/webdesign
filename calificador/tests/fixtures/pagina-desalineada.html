@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bloques desalineados a propósito</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        color: #111111;
+      }
+      /* Cada bloque arranca en un píxel distinto: no hay rejilla. */
+      h1 {
+        font-size: 40px;
+        margin: 0 0 12px 40px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 16px 0 8px 210px;
+      }
+      p {
+        margin: 0 0 16px;
+        line-height: 1.5;
+      }
+      .p1 {
+        margin-left: 120px;
+        width: 700px;
+      }
+      .p2 {
+        margin-left: 260px;
+        width: 600px;
+      }
+      .p3 {
+        margin-left: 90px;
+        width: 720px;
+      }
+      .p4 {
+        margin-left: 330px;
+        width: 640px;
+      }
+      .p5 {
+        margin-left: 170px;
+        width: 760px;
+      }
+      .p6 {
+        margin-left: 400px;
+        width: 620px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Despacho sin rejilla</h1>
+    <h2>Sección con desplazamiento propio</h2>
+    <p class="p1">
+      El primer párrafo empieza en un píxel distinto al título y al bloque que viene después, así que
+      el ojo no encuentra una línea vertical que ordene la columna.
+    </p>
+    <p class="p2">
+      El segundo párrafo se desplaza todavía más a la derecha, y este desplazamiento no responde a
+      ninguna agrupación semántica: es puro desorden.
+    </p>
+    <p class="p3">
+      El tercero vuelve a la izquierda pero tampoco coincide con el primero, con lo que ya hay tres
+      bordes izquierdos distintos en la misma columna.
+    </p>
+    <p class="p4">
+      El cuarto se va otra vez hacia la derecha y rompe cualquier ilusión de rejilla compartida entre
+      los bloques de texto.
+    </p>
+    <p class="p5">
+      El quinto añade un valor más a la lista de bordes izquierdos, que es exactamente lo que la
+      medida de alineación tiene que contar para penalizar la consistencia.
+    </p>
+    <p class="p6">
+      El sexto y último bloque termina de desalinear la página con un margen que no comparte con
+      nada de lo anterior.
+    </p>
+  </body>
+</html>

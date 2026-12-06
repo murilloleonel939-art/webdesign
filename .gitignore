@@ -15,3 +15,8 @@ apps/platform/ui-dist/
 .capturas/
 # grafo generado: 7.6 MB, lo reconstruye el hook en cada commit
 graphify-out/
+
+# Calificador: salidas regenerables y biblioteca de fotos (vive en el volumen del
+# servidor de produccion, no en el repositorio)
+calificador/informes/
+calificador/biblioteca/

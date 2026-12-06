@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Texto sobre imagen</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+      }
+      .heroe {
+        position: relative;
+        width: 900px;
+        height: 420px;
+        margin: 0 auto;
+      }
+      .heroe img {
+        position: absolute;
+        inset: 0;
+        width: 900px;
+        height: 420px;
+      }
+      .heroe p {
+        position: relative;
+        margin: 0;
+        padding: 40px;
+        /* Texto blanco sobre la foto: el contraste no se puede calcular sin leer la imagen. */
+        color: #ffffff;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 24px auto;
+        width: 900px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Contacto urgente</h1>
+    <div class="heroe">
+      <!-- PNG 1x1 negro estirado a 900x420: sirve como imagen de fondo real del texto. -->
+      <img
+        alt=""
+        src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+      />
+      <p>
+        Este párrafo está escrito en blanco sobre una fotografía, así que el contraste real depende
+        de los píxeles de la imagen y no del CSS. La herramienta tiene que marcarlo como
+        indeterminado en vez de inventarse un ratio sobre el blanco del fondo de la página, porque el
+        fondo que pinta detrás del texto es la imagen y no el color de la caja contenedora.
+      </p>
+    </div>
+  </body>
+</html>

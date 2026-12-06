@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Imagen de 50x50 estirada a 600px</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        color: #111111;
+      }
+      /* El PNG del fixture mide 50x50 reales: al pintarlo a 600px el navegador
+         tiene que inventar píxeles. La herramienta debe marcarlo como ampliada. */
+      .foto-ampliada {
+        width: 600px;
+        height: 600px;
+        display: block;
+      }
+      /* Franja vertical sin texto: por área sería el control más grande de la
+         página, pero no es un CTA. La herramienta debe ignorarla. */
+      .franja {
+        display: block;
+        width: 86px;
+        height: 760px;
+        background: #dddddd;
+        position: absolute;
+        right: 0;
+        top: 0;
+      }
+      .boton-real {
+        display: inline-block;
+        margin: 24px auto 0 0;
+        padding: 14px 24px;
+        background: #101820;
+        color: #ffffff;
+        font-size: 16px;
+      }
+      .columna {
+        width: 720px;
+        margin: 24px auto;
+      }
+      h1 {
+        font-size: 36px;
+        margin: 24px auto;
+        width: 720px;
+      }
+      p {
+        margin: 0 0 16px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Foto pixelada</h1>
+    <a class="franja" href="#arriba" aria-label=""></a>
+    <img class="foto-ampliada" src="imagen-50x50.png" alt="Foto de 50x50 pintada a 600px" />
+    <div class="columna">
+      <p>
+        Esta imagen mide cincuenta píxeles reales de ancho y se muestra a seiscientos, así que la
+        herramienta tiene que detectar que está ampliada y anotarlo en la dimensión de consistencia.
+      </p>
+      <p>
+        Un segundo párrafo para que haya un párrafo dominante claro entre los dos y no una línea
+        suelta con la que medir el interlineado.
+      </p>
+    </div>
+    <div class="columna"><a class="boton-real" href="/consulta">Reservar una consulta con el socio</a></div>
+    <footer><a href="/aviso-legal">Aviso legal</a></footer>
+  </body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Página con banner de cookies</title>
+    <style>
+      /* El CMP real bloquea el scroll así: sin desbloquearlo, la captura sale cortada. */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        color: #111111;
+        background: #ffffff;
+      }
+      h1 {
+        font-size: 48px;
+        margin: 48px 40px 16px;
+      }
+      p {
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0 40px 16px;
+        max-width: 640px;
+      }
+      #cookie-banner {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 2147483000;
+        background: #1b1b1b;
+        color: #ffffff;
+        padding: 24px 40px;
+        display: flex;
+        gap: 24px;
+        align-items: center;
+      }
+      #cookie-banner p {
+        margin: 0;
+        font-size: 14px;
+        color: #eeeeee;
+        flex: 1;
+      }
+      #cookie-banner button {
+        font-size: 15px;
+        padding: 12px 20px;
+        border: 0;
+        border-radius: 4px;
+        background: #ffffff;
+        color: #111111;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Abogados para empresas en Madrid</h1>
+      <p>
+        Acompañamos a empresas y directivos en sus decisiones jurídicas más delicadas, con un equipo
+        que conoce el negocio y responde en plazos comprometidos desde el primer día.
+      </p>
+      <p>
+        Mercantil, laboral, fiscal y contencioso. Cada asunto tiene un responsable con nombre y
+        teléfono directo, y un informe escrito al cierre de cada fase.
+      </p>
+    </main>
+
+    <div id="cookie-banner" role="dialog" aria-modal="true">
+      <p>
+        Usamos cookies propias y de terceros para analizar la navegación y mejorar el servicio.
+        Puedes aceptarlas o rechazarlas.
+      </p>
+      <button type="button" id="aceptar-cookies">Aceptar</button>
+      <button type="button" id="rechazar-cookies">Rechazar</button>
+    </div>
+
+    <script>
+      // Un CMP de verdad quita el nodo y devuelve el scroll al documento.
+      for (const id of ['aceptar-cookies', 'rechazar-cookies']) {
+        document.getElementById(id).addEventListener('click', () => {
+          // Deja constancia de qué botón recibió el clic real, para poder auditar
+          // que se rechazó antes de aceptar.
+          window.__clic = id;
+          document.getElementById('cookie-banner').remove();
+          document.documentElement.style.overflow = '';
+          document.body.style.overflow = '';
+        });
+      }
+    </script>
+  </body>
+</html>

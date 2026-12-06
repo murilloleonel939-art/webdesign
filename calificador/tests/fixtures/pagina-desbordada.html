@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Página desbordada a la derecha</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        color: #111111;
+      }
+      /* 2000px de ancho en un viewport de 1440: desborde horizontal garantizado. */
+      .bloque-gigante {
+        width: 2000px;
+        height: 240px;
+        background: #e8e8e8;
+        padding: 16px;
+        box-sizing: border-box;
+      }
+      /* Carrusel: la pista mide 3000px pero el contenedor recorta. Que un
+         elemento se salga aquí NO es un defecto de maquetación. */
+      .carrusel {
+        width: 400px;
+        overflow: hidden;
+        margin: 16px 0 0 40px;
+      }
+      .pista {
+        width: 3000px;
+        height: 80px;
+        background: #cfcfcf;
+      }
+      .columna {
+        width: 720px;
+        margin: 24px 0 0 40px;
+      }
+      h1 {
+        font-size: 40px;
+        margin: 0 0 12px 40px;
+      }
+      p {
+        margin: 0 0 16px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Página que se sale del viewport</h1>
+    <div class="bloque-gigante">
+      Este bloque mide 2000px de ancho dentro de un viewport de 1440px, así que el documento
+      desborda horizontalmente y aparecen elementos cuyo borde derecho queda fuera de la pantalla.
+    </div>
+    <div class="carrusel">
+      <div class="pista">Pista de carrusel de 3000px recortada por su contenedor.</div>
+    </div>
+    <div class="columna">
+      <p>
+        El texto de esta columna existe solo para que la página tenga un párrafo dominante medible con
+        tamaño, interlineado y caracteres por línea razonables.
+      </p>
+    </div>
+  </body>
+</html>

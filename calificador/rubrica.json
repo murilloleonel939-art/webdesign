@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "descripcion": "Rúbrica fusionada del calificador web. Los pesos se leen de este archivo: cambiarlos aquí no exige tocar código. Deben sumar exactamente 100.",
+  "escala": {
+    "minima": 1,
+    "maxima": 10,
+    "decimales": 1
+  },
+  "viewport_medido": {
+    "ancho": 1440,
+    "alto": 900,
+    "nota": "Solo escritorio a 1440x900."
+  },
+  "dimensiones": [
+    {
+      "id": "claridad",
+      "nombre": "Claridad de propuesta de valor",
+      "peso": 10,
+      "que_mide": "Si en cinco segundos se entiende qué ofrece el sitio, para quién y con qué respaldo."
+    },
+    {
+      "id": "jerarquia",
+      "nombre": "Jerarquía visual y foco",
+      "peso": 10,
+      "que_mide": "Si el ojo tiene un orden: escala tipográfica, pesos, cuántos elementos compiten arriba y si el CTA manda en el primer viewport."
+    },
+    {
+      "id": "estetica",
+      "nombre": "Estética, color y tipografía",
+      "peso": 10,
+      "que_mide": "Paleta realmente usada, familias tipográficas, aire del primer viewport y variedad de radios y sombras."
+    },
+    {
+      "id": "consistencia",
+      "nombre": "Consistencia y pulido UI",
+      "peso": 10,
+      "que_mide": "Alineación de bloques, resolución real de las imágenes, textos alternativos y ancho de la columna."
+    },
+    {
+      "id": "legibilidad",
+      "nombre": "Legibilidad (contraste, tamaño, medida)",
+      "peso": 10,
+      "que_mide": "Contraste WCAG del cuerpo, tamaño de letra, interlineado, caracteres y píxeles por línea."
+    },
+    {
+      "id": "navegacion",
+      "nombre": "Navegación y arquitectura de información",
+      "peso": 10,
+      "que_mide": "Menú principal, profundidad, títulos de sección, acceso a contacto y orden hero → contenido → prueba → contacto."
+    },
+    {
+      "id": "semantica",
+      "nombre": "Semántica y jerarquía HTML",
+      "peso": 10,
+      "que_mide": "Landmarks HTML, main único, H1 único, saltos de nivel, alt de imágenes y encabezados falsos."
+    },
+    {
+      "id": "adaptabilidad",
+      "nombre": "Adaptabilidad y fluidez estructural (solo escritorio)",
+      "peso": 10,
+      "que_mide": "Desborde horizontal, elementos fuera del viewport, contenido oculto, columnas y solapamientos a 1440x900."
+    },
+    {
+      "id": "confianza",
+      "nombre": "Confianza y credibilidad",
+      "peso": 10,
+      "que_mide": "Datos de contacto duros, prueba social, aviso legal, redes, schema.org y caras del equipo."
+    },
+    {
+      "id": "cta",
+      "nombre": "CTA / Conversión",
+      "peso": 10,
+      "que_mide": "Llamadas a la acción visibles, específicas y suficientes, y fricción del formulario."
+    }
+  ]
+}
