@@ -429,6 +429,56 @@ export function imponerAsignacion(plan: Plan, asignacion: Asignacion): Plan {
 export type Propuesta = { plan: Plan; asignacion: Asignacion; origen: OrigenPlan };
 
 /**
+ * Las tres piezas que son decisión del negocio y no del hueco: cuánto cuesta,
+ * con qué rótulo se anuncia y qué entra en esa cifra. Si cada hueco escribiera
+ * las suyas, el mismo encargo saldría a tres precios distintos y con tres
+ * condiciones que se contradicen entre sí.
+ */
+type Precio = Pick<OfertaPlan, "rotuloPrecio" | "cifra" | "condicion">;
+
+/**
+ * El precio que manda en una oferta: el del primer hueco que lo escribió el
+ * Director y lo trajo entero. `null` cuando ninguno lo trajo, y entonces manda
+ * el respaldo del motor, que dice «A consultar» en vez de inventar una cifra.
+ *
+ * Un hueco al que el modelo no le escribió el bloque se queda con el respaldo
+ * del motor dentro de su plan, y ese plan también viene del Director: por eso un
+ * precio idéntico al del respaldo no cuenta como precio del Director.
+ */
+function precioDeLaTanda(tanda: readonly Propuesta[], respaldo: OfertaPlan | undefined): Precio | null {
+  const deRespaldo: Precio | null =
+    respaldo === undefined
+      ? null
+      : { rotuloPrecio: respaldo.rotuloPrecio, cifra: respaldo.cifra, condicion: respaldo.condicion };
+  const esDeRespaldo = (precio: Precio): boolean =>
+    deRespaldo !== null &&
+    precio.rotuloPrecio === deRespaldo.rotuloPrecio &&
+    precio.cifra === deRespaldo.cifra &&
+    precio.condicion === deRespaldo.condicion;
+
+  for (const propuesta of tanda) {
+    if (propuesta.origen !== "director") continue;
+    const bloque = propuesta.plan.oferta;
+    if (bloque === undefined) continue;
+    const precio = { rotuloPrecio: bloque.rotuloPrecio, cifra: bloque.cifra, condicion: bloque.condicion };
+    const completa = [precio.rotuloPrecio, precio.cifra, precio.condicion].every((texto) => texto.trim() !== "");
+    if (completa && !esDeRespaldo(precio)) return precio;
+  }
+  return null;
+}
+
+/**
+ * El precio puesto en las tres propuestas de una oferta. Lo demás del bloque
+ * —qué incluye, el título de esa lista, el de las objeciones y las objeciones
+ * mismas— se deja como lo escribió cada hueco: ahí sí conviene que difieran.
+ */
+function conPrecio(propuesta: Propuesta, precio: Precio): Propuesta {
+  const bloque = propuesta.plan.oferta;
+  if (bloque === undefined) return propuesta;
+  return { ...propuesta, plan: { ...propuesta.plan, oferta: { ...bloque, ...precio } } };
+}
+
+/**
  * Tres propuestas a la vez. Las llamadas salen en paralelo con `Promise.all` y
  * se devuelven en el orden de las asignaciones, no en el que contesten: el
  * cliente ve siempre el mismo hueco en el mismo sitio. Un hueco que falla cae
@@ -452,7 +502,7 @@ export async function crearPropuestas(
   const { crearDirector } = await import("./director.ts");
   const director = crearDirector(transporte);
 
-  return Promise.all(
+  const tanda = await Promise.all(
     asignaciones.map(async (asignacion) => {
       // Dos intentos por hueco antes de rendirse, nunca uno. `pensar` ya repite
       // con los incumplimientos del primer intento; este bucle cubre el otro
@@ -470,6 +520,11 @@ export async function crearPropuestas(
       return respaldo(asignacion);
     }),
   );
+
+  // Solo la oferta lleva bloque `oferta`: el arquetipo local no se toca.
+  if (base.arquetipo !== "oferta") return tanda;
+  const precio = precioDeLaTanda(tanda, base.oferta);
+  return precio === null ? tanda : tanda.map((propuesta) => conPrecio(propuesta, precio));
 }
 
 /**
