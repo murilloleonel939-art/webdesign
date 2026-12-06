@@ -113,6 +113,60 @@ export const esExcluido = (dominio) => {
 // falta cinco áreas declaradas para que el corte las alcance).
 export const MAX_CONSULTAS = 10;
 
+// Concordancia de la consulta de referentes. El tipo llega del encargo tal como
+// lo dijo el cliente, y en un brief normal está en singular ("agencia de diseño
+// web"): anteponerle "mejores" producía "mejores agencia de diseño web", que
+// además de sonar mal busca peor. El adjetivo se alinea con el número del tipo.
+const ARTICULOS = { el: 'los', la: 'las', un: 'unos', una: 'unas' };
+// Palabras que no admiten plural: se buscan con el adjetivo en singular.
+const SIN_PLURAL = new Set(['web', 'online', 'gratis', 'marketing', 'branding', 'software', 'diseño']);
+// Con estas palabras empieza un complemento (o una coordinación): lo que viene
+// detrás ya no concuerda con el sustantivo y se deja igual.
+const CORTE = new Set(['de', 'del', 'en', 'para', 'con', 'sin', 'por', 'a', 'al', 'y', 'o', 'u', 'e', 'que']);
+
+const esPlural = (palabra) => /s$/i.test(palabra) && !/(sis|isis)$/i.test(palabra);
+
+function enPlural(palabra) {
+  if (!palabra || SIN_PLURAL.has(palabra.toLowerCase()) || esPlural(palabra)) return palabra;
+  if (/z$/i.test(palabra)) return `${palabra.slice(0, -1)}ces`;
+  if (/[aeiouáéíóúü]$/i.test(palabra)) return `${palabra}s`;
+  return `${palabra}es`;
+}
+
+// Devuelve el adjetivo y el tipo ya concordados: { adjetivo: 'mejores', tipo:
+// 'agencias de diseño web' }.
+export function concordarReferentes(tipo) {
+  const limpio = String(tipo || '').trim();
+  const palabras = limpio.split(/\s+/).filter(Boolean);
+  if (!palabras.length) return { adjetivo: 'mejores', tipo: limpio };
+
+  const conArticulo = Boolean(ARTICULOS[palabras[0].toLowerCase()]);
+  const nucleo = palabras[conArticulo ? 1 : 0] || '';
+  const clave = nucleo.toLowerCase();
+
+  // Ya en plural, o un tipo que no se pluraliza: el adjetivo acompaña sin tocar
+  // el sustantivo (en singular si no hay forma razonable de pluralizarlo).
+  if (esPlural(nucleo)) return { adjetivo: 'mejores', tipo: limpio };
+  if (!nucleo || SIN_PLURAL.has(clave) || CORTE.has(clave)) return { adjetivo: 'mejor', tipo: limpio };
+
+  const salida = [];
+  for (let i = 0; i < palabras.length; i += 1) {
+    const palabra = palabras[i];
+    const minuscula = palabra.toLowerCase();
+    if (ARTICULOS[minuscula]) {
+      salida.push(ARTICULOS[minuscula]);
+      continue;
+    }
+    if (i > 0 && CORTE.has(minuscula)) {
+      salida.push(...palabras.slice(i));
+      break;
+    }
+    salida.push(enPlural(palabra));
+  }
+
+  return { adjetivo: 'mejores', tipo: salida.join(' ') };
+}
+
 // Consultas derivadas del brief. Todas salen de lo que el cliente dijo —tipo,
 // áreas y lugar—; no hay ningún sector escrito a mano, así que el mismo código
 // funciona para una clínica dental o una agencia. Cada una busca algo distinto:
@@ -156,7 +210,8 @@ export function consultasDe(encargo) {
   consultas.push({ etiqueta: 'general', q: compuesta(tipoNegocio) });
 
   // 3. Referentes del sector según quien lo escribe (listas, "mejores").
-  consultas.push({ etiqueta: 'referentes', q: compuesta('mejores', tipoNegocio) });
+  const referentes = concordarReferentes(tipoNegocio);
+  consultas.push({ etiqueta: 'referentes', q: compuesta(referentes.adjetivo, referentes.tipo) });
 
   // 4. Portafolio: el trabajo publicado es la mejor muestra de diseño.
   consultas.push({ etiqueta: 'portafolio', q: compuesta(tipoNegocio, 'portafolio') });

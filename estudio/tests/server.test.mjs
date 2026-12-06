@@ -230,6 +230,58 @@ test('un mensaje vacío no gasta un turno', async () => {
   await s.cerrar();
 });
 
+// Un rechazo de la auditoría tiene que poder explicarse: /estado lleva los
+// motivos y la página los cuenta en palabras normales, sin rutas internas.
+test('el estado de un rechazo incluye los motivos y la página los explica', async () => {
+  const error = new Error('El contenido propuesto no pasó la revisión del estudio.');
+  error.motivos = [
+    { ruta: 'propuesta.titular', motivo: 'la cifra 500 no está en lo que dijo el cliente', texto: 'Atendemos más de 500 casos.' },
+  ];
+
+  const s = await arrancar({
+    deps: {
+      ...depsFalsas(),
+      pedirContenido: async () => {
+        throw error;
+      },
+    },
+    enTurno: async ({ sesion, mensaje }) => {
+      sesion.mensajes.push({ rol: 'cliente', texto: mensaje, en: '' });
+      return {
+        brief: {
+          negocio: { nombre: 'Estudio Norte', tipo: 'agencia de diseño web', ciudad: 'Bogotá', pais: 'Colombia' },
+          areas: [{ id: 'marca', titulo: 'branding' }],
+          vende_a: 'empresas',
+        },
+        respuesta: 'Con eso ya puedo empezar.',
+        pregunta: null,
+        listo: true,
+      };
+    },
+  });
+
+  const inicio = await s.pedir('/');
+  const cookie = cookieDeRespuesta(inicio);
+  await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=vendo páginas web', cookie });
+
+  let estado = { estado: 'trabajando' };
+  for (let i = 0; i < 100 && estado.estado === 'trabajando'; i += 1) {
+    await new Promise((r) => setTimeout(r, 20));
+    estado = JSON.parse((await s.pedir('/estado', { cookie })).cuerpo);
+  }
+
+  assert.equal(estado.estado, 'error');
+  assert.equal(estado.motivos.length, 1);
+  assert.equal(estado.motivos[0].ruta, 'propuesta.titular');
+  assert.match(estado.motivos[0].texto, /500/);
+
+  const pagina = await s.pedir('/', { cookie });
+  assert.match(pagina.cuerpo, /una cifra que no nos diste \(500\)/);
+  assert.match(pagina.cuerpo, /En la propuesta/);
+  assert.ok(!/propuesta\.titular/.test(pagina.cuerpo), 'la página no enseña rutas internas');
+  await s.cerrar();
+});
+
 test('cuando el encargo está listo el trabajo corre en segundo plano y la obra se sirve', async () => {
   const s = await arrancar({
     enTurno: async ({ sesion, mensaje }) => {

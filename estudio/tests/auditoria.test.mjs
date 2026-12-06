@@ -115,3 +115,77 @@ test('un brief vacío no produce motivos', () => {
   const r = auditarContenido({}, { mensajesCliente: [] });
   assert.equal(r.ok, true);
 });
+
+// --- lo que el cliente dijo sí se imprime -----------------------------------
+//
+// Una corrida real con un estudio de diseño web abortó porque el cliente había
+// dado "3–8M COP" y "2 personas" y el brief los escribió con palabras. El rechazo
+// miraba la unidad, no si la cifra constaba: cualquier número con unidad caía.
+
+const clienteEstudio = ['somos un estudio pequeño de Bogotá', 'cobramos 3–8M COP', 'somos 2 personas'];
+
+const briefDeEstudio = () => ({
+  propuesta: {
+    titular: 'Una página que enseña el trabajo antes de la reunión.',
+    entradilla: 'Trabajamos entre 3 y 8 millones según el alcance, con un equipo de 2 personas.',
+  },
+  areas: [{ titulo: 'Identidad', problema: 'La marca se queda corta cuando el negocio crece.' }],
+  seo: { titulo: 'Estudio de diseño web en Bogotá', descripcion: 'Un estudio pequeño en Bogotá.' },
+  fotos: [{ alt: 'Mesa de trabajo con bocetos de logotipos' }],
+});
+
+test('una cifra con unidad que el cliente dijo no se rechaza', () => {
+  const r = auditarContenido(briefDeEstudio(), { mensajesCliente: clienteEstudio });
+  assert.equal(r.ok, true, JSON.stringify(r.motivos));
+});
+
+test('una cifra con unidad que el cliente no dio se rechaza y dice cuál', () => {
+  const brief = briefDeEstudio();
+  brief.propuesta.entradilla = 'Llevamos más de 40 proyectos entregados.';
+  const r = auditarContenido(brief, { mensajesCliente: clienteEstudio });
+  assert.equal(r.ok, false);
+  assert.ok(
+    r.motivos.some((m) => /40/.test(m.motivo)),
+    JSON.stringify(r.motivos)
+  );
+});
+
+test('una trayectoria que el cliente dijo se puede imprimir', () => {
+  const brief = briefDeEstudio();
+  brief.propuesta.nota = 'En el mercado desde 2019, con el mismo equipo.';
+  const r = auditarContenido(brief, { mensajesCliente: [...clienteEstudio, 'trabajamos desde 2019'] });
+  assert.equal(r.ok, true, JSON.stringify(r.motivos));
+});
+
+test('la misma trayectoria sin haberla dicho se sigue rechazando', () => {
+  const brief = briefDeEstudio();
+  brief.propuesta.nota = 'En el mercado desde 2019, con el mismo equipo.';
+  const r = auditarContenido(brief, { mensajesCliente: clienteEstudio });
+  assert.equal(r.ok, false);
+  assert.ok(
+    r.motivos.some((m) => m.ruta === 'propuesta.nota' && /2019/.test(m.motivo)),
+    JSON.stringify(r.motivos)
+  );
+});
+
+test('permitir las cifras del cliente no deja pasar un testimonio inventado', () => {
+  const brief = briefDeEstudio();
+  brief.areas[0].problema = 'Una clienta dice que el proceso fue claro.';
+  const r = auditarContenido(brief, { mensajesCliente: clienteEstudio });
+  assert.equal(r.ok, false);
+  assert.ok(r.motivos.some((m) => /testimonio/.test(m.motivo)));
+});
+
+test('los años de experiencia que el cliente dijo también se imprimen', () => {
+  const brief = briefDeEstudio();
+  brief.propuesta.nota = 'Llevamos 20 años de experiencia con negocios pequeños.';
+  const dicho = auditarContenido(brief, { mensajesCliente: [...clienteEstudio, 'llevo 20 años con el estudio'] });
+  assert.equal(dicho.ok, true, JSON.stringify(dicho.motivos));
+
+  const sinDecirlo = auditarContenido(brief, { mensajesCliente: clienteEstudio });
+  assert.equal(sinDecirlo.ok, false);
+  assert.ok(
+    sinDecirlo.motivos.some((m) => m.ruta === 'propuesta.nota' && /20/.test(m.motivo)),
+    JSON.stringify(sinDecirlo.motivos)
+  );
+});

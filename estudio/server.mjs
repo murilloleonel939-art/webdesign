@@ -217,6 +217,8 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
         detalle: sesion.trabajo?.detalle || null,
         obra: sesion.obra?.slug || null,
         error: sesion.error,
+        // Qué disparó el rechazo: ruta, motivo y el texto exacto (recortado).
+        motivos: sesion.trabajo?.motivos || [],
       });
       return;
     }

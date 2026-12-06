@@ -35,7 +35,11 @@ const CAMPOS_DE_TEXTO = [
 const TESTIMONIO =
   /\b(dice que|dijo que|nos recomiendan?|testimonio|opini[oó]n de|clientes satisfechos|rese[ñn]as?|valoraci[oó]n de|★|excelente servicio|nos eligieron)\b/i;
 const PROMESA = /\b(garantizamos|garantizado|el mejor del|n[uú]mero 1|primero en|100 ?%|resultados asegurados)\b/i;
-const EXPERIENCIA = /\b(a[ñn]os de experiencia|desde \d{4}|m[aá]s de \d+ (casos|clientes|a[ñn]os))\b/i;
+// La cifra va dentro de la coincidencia cuando la hay ("20 años de
+// experiencia", "desde 2019", "más de 3 clientes"): así se puede comparar con lo
+// que dijo el cliente. "años de experiencia" sin número —o con el número escrito
+// con letra— no tiene nada que comparar y se rechaza.
+const EXPERIENCIA = /\b(\d+\s*a[ñn]os de experiencia|a[ñn]os de experiencia|desde \d{4}|m[aá]s de \d+ (casos|clientes|a[ñn]os))\b/i;
 // Unidades generales: sirven para cualquier sector. Antes la lista incluía
 // "expedientes" y "abogados", que solo tienen sentido en un despacho y dejaban
 // pasar una cifra inventada en cualquier otro negocio.
@@ -102,16 +106,32 @@ export function auditarContenido(brief, { mensajesCliente = [], numerosPermitido
     if (TESTIMONIO.test(texto)) {
       motivos.push({ ruta, motivo: 'testimonio o recomendación: no consta', texto });
     }
-    if (EXPERIENCIA.test(texto)) {
+
+    // Una cifra con unidad y una trayectoria no se rechazan por su forma: se
+    // rechazan si el número no está en lo que dijo el cliente. Antes bastaba la
+    // unidad ("8 millones", "desde 2019") para tumbar un contenido que el cliente
+    // había dado con sus propias palabras.
+    const noConsta = (m) => {
+      const cifras = cifrasDe(m[0]);
+      // "años de experiencia" sin número tampoco consta: nadie dijo cuántos.
+      return !cifras.length || !cifras.every((c) => permitidos.has(c));
+    };
+
+    const trayectoria = coincidencias(EXPERIENCIA, texto);
+    if (trayectoria.some(noConsta)) {
       motivos.push({ ruta, motivo: 'años o trayectoria: no consta', texto });
     }
+
     if (PROMESA.test(texto)) {
       motivos.push({ ruta, motivo: 'promesa de resultado', texto });
     }
-    if (CIFRA_CON_UNIDAD.test(texto)) {
+
+    const conUnidad = coincidencias(CIFRA_CON_UNIDAD, texto);
+    if (conUnidad.some(noConsta)) {
       motivos.push({ ruta, motivo: 'cifra con unidad: no consta', texto });
     }
-    for (const cifra of texto.match(/\d+/g) || []) {
+
+    for (const cifra of cifrasDe(texto)) {
       if (!permitidos.has(cifra)) {
         motivos.push({ ruta, motivo: `la cifra ${cifra} no está en lo que dijo el cliente`, texto });
       }
@@ -120,5 +140,13 @@ export function auditarContenido(brief, { mensajesCliente = [], numerosPermitido
 
   return { ok: motivos.length === 0, motivos, numerosPermitidos: [...permitidos] };
 }
+
+// Todas las apariciones de un patrón, sin arrastrar estado entre llamadas: los
+// patrones de arriba se usan con .test() y no pueden quedarse con `lastIndex`.
+function coincidencias(patron, texto) {
+  return [...String(texto ?? '').matchAll(new RegExp(patron.source, 'gi'))];
+}
+
+const cifrasDe = (texto) => String(texto ?? '').match(/\d+/g) || [];
 
 export { CAMPOS_DE_TEXTO };

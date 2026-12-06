@@ -36,6 +36,11 @@ textarea:focus{outline:2px solid var(--oxblood);outline-offset:1px}
 .trabajo p{margin:0;color:var(--tinta-suave);font-size:14px}
 .trabajo ul{margin:12px 0 0;padding-left:18px;font-size:13px;color:var(--tinta-suave)}
 .error{margin:24px 0;padding:16px 18px;background:#fbf0ee;border:1px solid var(--oxblood);border-left:3px solid var(--oxblood);font-size:14px}
+.error p{margin:0 0 8px}
+.error p:last-child{margin-bottom:0}
+.error ul{margin:8px 0 0;padding-left:18px;font-size:13px}
+.error li{margin-bottom:6px}
+.error blockquote{margin:4px 0 0;padding-left:10px;border-left:2px solid var(--linea);color:var(--tinta-suave);font-size:13px}
 .obra{margin:32px 0;padding:22px;background:#fff;border:1px solid var(--linea)}
 .obra h2{margin:0 0 8px;font:600 19px/1.2 "Newsreader",Georgia,serif}
 .obra p{margin:0 0 14px;font-size:14px;color:var(--tinta-suave)}
@@ -136,6 +141,57 @@ const panelBrief = (sesion) => {
     </details>`;
 };
 
+// Dónde estaba lo rechazado, dicho como lo diría una persona. La ruta del brief
+// ("propuesta.titular") es jerga de programador y no se enseña.
+const SECCIONES = [
+  [/^propuesta/, 'la propuesta'],
+  [/^areas/, 'una de las áreas'],
+  [/^proceso/, 'el proceso'],
+  [/^alcance/, 'el alcance'],
+  [/^consulta/, 'la consulta'],
+  [/^aviso/, 'el aviso'],
+  [/^seo/, 'el título o el resumen que salen en Google'],
+  [/^direccion_diseno/, 'la dirección de diseño'],
+  [/^fotos/, 'el texto de una foto'],
+];
+
+// El motivo de la auditoría, sin los nombres internos de cada regla.
+const MOTIVOS_LEGIBLES = [
+  [/cifra (\d+)/i, (m) => `una cifra que no nos diste (${m[1]})`],
+  [/cifra con unidad/i, () => 'una cantidad que no nos diste'],
+  [/años o trayectoria/i, () => 'años de trayectoria que no nos diste'],
+  [/testimonio|recomendaci/i, () => 'una recomendación de un cliente'],
+  [/promesa/i, () => 'una promesa de resultado'],
+  [/JSON/i, () => 'un texto que no se pudo leer'],
+];
+
+const seccionDe = (ruta) => SECCIONES.find(([patron]) => patron.test(String(ruta || '')))?.[1] || 'el texto';
+
+const motivoLegible = (motivo) => {
+  const encontrado = MOTIVOS_LEGIBLES.find(([patron]) => patron.test(String(motivo || '')));
+  return encontrado ? encontrado[1](String(motivo).match(encontrado[0])) : 'un dato que no consta en lo que nos contaste';
+};
+
+// Un rechazo sin explicación no sirve de nada al cliente: esto cuenta qué se
+// rechazó y dónde estaba, en palabras normales.
+function panelMotivos(sesion) {
+  const motivos = sesion.estado === 'error' ? sesion.trabajo?.motivos || [] : [];
+  if (!motivos.length) return '';
+
+  const vistos = motivos.slice(0, 8).map((m) => {
+    const texto = m.texto ? `<blockquote>${esc(m.texto)}</blockquote>` : '';
+    return `<li><strong>En ${esc(seccionDe(m.ruta))}:</strong> ${esc(motivoLegible(m.motivo))}.${texto}</li>`;
+  });
+  const resto = motivos.length > vistos.length ? `<li>Y ${motivos.length - vistos.length} más con el mismo problema.</li>` : '';
+
+  return `<div class="error">
+      <p><strong>${esc(sesion.error)}</strong></p>
+      <p>El texto de la página incluía esto, que no salió de lo que nos contaste:</p>
+      <ul>${vistos.join('')}${resto}</ul>
+      <p>Cuéntame esos datos o dime que los quite, y vuelvo a escribir la página sin ellos.</p>
+    </div>`;
+}
+
 export function paginaChat(sesion) {
   const terminado = sesion.estado === 'trabajando';
   const historial = sesion.mensajes.map(turno).join('\n');
@@ -164,7 +220,7 @@ ${terminado ? '<meta http-equiv="refresh" content="6">' : ''}
   ${panelTrabajo(sesion)}
   ${panelObra(sesion)}
 
-  ${sesion.error ? `<p class="error">${esc(sesion.error)}</p>` : ''}
+  ${sesion.error ? panelMotivos(sesion) || `<p class="error">${esc(sesion.error)}</p>` : ''}
 
   ${panelBrief(sesion)}
 

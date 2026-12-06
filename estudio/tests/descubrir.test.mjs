@@ -91,7 +91,7 @@ test('por área, más tipo, referentes y portafolio', () => {
   assert.equal(consultas[1].q, 'derecho comercial Bogotá');
   assert.equal(consultas[2].etiqueta, 'general');
   assert.equal(consultas[2].q, 'despacho de abogados Bogotá');
-  assert.equal(consultas[3].q, 'mejores despacho de abogados Bogotá');
+  assert.equal(consultas[3].q, 'mejores despachos de abogados Bogotá');
   assert.equal(consultas[4].q, 'despacho de abogados portafolio Bogotá');
   assert.equal(consultas[5].q, 'despacho de abogados sitio web Bogotá');
 });
@@ -121,6 +121,32 @@ test('ningún brief menciona abogados: las consultas salen del brief', () => {
 test('un tipo que ya habla de web no repite "sitio web"', () => {
   const consultas = consultasDe({ negocio: { tipo: 'estudio de diseño web', ciudad: 'Cali' }, areas: [] });
   assert.ok(!consultas.some((c) => c.etiqueta === 'estudio'));
+});
+
+// La consulta de referentes salía "mejores despacho de abogados": el adjetivo en
+// plural con el sustantivo en singular. Además de sonar mal, la consulta busca
+// peor, así que el adjetivo se alinea con el número del tipo.
+test('el adjetivo de referentes concuerda con un tipo en singular', () => {
+  const consultas = consultasDe({ negocio: { tipo: 'agencia de diseño web', ciudad: 'Bogotá' }, areas: [] });
+  assert.equal(
+    consultas.find((c) => c.etiqueta === 'referentes').q,
+    'mejores agencias de diseño web Bogotá'
+  );
+});
+
+test('un tipo ya en plural se queda como está', () => {
+  const consultas = consultasDe({ negocio: { tipo: 'tiendas en línea', ciudad: 'Medellín' }, areas: [] });
+  assert.equal(consultas.find((c) => c.etiqueta === 'referentes').q, 'mejores tiendas en línea Medellín');
+});
+
+test('el adjetivo del tipo también pasa a plural', () => {
+  const consultas = consultasDe({ negocio: { tipo: 'clínica dental', ciudad: 'Cali' }, areas: [] });
+  assert.equal(consultas.find((c) => c.etiqueta === 'referentes').q, 'mejores clínicas dentales Cali');
+});
+
+test('un tipo que no se pluraliza usa el adjetivo en singular', () => {
+  const consultas = consultasDe({ negocio: { tipo: 'marketing digital', ciudad: 'Cali' }, areas: [] });
+  assert.equal(consultas.find((c) => c.etiqueta === 'referentes').q, 'mejor marketing digital Cali');
 });
 
 test('las consultas no se repiten y el tope se respeta', () => {

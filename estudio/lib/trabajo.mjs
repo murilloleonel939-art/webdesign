@@ -75,8 +75,20 @@ export function trabajoNuevo() {
     fotos: [],
     aviso: null,
     error: null,
+    motivos: [],
   };
 }
+
+// Motivos tal como se enseñan fuera del registro: la ruta, el motivo y el texto
+// que lo disparó, recortado. Enteros viven en el informe; en el estado HTTP no
+// tiene sentido arrastrar un párrafo entero.
+export const RECORTE_MOTIVO = 200;
+export const motivosVisibles = (motivos) =>
+  (Array.isArray(motivos) ? motivos : []).map((m) => ({
+    ruta: m?.ruta ?? null,
+    motivo: m?.motivo ?? null,
+    texto: m?.texto ? String(m.texto).slice(0, RECORTE_MOTIVO) : null,
+  }));
 
 // Dependencias inyectables: los tests ejercitan la secuencia sin red, modelo ni
 // Chromium.
@@ -268,34 +280,47 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     guardar(sesion);
     return sesion;
   } catch (error) {
-    // Aunque aborte, escribir el informe parcial si ya tenemos un directorio.
-    if (directorioInforme) {
-      try {
-        fs.mkdirSync(directorioInforme, { recursive: true });
-        const informeParcial = {
-          generado_en: marcaDeTiempo(),
-          estado: estadoInforme,
-          encargo,
-          consultas_ejecutadas: sesion.trabajo?.consultas || [],
-          buscadores_usados: sesion.trabajo?.motores || [],
-          candidatos: medicionesParaInforme,
-          mediciones_ok: medicionesParaInforme.filter((m) => m.ok).length,
-          aviso: sesion.trabajo?.aviso || null,
-          resumen: `La corrida abortó con estado "${estadoInforme}": ${error?.message || 'error inesperado'}`,
-          error: error?.message || 'error inesperado',
-          bitacora: registro,
-        };
-        fs.writeFileSync(path.join(directorioInforme, 'informe.json'), `${JSON.stringify(informeParcial, null, 2)}\n`);
-      } catch {
-        // No interrumpir el manejo del error principal si falla escribir el informe.
-      }
+    // El informe de la corrida se escribe aunque aborte, con los motivos enteros
+    // de la auditoría. Si el aborto llegó antes de tener carpeta de obra —el caso
+    // de un contenido rechazado— va a datos/informes: no se publica una carpeta
+    // de obra vacía, pero queda constancia de por qué se detuvo.
+    const motivos = Array.isArray(error?.motivos) ? error.motivos : [];
+    const informeParcial = {
+      generado_en: marcaDeTiempo(),
+      estado: estadoInforme,
+      encargo,
+      consultas_ejecutadas: sesion.trabajo?.consultas || [],
+      buscadores_usados: sesion.trabajo?.motores || [],
+      candidatos: medicionesParaInforme,
+      mediciones_ok: medicionesParaInforme.filter((m) => m.ok).length,
+      aviso: sesion.trabajo?.aviso || null,
+      resumen: `La corrida abortó con estado "${estadoInforme}": ${error?.message || 'error inesperado'}`,
+      error: error?.message || 'error inesperado',
+      motivos,
+      bitacora: registro,
+    };
+    const rutaInforme = directorioInforme
+      ? path.join(directorioInforme, 'informe.json')
+      : path.join(cfg.datos, 'informes', `${sesion.id}.json`);
+    try {
+      fs.mkdirSync(path.dirname(rutaInforme), { recursive: true });
+      fs.writeFileSync(rutaInforme, `${JSON.stringify(informeParcial, null, 2)}\n`);
+    } catch {
+      // No interrumpir el manejo del error principal si falla escribir el informe.
     }
     // Al cliente, una frase. La traza se queda en el registro del servidor.
     const mensaje =
       error?.motivos?.length
         ? 'El contenido propuesto no pasó la revisión del estudio: se detectaron datos que el cliente no dio. No se publicó nada inventado.'
         : texto(error?.message) || 'El trabajo se detuvo por un error inesperado.';
-    sesion.trabajo = { ...(sesion.trabajo || trabajoNuevo()), fase: 'error', detalle: FASES.error, error: mensaje };
+    sesion.trabajo = {
+      ...(sesion.trabajo || trabajoNuevo()),
+      fase: 'error',
+      detalle: FASES.error,
+      error: mensaje,
+      // Qué lo provocó, para que /estado y la página puedan decirlo.
+      motivos: motivosVisibles(motivos),
+    };
     sesion.estado = 'error';
     sesion.error = mensaje;
     sesion.mensajes.push({ rol: 'estudio', texto: `No pude terminar la página. ${mensaje}`, en: marcaDeTiempo() });

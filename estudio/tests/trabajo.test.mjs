@@ -128,7 +128,7 @@ test('el recorrido completo deja una obra publicada y un informe', async () => {
     'divorcios Bogotá',
     'derecho comercial Bogotá',
     'despacho de abogados Bogotá',
-    'mejores despacho de abogados Bogotá',
+    'mejores despachos de abogados Bogotá',
     'despacho de abogados portafolio Bogotá',
     'despacho de abogados sitio web Bogotá',
   ]);
@@ -211,6 +211,45 @@ test('si el contenido no pasa la revisión no se publica nada inventado', async 
   assert.match(sesion.mensajes.at(-1).texto, /No pude terminar la página/);
   assert.equal(sesion.obra, null);
   // Nada se publicó: no hay carpeta de obra con contenido.
+  assert.deepEqual(fs.existsSync(cfg.obras) ? fs.readdirSync(cfg.obras) : [], []);
+});
+
+// El rechazo solo decía "no se publicó nada inventado": ni el cliente ni quien
+// lee el informe sabían qué lo había disparado.
+test('el rechazo deja los motivos en el estado y en el informe de la corrida', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const largo = 'Entre 3 y 8 millones según el alcance del proyecto. '.repeat(12);
+  const error = new Error('El contenido propuesto no pasó la revisión del estudio.');
+  error.motivos = [
+    { ruta: 'propuesta.titular', motivo: 'la cifra 500 no está en lo que dijo el cliente', texto: 'Atendemos más de 500 casos.' },
+    { ruta: 'seo.descripcion', motivo: 'promesa de resultado', texto: largo },
+  ];
+  const deps = depsFalsas({
+    contenido: async () => {
+      throw error;
+    },
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  assert.equal(sesion.estado, 'error');
+  const motivos = sesion.trabajo.motivos;
+  assert.equal(motivos.length, 2);
+  assert.equal(motivos[0].ruta, 'propuesta.titular');
+  assert.equal(motivos[0].texto, 'Atendemos más de 500 casos.');
+  // Al estado no se le pasa un párrafo entero.
+  assert.equal(motivos[1].texto.length, 200);
+
+  // El informe de la corrida se escribe igual, con los motivos completos.
+  const informe = JSON.parse(fs.readFileSync(path.join(cfg.datos, 'informes', `${sesion.id}.json`), 'utf8'));
+  assert.equal(informe.motivos.length, 2);
+  assert.equal(informe.motivos[1].texto, largo);
+  // Y nada se publicó en obras.
   assert.deepEqual(fs.existsSync(cfg.obras) ? fs.readdirSync(cfg.obras) : [], []);
 });
 
