@@ -55,9 +55,9 @@ export function diasEnIngles(frase: string): string {
  * traducción —o pidiendo español— devuelve el plan tal cual: una página medio
  * traducida no existe, así que o está entera o no está.
  *
- * Lo que el inglés no trae se queda como está: el nombre, la dirección, la carta
- * y el testimonio no se traducen. El horario sí, pero solo sus días, que se
- * resuelven sin modelo porque son siete palabras.
+ * Lo que el inglés no trae se queda como está: el nombre, la dirección y la
+ * cifra de cada plato son datos, no copy. El horario se traduce solo en sus días,
+ * que se resuelven sin modelo porque son siete palabras.
  */
 export function planEnIdioma(plan: Plan, idioma: Idioma): Plan {
   const en = plan.en;
@@ -71,12 +71,44 @@ export function planEnIdioma(plan: Plan, idioma: Idioma): Plan {
     ancla: enlace.ancla,
   }));
 
+  // La carta: se cambia lo que se lee y se deja el precio donde estaba. Lo que el
+  // inglés no traiga de una familia o un plato se queda en español antes que
+  // desaparecer: `validarTextosEn` ya no deja llegar aquí una carta a medias.
+  const familiasEn = en.carta?.familias ?? [];
+  const carta = {
+    familias: plan.carta.familias.map((familia, f) => {
+      const traducida = familiasEn[f];
+      return {
+        nombre: traducida?.nombre ?? familia.nombre,
+        platos: familia.platos.map((plato, p) => {
+          const suyo = traducida?.platos[p];
+          return {
+            ...plato,
+            nombre: suyo?.nombre ?? plato.nombre,
+            descripcion: suyo?.descripcion ?? plato.descripcion,
+          };
+        }),
+      };
+    }),
+  };
+
+  // El testimonio no se inventa: si el español no tiene, el inglés tampoco. Y el
+  // autor se queda el del español, carácter a carácter: es un nombre propio, no
+  // texto que traducir, y el inglés solo trae lo que dice el cliente.
+  const testimonioOriginal = plan.datos.testimonio;
+  const testimonio =
+    testimonioOriginal === null
+      ? null
+      : { texto: en.testimonio?.texto ?? testimonioOriginal.texto, autor: testimonioOriginal.autor };
+
   const traducido: Plan = {
     ...plan,
     datos: {
       ...plan.datos,
       horario: plan.datos.horario.map((tramo) => ({ ...tramo, dia: diasEnIngles(tramo.dia) })),
+      testimonio,
     },
+    carta,
     copy: {
       ...plan.copy,
       titular: en.titular,
@@ -97,13 +129,17 @@ export function planEnIdioma(plan: Plan, idioma: Idioma): Plan {
   };
 
   // El bloque de la oferta se cambia entero: es la parte que más se lee y la que
-  // no puede quedar a medias entre dos idiomas.
+  // no puede quedar a medias entre dos idiomas. La cifra no viaja en el inglés
+  // —es un dato del cliente, no copy— y se reutiliza del español tal cual, sin
+  // reformatear: «2.400.000 COP» no se convierte en «2.4 million COP».
+  const ofertaOriginal = plan.oferta;
   const oferta = en.oferta;
-  if (plan.oferta === undefined || oferta === undefined) return traducido;
+  if (ofertaOriginal === undefined || oferta === undefined) return traducido;
   return {
     ...traducido,
     oferta: {
       ...oferta,
+      cifra: ofertaOriginal.cifra,
       incluye: [...oferta.incluye],
       objeciones: oferta.objeciones.map((objecion) => ({ ...objecion })),
     },

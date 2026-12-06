@@ -24,6 +24,12 @@ export type DocumentoPublicado = {
    * dos idiomas con sus `hreflang`; sin inglés no se declara ninguno que no exista.
    */
   en?: boolean;
+  /**
+   * El idioma en el que está escrito este documento. El español es el que se
+   * sirve en `/p/<id>` y el inglés el de `/p/<id>/en`: el `lang` del documento
+   * tiene que decir cuál es, o el navegador lee inglés con voz de español.
+   */
+  idioma?: Idioma;
 };
 
 /**
@@ -151,19 +157,24 @@ export function documentoPublicado({
   cuerpo,
   id,
   en = false,
+  idioma = "es",
 }: DocumentoPublicado): string {
   const cssSeguro = css.replace(/<\/style/gi, "<\\/style");
   const script = id === undefined ? "" : `\n${scriptEdiciones(id)}\n`;
   // Los alternos solo cuando hay dos idiomas de verdad y se sabe en qué URL vive
-  // cada uno: un `hreflang` que no apunta a nada es peor que ninguno.
+  // cada uno: un `hreflang` que no apunta a nada es peor que ninguno. La canónica
+  // es la de la propia página —cada idioma la suya, y los dos `hreflang` los
+  // emparejan—, o el inglés se declara copia del español y el buscador consolida
+  // todo en la versión española.
   const alternos =
     id === undefined || !en
       ? ""
-      : `<link rel="alternate" hreflang="es" href="${escaparHtml(urlPublicada(id, "es"))}">
+      : `<link rel="canonical" href="${escaparHtml(urlPublicada(id, idioma))}">
+<link rel="alternate" hreflang="es" href="${escaparHtml(urlPublicada(id, "es"))}">
 <link rel="alternate" hreflang="en" href="${escaparHtml(urlPublicada(id, "en"))}">
 `;
   return `<!doctype html>
-<html lang="es">
+<html lang="${idioma}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

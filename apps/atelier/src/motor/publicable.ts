@@ -134,26 +134,77 @@ export function esRutaSinTope(ruta: string): boolean {
 
 export type TextoNoPublicable = { ruta: string; motivo: string };
 
-/** Todo par (ruta, texto) de las ramas que se publican, en orden de recorrido. */
-export function textosDelPlan(crudo: Record<string, unknown>): [string, string][] {
-  const salida: [string, string][] = [];
-  const andar = (valor: unknown, ruta: string): void => {
+/**
+ * Los dos topes del recorrido, medidos sobre la página real y no a ojo: el plan de
+ * muestra —tres familias con doce platos, siete tramos de horario, siete secciones
+ * y tres fotos— son 186 nodos y seis niveles. La ruta más honda que escribe el
+ * contrato es `carta.familias.0.platos.0.descripcion`, o sea seis.
+ *
+ * El tope de profundidad está al doble de esa ruta: una página del contrato no
+ * anida más y el recorrido se corta mucho antes de tocar la pila —con 5.000 niveles
+ * el proceso moría con `RangeError`, y `/api/publicar` acepta 512 KiB sin auth—.
+ * El de nodos deja cien páginas de las nuestras: un plan con 20.000 nodos en los
+ * campos que se publican no es una carta ni un horario, es un cuerpo hostil.
+ */
+export const TOPE_PROFUNDIDAD = 12;
+export const TOPE_NODOS = 20_000;
+
+export type Recorrido = {
+  /** Todo par (ruta, texto) de las ramas que se publican, en orden de recorrido. */
+  textos: [string, string][];
+  /** Nodos visitados (textos, objetos y arreglos) y nivel más hondo alcanzado. */
+  visitados: number;
+  profundidad: number;
+  /** El primer tope que se pasó, con su ruta: el recorrido se corta ahí mismo. */
+  exceso: TextoNoPublicable | null;
+};
+
+/**
+ * Todo par (ruta, texto) de las ramas que se publican, en orden de recorrido. La
+ * entrada viene del navegador, así que el recorrido lleva sus dos topes: un plan
+ * que los pase se corta con un motivo, nunca con una excepción.
+ */
+export function textosDelPlan(crudo: Record<string, unknown>): Recorrido {
+  const textos: [string, string][] = [];
+  let visitados = 0;
+  let profundidad = 0;
+  let exceso: TextoNoPublicable | null = null;
+
+  const andar = (valor: unknown, ruta: string, nivel: number): void => {
+    // El corte se mira **antes** de bajar y de contar: así el recorrido nunca llega
+    // al nivel que agota la pila, y el primer nodo de más ya devuelve su motivo.
+    if (exceso !== null) return;
+    if (nivel > TOPE_PROFUNDIDAD) {
+      exceso = {
+        ruta,
+        motivo: `anida más de ${TOPE_PROFUNDIDAD} niveles: un plan que se publica no llega tan hondo`,
+      };
+      return;
+    }
+    if (++visitados > TOPE_NODOS) {
+      exceso = {
+        ruta,
+        motivo: `trae más de ${TOPE_NODOS} nodos en los campos que se publican: una página no llega a tantos`,
+      };
+      return;
+    }
+    if (nivel > profundidad) profundidad = nivel;
     if (typeof valor === "string") {
-      salida.push([ruta, valor]);
+      textos.push([ruta, valor]);
       return;
     }
     if (Array.isArray(valor)) {
-      for (const [indice, item] of valor.entries()) andar(item, `${ruta}.${indice}`);
+      for (const [indice, item] of valor.entries()) andar(item, `${ruta}.${indice}`, nivel + 1);
       return;
     }
     if (typeof valor === "object" && valor !== null) {
-      for (const [clave, item] of Object.entries(valor)) andar(item, `${ruta}.${clave}`);
+      for (const [clave, item] of Object.entries(valor)) andar(item, `${ruta}.${clave}`, nivel + 1);
     }
   };
   for (const clave of RAIZ) {
-    if (Object.hasOwn(crudo, clave)) andar(crudo[clave], clave);
+    if (Object.hasOwn(crudo, clave)) andar(crudo[clave], clave, 1);
   }
-  return salida;
+  return { textos, visitados, profundidad, exceso };
 }
 
 /**
@@ -175,7 +226,12 @@ export function textoNoPublicable(crudo: Record<string, unknown>): TextoNoPublic
     }
   }
 
-  for (const [ruta, texto] of textosDelPlan(crudo)) {
+  const recorrido = textosDelPlan(crudo);
+  // Un plan que no cabe en el recorrido se rechaza con la ruta donde se pasó, sin
+  // llegar a medir textos: el motivo del tope ya dice qué pasa.
+  if (recorrido.exceso !== null) return recorrido.exceso;
+
+  for (const [ruta, texto] of recorrido.textos) {
     if (CONTROLES.test(texto)) {
       return { ruta, motivo: "lleva un carácter de control" };
     }

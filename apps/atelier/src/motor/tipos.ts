@@ -43,6 +43,13 @@ export type Plato = { nombre: string; descripcion: string; precio: number | null
 export type FamiliaCarta = { nombre: string; platos: Plato[] };
 export type Carta = { familias: FamiliaCarta[] };
 
+/**
+ * Un plato ya traducido. Solo viaja lo que se lee del plato: el precio es una
+ * cifra y se reutiliza del español, así que no tiene hueco aquí.
+ */
+export type PlatoEn = { nombre: string; descripcion: string };
+export type FamiliaCartaEn = { nombre: string; platos: PlatoEn[] };
+
 export type TramoHorario = { dia: string; horas: string };
 export type Testimonio = { texto: string; autor: string };
 
@@ -159,21 +166,29 @@ export type TextosEn = {
   /** Los títulos de sección del local y las dos notas del plan. */
   cartaTitulo: string;
   cartaNota: string;
+  /**
+   * La carta: las mismas familias y los mismos platos, en el mismo orden. De cada
+   * plato se traduce lo que se lee —nombre y descripción—; el precio no, y por eso
+   * `planEnIdioma` lo vuelve a poner desde el español.
+   */
+  carta: { familias: FamiliaCartaEn[] };
   localTitulo: string;
   horarioTitulo: string;
   horarioNota: string;
   testimonioTitulo: string;
+  /**
+   * Lo que dice el cliente, en inglés, o `null` cuando el español no tiene
+   * testimonio. El autor no viaja: es un nombre propio y `planEnIdioma` lo
+   * reutiliza del español tal cual, sin pedírselo al traductor.
+   */
+  testimonio: { texto: string } | null;
   cierre: { titulo: string; texto: string; accion: string };
-  /** Solo si el plan en español es una oferta: la misma forma, en inglés. */
-  oferta?: {
-    tituloIncluye: string;
-    incluye: string[];
-    rotuloPrecio: string;
-    cifra: string;
-    condicion: string;
-    tituloObjeciones: string;
-    objeciones: Objecion[];
-  };
+  /**
+   * Solo si el plan en español es una oferta: la misma forma, en inglés. La cifra
+   * no viaja, porque es un dato y no texto: `planEnIdioma` la reutiliza del
+   * español carácter a carácter, sin reformatearla.
+   */
+  oferta?: OfertaEn;
   fotos: { alt: string }[];
   /** Metadatos de la página: no vienen del español, los escribe la traducción. */
   metaTitulo: string;
@@ -205,6 +220,13 @@ export type OfertaPlan = {
   /** De 2 a 4 preguntas con su respuesta. */
   objeciones: Objecion[];
 };
+
+/**
+ * La oferta en inglés. Todo lo que se lee se traduce; la cifra («2.400.000 COP»)
+ * es un dato comprobable y no tiene hueco aquí: pedírsela al traductor dejaba
+ * pasar un «2.4 million COP» que solo se medía por longitud.
+ */
+export type OfertaEn = Omit<OfertaPlan, "cifra">;
 
 /** De dónde salieron las decisiones de la página: del Director o del motor determinista. */
 export type OrigenPlan = "director" | "motor";

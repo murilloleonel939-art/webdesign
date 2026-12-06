@@ -8,7 +8,14 @@
 // markdown y charla alrededor. `plan.ts` importa ESTE módulo de forma dinámica,
 // así que no hay ciclo estático entre los tres.
 import { extraerJson } from "./director.ts";
-import type { Objecion, Plan, TextosEn, TransporteDirector } from "./tipos.ts";
+import type {
+  FamiliaCartaEn,
+  Objecion,
+  OfertaEn,
+  Plan,
+  TextosEn,
+  TransporteDirector,
+} from "./tipos.ts";
 
 /** Tope de salida: es una traducción, no una redacción, y cabe de sobra. */
 const MAX_SALIDA = 4000;
@@ -44,21 +51,29 @@ export type TextosEs = {
   navegacion: { etiqueta: string }[];
   cartaTitulo: string;
   cartaNota: string;
+  /**
+   * La carta sin sus precios: de cada plato solo viajan el nombre y la
+   * descripción, porque la cifra no se traduce. Las familias y los platos van en
+   * su orden, que es lo que después se valida uno a uno.
+   */
+  carta: { familias: FamiliaCartaEn[] };
   localTitulo: string;
   horarioTitulo: string;
   horarioNota: string;
   testimonioTitulo: string;
+  /**
+   * `null` cuando el plan no tiene testimonio: entonces no hay nada que traducir.
+   * Del testimonio solo viaja el texto: el autor es un nombre propio y no se le
+   * pide al traductor, que lo devolvería con adornos y con otra longitud.
+   */
+  testimonio: { texto: string } | null;
   cierre: { titulo: string; texto: string; accion: string };
-  /** Solo cuando el plan es una oferta: la misma forma que `OfertaPlan`. */
-  oferta?: {
-    tituloIncluye: string;
-    incluye: string[];
-    rotuloPrecio: string;
-    cifra: string;
-    condicion: string;
-    tituloObjeciones: string;
-    objeciones: Objecion[];
-  };
+  /**
+   * Solo cuando el plan es una oferta: la misma forma que el inglés, o sea sin su
+   * cifra. El precio no se le manda al traductor: es un dato del cliente y se
+   * queda el español, tal cual.
+   */
+  oferta?: OfertaEn;
   fotos: { alt: string }[];
 };
 
@@ -89,9 +104,19 @@ export function textosTraducibles(plan: Plan): TextosEs {
     navegacion: plan.copy.navegacion.map((enlace) => ({ etiqueta: enlace.etiqueta })),
     cartaTitulo: plan.copy.cartaTitulo,
     cartaNota: plan.copy.cartaNota,
+    carta: {
+      familias: plan.carta.familias.map((familia) => ({
+        nombre: familia.nombre,
+        platos: familia.platos.map((plato) => ({
+          nombre: plato.nombre,
+          descripcion: plato.descripcion,
+        })),
+      })),
+    },
     localTitulo: plan.copy.localTitulo,
     horarioTitulo: plan.copy.horarioTitulo,
     horarioNota: plan.copy.horarioNota,
+    testimonio: plan.datos.testimonio === null ? null : { texto: plan.datos.testimonio.texto },
     testimonioTitulo: plan.copy.testimonioTitulo,
     cierre: { ...plan.copy.cierre },
     fotos: plan.fotos.map((foto) => ({ alt: foto.alt })),
@@ -102,7 +127,6 @@ export function textosTraducibles(plan: Plan): TextosEs {
       tituloIncluye: oferta.tituloIncluye,
       incluye: [...oferta.incluye],
       rotuloPrecio: oferta.rotuloPrecio,
-      cifra: oferta.cifra,
       condicion: oferta.condicion,
       tituloObjeciones: oferta.tituloObjeciones,
       objeciones: oferta.objeciones.map((objecion) => ({ ...objecion })),
@@ -122,10 +146,23 @@ function esquemaDeTraduccion(original: TextosEs): string {
     navegacion: original.navegacion.map(() => ({ etiqueta: "la etiqueta del enlace, en inglés" })),
     cartaTitulo: "el título de la sección de la carta, en inglés",
     cartaNota: "la nota pequeña de la carta, en inglés",
+    carta: {
+      familias: original.carta.familias.map((familia) => ({
+        nombre: "el nombre de la familia de la carta, en inglés, tal cual el original",
+        platos: familia.platos.map(() => ({
+          nombre: "el nombre del plato, en inglés",
+          descripcion: "la descripción del plato, en inglés; el precio no se traduce",
+        })),
+      })),
+    },
     localTitulo: "el título de la sección del local, en inglés",
     horarioTitulo: "el título de la sección de horario, en inglés",
     horarioNota: "la nota pequeña del horario, en inglés",
     testimonioTitulo: "el título de la sección del testimonio, en inglés",
+    testimonio:
+      original.testimonio === null
+        ? null
+        : { texto: "lo que dice el cliente, en inglés, sin cambiar lo que afirma" },
     cierre: {
       titulo: "el título del cierre, en inglés",
       texto: "el texto del cierre, en inglés",
@@ -136,8 +173,7 @@ function esquemaDeTraduccion(original: TextosEs): string {
     plantilla.oferta = {
       tituloIncluye: "el título de «qué incluye», en inglés",
       incluye: original.oferta.incluye.map(() => "una línea de lo que incluye, en inglés"),
-      rotuloPrecio: "el rótulo del precio, en inglés; la cifra se traduce tal cual",
-      cifra: "la misma cifra, con su moneda, sin cambiar un dígito",
+      rotuloPrecio: "el rótulo del precio, en inglés; la cifra no se traduce",
       condicion: "la condición del precio, en inglés",
       tituloObjeciones: "el título de las objeciones, en inglés",
       objeciones: original.oferta.objeciones.map(() => ({
@@ -214,11 +250,11 @@ function listaTraducida(valor: unknown, ruta: string, original: string[]): strin
 }
 
 /**
- * El `alt` de una foto. Un alt vacío en español significa «no se sabe», no «no se
- * tradujo»: se queda vacío y no tumba la página, pero tampoco se rellena con algo
- * que nadie escribió.
+ * Un texto que el español puede no tener: el `alt` de una foto y la descripción de
+ * un plato. Vacío en español significa «no se sabe», no «no se tradujo»: se queda
+ * vacío y no tumba la página, pero tampoco se rellena con algo que nadie escribió.
  */
-function altTraducido(valor: unknown, ruta: string, original: string): string {
+function textoOpcional(valor: unknown, ruta: string, original: string): string {
   if (original.trim() === "") return "";
   return textoTraducido(valor, ruta, original);
 }
@@ -248,6 +284,76 @@ function objecionesTraducidas(
       respuesta: textoTraducido(par.respuesta, `${ruta}.${indice}.respuesta`, suya.respuesta),
     };
   });
+}
+
+/**
+ * La carta entera, familia a familia y plato a plato: las mismas familias y los
+ * mismos platos, en el mismo orden. Una familia o un plato de menos deja la carta
+ * medio en español y tumba la traducción, igual que un párrafo de menos. Cuando el
+ * español no tiene carta —una landing no la lleva— no hay nada que comprobar.
+ */
+function cartaTraducida(
+  valor: unknown,
+  ruta: string,
+  original: TextosEs["carta"]["familias"],
+): { familias: FamiliaCartaEn[] } {
+  if (original.length === 0) return { familias: [] };
+
+  const carta = exigirObjeto(valor, ruta);
+  const familias = exigirLista(carta.familias, `${ruta}.familias`);
+  if (familias.length !== original.length) {
+    throw new Fallo(
+      `${ruta}.familias: trae ${familias.length} familias y el original ${original.length}`,
+    );
+  }
+  return {
+    familias: familias.map((cruda, f) => {
+      const familia = exigirObjeto(cruda, `${ruta}.familias.${f}`);
+      const suya = original[f] ?? { nombre: "", platos: [] };
+      const platos = exigirLista(familia.platos, `${ruta}.familias.${f}.platos`);
+      if (platos.length !== suya.platos.length) {
+        throw new Fallo(
+          `${ruta}.familias.${f}.platos: trae ${platos.length} platos y el original ${suya.platos.length}`,
+        );
+      }
+      return {
+        nombre: textoTraducido(familia.nombre, `${ruta}.familias.${f}.nombre`, suya.nombre),
+        platos: platos.map((crudo, p) => {
+          const plato = exigirObjeto(crudo, `${ruta}.familias.${f}.platos.${p}`);
+          const suyo = suya.platos[p] ?? { nombre: "", descripcion: "" };
+          return {
+            nombre: textoTraducido(
+              plato.nombre,
+              `${ruta}.familias.${f}.platos.${p}.nombre`,
+              suyo.nombre,
+            ),
+            descripcion: textoOpcional(
+              plato.descripcion,
+              `${ruta}.familias.${f}.platos.${p}.descripcion`,
+              suyo.descripcion,
+            ),
+          };
+        }),
+      };
+    }),
+  };
+}
+
+/**
+ * El testimonio. La forma la manda el español: si no lo tiene, el inglés tampoco
+ * —y lo que devuelva el modelo en ese hueco se descarta—, y si lo tiene, se
+ * traduce lo que dice el cliente. El autor no se pide ni se lee: es un nombre
+ * propio, no se traduce, y una vuelta rara del modelo («Marta R., la dueña»)
+ * dejaría la página entera sin inglés. `planEnIdioma` lo reutiliza del español.
+ */
+function testimonioTraducido(
+  valor: unknown,
+  ruta: string,
+  original: { texto: string } | null,
+): { texto: string } | null {
+  if (original === null) return null;
+  const par = exigirObjeto(valor, ruta);
+  return { texto: textoTraducido(par.texto, `${ruta}.texto`, original.texto) };
 }
 
 /** La forma del español, comprobada clave a clave sobre lo que devolvió el modelo. */
@@ -291,6 +397,7 @@ function armarTraduccion(salida: unknown, original: TextosEs): TextosEn {
     }),
     cartaTitulo: textoTraducido(raiz.cartaTitulo, "cartaTitulo", original.cartaTitulo),
     cartaNota: textoTraducido(raiz.cartaNota, "cartaNota", original.cartaNota),
+    carta: cartaTraducida(raiz.carta, "carta", original.carta.familias),
     localTitulo: textoTraducido(raiz.localTitulo, "localTitulo", original.localTitulo),
     horarioTitulo: textoTraducido(raiz.horarioTitulo, "horarioTitulo", original.horarioTitulo),
     horarioNota: textoTraducido(raiz.horarioNota, "horarioNota", original.horarioNota),
@@ -299,6 +406,7 @@ function armarTraduccion(salida: unknown, original: TextosEs): TextosEn {
       "testimonioTitulo",
       original.testimonioTitulo,
     ),
+    testimonio: testimonioTraducido(raiz.testimonio, "testimonio", original.testimonio),
     cierre: {
       titulo: textoTraducido(cierre.titulo, "cierre.titulo", original.cierre.titulo),
       texto: textoTraducido(cierre.texto, "cierre.texto", original.cierre.texto),
@@ -306,7 +414,7 @@ function armarTraduccion(salida: unknown, original: TextosEs): TextosEn {
     },
     fotos: fotos.map((item, indice) => {
       const foto = exigirObjeto(item, `fotos.${indice}`);
-      return { alt: altTraducido(foto.alt, `fotos.${indice}.alt`, fotosOriginal[indice]?.alt ?? "") };
+      return { alt: textoOpcional(foto.alt, `fotos.${indice}.alt`, fotosOriginal[indice]?.alt ?? "") };
     }),
     metaTitulo: metadato(raiz.metaTitulo, "metaTitulo"),
     metaDescripcion: metadato(raiz.metaDescripcion, "metaDescripcion"),
@@ -322,7 +430,6 @@ function armarTraduccion(salida: unknown, original: TextosEs): TextosEn {
     tituloIncluye: textoTraducido(oferta.tituloIncluye, "oferta.tituloIncluye", ofertaOriginal.tituloIncluye),
     incluye: listaTraducida(oferta.incluye, "oferta.incluye", ofertaOriginal.incluye),
     rotuloPrecio: textoTraducido(oferta.rotuloPrecio, "oferta.rotuloPrecio", ofertaOriginal.rotuloPrecio),
-    cifra: textoTraducido(oferta.cifra, "oferta.cifra", ofertaOriginal.cifra),
     condicion: textoTraducido(oferta.condicion, "oferta.condicion", ofertaOriginal.condicion),
     tituloObjeciones: textoTraducido(
       oferta.tituloObjeciones,

@@ -24,11 +24,20 @@ import {
   entradaVacia,
   escaparHtml,
   esFotoValida,
+  metadatosDe,
+  planEnIdioma,
   sonCandidatasValidas,
   textoNoPublicable,
   urlEnlaceSegura,
+  urlPublicada,
 } from "./motor/index.ts";
-import type { OrigenPlan, Plan, Propuesta, TransporteDirector } from "./motor/index.ts";
+import type {
+  Idioma,
+  OrigenPlan,
+  Plan,
+  Propuesta,
+  TransporteDirector,
+} from "./motor/index.ts";
 
 const PUERTO = Number(process.env.PORT ?? 4400);
 
@@ -205,12 +214,203 @@ function todosTexto(crudo: Record<string, unknown>, campos: string[]): boolean {
   return campos.every((campo) => typeof crudo[campo] === "string");
 }
 
+/** Textos de una palabra o una frase: presentes y con algo dentro. */
+function textosLlenos(crudo: Record<string, unknown>, campos: readonly string[]): boolean {
+  return campos.every((campo) => {
+    const valor = crudo[campo];
+    return typeof valor === "string" && valor.trim() !== "";
+  });
+}
+
+/** Una lista de textos con exactamente `cuantos` elementos, todos con algo dentro. */
+function listaDeTextos(valor: unknown, cuantos: number): boolean {
+  return (
+    Array.isArray(valor) &&
+    cuantos >= 0 &&
+    valor.length === cuantos &&
+    valor.every((texto) => typeof texto === "string" && texto.trim() !== "")
+  );
+}
+
+/**
+ * Los textos de `TextosEn` que son una cadena y no una lista. Los metadatos no
+ * vienen del español —los escribe la traducción— y por eso solo se les pide que
+ * estén y no estén vacíos.
+ */
+const TEXTO_EN = [
+  "titular",
+  "entradilla",
+  "llamadaPrimaria",
+  "llamadaSecundaria",
+  "cartaTitulo",
+  "cartaNota",
+  "localTitulo",
+  "horarioTitulo",
+  "horarioNota",
+  "testimonioTitulo",
+  "metaTitulo",
+  "metaDescripcion",
+] as const;
+
+/**
+ * El inglés puesto en las rutas del español: así lo miden `textoNoPublicable` y
+ * su tabla de topes, sin copiar aquí ni un tope. Lo que el inglés no trae —el
+ * ancla de un enlace, la foto, la cifra— no se mide: se reutiliza del español.
+ */
+function espejoPublicable(en: Record<string, unknown>): Record<string, unknown> {
+  const espejo: Record<string, unknown> = {
+    copy: {
+      titular: en.titular,
+      entradilla: en.entradilla,
+      llamadaPrimaria: en.llamadaPrimaria,
+      llamadaSecundaria: en.llamadaSecundaria,
+      localParrafos: en.parrafos,
+      navegacion: en.navegacion,
+      cartaTitulo: en.cartaTitulo,
+      cartaNota: en.cartaNota,
+      localTitulo: en.localTitulo,
+      horarioTitulo: en.horarioTitulo,
+      horarioNota: en.horarioNota,
+      testimonioTitulo: en.testimonioTitulo,
+      cierre: en.cierre,
+    },
+    // La carta ya tiene la forma del español (familias y platos), así que se pone
+    // tal cual: sus textos caen en las rutas de la tabla y se miden con sus topes.
+    carta: en.carta,
+    fotos: en.fotos,
+  };
+  // El testimonio del cliente solo se mide cuando el inglés lo trae: sin él no hay
+  // `texto` que pesar, y una clave de más en el espejo sería un texto sin regla.
+  if (en.testimonio !== null && en.testimonio !== undefined) {
+    espejo.datos = { testimonio: en.testimonio };
+  }
+  if (en.oferta !== undefined) espejo.oferta = en.oferta;
+  return espejo;
+}
+
+/**
+ * El inglés de la página, juzgado contra su español: todas las claves, ninguna
+ * vacía, las listas del mismo tamaño y los mismos topes de `publicable.ts`. Un
+ * `en` a medias no se acepta nunca: `Plan.en` o está entero o no está.
+ */
+export function esTextosEnPublicable(crudo: unknown, es: Record<string, unknown>): boolean {
+  if (!esObjeto(crudo)) return false;
+  if (!textosLlenos(crudo, TEXTO_EN)) return false;
+
+  const cierre = crudo.cierre;
+  if (!esObjeto(cierre) || !textosLlenos(cierre, ["titulo", "texto", "accion"])) return false;
+
+  // Las listas se miden contra el español: un párrafo menos deja la página a medias
+  // y uno de más es una frase que nadie escribió en el original.
+  const plano = es.copy;
+  if (!esObjeto(plano)) return false;
+  const parrafosEs = Array.isArray(plano.localParrafos) ? plano.localParrafos.length : -1;
+  const navegacionEs = Array.isArray(plano.navegacion) ? plano.navegacion.length : -1;
+  const fotosEs = Array.isArray(es.fotos) ? es.fotos : [];
+
+  if (!listaDeTextos(crudo.parrafos, parrafosEs)) return false;
+
+  const navegacion = crudo.navegacion;
+  if (!Array.isArray(navegacion) || navegacion.length !== navegacionEs) return false;
+  if (
+    !navegacion.every(
+      (enlace) => esObjeto(enlace) && typeof enlace.etiqueta === "string" && enlace.etiqueta.trim() !== "",
+    )
+  ) {
+    return false;
+  }
+
+  const fotos = crudo.fotos;
+  if (!Array.isArray(fotos) || fotos.length !== fotosEs.length) return false;
+  for (const [indice, foto] of fotos.entries()) {
+    if (!esObjeto(foto) || typeof foto.alt !== "string") return false;
+    // Un `alt` vacío en español significa «no se sabe»: el inglés puede dejarlo
+    // vacío, pero no puede vaciar uno que el español sí cuenta.
+    const altEs = fotosEs[indice];
+    const original = esObjeto(altEs) && typeof altEs.alt === "string" ? altEs.alt : "";
+    if (foto.alt.trim() === "" && original.trim() !== "") return false;
+  }
+
+  // La carta: las mismas familias y los mismos platos, en el mismo orden. Una
+  // familia o un plato de menos deja la carta medio en español, y uno de más es un
+  // plato que nadie escribió. El precio no viaja en el inglés: se reutiliza.
+  const cartaEs = es.carta;
+  if (!esObjeto(cartaEs) || !Array.isArray(cartaEs.familias)) return false;
+  const carta = crudo.carta;
+  if (!esObjeto(carta) || !Array.isArray(carta.familias)) return false;
+  const familiasEs = cartaEs.familias;
+  if (carta.familias.length !== familiasEs.length) return false;
+  for (const [indice, familia] of carta.familias.entries()) {
+    if (!esObjeto(familia) || !textosLlenos(familia, ["nombre"])) return false;
+    const familiaEs = familiasEs[indice];
+    if (!esObjeto(familiaEs)) return false;
+    const platosEs = Array.isArray(familiaEs.platos) ? familiaEs.platos : [];
+    if (!Array.isArray(familia.platos) || familia.platos.length !== platosEs.length) return false;
+    for (const [orden, plato] of familia.platos.entries()) {
+      if (!esObjeto(plato) || !textosLlenos(plato, ["nombre"])) return false;
+      if (typeof plato.descripcion !== "string") return false;
+      // La descripción va vacía solo si la española lo está, como el `alt` de las
+      // fotos: vacío significa «no se sabe», no «no se tradujo».
+      const original = platosEs[orden];
+      const descripcionEs =
+        esObjeto(original) && typeof original.descripcion === "string" ? original.descripcion : "";
+      if (plato.descripcion.trim() === "" && descripcionEs.trim() !== "") return false;
+    }
+  }
+
+  // El testimonio: la forma la manda el español. Sin testimonio en español no hay
+  // nada que traducir y el inglés trae `null`; con él, trae su `texto` lleno. El
+  // autor no viaja —es un nombre propio— y `planEnIdioma` lo reutiliza.
+  const testimonioEs = esObjeto(es.datos) ? es.datos.testimonio : null;
+  const testimonio = crudo.testimonio;
+  if (!esObjeto(testimonioEs)) {
+    if (testimonio !== null) return false;
+  } else {
+    if (!esObjeto(testimonio) || !textosLlenos(testimonio, ["texto"])) return false;
+  }
+
+  // El bloque de la oferta está si y solo si está en el español: una oferta sin
+  // su inglés queda medio traducida y un negocio con puerta no gana uno de más.
+  const ofertaEs = es.oferta;
+  const oferta = crudo.oferta;
+  if (ofertaEs === undefined || oferta === undefined) {
+    if (ofertaEs !== oferta) return false;
+  } else {
+    if (!esObjeto(ofertaEs) || !esObjeto(oferta)) return false;
+    if (
+      !textosLlenos(oferta, [
+        "tituloIncluye",
+        "rotuloPrecio",
+        "condicion",
+        "tituloObjeciones",
+      ])
+    ) {
+      return false;
+    }
+    const incluyeEs = Array.isArray(ofertaEs.incluye) ? ofertaEs.incluye.length : -1;
+    if (!listaDeTextos(oferta.incluye, incluyeEs)) return false;
+    const objecionesEs = Array.isArray(ofertaEs.objeciones) ? ofertaEs.objeciones.length : -1;
+    const objeciones = oferta.objeciones;
+    if (!Array.isArray(objeciones) || objeciones.length !== objecionesEs) return false;
+    if (!objeciones.every((par) => esObjeto(par) && textosLlenos(par, ["pregunta", "respuesta"]))) {
+      return false;
+    }
+  }
+
+  // Los topes y los caracteres de control, con la tabla del español.
+  return textoNoPublicable(espejoPublicable(crudo)) === null;
+}
+
 /**
  * El plan viene del navegador: se comprueba campo a campo antes de servirlo.
  * El `id` no entra en la comprobación: el de publicación lo genera el servidor.
  */
-function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
+export function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
   if (!esObjeto(crudo)) return false;
+  // El plan que se publica es el español: es el original y el molde de la
+  // traducción. Un plan que se declara en inglés no es un original publicable, y
+  // sin `idioma` se acepta para no romper las hojas publicadas antes de esta fase.
+  if (crudo.idioma !== undefined && crudo.idioma !== "es") return false;
   // Las columnas de la carta acaban en `--columnas` del `style` de la página
   // publicada: ahí solo entra un número del contrato, nunca una cadena con CSS.
   if (crudo.columnas !== 2 && crudo.columnas !== 3) return false;
@@ -312,6 +512,9 @@ function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
   const omitidas = crudo.omitidas;
   if (!Array.isArray(omitidas)) return false;
 
+  // El inglés es la traducción del español ya validado: o entra entero, o no entra.
+  if (crudo.en !== undefined && !esTextosEnPublicable(crudo.en, crudo)) return false;
+
   // El bloque propio de la oferta: si viaja, su forma se comprueba campo a campo
   // como el resto del plan. Es opcional porque las páginas de negocio no lo
   // llevan y las ya publicadas sin él siguen sirviéndose.
@@ -330,6 +533,19 @@ function esPlanPublicable(crudo: unknown): crudo is Omit<Plan, "id"> {
   return oferta.objeciones.every(
     (par) => esObjeto(par) && todosTexto(par, ["pregunta", "respuesta"]),
   );
+}
+
+/**
+ * El plan tal como se publica, o `null` si ni el español se sostiene. Un `en`
+ * incompleto **no** tumba la publicación: se descarta y la página sale solo en
+ * español. La traducción es un extra y el original es lo que se vende; además
+ * `Plan.en === undefined` ya es un estado que la página sabe contar.
+ */
+function planPublicado(crudo: unknown): Omit<Plan, "id"> | null {
+  if (esPlanPublicable(crudo)) return crudo;
+  if (!esObjeto(crudo) || crudo.en === undefined) return null;
+  const { en: _descartado, ...sinIngles } = crudo;
+  return esPlanPublicable(sinIngles) ? sinIngles : null;
 }
 
 function leerCuerpo(req: IncomingMessage): Promise<string> {
@@ -432,6 +648,29 @@ function paginaApp(plan: Plan | null, propuestas: Propuesta[]): string {
 
 /** Las fotos se sirven desde `public/fotos/`, junto al paquete compilado. */
 const FOTOS = new URL("../public/fotos/", import.meta.url);
+
+/**
+ * El 404 de `/p/<id>/en`: la página existe, su inglés no. Se responde en español
+ * —es el idioma en el que sí está— con el enlace de vuelta, y sin indexar: un 404
+ * no debe quedarse en el buscador de nadie.
+ */
+function paginaSinIngles(id: string): string {
+  const espanol = escaparHtml(urlPublicada(id, "es"));
+  return `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Esta página no está publicada en inglés</title>
+</head>
+<body>
+<h1>Esta página solo está publicada en español</h1>
+<p><a href="${espanol}">Ver la página en español</a></p>
+</body>
+</html>
+`;
+}
 
 const TIPOS_FOTO: Record<string, string> = {
   jpg: "image/jpeg",
@@ -631,13 +870,19 @@ async function atender(
       texto(res, 400, "El plan no es JSON.");
       return;
     }
-    if (!esPlanPublicable(crudo)) {
+    // Un inglés a medias se descarta en vez de tumbar la publicación entera: la
+    // página española ya está terminada y se publica igual.
+    const publicado = planPublicado(crudo);
+    if (publicado === null) {
       texto(res, 400, "El plan no tiene la forma de un sitio publicado.");
       return;
     }
     // El id lo pone el servidor, nunca el cliente: el `id` que venga se descarta.
-    const plan: Plan = { ...crudo, id: sanearSlug(crudo.datos.slug) };
-    const id = idDePublicacion(planes, plan.id);
+    // Y el plan lo lleva **igual** que la ruta (`/api/generar` ya lo hace así): el
+    // documento publica sus `hreflang` y su canónica con el id del plan, y con el
+    // slug a secas apuntaban a una URL que no existe.
+    const id = idDePublicacion(planes, sanearSlug(publicado.datos.slug));
+    const plan: Plan = { ...publicado, id };
     try {
       recordarPlan(planes, id, plan);
     } catch {
@@ -646,7 +891,18 @@ async function atender(
       texto(res, 503, MENSAJE_SIN_ESCRITURA);
       return;
     }
-    enviar(res, 200, "application/json; charset=utf-8", JSON.stringify({ id, enlace: `/p/${id}` }));
+    // Las dos URLs viajan para que el estudio las pueda enseñar: la del inglés es
+    // `null` cuando el plan se quedó sin traducción.
+    enviar(
+      res,
+      200,
+      "application/json; charset=utf-8",
+      JSON.stringify({
+        id,
+        enlace: urlPublicada(id, "es"),
+        enlaceEn: plan.en === undefined ? null : urlPublicada(id, "en"),
+      }),
+    );
     return;
   }
 
@@ -680,9 +936,14 @@ async function atender(
   }
 
   if (ruta.startsWith("/p/")) {
+    // El inglés vive en `/p/<id>/en`. El id es un solo segmento y nunca lleva
+    // barra (`ID_PLAN`), así que el sufijo no se puede confundir con un id: un
+    // sitio llamado `cafeteria-1234-en` se sigue sirviendo en `/p/cafeteria-1234-en`.
+    const resto = ruta.slice("/p/".length);
+    const enIngles = resto.endsWith("/en");
     let id: string;
     try {
-      id = decodeURIComponent(ruta.slice(3));
+      id = decodeURIComponent(enIngles ? resto.slice(0, -"/en".length) : resto);
     } catch {
       texto(res, 404, "URI mal codificada.");
       return;
@@ -692,14 +953,25 @@ async function atender(
       texto(res, 404, "Ese sitio no está publicado.");
       return;
     }
-    const plan = hoja.plan;
+    // Sin inglés no hay versión inglesa: 404 con el camino de vuelta, nunca la
+    // española disfrazada de inglés ni una página a medio traducir.
+    if (enIngles && hoja.plan.en === undefined) {
+      enviar(res, 404, "text/html; charset=utf-8", paginaSinIngles(id));
+      return;
+    }
+    const idioma: Idioma = enIngles ? "en" : "es";
+    const plan = planEnIdioma(hoja.plan, idioma);
+    const meta = metadatosDe(hoja.plan, idioma);
     const html = documentoPublicado({
-      titulo: `${plan.datos.nombre} · ${plan.oficio}`,
-      descripcion: plan.copy.entradilla,
+      titulo: meta.titulo,
+      descripcion: meta.descripcion,
       css: estilos,
       id: plan.id,
+      // Los dos alternos solo cuando el inglés existe de verdad.
+      en: hoja.plan.en !== undefined,
+      idioma,
       // Sin JSX en un `.ts`: se crea el elemento a mano.
-      cuerpo: renderToStaticMarkup(createElement(Pagina, { plan })),
+      cuerpo: renderToStaticMarkup(createElement(Pagina, { plan, idioma })),
     });
     enviar(res, 200, "text/html; charset=utf-8", html);
     return;

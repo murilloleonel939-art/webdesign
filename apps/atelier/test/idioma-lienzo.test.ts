@@ -96,10 +96,29 @@ const INGLES: TextosEn = {
   navegacion: [{ etiqueta: "Bread" }, { etiqueta: "The place" }],
   cartaTitulo: "The counter",
   cartaNota: "Prices in Colombian pesos, VAT included.",
+  carta: {
+    familias: [
+      {
+        nombre: "From the oven",
+        platos: [
+          { nombre: "Country loaf", descripcion: "Sourdough starter, 900 g" },
+          { nombre: "Cassava roll", descripcion: "Baked this morning" },
+        ],
+      },
+      {
+        nombre: "Sweet",
+        platos: [
+          { nombre: "Carrot cake", descripcion: "One slice" },
+          { nombre: "Fried dough ball", descripcion: "With coastal cheese" },
+        ],
+      },
+    ],
+  },
   localTitulo: "The place",
   horarioTitulo: "Hours and where to find us",
   horarioNota: "Coming as a group? Message us first on WhatsApp.",
   testimonioTitulo: "What people say",
+  testimonio: { texto: "The most honest sourdough bread downtown." },
   cierre: {
     titulo: "Come by before noon",
     texto: "There is bread until it runs out, and coffee while it lasts.",
@@ -121,7 +140,6 @@ const INGLES_OFERTA: TextosEn = {
     tituloIncluye: "What the job includes",
     incluye: ["A landing written for this offer", "Copy and photography direction", "Two rounds of changes"],
     rotuloPrecio: "Fixed price",
-    cifra: "2,400,000 COP",
     condicion: "Includes the English version and the first month of changes.",
     tituloObjeciones: "Before you write",
     objeciones: [
@@ -153,7 +171,12 @@ function planConIngles(): Plan {
 function planOfertaConIngles(): Plan {
   const plan = crearPlan(entradaVacia("una landing para vender un curso de fotografía online"));
   assert.equal(plan.arquetipo, "oferta", "la frase no da una oferta");
-  return { ...plan, en: INGLES_OFERTA };
+  // La cifra es del español: el inglés no la lleva y se reutiliza tal cual.
+  return {
+    ...plan,
+    oferta: { ...plan.oferta!, cifra: "2.400.000 COP" },
+    en: INGLES_OFERTA,
+  };
 }
 
 /** Lo que se toca: texto y medio. En inglés no debe usarse. */
@@ -229,7 +252,6 @@ test("la oferta entera pasa al inglés: incluye, precio y objeciones", async () 
     oferta.tituloIncluye,
     oferta.incluye[0] ?? "",
     oferta.rotuloPrecio,
-    oferta.cifra,
     oferta.condicion,
     oferta.tituloObjeciones,
     oferta.objeciones[0]?.pregunta ?? "",
@@ -237,14 +259,22 @@ test("la oferta entera pasa al inglés: incluye, precio y objeciones", async () 
   ]) {
     assert.ok(ingles.includes(texto), `la oferta no pinta en inglés «${texto.slice(0, 40)}…»`);
   }
+  // El precio es un dato: la cifra española se pinta idéntica y el inglés no la trae.
+  assert.ok(ingles.includes(plan.oferta?.cifra ?? "\u0000"), "la oferta no pinta la cifra española en inglés");
+  assert.equal(
+    Object.hasOwn(INGLES_OFERTA.oferta ?? {}, "cifra"),
+    false,
+    "el inglés de la oferta lleva una cifra, y no debería",
+  );
   assert.equal(ingles.includes(plan.oferta!.incluye[0] ?? "\u0000"), false, "el incluye español sigue en la página");
 });
 
 /**
  * Todo lo que la página dice y sale del plan en español: si alguna de estas
  * cadenas se ve en inglés, queda una palabra sin traducir. `copy.pie` no entra
- * —es el nombre del negocio—, ni la carta, el testimonio, la dirección o el
- * teléfono, que son datos y no se traducen.
+ * —es el nombre del negocio—, ni la dirección, el teléfono o el precio de un
+ * plato, que son datos y no se traducen. El autor de un testimonio tampoco: es un
+ * nombre propio.
  */
 function textosEnEspanol(plan: Plan): string[] {
   const copy = plan.copy;
@@ -258,10 +288,15 @@ function textosEnEspanol(plan: Plan): string[] {
     ...copy.navegacion.map((enlace) => enlace.etiqueta),
     copy.cartaTitulo,
     copy.cartaNota,
+    ...plan.carta.familias.flatMap((familia) => [
+      familia.nombre,
+      ...familia.platos.flatMap((plato) => [plato.nombre, plato.descripcion]),
+    ]),
     copy.localTitulo,
     copy.horarioTitulo,
     copy.horarioNota,
     copy.testimonioTitulo,
+    plan.datos.testimonio?.texto ?? "",
     copy.cierre.titulo,
     copy.cierre.texto,
     copy.cierre.accion,

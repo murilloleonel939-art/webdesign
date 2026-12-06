@@ -8,10 +8,14 @@ import {
   esFotoValida,
   esRutaSinTope,
   sonCandidatasValidas,
+  textosDelPlan,
   textoNoPublicable,
   topeDe,
   urlEnlaceSegura,
 } from "../src/motor/index.ts";
+// Los topes del recorrido se leen del módulo que los declara: son suyos, y el test
+// los compara contra la página real en vez de copiarlos aquí a mano.
+import { TOPE_NODOS, TOPE_PROFUNDIDAD } from "../src/motor/publicable.ts";
 import { entradaDemo } from "../src/demo.ts";
 
 function foto(extra: Record<string, unknown> = {}): Record<string, unknown> {
@@ -198,4 +202,86 @@ test("un texto publicado que no esté en la tabla no se publica: falla cerrado",
 
   // Lo que el cliente añade fuera de las ramas publicadas no se mira: no llega a la página.
   assert.equal(textoNoPublicable({ ...plan, ajeno: "x".repeat(5000) }), null);
+});
+
+// --- Los topes del recorrido: un plan hostil se rechaza, no tumba el proceso ----
+// `/api/publicar` acepta 512 KiB de JSON sin auth. Un cuerpo así de anidado hacía
+// que el recorrido recursivo agotara la pila y el cliente viera un 500 por el
+// proceso muerto; ahora se corta con un motivo, como cualquier otro rechazo.
+
+/** Un objeto de `niveles` pisos, con una hoja de texto al fondo. */
+function anidado(niveles: number): Record<string, unknown> {
+  let hondo: unknown = "x";
+  for (let i = 0; i < niveles; i++) hondo = { hijo: hondo };
+  return hondo as Record<string, unknown>;
+}
+
+test("un objeto con 5.000 niveles devuelve motivo en vez de lanzar RangeError", () => {
+  const plan = planPublicable();
+  const copia = structuredClone(plan) as Record<string, unknown>;
+  (copia.copy as Record<string, unknown>).hondo = anidado(5000);
+
+  const roto = ((): ReturnType<typeof textoNoPublicable> => {
+    try {
+      return textoNoPublicable(copia);
+    } catch (error) {
+      assert.fail(`el recorrido no puede lanzar: ${(error as Error).constructor.name}`);
+    }
+  })();
+  assert.notEqual(roto, null, "un plan de 5.000 niveles no se publica");
+  assert.match(roto!.ruta, /^copy\.hondo(\.hijo)+$/, "el motivo tiene que traer la ruta donde se pasó");
+  assert.match(roto!.motivo, /niveles/);
+  assert.ok(TOPE_PROFUNDIDAD < 5000, "el tope tiene que estar muy por debajo de la pila");
+});
+
+test("un objeto normal de página sigue pasando el recorrido", () => {
+  const plan = planPublicable();
+  assert.equal(textoNoPublicable(plan), null, "la página de muestra no se rompe");
+  assert.equal(textoNoPublicable({ ...plan, ajeno: anidado(5000) }), null, "fuera de las ramas publicadas no se mira");
+});
+
+test("un plan con más nodos de los permitidos se rechaza con su motivo", () => {
+  const plan = planPublicable();
+  const copia = structuredClone(plan) as Record<string, unknown>;
+  // Dos nodos por entrada más el arreglo: con el tope y un pelo de más ya no es página.
+  copia.omitidas = Array.from({ length: TOPE_NODOS + 10 }, (_, i) => ({ id: `s${i}`, motivo: "x" }));
+
+  const roto = textoNoPublicable(copia);
+  assert.notEqual(roto, null, "un plan de más de TOPE_NODOS nodos no se publica");
+  assert.match(roto!.ruta, /^omitidas/, "el motivo tiene que traer la ruta donde se pasó");
+  assert.match(roto!.motivo, /nodos/);
+  assert.equal(textosDelPlan(copia).exceso?.ruta, roto!.ruta);
+});
+
+test("una página real no se acerca a los topes: carta de 3 familias, 12 platos y horario de 7 tramos", () => {
+  const plan = structuredClone(planPublicable()) as Record<string, unknown>;
+  const carta = plan.carta as Record<string, unknown>;
+  carta.familias = ["Desayunos", "Salados", "Dulces"].map((nombre) => ({
+    nombre,
+    platos: Array.from({ length: 4 }, (_, i) => ({
+      nombre: `Plato ${i + 1} de la casa`,
+      descripcion: "Una descripción de plato como la del contrato, de largo normal.",
+      precio: 9000 + i * 1000,
+    })),
+  }));
+  (plan.datos as Record<string, unknown>).horario = Array.from({ length: 7 }, (_, i) => ({
+    dia: `Día ${i + 1}`,
+    horas: "6:30 — 20:00",
+  }));
+
+  const recorrido = textosDelPlan(plan);
+  assert.equal(recorrido.exceso, null, "una página real no puede pasarse de ningún tope");
+  assert.equal(textoNoPublicable(plan), null, "y menos aún rechazarse");
+
+  // «No se acerca» medido: sobra sitio para diez veces esa carta en nodos, y la
+  // ruta más honda del contrato está a la mitad del tope de profundidad.
+  assert.ok(
+    recorrido.visitados * 10 < TOPE_NODOS,
+    `la página real visita ${recorrido.visitados} nodos de ${TOPE_NODOS}`,
+  );
+  assert.equal(recorrido.profundidad, 6, "la ruta más honda es carta.familias.N.platos.N.descripcion");
+  assert.ok(
+    recorrido.profundidad * 2 <= TOPE_PROFUNDIDAD,
+    `la página real anida ${recorrido.profundidad} niveles de ${TOPE_PROFUNDIDAD}`,
+  );
 });

@@ -11,10 +11,11 @@ import {
   crearPlan,
   crearPropuestas,
   entradaVacia,
+  planEnIdioma,
   textosTraducibles,
   validarTextosEn,
 } from "../src/motor/index.ts";
-import type { EntradaNegocio, Plan, TextosEs, TransporteDirector } from "../src/motor/index.ts";
+import type { Carta, EntradaNegocio, Plan, TextosEs, TransporteDirector } from "../src/motor/index.ts";
 
 const CAFETERIA = "una cafetería en Barranquilla";
 const LANDING = "quiero una landing page para vender páginas web";
@@ -35,6 +36,37 @@ function cafeteria(): EntradaNegocio {
 
 /** Texto en inglés de la misma longitud exacta que el español: 0 % de desvío. */
 const RELLENO = "The bar opens early and the mill stays in sight for everyone";
+
+/** Una carta de dos familias con tres platos cada una, con precios distintos. */
+const CARTA_ES: Carta = {
+  familias: [
+    {
+      nombre: "Del horno",
+      platos: [
+        { nombre: "Pan campesino", descripcion: "Masa madre, 900 g", precio: 12000 },
+        { nombre: "Pan de yuca", descripcion: "Recién horneado", precio: 3000 },
+        { nombre: "Croissant", descripcion: "De mantequilla", precio: 8000 },
+      ],
+    },
+    {
+      nombre: "Dulce",
+      platos: [
+        { nombre: "Torta de zanahoria", descripcion: "Porción", precio: 7000 },
+        { nombre: "Buñuelo", descripcion: "Con queso costeño", precio: 2500 },
+        { nombre: "Flan de panela", descripcion: "Con crema", precio: null },
+      ],
+    },
+  ],
+};
+
+/** La misma cafetería con la carta de dos familias y su testimonio. */
+function conCarta(): EntradaNegocio {
+  return {
+    ...cafeteria(),
+    carta: CARTA_ES,
+    testimonio: { texto: "El pan más honesto del centro.", autor: "Laura M." },
+  };
+}
 
 function enLargo(es: string): string {
   const cuantos = [...es].length;
@@ -57,11 +89,25 @@ function inglesDe(textos: TextosEs): Ingles {
     navegacion: textos.navegacion.map((enlace) => ({ etiqueta: enLargo(enlace.etiqueta) })),
     cartaTitulo: enLargo(textos.cartaTitulo),
     cartaNota: enLargo(textos.cartaNota),
+    carta: {
+      familias: textos.carta.familias.map((familia) => ({
+        nombre: enLargo(familia.nombre),
+        platos: familia.platos.map((plato) => ({
+          nombre: enLargo(plato.nombre),
+          descripcion: plato.descripcion === "" ? "" : enLargo(plato.descripcion),
+        })),
+      })),
+    },
     localTitulo: enLargo(textos.localTitulo),
     horarioTitulo: enLargo(textos.horarioTitulo),
     horarioNota: enLargo(textos.horarioNota),
     testimonioTitulo: enLargo(textos.testimonioTitulo),
+    testimonio:
+      textos.testimonio === null
+        ? null
+        : { texto: enLargo(textos.testimonio.texto) },
     cierre: {
+
       titulo: enLargo(textos.cierre.titulo),
       texto: enLargo(textos.cierre.texto),
       accion: enLargo(textos.cierre.accion),
@@ -77,7 +123,6 @@ function inglesDe(textos: TextosEs): Ingles {
       tituloIncluye: enLargo(oferta.tituloIncluye),
       incluye: oferta.incluye.map(enLargo),
       rotuloPrecio: enLargo(oferta.rotuloPrecio),
-      cifra: enLargo(oferta.cifra),
       condicion: enLargo(oferta.condicion),
       tituloObjeciones: enLargo(oferta.tituloObjeciones),
       objeciones: oferta.objeciones.map((objecion) => ({
@@ -178,7 +223,27 @@ test("una oferta traduce también su bloque: qué incluye, precio y objeciones",
   assert.notEqual(en?.oferta, undefined, "la oferta sin bloque en inglés queda medio traducida");
   assert.equal(en?.oferta?.incluye.length, oferta?.incluye.length, "faltan líneas de «qué incluye»");
   assert.equal(en?.oferta?.objeciones.length, oferta?.objeciones.length, "faltan objeciones");
-  assert.equal([...(en?.oferta?.cifra ?? "")].length, [...(oferta?.cifra ?? "")].length);
+  // La cifra no viaja al traductor ni vuelve de él: es un dato, no texto.
+  assert.equal(
+    Object.hasOwn(en?.oferta ?? {}, "cifra"),
+    false,
+    "el inglés de la oferta lleva una cifra, y no debería",
+  );
+
+  // Con una cifra de verdad: no se le manda al traductor y no se reformatea.
+  const conCifra: Plan = { ...plan, oferta: { ...oferta!, cifra: "2.400.000 COP" } };
+  const peticion = construirPeticionTraduccion(textosTraducibles(conCifra));
+  assert.equal(
+    peticion.includes("2.400.000 COP"),
+    false,
+    "la petición le manda la cifra al traductor",
+  );
+  // Y la página inglesa la enseña tal cual la escribió el cliente, sin reformatear.
+  assert.equal(
+    planEnIdioma(conCifra, "en").oferta?.cifra,
+    "2.400.000 COP",
+    "la cifra cambió al pasar la oferta al inglés",
+  );
 });
 
 test("la petición pide traducir, no reescribir, y manda el español tal cual", async () => {
@@ -194,6 +259,9 @@ test("la petición pide traducir, no reescribir, y manda el español tal cual", 
   const porcentaje = `un ${Math.round(TOLERANCIA_LONGITUD * 100)} %`;
   assert.ok(peticion.includes(porcentaje), `la tolerancia no dice cuánto es (${porcentaje})`);
   assert.ok(peticion.includes(textos.titular), "la petición no lleva el titular en español");
+  // El autor del testimonio no viaja: es un nombre propio y no se le pide al traductor.
+  assert.equal(/autor/i.test(peticion), false, "la petición le pide al traductor el autor del testimonio");
+  assert.equal(peticion.includes("Laura M."), false, "la petición manda el nombre del autor");
   assert.ok(peticion.includes(MARCA), "la marca de la petición cambió y las pruebas no la verían");
 });
 
@@ -314,10 +382,16 @@ test("el inglés se valida por longitud con un 30 % de margen, ni más ni menos"
     navegacion: [{ etiqueta: "La barra" }],
     cartaTitulo: "La barra",
     cartaNota: "Precios en pesos. IVA incluido.",
+    carta: {
+      familias: [
+        { nombre: "Del horno", platos: [{ nombre: "Pan de bono", descripcion: "Con queso" }] },
+      ],
+    },
     localTitulo: "El local",
     horarioTitulo: "Horario y sitio",
     horarioNota: "Ven temprano los sábados.",
     testimonioTitulo: "Lo que dice la gente",
+    testimonio: { texto: "El mejor pan del centro." },
     cierre: { titulo: "Ven al barrio", texto: "La puerta está abierta", accion: "Escríbenos" },
     fotos: [{ alt: "La barra de mármol" }],
   };
@@ -392,4 +466,161 @@ test("una tanda sin traducción no deja ninguna propuesta medio en inglés", asy
     }
   });
   assert.equal(deTraduccion(avisos).length, 3, "no se apuntó por qué las tres se quedaron sin inglés");
+});
+
+test("la carta y el testimonio pasan al inglés y los precios se quedan idénticos", async () => {
+  const entrada = conCarta();
+  const { transporte } = transporteDe((textos) => JSON.stringify(inglesDe(textos)));
+  const plan = await crearPlan(entrada, { transporte });
+  const en = plan.en;
+  assert.notEqual(en, undefined, "la carta no puede tumbar una traducción entera");
+
+  const ingles = planEnIdioma(plan, "en");
+  assert.equal(ingles.carta.familias.length, 2, "el inglés perdió familias de la carta");
+  for (const [f, familia] of ingles.carta.familias.entries()) {
+    const espanola = plan.carta.familias[f]!;
+    const traducida = en?.carta.familias[f];
+    assert.equal(familia.nombre, traducida?.nombre, "el nombre de la familia no es el traducido");
+    assert.notEqual(familia.nombre, espanola.nombre, "la familia sigue en español");
+    assert.equal(familia.platos.length, espanola.platos.length, "el inglés perdió platos");
+    for (const [p, plato] of familia.platos.entries()) {
+      const original = espanola.platos[p]!;
+      const suyo = traducida?.platos[p];
+      assert.equal(plato.nombre, suyo?.nombre, "el nombre del plato no es el traducido");
+      assert.notEqual(plato.nombre, original.nombre, "el plato sigue en español");
+      assert.equal(plato.descripcion, suyo?.descripcion, "la descripción no es la traducida");
+      assert.notEqual(plato.descripcion, original.descripcion, "la descripción sigue en español");
+      // El precio no se traduce ni se pierde: la cifra es del español, tal cual.
+      assert.equal(plato.precio, original.precio, "el precio cambió al pasar al inglés");
+    }
+  }
+
+  // El inglés trae lo que dice el cliente; el autor se queda el del español, que
+  // es un nombre propio y no se traduce.
+  assert.deepEqual(
+    ingles.datos.testimonio,
+    { texto: en?.testimonio?.texto, autor: plan.datos.testimonio?.autor },
+    "el testimonio no es el traducido con su autor en español",
+  );
+  assert.equal(
+    en?.testimonio === null || en?.testimonio === undefined ? "autor" : Object.keys(en.testimonio).join(","),
+    "texto",
+    "el autor viaja en el inglés, y no debería",
+  );
+  assert.notEqual(
+    ingles.datos.testimonio?.texto,
+    plan.datos.testimonio?.texto,
+    "el testimonio sigue en español",
+  );
+
+  // Y el original no se toca: la carta en español y su testimonio siguen intactos.
+  assert.deepEqual(plan.carta, CARTA_ES, "la carta en español cambió");
+  assert.deepEqual(plan.datos.testimonio, entrada.testimonio, "el testimonio en español cambió");
+  assert.deepEqual(planEnIdioma(plan, "es"), plan, "pedir español devolvió otra página");
+});
+
+test("el autor del testimonio no se traduce: pasa al inglés carácter a carácter", async () => {
+  const entrada = conCarta();
+  const autorEs = entrada.testimonio?.autor ?? "";
+  assert.notEqual(autorEs, "", "la prueba necesita un autor en español");
+
+  const { transporte } = transporteDe((textos) => JSON.stringify(inglesDe(textos)));
+  const plan = await crearPlan(entrada, { transporte });
+  const en = plan.en;
+  assert.notEqual(en, undefined, "el testimonio tumbó la traducción entera");
+
+  // El inglés del testimonio lleva solo el texto: el autor no viaja.
+  assert.deepEqual(
+    en?.testimonio === null || en?.testimonio === undefined ? null : Object.keys(en.testimonio),
+    ["texto"],
+    "el inglés del testimonio trae algo más que el texto",
+  );
+
+  const ingles = planEnIdioma(plan, "en");
+  const autorEn = ingles.datos.testimonio?.autor ?? "";
+  assert.equal(autorEn, autorEs, "el autor del testimonio no es el del español");
+  assert.deepEqual([...autorEn], [...autorEs], "el autor cambió algún carácter al pasar al inglés");
+  // Y lo que dice el cliente sí es el inglés, no el español.
+  assert.equal(ingles.datos.testimonio?.texto, en?.testimonio?.texto, "el texto no es el traducido");
+  assert.notEqual(ingles.datos.testimonio?.texto, plan.datos.testimonio?.texto, "el texto sigue en español");
+});
+
+test("un `autor` que devuelva el traductor se ignora: de más, de menos o inventado", async () => {
+  const casos: { nombre: string; tocar: (testimonio: Ingles) => void }[] = [
+    {
+      nombre: "con un autor alargado y adornado",
+      tocar: (testimonio) => {
+        testimonio.autor = "Laura M., la dueña de la panadería desde 1998";
+      },
+    },
+    { nombre: "con un autor de una letra", tocar: (testimonio) => (testimonio.autor = "L") },
+    { nombre: "con un autor vacío", tocar: (testimonio) => (testimonio.autor = "   ") },
+    { nombre: "con un autor que no es texto", tocar: (testimonio) => (testimonio.autor = 42) },
+    { nombre: "sin autor", tocar: (testimonio) => delete testimonio.autor },
+  ];
+  const entrada = conCarta();
+  const autorEs = entrada.testimonio?.autor ?? "";
+
+  for (const caso of casos) {
+    const { transporte } = transporteDe((textos) => {
+      const ingles = inglesDe(textos);
+      const testimonio = ingles.testimonio as Ingles | null;
+      if (testimonio !== null) caso.tocar(testimonio);
+      return JSON.stringify(ingles);
+    });
+    const avisos = await conAvisos(async () => {
+      const plan = await crearPlan(entrada, { transporte });
+      assert.notEqual(plan.en, undefined, `${caso.nombre}: se perdió el inglés de la página entera`);
+      assert.equal(
+        plan.en?.testimonio?.texto,
+        plan.datos.testimonio === null ? undefined : enLargo(plan.datos.testimonio.texto),
+        `${caso.nombre}: el texto del testimonio no es el traducido`,
+      );
+      // Y al poner la página en inglés el autor sigue siendo el del español.
+      assert.equal(
+        planEnIdioma(plan, "en").datos.testimonio?.autor,
+        autorEs,
+        `${caso.nombre}: el autor del inglés no es el del español`,
+      );
+    });
+    assert.deepEqual(deTraduccion(avisos), [], `${caso.nombre}: se apuntó un fallo que no existe`);
+  }
+});
+
+test("una carta a medias tumba la traducción entera: la página se queda sin `en`", async () => {
+  const casos: { nombre: string; romper: (carta: Ingles) => void; motivo: RegExp }[] = [
+    {
+      nombre: "con un plato de menos",
+      romper: (carta) => {
+        const familias = carta.familias as { platos: unknown[] }[];
+        familias[1]?.platos.pop();
+      },
+      motivo: /carta\.familias\.1\.platos/,
+    },
+    {
+      nombre: "con una familia de menos",
+      romper: (carta) => {
+        (carta.familias as unknown[]).pop();
+      },
+      motivo: /carta\.familias/,
+    },
+  ];
+
+  for (const caso of casos) {
+    const { transporte } = transporteDe((textos) => {
+      const ingles = inglesDe(textos);
+      caso.romper(ingles.carta as Ingles);
+      return JSON.stringify(ingles);
+    });
+    let plan: Plan | undefined;
+    const avisos = await conAvisos(async () => {
+      plan = await crearPlan(conCarta(), { transporte });
+    });
+    assert.equal(plan?.en, undefined, `${caso.nombre}: se guardó una carta a medio traducir`);
+    assert.deepEqual(plan, planEnEspanol(conCarta()), `${caso.nombre}: cambió la página en español`);
+    assert.ok(
+      deTraduccion(avisos).some((aviso) => caso.motivo.test(aviso)),
+      `${caso.nombre}: no se apuntó qué faltaba`,
+    );
+  }
 });
