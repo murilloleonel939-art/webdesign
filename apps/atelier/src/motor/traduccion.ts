@@ -38,8 +38,22 @@ const TIMEOUT_MS = 60_000;
  * Cuánto puede separarse la traducción del original, en caracteres. Una frase en
  * inglés suele salir más corta que en español; un 30 % de desvío deja margen a la
  * traducción honesta y corta en seco la que se pone a explicar cosas nuevas.
+ *
+ * Solo se mide desde `UMBRAL_PROPORCION`: sobre un botón de diez letras una
+ * proporción no significa nada. «Escríbenos» → «Write to us on WhatsApp» sube un
+ * 130 % y es la traducción correcta; medirla así descontaba la página inglesa
+ * entera por un botón (tres de tres en los logs de producción). Por debajo del
+ * umbral solo se exige texto con algo dentro, y el tope absoluto lo pone quien ya
+ * lo tiene: `publicable.ts` (60 caracteres para las llamadas, 40 para la
+ * navegación, 80 para los títulos).
  */
 export const TOLERANCIA_LONGITUD = 0.3;
+
+/**
+ * Los caracteres a partir de los cuales el original es texto y no una etiqueta.
+ * Un párrafo se mide por proporción; un botón, por su tope.
+ */
+export const UMBRAL_PROPORCION = 30;
 
 /** El texto del plan que se traduce: lo que se ve, en la forma que ya tiene. */
 export type TextosEs = {
@@ -226,13 +240,18 @@ function exigirLista(valor: unknown, ruta: string): unknown[] {
   return valor;
 }
 
-/** Un texto traducido: presente, no vacío y sin separarse más de la tolerancia. */
+/**
+ * Un texto traducido: presente, no vacío y —si el original pasa de etiqueta— sin
+ * separarse más de la tolerancia. El original corto no se mide por proporción:
+ * solo se le pide algo dentro y que quepa en su tope de `publicable.ts`.
+ */
 function textoTraducido(valor: unknown, ruta: string, original: string): string {
   if (typeof valor !== "string") throw new Fallo(`${ruta}: falta o no es texto`);
   const limpio = valor.trim();
   if (limpio === "") throw new Fallo(`${ruta}: está vacío`);
   const base = largo(original.trim());
   if (base === 0) return limpio;
+  if (base < UMBRAL_PROPORCION) return limpio;
   const cuantos = largo(limpio);
   if (Math.abs(cuantos - base) / base > TOLERANCIA_LONGITUD) {
     throw new Fallo(`${ruta}: ${cuantos} caracteres frente a ${base} del original`);

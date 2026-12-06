@@ -13,9 +13,12 @@ import {
   entradaVacia,
   planEnIdioma,
   textosTraducibles,
+  textoNoPublicable,
+  topeDe,
   validarTextosEn,
 } from "../src/motor/index.ts";
 import type { Carta, EntradaNegocio, Plan, TextosEs, TransporteDirector } from "../src/motor/index.ts";
+import { UMBRAL_PROPORCION } from "../src/motor/traduccion.ts";
 
 const CAFETERIA = "una cafetería en Barranquilla";
 const LANDING = "quiero una landing page para vender páginas web";
@@ -403,27 +406,156 @@ test("el inglés se valida por longitud con un 30 % de margen, ni más ni menos"
   assert.equal(justa.motivo, null, `una traducción correcta se rechazó: ${justa.motivo}`);
   assert.notEqual(justa.textos, null);
 
-  // Sobre diez caracteres, trece es exactamente un 30 % más: entra. Catorce es un
-  // 40 % y no entra; seis es un 40 % menos y tampoco.
-  const diez = "x".repeat(10);
-  const alLimite = validarTextosEn(JSON.stringify({ ...base, titular: "y".repeat(13) }), {
-    ...original,
-    titular: diez,
-  });
-  assert.equal(alLimite.motivo, null, "un 30 % justo de diferencia se rechazó");
+  // La proporción solo mide desde `UMBRAL_PROPORCION`, así que el borde se mide
+  // sobre cuarenta caracteres: doce de más son exactamente un 30 % y entran;
+  // trece son un 32,5 % y no. Doce de menos entran; trece, tampoco.
+  const largo = "x".repeat(UMBRAL_PROPORCION + 10); // 40
+  const originalLargo: TextosEs = { ...original, titular: largo };
+  const medir = (cuantos: number) =>
+    validarTextosEn(JSON.stringify({ ...base, titular: "y".repeat(cuantos) }), originalLargo);
 
-  const pasada = validarTextosEn(JSON.stringify({ ...base, titular: "y".repeat(14) }), {
-    ...original,
-    titular: diez,
-  });
-  assert.equal(pasada.textos, null, "un 40 % de diferencia se coló como traducción");
+  assert.equal(medir(52).motivo, null, "un 30 % justo de diferencia se rechazó");
+  assert.equal(medir(28).motivo, null, "un 30 % justo de menos se rechazó");
+
+  const pasada = medir(53);
+  assert.equal(pasada.textos, null, "un 32,5 % de diferencia se coló como traducción");
   assert.match(pasada.motivo ?? "", /titular/, "el motivo no dice qué campo se pasó");
 
-  const corta = validarTextosEn(JSON.stringify({ ...base, titular: "y".repeat(6) }), {
-    ...original,
-    titular: diez,
-  });
+  const corta = medir(27);
   assert.equal(corta.textos, null, "media frase también es desviarse de la longitud");
+});
+
+/** Un `TextosEs` con un solo campo de texto cambiado, sin perder el tipo. */
+function conCampo(
+  textos: TextosEs,
+  campo: "llamadaPrimaria" | "llamadaSecundaria" | "horarioTitulo",
+  valor: string,
+): TextosEs {
+  const copia: TextosEs = { ...textos };
+  copia[campo] = valor;
+  return copia;
+}
+
+test("un original corto se mide por su tope y no por proporción", () => {
+  const textos = textosTraducibles(planEnEspanol(conCarta()));
+  const casos: {
+    campo: "llamadaPrimaria" | "llamadaSecundaria" | "horarioTitulo";
+    es: string;
+    en: string;
+  }[] = [
+    { campo: "llamadaSecundaria", es: "Escríbenos", en: "Write to us on WhatsApp" },
+    { campo: "llamadaPrimaria", es: "Escríbenos por WhatsApp", en: "Message us on WhatsApp right now" },
+    { campo: "horarioTitulo", es: "Horario", en: "Hours" },
+  ];
+
+  for (const caso of casos) {
+    const cuantos = [...caso.es].length;
+    assert.ok(cuantos < UMBRAL_PROPORCION, `${caso.es} no está bajo el umbral (${cuantos})`);
+    const original = conCampo(textos, caso.campo, caso.es);
+    const ingles: Ingles = inglesDe(original);
+    ingles[caso.campo] = caso.en;
+
+    const resultado = validarTextosEn(JSON.stringify(ingles), original);
+    assert.equal(resultado.motivo, null, `${caso.es} → ${caso.en} se descartó: ${resultado.motivo}`);
+    assert.equal(resultado.textos?.[caso.campo], caso.en, "la traducción corta no llegó tal cual");
+  }
+});
+
+test("un párrafo largo devuelto corto sigue sin pasar", () => {
+  const textos = textosTraducibles(planEnEspanol(conCarta()));
+  const original: TextosEs = { ...textos, parrafos: ["x".repeat(200)] };
+  const ingles: Ingles = { ...inglesDe(original), parrafos: ["y".repeat(40)] };
+
+  const resultado = validarTextosEn(JSON.stringify(ingles), original);
+  assert.equal(resultado.textos, null, "un párrafo de 200 devuelto con 40 se coló");
+  assert.match(resultado.motivo ?? "", /parrafos\.0/, "el motivo no dice qué párrafo se pasó");
+});
+
+test("un botón corto devuelto como párrafo de 400 no se publica", () => {
+  const original = conCampo(textosTraducibles(planEnEspanol(conCarta())), "llamadaSecundaria", "Escríbenos");
+  const parrafo = "y".repeat(400);
+  const ingles: Ingles = { ...inglesDe(original), llamadaSecundaria: parrafo };
+
+  // La traducción ya no mide proporción sobre diez letras; el tope absoluto sigue
+  // siendo el de `publicable.ts`, que es el que mira `server.ts` al publicar el
+  // inglés bajo la ruta del español (60 caracteres para una llamada).
+  assert.equal(
+    validarTextosEn(JSON.stringify(ingles), original).motivo,
+    null,
+    "la traducción midió la proporción de un botón de diez letras",
+  );
+  const tope = topeDe("copy.llamadaSecundaria");
+  assert.notEqual(tope, null, "la llamada no tiene tope declarado");
+  assert.ok(parrafo.length > (tope?.max ?? 0), "el párrafo cabe en el tope de su campo");
+
+  const rechazo = textoNoPublicable({ copy: { llamadaSecundaria: parrafo } });
+  assert.equal(rechazo?.ruta, "copy.llamadaSecundaria", "el rechazo no señala el botón");
+  assert.equal(
+    textoNoPublicable({ copy: { llamadaSecundaria: "Message us on WhatsApp" } }),
+    null,
+    "el control debería poder publicarse",
+  );
+});
+
+test("una traducción realista del fixture entera ya no se descarta por longitud", () => {
+  const original = textosTraducibles(planEnEspanol(conCarta()));
+  // Escrita a mano, como la devolvería el modelo: los campos cortos cambian de
+  // largo («Horario» → «Hours») y eso no es un defecto de la traducción.
+  const ingles: Ingles = {
+    titular: "Coffee roasted in the Sierra and served in Barranquilla",
+    entradilla: "We open at half past six. We roast on Tuesdays and the coffee is ground when you order.",
+    llamadaPrimaria: "See the menu",
+    llamadaSecundaria: "Message us on WhatsApp right now",
+    parrafos: [
+      "The bar is marble and the mill is in plain sight: if the coffee is ground somewhere else, it does not come in here.",
+      "We serve roast from the Sierra Nevada, bought by the sack from three coffee-growing families on the Caribbean coast. The pastries come out of the same kitchen, every morning.",
+    ],
+    navegacion: [{ etiqueta: "Menu" }, { etiqueta: "The place" }, { etiqueta: "Hours" }],
+    cartaTitulo: "The bar",
+    cartaNota: "Prices in Colombian pesos. VAT included.",
+    carta: {
+      familias: [
+        {
+          nombre: "From the oven",
+          platos: [
+            { nombre: "Farmhouse loaf", descripcion: "Sourdough, 900 g" },
+            { nombre: "Cassava bun", descripcion: "Freshly baked" },
+            { nombre: "Croissant", descripcion: "Made with butter" },
+          ],
+        },
+        {
+          nombre: "Sweet",
+          platos: [
+            { nombre: "Carrot cake", descripcion: "One slice" },
+            { nombre: "Buñuelo", descripcion: "With coastal cheese" },
+            { nombre: "Panela flan", descripcion: "With cream" },
+          ],
+        },
+      ],
+    },
+    localTitulo: "The place",
+    horarioTitulo: "Hours and address",
+    horarioNota: "Coming as a group? Tell us beforehand on WhatsApp.",
+    testimonioTitulo: "What people say",
+    testimonio: { texto: "The most honest bread downtown." },
+    cierre: {
+      titulo: "The coffee is ready, and so is your table",
+      texto: "We answer fast on WhatsApp. If you prefer, call and someone from the café picks up.",
+      accion: "Message us on WhatsApp right now",
+    },
+    fotos: [
+      { alt: "Interior of a café with a checkered floor, a bar and stools" },
+      { alt: "Bright café with tables, chairs and pictures on the wall" },
+      { alt: "Restaurant room with a panelled ceiling and wooden tables" },
+    ],
+    metaTitulo: "Café Matamba, coffee roasted in the Sierra and ground to order",
+    metaDescripcion:
+      "A marble bar, a mill in sight and roast from the Sierra Nevada: we open at half past six and grind your coffee when you ask.",
+  };
+
+  const resultado = validarTextosEn(JSON.stringify(ingles), original);
+  assert.equal(resultado.motivo, null, `la traducción realista se descartó: ${resultado.motivo}`);
+  assert.notEqual(resultado.textos, null);
 });
 
 test("la navegación traduce la etiqueta y no el ancla", async () => {
