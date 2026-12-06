@@ -369,7 +369,7 @@ test("regla 12: «profesional» en la defensa se rechaza", () => {
   assert.deepEqual(reglas(salidaValida({ defensa: "Una página profesional para el barrio entero." })), [12]);
 });
 
-test("regla 12: una defensa de 150 se recorta al tope y no cae; una de 170 se rechaza", () => {
+test("regla 12: una defensa de 150 se recorta al tope y no cae", () => {
   const defensa = "El molino a la vista no se copia de otra cafetería del barrio. ".repeat(4).slice(0, 150).trimEnd();
   assert.ok(defensa.length > 140 && defensa.length <= 161, `la defensa mide ${defensa.length}`);
   const resultado = validarSalida(salidaValida({ defensa }), contextoCafeteria());
@@ -378,9 +378,32 @@ test("regla 12: una defensa de 150 se recorta al tope y no cae; una de 170 se re
   assert.ok(recortada.length <= 140, `la defensa recortada mide ${recortada.length}`);
   assert.equal(defensa.startsWith(recortada), true, "el recorte no inventa texto");
   assert.equal(defensa[recortada.length], " ", "el recorte parte por un espacio, no a mitad de palabra");
+});
 
-  const excesiva = "El molino a la vista no se copia de otra cafetería del barrio. ".repeat(4).slice(0, 170);
-  assert.equal(excesiva.length, 170);
+test("regla 12: una defensa de 173 se acepta y se recorta a ≤140 en el punto", () => {
+  // Lo que llegó de producción: 173 caracteres, con un punto en el 103.
+  const defensa =
+    "El molino a la vista no se copia de otra cafetería del barrio porque el tueste se hace aquí cada semana. Y la taza que llega a la mesa se muele al pedirla, no antes de que e";
+  assert.equal(defensa.length, 173);
+  const resultado = validarSalida(salidaValida({ defensa }), contextoCafeteria());
+  assert.deepEqual(resultado.incumplimientos, []);
+  const recortada = resultado.salida?.defensa ?? "";
+  assert.ok(recortada.length <= 140, `la defensa recortada mide ${recortada.length}`);
+  assert.equal(recortada.endsWith("."), true, `la defensa recortada tiene que cerrar frase: «${recortada}»`);
+  assert.equal(defensa.startsWith(recortada), true, "el recorte no inventa texto");
+});
+
+test("regla 12: una defensa de 173 sin punto donde cortar se rechaza", () => {
+  const sinCierre =
+    "El molino a la vista no se copia de otra cafetería del barrio porque el tueste se hace aquí cada semana y la taza que llega a la mesa se muele al pedirla, nunca antes de que";
+  assert.equal(sinCierre.length, 173);
+  assert.equal(/[.!?]/.test(sinCierre), false, "la defensa de prueba no lleva ningún cierre");
+  assert.deepEqual(reglas(salidaValida({ defensa: sinCierre })), [12]);
+});
+
+test("regla 12: por encima de 220 se rechaza sin recortar", () => {
+  const excesiva = "El molino a la vista no se copia de otra cafetería del barrio. ".repeat(5).slice(0, 221);
+  assert.equal(excesiva.length, 221);
   assert.deepEqual(reglas(salidaValida({ defensa: excesiva })), [12]);
 });
 

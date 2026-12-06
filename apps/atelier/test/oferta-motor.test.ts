@@ -205,19 +205,44 @@ test("la cifra mide entre 2 y 24 caracteres y lleva su moneda", () => {
   assert.equal(fallosDeOferta(conBloque({ cifra: "USD 640" })).length, 0);
 });
 
-test("una sola moneda: «$1.200.000 COP» dice dos y se rechaza", () => {
-  const doble = fallosDeOferta(conBloque({ cifra: "desde $1.200.000 COP" }));
-  assert.ok(
-    doble.some((fallo) => fallo.campo === "oferta.cifra" && /dos monedas/.test(fallo.motivo)),
-    "el símbolo y el código en la misma cifra no pasan",
-  );
-  for (const una of ["$1.200.000", "1.200.000 COP", "€1.200", "USD 640", "1.200.000 pesos"]) {
-    assert.equal(fallosDeOferta(conBloque({ cifra: una })).length, 0, `«${una}» lleva una sola moneda`);
+test("doble moneda: «$1.200.000 COP» se normaliza al código en vez de caer", () => {
+  const resultado = validarSalida(salida({ oferta: conBloque({ cifra: "$1.200.000 COP" }) }), contexto());
+  assert.deepEqual(resultado.incumplimientos, []);
+  assert.equal(resultado.salida?.oferta?.cifra, "1.200.000 COP", "se queda el código, no el símbolo");
+
+  const conTexto = validarSalida(salida({ oferta: conBloque({ cifra: "desde $1.200.000 COP" }) }), contexto());
+  assert.deepEqual(conTexto.incumplimientos, []);
+  assert.equal(conTexto.salida?.oferta?.cifra, "desde 1.200.000 COP");
+});
+
+test("una sola moneda se respeta tal cual llega", () => {
+  for (const [una, esperada] of [
+    ["$1.200.000", "$1.200.000"],
+    ["1.200.000 COP", "1.200.000 COP"],
+    ["€1.200", "€1.200"],
+    ["USD 640", "USD 640"],
+    ["1.200.000 pesos", "1.200.000 pesos"],
+  ] as const) {
+    const resultado = validarSalida(salida({ oferta: conBloque({ cifra: una }) }), contexto());
+    assert.deepEqual(resultado.incumplimientos, [], `«${una}» lleva una sola moneda`);
+    assert.equal(resultado.salida?.oferta?.cifra, esperada);
   }
-  for (const dos of ["€1.200 COP", "USD 640 COP", "$1.200 USD"]) {
+});
+
+test("la cifra sin ninguna moneda se rechaza: «Según presupuesto» no es un precio", () => {
+  for (const sinMoneda of ["Según presupuesto", "2.400.000", "A convenir contigo"]) {
+    assert.ok(
+      fallosDeOferta(conBloque({ cifra: sinMoneda })).some((fallo) => fallo.campo === "oferta.cifra"),
+      `«${sinMoneda}» no lleva moneda y tiene que caer`,
+    );
+  }
+});
+
+test("dos códigos o dos símbolos siguen siendo dos precios", () => {
+  for (const dos of ["USD 640 COP", "$1.200 €", "$1.200 USD COP"]) {
     assert.ok(
       fallosDeOferta(conBloque({ cifra: dos })).some((fallo) => fallo.campo === "oferta.cifra"),
-      `«${dos}» lleva dos monedas`,
+      `«${dos}» lleva dos monedas sin una que mande`,
     );
   }
 });

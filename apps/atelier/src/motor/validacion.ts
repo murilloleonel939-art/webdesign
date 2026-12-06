@@ -80,6 +80,9 @@ const MONEDAS: [string, RegExp][] = [
   ["euros", /\beuros?\b/i],
 ];
 
+/** Los símbolos de moneda: se caen cuando la cifra trae además su código. */
+const SIMBOLOS = ["$", "€", "£", "¥"];
+
 /**
  * Las unidades de moneda que lleva un texto. Una cifra escrita con dos —«$1.200.000
  * COP», que es lo que salió en producción— dice dos precios para el mismo número:
@@ -87,6 +90,40 @@ const MONEDAS: [string, RegExp][] = [
  */
 function monedasDe(texto: string): string[] {
   return MONEDAS.filter(([, patron]) => patron.test(texto)).map(([nombre]) => nombre);
+}
+
+/**
+ * La cifra con una sola moneda. Símbolo y código juntos —«$1.200.000 COP»— es como
+ * se teclea un presupuesto, así que no se rechaza: se queda el código, que es el
+ * que dice de qué moneda es la cantidad, y se cae el símbolo. Con una sola unidad,
+ * o sin ninguna, el texto sale tal cual: lo que no trae moneda lo rechaza la regla
+ * («Según presupuesto» no es un precio), y dos códigos distintos siguen siendo dos
+ * precios que el motor no puede elegir por su cuenta.
+ */
+function unaSolaMoneda(cifra: string): { cifra: string } | { motivo: string } {
+  const monedas = monedasDe(cifra);
+  if (monedas.length <= 1) return { cifra };
+  const doble = `«${cifra}» lleva dos monedas («${monedas.join("» y «")}»)`;
+  const codigos = monedas.filter((moneda) => !SIMBOLOS.includes(moneda));
+  const haySimbolo = codigos.length < monedas.length;
+  if (!haySimbolo || codigos.length === 0) {
+    return { motivo: `${doble}: una sola, el símbolo con su cantidad o la cantidad con su código` };
+  }
+  if (codigos.length > 1) {
+    return { motivo: `${doble}: una sola, el símbolo con su cantidad o la cantidad con su código` };
+  }
+  const limpia = sinSimbolos(cifra);
+  if (monedasDe(limpia).length !== 1) {
+    return { motivo: `${doble}: una sola, el símbolo con su cantidad o la cantidad con su código` };
+  }
+  return { cifra: limpia };
+}
+
+/** «$1.200.000 COP» → «1.200.000 COP»: fuera símbolos y espacios de sobra. */
+function sinSimbolos(texto: string): string {
+  let limpio = texto;
+  for (const simbolo of SIMBOLOS) limpio = limpio.split(simbolo).join("");
+  return limpio.replace(/\s+/g, " ").trim();
 }
 
 /** Topes de los dos títulos del bloque `oferta`: los de un título de sección. */
@@ -378,6 +415,31 @@ function acotar(texto: string, minimo: number, tope: number): string | null {
   return recortarAlTope(texto, minimo, tope);
 }
 
+/** Tope de la defensa: el mismo que aplica el motor al publicar (`publicable.ts`). */
+const DEFENSA_TOPE = 140;
+
+/**
+ * Hasta dónde se acepta una defensa antes de recortarla. El Director apunta más
+ * largo de lo que cabe en la línea y medido en producción una de 173 caracteres
+ * tumbaba la página entera por lo que el motor podía arreglar solo: se acepta
+ * hasta 220 y se recorta en el punto con `recortarAlTope`. Sin un punto dentro del
+ * tope no hay dónde cortar sin dejar el texto a medias, y entonces sí se rechaza.
+ */
+const DEFENSA_ACEPTA = 220;
+
+/**
+ * La defensa dentro del tope del contrato: corta, tal cual o recortada en el
+ * punto. Por encima de lo que se acepta no se intenta nada — el modelo la
+ * reescribe, que para eso está el reintento.
+ */
+function acotarDefensa(texto: string, minimo: number): string | null {
+  const cuantos = largo(texto);
+  if (cuantos < minimo) return null;
+  if (cuantos <= DEFENSA_TOPE) return texto;
+  if (cuantos > DEFENSA_ACEPTA) return null;
+  return recortarAlTope(texto, minimo, DEFENSA_TOPE);
+}
+
 /**
  * Valida una salida del Director contra las reglas del doc. Devuelve todos los
  * incumplimientos, no el primero: el reintento se pide con la lista entera.
@@ -653,9 +715,13 @@ export function validarSalida(crudo: unknown, contexto: ContextoValidacion): Res
   if (typeof defensaCruda !== "string" || defensaCruda.trim() === "") {
     malo(12, "defensa", "falta la defensa");
   } else {
-    const texto = acotar(defensaCruda.trim(), 20, 140);
+    const texto = acotarDefensa(defensaCruda.trim(), 20);
     if (texto === null) {
-      malo(12, "defensa", `defensa de ${largo(defensaCruda.trim())} caracteres: hacen falta 20–140`);
+      malo(
+        12,
+        "defensa",
+        `defensa de ${largo(defensaCruda.trim())} caracteres: hacen falta 20–140, o hasta 220 con un punto donde recortar`,
+      );
     } else {
       const prohibida = contieneProhibida(texto, PROHIBIDAS_DEFENSA);
       if (prohibida !== null) malo(12, "defensa", `defensa con «${prohibida}»`);
@@ -833,16 +899,19 @@ function validarOferta(
   );
   const rotuloPrecio = titulo("oferta.rotuloPrecio", crudo.rotuloPrecio, TOPE_ROTULO, TITULOS_OFERTA.rotuloPrecio);
 
-  const cifra = revisar("oferta.cifra", crudo.cifra, OFERTA_RANGOS.cifra.min, OFERTA_RANGOS.cifra.max);
+  let cifra = revisar("oferta.cifra", crudo.cifra, OFERTA_RANGOS.cifra.min, OFERTA_RANGOS.cifra.max);
   if (cifra !== null) {
-    const monedas = monedasDe(cifra);
-    if (monedas.length === 0) {
+    if (monedasDe(cifra).length === 0) {
       falta("oferta.cifra", `«${cifra}» no lleva su moneda: escribe la cifra con la suya, «2.400.000 COP»`);
-    } else if (monedas.length > 1) {
-      falta(
-        "oferta.cifra",
-        `«${cifra}» lleva dos monedas («${monedas.join("» y «")}»): una sola, el símbolo con su cantidad o la cantidad con su código`,
-      );
+      cifra = null;
+    } else {
+      const moneda = unaSolaMoneda(cifra);
+      if ("motivo" in moneda) {
+        falta("oferta.cifra", moneda.motivo);
+        cifra = null;
+      } else {
+        cifra = moneda.cifra;
+      }
     }
   }
   const condicion = revisar(
