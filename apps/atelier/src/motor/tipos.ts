@@ -21,6 +21,14 @@ export type SectorId =
   | "belleza"
   | "clinica"
   | "bienestar"
+  | "despacho"
+  | "contaduria"
+  | "inmobiliaria"
+  | "educacion"
+  | "veterinaria"
+  | "hoteleria"
+  | "tecnologia"
+  | "salud-mental"
   | "negocio-local";
 
 /** Una familia tipográfica con su pila de respaldo. */

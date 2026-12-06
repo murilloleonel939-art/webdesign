@@ -94,6 +94,83 @@ const BASE: Record<SectorId, Base> = {
       "Lo que ves en esta página es lo que hay. Si algo cambia, te lo decimos antes de empezar.",
     ],
   },
+  despacho: {
+    titular: "Un despacho que explica el caso antes de cobrar",
+    entradilla: "Primera consulta para oír el caso y decirte si tenemos algo que hacer.",
+    parrafos: [
+      "Cada asunto entra con el nombre de quien lo lleva y una fecha: sabes a quién llamar y cuándo esperar respuesta.",
+      "Los honorarios se acuerdan por escrito, con lo que incluye y lo que no, antes de radicar nada.",
+    ],
+  },
+  contaduria: {
+    titular: "Contabilidad al día y sin sorpresas en la declaración",
+    entradilla: "Libros, nómina e impuestos con fechas claras y un responsable con nombre.",
+    parrafos: [
+      "Cerramos cada mes con los soportes revisados, no con la carrera del último día hábil.",
+      "Antes de cada vencimiento te decimos cuánto hay que pagar y de dónde sale la cifra.",
+    ],
+  },
+  inmobiliaria: {
+    titular: "Casas y locales con los papeles revisados antes de mostrarlos",
+    entradilla: "Te decimos qué hay libre, qué precio tiene y qué le falta al inmueble.",
+    parrafos: [
+      "Antes de la visita verificamos linderos, certificado y quién puede firmar el arriendo o la venta.",
+      "Si el inmueble no sirve para lo que buscas, lo decimos en la primera llamada y no te hacemos perder la tarde.",
+    ],
+  },
+  educacion: {
+    titular: "Un grupo pequeño y un plan de estudio que se puede revisar",
+    entradilla: "Matrícula abierta con cupos por grupo y horarios que caben en tu semana.",
+    parrafos: [
+      "Cada periodo se entrega el programa con los temas, los trabajos y cómo se evalúa; nada se improvisa.",
+      "Si un estudiante no llega al nivel, se avisa a la familia a tiempo y se acuerda qué hacer.",
+    ],
+  },
+  veterinaria: {
+    titular: "Consulta veterinaria con diagnóstico explicado y precio antes",
+    entradilla: "Atendemos con cita y con el dueño delante, para que entienda qué tiene su animal.",
+    parrafos: [
+      "Cada consulta termina con el plan escrito: qué se da, cada cuánto y cuándo hay que volver.",
+      "Si hace falta cirugía o examen, te decimos el costo y las alternativas antes de tocar al animal.",
+    ],
+  },
+  hoteleria: {
+    titular: "Habitaciones limpias y una recepción que contesta a cualquier hora",
+    entradilla: "Reserva directa, con el precio cerrado y sin cargos que aparezcan al llegar.",
+    parrafos: [
+      "La reserva queda por escrito con la hora de entrada, la de salida y lo que incluye el desayuno.",
+      "Si el viaje cambia, se avisa por WhatsApp y se mueve la fecha según lo que haya libre ese día.",
+    ],
+  },
+  tecnologia: {
+    titular: "Software que se entrega por partes y se puede probar",
+    entradilla: "Alcance escrito, entregas cada dos semanas y el código en tu cuenta desde el primer día.",
+    parrafos: [
+      "Empezamos con un alcance corto que resuelve algo real, y se amplía con lo que ya está funcionando.",
+      "Cada entrega se prueba con datos del cliente, no con una demo preparada para la reunión.",
+    ],
+  },
+  "salud-mental": {
+    titular: "Un espacio reservado y una hora que se respeta",
+    entradilla: "Cita previa, consulta completa y lo que se habla ahí se queda ahí.",
+    parrafos: [
+      "La primera sesión sirve para entender qué te trae y acordar si este es el sitio; si no lo es, te decimos adónde ir.",
+      "El trabajo se revisa con el tiempo que necesita: ni altas apuradas ni sesiones que se estiran sin motivo.",
+    ],
+  },
+};
+
+/**
+ * La llamada de la portada para los oficios que no piden «cita» ni venden carta.
+ * Una cafetería no se reserva y un hotel no se cita: el verbo sale de la tabla.
+ */
+const LLAMADA_PRIMARIA: Partial<Record<SectorId, string>> = {
+  hoteleria: "Reservar",
+  inmobiliaria: "Ver inmuebles",
+  educacion: "Pedir informes",
+  tecnologia: "Hablemos",
+  despacho: "Agendar consulta",
+  contaduria: "Agendar consulta",
 };
 
 export function redactarCopy(sector: SectorId, datos: DatosNegocio): CopyNegocio {
@@ -103,7 +180,7 @@ export function redactarCopy(sector: SectorId, datos: DatosNegocio): CopyNegocio
   return {
     titular: base.titular,
     entradilla: base.entradilla,
-    llamadaPrimaria: cocina ? "Ver la carta" : "Pedir cita",
+    llamadaPrimaria: cocina ? "Ver la carta" : (LLAMADA_PRIMARIA[sector] ?? "Pedir cita"),
     llamadaSecundaria: datos.whatsapp !== "" ? "Escríbenos por WhatsApp" : "Llámanos",
     navegacion: [
       ...(cocina ? [{ etiqueta: "Carta", ancla: "#carta" }] : []),

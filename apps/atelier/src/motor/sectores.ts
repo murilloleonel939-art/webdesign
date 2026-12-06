@@ -13,6 +13,15 @@ export function normalizar(texto: string): string {
 }
 
 const CLAVES: { sector: SectorId; palabras: string[] }[] = [
+  // Los ocho oficios con puerta que antes caían al cajón genérico. Van antes que los
+  // sectores cuyas palabras los capturaban por accidente: «medicina veterinaria» caía
+  // en `clinica` por «medic», y «colegio de abogados» caería en `educacion` por
+  // «colegio». Ninguno tiene banco de fotos (`fotos.ts`): se pintan sin foto.
+  { sector: "veterinaria", palabras: ["veterinari", "veterinaria", "veterinario"] },
+  {
+    sector: "salud-mental",
+    palabras: ["psicolog", "psiquiatr", "psicoterapia", "salud mental", "terapia", "terapeuta"],
+  },
   {
     sector: "belleza",
     palabras: ["belleza", "peluqueria", "estetica", "unas", "manicure", "barberia", "maquillaje"],
@@ -30,6 +39,64 @@ const CLAVES: { sector: SectorId; palabras: string[] }[] = [
   {
     sector: "servicio-tecnico",
     palabras: ["servicio tecnico", "reparacion", "electrodomesticos", "aires acondicionados", "computadores"],
+  },
+  {
+    sector: "despacho",
+    palabras: ["abogad", "juridic", "jurista", "litigio", "notaria", "notarial", "derecho"],
+  },
+  {
+    sector: "contaduria",
+    palabras: ["contad", "contabl", "contabilid", "auditoria", "tributari", "revisor fiscal"],
+  },
+  {
+    sector: "inmobiliaria",
+    palabras: [
+      "inmobiliaria",
+      "inmueble",
+      "bienes raices",
+      "finca raiz",
+      "venta de casas",
+      "arriendo de casas",
+      "arriendo de apartamentos",
+    ],
+  },
+  {
+    sector: "educacion",
+    palabras: [
+      "colegio",
+      "escuela",
+      "academia",
+      "instituto",
+      "universidad",
+      "jardin infantil",
+      "preescolar",
+      "educacion",
+      "clases particulares",
+      "profesor",
+      "profesora",
+      "tutoria",
+    ],
+  },
+  {
+    sector: "hoteleria",
+    palabras: ["hotel", "hostal", "hosteria", "posada", "alojamiento", "hospedaje", "motel"],
+  },
+  {
+    sector: "tecnologia",
+    palabras: [
+      "agencia de software",
+      "agencia digital",
+      "software",
+      "desarrollo web",
+      "desarrollo de software",
+      "startup",
+      "tecnologia",
+      "informatica",
+      "programacion",
+      "sistemas informaticos",
+      "app movil",
+      "aplicacion movil",
+    ],
   },
   { sector: "cafeteria", palabras: ["cafeteria", "cafe", "barista", "espresso", "tostaduria"] },
   {
@@ -51,6 +118,14 @@ const OFICIOS: Record<SectorId, string> = {
   belleza: "estudio de belleza",
   clinica: "consultorio",
   bienestar: "estudio de bienestar",
+  despacho: "despacho de abogados",
+  contaduria: "contaduría",
+  inmobiliaria: "inmobiliaria",
+  educacion: "academia",
+  veterinaria: "veterinaria",
+  hoteleria: "hotel",
+  tecnologia: "agencia de software",
+  "salud-mental": "consulta de psicología",
   "negocio-local": "negocio",
 };
 
@@ -142,6 +217,10 @@ function contienePalabraEntera(frase: string, palabra: string): boolean {
 const OFICIOS_PROPIOS: { oficio: string; palabras: string[] }[] = [
   { oficio: "barbería", palabras: ["barberia", "barbero", "barberos", "barbershop"] },
   { oficio: "peluquería", palabras: ["peluqueria", "peluquero", "peluquera", "corte de pelo"] },
+  { oficio: "colegio", palabras: ["colegio", "escuela", "liceo"] },
+  { oficio: "jardín infantil", palabras: ["jardin infantil", "preescolar"] },
+  { oficio: "universidad", palabras: ["universidad"] },
+  { oficio: "psicología", palabras: ["psicolog", "psiquiatr", "psicoterapia"] },
 ];
 
 /**

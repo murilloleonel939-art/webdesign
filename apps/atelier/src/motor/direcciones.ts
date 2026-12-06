@@ -49,6 +49,18 @@ const POR_SECTOR: Record<SectorId, DireccionId> = {
   belleza: "sala",
   clinica: "sala",
   bienestar: "sala",
+  // Oficios nuevos: sin banco de fotos propio, la dirección es la que aguanta la
+  // portada tipográfica. Papel cálido para despacho, contaduría, inmobiliaria,
+  // academia y hotel; acero para tecnología; sala para las dos que se leen como
+  // consulta (veterinaria y salud mental).
+  despacho: "tostado",
+  contaduria: "tostado",
+  inmobiliaria: "tostado",
+  educacion: "tostado",
+  hoteleria: "tostado",
+  tecnologia: "acero",
+  veterinaria: "sala",
+  "salud-mental": "sala",
   "negocio-local": "tostado",
 };
 

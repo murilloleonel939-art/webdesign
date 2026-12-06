@@ -23,6 +23,24 @@ type FotoDeBanco = { archivo: string; alt: string };
  * `bienestar` no está y no es un olvido: no hay foto de spa ni de masaje en el banco, y
  * una barbería no es un centro de bienestar. Ese oficio trabaja con portada tipográfica.
  * Un mismo archivo puede servir a dos oficios cuando la foto encaja en los dos.
+ *
+ * UN OFICIO SIN BANCO NO HEREDA EL BANCO GENÉRICO, y esto es a propósito. Lo genérico
+ * (`negocio-local`) no es «cualquier negocio»: es una tienda con estanterías y canastos
+ * de mimbre, la foto que se tomó para el comercio de barrio. Un despacho de abogados o
+ * una veterinaria con esa foto no quedan neutros: quedan mal, y el cliente lee en la
+ * portada que no se entendió su negocio. Preferimos la página sin fotos —el motor ya
+ * sabe pintarla en tipos y el gesto cae solo a `tipografica` (`plan.ts`)— a una foto que
+ * miente sobre a qué se dedica. Por eso `candidatasPorUso` devuelve las tres listas
+ * vacías, `elegirFotos` no devuelve nada y `validacion.ts` no acepta ningún archivo.
+ *
+ * PARA AÑADIR UN OFICIO CON FOTO no basta con sus palabras clave en `sectores.ts`:
+ *   1. Traer tres fotos verificadas a `public/fotos/<oficio>-{portada,local,detalle}.jpg`
+ *      (más las `-2` y `-3` si se quieren tres candidatas por uso), con su crédito en
+ *      `public/fotos/CREDITOS.md`.
+ *   2. Copiar el `alt` literal del manifiesto del banco, sin describir de memoria.
+ *   3. Añadir el archivo a la lista blanca `ARCHIVO_FOTO` de `src/server.ts`, o la foto
+ *      no se sirve.
+ *   4. Añadir la entrada a esta tabla. Mientras no exista, el oficio va sin foto.
  */
 const BANCO: Partial<Record<SectorId, Record<UsoFoto, FotoDeBanco[]>>> = {
   cafeteria: {

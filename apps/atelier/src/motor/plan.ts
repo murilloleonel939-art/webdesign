@@ -119,6 +119,14 @@ const DEFENSAS: Record<SectorId, string> = {
   belleza: "Se pregunta qué se hizo antes con el pelo y se propone sabiendo lo que aguanta.",
   clinica: "Historia, diagnóstico y tratamiento explicados sin prisa y con el precio a la vista.",
   bienestar: "Grupos pequeños y horarios reales: la sala no se llena de gente que no cabe.",
+  despacho: "Honorarios y alcance por escrito antes de radicar; el caso tiene un responsable con nombre.",
+  contaduria: "Cierre mensual con soportes revisados y la cifra del impuesto explicada antes del vencimiento.",
+  inmobiliaria: "Linderos y certificado revisados antes de la visita; lo que no sirve se dice en la primera llamada.",
+  educacion: "Programa, trabajos y evaluación entregados por escrito al empezar cada periodo.",
+  veterinaria: "Diagnóstico explicado al dueño y presupuesto antes de tocar al animal.",
+  hoteleria: "Reserva por escrito con entrada, salida y lo que incluye: nada aparece al llegar.",
+  tecnologia: "Entregas cada dos semanas probadas con datos del cliente, y el código en su cuenta.",
+  "salud-mental": "Primera sesión para acordar si este es el sitio, y el tiempo que el trabajo necesita.",
   "negocio-local": "Lo que se vende está en la estantería y el horario es el que dice la puerta.",
 };
 
