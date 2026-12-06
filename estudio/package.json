@@ -1,0 +1,12 @@
+{
+  "name": "estudio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chat que convierte un encargo en una página web medida, generada y publicada",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,250 @@
+// El trabajo largo: descubrir, medir, elegir, fotografiar, escribir y publicar.
+//
+// Corre en segundo plano. El POST que lo dispara termina enseguida; el cliente ve
+// el estado en la página y la página se refresca sola. La decisión está tomada
+// así porque descubrir y medir seis sitios tarda minutos y una petición HTTP que
+// espera todo eso deja al navegador colgado y sin señal de vida.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { LIMITES } from './config.mjs';
+import { buscar } from './busqueda.mjs';
+import { candidatosDe, consultasDe } from './descubrir.mjs';
+import { elegirEstructura } from './estructura.mjs';
+import { conseguirFotos } from './fotos.mjs';
+import { medirEnSerie } from './medir.mjs';
+import { componerObra, slugDisponible, unirBrief } from './obra.mjs';
+import { cargarSkill, nombreEsProvisional } from './conversacion.mjs';
+import { pedirContenido } from './contenido.mjs';
+import { llamarModelo } from './modelo.mjs';
+import { marcaDeTiempo, texto } from './util.mjs';
+
+export const FASES = {
+  encolado: 'Preparando el trabajo',
+  descubriendo: 'Buscando referencias del sector',
+  midiendo: 'Midiendo los sitios encontrados',
+  eligiendo: 'Eligiendo la estructura',
+  fotos: 'Buscando fotos con licencia',
+  escribiendo: 'Escribiendo el contenido',
+  publicando: 'Construyendo la página',
+  listo: 'Publicada',
+  error: 'Se detuvo',
+};
+
+const AVISO_SIN_REFERENCIAS =
+  'No se pudo consultar ningún buscador, así que no hay referencias medidas. La página se generó solo con lo que dijo el cliente; no se inventó ninguna referencia.';
+
+export function trabajoNuevo() {
+  return {
+    fase: 'encolado',
+    detalle: FASES.encolado,
+    iniciado_en: marcaDeTiempo(),
+    actualizado_en: marcaDeTiempo(),
+    consultas: [],
+    motores: [],
+    referencias: [],
+    mediciones: [],
+    descartes: [],
+    estructura: null,
+    fotos: [],
+    aviso: null,
+    error: null,
+  };
+}
+
+// Dependencias inyectables: los tests ejercitan la secuencia sin red, modelo ni
+// Chromium.
+export function dependencias(cfg) {
+  return {
+    buscar: (args) => buscar({ ...args, claves: cfg.busqueda }),
+    medirEnSerie: (urls, opciones) => medirEnSerie(urls, { cfg, ...opciones }),
+    conseguirFotos: (args) => conseguirFotos({ cfg, ...args }),
+    componerObra: (args) => componerObra({ cfg, ...args }),
+    pedirContenido: (args) => pedirContenido({ cfg, ...args }),
+    llamarModelo: (args) => llamarModelo(cfg.modelo, args),
+  };
+}
+
+const avanzar = (sesion, guardar, fase, detalle, extra = {}) => {
+  sesion.trabajo = { ...sesion.trabajo, ...extra, fase, detalle, actualizado_en: marcaDeTiempo() };
+  guardar(sesion);
+};
+
+export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencias(cfg) }) {
+  const guardar = (s) => almacen.guardar(s);
+  const encargo = sesion.encargo;
+  const registro = [];
+
+  try {
+    // --- a) descubrir ------------------------------------------------------
+    const consultas = consultasDe(encargo);
+    avanzar(sesion, guardar, 'descubriendo', `${FASES.descubriendo} (${consultas.length} consultas)`, {
+      consultas: consultas.map((c) => c.q),
+    });
+
+    const respuestas = [];
+    for (const consulta of consultas) {
+      const r = await deps.buscar({ q: consulta.q, num: 10 });
+      respuestas.push({ ...r, etiqueta: consulta.etiqueta, q: consulta.q });
+      registro.push({ tipo: 'busqueda', consulta: consulta.q, motor: r.motor, resultados: r.resultados.length, error: r.error });
+      if (!r.motor) sesion.trabajo.aviso = r.error;
+    }
+
+    const { candidatos, descartados, total } = candidatosDe(respuestas, { tope: LIMITES.candidatos });
+    const motores = [...new Set(respuestas.map((r) => r.motor).filter(Boolean))];
+    avanzar(sesion, guardar, 'midiendo', FASES.midiendo, {
+      motores,
+      referencias: candidatos,
+      descartes: [...sesion.trabajo.descartes, ...descartados.slice(0, 20)],
+    });
+
+    if (!candidatos.length) {
+      sesion.trabajo.aviso = AVISO_SIN_REFERENCIAS;
+      registro.push({ tipo: 'sin-referencias', motores, total });
+    }
+
+    // --- b) medir ----------------------------------------------------------
+    sesion.trabajo.mediciones = [];
+    const mediciones = await deps.medirEnSerie(candidatos.map((c) => c.url), {
+      limite: LIMITES.medidos,
+      alMedir: (medicion, hechas) => {
+        avanzar(sesion, guardar, 'midiendo', `${FASES.midiendo}: ${hechas}/${Math.min(candidatos.length, LIMITES.medidos)}`, {
+          mediciones: [...(sesion.trabajo.mediciones || []), medicion],
+        });
+      },
+    });
+    sesion.trabajo.mediciones = mediciones;
+    registro.push({ tipo: 'medicion', sitios: mediciones });
+    guardar(sesion);
+
+    // --- c) estructura -----------------------------------------------------
+    const estructura = elegirEstructura(encargo);
+    avanzar(sesion, guardar, 'fotos', FASES.fotos, { estructura });
+
+    // --- d) fotos ----------------------------------------------------------
+    const { fotos, descartes: fotosDescartadas } = await deps.conseguirFotos({
+      encargo,
+      alDescartar: (plan, motivo) => registro.push({ tipo: 'foto-descartada', seccion: plan.seccion, motivo }),
+    });
+    avanzar(sesion, guardar, 'escribiendo', FASES.escribiendo, { fotos });
+
+    // --- e) contenido + generar -------------------------------------------
+    const skill = cargarSkill(cfg.calificador);
+    const referencias = mediciones.filter((m) => m.ok).map((m) => ({ url: m.url, nota: m.nota }));
+    const { brief, intentos } = await deps.pedirContenido({
+      encargo,
+      sesion,
+      estructura,
+      fotos,
+      referencias,
+      skill,
+      llamar: (args) => deps.llamarModelo({ sistema: args.sistema, mensajes: args.mensajes }),
+    });
+    registro.push({ tipo: 'contenido', intentos });
+
+    const briefFinal = unirBrief(brief, { fotos, encargo });
+    // El nombre de la carpeta sale del brief final, que es el que se imprime. Si
+    // el cliente nunca dio un nombre, el contenido usa uno descriptivo y aquí se
+    // deja constancia de que es provisional.
+    const slugObra = slugDisponible(cfg, slugDe(briefFinal));
+    const nombreProvisional = nombreEsProvisional(encargo);
+    avanzar(sesion, guardar, 'publicando', FASES.publicando, {});
+
+    const obra = await deps.componerObra({
+      brief: briefFinal,
+      estructura: estructura.nombre,
+      destino: path.join(cfg.obras, slugObra),
+    });
+
+    // El brief y el informe quedan en la carpeta de la obra: son la prueba de que
+    // nada se inventó y de dónde salió cada decisión.
+    fs.writeFileSync(path.join(obra.directorio, 'brief.json'), `${JSON.stringify(briefFinal, null, 2)}\n`);
+    fs.writeFileSync(
+      path.join(obra.directorio, 'informe.json'),
+      `${JSON.stringify(
+        {
+          generado_en: marcaDeTiempo(),
+          encargo,
+          nombre_provisional: nombreProvisional,
+          estructura: { ...estructura, secciones: obra.secciones, orden: obra.orden, meta: obra.meta },
+          referencias: mediciones,
+          candidatos: candidatos.slice(0, LIMITES.medidos),
+          descartes: { dominios: descartados.length, fotos: fotosDescartadas },
+          fotos: fotos.map((f) => ({ archivo: f.archivo, seccion: f.seccion, alt: f.alt, etiquetas: f.etiquetas, credito: f.credito })),
+          aviso: sesion.trabajo.aviso || null,
+          bitacora: registro,
+        },
+        null,
+        2
+      )}\n`
+    );
+
+    // --- f) publicar -------------------------------------------------------
+    const medidasBien = mediciones.filter((m) => m.ok);
+    const frase = [
+      `La página está en /obra/${slugObra}.`,
+      medidasBien.length
+        ? `Se midieron ${medidasBien.length} referencias del sector (nota media ${promedio(medidasBien)}/10).`
+        : `No se pudo medir ninguna referencia, así que la página sale solo del encargo.`,
+      `Estructura: ${estructura.nombre}, porque ${minuscula(estructura.razon)}`,
+      nombreProvisional
+        ? `No me diste el nombre del negocio, así que la página usa uno descriptivo y provisional: cámbialo cuando quieras.`
+        : null,
+      sesion.trabajo.aviso ? `Aviso: ${sesion.trabajo.aviso}` : null,
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    sesion.obra = {
+      slug: slugObra,
+      estructura: estructura.nombre,
+      razon: estructura.razon,
+      secciones: obra.secciones.length,
+      referencias_medidas: medidasBien.length,
+      nota_media: medidasBien.length ? promedio(medidasBien) : null,
+      fotos: fotos.length,
+      generada_en: marcaDeTiempo(),
+    };
+    sesion.mensajes.push({ rol: 'estudio', texto: frase, en: marcaDeTiempo() });
+    avanzar(sesion, guardar, 'listo', FASES.listo, { error: null });
+    sesion.estado = 'listo';
+    sesion.error = null;
+    guardar(sesion);
+    return sesion;
+  } catch (error) {
+    // Al cliente, una frase. La traza se queda en el registro del servidor.
+    const mensaje =
+      error?.motivos?.length
+        ? 'El contenido propuesto no pasó la revisión del estudio: se detectaron datos que el cliente no dio. No se publicó nada inventado.'
+        : texto(error?.message) || 'El trabajo se detuvo por un error inesperado.';
+    sesion.trabajo = { ...(sesion.trabajo || trabajoNuevo()), fase: 'error', detalle: FASES.error, error: mensaje };
+    sesion.estado = 'error';
+    sesion.error = mensaje;
+    sesion.mensajes.push({ rol: 'estudio', texto: `No pude terminar la página. ${mensaje}`, en: marcaDeTiempo() });
+    guardar(sesion);
+    return sesion;
+  }
+}
+
+const promedio = (mediciones) => {
+  const notas = mediciones.map((m) => m.nota).filter((n) => typeof n === 'number');
+  if (!notas.length) return null;
+  return Math.round((notas.reduce((a, b) => a + b, 0) / notas.length) * 10) / 10;
+};
+
+const minuscula = (frase) => {
+  const limpio = String(frase || '').trim();
+  return limpio ? limpio.charAt(0).toLowerCase() + limpio.slice(1) : limpio;
+};
+
+const slugDe = (brief) => {
+  const nombre = brief?.negocio?.nombre || 'obra';
+  return String(nombre)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 50) || 'obra';
+};

@@ -1,0 +1,339 @@
+// Estructura 3 — bloques duros.
+//
+// Rejilla visible: reglas de 2 px que separan celdas de verdad, no filetes de
+// adorno. Tipografía grande de señalización (Oswald condensada, caja alta), sin
+// serif. Bloques de color planos, cero redondeo y un amarillo de obra que se usa
+// como relleno de celda. La foto no ambienta: entra como bloque rectangular con
+// borde, recortada por aspect-ratio.
+//
+// El vocabulario es «sección con celda de etiqueta» y «fila de tabla», no «banda».
+
+import { esc, dosDigitos, clavesDeSeccion } from '../../lib/html.mjs';
+import { fotoDe, imagen, creditosUsados } from '../../lib/fotos.mjs';
+
+export const meta = {
+  nombre: 'bloques-duros',
+  rejilla:
+    'rejilla visible de 1200 px con reglas de 2 px: celda de etiqueta de 220 px separada por borde derecho del cuerpo flexible; las listas son filas de tabla con número en su propia celda',
+  descripcion:
+    'Rejilla visible con reglas gruesas, tipografía condensada en caja alta, bloques de color planos y cero redondeo. La foto es un bloque rectangular con borde, no un ambiente.',
+  tipografia: {
+    display: {
+      clase: 'titular-bloque',
+      familia: '"Oswald", "Arial Narrow", Impact, sans-serif',
+      tratamiento: 'condensada de señalización en caja alta, peso 700, tracking abierto y ancho comprimido',
+    },
+    texto: { familia: '"IBM Plex Sans", Helvetica, Arial, sans-serif' },
+  },
+  foto: {
+    tratamiento: 'bloque-bordeado',
+    detalle:
+      'La foto es una celda más de la rejilla: bloque rectangular con borde de 2 px recortado por aspect-ratio 16/9, más una franja de 21/9 a sangre antes del aviso. Sin pie en ningún caso.',
+    marcadores: ['aspect-ratio: 16 / 9', 'aspect-ratio: 21 / 9', '.franja-foto-c'],
+  },
+  orden: ['heroe', 'indice', 'area:primera', 'area:segunda', 'proceso', 'consulta', 'alcance', 'foto:ciudad', 'aviso'],
+  fuentes:
+    'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Oswald:wght@500;700&display=swap',
+};
+
+export function render(brief, { dimensiones }) {
+  const { negocio, propuesta, areas, proceso, alcance, consulta, aviso, contacto, accion } = brief;
+  const usadas = [];
+
+  const pedir = (opciones) => {
+    const foto = fotoDe(brief, opciones);
+    if (foto) usadas.push(foto.archivo);
+    return foto;
+  };
+
+  const etiqueta = (texto, numero) =>
+    `<div class="celda-etiqueta-c">${
+      numero ? `<span class="celda-etiqueta-c__num">${esc(numero)}</span>` : ''
+    }<span class="celda-etiqueta-c__texto">${esc(texto || '')}</span></div>`;
+
+  // --- heroe ---------------------------------------------------------------
+
+  const fotoHeroe = pedir({ seccion: 'hero' });
+  const titular = propuesta.titular || negocio.nombre;
+  const boton = accion.texto
+    ? `<a class="boton-c" href="${esc(accion.destino)}">${esc(accion.texto)}</a>`
+    : '';
+
+  const heroe = `<section class="hero-c" data-seccion="heroe">
+    <div class="hero-c__texto">
+      <p class="rotulo-c">${esc([negocio.tipo, negocio.ciudad].filter(Boolean).join(' · '))}</p>
+      <h1 class="titular-bloque">${esc(titular)}</h1>
+      ${propuesta.entradilla ? `<p class="hero-c__entradilla">${esc(propuesta.entradilla)}</p>` : ''}
+      ${boton}
+      ${propuesta.nota ? `<p class="hero-c__nota">${esc(propuesta.nota)}</p>` : ''}
+    </div>
+    ${
+      fotoHeroe
+        ? `<figure class="hero-c__foto">${imagen(fotoHeroe, { dimensiones })}</figure>`
+        : ''
+    }
+  </section>`;
+
+  // --- índice --------------------------------------------------------------
+
+  const filasIndice = [
+    ...areas.map((area, i) => ({ href: `#${area.id}`, texto: area.titulo, numero: dosDigitos(i + 1) })),
+    proceso ? { href: '#proceso', texto: proceso.titulo, numero: dosDigitos(areas.length + 1) } : null,
+    consulta ? { href: '#consulta', texto: consulta.titulo || 'Consulta', numero: dosDigitos(areas.length + 2) } : null,
+    alcance ? { href: '#alcance', texto: alcance.titulo || 'Alcance', numero: dosDigitos(areas.length + 3) } : null,
+  ].filter(Boolean);
+
+  // Un índice de una sola línea no es un índice: si el brief no da secciones
+  // suficientes, no se imprime.
+  const indice =
+    filasIndice.length < 2
+      ? ''
+      : `<section class="seccion-c" id="indice" data-seccion="indice">
+    ${etiqueta('En esta página', '00')}
+    <div class="seccion-c__cuerpo">
+      <h2 class="titular-bloque titular-bloque--2">Lo que hay, en orden.</h2>
+      <ol class="indice-c">
+        ${filasIndice
+          .map(
+            (fila) => `<li>
+          <a href="${esc(fila.href)}">
+            <span class="indice-c__num">${esc(fila.numero)}</span>
+            <span class="indice-c__texto">${esc(fila.texto)}</span>
+          </a>
+        </li>`
+          )
+          .join('\n        ')}
+      </ol>
+    </div>
+  </section>`;
+
+  // --- áreas ---------------------------------------------------------------
+
+  const seccionDeArea = (area, indiceArea) => {
+    const clave = indiceArea === 0 ? 'area:primera' : indiceArea === 1 ? 'area:segunda' : `area:${area.id}`;
+    const puntos = area.puntos || [];
+    const hayTitulos = puntos.some((p) => p.titulo);
+
+    const puntosHtml = !puntos.length
+      ? ''
+      : hayTitulos
+        ? `<ol class="filas-c">${puntos
+            .map(
+              (punto, i) => `<li>
+            <span class="filas-c__num">${dosDigitos(i + 1)}</span>
+            <div class="filas-c__texto">
+              ${punto.titulo ? `<h3 class="filas-c__titulo">${esc(punto.titulo)}</h3>` : ''}
+              ${punto.texto ? `<p>${esc(punto.texto)}</p>` : ''}
+            </div>
+          </li>`
+            )
+            .join('\n          ')}</ol>`
+        : `<ul class="filas-c filas-c--simple">${puntos
+            .map(
+              (punto, i) => `<li>
+            <span class="filas-c__num">${dosDigitos(i + 1)}</span>
+            <div class="filas-c__texto"><p>${esc(punto.texto || punto.titulo)}</p></div>
+          </li>`
+            )
+            .join('\n          ')}</ul>`;
+
+    // La foto del área comercial entra como bloque con borde dentro del cuerpo.
+    const fotoArea =
+      indiceArea === 1 ? pedir({ seccion: 'comercial', etiqueta: 'comercial' }) : null;
+
+    return `<section class="seccion-c" id="${esc(area.id)}" data-seccion="${clave}">
+    ${etiqueta(area.rotulo || area.titulo, dosDigitos(indiceArea + 1))}
+    <div class="seccion-c__cuerpo">
+      <h2 class="titular-bloque titular-bloque--2">${esc(area.titulo)}</h2>
+      ${area.problema ? `<p class="entrada-c">${esc(area.problema)}</p>` : ''}
+      ${puntosHtml}
+      ${
+        fotoArea
+          ? `<figure class="bloque-foto-c bloque-foto-c--ancha">${imagen(fotoArea, { dimensiones })}</figure>`
+          : ''
+      }
+    </div>
+  </section>`;
+  };
+
+  const areasHtml = areas.map((area, i) => seccionDeArea(area, i)).join('\n\n  ');
+
+  // --- proceso -------------------------------------------------------------
+
+  const fotoProceso = proceso ? pedir({ seccion: 'proceso', etiqueta: 'reunión' }) : null;
+  const seccionProceso = proceso
+    ? `<section class="seccion-c" id="proceso" data-seccion="proceso">
+    ${etiqueta(proceso.rotulo || 'Cómo trabajamos', dosDigitos(areas.length + 1))}
+    <div class="seccion-c__cuerpo">
+      <h2 class="titular-bloque titular-bloque--2">${esc(proceso.titulo)}</h2>
+      <ol class="filas-c">
+        ${proceso.pasos
+          .map(
+            (paso, i) => `<li>
+          <span class="filas-c__num">${dosDigitos(i + 1)}</span>
+          <div class="filas-c__texto">
+            <h3 class="filas-c__titulo">${esc(paso.titulo)}</h3>
+            <p>${esc(paso.texto)}</p>
+          </div>
+        </li>`
+          )
+          .join('\n        ')}
+      </ol>
+      ${
+        fotoProceso
+          ? `<figure class="bloque-foto-c">${imagen(fotoProceso, { dimensiones })}</figure>`
+          : ''
+      }
+    </div>
+  </section>`
+    : '';
+
+  // --- consulta ------------------------------------------------------------
+
+  const seccionConsulta = consulta
+    ? `<section class="seccion-c seccion-c--consulta" id="consulta" data-seccion="consulta">
+    ${etiqueta(consulta.rotulo || 'Consulta', dosDigitos(areas.length + 2))}
+    <div class="seccion-c__cuerpo seccion-c__cuerpo--partido">
+      <div class="consulta-c__texto">
+        <h2 class="titular-bloque titular-bloque--2">${esc(consulta.titulo || '')}</h2>
+        ${consulta.bajada ? `<p class="entrada-c">${esc(consulta.bajada)}</p>` : ''}
+        ${
+          contacto.telefono && contacto.telefono_enlace
+            ? `<p class="consulta-c__tel"><a href="tel:${esc(contacto.telefono_enlace)}">${esc(
+                contacto.telefono
+              )}</a></p>`
+            : ''
+        }
+      </div>
+      <form class="form-c" action="#consulta" method="post">
+        <div class="campo-c">
+          <label for="c-nombre">Nombre</label>
+          <input id="c-nombre" name="nombre" type="text" autocomplete="name" required>
+        </div>
+        <div class="campo-c">
+          <label for="c-correo">Correo</label>
+          <input id="c-correo" name="email" type="email" autocomplete="email" required>
+        </div>
+        ${
+          consulta.opciones.length
+            ? `<div class="campo-c">
+          <label for="c-tema">${esc(consulta.pregunta || '¿De qué se trata?')}</label>
+          <select id="c-tema" name="tema">
+            ${consulta.opciones.map((o) => `<option>${esc(o)}</option>`).join('\n            ')}
+          </select>
+        </div>`
+            : ''
+        }
+        <div class="campo-c">
+          <label for="c-caso">${esc(consulta.etiqueta_mensaje || 'Qué está pasando')}</label>
+          <textarea id="c-caso" name="mensaje" rows="4"></textarea>
+        </div>
+        <button class="boton-c" type="submit">${esc(consulta.boton || 'Enviar la consulta')}</button>
+      </form>
+    </div>
+  </section>`
+    : '';
+
+  // --- alcance -------------------------------------------------------------
+
+  const fotoCiudad = alcance ? pedir({ seccion: 'ciudad', etiqueta: 'ciudad' }) : null;
+  const seccionAlcance = alcance
+    ? `<section class="seccion-c" id="alcance" data-seccion="alcance">
+    ${etiqueta(alcance.rotulo || 'Dónde atendemos', dosDigitos(areas.length + 3))}
+    <div class="seccion-c__cuerpo">
+      <h2 class="titular-bloque titular-bloque--2">${esc(alcance.titulo || '')}</h2>
+      ${alcance.parrafo ? `<p class="entrada-c">${esc(alcance.parrafo)}</p>` : ''}
+    </div>
+  </section>`
+    : '';
+
+  // La foto de la ciudad no se queda dentro de la celda: sale a sangre, de borde
+  // a borde, como una franja más de la rejilla.
+  const franjaCiudad = fotoCiudad
+    ? `<figure class="franja-foto-c" data-seccion="foto:ciudad">
+    ${imagen(fotoCiudad, { dimensiones })}
+  </figure>`
+    : '';
+
+  // --- aviso ---------------------------------------------------------------
+
+  const seccionAviso = aviso
+    ? `<section class="seccion-c seccion-c--aviso" id="aviso-legal" data-seccion="aviso">
+    ${etiqueta(aviso.rotulo || 'Aviso legal', '')}
+    <div class="seccion-c__cuerpo">
+      <h2 class="titular-bloque titular-bloque--3">${esc(aviso.titulo || '')}</h2>
+      ${aviso.parrafo ? `<p class="entrada-c">${esc(aviso.parrafo)}</p>` : ''}
+    </div>
+  </section>`
+    : '';
+
+  // --- cabecera y pie ------------------------------------------------------
+
+  const enlaces = [
+    areas[0] ? { href: `#${areas[0].id}`, texto: areas[0].menu || areas[0].rotulo || areas[0].titulo } : null,
+    areas[1] ? { href: `#${areas[1].id}`, texto: areas[1].menu || areas[1].rotulo || areas[1].titulo } : null,
+    proceso ? { href: '#proceso', texto: proceso.menu || 'Cómo trabajamos' } : null,
+    consulta ? { href: '#consulta', texto: consulta.menu || 'Consulta' } : null,
+  ].filter(Boolean);
+
+  const cabecera = `<header class="barra-c">
+    <a class="marca-c" href="#inicio">${esc(negocio.nombre)}</a>
+    <nav class="menu-c" aria-label="Secciones del sitio">
+      <ul>
+        ${enlaces.map((e) => `<li><a href="${esc(e.href)}">${esc(e.texto)}</a></li>`).join('\n        ')}
+      </ul>
+    </nav>
+  </header>`;
+
+  const creditos = creditosUsados(brief, usadas);
+
+  // Cada dato del pie se imprime solo si el brief lo trae: nada de <p> vacíos.
+  const dato = (contenido) =>
+    contenido ? `<p class="pie-c__dato">${contenido}</p>` : '';
+
+  const sitio = [contacto.ciudad, negocio.pais].filter(Boolean).join(', ');
+
+  const pie = `<footer class="pie-c">
+    <div class="pie-c__fila">
+      <p class="pie-c__marca">${esc(negocio.nombre)}</p>
+      ${dato(
+        contacto.direccion
+          ? contacto.maps
+            ? `<a href="${esc(contacto.maps)}">${esc(contacto.direccion)}</a>`
+            : esc(contacto.direccion)
+          : ''
+      )}
+      ${dato(sitio ? esc(sitio) : '')}
+      ${dato(
+        contacto.telefono
+          ? `<a href="tel:${esc(contacto.telefono_enlace)}">${esc(contacto.telefono)}</a>`
+          : ''
+      )}
+      ${dato(contacto.email ? `<a href="mailto:${esc(contacto.email)}">${esc(contacto.email)}</a>` : '')}
+      ${dato(
+        contacto.whatsapp ? `<a href="https://wa.me/${esc(contacto.whatsapp)}" rel="noopener">WhatsApp</a>` : ''
+      )}
+    </div>
+    <div class="pie-c__fila pie-c__fila--legal">
+      ${aviso ? `<p class="pie-c__dato"><a href="#aviso-legal">Aviso legal y privacidad</a></p>` : ''}
+      ${consulta ? `<p class="pie-c__dato"><a href="#consulta">Consulta</a></p>` : ''}
+      ${creditos.length ? `<p class="pie-c__credito">Fotografías de ${creditos.join(' · ')}.</p>` : ''}
+    </div>
+  </footer>`;
+
+  const cuerpo = `${cabecera}
+
+  <main id="inicio">
+
+  ${[heroe, indice, areasHtml, seccionProceso, seccionConsulta, seccionAlcance, franjaCiudad, seccionAviso]
+    .filter(Boolean)
+    .join('\n\n  ')}
+
+  </main>
+
+  ${pie}`;
+
+  const orden = clavesDeSeccion(cuerpo);
+
+  return { cuerpo, archivos: Array.from(new Set(usadas)), orden };
+}

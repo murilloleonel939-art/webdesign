@@ -1,0 +1,486 @@
+/* Estructura 1 — editorial asimétrica.
+   Papel cálido, tinta casi negra, un acento oxblood. Dos familias: Newsreader
+   (display) y Archivo (texto). Rejilla de 1140 px: columna de título fija de
+   352 px contra cuerpo flexible. La foto vive en su columna y se recorta. */
+
+:root {
+  --papel: #f4efe6;
+  --tinta: #14110d;
+  --tinta-suave: #4f4943;
+  --acento: #9e2b12;
+  --filete: rgba(20, 17, 13, 0.16);
+  --fuente-titular: "Newsreader", Georgia, "Times New Roman", serif;
+  --fuente-texto: "Archivo", Helvetica, Arial, sans-serif;
+  --ancho: 1140px;
+  --sangria: 24px;
+  --col-titulo: 22rem;
+  --hueco: 6rem;
+  /* Alto de pantalla como token: 100vh en producción, un valor fijo cuando se
+     captura la página entera con el viewport estirado. */
+  --alto-pantalla: 100vh;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+img { max-width: 100%; }
+figure { margin: 0; }
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+
+/* ---------- Cabecera ---------- */
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  height: 72px;
+  width: 100%;
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 0 var(--sangria);
+  border-bottom: 1px solid var(--filete);
+}
+
+.marca {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-decoration: none;
+  color: var(--tinta);
+}
+
+.marca__nombre {
+  font-family: var(--fuente-titular);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.marca__pie {
+  font-family: var(--fuente-texto);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.menu ul {
+  display: flex;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.menu a {
+  text-decoration: none;
+  padding-block: 6px;
+  border-bottom: 1px solid transparent;
+}
+
+.menu a:hover { border-bottom-color: var(--acento); }
+
+/* ---------- Botones ---------- */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 56px;
+  padding: 0 28px;
+  background: var(--acento);
+  color: var(--papel);
+  font-family: var(--fuente-texto);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.boton:hover { background: #83230e; }
+
+.boton--linea {
+  margin-top: 24px;
+  min-height: 50px;
+  background: transparent;
+  color: var(--tinta);
+  border: 1px solid rgba(158, 43, 18, 0.55);
+  font-weight: 500;
+}
+
+.boton--linea:hover { border-color: var(--acento); }
+
+/* ---------- Titulares ---------- */
+
+.titular-editorial {
+  font-family: var(--fuente-titular);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+  min-height: calc(var(--alto-pantalla) - 72px);
+  align-items: stretch;
+}
+
+.hero__texto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 48px 56px 56px max(var(--sangria), calc((100vw - var(--ancho)) / 2 + var(--sangria)));
+}
+
+.hero h1 {
+  max-width: 640px;
+  margin: 0 0 28px;
+  font-family: var(--fuente-titular);
+  font-size: clamp(44px, 4.7vw, 68px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.hero__entradilla {
+  max-width: 480px;
+  margin: 0 0 36px;
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
+.hero__nota {
+  max-width: 460px;
+  margin: 28px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+.hero__imagen {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__imagen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 38%;
+}
+
+/* ---------- Secciones ---------- */
+
+.seccion {
+  display: grid;
+  grid-template-columns: minmax(0, var(--col-titulo)) minmax(0, 1fr);
+  gap: var(--hueco);
+  align-items: start;
+  width: 100%;
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 88px var(--sangria);
+  border-top: 1px solid var(--filete);
+}
+
+.seccion__cabecera h2 {
+  margin: 0;
+  font-family: var(--fuente-titular);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.seccion__bajada {
+  max-width: 34rem;
+  margin: 20px 0 0;
+  font-size: 17px;
+  color: var(--tinta-suave);
+}
+
+.rotulo {
+  margin: 0 0 16px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.seccion__cuerpo p {
+  max-width: 34rem;
+  margin: 0 0 1.2em;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.seccion__cuerpo > p:last-child { margin-bottom: 0; }
+
+.seccion h3 {
+  margin: 0 0 8px;
+  font-family: var(--fuente-titular);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.frentes,
+.etapas {
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: n;
+}
+
+.frentes li,
+.etapas li {
+  position: relative;
+  padding: 26px 0;
+  border-top: 1px solid var(--filete);
+}
+
+.frentes li::before,
+.etapas li::before {
+  counter-increment: n;
+  content: counter(n, decimal-leading-zero);
+  position: absolute;
+  top: 30px;
+  left: calc(-1 * var(--hueco) + 16px);
+  font-family: var(--fuente-titular);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--acento);
+}
+
+.frentes li p,
+.etapas li p {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 18px;
+  color: var(--tinta-suave);
+}
+
+.lista {
+  margin: 28px 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  position: relative;
+  padding: 15px 0 15px 26px;
+  border-top: 1px solid var(--filete);
+  font-size: 18px;
+}
+
+.lista li:last-child { border-bottom: 1px solid var(--filete); }
+
+.lista li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 30px;
+  width: 14px;
+  height: 1px;
+  background: var(--acento);
+}
+
+.foto-cuerpo { max-width: 100%; margin: 0; }
+
+.foto-cuerpo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+
+/* El segundo frente se lee como nivel inferior: titula más bajo y menos aire. */
+.seccion--secundaria { padding-block: 72px; }
+.seccion--secundaria .seccion__cabecera h2 { font-size: 30px; }
+
+.seccion--aviso { padding-block: 64px; }
+.seccion--aviso .seccion__cabecera h2 { font-size: 26px; }
+
+/* ---------- Banda a sangre ---------- */
+
+.banda { width: 100%; border-top: 1px solid var(--filete); }
+
+.banda img {
+  display: block;
+  width: 100%;
+  height: clamp(320px, calc(var(--alto-pantalla) * 0.5), 520px);
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.banda__pie {
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 18px var(--sangria) 0;
+  font-size: 15px;
+  color: var(--tinta-suave);
+}
+
+/* ---------- Formulario ---------- */
+
+.formulario { max-width: 34rem; }
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 22px;
+}
+
+.campo label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  font-family: var(--fuente-texto);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: transparent;
+  border: 1px solid rgba(20, 17, 13, 0.38);
+  border-radius: 2px;
+  padding: 12px 14px;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus { border-color: var(--acento); }
+
+.campo textarea { resize: vertical; }
+
+/* ---------- Pie ---------- */
+
+.pie {
+  background: var(--tinta);
+  color: var(--papel);
+  padding: 64px 0 40px;
+}
+
+.pie__rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 48px;
+  width: 100%;
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 0 var(--sangria);
+}
+
+.pie__marca {
+  margin: 0 0 12px;
+  font-family: var(--fuente-titular);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.pie__titulo {
+  margin: 0 0 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pie__dato {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  opacity: 0.78;
+}
+
+.pie__dato a { text-decoration: none; border-bottom: 1px solid rgba(244, 239, 230, 0.4); }
+.pie__dato a:hover { border-bottom-color: var(--papel); }
+
+.pie__demo {
+  max-width: var(--ancho);
+  margin: 48px auto 0;
+  padding: 20px var(--sangria) 0;
+  border-top: 1px solid rgba(244, 239, 230, 0.2);
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.62;
+}
+
+/* ---------- Pantallas estrechas (la medición es a 1440) ---------- */
+
+@media (max-width: 900px) {
+  .seccion {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 64px var(--sangria);
+  }
+  .frentes li::before,
+  .etapas li::before {
+    position: static;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hero__texto { padding: 48px var(--sangria); }
+  .hero__imagen { height: 60vh; }
+  .pie__rejilla { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
+
+@media (max-width: 640px) {
+  .cabecera {
+    height: auto;
+    padding: 16px var(--sangria);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .menu ul { flex-wrap: wrap; gap: 12px; font-size: 13.5px; }
+  .hero h1 { font-size: 40px; }
+  .seccion__cabecera h2 { font-size: 32px; }
+}

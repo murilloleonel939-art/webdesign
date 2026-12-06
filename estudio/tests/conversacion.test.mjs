@@ -1,0 +1,358 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import {
+  avanzar,
+  debeCerrar,
+  nombreEsProvisional,
+  faltanEsenciales,
+  MAX_PREGUNTAS,
+  datoRepetido,
+  ErrorDeTurno,
+  idDe,
+  normalizarBrief,
+  preguntaDeRespaldo,
+  validarTurno,
+} from '../lib/conversacion.mjs';
+
+const turnoValido = (extra = {}) => ({
+  respuesta: 'Entendido: un buffet de abogados. Te propongo una familia y comercial.',
+  pregunta: '¿Qué áreas atiende el buffet?',
+  listo: false,
+  brief: {
+    negocio: { nombre: 'Buffet Legal', tipo: 'buffet de abogados' },
+    areas: [],
+    vende_a: null,
+    procedencia: { 'negocio.tipo': { origen: 'dicho', confianza: 'alta' } },
+  },
+  ...extra,
+});
+
+test('idDe produce slugs sin acentos', () => {
+  assert.equal(idDe('Derecho Comercial'), 'derecho-comercial');
+  assert.equal(idDe('Divorcio y familia'), 'divorcio-y-familia');
+  assert.equal(idDe('  '), '');
+});
+
+test('normalizarBrief no inventa: lo que falta queda en null', () => {
+  const brief = normalizarBrief({ negocio: { nombre: 'X' } });
+  assert.equal(brief.negocio.ciudad, null);
+  assert.equal(brief.negocio.pais, null);
+  assert.equal(brief.vende_a, null);
+  assert.deepEqual(brief.areas, []);
+});
+
+test('las áreas se normalizan con id y se deduplican', () => {
+  const brief = normalizarBrief({
+    negocio: { nombre: 'X' },
+    areas: [{ titulo: 'Divorcios' }, { titulo: 'Divorcios' }, 'Derecho Comercial'],
+  });
+  assert.deepEqual(
+    brief.areas.map((a) => a.id),
+    ['divorcios', 'derecho-comercial']
+  );
+  assert.equal(brief.areas[1].origen, 'dicho');
+});
+
+test('vende_a inválido no se cuela', () => {
+  const brief = normalizarBrief({ negocio: { nombre: 'X' }, vende_a: 'todos' });
+  assert.equal(brief.vende_a, null);
+});
+
+test('un turno válido pasa la revisión', () => {
+  const r = validarTurno(turnoValido());
+  assert.equal(r.ok, true);
+  assert.equal(r.listo, false);
+  assert.equal(r.pregunta, '¿Qué áreas atiende el buffet?');
+});
+
+test('pregunta y listo a la vez se rechaza', () => {
+  const r = validarTurno(turnoValido({ listo: true }));
+  assert.equal(r.ok, false);
+  assert.match(r.errores.join(' '), /listo/);
+});
+
+test('no se puede cerrar sin áreas, ciudad y país', () => {
+  const r = validarTurno({
+    respuesta: 'Listo.',
+    pregunta: null,
+    listo: true,
+    brief: { negocio: { nombre: 'X', ciudad: 'Bogotá' }, areas: [] },
+  });
+  assert.equal(r.ok, false);
+  assert.ok(r.errores.some((e) => /áreas/.test(e)));
+  assert.ok(r.errores.some((e) => /país/.test(e)));
+});
+
+test('sin brief no hay turno', () => {
+  const r = validarTurno({ respuesta: 'Hola', pregunta: '¿Y?', listo: false });
+  assert.equal(r.ok, false);
+  assert.match(r.errores.join(' '), /brief/);
+});
+
+test('un brief sin nombre todavía es un turno válido: el nombre puede no estar dicho', () => {
+  const r = validarTurno({
+    respuesta: 'Entendido, un buffet de abogados.',
+    pregunta: '¿De qué son la mayoría de tus casos?',
+    listo: false,
+    brief: { negocio: { tipo: 'buffet de abogados' }, areas: [] },
+  });
+  assert.equal(r.ok, true);
+  assert.equal(r.brief.negocio.nombre, null);
+});
+
+test('se puede cerrar el encargo sin nombre: lo resuelve el contenido', () => {
+  const r = validarTurno({
+    respuesta: 'Con esto arranco.',
+    pregunta: null,
+    listo: true,
+    brief: { negocio: { ciudad: 'Bogotá', pais: 'Colombia' }, areas: ['Divorcios'] },
+  });
+  assert.equal(r.ok, true);
+});
+
+test('respuesta vacía se rechaza', () => {
+  const r = validarTurno({ respuesta: '   ', pregunta: null, listo: false, brief: { negocio: { nombre: 'X' } } });
+  assert.equal(r.ok, false);
+});
+
+test('la pregunta que repite la ciudad ya dicha se detecta', () => {
+  const brief = normalizarBrief({
+    negocio: { nombre: 'X', ciudad: 'Bogotá' },
+    procedencia: { 'negocio.ciudad': { origen: 'dicho' } },
+  });
+  assert.equal(datoRepetido(brief, '¿En qué ciudad está el despacho?'), 'negocio.ciudad');
+});
+
+test('preguntar por la ciudad inferida sí está permitido', () => {
+  const brief = normalizarBrief({
+    negocio: { nombre: 'X', ciudad: 'Bogotá' },
+    procedencia: { 'negocio.ciudad': { origen: 'inferido', confianza: 'media' } },
+  });
+  assert.equal(datoRepetido(brief, '¿En qué ciudad está el despacho?'), null);
+});
+
+test('la pregunta que repite las áreas dichas se detecta', () => {
+  const brief = normalizarBrief({
+    negocio: { nombre: 'X' },
+    areas: [{ titulo: 'Divorcios' }, { titulo: 'Derecho comercial' }],
+  });
+  assert.equal(datoRepetido(brief, '¿Qué servicios ofrece?'), 'areas');
+});
+
+test('una pregunta nueva no repite nada', () => {
+  const brief = normalizarBrief({
+    negocio: { nombre: 'X', tipo: 'buffet de abogados' },
+    procedencia: { 'negocio.tipo': { origen: 'dicho' } },
+  });
+  assert.equal(datoRepetido(brief, '¿De tus últimos casos, cuántos fueron de familias?'), null);
+});
+
+test('el valor literal en la pregunta cuenta como repetido', () => {
+  const brief = normalizarBrief({
+    negocio: { nombre: 'Berrocal & Sierra', ciudad: 'Bogotá' },
+    procedencia: { 'negocio.ciudad': { origen: 'dicho' } },
+  });
+  assert.equal(datoRepetido(brief, '¿Trabajas solo en Bogotá?'), 'negocio.ciudad');
+});
+
+test('la pregunta de respaldo sale de lo que falta', () => {
+  assert.match(preguntaDeRespaldo({ negocio: {} }), /ciudad/);
+  assert.match(preguntaDeRespaldo({ negocio: { ciudad: 'Cali' } }), /país/);
+  assert.match(preguntaDeRespaldo({ negocio: { ciudad: 'Cali', pais: 'Colombia' } }), /servicios/);
+  assert.match(
+    preguntaDeRespaldo({ negocio: { ciudad: 'Cali', pais: 'Colombia' }, areas: [{ titulo: 'x' }] }),
+    /personas/
+  );
+  assert.equal(
+    preguntaDeRespaldo({ negocio: { ciudad: 'Cali', pais: 'Colombia' }, areas: [{ titulo: 'x' }], vende_a: 'ambas' }),
+    null
+  );
+});
+
+// --- el turno con modelo falso --------------------------------------------
+
+const sesionBase = () => ({
+  id: 'x',
+  estado: 'conversando',
+  mensajes: [{ rol: 'cliente', texto: 'tengo un buffet de abogados', en: '' }],
+  encargo: null,
+});
+
+test('un turno válido a la primera no reintenta', async () => {
+  let llamadas = 0;
+  const llamar = async () => {
+    llamadas += 1;
+    return { texto: JSON.stringify(turnoValido()) };
+  };
+  const r = await avanzar({ sesion: sesionBase(), mensaje: 'tengo un buffet', sistema: 'sys', llamar });
+  assert.equal(llamadas, 1);
+  assert.equal(r.intentos, 1);
+  assert.equal(r.pregunta, '¿Qué áreas atiende el buffet?');
+  assert.equal(r.listo, false);
+});
+
+test('una pregunta que repite lo dicho se reintenta y luego pasa', async () => {
+  const repetido = JSON.stringify({
+    respuesta: 'Cuéntame más.',
+    pregunta: '¿En qué ciudad está el buffet?',
+    listo: false,
+    brief: {
+      negocio: { nombre: 'Buffet Legal', ciudad: 'Bogotá' },
+      areas: [],
+      procedencia: {
+        'negocio.ciudad': { origen: 'dicho', confianza: 'alta' },
+        'negocio.nombre': { origen: 'dicho', confianza: 'alta' },
+      },
+    },
+  });
+  const bueno = JSON.stringify({
+    respuesta: 'Anotado, Bogotá.',
+    pregunta: '¿Qué áreas atiende?',
+    listo: false,
+    brief: {
+      negocio: { nombre: 'Buffet Legal', ciudad: 'Bogotá' },
+      areas: [],
+      procedencia: { 'negocio.ciudad': { origen: 'dicho', confianza: 'alta' } },
+    },
+  });
+
+  const respuestas = [repetido, bueno];
+  const llamar = async () => ({ texto: respuestas.shift() });
+  const r = await avanzar({ sesion: sesionBase(), mensaje: 'estoy en Bogotá', sistema: 'sys', llamar });
+  assert.equal(r.intentos, 2);
+  assert.equal(r.pregunta, '¿Qué áreas atiende?');
+});
+
+test('si insiste en repetir, el turno falla y no se inventa pregunta', async () => {
+  const repetido = JSON.stringify({
+    respuesta: 'X',
+    pregunta: '¿En qué ciudad estás?',
+    listo: false,
+    brief: {
+      negocio: { nombre: 'B', ciudad: 'Bogotá' },
+      areas: [],
+      procedencia: { 'negocio.ciudad': { origen: 'dicho' } },
+    },
+  });
+  const llamar = async () => ({ texto: repetido });
+  await assert.rejects(
+    () => avanzar({ sesion: sesionBase(), mensaje: 'x', sistema: 'sys', llamar }),
+    ErrorDeTurno
+  );
+});
+
+test('JSON dentro de un bloque de código se rescata', async () => {
+  const llamar = async () => ({ texto: '```json\n' + JSON.stringify(turnoValido()) + '\n```' });
+  const r = await avanzar({ sesion: sesionBase(), mensaje: 'x', sistema: 'sys', llamar });
+  assert.equal(r.intentos, 1);
+});
+
+test('texto sin JSON falla con mensaje claro, no con traza', async () => {
+  const llamar = async () => ({ texto: 'Claro, te preparo el encargo.' });
+  let capturado = null;
+  await assert.rejects(async () => {
+    try {
+      await avanzar({ sesion: sesionBase(), mensaje: 'x', sistema: 'sys', llamar });
+    } catch (error) {
+      capturado = error;
+      throw error;
+    }
+  });
+  assert.equal(capturado.name, 'ErrorDeTurno');
+  assert.match(capturado.message, /JSON/);
+});
+
+test('el error del turno no expone el crudo del modelo', () => {
+  const error = new ErrorDeTurno('La respuesta no traía un objeto JSON.');
+  assert.equal(error.crudo, null);
+});
+
+// --- cierre forzado --------------------------------------------------------
+
+const briefCompleto = {
+  negocio: { nombre: 'Buffet Legal', ciudad: 'Bogotá', pais: 'Colombia' },
+  areas: [{ titulo: 'Divorcios' }, { titulo: 'Derecho comercial' }],
+  procedencia: {
+    'negocio.ciudad': { origen: 'dicho' },
+    'negocio.pais': { origen: 'dicho' },
+    areas: { origen: 'dicho' },
+  },
+};
+
+test('faltanEsenciales dice qué falta, sin contar el nombre', () => {
+  assert.deepEqual(faltanEsenciales({}).filter((d) => d !== 'nombre'), ['áreas', 'ciudad', 'país']);
+  assert.deepEqual(faltanEsenciales(briefCompleto), []);
+  assert.deepEqual(faltanEsenciales({ ...briefCompleto, negocio: { ciudad: 'x', pais: 'y' } }), ['nombre']);
+});
+
+test('no se cierra antes de tener lo esencial, por muchos mensajes que haya', () => {
+  const sesion = { mensajes: Array.from({ length: 5 }, () => ({ rol: 'cliente', texto: 'x' })), encargo: { negocio: {} } };
+  assert.equal(debeCerrar(sesion), false);
+});
+
+test('con áreas, ciudad y país y tres respuestas, se cierra', () => {
+  const sesion = { mensajes: Array.from({ length: MAX_PREGUNTAS }, () => ({ rol: 'cliente', texto: 'x' })), encargo: briefCompleto };
+  assert.equal(debeCerrar(sesion), true);
+});
+
+test('con menos respuestas todavía se deja preguntar', () => {
+  const sesion = { mensajes: [{ rol: 'cliente', texto: 'x' }], encargo: briefCompleto };
+  assert.equal(debeCerrar(sesion), false);
+});
+
+test('el cierre forzado convierte una pregunta de más en cierre', async () => {
+  const conPregunta = JSON.stringify({
+    respuesta: 'Con esto me alcanza.',
+    pregunta: '¿Prefieres azul o verde?',
+    listo: false,
+    brief: briefCompleto,
+  });
+  const r = await avanzar({
+    sesion: { id: 'x', mensajes: [{ rol: 'cliente', texto: 'x' }], encargo: null },
+    mensaje: 'listo',
+    sistema: 'sys',
+    llamar: async () => ({ texto: conPregunta }),
+    forzarCierre: true,
+  });
+  assert.equal(r.listo, true);
+  assert.equal(r.pregunta, null);
+  assert.equal(r.cerrado_a_la_fuerza, true);
+  assert.equal(r.intentos, 1);
+});
+
+test('sin cierre forzado la misma respuesta sigue preguntando', async () => {
+  const conPregunta = JSON.stringify({
+    respuesta: 'Una más.',
+    pregunta: '¿Prefieres azul o verde?',
+    listo: false,
+    brief: briefCompleto,
+  });
+  const r = await avanzar({
+    sesion: { id: 'x', mensajes: [{ rol: 'cliente', texto: 'x' }], encargo: null },
+    mensaje: 'listo',
+    sistema: 'sys',
+    llamar: async () => ({ texto: conPregunta }),
+  });
+  assert.equal(r.listo, false);
+  assert.equal(r.pregunta, '¿Prefieres azul o verde?');
+});
+
+test('el nombre es provisional si el cliente no lo dijo', () => {
+  assert.equal(nombreEsProvisional({ negocio: {} }), true);
+  assert.equal(
+    nombreEsProvisional({
+      negocio: { nombre: 'Despacho de abogados en Bogotá' },
+      procedencia: { 'negocio.nombre': { origen: 'inferido', confianza: 'baja' } },
+    }),
+    true
+  );
+  assert.equal(
+    nombreEsProvisional({
+      negocio: { nombre: 'Berrocal & Sierra' },
+      procedencia: { 'negocio.nombre': { origen: 'dicho', confianza: 'alta' } },
+    }),
+    false
+  );
+  assert.equal(nombreEsProvisional({ negocio: { nombre: 'X' } }), true, 'sin procedencia declarada no se da por dicho');
+});

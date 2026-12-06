@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { pedirContenido } from '../lib/contenido.mjs';
+
+const estructura = { nombre: 'editorial-asimetrica', razon: 'vende a personas' };
+const fotos = [{ seccion: 'hero', alt: 'Mujer en una ventana' }];
+const sesion = { mensajes: [{ rol: 'cliente', texto: 'tengo un buffet de abogados en Bogotá' }] };
+
+const contenidoBueno = {
+  negocio: { nombre: 'Buffet Legal', tipo: 'buffet de abogados', ciudad: 'Bogotá', pais: 'Colombia' },
+  vende_a: 'personas',
+  seo: { titulo: 'Divorcios en Bogotá', descripcion: 'Familia y comercial.' },
+  propuesta: { titular: 'Lo que decidas ahora pesa.', entradilla: 'Un divorcio se decide en varios frentes.' },
+  areas: [
+    {
+      id: 'familia',
+      rotulo: 'Familia',
+      titulo: 'Cuatro cosas se discuten.',
+      problema: 'Antes de firmar conviene tener una respuesta para cada punto.',
+      puntos: [{ titulo: 'Los bienes', texto: 'Qué entra en la sociedad conyugal.' }],
+    },
+  ],
+  proceso: { titulo: 'Cómo trabajamos', pasos: [{ titulo: 'La conversación', texto: 'Se cuenta qué está pasando.' }] },
+};
+
+// El validador real es el del generador; aquí se inyecta uno mínimo para probar
+// la lógica de reintento y auditoría sin depender del otro proyecto.
+const validador = (datos) => {
+  if (!datos?.negocio?.nombre) throw new Error('negocio.nombre es obligatorio');
+  return {
+    idioma: datos.idioma || 'es-CO',
+    negocio: datos.negocio,
+    seo: datos.seo || { titulo: null, descripcion: null, url: null },
+    propuesta: datos.propuesta || { titular: null, entradilla: null, nota: null },
+    areas: (datos.areas || []).map((a) => ({ ...a, puntos: a.puntos || [] })),
+    proceso: datos.proceso || null,
+    fotos: [],
+  };
+};
+
+test('un contenido limpio se devuelve a la primera', async () => {
+  let llamadas = 0;
+  const llamar = async () => {
+    llamadas += 1;
+    return { texto: JSON.stringify(contenidoBueno) };
+  };
+  const r = await pedirContenido(
+    { encargo: {}, sesion, estructura, fotos, referencias: [], skill: null, cfg: {}, llamar },
+    { validar: validador }
+  );
+  assert.equal(llamadas, 1);
+  assert.equal(r.intentos.length, 1);
+  assert.equal(r.brief.negocio.nombre, 'Buffet Legal');
+});
+
+test('una cifra inventada obliga a rehacer, y el segundo intento pasa', async () => {
+  const conCifra = structuredClone(contenidoBueno);
+  conCifra.propuesta.entradilla = 'Atendemos más de 300 casos al año.';
+
+  const respuestas = [JSON.stringify(conCifra), JSON.stringify(contenidoBueno)];
+  const llamadas = [];
+  const llamar = async (args) => {
+    llamadas.push(args);
+    return { texto: respuestas.shift() };
+  };
+
+  const r = await pedirContenido(
+    { encargo: {}, sesion, estructura, fotos, referencias: [], skill: null, cfg: {}, llamar },
+    { validar: validador }
+  );
+
+  assert.equal(llamadas.length, 2);
+  assert.equal(r.intentos[0].ok, false);
+  assert.ok(r.intentos[0].motivos.some((m) => /300/.test(m.motivo)));
+  // El feedback del reintento dice qué sobra.
+  const ultimo = llamadas[1].mensajes.at(-1).content;
+  assert.match(ultimo, /300/);
+  assert.match(ultimo, /Corrige/);
+});
+
+test('si no valida dos veces no se publica nada', async () => {
+  const malo = JSON.stringify({ propuesta: { titular: 'X' } });
+  let capturado = null;
+  await assert.rejects(async () => {
+    try {
+      await pedirContenido(
+        {
+          encargo: {},
+          sesion,
+          estructura,
+          fotos,
+          referencias: [],
+          skill: null,
+          cfg: {},
+          llamar: async () => ({ texto: malo }),
+        },
+        { validar: validador }
+      );
+    } catch (error) {
+      capturado = error;
+      throw error;
+    }
+  });
+  assert.match(capturado.message, /no pasó la revisión/);
+  assert.ok(capturado.motivos.length >= 1);
+  assert.equal(capturado.intentos.length, 2);
+});
+
+test('un testimonio inventado se corrige en el reintento', async () => {
+  const conTestimonio = structuredClone(contenidoBueno);
+  conTestimonio.areas[0].problema = 'Una clienta dice que el trámite fue rápido.';
+  const respuestas = [JSON.stringify(conTestimonio), JSON.stringify(contenidoBueno)];
+  const r = await pedirContenido(
+    {
+      encargo: {},
+      sesion,
+      estructura,
+      fotos,
+      referencias: [{ url: 'https://ref.com/', nota: 8.1 }],
+      skill: null,
+      cfg: {},
+      llamar: async () => ({ texto: respuestas.shift() }),
+    },
+    { validar: validador }
+  );
+  assert.equal(r.intentos.length, 2);
+  assert.equal(r.intentos[0].ok, false);
+});
+
+test('el prompt incluye la estructura y las referencias, no los secretos', async () => {
+  const capturado = {};
+  await pedirContenido(
+    {
+      encargo: { negocio: { nombre: 'X' } },
+      sesion,
+      estructura,
+      fotos,
+      referencias: [{ url: 'https://ref.com/', nota: 8.1 }],
+      skill: 'SKILL COMPLETA',
+      cfg: {},
+      llamar: async (args) => {
+        capturado.sistema = args.sistema;
+        return { texto: JSON.stringify(contenidoBueno) };
+      },
+    },
+    { validar: validador }
+  );
+  assert.match(capturado.sistema, /SKILL COMPLETA/);
+  assert.match(capturado.sistema, /editorial-asimetrica/);
+  assert.match(capturado.sistema, /https:\/\/ref\.com\//);
+  assert.match(capturado.sistema, /Nada de cifras/);
+  assert.match(capturado.sistema, /no las escribes tú/);
+});
+
+test('sin JSON se reintenta una vez con el motivo', async () => {
+  const respuestas = ['No puedo ayudarte con eso.', JSON.stringify(contenidoBueno)];
+  const r = await pedirContenido(
+    {
+      encargo: {},
+      sesion,
+      estructura,
+      fotos,
+      referencias: [],
+      skill: null,
+      cfg: {},
+      llamar: async () => ({ texto: respuestas.shift() }),
+    },
+    { validar: validador }
+  );
+  assert.equal(r.intentos.length, 2);
+  assert.equal(r.brief.negocio.nombre, 'Buffet Legal');
+});

@@ -1,0 +1,101 @@
+// Configuración del estudio, leída del entorno.
+//
+// Una sola función decide de dónde sale cada pieza y falla en voz alta si falta
+// algo imprescindible. Los secretos solo viven aquí: nunca se escriben en el HTML
+// ni en los logs (ver `describir`).
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const AQUI = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+
+export const LIMITES = {
+  modelo_ms: 90_000,
+  sitio_ms: 60_000,
+  candidatos: 12,
+  medidos: 6,
+  fotos: 5,
+  max_tokens: 8_000,
+};
+
+export class ErrorDeConfig extends Error {
+  constructor(mensaje) {
+    super(mensaje);
+    this.name = 'ErrorDeConfig';
+  }
+}
+
+const sinBarraFinal = (texto) => String(texto).replace(/\/+$/, '');
+
+// El generador y el calificador viven en otros proyectos del mismo repo. En la
+// imagen Docker se copian a /app/generador y /app/calificador; en local se
+// resuelven desde la raíz de proyectos. Primero gana lo que diga el entorno.
+function primerDirectorio(candidatos, marca) {
+  for (const candidato of candidatos) {
+    if (!candidato) continue;
+    if (fs.existsSync(path.join(candidato, marca))) return path.resolve(candidato);
+  }
+  return null;
+}
+
+export function config(env = process.env) {
+  const baseUrl = env.MODEL_BASE_URL ? sinBarraFinal(env.MODEL_BASE_URL) : null;
+  const datos = path.resolve(env.DATA_DIR || '/data');
+
+  return {
+    puerto: Number(env.PORT || 4500),
+    datos,
+    sesiones: path.join(datos, 'sesiones'),
+    obras: path.join(datos, 'obras'),
+    biblioteca: path.join(datos, 'biblioteca'),
+    mediciones: path.join(datos, 'mediciones'),
+    modelo: {
+      url: baseUrl ? `${baseUrl}/messages` : null,
+      clave: env.MODEL_API_KEY || null,
+      nombre: env.MODEL_NAME || null,
+      timeoutMs: LIMITES.modelo_ms,
+    },
+    busqueda: {
+      serper: env.SERPER_API_KEY || null,
+      brave: env.BRAVE_API_KEY || null,
+    },
+    unsplash: env.UNSPLASH_ACCESS_KEY || null,
+    generador: primerDirectorio(
+      [env.GENERADOR_DIR, '/app/generador', path.join(AQUI, '..', 'obras', 'generador')],
+      'estructuras'
+    ),
+    calificador: primerDirectorio(
+      [env.CALIFICADOR_DIR, '/app/calificador', path.join(AQUI, '..', 'calificador')],
+      'calificar.mjs'
+    ),
+  };
+}
+
+// Lo que se puede contar en el arranque sin filtrar nada: qué piezas hay, no con
+// qué clave.
+export function describir(cfg) {
+  return {
+    puerto: cfg.puerto,
+    datos: cfg.datos,
+    modelo: cfg.modelo.nombre || 'sin MODEL_NAME',
+    modelo_configurado: Boolean(cfg.modelo.url && cfg.modelo.clave && cfg.modelo.nombre),
+    busqueda: [cfg.busqueda.serper ? 'serper' : null, cfg.busqueda.brave ? 'brave' : null].filter(Boolean),
+    unsplash: Boolean(cfg.unsplash),
+    generador: cfg.generador,
+    calificador: cfg.calificador,
+  };
+}
+
+// El trabajo largo necesita el modelo y el calificador; sin ellos no se arranca.
+export function exigirMinimos(cfg) {
+  const faltan = [];
+  if (!cfg.modelo.url) faltan.push('MODEL_BASE_URL');
+  if (!cfg.modelo.clave) faltan.push('MODEL_API_KEY');
+  if (!cfg.modelo.nombre) faltan.push('MODEL_NAME');
+  if (!cfg.busqueda.serper && !cfg.busqueda.brave) faltan.push('SERPER_API_KEY o BRAVE_API_KEY');
+  if (!cfg.generador) faltan.push('GENERADOR_DIR (no encuentro el generador)');
+  if (!cfg.calificador) faltan.push('CALIFICADOR_DIR (no encuentro el calificador)');
+  if (faltan.length) throw new ErrorDeConfig(`Falta configuración: ${faltan.join(' · ')}`);
+  return cfg;
+}

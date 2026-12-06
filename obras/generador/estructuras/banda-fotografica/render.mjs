@@ -1,0 +1,307 @@
+// Estructura 2 — banda fotográfica a sangre.
+//
+// La foto ocupa el viewport entero del hero y el texto se monta encima en un panel
+// sólido pegado a la esquina inferior izquierda. El resto de la página son bandas
+// llenas de color que se alternan papel / tinta, con fotos a sangre entre ellas.
+// El vocabulario de secciones es «banda», no «sección de dos columnas»: cada banda
+// es una rejilla de 12 columnas donde la cabecera ocupa 5 y el cuerpo arranca en la
+// 7. Nada de filetes horizontales: los cortes son de color.
+
+import { esc, clavesDeSeccion } from '../../lib/html.mjs';
+import { fotoDe, imagen, creditosUsados } from '../../lib/fotos.mjs';
+
+export const meta = {
+  nombre: 'banda-fotografica',
+  rejilla:
+    'bandas a sangre de color lleno; dentro, rejilla de 12 columnas con la cabecera en las 5 primeras y el cuerpo desde la 7 (hueco central de una columna)',
+  descripcion:
+    'Fotografía a sangre en todo el viewport con el texto montado encima, y secciones separadas por bandas de color llenas en vez de filetes.',
+  tipografia: {
+    display: {
+      clase: 'titular-banda',
+      familia: '"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif',
+      tratamiento: 'grotesca de display en caja baja, peso 800, tracking muy cerrado, interlínea casi sólida',
+    },
+    texto: { familia: '"Instrument Sans", Helvetica, Arial, sans-serif' },
+  },
+  foto: {
+    tratamiento: 'viewport-cubierto',
+    detalle:
+      'La foto del hero ocupa el viewport entero (absolute inset 0, object-fit cover) y el texto va encima en un panel sólido; las demás fotos son bandas a sangre de 62vh sin pie.',
+    marcadores: [
+      'position: absolute',
+      'inset: 0',
+      'object-fit: cover',
+      'min-height: calc(var(--alto-pantalla) - 72px)',
+    ],
+  },
+  orden: ['heroe', 'area:primera', 'foto:familia', 'area:segunda', 'foto:comercial', 'proceso', 'foto:proceso', 'consulta', 'alcance', 'foto:ciudad', 'aviso'],
+  fuentes:
+    'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap',
+};
+
+export function render(brief, { dimensiones }) {
+  const { negocio, propuesta, areas, proceso, alcance, consulta, aviso, contacto, accion } = brief;
+  const usadas = [];
+
+  const pedir = (opciones) => {
+    const foto = fotoDe(brief, opciones);
+    if (foto) usadas.push(foto.archivo);
+    return foto;
+  };
+
+  const eyebrow = (texto, clase = 'banda-b__eyebrow') =>
+    texto ? `<p class="${clase}">${esc(texto)}</p>` : '';
+
+  // --- heroe ---------------------------------------------------------------
+
+  const fotoHeroe = pedir({ seccion: 'hero' });
+  const titular = propuesta.titular || negocio.nombre;
+  const boton = accion.texto
+    ? `<a class="boton-b" href="${esc(accion.destino)}">${esc(accion.texto)}</a>`
+    : '';
+
+  const heroe = `<section class="hero-b" data-seccion="heroe">
+    ${
+      fotoHeroe
+        ? `<figure class="hero-b__foto">${imagen(fotoHeroe, { dimensiones })}</figure>`
+        : '<div class="hero-b__vacio" aria-hidden="true"></div>'
+    }
+    <div class="panel-b">
+      ${eyebrow([negocio.tipo, negocio.ciudad].filter(Boolean).join(' · '), 'panel-b__eyebrow')}
+      <h1 class="titular-banda">${esc(titular)}</h1>
+      ${propuesta.entradilla ? `<p class="panel-b__texto">${esc(propuesta.entradilla)}</p>` : ''}
+      ${boton}
+      ${propuesta.nota ? `<p class="panel-b__nota">${esc(propuesta.nota)}</p>` : ''}
+    </div>
+  </section>`;
+
+  // --- bandas de contenido -------------------------------------------------
+
+  const cuerpoDeArea = (area, indice) => {
+    const puntos = area.puntos || [];
+    const hayTitulos = puntos.some((p) => p.titulo);
+    if (!puntos.length) {
+      return area.problema ? `<div class="banda-b__cuerpo"><p class="entrada-b">${esc(area.problema)}</p></div>` : '';
+    }
+    if (!hayTitulos) {
+      return `<div class="banda-b__cuerpo">
+        ${area.problema ? `<p class="entrada-b">${esc(area.problema)}</p>` : ''}
+        <ul class="lista-b">${puntos.map((p) => `<li>${esc(p.texto || p.titulo)}</li>`).join('')}</ul>
+      </div>`;
+    }
+    return `<div class="banda-b__cuerpo">
+      ${area.problema ? `<p class="entrada-b">${esc(area.problema)}</p>` : ''}
+      <ol class="bloques-b">${puntos
+        .map(
+          (punto) => `<li>
+          ${punto.titulo ? `<h3 class="bloques-b__titulo">${esc(punto.titulo)}</h3>` : ''}
+          ${punto.texto ? `<p>${esc(punto.texto)}</p>` : ''}
+        </li>`
+        )
+        .join('\n        ')}</ol>
+    </div>`;
+  };
+
+  const banda = (area, indice) => {
+    const clave = indice === 0 ? 'area:primera' : indice === 1 ? 'area:segunda' : `area:${area.id}`;
+    const tono = indice % 2 === 0 ? 'banda-b--clara' : 'banda-b--oscura';
+    return `<section class="banda-b ${tono}" id="${esc(area.id)}" data-seccion="${clave}">
+    <div class="banda-b__interior">
+      <div class="banda-b__cabecera">
+        ${eyebrow(area.rotulo)}
+        <h2 class="titular-banda">${esc(area.titulo)}</h2>
+      </div>
+      ${cuerpoDeArea(area, indice)}
+    </div>
+  </section>`;
+  };
+
+  const fotoBanda = (opciones, clave) => {
+    const foto = pedir(opciones);
+    if (!foto) return '';
+    return `<figure class="foto-banda" data-seccion="${clave}">
+    ${imagen(foto, { dimensiones })}
+  </figure>`;
+  };
+
+  const piezas = [];
+  areas.forEach((area, indice) => {
+    piezas.push(banda(area, indice));
+    if (indice === 0) piezas.push(fotoBanda({ seccion: 'familia', etiqueta: 'familia' }, 'foto:familia'));
+    if (indice === 1) piezas.push(fotoBanda({ seccion: 'comercial', etiqueta: 'comercial' }, 'foto:comercial'));
+  });
+
+  // --- proceso -------------------------------------------------------------
+
+  if (proceso) {
+    piezas.push(`<section class="banda-b banda-b--clara" id="proceso" data-seccion="proceso">
+    <div class="banda-b__interior">
+      <div class="banda-b__cabecera">
+        ${eyebrow(proceso.rotulo)}
+        <h2 class="titular-banda">${esc(proceso.titulo)}</h2>
+      </div>
+      <div class="banda-b__cuerpo">
+        <ol class="pasos-b">
+          ${proceso.pasos
+            .map(
+              (paso) => `<li>
+            <h3 class="pasos-b__titulo">${esc(paso.titulo)}</h3>
+            <p>${esc(paso.texto)}</p>
+          </li>`
+            )
+            .join('\n          ')}
+        </ol>
+      </div>
+    </div>
+  </section>`);
+    piezas.push(fotoBanda({ seccion: 'proceso', etiqueta: 'reunión' }, 'foto:proceso'));
+  }
+
+  // --- consulta ------------------------------------------------------------
+
+  if (consulta) {
+    piezas.push(`<section class="banda-b banda-b--oscura" id="consulta" data-seccion="consulta">
+    <div class="banda-b__interior">
+      <div class="banda-b__cabecera">
+        ${eyebrow(consulta.rotulo || 'Consulta')}
+        <h2 class="titular-banda">${esc(consulta.titulo || '')}</h2>
+        ${consulta.bajada ? `<p class="bajada-b">${esc(consulta.bajada)}</p>` : ''}
+        ${
+          contacto.telefono && contacto.telefono_enlace
+            ? `<p class="bajada-b">O llamando al <a href="tel:${esc(contacto.telefono_enlace)}">${esc(
+                contacto.telefono
+              )}</a>.</p>`
+            : ''
+        }
+      </div>
+      <div class="banda-b__cuerpo">
+        <form class="form-b" action="#consulta" method="post">
+          <div class="campo-b">
+            <label for="b-nombre">Nombre</label>
+            <input id="b-nombre" name="nombre" type="text" autocomplete="name" required>
+          </div>
+          <div class="campo-b">
+            <label for="b-correo">Correo</label>
+            <input id="b-correo" name="email" type="email" autocomplete="email" required>
+          </div>
+          ${
+            consulta.opciones.length
+              ? `<div class="campo-b">
+            <label for="b-tema">${esc(consulta.pregunta || '¿De qué se trata?')}</label>
+            <select id="b-tema" name="tema">
+              ${consulta.opciones.map((o) => `<option>${esc(o)}</option>`).join('\n              ')}
+            </select>
+          </div>`
+              : ''
+          }
+          <div class="campo-b">
+            <label for="b-caso">${esc(consulta.etiqueta_mensaje || 'Qué está pasando')}</label>
+            <textarea id="b-caso" name="mensaje" rows="4"></textarea>
+          </div>
+          <button class="boton-b" type="submit">${esc(consulta.boton || 'Enviar la consulta')}</button>
+        </form>
+      </div>
+    </div>
+  </section>`);
+  }
+
+  // --- alcance -------------------------------------------------------------
+
+  if (alcance) {
+    piezas.push(`<section class="banda-b banda-b--clara" id="alcance" data-seccion="alcance">
+    <div class="banda-b__interior">
+      <div class="banda-b__cabecera">
+        ${eyebrow(alcance.rotulo)}
+        <h2 class="titular-banda">${esc(alcance.titulo || '')}</h2>
+      </div>
+      <div class="banda-b__cuerpo">
+        ${alcance.parrafo ? `<p class="entrada-b">${esc(alcance.parrafo)}</p>` : ''}
+      </div>
+    </div>
+  </section>`);
+    piezas.push(fotoBanda({ seccion: 'ciudad', etiqueta: 'ciudad' }, 'foto:ciudad'));
+  }
+
+  // --- aviso ---------------------------------------------------------------
+
+  if (aviso) {
+    piezas.push(`<section class="banda-b banda-b--aviso" id="aviso-legal" data-seccion="aviso">
+    <div class="banda-b__interior banda-b__interior--angosta">
+      ${eyebrow(aviso.rotulo || 'Aviso legal')}
+      <h2 class="titular-banda titular-banda--chico">${esc(aviso.titulo || '')}</h2>
+      ${aviso.parrafo ? `<p class="entrada-b">${esc(aviso.parrafo)}</p>` : ''}
+    </div>
+  </section>`);
+  }
+
+  // --- cabecera y pie ------------------------------------------------------
+
+  const enlaces = [
+    areas[0] ? { href: `#${areas[0].id}`, texto: areas[0].menu || areas[0].rotulo || areas[0].titulo } : null,
+    areas[1] ? { href: `#${areas[1].id}`, texto: areas[1].menu || areas[1].rotulo || areas[1].titulo } : null,
+    proceso ? { href: '#proceso', texto: proceso.menu || proceso.rotulo || proceso.titulo } : null,
+    consulta ? { href: '#consulta', texto: consulta.menu || 'Consulta' } : null,
+    alcance ? { href: '#alcance', texto: alcance.menu || alcance.rotulo || alcance.titulo } : null,
+  ].filter(Boolean);
+
+  const cabecera = `<header class="barra-b">
+    <a class="marca-b" href="#inicio">${esc(negocio.nombre)}</a>
+    <nav class="menu-b" aria-label="Secciones del sitio">
+      <ul>
+        ${enlaces.map((e) => `<li><a href="${esc(e.href)}">${esc(e.texto)}</a></li>`).join('\n        ')}
+      </ul>
+    </nav>
+  </header>`;
+
+  const creditos = creditosUsados(brief, usadas);
+
+  const pie = `<footer class="pie-b">
+    <div class="pie-b__interior">
+      <p class="pie-b__marca">${esc(negocio.nombre)}</p>
+      <div class="pie-b__datos">
+        ${
+          contacto.direccion
+            ? `<p class="pie-b__dato">${
+                contacto.maps ? `<a href="${esc(contacto.maps)}">${esc(contacto.direccion)}</a>` : esc(contacto.direccion)
+              }<br>${esc(contacto.ciudad || '')}</p>`
+            : ''
+        }
+        ${
+          contacto.telefono
+            ? `<p class="pie-b__dato"><a href="tel:${esc(contacto.telefono_enlace)}">${esc(contacto.telefono)}</a></p>`
+            : ''
+        }
+        ${
+          contacto.email
+            ? `<p class="pie-b__dato"><a href="mailto:${esc(contacto.email)}">${esc(contacto.email)}</a></p>`
+            : ''
+        }
+        ${
+          contacto.whatsapp
+            ? `<p class="pie-b__dato"><a href="https://wa.me/${esc(contacto.whatsapp)}" rel="noopener">WhatsApp</a></p>`
+            : ''
+        }
+      </div>
+      <div class="pie-b__legal">
+        ${aviso ? `<p class="pie-b__dato"><a href="#aviso-legal">Aviso legal y privacidad</a></p>` : ''}
+        ${consulta ? `<p class="pie-b__dato"><a href="#consulta">Consulta</a></p>` : ''}
+        ${creditos.length ? `<p class="pie-b__credito">Fotografías de ${creditos.join(' · ')}.</p>` : ''}
+      </div>
+    </div>
+  </footer>`;
+
+  const cuerpo = `${cabecera}
+
+  <main id="inicio">
+
+  ${[heroe, ...piezas].filter(Boolean).join('\n\n  ')}
+
+  </main>
+
+  ${pie}`;
+
+  const orden = clavesDeSeccion(cuerpo);
+
+  return { cuerpo, archivos: Array.from(new Set(usadas)), orden };
+}

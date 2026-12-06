@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "id": "abogados-bogota",
+  "idioma": "es-CO",
+  "negocio": {
+    "nombre": "Berrocal & Sierra",
+    "tipo": "despacho de abogados",
+    "ciudad": "Bogotá",
+    "pais": "Colombia",
+    "region": "Cundinamarca",
+    "codigo_postal": "110221",
+    "codigo_pais": "CO",
+    "alcance": "nacional"
+  },
+  "vende_a": "ambas",
+  "seo": {
+    "titulo": "Divorcios y derecho comercial en Colombia · Berrocal & Sierra",
+    "descripcion": "Despacho en Bogotá que trabaja dos cosas: divorcios y derecho comercial para empresas pequeñas. Primera reunión de quince minutos para saber qué hacer primero.",
+    "url": "https://berrocalysierra.com/"
+  },
+  "accion": {
+    "texto": "Pedir una reunión de 15 minutos",
+    "destino": "#consulta"
+  },
+  "propuesta": {
+    "titular": "Piensas en divorciarte. Lo que decidas ahora pesa durante años.",
+    "entradilla": "Un divorcio se decide en cuatro frentes: los bienes, los hijos, la casa y el tiempo de cada uno. Si llegas al juzgado antes de saber qué quieres en cada frente, el proceso decide por ti.",
+    "nota": "Familia y comercial. Atendemos en toda Colombia desde Bogotá."
+  },
+  "areas": [
+    {
+      "id": "familia",
+      "rotulo": "Divorcio y familia",
+      "menu": "Divorcios",
+      "titulo": "Cuatro cosas se discuten en un divorcio. Ninguna espera.",
+      "problema": "Antes de firmar nada conviene tener una respuesta, aunque sea provisional, para cada uno de estos cuatro puntos. La mayoría de los casos se complican porque uno de los cuatro se dejó para después.",
+      "puntos": [
+        {
+          "titulo": "Los bienes",
+          "texto": "Qué entra y qué no entra en la sociedad conyugal, cómo se avalúan la casa, el carro y los ahorros, y qué pasa con el negocio propio cuando lo hay."
+        },
+        {
+          "titulo": "Los hijos",
+          "texto": "Custodia, régimen de visitas y alimentos. En Colombia la discusión no arranca por lo que cada uno quiere, sino por el interés superior del menor: llegar con una propuesta concreta cambia la conversación."
+        },
+        {
+          "titulo": "La casa",
+          "texto": "Quién se queda, por cuánto tiempo, quién paga el crédito y qué se hace si hay que venderla. Es el punto donde más acuerdos se caen al final."
+        },
+        {
+          "titulo": "El tiempo",
+          "texto": "Un divorcio de mutuo acuerdo y uno contencioso no duran lo mismo ni cuestan lo mismo. Saber en cuál de los dos estás ordena todo lo demás."
+        }
+      ]
+    },
+    {
+      "id": "comercial",
+      "rotulo": "Derecho comercial",
+      "menu": "Empresas",
+      "titulo": "Y si el lío es de la empresa.",
+      "problema": "Empresas pequeñas, socios y contratos. Revisamos lo que vas a firmar antes de que lo firmes, y ordenamos el cobro cuando ya no hay conversación posible.",
+      "puntos": [
+        "Revisión y redacción de contratos",
+        "Constitución de empresa y acuerdos entre socios",
+        "Cobro de cartera y acuerdos de pago"
+      ]
+    }
+  ],
+  "proceso": {
+    "rotulo": "Cómo trabajamos",
+    "menu": "Cómo trabajamos",
+    "titulo": "Tres pasos. El primero no compromete nada.",
+    "pasos": [
+      {
+        "titulo": "La conversación de quince minutos",
+        "texto": "Se cuenta qué está pasando y en qué punto está el caso: si ya hay demanda, si hay un acuerdo parcial, si hay hijos. No hace falta llevar documentos."
+      },
+      {
+        "titulo": "Una propuesta por escrito",
+        "texto": "Con lo que se puede y lo que no. Si el caso no es de familia ni comercial, se dice en esa propuesta y se indica a quién acudir."
+      },
+      {
+        "titulo": "El trabajo, con fechas",
+        "texto": "Quien te recibe es quien lleva el caso. Los documentos se firman cuando están revisados, no cuando hay afán."
+      }
+    ]
+  },
+  "alcance": {
+    "rotulo": "Dónde atendemos",
+    "menu": "Dónde",
+    "titulo": "En Bogotá, y donde estés.",
+    "parrafo": "La oficina está en el norte de Bogotá, sobre la Carrera 11. Con quien está fuera de la ciudad se trabaja por videollamada y por escrito; las audiencias y las notarías se coordinan en el lugar donde estés."
+  },
+  "consulta": {
+    "rotulo": "Consulta",
+    "menu": "Consulta",
+    "titulo": "Cuéntanos qué está pasando.",
+    "bajada": "Dos líneas bastan para saber si el caso es de familia o comercial, y cuándo podemos hablar.",
+    "pregunta": "¿De qué se trata?",
+    "etiqueta_mensaje": "Qué está pasando",
+    "boton": "Enviar el caso",
+    "opciones": [
+      "Un divorcio",
+      "Hijos, custodia o alimentos",
+      "Un contrato o una empresa",
+      "Cobro de cartera",
+      "Todavía no lo sé"
+    ]
+  },
+  "aviso": {
+    "rotulo": "Aviso legal",
+    "titulo": "Qué hacemos con tus datos.",
+    "parrafo": "Este sitio es una demostración: el despacho, las personas y los datos de contacto son ficticios. Los datos que se envían por el formulario se usan solo para responder la consulta y no se comparten con terceros. Se pueden borrar escribiendo a hola@berrocalysierra.com."
+  },
+  "contacto": {
+    "telefono": "+57 601 508 1120",
+    "telefono_enlace": "+576015081120",
+    "email": "hola@berrocalysierra.com",
+    "direccion": "Carrera 11 No. 93-52, oficina 403",
+    "ciudad": "Bogotá",
+    "whatsapp": "573105081120",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Carrera%2011%20No.%2093-52%2C%20Bogot%C3%A1%2C%20Colombia"
+  },
+  "direccion_diseno": {
+    "frase": "Papel cálido, tinta casi negra, un solo acento oxblood. Serif de display para los titulares y una sans neutra para el texto.",
+    "por_que": "El cliente vende una decisión difícil a personas que están en medio de ella: el sitio tiene que leerse como un documento serio, no como una landing de startup."
+  },
+  "fotos": [
+    {
+      "archivo": "hero-ventana.jpg",
+      "seccion": "hero",
+      "alt": "Mujer sentada en el alféizar de una ventana, de perfil, mirando hacia la calle",
+      "descripcion": "Una mujer sentada en el alféizar de una ventana, de perfil, esperando.",
+      "etiquetas": ["hero", "espera", "silencio", "interior"],
+      "credito": {
+        "fotografo": "Kelly Sikkema",
+        "fotografo_url": "https://unsplash.com/@kellysikkema",
+        "origen": "Unsplash",
+        "licencia": "Unsplash License"
+      }
+    },
+    {
+      "archivo": "manos-familia.jpg",
+      "seccion": "familia",
+      "alt": "Manos de un adulto sostienen las manos de un bebé; en una de ellas se ve una alianza",
+      "descripcion": "Manos adultas sostienen manos de un bebé; se ve una alianza. Blanco y negro.",
+      "pie": "Cuando hay hijos, el acuerdo sobre ellos se escribe primero.",
+      "etiquetas": ["familia", "hijos", "detalle", "blanco y negro"],
+      "credito": {
+        "fotografo": "Liv Bruce",
+        "fotografo_url": "https://unsplash.com/@livbruce6",
+        "origen": "Unsplash",
+        "licencia": "Unsplash License"
+      }
+    },
+    {
+      "archivo": "contrato.jpg",
+      "seccion": "comercial",
+      "alt": "Dos personas revisan y firman documentos sobre una mesa de trabajo",
+      "descripcion": "Dos personas señalan y firman documentos sobre una mesa gris.",
+      "etiquetas": ["comercial", "contrato", "documentos", "personas"],
+      "credito": {
+        "fotografo": "Gabrielle Henderson",
+        "fotografo_url": "https://unsplash.com/@gabriellefaithhenderson",
+        "origen": "Unsplash",
+        "licencia": "Unsplash License"
+      }
+    },
+    {
+      "archivo": "bogota.jpg",
+      "seccion": "ciudad",
+      "alt": "Vista de Bogotá con la cordillera de los Andes al fondo",
+      "descripcion": "Vista de Bogotá con la cordillera al fondo.",
+      "etiquetas": ["ciudad", "Bogotá", "paisaje"],
+      "credito": {
+        "fotografo": "Victor Rosario",
+        "fotografo_url": "https://unsplash.com/@victorrosario",
+        "origen": "Unsplash",
+        "licencia": "Unsplash License"
+      }
+    },
+    {
+      "archivo": "reunion.jpg",
+      "seccion": "proceso",
+      "alt": "Varias personas toman notas con bolígrafo alrededor de una mesa de madera",
+      "descripcion": "Personas alrededor de una mesa de madera tomando notas con bolígrafo.",
+      "etiquetas": ["reunión", "consulta", "personas"],
+      "credito": {
+        "fotografo": "Dylan Gillis",
+        "fotografo_url": "https://unsplash.com/@mainermedia",
+        "origen": "Unsplash",
+        "licencia": "Unsplash License"
+      }
+    }
+  ]
+}

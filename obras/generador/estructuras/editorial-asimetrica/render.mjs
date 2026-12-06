@@ -1,0 +1,339 @@
+// Estructura 1 — editorial asimétrica.
+//
+// La de la obra entregada: columna de texto estrecha contra fotografía grande,
+// filetes horizontales, serif de display. El vocabulario de secciones es
+// «cabecera + cuerpo» en dos columnas fijas (352 px / resto) y una banda a sangre
+// con pie entre las dos áreas.
+//
+// Nada de aquí se comparte con las otras dos estructuras: ni la rejilla, ni los
+// nombres de clase, ni el orden.
+
+import { esc, clavesDeSeccion } from '../../lib/html.mjs';
+import { fotoDe, imagen, creditosUsados } from '../../lib/fotos.mjs';
+
+export const meta = {
+  nombre: 'editorial-asimetrica',
+  rejilla: 'contenedor de 1140 px partido en columna de título fija (352 px) y cuerpo flexible; hero de 1fr + 44% con la foto pegada al borde derecho',
+  descripcion:
+    'Columna de texto estrecha contra fotografía grande, filetes en vez de cajas y serif de display para los titulares.',
+  tipografia: {
+    display: {
+      clase: 'titular-editorial',
+      familia: '"Newsreader", Georgia, "Times New Roman", serif',
+      tratamiento: 'serif de display, caja mixta, tracking cerrado, peso 600-700',
+    },
+    texto: { familia: '"Archivo", Helvetica, Arial, sans-serif' },
+  },
+  foto: {
+    tratamiento: 'columna-recortada',
+    detalle:
+      'La foto vive en su columna del flujo, recortada por object-fit con alto fijo; la del hero llega al borde derecho y la banda lleva pie de foto.',
+    marcadores: ['object-fit: cover', '.banda__pie', 'min-height: calc(var(--alto-pantalla) - 72px)'],
+  },
+  orden: ['heroe', 'area:primera', 'banda', 'area:segunda', 'proceso', 'alcance', 'consulta', 'aviso'],
+  fuentes:
+    'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&display=swap',
+};
+
+export const contrato = {
+  // El generador lee esta lista para saber qué claves puede pedirle.
+  secciones: ['heroe', 'area', 'banda', 'proceso', 'alcance', 'consulta', 'aviso'],
+};
+
+export function render(brief, { dimensiones, ancla }) {
+  const { negocio, propuesta, areas, proceso, alcance, consulta, aviso, contacto, accion } = brief;
+  const usadas = [];
+
+  const pedir = (opciones) => {
+    const foto = fotoDe(brief, opciones);
+    if (foto) usadas.push(foto.archivo);
+    return foto;
+  };
+
+  const rotulo = (texto) => (texto ? `<p class="rotulo">${esc(texto)}</p>` : '');
+
+  const tituloDeArea = (area) =>
+    `<p class="rotulo">${esc(area.rotulo || '')}</p>
+          <h2 class="titular-editorial">${esc(area.titulo)}</h2>`;
+
+  // --- heroe ---------------------------------------------------------------
+
+  const fotoHeroe = pedir({ seccion: 'hero' });
+  const titular = propuesta.titular || negocio.nombre;
+  const botonHeroe = accion.texto
+    ? `<a class="boton" href="${esc(accion.destino)}">${esc(accion.texto)}</a>`
+    : '';
+
+  const heroe = `<section class="hero" data-seccion="heroe">
+      <div class="hero__texto">
+        <h1 class="titular-editorial">${esc(titular)}</h1>
+        ${propuesta.entradilla ? `<p class="hero__entradilla">${esc(propuesta.entradilla)}</p>` : ''}
+        ${botonHeroe}
+        ${propuesta.nota ? `<p class="hero__nota">${esc(propuesta.nota)}</p>` : ''}
+      </div>
+      ${
+        fotoHeroe
+          ? `<figure class="hero__imagen">${imagen(fotoHeroe, { dimensiones })}</figure>`
+          : ''
+      }
+    </section>`;
+
+  // --- áreas ---------------------------------------------------------------
+
+  const cuerpoDeArea = (area, indice) => {
+    const puntos = area.puntos || [];
+    const hayTitulos = puntos.some((p) => p.titulo);
+    const listaHtml = puntos.length
+      ? hayTitulos
+        ? `<ol class="frentes">${puntos
+            .map(
+              (punto) => `<li>
+            ${punto.titulo ? `<h3 class="titular-editorial">${esc(punto.titulo)}</h3>` : ''}
+            ${punto.texto ? `<p>${esc(punto.texto)}</p>` : ''}
+          </li>`
+            )
+            .join('\n          ')}</ol>`
+        : `<ul class="lista">${puntos.map((p) => `<li>${esc(p.texto || p.titulo)}</li>`).join('')}</ul>`
+      : '';
+
+    const fotoArea = indice === 1 ? pedir({ seccion: 'comercial', etiqueta: 'comercial' }) : null;
+
+    return `<div class="seccion__cuerpo">
+          ${area.problema ? `<p>${esc(area.problema)}</p>` : ''}
+          ${listaHtml}
+          ${
+            fotoArea
+              ? `<figure class="foto-cuerpo">${imagen(fotoArea, { dimensiones })}</figure>`
+              : ''
+          }
+        </div>`;
+  };
+
+  const seccionDeArea = (area, indice) => {
+    const clave = indice === 0 ? 'area:primera' : indice === 1 ? 'area:segunda' : `area:${area.id}`;
+    const modificadora = indice > 0 ? ' seccion--secundaria' : '';
+    return `<section class="seccion${modificadora}" id="${esc(area.id)}" data-seccion="${clave}">
+        <div class="seccion__cabecera">
+          ${tituloDeArea(area)}
+        </div>
+        ${cuerpoDeArea(area, indice)}
+      </section>`;
+  };
+
+  // La banda entra entre la primera y la segunda área, y solo si hay foto con
+  // etiqueta de familia. Sin foto, no hay banda: no se rellena.
+  const fotoBanda = areas.length > 1 ? pedir({ seccion: 'familia', etiqueta: 'familia' }) : null;
+  const banda = fotoBanda
+    ? `<figure class="banda" data-seccion="banda">
+        ${imagen(fotoBanda, { dimensiones })}
+        ${fotoBanda.pie ? `<figcaption class="banda__pie">${esc(fotoBanda.pie)}</figcaption>` : ''}
+      </figure>`
+    : '';
+
+  const areasHtml =
+    areas.length > 1
+      ? [seccionDeArea(areas[0], 0), banda, ...areas.slice(1).map((a, i) => seccionDeArea(a, i + 1))]
+          .filter(Boolean)
+          .join('\n\n  ')
+      : areas.map((a, i) => seccionDeArea(a, i)).join('\n\n  ');
+
+  // --- proceso -------------------------------------------------------------
+
+  const fotoProceso = proceso ? pedir({ seccion: 'proceso', etiqueta: 'reunión' }) : null;
+  const seccionProceso = proceso
+    ? `<section class="seccion" id="proceso" data-seccion="proceso">
+        <div class="seccion__cabecera">
+          ${rotulo(proceso.rotulo)}
+          <h2 class="titular-editorial">${esc(proceso.titulo)}</h2>
+        </div>
+        <div class="seccion__cuerpo">
+          <ol class="etapas">
+            ${proceso.pasos
+              .map(
+                (paso) => `<li>
+              <h3 class="titular-editorial">${esc(paso.titulo)}</h3>
+              <p>${esc(paso.texto)}</p>
+            </li>`
+              )
+              .join('\n            ')}
+          </ol>
+          ${
+            fotoProceso
+              ? `<figure class="foto-cuerpo">${imagen(fotoProceso, { dimensiones })}</figure>`
+              : ''
+          }
+        </div>
+      </section>`
+    : '';
+
+  // --- alcance -------------------------------------------------------------
+
+  const fotoAlcance = alcance ? pedir({ seccion: 'ciudad', etiqueta: 'ciudad' }) : null;
+  const seccionAlcance = alcance
+    ? `<section class="seccion" id="alcance" data-seccion="alcance">
+        <div class="seccion__cabecera">
+          ${rotulo(alcance.rotulo)}
+          <h2 class="titular-editorial">${esc(alcance.titulo || '')}</h2>
+        </div>
+        <div class="seccion__cuerpo">
+          ${alcance.parrafo ? `<p>${esc(alcance.parrafo)}</p>` : ''}
+          ${
+            fotoAlcance
+              ? `<figure class="foto-cuerpo">${imagen(fotoAlcance, { dimensiones })}</figure>`
+              : ''
+          }
+        </div>
+      </section>`
+    : '';
+
+  // --- consulta ------------------------------------------------------------
+
+  const telefonoEnlace = contacto.telefono_enlace;
+  const seccionConsulta = consulta
+    ? `<section class="seccion" id="consulta" data-seccion="consulta">
+        <div class="seccion__cabecera">
+          ${rotulo(consulta.rotulo || 'Consulta')}
+          <h2 class="titular-editorial">${esc(consulta.titulo || '')}</h2>
+          ${consulta.bajada ? `<p class="seccion__bajada">${esc(consulta.bajada)}</p>` : ''}
+          ${
+            telefonoEnlace && contacto.telefono
+              ? `<a class="boton boton--linea" href="tel:${esc(telefonoEnlace)}">Llamar al ${esc(
+                  contacto.telefono
+                )}</a>`
+              : ''
+          }
+        </div>
+        <div class="seccion__cuerpo">
+          <form class="formulario" action="#consulta" method="post">
+            <div class="campo">
+              <label for="nombre">Nombre</label>
+              <input id="nombre" name="nombre" type="text" autocomplete="name" required>
+            </div>
+            <div class="campo">
+              <label for="correo">Correo</label>
+              <input id="correo" name="email" type="email" autocomplete="email" required>
+            </div>
+            ${
+              consulta.opciones.length
+                ? `<div class="campo">
+              <label for="tema">${esc(consulta.pregunta || '¿De qué se trata?')}</label>
+              <select id="tema" name="tema">
+                ${consulta.opciones.map((o) => `<option>${esc(o)}</option>`).join('\n                ')}
+              </select>
+            </div>`
+                : ''
+            }
+            <div class="campo">
+              <label for="caso">${esc(consulta.etiqueta_mensaje || 'Qué está pasando')}</label>
+              <textarea id="caso" name="mensaje" rows="5"></textarea>
+            </div>
+            <button class="boton" type="submit">${esc(consulta.boton || 'Enviar la consulta')}</button>
+          </form>
+        </div>
+      </section>`
+    : '';
+
+  // --- aviso ---------------------------------------------------------------
+
+  const seccionAviso = aviso
+    ? `<section class="seccion seccion--aviso" id="aviso-legal" data-seccion="aviso">
+        <div class="seccion__cabecera">
+          ${rotulo(aviso.rotulo || 'Aviso legal')}
+          <h2 class="titular-editorial">${esc(aviso.titulo || '')}</h2>
+        </div>
+        <div class="seccion__cuerpo">
+          ${aviso.parrafo ? `<p>${esc(aviso.parrafo)}</p>` : ''}
+        </div>
+      </section>`
+    : '';
+
+  // --- cabecera y pie ------------------------------------------------------
+
+  const enlacesMenu = [
+    areas[0] ? { href: `#${areas[0].id}`, texto: areas[0].menu || areas[0].rotulo || areas[0].titulo } : null,
+    areas[1] ? { href: `#${areas[1].id}`, texto: areas[1].menu || areas[1].rotulo || areas[1].titulo } : null,
+    proceso ? { href: '#proceso', texto: proceso.menu || proceso.rotulo || proceso.titulo } : null,
+    alcance ? { href: '#alcance', texto: alcance.menu || alcance.rotulo || alcance.titulo } : null,
+    consulta ? { href: '#consulta', texto: consulta.menu || consulta.rotulo || 'Consulta' } : null,
+  ].filter(Boolean);
+
+  const cabecera = `<header class="cabecera">
+    <a class="marca" href="#inicio">
+      <span class="marca__nombre">${esc(negocio.nombre)}</span>
+      <span class="marca__pie">${esc([negocio.tipo, negocio.ciudad].filter(Boolean).join(' · '))}</span>
+    </a>
+    <nav class="menu" aria-label="Secciones del sitio">
+      <ul>
+        ${enlacesMenu
+          .map((e) => `<li><a href="${esc(e.href)}">${esc(e.texto)}</a></li>`)
+          .join('\n        ')}
+      </ul>
+    </nav>
+  </header>`;
+
+  const direccion = [contacto.direccion, contacto.ciudad].filter(Boolean).join('<br>');
+  const creditos = creditosUsados(brief, usadas);
+
+  const pie = `<footer class="pie">
+    <div class="pie__rejilla">
+      <div class="pie__bloque">
+        <p class="pie__marca">${esc(negocio.nombre)}</p>
+        ${
+          contacto.direccion
+            ? `<p class="pie__dato">${
+                contacto.maps
+                  ? `<a href="${esc(contacto.maps)}">${direccion}</a>`
+                  : direccion
+              }</p>`
+            : ''
+        }
+      </div>
+      <div class="pie__bloque">
+        <p class="pie__titulo">Hablar con el despacho</p>
+        ${
+          contacto.telefono
+            ? `<p class="pie__dato"><a href="tel:${esc(contacto.telefono_enlace)}">${esc(
+                contacto.telefono
+              )}</a></p>`
+            : ''
+        }
+        ${
+          contacto.email
+            ? `<p class="pie__dato"><a href="mailto:${esc(contacto.email)}">${esc(contacto.email)}</a></p>`
+            : ''
+        }
+        ${
+          contacto.whatsapp
+            ? `<p class="pie__dato"><a href="https://wa.me/${esc(contacto.whatsapp)}" rel="noopener">WhatsApp</a></p>`
+            : ''
+        }
+      </div>
+      <div class="pie__bloque pie__bloque--chico">
+        <p class="pie__titulo">El sitio</p>
+        ${aviso ? `<p class="pie__dato"><a href="#aviso-legal">Aviso legal y privacidad</a></p>` : ''}
+        ${consulta ? `<p class="pie__dato"><a href="#consulta">Consulta</a></p>` : ''}
+      </div>
+    </div>
+    ${
+      creditos.length
+        ? `<p class="pie__demo">Fotografías de ${creditos.join(' · ')}.</p>`
+        : ''
+    }
+  </footer>`;
+
+  const cuerpo = `${cabecera}
+
+  <main id="inicio">
+
+  ${[heroe, areasHtml, seccionProceso, seccionAlcance, seccionConsulta, seccionAviso]
+    .filter(Boolean)
+    .join('\n\n  ')}
+
+  </main>
+
+  ${pie}`;
+
+  const orden = clavesDeSeccion(cuerpo);
+
+  return { cuerpo, archivos: Array.from(new Set(usadas)), orden };
+}

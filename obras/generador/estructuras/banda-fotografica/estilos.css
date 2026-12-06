@@ -1,0 +1,534 @@
+/* Estructura 2 — banda fotográfica a sangre.
+   Papel hueso y tinta azulada. Un solo acento, naranja quemado, reservado para la
+   acción. Bricolage Grotesque en los titulares (peso 800, tracking cerrado) e
+   Instrument Sans en el texto. Cero radios: aquí nada está redondeado.
+   Rejilla: 12 columnas; cabecera en las 5 primeras, cuerpo desde la 7. */
+
+:root {
+  --papel: #ece7de;
+  --tinta: #0f1214;
+  --tinta-suave: #4a453e;
+  --acento: #c4471f;
+  --fuente-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --fuente-texto: "Instrument Sans", Helvetica, Arial, sans-serif;
+  --ancho: 1200px;
+  --margen: 32px;
+  --banda-y: 92px;
+  --alto-pantalla: 100vh;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  font-size: 18px;
+  line-height: 1.6;
+  letter-spacing: 0.002em;
+}
+
+img { max-width: 100%; }
+figure { margin: 0; }
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+
+/* ---------- Barra superior ---------- */
+
+.barra-b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  height: 72px;
+  padding: 0 40px;
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.marca-b {
+  font-family: var(--fuente-display);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+
+.menu-b ul {
+  display: flex;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.menu-b a {
+  text-decoration: none;
+  padding-block: 8px;
+  border-bottom: 1px solid transparent;
+}
+
+.menu-b a:hover { border-bottom-color: var(--acento); }
+
+/* ---------- Hero a sangre ---------- */
+
+.hero-b {
+  position: relative;
+  min-height: calc(var(--alto-pantalla) - 72px);
+  background: var(--tinta);
+  overflow: hidden;
+}
+
+.hero-b__foto {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-b__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 46% 32%;
+}
+
+.hero-b__vacio {
+  position: absolute;
+  inset: 0;
+  background: var(--tinta);
+}
+
+/* El texto se monta encima, en un panel sólido pegado a la esquina inferior
+   izquierda. Sólido, no translúcido: el párrafo tiene que tener un fondo medible
+   y un contraste real. */
+.panel-b {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(700px, 94%);
+  padding: 46px 48px 44px;
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.panel-b__eyebrow {
+  margin: 0 0 18px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.panel-b h1,
+.titular-banda {
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.panel-b h1 {
+  max-width: 16ch;
+  margin: 0 0 22px;
+  font-size: clamp(50px, 5.4vw, 78px);
+  line-height: 1.02;
+}
+
+.panel-b__texto {
+  max-width: 46ch;
+  margin: 0 0 26px;
+  font-size: 20px;
+  line-height: 1.55;
+  opacity: 0.94;
+}
+
+.panel-b__nota {
+  max-width: 46ch;
+  margin: 20px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.66;
+}
+
+/* ---------- Botón ---------- */
+
+.boton-b {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 26px;
+  background: var(--acento);
+  color: var(--papel);
+  font-family: var(--fuente-texto);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.boton-b:hover { background: #a83a17; }
+
+/* ---------- Bandas ---------- */
+
+.banda-b {
+  width: 100%;
+  padding: var(--banda-y) 0;
+}
+
+.banda-b--clara {
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.banda-b--oscura {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.banda-b--oscura .entrada-b,
+.banda-b--oscura .bajada-b,
+.banda-b--oscura .bloques-b p,
+.banda-b--oscura .lista-b li,
+.banda-b--oscura .pasos-b p { opacity: 0.82; }
+
+.banda-b--aviso {
+  background: var(--papel);
+  color: var(--tinta);
+  border-top: 1px solid rgba(15, 18, 20, 0.2);
+  padding: 64px 0;
+}
+
+.banda-b__interior {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+  width: 100%;
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 0 var(--margen);
+}
+
+.banda-b__interior--angosta {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.banda-b__cabecera { grid-column: 1 / span 5; }
+
+.banda-b__cuerpo { grid-column: 7 / span 6; }
+
+.banda-b__interior--angosta * { grid-column: 1 / span 7; }
+
+.banda-b__eyebrow {
+  margin: 0 0 20px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.titular-banda {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1.04;
+}
+
+.titular-banda--chico {
+  margin-bottom: 20px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.banda-b__cuerpo p {
+  max-width: 33rem;
+  margin: 0 0 1.1em;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.banda-b__cuerpo > *:last-child { margin-bottom: 0; }
+
+.entrada-b {
+  max-width: 33rem;
+  margin: 0 0 1.4em;
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
+.banda-b--oscura .entrada-b { color: var(--papel); opacity: 0.82; }
+
+.bajada-b {
+  max-width: 30rem;
+  margin: 20px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+  opacity: 0.78;
+}
+
+.bajada-b a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Puntos del área, en dos columnas con número grande */
+
+.bloques-b {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: bloque;
+}
+
+.bloques-b li {
+  counter-increment: bloque;
+  max-width: 33rem;
+  padding: 0 0 26px;
+}
+
+/* El número va encima, en la misma columna que el texto: nada de sangrías que
+   muevan el borde izquierdo de los párrafos. */
+.bloques-b li::before {
+  content: counter(bloque, decimal-leading-zero);
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--fuente-display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--acento);
+}
+
+.bloques-b__titulo {
+  margin: 0 0 8px;
+  font-family: var(--fuente-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.bloques-b p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.lista-b {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: linea;
+}
+
+.lista-b li {
+  counter-increment: linea;
+  max-width: 33rem;
+  padding: 14px 0 14px 44px;
+  position: relative;
+  font-size: 18px;
+}
+
+.lista-b li::before {
+  content: counter(linea, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  font-family: var(--fuente-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--acento);
+  top: 19px;
+}
+
+/* Pasos del proceso */
+
+.pasos-b {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.pasos-b li {
+  counter-increment: paso;
+  position: relative;
+  padding: 0 0 30px 56px;
+}
+
+.pasos-b li::before {
+  content: counter(paso, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  font-family: var(--fuente-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--acento);
+}
+
+.pasos-b__titulo {
+  margin: 0 0 8px;
+  font-family: var(--fuente-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.pasos-b p {
+  margin: 0;
+  max-width: 32rem;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+/* ---------- Fotos a sangre entre bandas ---------- */
+
+.foto-banda {
+  width: 100%;
+  background: var(--tinta);
+}
+
+.foto-banda img {
+  display: block;
+  width: 100%;
+  height: calc(var(--alto-pantalla) * 0.62);
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+/* ---------- Formulario ---------- */
+
+.form-b {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px 24px;
+  max-width: 34rem;
+}
+
+.campo-b {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.campo-b:nth-of-type(3),
+.campo-b:nth-of-type(4),
+.form-b .boton-b { grid-column: 1 / -1; }
+
+.campo-b label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.campo-b input,
+.campo-b select,
+.campo-b textarea {
+  font-family: var(--fuente-texto);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--papel);
+  background: transparent;
+  border: 1px solid rgba(236, 231, 222, 0.34);
+  border-radius: 0;
+  padding: 12px 14px;
+}
+
+.campo-b input:focus,
+.campo-b select:focus,
+.campo-b textarea:focus { border-color: var(--acento); }
+
+.campo-b textarea { resize: vertical; }
+
+.form-b .boton-b { justify-self: start; margin-top: 6px; }
+
+/* ---------- Pie ---------- */
+
+.pie-b {
+  background: var(--tinta);
+  color: var(--papel);
+  padding: 56px 0 48px;
+  border-top: 4px solid var(--acento);
+}
+
+.pie-b__interior {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+  width: 100%;
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 0 var(--margen);
+}
+
+.pie-b__marca {
+  grid-column: 1 / span 5;
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.pie-b__datos { grid-column: 7 / span 3; }
+
+.pie-b__legal { grid-column: 10 / span 3; }
+
+.pie-b__dato {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.78;
+}
+
+.pie-b__dato a { text-decoration: none; border-bottom: 1px solid rgba(236, 231, 222, 0.35); }
+
+.pie-b__credito {
+  margin: 16px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  opacity: 0.5;
+}
+
+/* ---------- Pantallas estrechas (la medición es a 1440) ---------- */
+
+@media (max-width: 1000px) {
+  .panel-b { position: static; width: auto; }
+  .hero-b { min-height: 0; }
+  .hero-b__foto { position: static; }
+  .hero-b__foto img { height: 56vh; }
+  .banda-b__cabecera,
+  .banda-b__cuerpo,
+  .banda-b__interior--angosta * { grid-column: 1 / -1; }
+  .banda-b__cuerpo { margin-top: 32px; }
+  .barra-b { flex-direction: column; align-items: flex-start; height: auto; padding: 16px 24px; gap: 10px; }
+  .menu-b ul { flex-wrap: wrap; gap: 16px; }
+  .pie-b__marca,
+  .pie-b__datos,
+  .pie-b__legal { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  :root { --banda-y: 64px; --margen: 20px; }
+  .panel-b h1 { font-size: 42px; }
+  .titular-banda { font-size: 32px; }
+  .bloques-b { grid-template-columns: minmax(0, 1fr); }
+  .form-b { grid-template-columns: minmax(0, 1fr); }
+}

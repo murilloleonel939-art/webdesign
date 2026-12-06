@@ -23,3 +23,7 @@ calificador/biblioteca/
 
 # Capturas de evidencia de las obras (se regeneran)
 obras/*/captura-escritorio.png
+
+# Estudio: sesiones, obras publicadas e informes de ejecucion
+estudio/data/
+estudio/informes/

@@ -1,0 +1,136 @@
+// Medición de un sitio, delegada al calificador.
+//
+// Se reutiliza el CLI (`calificar.mjs --json`) en vez de reimplementar la
+// medición: un proceso por URL, y al terminar el proceso muere también su
+// Chromium. Una URL a la vez, nunca en paralelo: cada navegador se come la
+// memoria del contenedor.
+
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { LIMITES } from './config.mjs';
+import { primerJson } from './util.mjs';
+
+// Ejecución real del CLI. Aislada para poder inyectar una falsa en los tests.
+export function correrCalificador({ script, url, cwd, env, timeoutMs }) {
+  return new Promise((resolver) => {
+    const hijo = spawn(process.execPath, [script, '--json', url], {
+      cwd,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+    let salida = '';
+    let errores = '';
+    let vencido = false;
+    let matanza = null;
+
+    const temporizador = setTimeout(() => {
+      vencido = true;
+      // SIGTERM hace que el CLI cierre Chromium y salga; si a los 5 s sigue, se
+      // mata el grupo entero.
+      hijo.kill('SIGTERM');
+      matanza = setTimeout(() => {
+        try {
+          process.kill(-hijo.pid, 'SIGKILL');
+        } catch {
+          hijo.kill('SIGKILL');
+        }
+      }, 5_000);
+    }, timeoutMs);
+
+    hijo.stdout.on('data', (trozo) => {
+      salida += trozo;
+    });
+    hijo.stderr.on('data', (trozo) => {
+      errores += trozo;
+    });
+
+    hijo.on('error', (error) => {
+      clearTimeout(temporizador);
+      if (matanza) clearTimeout(matanza);
+      resolver({ codigo: null, salida, errores: `${errores}${error.message}`, vencido });
+    });
+
+    hijo.on('close', (codigo) => {
+      clearTimeout(temporizador);
+      if (matanza) clearTimeout(matanza);
+      resolver({ codigo, salida, errores, vencido });
+    });
+  });
+}
+
+export async function medirUrl(
+  { url, cfg, timeoutMs = LIMITES.sitio_ms },
+  { ejecutar = correrCalificador } = {}
+) {
+  const inicio = Date.now();
+  const cwd = path.join(cfg.mediciones, `corrida-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+  fs.mkdirSync(cwd, { recursive: true });
+
+  try {
+    const resultado = await ejecutar({
+      script: path.join(cfg.calificador, 'calificar.mjs'),
+      url,
+      cwd,
+      env: { ...process.env, CALIFICADOR_CHROME: process.env.CALIFICADOR_CHROME || process.env.CHROMIUM_PATH || '' },
+      timeoutMs,
+    });
+
+    if (resultado.vencido) {
+      return { url, ok: false, nota: null, error: 'Timeout de 60 s', duracion_ms: Date.now() - inicio };
+    }
+
+    const datos = primerJson(resultado.salida);
+    const sitio = datos?.sitios?.[0];
+    if (!sitio) {
+      return {
+        url,
+        ok: false,
+        nota: null,
+        error: `El medidor no devolvió informe (código ${resultado.codigo}).`,
+        duracion_ms: Date.now() - inicio,
+      };
+    }
+    if (!sitio.ok) {
+      return {
+        url,
+        ok: false,
+        nota: null,
+        error: sitio.error || 'El sitio no se pudo medir.',
+        duracion_ms: Date.now() - inicio,
+      };
+    }
+
+    return {
+      url,
+      url_final: sitio.url_final || url,
+      ok: true,
+      nota: sitio.puntuacion?.nota_final ?? null,
+      dimensiones: sitio.puntuacion?.dimensiones
+        ? Object.fromEntries(
+            Object.entries(sitio.puntuacion.dimensiones).map(([clave, valor]) => [clave, valor?.nota ?? null])
+          )
+        : null,
+      duracion_ms: Date.now() - inicio,
+    };
+  } catch (error) {
+    return { url, ok: false, nota: null, error: error.message, duracion_ms: Date.now() - inicio };
+  } finally {
+    // El informe de cada corrida es material de trabajo, no entrega: no se
+    // acumula en disco.
+    fs.rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+// Mide en serie, respetando el tope de sitios. Un fallo no detiene la lista.
+export async function medirEnSerie(urls, { cfg, limite = LIMITES.medidos, alMedir = null, ejecutar } = {}) {
+  const mediciones = [];
+  for (const url of urls.slice(0, limite)) {
+    const medicion = await medirUrl({ url, cfg }, ejecutar ? { ejecutar } : undefined);
+    mediciones.push(medicion);
+    if (alMedir) alMedir(medicion, mediciones.length);
+  }
+  return mediciones;
+}
