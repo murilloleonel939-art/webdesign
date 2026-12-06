@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+// Respaldo del entorno de desarrollo. En Docker se define CHROMIUM_PATH.
 export const RUTA_CHROMIUM_POR_DEFECTO =
   '/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome';
 
@@ -13,14 +14,74 @@ export function dormir(ms) {
   return new Promise((resolver) => setTimeout(resolver, ms));
 }
 
+// Orden de preferencia: la variable propia del calificador, luego la genérica que
+// define la imagen Docker, y por último el binario de Playwright del host.
 export function rutaChromium() {
-  const ruta = process.env.CALIFICADOR_CHROME || RUTA_CHROMIUM_POR_DEFECTO;
+  const ruta =
+    process.env.CALIFICADOR_CHROME || process.env.CHROMIUM_PATH || RUTA_CHROMIUM_POR_DEFECTO;
   if (!fs.existsSync(ruta)) {
     throw new Error(
-      `No encuentro Chromium en ${ruta}. Definí CALIFICADOR_CHROME con la ruta al binario.`
+      `No encuentro Chromium en ${ruta}. Definí CHROMIUM_PATH o CALIFICADOR_CHROME con la ruta al binario.`
     );
   }
   return ruta;
+}
+
+// --- Registro de navegadores vivos -----------------------------------------
+// Un Chromium que pierde la conexión CDP sigue vivo y se come la memoria. Todo
+// navegador que se lanza queda apuntado aquí para poder matarlo en bloque si el
+// proceso termina, o si llega un SIGTERM del orquestador.
+
+const ABIERTOS = new Set();
+
+export function navegadoresAbiertos() {
+  return ABIERTOS.size;
+}
+
+// Cierre de emergencia, síncrono y sin await: solo sirve para el instante en que
+// el proceso ya se está yendo. El cierre ordenado es `navegador.cerrar()`.
+function matarGrupoSync(proceso) {
+  if (!proceso || proceso.exitCode !== null || proceso.signalCode !== null) return false;
+  try {
+    // Chromium se lanza en su propio grupo (detached), así que -pid alcanza a
+    // zygote, renderers y utility processes, no solo al padre.
+    process.kill(-proceso.pid, 'SIGKILL');
+    return true;
+  } catch {
+    try {
+      proceso.kill('SIGKILL');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+export async function cerrarTodos() {
+  await Promise.all([...ABIERTOS].map((navegador) => navegador.cerrar()));
+}
+
+let centinelaInstalado = false;
+
+// Si el servidor muere sin pasar por el cierre ordenado, los hijos detached no
+// se van solos: el evento `exit` es la última red.
+function instalarCentinela() {
+  if (centinelaInstalado) return;
+  centinelaInstalado = true;
+  process.on('exit', () => {
+    for (const navegador of ABIERTOS) matarGrupoSync(navegador.proceso);
+  });
+}
+
+function esperarExit(proceso, limiteMs) {
+  if (proceso.exitCode !== null || proceso.signalCode !== null) return Promise.resolve(true);
+  return new Promise((resolver) => {
+    const temporizador = setTimeout(() => resolver(false), limiteMs);
+    proceso.once('exit', () => {
+      clearTimeout(temporizador);
+      resolver(true);
+    });
+  });
 }
 
 class Cdp {
@@ -85,6 +146,8 @@ class Cdp {
 }
 
 const TIEMPO_ESPERA_CDP = 180_000;
+const ESPERA_CIERRE_LIMPIO = 5_000; // Browser.close → salida del proceso
+const ESPERA_TRAS_SIGKILL = 2_000;
 
 async function esperarArchivo(ruta, limiteMs) {
   const inicio = Date.now();
@@ -98,6 +161,61 @@ async function esperarArchivo(ruta, limiteMs) {
   throw new Error(`Chromium no escribió ${ruta} en ${limiteMs} ms`);
 }
 
+// Cierre ordenado: pedir Browser.close, esperar a que el proceso salga y, si no
+// sale, matarlo. Devuelve un objeto con lo que pasó para poder auditarlo.
+async function cerrarNavegador(estado) {
+  if (estado.cerrado) return estado.cierre;
+  estado.cerrado = true;
+  // El registro guarda el envoltorio público, no el estado interno: hay que
+  // borrar exactamente el mismo objeto que se añadió.
+  if (estado.publico) ABIERTOS.delete(estado.publico);
+  estado.publico = null;
+  if (estado.quitarCentinela) {
+    process.removeListener('exit', estado.quitarCentinela);
+    estado.quitarCentinela = null;
+  }
+
+  const cierre = { limpio: false, sigkill: false };
+
+  // 1. Cierre limpio por CDP, antes de tocar el WebSocket.
+  if (estado.cdp && !estado.cdp.cerrado) {
+    try {
+      await Promise.race([
+        estado.cdp.enviar('Browser.close'),
+        new Promise((resolver) => setTimeout(resolver, 3_000)),
+      ]);
+      cierre.limpio = true;
+    } catch {
+      /* el navegador ya no escucha: seguimos al plan B */
+    }
+  }
+
+  // 2. Cerrar el WebSocket para no dejar handles abiertos.
+  try {
+    estado.ws?.close();
+  } catch {
+    /* ya estaba cerrado */
+  }
+
+  // 3. Esperar la salida real del proceso, no el cierre de la conexión.
+  const salio = await esperarExit(estado.proceso, ESPERA_CIERRE_LIMPIO);
+
+  // 4. Si sigue vivo, matar el grupo entero (padre + zygote + renderers).
+  if (!salio) {
+    cierre.sigkill = matarGrupoSync(estado.proceso);
+    await esperarExit(estado.proceso, ESPERA_TRAS_SIGKILL);
+  }
+
+  try {
+    fs.rmSync(estado.perfil, { recursive: true, force: true });
+  } catch {
+    /* el perfil temporal lo limpia el sistema */
+  }
+
+  estado.cierre = cierre;
+  return cierre;
+}
+
 export async function lanzarNavegador({ chrome } = {}) {
   const binario = chrome || rutaChromium();
   const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'calificador-perfil-'));
@@ -109,6 +227,10 @@ export async function lanzarNavegador({ chrome } = {}) {
       '--no-sandbox',
       '--disable-gpu',
       '--disable-dev-shm-usage',
+      '--disable-extensions',
+      '--disable-background-networking',
+      '--no-first-run',
+      '--no-default-browser-check',
       '--hide-scrollbars',
       '--force-device-scale-factor=1',
       '--disable-background-timer-throttling',
@@ -117,8 +239,20 @@ export async function lanzarNavegador({ chrome } = {}) {
       `--user-data-dir=${perfil}`,
       'about:blank',
     ],
-    { stdio: ['ignore', 'ignore', 'pipe'] }
+    // detached: Chromium encabeza su propio grupo de procesos para que un
+    // SIGKILL a -pid se lleve también a sus hijos.
+    { stdio: ['ignore', 'ignore', 'pipe'], detached: true }
   );
+
+  const estado = {
+    proceso,
+    perfil,
+    ws: null,
+    cdp: null,
+    cerrado: false,
+    cierre: null,
+    quitarCentinela: null,
+  };
 
   let stderr = '';
   proceso.stderr.setEncoding('utf8');
@@ -126,18 +260,19 @@ export async function lanzarNavegador({ chrome } = {}) {
     stderr += trozo;
   });
 
-  const cerrar = () => {
-    try {
-      proceso.kill('SIGKILL');
-    } catch {
-      /* ya murió */
-    }
-    try {
-      fs.rmSync(perfil, { recursive: true, force: true });
-    } catch {
-      /* sin permisos: no importa */
-    }
+  // Red de seguridad: si el proceso Node desaparece sin llamar a cerrar(),
+  // el handler de `exit` mata el grupo de forma síncrona.
+  instalarCentinela();
+  estado.quitarCentinela = () => matarGrupoSync(proceso);
+  process.on('exit', estado.quitarCentinela);
+
+  const publico = {
+    proceso,
+    estaCerrado: () => estado.cerrado,
+    cerrar: () => cerrarNavegador(estado),
   };
+  estado.publico = publico;
+  ABIERTOS.add(publico);
 
   try {
     const puertoTexto = await esperarArchivo(path.join(perfil, 'DevToolsActivePort'), 20_000);
@@ -166,21 +301,18 @@ export async function lanzarNavegador({ chrome } = {}) {
     });
 
     const cdp = new Cdp(ws);
-    return {
-      cdp,
-      puerto,
-      cerrar: () => {
-        try {
-          ws.close();
-        } catch {
-          /* ya estaba cerrado */
-        }
-        cerrar();
-      },
-      stderr: () => stderr,
-    };
+    estado.ws = ws;
+    estado.cdp = cdp;
+
+    // El mismo objeto que entra en el registro es el que se devuelve, para que
+    // borrarlo después sea exactamente el mismo objeto.
+    publico.cdp = cdp;
+    publico.puerto = puerto;
+    publico.stderr = () => stderr;
+    return publico;
   } catch (error) {
-    cerrar();
+    // Un fallo al arrancar no puede dejar un Chromium a medias.
+    await cerrarNavegador(estado);
     throw new Error(`${error.message}${stderr ? `\nchromium: ${stderr.slice(-500)}` : ''}`);
   }
 }

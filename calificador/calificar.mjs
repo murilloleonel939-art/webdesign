@@ -12,13 +12,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { lanzarNavegador, abrirPagina, cerrarPagina, navegarYEsperar, capturaPantallaCompleta, evaluar } from './lib/cdp.mjs';
+import { lanzarNavegador, abrirPagina, cerrarPagina, navegarYEsperar, capturaPantallaCompleta, evaluar, cerrarTodos } from './lib/cdp.mjs';
 import { medirPagina } from './lib/medir.mjs';
 import { cerrarConsentimiento } from './lib/consentimiento.mjs';
 import { puntuar } from './lib/puntuar.mjs';
 import { tablaComparativa } from './lib/tabla.mjs';
 import { cargarRubrica } from './lib/rubrica.mjs';
 import { slugDeUrl, normalizarUrl, esUrlSoportada, marcaDeTiempo } from './lib/util.mjs';
+import { fileURLToPath } from 'node:url';
 
 const VIEWPORT = { ancho: 1440, alto: 900 };
 const SALIDA = path.resolve(process.cwd(), 'informes', 'calificador');
@@ -32,12 +33,10 @@ const progreso = (mensaje) => {
   else process.stdout.write(`${mensaje}\n`);
 };
 
-if (!entradas.length) {
-  process.stderr.write('Uso: node tools/calificador/calificar.mjs [--json] <url> [url2 ...]\n');
-  process.exit(2);
-}
-
-async function medirUna(navegador, urlCruda, rubrica) {
+// Mide una URL con un navegador ya abierto y devuelve el informe. No cierra el
+// navegador: de eso se ocupa quien lo lanzó. Exportada para que server.mjs use
+// exactamente la misma medición, sin duplicarla.
+export async function medirUna(navegador, urlCruda, rubrica) {
   const inicio = Date.now();
   const url = normalizarUrl(urlCruda);
   const slug = slugDeUrl(url);
@@ -140,7 +139,7 @@ async function medirUna(navegador, urlCruda, rubrica) {
   return informe;
 }
 
-async function principal() {
+export async function principal() {
   fs.mkdirSync(SALIDA, { recursive: true });
   // Si los pesos no suman 100, cargarRubrica lanza y la corrida no llega a medir nada.
   const rubrica = cargarRubrica();
@@ -152,7 +151,9 @@ async function principal() {
       informes.push(await medirUna(navegador, entrada, rubrica));
     }
   } finally {
-    navegador.cerrar();
+    // Cierre ordenado y esperado: Browser.close → espera de la salida → SIGKILL
+    // del grupo. Si no se espera, la corrida puede terminar con Chromium vivo.
+    await navegador.cerrar();
   }
 
   const generadoEn = marcaDeTiempo();
@@ -191,10 +192,33 @@ async function principal() {
   }
 
   const fallos = informes.filter((i) => !i.ok).length;
-  process.exit(fallos ? 1 : 0);
+  return fallos;
 }
 
-principal().catch((error) => {
-  process.stderr.write(`Fallo la corrida: ${error.message}\n`);
-  process.exit(1);
-});
+// Solo se ejecuta como CLI. Importado como módulo (server.mjs) no hace nada:
+// nada de esto debe dispararse al reutilizar medirUna.
+const esEjecutablePrincipal =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (esEjecutablePrincipal) {
+  if (!entradas.length) {
+    process.stderr.write('Uso: node tools/calificador/calificar.mjs [--json] <url> [url2 ...]\n');
+    process.exit(2);
+  }
+
+  // Un SIGTERM a mitad de medición no puede dejar Chromium huérfano.
+  const alTerminar = async (senal) => {
+    process.stderr.write(`\n${senal}: cerrando navegadores …\n`);
+    await cerrarTodos();
+    process.exit(130);
+  };
+  process.once('SIGTERM', () => alTerminar('SIGTERM'));
+  process.once('SIGINT', () => alTerminar('SIGINT'));
+
+  principal()
+    .then((fallos) => process.exit(fallos ? 1 : 0))
+    .catch((error) => {
+      process.stderr.write(`Fallo la corrida: ${error.message}\n`);
+      process.exit(1);
+    });
+}
