@@ -13,7 +13,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { config, describir, exigirMinimos } from './lib/config.mjs';
-import { avanzar, cargarSkill, debeCerrar, sistemaDe, preguntaDeRespaldo, ErrorDeTurno } from './lib/conversacion.mjs';
+import {
+  avanzar,
+  cargarSkill,
+  planificarTurno,
+  sistemaDe,
+  preguntaDeRespaldo,
+  preguntaFaltante,
+  ErrorDeTurno,
+} from './lib/conversacion.mjs';
 import { llamarModelo } from './lib/modelo.mjs';
 import { paginaChat, paginaError } from './lib/pagina.mjs';
 import { cookieDe, crearAlmacen, sidDe } from './lib/sesiones.mjs';
@@ -237,10 +245,21 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
       if (mensaje.length > 4000) mensaje = mensaje.slice(0, 4000);
 
       try {
-        const forzarCierre = debeCerrar(sesion);
-        const turno = enTurno
+        // Qué se hace en este turno lo decide el estudio, no el modelo: cerrar,
+        // escribir la última pregunta por el dato que falta, o dejar hablar.
+        const plan = planificarTurno(sesion);
+        const forzarCierre = plan.accion === 'cerrar';
+        let turno = enTurno
           ? await enTurno({ sesion, mensaje, forzarCierre })
           : await avanzar({ sesion, mensaje, sistema, llamar, forzarCierre });
+
+        // Última pregunta disponible: la escribe el estudio, solo por el dato que
+        // sigue faltando en el brief ya actualizado, en una frase. El modelo no
+        // vuelve a abrir el cuestionario.
+        if (plan.accion === 'preguntar' && !turno.listo) {
+          const falta = preguntaFaltante(turno.brief);
+          if (falta) turno = { ...turno, pregunta: falta, listo: false };
+        }
 
         sesion.encargo = turno.brief;
         if (turno.respuesta) {

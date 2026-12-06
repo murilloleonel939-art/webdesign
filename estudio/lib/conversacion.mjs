@@ -118,7 +118,11 @@ export function normalizarBrief(crudo) {
 // Validación del turno
 // ---------------------------------------------------------------------------
 
-export function validarTurno(datos) {
+// `exigirEsenciales` en false se usa cuando el estudio ya decidió cerrar: aunque
+// el cliente nunca dijera la ciudad, el encargo se cierra y lo que falta queda en
+// "faltantes". Antes se rechazaba el cierre y la conversación volvía a preguntar,
+// que es justo lo que se quiere evitar.
+export function validarTurno(datos, { exigirEsenciales = true } = {}) {
   const errores = [];
   if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
     return { ok: false, errores: ['La respuesta no es un objeto JSON.'] };
@@ -144,8 +148,10 @@ export function validarTurno(datos) {
 
   if (datos.listo === true) {
     if (!brief.areas.length) errores.push('No se puede cerrar el encargo sin áreas.');
-    if (!brief.negocio.ciudad) errores.push('No se puede cerrar el encargo sin ciudad.');
-    if (!brief.negocio.pais) errores.push('No se puede cerrar el encargo sin país.');
+    if (exigirEsenciales) {
+      if (!brief.negocio.ciudad) errores.push('No se puede cerrar el encargo sin ciudad.');
+      if (!brief.negocio.pais) errores.push('No se puede cerrar el encargo sin país.');
+    }
   }
 
   return { ok: errores.length === 0, errores, brief, pregunta, listo: datos.listo === true };
@@ -220,12 +226,12 @@ export function preguntaDeRespaldo(brief) {
   return null;
 }
 
-// Un encargo no es un cuestionario. Cuando el brief ya tiene lo que hace falta
-// para trabajar —áreas, ciudad y país— y el cliente ya contestó varias veces, el
-// estudio cierra: se le pide al modelo que cierre y, si insiste en preguntar, se
-// cierra igual. Preguntar más ahí le cuesta tiempo al cliente y no cambia el
-// diseño.
-export const MAX_PREGUNTAS = 3;
+// Un encargo no es un cuestionario: dos respuestas del cliente y se cierra. Con
+// el tope en tres, y con el cierre forzado exigiendo ciudad y país, el cierre
+// llegaba en el cuarto turno y el cliente vivía un interrogatorio. Si al agotar
+// las respuestas falta la ciudad o el país, no se insiste: se cierra y lo que
+// falte queda en "faltantes".
+export const MAX_PREGUNTAS = 2;
 
 export function faltanEsenciales(brief) {
   const faltan = [];
@@ -246,11 +252,42 @@ export function nombreEsProvisional(encargo) {
   return !procedencia || procedencia.origen !== 'dicho';
 }
 
-export function debeCerrar(sesion, { maxPreguntas = MAX_PREGUNTAS } = {}) {
+// Lo que falta para poder trabajar, en una sola frase y solo por eso. Ciudades y
+// países son lo único que el cierre exige; el nombre y lo demás van en
+// "faltantes". Devuelve null cuando no falta nada.
+export function preguntaFaltante(brief) {
+  const ciudad = brief?.negocio?.ciudad;
+  const pais = brief?.negocio?.pais;
+  if (!ciudad && !pais) return '¿En qué ciudad y país está el negocio?';
+  if (!ciudad) return '¿En qué ciudad está el negocio?';
+  if (!pais) return '¿En qué país?';
+  return null;
+}
+
+// Qué hace el estudio en este turno, decidido aquí y no por el modelo:
+//
+//   libre      el modelo lleva la conversación como siempre.
+//   preguntar  queda una respuesta por recibir y falta ciudad o país: la última
+//              pregunta la escribe el estudio, solo por ese dato, y el modelo no
+//              vuelve a abrir el cuestionario.
+//   cerrar     ya se recibieron las respuestas convenidas: se cierra con lo que
+//              haya. Lo que falte se dice en "faltantes", no se pregunta más.
+//
+// Así el cliente nunca recibe una tercera pregunta.
+export function planificarTurno(sesion, { maxPreguntas = MAX_PREGUNTAS } = {}) {
   const respuestas = (sesion?.mensajes || []).filter((m) => m.rol === 'cliente').length;
-  if (respuestas < maxPreguntas) return false;
-  const faltan = faltanEsenciales(sesion?.encargo).filter((dato) => dato !== 'nombre');
-  return faltan.length === 0;
+  if (respuestas >= maxPreguntas) return { accion: 'cerrar' };
+  if (respuestas === maxPreguntas - 1) {
+    const pregunta = preguntaFaltante(sesion?.encargo);
+    if (pregunta) return { accion: 'preguntar', pregunta };
+  }
+  return { accion: 'libre' };
+}
+
+// La pregunta "¿ya toca cerrar?" se responde con el mismo plan que usa el
+// servidor: una sola regla, no dos.
+export function debeCerrar(sesion, { maxPreguntas = MAX_PREGUNTAS } = {}) {
+  return planificarTurno(sesion, { maxPreguntas }).accion === 'cerrar';
 }
 
 // ---------------------------------------------------------------------------
@@ -298,7 +335,7 @@ export async function avanzar(
     mensajes.push({
       role: 'user',
       content:
-        'El cliente ya te dio lo esencial. No preguntes nada más: cierra el encargo con "listo": true y "pregunta": null. Lo que falte va en "faltantes".',
+        'El cliente ya respondió lo convenido. No preguntes nada más: cierra el encargo con "listo": true y "pregunta": null. Lo que falte —aunque sea la ciudad o el país— va en "faltantes" y se dice en "respuesta"; no se pregunta.',
     });
   }
 
@@ -310,21 +347,25 @@ export async function avanzar(
     if (!datos) {
       ultimoError = 'La respuesta no traía un objeto JSON.';
     } else {
-      const revision = validarTurno(datos);
+      const revision = validarTurno(datos, { exigirEsenciales: !forzarCierre });
       if (!revision.ok) {
         ultimoError = revision.errores.join(' ');
       } else {
         // Con el cierre forzado, una pregunta de más no puede volver a abrir el
-        // cuestionario: se cierra con lo que hay. El brief ya pasó la revisión,
-        // así que las áreas, la ciudad y el país están.
-        if (forzarCierre && faltanEsenciales(revision.brief).filter((dato) => dato !== 'nombre').length === 0) {
+        // cuestionario: se cierra con lo que haya. Si falta la ciudad, el encargo
+        // se cierra igual y se dice en "faltantes": volver a preguntar sería una
+        // tercera pregunta al cliente.
+        if (forzarCierre) {
+          const faltan = faltanEsenciales(revision.brief).filter((dato) => dato !== 'nombre');
           return {
             intentos: intento,
             respuesta: texto(datos.respuesta),
             pregunta: null,
             listo: true,
-            brief: revision.brief,
-            cerrado_a_la_fuerza: Boolean(revision.pregunta) || !revision.listo,
+            // Lo que faltó se queda en el brief: el encargo se cierra igual y la
+            // página se escribe sin ese dato, pero queda dicho.
+            brief: { ...revision.brief, faltantes: [...new Set([...(revision.brief.faltantes || []), ...faltan])] },
+            cerrado_a_la_fuerza: Boolean(revision.pregunta) || !revision.listo || faltan.length > 0,
             crudo,
           };
         }

@@ -216,9 +216,32 @@ async function cerrarNavegador(estado) {
   return cierre;
 }
 
-export async function lanzarNavegador({ chrome } = {}) {
+// Chromium necesita poder escribir su perfil (historial, caché, DevToolsActivePort).
+// En el contenedor el proceso corre como uid 10001 y su HOME no siempre es
+// escribible, así que el perfil se crea dentro del cwd de la corrida y se prueba
+// escribiendo un archivo: si falla, el error dice exactamente eso y no se lanza
+// Chromium para que muera con un mensaje genérico.
+export function prepararPerfil({ base = process.cwd() } = {}) {
+  const perfil = path.join(base, '.perfil-chromium');
+  try {
+    fs.mkdirSync(perfil, { recursive: true });
+    const prueba = path.join(perfil, '.prueba');
+    fs.writeFileSync(prueba, 'ok');
+    fs.rmSync(prueba, { force: true });
+  } catch (error) {
+    throw new Error(
+      `No pude crear un directorio de perfil escribible para Chromium en ${perfil}: ${error.message}`
+    );
+  }
+  return perfil;
+}
+
+export async function lanzarNavegador({ chrome, perfil: perfilDado } = {}) {
   const binario = chrome || rutaChromium();
-  const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'calificador-perfil-'));
+  // Con perfil explícito se usa tal cual (ya existe: lo preparó quien llama); sin
+  // él se cae al temporal del sistema, que sirve para el host de desarrollo.
+  const perfil = perfilDado || fs.mkdtempSync(path.join(os.tmpdir(), 'calificador-perfil-'));
+  fs.mkdirSync(perfil, { recursive: true });
   const proceso = spawn(
     binario,
     [

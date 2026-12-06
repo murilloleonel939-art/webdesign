@@ -40,7 +40,7 @@ export const ESQUEMA_CONTENIDO = `La página se construye con este JSON exacto (
 export const REGLAS_CONTENIDO = `Escribe el contenido de la página con estas reglas, en este orden:
 
 1. Solo lo que consta. Nada de cifras, años, porcentajes, número de casos, clientes, premios, testimonios, nombres de socios ni horarios. Si un dato no está en el encargo, no se escribe. Los números escritos con letra ("cuatro frentes", "quince minutos") también están prohibidos si el cliente no los dijo.
-1 bis. Nombre del negocio: si el cliente no lo dio, escribe un nombre descriptivo de lo que hace y dónde ("Despacho de abogados de familia en Bogotá") y dilo en el aviso como provisional. Jamás inventes una marca, un apellido ni un "& Asociados".
+1 bis. Nombre del negocio: si el cliente no lo dio, escribe un nombre descriptivo de lo que hace y dónde ("Taller de bicicletas en Bogotá", "Clínica dental en Medellín") y dilo en el aviso como provisional. Jamás inventes una marca, un apellido ni un "& Asociados".
 2. Las áreas son exactamente las que declaró el cliente, ni una más. Si una está inferida, se conserva pero no se amplía a otras que no dijo.
 3. El texto vende criterio, no promesas: explica qué se decide, qué se ordena, qué pasa si no. Nada de "los mejores", "garantizado", "número 1".
 4. Cada área necesita su "problema" y al menos dos "puntos": es lo que la página imprime como cuerpo.

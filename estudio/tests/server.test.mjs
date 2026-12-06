@@ -146,6 +146,57 @@ test('POST /mensaje guarda el turno y redirige a /', async () => {
   await s.cerrar();
 });
 
+// Preguntar lo mínimo, de punta a punta: aunque el modelo insista en preguntar,
+// el cliente no recibe una tercera pregunta. La segunda la escribe el estudio por
+// la ciudad y el país que faltan, y en el turno siguiente el encargo se cierra.
+test('un cliente que no dice dónde está recibe dos preguntas y el encargo se cierra', async () => {
+  const turnos = [];
+  const s = await arrancar({
+    enTurno: async ({ sesion, mensaje, forzarCierre }) => {
+      turnos.push({ mensaje, forzarCierre });
+      sesion.mensajes.push({ rol: 'cliente', texto: mensaje, en: '' });
+      const brief = {
+        negocio: { nombre: 'Negocio sin lugar', tipo: 'clínica dental' },
+        areas: [{ id: 'ortodoncia', titulo: 'Ortodoncia' }],
+      };
+      // Un modelo que siempre quiere preguntar: el estudio es quien manda.
+      if (forzarCierre) return { brief, respuesta: 'Con esto empiezo.', pregunta: null, listo: true };
+      return { brief, respuesta: 'Entendido.', pregunta: '¿A quién le vende?', listo: false };
+    },
+  });
+
+  const inicio = await s.pedir('/');
+  const cookie = cookieDeRespuesta(inicio);
+
+  const preguntas = (html) => (html.match(/class="pregunta"/g) || []).length;
+
+  await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=necesito una página', cookie });
+  const tras1 = await s.pedir('/', { cookie });
+  assert.equal(preguntas(tras1.cuerpo), 1);
+  assert.match(tras1.cuerpo, /¿A quién le vende\?/);
+
+  await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=atendemos ortodoncia', cookie });
+  const tras2 = await s.pedir('/', { cookie });
+  // La pregunta del turno 2 la escribe el estudio, no el modelo: el historial
+  // conserva la anterior, pero la nueva es la del dato que falta.
+  assert.equal(preguntas(tras2.cuerpo), 2);
+  assert.equal((tras2.cuerpo.match(/¿A quién le vende\?/g) || []).length, 1);
+  assert.match(tras2.cuerpo, /¿En qué ciudad y país está el negocio\?/);
+
+  await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=para familias', cookie });
+  const tras3 = await s.pedir('/', { cookie });
+  // Nunca una tercera pregunta.
+  assert.equal(preguntas(tras3.cuerpo), 2);
+  // Se cerró: el turno 3 no lleva pregunta y el encargo pasó a trabajar.
+  assert.equal(turnos.length, 3);
+  assert.equal(turnos[2].forzarCierre, true);
+  const estado = JSON.parse((await s.pedir('/estado', { cookie })).cuerpo);
+  // La conversación se cerró: o está trabajando o el trabajo (falso, rápido) ya
+  // terminó. Lo que no puede es seguir preguntando.
+  assert.notEqual(estado.estado, 'conversando');
+  await s.cerrar();
+});
+
 test('sin respuesta del modelo se muestra un error claro y nada más', async () => {
   const s = await arrancar({
     enTurno: async () => {

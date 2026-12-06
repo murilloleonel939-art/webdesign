@@ -12,7 +12,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { lanzarNavegador, abrirPagina, cerrarPagina, navegarYEsperar, capturaPantallaCompleta, evaluar, cerrarTodos } from './lib/cdp.mjs';
+import { lanzarNavegador, abrirPagina, cerrarPagina, navegarYEsperar, capturaPantallaCompleta, evaluar, cerrarTodos, prepararPerfil } from './lib/cdp.mjs';
 import { medirPagina } from './lib/medir.mjs';
 import { cerrarConsentimiento } from './lib/consentimiento.mjs';
 import { puntuar } from './lib/puntuar.mjs';
@@ -143,7 +143,11 @@ export async function principal() {
   fs.mkdirSync(SALIDA, { recursive: true });
   // Si los pesos no suman 100, cargarRubrica lanza y la corrida no llega a medir nada.
   const rubrica = cargarRubrica();
-  const navegador = await lanzarNavegador();
+  // El perfil va dentro del cwd de la corrida: es el único sitio que el proceso
+  // puede escribir cuando corre sin HOME propio. Si no se puede crear, el error
+  // lo dice y no se llega a lanzar Chromium.
+  const perfil = prepararPerfil();
+  const navegador = await lanzarNavegador({ perfil });
   const informes = [];
   try {
     for (const entrada of entradas) {
@@ -218,7 +222,10 @@ if (esEjecutablePrincipal) {
   principal()
     .then((fallos) => process.exit(fallos ? 1 : 0))
     .catch((error) => {
-      process.stderr.write(`Fallo la corrida: ${error.message}\n`);
+      // El stack completo: sin él, un fallo de arranque (perfil, CDP, rúbrica) se
+      // lee como un mensaje suelto y no se sabe de dónde vino.
+      const stack = error?.stack ? `${error.stack}\n` : `${error?.message || error}\n`;
+      process.stderr.write(`Fallo la corrida: ${error?.message || error}\n${stack}`);
       process.exit(1);
     });
 }

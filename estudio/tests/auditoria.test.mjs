@@ -36,6 +36,23 @@ test('una cifra inventada se detecta y se señala con su ruta', () => {
   assert.ok(r.motivos.some((m) => /500/.test(m.motivo)));
 });
 
+// La lista de unidades era de despacho: fuera de ese sector, una cifra inventada
+// con la unidad correcta de otros oficios pasaba sin ruido.
+test('las cifras con unidad se detectan en cualquier sector', () => {
+  const clinica = {
+    propuesta: { titular: 'Tu primera cita', entradilla: 'Llevamos 250 casos de ortodoncia.' },
+    areas: [{ titulo: 'Ortodoncia', problema: 'El 90 por ciento de nuestros clientes vuelve cada año.' }],
+    seo: { titulo: 'Clínica dental', descripcion: 'Un consultorio en Medellín.' },
+    fotos: [{ alt: 'Silla de odontología junto a una ventana' }],
+  };
+  const r = auditarContenido(clinica, { mensajesCliente: [] });
+  assert.equal(r.ok, false);
+  assert.ok(
+    r.motivos.some((m) => m.motivo === 'cifra con unidad: no consta'),
+    JSON.stringify(r.motivos)
+  );
+});
+
 test('una cifra que el cliente dijo sí se puede imprimir', () => {
   const conCifra = structuredClone(limpio);
   conCifra.proceso.pasos[0].texto = 'La oficina 402 está en el tercer piso.';

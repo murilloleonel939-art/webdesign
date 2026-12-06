@@ -36,7 +36,10 @@ const TESTIMONIO =
   /\b(dice que|dijo que|nos recomiendan?|testimonio|opini[oó]n de|clientes satisfechos|rese[ñn]as?|valoraci[oó]n de|★|excelente servicio|nos eligieron)\b/i;
 const PROMESA = /\b(garantizamos|garantizado|el mejor del|n[uú]mero 1|primero en|100 ?%|resultados asegurados)\b/i;
 const EXPERIENCIA = /\b(a[ñn]os de experiencia|desde \d{4}|m[aá]s de \d+ (casos|clientes|a[ñn]os))\b/i;
-const CIFRA_CON_UNIDAD = /\b\d+\s*(%|por ciento|a[ñn]os?|casos?|clientes?|millones?|mil|expedientes?|abogados?)\b/i;
+// Unidades generales: sirven para cualquier sector. Antes la lista incluía
+// "expedientes" y "abogados", que solo tienen sentido en un despacho y dejaban
+// pasar una cifra inventada en cualquier otro negocio.
+const CIFRA_CON_UNIDAD = /\b\d+\s*(%|por ciento|a[ñn]os?|casos?|clientes?|millones?|mil)\b/i;
 
 // Números que el cliente dio con sus propias palabras: la única fuente legítima
 // de una cifra en la página.

@@ -12,6 +12,21 @@ import path from 'node:path';
 import { LIMITES } from './config.mjs';
 import { primerJson } from './util.mjs';
 
+// El CLI del calificador escribe el motivo real de su fallo en stderr. Si solo se
+// informa el código de salida, una corrida entera de diez sitios falla con el
+// mismo mensaje mudo y no hay forma de saber qué pasó. Se recorta por el final
+// —donde está la causa— y se colapsan las líneas repetidas para que quepa en una
+// línea de informe.
+export function detalleDeError(stderr, limite = 600) {
+  const limpio = String(stderr ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\n{2,}/g, '\n')
+    .replace(/[ \t]+$/gm, '')
+    .trim();
+  if (!limpio) return 'El medidor no escribió nada en stderr.';
+  return limpio.length > limite ? `…${limpio.slice(-limite)}` : limpio;
+}
+
 // Ejecución real del CLI. Aislada para poder inyectar una falsa en los tests.
 export function correrCalificador({ script, url, cwd, env, timeoutMs }) {
   return new Promise((resolver) => {
@@ -89,7 +104,7 @@ export async function medirUrl(
         url,
         ok: false,
         nota: null,
-        error: `El medidor no devolvió informe (código ${resultado.codigo}).`,
+        error: `El medidor no devolvió informe (código ${resultado.codigo}). ${detalleDeError(resultado.errores)}`,
         duracion_ms: Date.now() - inicio,
       };
     }

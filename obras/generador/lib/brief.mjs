@@ -192,6 +192,9 @@ export function validarBrief(datos, nombre = 'brief') {
     negocio: {
       nombre: negocio.nombre.trim(),
       tipo: textoOpcional(negocio.tipo),
+      // Tipo de schema.org, si el brief lo trae: jsonld lo prefiere a deducirlo
+      // del tipo de negocio.
+      tipo_esquema: textoOpcional(negocio.tipo_esquema),
       ciudad: textoOpcional(negocio.ciudad),
       pais: textoOpcional(negocio.pais),
       alcance: textoOpcional(negocio.alcance),

@@ -123,12 +123,20 @@ test('el recorrido completo deja una obra publicada y un informe', async () => {
   assert.equal(sesion.estado, 'listo', sesion.error);
   assert.equal(sesion.trabajo.fase, 'listo');
 
-  // Una consulta por área más la general.
-  assert.deepEqual(deps.llamadas.buscar, ['divorcios Bogotá', 'derecho comercial Bogotá', 'despacho de abogados Bogotá']);
-  // Los directorios se descartan y los seis primeros se miden.
-  assert.equal(sesion.trabajo.referencias.length, 3);
+  // Una consulta por área, la general, los referentes del sector y el portafolio.
+  assert.deepEqual(deps.llamadas.buscar, [
+    'divorcios Bogotá',
+    'derecho comercial Bogotá',
+    'despacho de abogados Bogotá',
+    'mejores despacho de abogados Bogotá',
+    'despacho de abogados portafolio Bogotá',
+    'despacho de abogados sitio web Bogotá',
+  ]);
+  // Los directorios se descartan; cada consulta nueva aporta su dominio, así que
+  // quedan seis medibles y se miden todos (el tope de medición es seis).
+  assert.equal(sesion.trabajo.referencias.length, 6);
   assert.ok(!sesion.trabajo.referencias.some((r) => r.dominio.includes('indeed')));
-  assert.deepEqual(deps.llamadas.medir.length, 3);
+  assert.equal(deps.llamadas.medir.length, 6);
 
   // Estructura: ambas → banda fotográfica, con su razón.
   assert.equal(sesion.obra.estructura, 'banda-fotografica');
@@ -138,7 +146,7 @@ test('el recorrido completo deja una obra publicada y un informe', async () => {
   const ultimo = sesion.mensajes.at(-1);
   assert.equal(ultimo.rol, 'estudio');
   assert.match(ultimo.texto, new RegExp(`/obra/${sesion.obra.slug}`));
-  assert.match(ultimo.texto, /Se midieron 3 referencias/);
+  assert.match(ultimo.texto, /Se midieron 6 referencias/);
   assert.match(ultimo.texto, /banda-fotografica/);
 
   // La obra y su informe están en disco.
@@ -150,7 +158,7 @@ test('el recorrido completo deja una obra publicada y un informe', async () => {
   assert.ok(!('unsplash' in brief.fotos[0]), 'la ficha técnica de Unsplash no se publica');
   const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
   assert.equal(informe.estructura.nombre, 'banda-fotografica');
-  assert.equal(informe.candidatos.length, 3);
+  assert.equal(informe.candidatos.length, 6);
   assert.ok(informe.bitacora.length > 0);
 });
 

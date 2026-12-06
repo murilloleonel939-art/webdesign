@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { medirEnSerie, medirUrl } from '../lib/medir.mjs';
+import { detalleDeError, medirEnSerie, medirUrl } from '../lib/medir.mjs';
 
 const cfg = () => {
   const datos = fs.mkdtempSync(path.join(os.tmpdir(), 'estudio-medir-'));
@@ -44,6 +44,42 @@ test('sin JSON de salida no se inventa una nota', async () => {
   assert.equal(r.ok, false);
   assert.equal(r.nota, null);
   assert.match(r.error, /no devolvió informe/);
+});
+
+// El fallo mudo —diez sitios con el mismo mensaje sin motivo— fue el bug real:
+// el stderr del calificador decía por qué y se tiraba a la basura.
+test('el stderr del medidor acaba dentro del error', async () => {
+  const errores = 'Fallo la corrida: No pude crear un directorio de perfil escribible\n    at lanzarNavegador (/app/calificador/lib/cdp.mjs:230:11)';
+  const r = await medirUrl(
+    { url: 'https://x.com/', cfg: cfg() },
+    { ejecutar: async () => ({ codigo: 1, salida: '', errores, vencido: false }) }
+  );
+  assert.equal(r.ok, false);
+  assert.match(r.error, /código 1/);
+  assert.match(r.error, /directorio de perfil escribible/);
+  assert.match(r.error, /cdp\.mjs:230/);
+});
+
+test('un stderr vacío se dice distinto que uno con motivo', async () => {
+  const ejecutar = async (errores) => ({ codigo: 1, salida: '', errores, vencido: false });
+  const vacio = await medirUrl({ url: 'https://x.com/', cfg: cfg() }, { ejecutar: () => ejecutar('') });
+  const conTexto = await medirUrl({ url: 'https://x.com/', cfg: cfg() }, { ejecutar: () => ejecutar('boom') });
+  assert.equal(vacio.ok, false);
+  assert.match(vacio.error, /no escribió nada en stderr/);
+  assert.doesNotMatch(vacio.error, /boom/);
+  assert.notEqual(vacio.error, conTexto.error);
+  // Ninguno de los dos se queda sin decir el código de salida.
+  assert.match(vacio.error, /código 1/);
+  assert.match(conTexto.error, /código 1/);
+});
+
+test('el stderr se recorta por el final y sin líneas en blanco repetidas', () => {
+  const basura = Array.from({ length: 400 }, (_, i) => `línea ${i}`).join('\n\n\n');
+  const detalle = detalleDeError(`${basura}\n\nLA CAUSA`);
+  assert.ok(detalle.length <= 601, `no se recortó: ${detalle.length}`);
+  assert.match(detalle, /^…/);
+  assert.match(detalle, /LA CAUSA$/);
+  assert.doesNotMatch(detalle, /\n{2,}/);
 });
 
 test('un fallo del proceso no lanza: se devuelve como medición fallida', async () => {

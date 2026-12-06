@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { buscar, buscarBrave, buscarSerper } from '../lib/busqueda.mjs';
-import { EXCLUIDOS, candidatosDe, consultasDe, esExcluido } from '../lib/descubrir.mjs';
+import { EXCLUIDOS, MAX_CONSULTAS, candidatosDe, consultasDe, esExcluido } from '../lib/descubrir.mjs';
 
 const respuestaJson = (datos, ok = true, status = 200) => ({
   ok,
@@ -81,13 +81,54 @@ const encargo = {
   areas: [{ id: 'familia', titulo: 'divorcios' }, { id: 'comercial', titulo: 'derecho comercial' }],
 };
 
-test('una consulta por área más una general', () => {
+test('por área, más tipo, referentes y portafolio', () => {
   const consultas = consultasDe(encargo);
-  assert.equal(consultas.length, 3);
+  assert.deepEqual(
+    consultas.map((c) => c.etiqueta),
+    ['divorcios', 'derecho comercial', 'general', 'referentes', 'portafolio', 'estudio']
+  );
   assert.equal(consultas[0].q, 'divorcios Bogotá');
   assert.equal(consultas[1].q, 'derecho comercial Bogotá');
   assert.equal(consultas[2].etiqueta, 'general');
   assert.equal(consultas[2].q, 'despacho de abogados Bogotá');
+  assert.equal(consultas[3].q, 'mejores despacho de abogados Bogotá');
+  assert.equal(consultas[4].q, 'despacho de abogados portafolio Bogotá');
+  assert.equal(consultas[5].q, 'despacho de abogados sitio web Bogotá');
+});
+
+// El disfraz de abogados venía de tener el sector escrito a mano en el código.
+// La comprobación es sobre el código, no sobre un brief legal: dos sectores
+// distintos tienen que producir cero rastro de derecho.
+test('ningún brief menciona abogados: las consultas salen del brief', () => {
+  const agencia = consultasDe({
+    negocio: { tipo: 'agencia de diseño web', ciudad: 'Bogotá', pais: 'Colombia', alcance: 'local' },
+    areas: [{ titulo: 'branding' }, { titulo: 'tiendas en línea' }],
+  });
+  assert.ok(agencia.length >= 4);
+  for (const c of agencia) assert.doesNotMatch(c.q, /abogad|bufete|despacho|litigio/i, c.q);
+  assert.ok(agencia.some((c) => c.q.includes('mejores')), 'falta la consulta de referentes');
+  assert.ok(agencia.some((c) => c.q.includes('portafolio')));
+
+  const dental = consultasDe({
+    negocio: { tipo: 'clínica dental', ciudad: 'Medellín', pais: 'Colombia', alcance: 'local' },
+    areas: [{ titulo: 'ortodoncia' }],
+  });
+  for (const c of dental) assert.doesNotMatch(c.q, /abogad|bufete|despacho|litigio/i, c.q);
+  assert.ok(dental.some((c) => c.q.includes('mejores')));
+  assert.ok(dental.some((c) => c.q.includes('clínica dental sitio web')));
+});
+
+test('un tipo que ya habla de web no repite "sitio web"', () => {
+  const consultas = consultasDe({ negocio: { tipo: 'estudio de diseño web', ciudad: 'Cali' }, areas: [] });
+  assert.ok(!consultas.some((c) => c.etiqueta === 'estudio'));
+});
+
+test('las consultas no se repiten y el tope se respeta', () => {
+  const areas = Array.from({ length: 20 }, (_, i) => ({ titulo: `área ${i}` }));
+  const consultas = consultasDe({ negocio: { tipo: 'clínica dental', ciudad: 'Cali' }, areas });
+  assert.equal(consultas.length, MAX_CONSULTAS);
+  const vistas = new Set(consultas.map((c) => c.q.toLowerCase()));
+  assert.equal(vistas.size, consultas.length);
 });
 
 test('con alcance nacional se busca por país, no por ciudad', () => {
@@ -110,6 +151,34 @@ test('los directorios y redes se excluyen', () => {
   }
   assert.equal(esExcluido('despacho-real.com'), false);
   assert.equal(esExcluido(null), true);
+});
+
+// La lista se ordena por tipo de sitio, no por sector: sus motivos son de clase.
+test('la exclusión es por tipo de sitio y no por sector', () => {
+  for (const url of [
+    'paginasamarillas.com.co',
+    'www.facebook.com',
+    'www.instagram.com',
+    'www.linkedin.com',
+    'co.computrabajo.com',
+    'www.glassdoor.com',
+    'lista.mercadolibre.com.co',
+    'www.yelp.com',
+    'www.tripadvisor.co',
+    'www.doctoralia.co',
+    'es.wikipedia.org',
+    'www.eltiempo.com',
+    'algo.blogspot.com',
+    'www.unal.edu.co',
+    'www.gov.co',
+  ]) {
+    assert.equal(esExcluido(url), true, url);
+  }
+  for (const url of ['clinicadental norte.com'.replace(' ', ''), 'agenciadigital.co', 'taller-bicicletas.com', 'estudio-cocina.co']) {
+    assert.equal(esExcluido(url), false, url);
+  }
+  // Nada de sectores concretos en la lista.
+  assert.ok(!EXCLUIDOS.some((marca) => /abogad|bufete|despacho|litigio|juridic/i.test(marca)));
 });
 
 test('candidatos: sin duplicados por dominio y con tope', () => {

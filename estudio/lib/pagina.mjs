@@ -170,7 +170,7 @@ ${terminado ? '<meta http-equiv="refresh" content="6">' : ''}
 
   <form method="post" action="/mensaje">
     <label for="mensaje">${terminado ? 'Espera a que termine el trabajo' : 'Tu mensaje'}</label>
-    <textarea id="mensaje" name="mensaje" ${terminado ? 'disabled' : 'required'} placeholder="Tengo un buffet de abogados en Bogotá…"></textarea>
+    <textarea id="mensaje" name="mensaje" ${terminado ? 'disabled' : 'required'} placeholder="Cuéntame qué negocio es, dónde está y para qué necesitas la página."></textarea>
     <button class="boton" type="submit" ${terminado ? 'disabled' : ''}>Enviar</button>
   </form>
 

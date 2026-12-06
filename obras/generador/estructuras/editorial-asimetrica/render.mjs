@@ -289,7 +289,7 @@ export function render(brief, { dimensiones, ancla }) {
         }
       </div>
       <div class="pie__bloque">
-        <p class="pie__titulo">Hablar con el despacho</p>
+        <p class="pie__titulo">Hablar con el negocio</p>
         ${
           contacto.telefono
             ? `<p class="pie__dato"><a href="tel:${esc(contacto.telefono_enlace)}">${esc(
