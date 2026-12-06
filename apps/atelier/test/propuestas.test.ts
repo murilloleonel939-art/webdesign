@@ -84,6 +84,15 @@ function hueco(material: string): Asignacion | null {
 type Marca = { activas: number; maximo: number; llamadas: number };
 
 /**
+ * ¿La petición es la traducción del español? Va aquí porque estas pruebas cuentan
+ * las llamadas del Director: el inglés es una llamada corta aparte y, si se
+ * contara, el número dejaría de decir «una por hueco».
+ */
+function esTraduccion(usuario: string): boolean {
+  return usuario.includes("traducir al inglés");
+}
+
+/**
  * Transporte que tarda distinto en cada hueco: el de tostado contesta el último.
  * Si las llamadas fueran en serie, `maximo` se quedaría en 1.
  */
@@ -93,6 +102,7 @@ function transporteLento(
   const marca: Marca = { activas: 0, maximo: 0, llamadas: 0 };
   const transporte: TransporteDirector = {
     completo: (peticion) => {
+      if (esTraduccion(peticion.usuario)) return Promise.resolve("");
       const pedido = hueco(peticion.usuario);
       const direccion = pedido?.direccion ?? "tostado";
       marca.llamadas += 1;
@@ -374,6 +384,8 @@ test("un hueco que falla se reintenta una vez antes de caer al motor", async () 
   const intentos: Record<string, number> = {};
   const transporte: TransporteDirector = {
     completo: (peticion) => {
+      // La traducción no es un intento del hueco: se queda sin inglés y ya.
+      if (esTraduccion(peticion.usuario)) return Promise.resolve("");
       const clave = hueco(peticion.usuario)?.direccion ?? "tostado";
       intentos[clave] = (intentos[clave] ?? 0) + 1;
       // Tostado nunca devuelve el JSON del contrato: falla las dos veces.
@@ -394,7 +406,9 @@ test("un hueco que falla se reintenta una vez antes de caer al motor", async () 
 test("un transporte que revienta al llamarlo también se intenta dos veces por hueco", async () => {
   let llamadas = 0;
   const roto: TransporteDirector = {
-    completo: () => {
+    completo: (peticion) => {
+      // La traducción sí revienta aquí, y la página tiene que salir igual en español.
+      if (esTraduccion(peticion.usuario)) return Promise.resolve("");
       llamadas += 1;
       throw new Error("el transporte ni siquiera devuelve una promesa");
     },
@@ -473,6 +487,7 @@ test("con hueco, el contraste se comprueba sobre la paleta que se pinta, no la d
   let llamadas = 0;
   const transporte: TransporteDirector = {
     completo: (peticion) => {
+      if (esTraduccion(peticion.usuario)) return Promise.resolve("");
       llamadas += 1;
       const pedido = hueco(peticion.usuario);
       const salida: SalidaDirector = {

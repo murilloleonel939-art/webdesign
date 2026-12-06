@@ -1,6 +1,8 @@
 // Documento publicado: un HTML autocontenido (CSS dentro, sin JavaScript externo).
 // Función pura y testeable; el cuerpo viene del lienzo ya renderizado.
 
+import type { Idioma } from "./tipos.ts";
+
 export function escaparHtml(texto: string): string {
   return texto
     .replace(/&/g, "&amp;")
@@ -17,7 +19,22 @@ export type DocumentoPublicado = {
   cuerpo: string;
   /** Slug del sitio: con él la publicada busca en el navegador sus ediciones. */
   id?: string;
+  /**
+   * El sitio también está publicado en inglés. Entonces el documento declara los
+   * dos idiomas con sus `hreflang`; sin inglés no se declara ninguno que no exista.
+   */
+  en?: boolean;
 };
+
+/**
+ * La URL con la que se sirve un sitio publicado en cada idioma. Es la fase 3 la
+ * que sirve la ruta del inglés; aquí solo se nombra, en un sitio y no a mano en
+ * cada `hreflang`, para que las dos no se separen nunca.
+ */
+export function urlPublicada(id: string, idioma: Idioma): string {
+  const slug = encodeURIComponent(id);
+  return idioma === "es" ? `/p/${slug}` : `/p/${slug}/en`;
+}
 
 /** El id viaja dentro de un `<script>`: se escapa para que no pueda cerrarlo. */
 function idSeguro(id: string): string {
@@ -127,9 +144,24 @@ function scriptEdiciones(id: string): string {
  * Arma el HTML que se sirve en `/p/<id>`. El CSS se incrusta tal cual: la página
  * no pide nada a la red salvo las fotos, que son del propio servidor.
  */
-export function documentoPublicado({ titulo, descripcion, css, cuerpo, id }: DocumentoPublicado): string {
+export function documentoPublicado({
+  titulo,
+  descripcion,
+  css,
+  cuerpo,
+  id,
+  en = false,
+}: DocumentoPublicado): string {
   const cssSeguro = css.replace(/<\/style/gi, "<\\/style");
   const script = id === undefined ? "" : `\n${scriptEdiciones(id)}\n`;
+  // Los alternos solo cuando hay dos idiomas de verdad y se sabe en qué URL vive
+  // cada uno: un `hreflang` que no apunta a nada es peor que ninguno.
+  const alternos =
+    id === undefined || !en
+      ? ""
+      : `<link rel="alternate" hreflang="es" href="${escaparHtml(urlPublicada(id, "es"))}">
+<link rel="alternate" hreflang="en" href="${escaparHtml(urlPublicada(id, "en"))}">
+`;
   return `<!doctype html>
 <html lang="es">
 <head>
@@ -137,7 +169,7 @@ export function documentoPublicado({ titulo, descripcion, css, cuerpo, id }: Doc
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escaparHtml(titulo)}</title>
 <meta name="description" content="${escaparHtml(descripcion)}">
-<style>
+${alternos}<style>
 ${cssSeguro}
 </style>
 </head>

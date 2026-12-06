@@ -2,10 +2,12 @@
 // La anatomía sale del plan; una sección omitida no se pinta. Cuando llega
 // `edicion`, cada texto y cada foto llevan su clave para tocarlos en sitio.
 import type { CSSProperties } from "react";
-import type { Candidatas, Foto, Medio, Plan } from "../motor/tipos.ts";
+import type { Candidatas, Foto, Idioma, Medio, Plan } from "../motor/tipos.ts";
 import { fotoPorUso } from "../motor/fotos.ts";
 import { formatearPrecio } from "../motor/carta.ts";
 import { normalizar } from "../motor/sectores.ts";
+import { planEnIdioma } from "../motor/idioma.ts";
+import { textosInterfaz } from "../motor/interfaz.ts";
 import { Editable, PopoverMedio } from "./Editable.tsx";
 import { IconoFlecha, IconoTelefono, IconoWhatsApp } from "./iconos.tsx";
 
@@ -19,7 +21,13 @@ export type Edicion = {
  * Lo que recibe cada sección. `prefijo` antepone los ids: la tira de propuestas
  * pinta tres páginas dentro del mismo documento y los ids no pueden repetirse.
  */
-type PropsSeccion = { plan: Plan; edicion: Edicion | undefined; prefijo: string };
+type PropsSeccion = {
+  plan: Plan;
+  edicion: Edicion | undefined;
+  prefijo: string;
+  /** El idioma de la página: los rótulos del lienzo se piden con él. */
+  idioma: Idioma;
+};
 
 type Como = "h1" | "h2" | "h3" | "p" | "span" | "dt" | "dd";
 
@@ -85,7 +93,15 @@ function FotoDelPlan({ uso, foto, edicion, candidatas, className }: PropsFoto) {
   );
 }
 
-function Cabecera({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined }) {
+function Cabecera({
+  plan,
+  edicion,
+  idioma,
+}: {
+  plan: Plan;
+  edicion: Edicion | undefined;
+  idioma: Idioma;
+}) {
   const { datos, copy } = plan;
   return (
     <header className="a-cabecera" data-seccion="cabecera">
@@ -93,7 +109,7 @@ function Cabecera({ plan, edicion }: { plan: Plan; edicion: Edicion | undefined 
         <Texto clave="datos.nombre" valor={datos.nombre} edicion={edicion} />
       </a>
       <DatosCabecera plan={plan} />
-      <nav className="a-nav" aria-label="Secciones de la página">
+      <nav className="a-nav" aria-label={textosInterfaz(idioma).secciones}>
         {copy.navegacion.map((enlace) => (
           <a key={enlace.ancla} className="a-nav__enlace" href={enlace.ancla}>
             {enlace.etiqueta}
@@ -334,12 +350,13 @@ function Barra({ plan, edicion, prefijo }: PropsSeccion) {
   );
 }
 
-function Local({ plan, edicion, prefijo }: PropsSeccion) {
+function Local({ plan, edicion, prefijo, idioma }: PropsSeccion) {
   const foto = fotoPorUso(plan.fotos, "local");
   const detalle = fotoPorUso(plan.fotos, "detalle");
+  const t = textosInterfaz(idioma);
   const datos: string[] = [];
-  if (plan.datos.mesas !== null) datos.push(`${plan.datos.mesas} mesas`);
-  if (plan.datos.apertura !== null) datos.push(`abierto desde ${plan.datos.apertura}`);
+  if (plan.datos.mesas !== null) datos.push(t.mesas(plan.datos.mesas));
+  if (plan.datos.apertura !== null) datos.push(t.abiertoDesde(plan.datos.apertura));
 
   return (
     <section className="a-seccion a-ancho a-local" id={`${prefijo}local`} data-seccion="local">
@@ -387,8 +404,9 @@ function Local({ plan, edicion, prefijo }: PropsSeccion) {
   );
 }
 
-function Horario({ plan, edicion, prefijo }: PropsSeccion) {
+function Horario({ plan, edicion, prefijo, idioma }: PropsSeccion) {
   const { datos } = plan;
+  const t = textosInterfaz(idioma);
   return (
     <section className="a-horario" id={`${prefijo}horario`} data-seccion="horario">
       <div className="a-ancho a-horario__cuerpo">
@@ -420,10 +438,10 @@ function Horario({ plan, edicion, prefijo }: PropsSeccion) {
               </div>
             ))}
           </dl>
-          {datos.horario.length === 0 && <p className="a-parrafo">Llama antes de venir y te confirmamos.</p>}
+          {datos.horario.length === 0 && <p className="a-parrafo">{t.llamaAntes}</p>}
         </div>
         <div className="a-horario__sitio">
-          <h2 className="a-seccion__titulo a-seccion__titulo--papel">Dónde estamos</h2>
+          <h2 className="a-seccion__titulo a-seccion__titulo--papel">{t.dondeEstamos}</h2>
           {datos.direccion !== "" && (
             <Texto
               clave="datos.direccion"
@@ -445,7 +463,7 @@ function Horario({ plan, edicion, prefijo }: PropsSeccion) {
           <p className="a-acciones">
             {datos.mapa !== "" && (
               <a className="a-accion a-accion--primaria a-accion--sobre-tinta" href={datos.mapa} rel="noreferrer">
-                Ver en el mapa
+                {t.verEnMapa}
                 <IconoFlecha />
               </a>
             )}
@@ -730,15 +748,25 @@ function Cierre({ plan, edicion, prefijo }: PropsSeccion) {
 }
 
 export function Pagina({
-  plan,
+  plan: base,
   edicion,
   prefijo = "",
+  idioma = "es",
 }: {
   plan: Plan;
   edicion?: Edicion;
   /** Prefijo de los ids de sección: vacío en el lienzo, único en cada miniatura. */
   prefijo?: string;
+  /** El idioma en que se pinta: el español del plan o su traducción validada. */
+  idioma?: Idioma;
 }) {
+  // El inglés no cambia la anatomía, solo el texto: el mismo lienzo pinta el plan
+  // traducido y todo lo de abajo sigue valiendo sin saber en qué idioma está.
+  const plan = planEnIdioma(base, idioma);
+  // Sin traducción no hay página en inglés: pedirla deja el español de siempre.
+  const enIngles = idioma === "en" && base.en !== undefined;
+  // En inglés es una vista previa: ni realces, ni campos, ni el popover de la foto.
+  const editar = enIngles ? undefined : edicion;
   const visible = (id: string): boolean =>
     plan.secciones.some((seccion) => seccion.id === id);
   // La anatomía de la oferta es otra: sus secciones no existen en un negocio con
@@ -747,22 +775,28 @@ export function Pagina({
   const oferta = plan.arquetipo === "oferta";
 
   return (
-    <div className={`a-pagina a-pagina--${plan.direccion.id}`}>
-      <Cabecera plan={plan} edicion={edicion} />
+    <div className={`a-pagina a-pagina--${plan.direccion.id}`} lang={enIngles ? "en" : undefined}>
+      <Cabecera plan={plan} edicion={editar} idioma={idioma} />
       <main>
-        {visible("portada") && <Portada plan={plan} edicion={edicion} prefijo={prefijo} />}
-        {visible("barra") && <Barra plan={plan} edicion={edicion} prefijo={prefijo} />}
-        {visible("local") && <Local plan={plan} edicion={edicion} prefijo={prefijo} />}
-        {visible("horario") && <Horario plan={plan} edicion={edicion} prefijo={prefijo} />}
-        {visible("frase") && <Frase plan={plan} edicion={edicion} prefijo={prefijo} />}
-        {oferta && visible("incluye") && <Incluye plan={plan} edicion={edicion} prefijo={prefijo} />}
-        {oferta && visible("prueba") && <Prueba plan={plan} edicion={edicion} prefijo={prefijo} />}
-        {oferta && visible("precio") && <Precio plan={plan} edicion={edicion} prefijo={prefijo} />}
+        {visible("portada") && <Portada plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />}
+        {visible("barra") && <Barra plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />}
+        {visible("local") && <Local plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />}
+        {visible("horario") && <Horario plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />}
+        {visible("frase") && <Frase plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />}
+        {oferta && visible("incluye") && (
+          <Incluye plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />
+        )}
+        {oferta && visible("prueba") && (
+          <Prueba plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />
+        )}
+        {oferta && visible("precio") && (
+          <Precio plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />
+        )}
         {oferta && visible("objeciones") && (
-          <Objeciones plan={plan} edicion={edicion} prefijo={prefijo} />
+          <Objeciones plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />
         )}
       </main>
-      {visible("cierre") && <Cierre plan={plan} edicion={edicion} prefijo={prefijo} />}
+      {visible("cierre") && <Cierre plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />}
     </div>
   );
 }

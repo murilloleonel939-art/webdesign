@@ -137,6 +137,50 @@ export type SeccionOmitida = { id: SeccionId; motivo: string };
 export type Objecion = { pregunta: string; respuesta: string };
 
 /**
+ * La página en inglés, cuando la hay. No es una segunda redacción: es la
+ * traducción del español ya terminado, con las mismas claves y los mismos
+ * elementos en el mismo orden. Solo viaja el texto que se ve y los metadatos;
+ * el ancla de un enlace, la foto o la cifra del precio no se traducen, se
+ * reutilizan del plan en español.
+ */
+export type TextosEn = {
+  titular: string;
+  entradilla: string;
+  /** Los dos botones de la portada: el sólido y el que va al lado. */
+  llamadaPrimaria: string;
+  llamadaSecundaria: string;
+  parrafos: string[];
+  /**
+   * El mismo número de enlaces que el plan en español y en el mismo orden. La
+   * etiqueta que falte no se rellena con la española: la navegación en inglés la
+   * resuelve `idioma.ts` por el ancla, que sí es fija.
+   */
+  navegacion: { etiqueta: string }[];
+  /** Los títulos de sección del local y las dos notas del plan. */
+  cartaTitulo: string;
+  cartaNota: string;
+  localTitulo: string;
+  horarioTitulo: string;
+  horarioNota: string;
+  testimonioTitulo: string;
+  cierre: { titulo: string; texto: string; accion: string };
+  /** Solo si el plan en español es una oferta: la misma forma, en inglés. */
+  oferta?: {
+    tituloIncluye: string;
+    incluye: string[];
+    rotuloPrecio: string;
+    cifra: string;
+    condicion: string;
+    tituloObjeciones: string;
+    objeciones: Objecion[];
+  };
+  fotos: { alt: string }[];
+  /** Metadatos de la página: no vienen del español, los escribe la traducción. */
+  metaTitulo: string;
+  metaDescripcion: string;
+};
+
+/**
  * Lo que una oferta dice de sí misma y no se puede sacar de ningún otro sitio:
  * qué incluye, cuánto cuesta y qué se pregunta uno antes de escribir. Lo escribe
  * el Director para ESTE encargo (`docs/DIRECTOR.md`, regla 16) y el motor lo
@@ -165,9 +209,20 @@ export type OfertaPlan = {
 /** De dónde salieron las decisiones de la página: del Director o del motor determinista. */
 export type OrigenPlan = "director" | "motor";
 
+/**
+ * Los dos idiomas en los que se puede ver una página. `es` es el original y el
+ * que se valida; `en` es su traducción y solo existe si `Plan.en` está.
+ */
+export type Idioma = "es" | "en";
+
 export type Plan = {
   id: string;
   frase: string;
+  /**
+   * El idioma en el que está escrito el plan. Siempre `es`: el español es el
+   * original y lo que se valida. El inglés de `en` es su traducción.
+   */
+  idioma: "es";
   /**
    * El arquetipo decide la anatomía, el banco de fotos y el gesto de portada.
    * La interfaz y el Director lo leen para no pedirle horario a una landing.
@@ -202,6 +257,13 @@ export type Plan = {
    * tiene: en una oferta siempre está, escrito por el modelo o por el respaldo.
    */
   oferta?: OfertaPlan;
+  /**
+   * La página en inglés, ya traducida y validada. `undefined` significa que no
+   * hay inglés: o no había transporte, o la traducción falló o vino incompleta.
+   * Nunca se guarda a medias —una página medio en inglés no se publica—, así que
+   * la página queda solo en español.
+   */
+  en?: TextosEn;
 };
 
 /**

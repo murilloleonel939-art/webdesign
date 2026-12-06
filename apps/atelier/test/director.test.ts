@@ -409,7 +409,11 @@ test("crearPlan con transporte devuelve un plan con las decisiones del director"
   const { transporte, llamadas } = transporteFalso([BUENA]);
   const plan = await crearPlan(entradaCafeteria(), { transporte });
   assert.equal(plan.origen, "director");
-  assert.equal(llamadas.length, 1);
+  assert.equal(llamadas.length, 2, "una llamada de decisiones y una de traducción, no dos redacciones");
+  assert.ok(
+    llamadas[1]?.usuario.includes("traducir al inglés"),
+    "la segunda llamada traduce el español ya terminado",
+  );
 });
 
 test("aplicarSalida no toca el plan base ni inventa secciones que el motor no tiene", () => {

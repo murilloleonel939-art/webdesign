@@ -11,8 +11,9 @@ import {
   guardarEdiciones,
   indiceActivo,
   leerEdiciones,
+  metadatosDe,
 } from "../motor/index.ts";
-import type { Ediciones, Medio, OrigenPlan, Plan } from "../motor/tipos.ts";
+import type { Ediciones, Idioma, Medio, OrigenPlan, Plan } from "../motor/tipos.ts";
 import { Chat } from "./Chat.tsx";
 import { IconoPanel } from "./iconos.tsx";
 import { Pagina } from "./Pagina.tsx";
@@ -318,6 +319,8 @@ export function App({ plan: base, propuestas: tanda = [] }: { plan: Plan; propue
   const [chatVisible, setChatVisible] = useState(true);
   /** En móvil: la hoja del chat arranca cerrada para que se vea la portada. */
   const [hojaAbierta, setHojaAbierta] = useState(false);
+  /** El idioma de la página: el español es el original y el inglés su traducción. */
+  const [idioma, setIdioma] = useState<Idioma>("es");
 
   // Las ediciones son las mismas claves en las tres propuestas: se aplican a todas
   // para que la miniatura de la activa no se quede contando otra cosa.
@@ -327,10 +330,33 @@ export function App({ plan: base, propuestas: tanda = [] }: { plan: Plan; propue
   );
   const plan = vistas[indice] ?? aplicarEdiciones(baseActiva, ediciones);
 
+  // Sin traducción no hay nada que elegir: no se pinta el control, ni deshabilitado.
+  const hayIngles = plan.en !== undefined;
+
   useEffect(() => {
     const almacen = almacenDelNavegador();
     if (almacen !== null) guardarEdiciones(almacen, base.id, ediciones);
   }, [base.id, ediciones]);
+
+  /**
+   * Los metadatos de la página, en el título y la descripción del documento. En
+   * español manda el estudio y sus metadatos no se tocan; en inglés manda la
+   * página traducida, que es la que se está leyendo, y al volver se repone lo que
+   * había. Los originales se guardan la primera vez que corre el efecto: al pintar
+   * en el servidor no hay documento.
+   */
+  const originales = useRef<{ titulo: string; descripcion: string } | null>(null);
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="description"]');
+    originales.current ??= {
+      titulo: document.title,
+      descripcion: meta?.getAttribute("content") ?? "",
+    };
+    const enIngles = idioma === "en" && plan.en !== undefined;
+    const metadatos = enIngles ? metadatosDe(plan, "en") : originales.current;
+    document.title = metadatos.titulo;
+    meta?.setAttribute("content", metadatos.descripcion);
+  }, [idioma, plan]);
 
   const editarTexto = useCallback((clave: string, valor: string) => {
     setEdiciones((previas) => conParche(previas, clave, valor));
@@ -407,6 +433,22 @@ export function App({ plan: base, propuestas: tanda = [] }: { plan: Plan; propue
         <button type="button" className="a-shell__publicar" onClick={publicar}>
           Publicar
         </button>
+        {/* Los dos idiomas, dos botones de verdad: el elegido se ve apretado. */}
+        {hayIngles && (
+          <div className="a-idiomas" role="group" aria-label="Idioma de la página">
+            {(["es", "en"] as const).map((codigo) => (
+              <button
+                key={codigo}
+                type="button"
+                className="a-idiomas__boton"
+                aria-pressed={idioma === codigo}
+                onClick={() => setIdioma(codigo)}
+              >
+                {codigo.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        )}
         {/* Las tres propuestas, en pequeño y de verdad: cada una es la página
             renderizada y escalada, no una captura ni un cuadrado de color. */}
         <div className="a-propuestas" role="group" aria-label="Las tres propuestas del estudio">
@@ -431,7 +473,11 @@ export function App({ plan: base, propuestas: tanda = [] }: { plan: Plan; propue
                   {/* `inert`: la miniatura no se toca ni se anuncia; el botón manda. */}
                   <span className="a-propuesta__marco" inert>
                     <span className="a-propuesta__pliego">
-                      <Pagina plan={vistas[posicion] ?? propuesta.plan} prefijo={`mini-${posicion}-`} />
+                      <Pagina
+                        plan={vistas[posicion] ?? propuesta.plan}
+                        prefijo={`mini-${posicion}-`}
+                        idioma={idioma}
+                      />
                     </span>
                   </span>
                   {/* El filete del color de esa dirección: la elegida se ve sin preguntar. */}
@@ -453,6 +499,7 @@ export function App({ plan: base, propuestas: tanda = [] }: { plan: Plan; propue
         onEdiciones={setEdiciones}
         abierta={hojaAbierta}
         onHoja={setHojaAbierta}
+        idioma={idioma}
       />
       <div
         className="a-lienzo"
@@ -461,7 +508,7 @@ export function App({ plan: base, propuestas: tanda = [] }: { plan: Plan; propue
           if (window.matchMedia("(max-width: 900px)").matches) setHojaAbierta(false);
         }}
       >
-        <Pagina plan={plan} edicion={edicion} />
+        <Pagina plan={plan} edicion={edicion} idioma={idioma} />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
   "barberia": {
     "id": "barberia-el-condor-manizales",
     "frase": "una barbería en Manizales",
+    "idioma": "es",
     "sector": "belleza",
     "oficio": "barbería",
     "direccion": {
@@ -196,6 +197,7 @@
   "simple": {
     "id": "barberia-en-manizales-manizales",
     "frase": "una barbería en Manizales",
+    "idioma": "es",
     "sector": "belleza",
     "oficio": "barbería",
     "direccion": {
@@ -376,6 +378,7 @@
   "cafeteria": {
     "id": "cafeteria-en-barranquilla-barranquilla",
     "frase": "una cafetería en Barranquilla",
+    "idioma": "es",
     "sector": "cafeteria",
     "oficio": "cafetería",
     "direccion": {

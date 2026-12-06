@@ -238,6 +238,7 @@ function planDeOferta(entrada: EntradaNegocio): Plan {
   return {
     id: datos.slug,
     frase,
+    idioma: "es",
     arquetipo: "oferta",
     sector,
     oficio,
@@ -292,6 +293,7 @@ function planDelMotor(entrada: EntradaNegocio): Plan {
   return {
     id: datos.slug,
     frase,
+    idioma: "es",
     arquetipo: "local",
     sector,
     oficio,
@@ -321,6 +323,18 @@ async function planDelDirector(
 ): Promise<ResultadoDirector> {
   const { crearDirector } = await import("./director.ts");
   return crearDirector(transporte).pensar(entrada);
+}
+
+/**
+ * El plan ya validado, traducido al inglés. Se pide al final a propósito: es una
+ * traducción del español terminado, no una segunda redacción en paralelo.
+ * `traduccion.ts` importa `director.ts`, que importa este módulo: se carga en el
+ * momento de usarla para no cerrar un ciclo de módulos.
+ */
+async function conTraduccion(plan: Plan, transporte: TransporteDirector | undefined): Promise<Plan> {
+  if (transporte === undefined) return plan;
+  const { traducirPlan } = await import("./traduccion.ts");
+  return traducirPlan(plan, transporte);
 }
 
 /**
@@ -410,7 +424,7 @@ export function imponerAsignacion(plan: Plan, asignacion: Asignacion): Plan {
   }
 
   const gesto = gestoPosible(plan, asignacion.gesto);
-  return {
+  const impuesto: Plan = {
     ...plan,
     direccion: { ...DIRECCIONES[asignacion.direccion] },
     gesto,
@@ -423,6 +437,11 @@ export function imponerAsignacion(plan: Plan, asignacion: Asignacion): Plan {
           }
         : plan.copy,
   };
+  // Si el titular cambió con el ángulo, el inglés que hubiera era del titular
+  // anterior. Un inglés que ya no dice lo mismo que el español se descarta.
+  if (impuesto.copy === plan.copy) return impuesto;
+  const { en: _desactualizado, ...sinIngles } = impuesto;
+  return sinIngles;
 }
 
 /** Una propuesta de la tanda: el plan, el hueco que le tocó y de dónde salió. */
@@ -522,9 +541,18 @@ export async function crearPropuestas(
   );
 
   // Solo la oferta lleva bloque `oferta`: el arquetipo local no se toca.
-  if (base.arquetipo !== "oferta") return tanda;
-  const precio = precioDeLaTanda(tanda, base.oferta);
-  return precio === null ? tanda : tanda.map((propuesta) => conPrecio(propuesta, precio));
+  const precio = base.arquetipo === "oferta" ? precioDeLaTanda(tanda, base.oferta) : null;
+  const curada = precio === null ? tanda : tanda.map((propuesta) => conPrecio(propuesta, precio));
+
+  // El inglés va al final y sobre la propuesta ya cerrada: precio unificado,
+  // hueco impuesto y copy definitivo. Traducir antes dejaría `en` hablando de un
+  // titular o de una cifra que la tanda acaba de cambiar.
+  return Promise.all(
+    curada.map(async (propuesta) => ({
+      ...propuesta,
+      plan: await conTraduccion(propuesta.plan, transporte),
+    })),
+  );
 }
 
 /**
@@ -550,7 +578,12 @@ export function crearPlan(
   const plan = planDelMotor(entrada);
   const transporte = opciones?.transporte;
   if (transporte === undefined) return plan;
-  return planDelDirector(entrada, transporte).then((resultado) => resultado.plan);
+  // Con transporte, la página sale en español y, si la traducción se da por
+  // buena, también en inglés. Sin transporte no hay a quién preguntar y el plan
+  // se devuelve al instante, como siempre.
+  return planDelDirector(entrada, transporte).then((resultado) =>
+    conTraduccion(resultado.plan, transporte),
+  );
 }
 
 export function seccionPresente(plan: Plan, id: SeccionId): boolean {

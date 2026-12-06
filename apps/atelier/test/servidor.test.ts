@@ -831,6 +831,9 @@ test("con transporte, una tanda pedida llama al Director una vez por hueco y sol
   };
   const transporte = {
     completo: (entrada: { sistema: string; usuario: string; maxSalida: number }) => {
+      // La traducción no es una llamada de hueco: se contesta vacía para que el
+      // recuento siga diciendo «una por hueco».
+      if (entrada.usuario.includes("traducir al inglés")) return Promise.resolve("");
       llamadas.push(entrada.usuario);
       return Promise.resolve(JSON.stringify(salida));
     },
@@ -905,7 +908,10 @@ async function montarDirector(): Promise<MontajeDirector> {
   let siguiente: string | null = null;
   let contador = 0;
   const transporte = {
-    completo: () => {
+    completo: (entrada: { usuario: string }) => {
+      // El inglés es una llamada corta aparte: se contesta vacía y no entra en el
+      // recuento de huecos, que es lo que miran estas pruebas.
+      if (entrada.usuario.includes("traducir al inglés")) return Promise.resolve("");
       contador += 1;
       return new Promise<string>((resolver) => {
         if (siguiente === null) pendientes.push(resolver);
@@ -1154,6 +1160,9 @@ function salidaDelDirector(direccion: string): string {
 function transportePorHueco(llamadas: string[]): { completo: (peticion: { usuario: string }) => Promise<string> } {
   return {
     completo: (peticion: { usuario: string }) => {
+      // El inglés es otra llamada y no un hueco: se contesta vacía para que
+      // `llamadas` siga midiendo «una por hueco».
+      if (peticion.usuario.includes("traducir al inglés")) return Promise.resolve("");
       llamadas.push(peticion.usuario);
       const direccion = /dirección (\w+), gesto/.exec(peticion.usuario)?.[1] ?? "tostado";
       return Promise.resolve(salidaDelDirector(direccion));

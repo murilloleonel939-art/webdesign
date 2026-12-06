@@ -1313,6 +1313,49 @@ a.a-shell__estado:hover {
   border-color: #c07a4e;
 }
 
+/* El idioma de la página: dos botones de verdad, altos como «Publicar» y en la
+   tipografía de texto, no en la monoespaciada de la cabecera. */
+.a-idiomas {
+  flex: none;
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.a-idiomas__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgba(236, 231, 221, 0.22);
+  background: transparent;
+  /* El que no está elegido no compite: mismo trazo, apagado. El activo es el que
+     lleva el relleno de la tinta del estudio. */
+  color: rgba(236, 231, 221, 0.62);
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--t3);
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.a-idiomas__boton:hover:not([aria-pressed="true"]) {
+  border-color: rgba(236, 231, 221, 0.6);
+  color: #ece7dd;
+}
+
+.a-idiomas__boton[aria-pressed="true"] {
+  border-color: #ece7dd;
+  background: #ece7dd;
+  color: #16120f;
+}
+
+.a-idiomas__boton:focus-visible {
+  outline: 2px solid #c07a4e;
+  outline-offset: 2px;
+}
+
 /* El botón que esconde el chat: solo icono, 44 px y la altura de «Publicar».
    Con él, la página ocupa todo el ancho. */
 .a-shell__alternar {
@@ -1358,6 +1401,19 @@ a.a-shell__estado:hover {
   scrollbar-width: thin;
 }
 
+/* En escritorio la tira tampoco comparte línea con los mandos: baja a su propia
+   banda, como ya hace en el móvil, y la barra fina se queda con la marca y los
+   botones. Así el pie de cada miniatura no se cuela entre «Publicar» y el
+   idioma, y la última miniatura termina con margen derecho de verdad en vez de
+   tocar el borde de la ventana. */
+@media (min-width: 901px) {
+  .a-propuestas {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+    padding-right: 0.75rem;
+  }
+}
+
 /* El ancho de la caja fija la escala del pliego: 124 / 1180. */
 .a-propuesta {
   --mini-n: 124;
@@ -1383,8 +1439,11 @@ a.a-shell__estado:hover {
   transform: scale(var(--mini-escala));
   transform-origin: top left;
   pointer-events: none;
-  /* Entrada corta: 120 ms y, con movimiento reducido, ninguna. */
-  animation: a-propuesta-entra 120ms ease-out both;
+  /* Entrada corta: 120 ms y, con movimiento reducido, ninguna. Sin `both`: el
+     relleno dejaba la capa escalada «animada» para siempre y, al cambiar el texto
+     de la miniatura —el idioma, por ejemplo—, el navegador repintaba de cero y
+     la dejaba en blanco hasta el siguiente repintado. */
+  animation: a-propuesta-entra 120ms ease-out;
 }
 
 @keyframes a-propuesta-entra {
@@ -1525,6 +1584,14 @@ a.a-shell__estado:hover {
   font-family: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   font-size: var(--t3);
   line-height: 1.45;
+}
+
+/* La vista previa en inglés, en una línea y en español: aquí no se cambia nada. */
+.a-chat__aviso {
+  opacity: 0.85;
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--t3);
+  line-height: 1.55;
 }
 
 .a-chat__sugerencias {

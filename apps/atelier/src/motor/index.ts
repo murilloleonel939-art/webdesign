@@ -72,6 +72,17 @@ export type {
   ResultadoValidacion,
 } from "./validacion.ts";
 export { acortarTitular, aplicarSugerencia, sugerencias } from "./sugerencias.ts";
+export {
+  TOLERANCIA_LONGITUD,
+  construirPeticionTraduccion,
+  textosTraducibles,
+  traducirPlan,
+  validarTextosEn,
+} from "./traduccion.ts";
+export type { OpcionesTraduccion, ResultadoTraduccion, TextosEs } from "./traduccion.ts";
+export { diasEnIngles, metadatosDe, planEnIdioma } from "./idioma.ts";
+export { textosInterfaz } from "./interfaz.ts";
+export type { TextosInterfaz } from "./interfaz.ts";
 export { esRutaSinTope, textoNoPublicable, textosDelPlan, topeDe } from "./publicable.ts";
 export type { TextoNoPublicable, Tope } from "./publicable.ts";
 export {
@@ -90,6 +101,6 @@ export {
   sonCandidatasValidas,
   urlMedioSegura,
 } from "./ediciones.ts";
-export { documentoPublicado, escaparHtml } from "./publicacion.ts";
+export { documentoPublicado, escaparHtml, urlPublicada } from "./publicacion.ts";
 export { urlEnlaceSegura } from "./enlaces.ts";
 export type * from "./tipos.ts";
