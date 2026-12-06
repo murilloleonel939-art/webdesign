@@ -32,8 +32,33 @@ export const FASES = {
   error: 'Se detuvo',
 };
 
-const AVISO_SIN_REFERENCIAS =
-  'No se pudo consultar ningún buscador, así que no hay referencias medidas. La página se generó solo con lo que dijo el cliente; no se inventó ninguna referencia.';
+// Calcula el estado de medición y la frase descriptiva según cuántos candidatos
+// hubo y cuántos se midieron bien.
+export function estadoMedicion(numCandidatos, numMedicionesOk) {
+  if (numCandidatos === 0) {
+    return {
+      estado: 'sin_candidatos',
+      frase:
+        'No se pudo consultar ningún buscador, así que no hay referencias medidas. La página se generó solo con lo que dijo el cliente; no se inventó ninguna referencia.',
+    };
+  }
+  if (numMedicionesOk === 0) {
+    return {
+      estado: 'candidatos_sin_medicion',
+      frase: `Se encontraron ${numCandidatos} candidatos, pero ninguno se pudo medir. La página sale solo del encargo.`,
+    };
+  }
+  if (numMedicionesOk < numCandidatos) {
+    return {
+      estado: 'medicion_parcial',
+      frase: `De ${numCandidatos} candidatos, ${numMedicionesOk} se midieron correctamente y ${numCandidatos - numMedicionesOk} fallaron.`,
+    };
+  }
+  return {
+    estado: 'completa',
+    frase: `Se midieron los ${numMedicionesOk} candidatos sin errores.`,
+  };
+}
 
 export function trabajoNuevo() {
   return {
@@ -76,6 +101,11 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
   const encargo = sesion.encargo;
   const registro = [];
 
+  // Estado de la corrida que se escribe SIEMPRE en informe.json, incluso si aborta.
+  let estadoInforme = 'sin_candidatos';
+  let medicionesParaInforme = [];
+  let directorioInforme = null;
+
   try {
     // --- a) descubrir ------------------------------------------------------
     const consultas = consultasDe(encargo);
@@ -100,7 +130,8 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     });
 
     if (!candidatos.length) {
-      sesion.trabajo.aviso = AVISO_SIN_REFERENCIAS;
+      const { frase } = estadoMedicion(0, 0);
+      sesion.trabajo.aviso = frase;
       registro.push({ tipo: 'sin-referencias', motores, total });
     }
 
@@ -116,6 +147,26 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     });
     sesion.trabajo.mediciones = mediciones;
     registro.push({ tipo: 'medicion', sitios: mediciones });
+
+    // Enriquecer cada candidato con el resultado de medición.
+    // { url, ok, motivo, nota } — motivo es el error real del medidor o "sin_error".
+    const candidatosMedidos = candidatos.slice(0, LIMITES.medidos);
+    medicionesParaInforme = candidatosMedidos.map((c) => {
+      const m = mediciones.find((x) => x.url === c.url);
+      return {
+        url: c.url,
+        ok: m ? m.ok : false,
+        motivo: m ? (m.error || 'sin_error') : 'no_medido',
+        nota: m ? (m.nota ?? null) : null,
+      };
+    });
+
+    const medidasBienParcial = mediciones.filter((m) => m.ok);
+    const { estado: estParcial, frase: fraseParcial } = estadoMedicion(candidatos.length, medidasBienParcial.length);
+    estadoInforme = estParcial;
+    if (estParcial === 'candidatos_sin_medicion' || estParcial === 'medicion_parcial') {
+      sesion.trabajo.aviso = fraseParcial;
+    }
     guardar(sesion);
 
     // --- c) estructura -----------------------------------------------------
@@ -149,6 +200,8 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     // deja constancia de que es provisional.
     const slugObra = slugDisponible(cfg, slugDe(briefFinal));
     const nombreProvisional = nombreEsProvisional(encargo);
+    directorioInforme = path.join(cfg.obras, slugObra);
+    fs.mkdirSync(directorioInforme, { recursive: true });
     avanzar(sesion, guardar, 'publicando', FASES.publicando, {});
 
     const obra = await deps.componerObra({
@@ -160,33 +213,35 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     // El brief y el informe quedan en la carpeta de la obra: son la prueba de que
     // nada se inventó y de dónde salió cada decisión.
     fs.writeFileSync(path.join(obra.directorio, 'brief.json'), `${JSON.stringify(briefFinal, null, 2)}\n`);
-    fs.writeFileSync(
-      path.join(obra.directorio, 'informe.json'),
-      `${JSON.stringify(
-        {
-          generado_en: marcaDeTiempo(),
-          encargo,
-          nombre_provisional: nombreProvisional,
-          estructura: { ...estructura, secciones: obra.secciones, orden: obra.orden, meta: obra.meta },
-          referencias: mediciones,
-          candidatos: candidatos.slice(0, LIMITES.medidos),
-          descartes: { dominios: descartados.length, fotos: fotosDescartadas },
-          fotos: fotos.map((f) => ({ archivo: f.archivo, seccion: f.seccion, alt: f.alt, etiquetas: f.etiquetas, credito: f.credito })),
-          aviso: sesion.trabajo.aviso || null,
-          bitacora: registro,
-        },
-        null,
-        2
-      )}\n`
-    );
 
     // --- f) publicar -------------------------------------------------------
     const medidasBien = mediciones.filter((m) => m.ok);
+    const { estado: estadoFinal, frase: fraseFinal } = estadoMedicion(candidatos.length, medidasBien.length);
+    estadoInforme = estadoFinal;
+
+    const informeObj = {
+      generado_en: marcaDeTiempo(),
+      estado: estadoFinal,
+      encargo,
+      nombre_provisional: nombreProvisional,
+      estructura: { ...estructura, secciones: obra.secciones, orden: obra.orden, meta: obra.meta },
+      consultas_ejecutadas: sesion.trabajo.consultas || [],
+      buscadores_usados: sesion.trabajo.motores || [],
+      candidatos: medicionesParaInforme,
+      mediciones_ok: medidasBien.length,
+      descartes: { dominios: descartados.length, fotos: fotosDescartadas },
+      fotos: fotos.map((f) => ({ archivo: f.archivo, seccion: f.seccion, alt: f.alt, etiquetas: f.etiquetas, credito: f.credito })),
+      aviso: sesion.trabajo.aviso || null,
+      resumen: fraseFinal,
+      bitacora: registro,
+    };
+    fs.writeFileSync(path.join(obra.directorio, 'informe.json'), `${JSON.stringify(informeObj, null, 2)}\n`);
+
     const frase = [
       `La página está en /obra/${slugObra}.`,
       medidasBien.length
         ? `Se midieron ${medidasBien.length} referencias del sector (nota media ${promedio(medidasBien)}/10).`
-        : `No se pudo medir ninguna referencia, así que la página sale solo del encargo.`,
+        : fraseFinal,
       `Estructura: ${estructura.nombre}, porque ${minuscula(estructura.razon)}`,
       nombreProvisional
         ? `No me diste el nombre del negocio, así que la página usa uno descriptivo y provisional: cámbialo cuando quieras.`
@@ -213,6 +268,28 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     guardar(sesion);
     return sesion;
   } catch (error) {
+    // Aunque aborte, escribir el informe parcial si ya tenemos un directorio.
+    if (directorioInforme) {
+      try {
+        fs.mkdirSync(directorioInforme, { recursive: true });
+        const informeParcial = {
+          generado_en: marcaDeTiempo(),
+          estado: estadoInforme,
+          encargo,
+          consultas_ejecutadas: sesion.trabajo?.consultas || [],
+          buscadores_usados: sesion.trabajo?.motores || [],
+          candidatos: medicionesParaInforme,
+          mediciones_ok: medicionesParaInforme.filter((m) => m.ok).length,
+          aviso: sesion.trabajo?.aviso || null,
+          resumen: `La corrida abortó con estado "${estadoInforme}": ${error?.message || 'error inesperado'}`,
+          error: error?.message || 'error inesperado',
+          bitacora: registro,
+        };
+        fs.writeFileSync(path.join(directorioInforme, 'informe.json'), `${JSON.stringify(informeParcial, null, 2)}\n`);
+      } catch {
+        // No interrumpir el manejo del error principal si falla escribir el informe.
+      }
+    }
     // Al cliente, una frase. La traza se queda en el registro del servidor.
     const mensaje =
       error?.motivos?.length

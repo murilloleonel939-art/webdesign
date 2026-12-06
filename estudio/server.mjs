@@ -284,6 +284,39 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
       return;
     }
 
+    // GET /obras/<slug>/informe.json — sirve el informe de la corrida.
+    // La ruta usa /obra/ (sin s) igual que el resto del servidor.
+    if (ruta.startsWith('/obra/') && ruta.endsWith('/informe.json') && (req.method === 'GET' || req.method === 'HEAD')) {
+      const partes = ruta.slice('/obra/'.length).split('/').filter(Boolean).map((p) => decodeURIComponent(p));
+      // partes debe ser exactamente ['<slug>', 'informe.json']
+      if (partes.length !== 2 || partes[1] !== 'informe.json') {
+        responderJson(res, 404, { error: 'Ruta de informe no válida.' });
+        return;
+      }
+      const slugObra = partes[0];
+      // Evitar path traversal: el slug no puede contener separadores ni puntos dobles.
+      if (slugObra.includes('..') || slugObra.includes('/') || slugObra.includes('\\')) {
+        responderJson(res, 403, { error: 'Ruta no permitida.' });
+        return;
+      }
+      const informePath = path.resolve(cfg.obras, slugObra, 'informe.json');
+      const obraBase = path.resolve(cfg.obras, slugObra);
+      if (!informePath.startsWith(path.resolve(cfg.obras) + path.sep)) {
+        responderJson(res, 403, { error: 'Ruta fuera del directorio de obras.' });
+        return;
+      }
+      let contenidoInforme;
+      try {
+        contenidoInforme = fs.readFileSync(informePath, 'utf8');
+      } catch {
+        responderJson(res, 404, { error: `No existe el informe para la obra "${slugObra}".` });
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : contenidoInforme);
+      return;
+    }
+
     if (ruta.startsWith('/obra/') && (req.method === 'GET' || req.method === 'HEAD')) {
       await servirObra(req, res, ruta.slice('/obra/'.length));
       return;

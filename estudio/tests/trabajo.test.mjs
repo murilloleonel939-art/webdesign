@@ -150,7 +150,7 @@ test('el recorrido completo deja una obra publicada y un informe', async () => {
   assert.ok(!('unsplash' in brief.fotos[0]), 'la ficha técnica de Unsplash no se publica');
   const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
   assert.equal(informe.estructura.nombre, 'banda-fotografica');
-  assert.equal(informe.referencias.length, 3);
+  assert.equal(informe.candidatos.length, 3);
   assert.ok(informe.bitacora.length > 0);
 });
 
@@ -167,7 +167,7 @@ test('si los buscadores fallan se dice y la obra sale sin referencias', async ()
   assert.equal(sesion.estado, 'listo');
   assert.equal(sesion.obra.referencias_medidas, 0);
   assert.match(sesion.trabajo.aviso, /no hay referencias medidas/);
-  assert.match(sesion.mensajes.at(-1).texto, /No se pudo medir ninguna referencia/);
+  assert.match(sesion.mensajes.at(-1).texto, /no hay referencias medidas/);
 });
 
 test('sin público declarado se elige la editorial y se explica', async () => {

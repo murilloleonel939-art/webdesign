@@ -291,3 +291,62 @@ test('conBase respeta un documento mínimo', () => {
 test('conBase escapa el slug', () => {
   assert.match(conBase('<h1>x</h1>', 'a b'), /a%20b/);
 });
+
+// ─── GET /obra/<slug>/informe.json ────────────────────────────────────────────
+
+test('GET /obra/<slug>/informe.json devuelve 200 y JSON cuando existe', async () => {
+  const s = await arrancar({
+    enTurno: async ({ sesion, mensaje }) => {
+      sesion.mensajes.push({ rol: 'cliente', texto: mensaje, en: '' });
+      return {
+        brief: {
+          negocio: { nombre: 'Informe Test', tipo: 'despacho', ciudad: 'Bogotá', pais: 'Colombia' },
+          areas: [{ id: 'familia', titulo: 'divorcios' }],
+          vende_a: 'personas',
+        },
+        respuesta: 'Listo.',
+        pregunta: null,
+        listo: true,
+      };
+    },
+  });
+
+  const inicio = await s.pedir('/');
+  const cookie = cookieDeRespuesta(inicio);
+  await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=divorcios', cookie });
+
+  // Esperar a que termine el trabajo
+  let estado = { estado: 'trabajando' };
+  for (let i = 0; i < 100 && estado.estado === 'trabajando'; i++) {
+    await new Promise((r) => setTimeout(r, 20));
+    estado = JSON.parse((await s.pedir('/estado', { cookie })).cuerpo);
+  }
+  assert.equal(estado.estado, 'listo', estado.error);
+
+  const slug = estado.obra;
+  const r = await s.pedir(`/obra/${slug}/informe.json`);
+  assert.equal(r.estado, 200);
+  assert.match(r.cabeceras['content-type'], /application\/json/);
+  const informe = JSON.parse(r.cuerpo);
+  assert.ok('estado' in informe, 'informe debe tener campo estado');
+  assert.ok('candidatos' in informe, 'informe debe tener campo candidatos');
+
+  await s.cerrar();
+});
+
+test('GET /obra/<slug>/informe.json devuelve 404 JSON cuando no existe la obra', async () => {
+  const s = await arrancar();
+  const r = await s.pedir('/obra/no-existe-nunca/informe.json');
+  assert.equal(r.estado, 404);
+  assert.match(r.cabeceras['content-type'], /application\/json/);
+  const cuerpo = JSON.parse(r.cuerpo);
+  assert.ok(cuerpo.error, 'cuerpo 404 debe tener campo error');
+  await s.cerrar();
+});
+
+test('GET /obra/../informe.json no puede salir del directorio de obras', async () => {
+  const s = await arrancar();
+  const r = await s.pedir('/obra/..%2F..%2Fetc/informe.json');
+  assert.ok([403, 404].includes(r.estado));
+  await s.cerrar();
+});
