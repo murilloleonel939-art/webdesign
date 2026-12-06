@@ -494,6 +494,69 @@ test("el plan publicado exige el contrato del Director: retícula, gesto, titula
   });
 });
 
+/** El nombre del code point como se lee en un mensaje: `U+202E`. */
+function codigoInvisible(cp: number): string {
+  return `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`;
+}
+
+/**
+ * Un invisible en el `alt` llega por `/api/publicar` y acaba en el HTML de `/p/<id>`,
+ * donde un lector de pantalla lo lee como texto: un RLM reordena la frase y el guion
+ * blando decide dónde se parte la palabra. Se prueban todos los códigos añadidos al
+ * criterio, en la foto y en la candidata de portada.
+ */
+test("un invisible en el alt de una foto da 400 en /api/publicar", async () => {
+  await conServidor(async (base) => {
+    const limpio = (await planDeEjemplo()) as unknown as Plan;
+    delete (limpio as { id?: unknown }).id;
+    // El plan sin tocar se publica: sin esta línea un 400 general pasaría por bueno.
+    assert.equal((await publicar(base, limpio)).estado, 200, "el plan limpio no se publica");
+
+    // U+200D (ZWJ) ya no está: es el pegamento de los emoji compuestos y se deja pasar.
+    for (const cp of [0x00ad, 0x061c, 0x200b, 0x200c, 0x200e, 0x200f, 0x2060]) {
+      const alt = `Barra del café${String.fromCodePoint(cp)} con taburetes`;
+
+      const enFoto = structuredClone(limpio);
+      const foto = enFoto.fotos[0];
+      assert.ok(foto !== undefined, "el plan de muestra no trae fotos");
+      foto.alt = alt;
+      assert.equal(
+        (await publicar(base, enFoto)).estado,
+        400,
+        `fotos.0.alt con ${codigoInvisible(cp)} se publicó`,
+      );
+
+      const enCandidata = structuredClone(limpio);
+      const candidata = enCandidata.candidatas.portada[0];
+      assert.ok(candidata !== undefined, "el plan de muestra no trae candidatas de portada");
+      candidata.alt = alt;
+      assert.equal(
+        (await publicar(base, enCandidata)).estado,
+        400,
+        `candidatas.portada.0.alt con ${codigoInvisible(cp)} se publicó`,
+      );
+    }
+  });
+});
+
+test("un alt con acentos y con un emoji de selector de variación se publica intacto", async () => {
+  await conServidor(async (base) => {
+    const plan = (await planDeEjemplo()) as unknown as Plan;
+    delete (plan as { id?: unknown }).id;
+    // El ☕ lleva U+FE0F detrás: es el emoji, no un invisible de más. La eñe y el
+    // guion largo, tampoco. Si esto diera 400, el criterio se habría pasado de frenada.
+    const alt = "Fachada del café — toldo verde ☕\uFE0F";
+    const foto = plan.fotos[0];
+    assert.ok(foto !== undefined, "el plan de muestra no trae fotos");
+    foto.alt = alt;
+
+    const { estado, cuerpo } = await publicar(base, plan);
+    assert.equal(estado, 200, "un alt legible con emoji ☕️ no se publica");
+    const html = await (await fetch(`${base}/p/${cuerpo.id ?? ""}`)).text();
+    assert.ok(html.includes(alt), "la publicada perdió el alt con acentos y emoji");
+  });
+});
+
 test("ningún plan publicado sale sin <h1>: propiedad sobre los planes de muestra", async () => {
   await conServidor(async (base) => {
     const conFotos = structuredClone(PLAN_DEMO);
@@ -1218,7 +1281,7 @@ async function pedirTanda(
   return { estado: respuesta.status, texto, propuestas, retry: respuesta.headers.get("retry-after") };
 }
 
-test("POST /api/generar: frase ausente, corta, larga, con HTML o con controles → 400 y motivo", async () => {
+test("POST /api/generar: frase ausente, corta, larga, con HTML → 400 y motivo", async () => {
   const llamadas: string[] = [];
   const montaje = await montarGenerador(transportePorHueco(llamadas));
   try {
@@ -1229,7 +1292,6 @@ test("POST /api/generar: frase ausente, corta, larga, con HTML o con controles �
       { nombre: "frase de dos caracteres", cuerpo: { frase: "ab" }, motivo: /corta/i },
       { nombre: "frase de 402 caracteres", cuerpo: { frase: "caf".repeat(134) }, motivo: /larga/i },
       { nombre: "frase con etiquetas", cuerpo: { frase: "una <b>cafetería</b> en Pasto" }, motivo: /HTML/i },
-      { nombre: "frase con controles", cuerpo: { frase: "cafetería\u0007 en Pasto" }, motivo: /control/i },
     ];
     for (const caso of casos) {
       const respuesta = await pedirTanda(montaje.base, caso.cuerpo);
@@ -1237,6 +1299,28 @@ test("POST /api/generar: frase ausente, corta, larga, con HTML o con controles �
       assert.match(respuesta.texto, caso.motivo, `${caso.nombre}: el motivo no dice qué pasa`);
     }
     assert.equal(llamadas.length, 0, "una frase inválida llegó a llamar al modelo");
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("POST /api/generar: frase con RLM se limpia y sigue adelante", async () => {
+  // La frase es lo que el cliente escribe; un RLM colado no puede costarle la página.
+  const montaje = await montarGenerador(transportePorHueco([]));
+  try {
+    const conRlm = await pedirTanda(montaje.base, { frase: "cafetería\u200F en Pasto" });
+    assert.equal(conRlm.estado, 200, "una frase con RLM fue rechazada en vez de limpiarse");
+  } finally {
+    await montaje.cerrar();
+  }
+});
+
+test("POST /api/generar: frase con emoji ZWJ pasa intacto", async () => {
+  // U+200D es el pegamento de los emoji compuestos (👨‍👩‍👧, 🧑‍🍳): no se limpia ni se rechaza.
+  const montaje = await montarGenerador(transportePorHueco([]));
+  try {
+    const conZwj = await pedirTanda(montaje.base, { frase: "restaurante familiar 👨\u200D👩\u200D👧" });
+    assert.equal(conZwj.estado, 200, "una frase con emoji ZWJ fue rechazada");
   } finally {
     await montaje.cerrar();
   }

@@ -32,6 +32,7 @@ import {
   urlEnlaceSegura,
   urlPublicada,
 } from "./motor/index.ts";
+import { limpiarNoPublicables } from "./motor/publicable.ts";
 import type {
   Idioma,
   OrigenPlan,
@@ -197,11 +198,11 @@ function leerFrase(crudo: unknown): FraseLeida {
   if (/[<>]/.test(crudo.frase)) {
     return { motivo: "La frase no puede llevar HTML: cuenta el negocio en texto." };
   }
-  // Controles (C0 y DEL): no son texto de nadie y rompen el JSON y la página.
-  if (/[\u0000-\u001f\u007f]/.test(crudo.frase)) {
-    return { motivo: "La frase no puede llevar caracteres de control." };
-  }
-  const frase = crudo.frase.trim();
+  // La frase es lo que la persona escribe en el estudio: un invisible colado no
+  // puede costarle la página, así que se limpia con el criterio compartido en vez
+  // de rechazar. El ZWJ (U+200D) no está en ese criterio, así que un emoji
+  // compuesto como 👨‍👩‍👧 llega entero al plan.
+  const frase = limpiarNoPublicables(crudo.frase).trim();
   if (frase.length < FRASE_MIN) {
     return { motivo: `La frase es demasiado corta: ${FRASE_MIN} caracteres como mínimo.` };
   }

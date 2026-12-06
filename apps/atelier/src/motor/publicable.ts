@@ -111,8 +111,56 @@ const RAIZ: string[] = [
   "candidatas",
 ];
 
-/** Controles ASCII (U+0000–U+001F y U+007F): ninguno tiene sitio en un texto que se pinta. */
-const CONTROLES = /[\u0000-\u001f\u007f]/;
+/**
+ * Los caracteres que no se publican, en un solo sitio y en una sola forma: el
+ * cuerpo de la clase de una expresión regular. `traduccion.ts` importa esta misma
+ * cadena y quita con ella lo mismo que aquí se rechaza, así que las dos listas no
+ * pueden separarse ni por descuido.
+ *
+ * - U+0000–U+001F y U+007F: controles C0, el salto de línea incluido.
+ * - U+0080–U+009F: controles C1. El U+0085 es un salto de línea en HTML y nadie lo
+ *   escribe a mano: llega colado y parte el texto donde no se ve.
+ * - U+00AD y U+061C: el guion blando y el marcador árabe de orden. El primero no se
+ *   ve y muda dónde se puede partir una palabra; el segundo reordena como el RLM.
+ * - U+200B, U+200C, U+200E, U+200F: espacio de ancho cero, el no-joiner y los
+ *   marcadores de izquierda a derecha y de derecha a izquierda. Los dos últimos
+ *   reordenan la lectura igual que el U+202E.
+ * - U+200D (ZWJ) queda fuera: es el pegamento de los emoji compuestos (👨‍👩‍👧, 🧑‍🍳).
+ *   Sin él esos emoji se rompen en sus partes. Los selectores de variación (U+FE0E,
+ *   U+FE0F) tampoco entran: son parte del emoji, no invisibles de más.
+ * - U+2060: el joiner de palabras, otro espacio de ancho cero.
+ * - U+2028 y U+2029: separadores de línea y de párrafo, también saltos.
+ * - U+202A–U+202E y U+2066–U+2069: controles de dirección. El U+202E es el override
+ *   bidireccional: no se ve, reordena lo que se lee y sirve para que una página de
+ *   cliente diga lo contrario de lo que pone.
+ * - U+FEFF: BOM. Fuera del principio de un archivo solo estorba.
+ *
+ * Lo que NO entra: acentos, la eñe, los emoji y el guion largo. El criterio no es
+ * «ASCII pelado», es «carácter que no se lee».
+ */
+export const CARACTERES_NO_PUBLICABLES =
+  "\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u061c\\u200b\\u200c\\u200e\\u200f\\u2028\\u2029\\u202a-\\u202e\\u2060\\u2066-\\u2069\\ufeff";
+
+/**
+ * Un carácter que no se publica. Sin el flag `g` a propósito: una expresión con
+ * `g` guarda `lastIndex` entre llamadas y la segunda prueba de la misma cadena
+ * empieza donde acabó la primera.
+ */
+const NO_PUBLICABLE = new RegExp(`[${CARACTERES_NO_PUBLICABLES}]`);
+
+/** ¿Lleva el texto algún carácter de los que no se publican? */
+export function tieneNoPublicable(texto: string): boolean {
+  return NO_PUBLICABLE.test(texto);
+}
+
+/**
+ * El texto sin los caracteres que no se publican, para donde se limpia en vez de
+ * rechazar: el `alt` de una foto en el estudio y el de la publicada. La expresión se
+ * crea aquí, en cada llamada, porque con `g` arrastraría `lastIndex`.
+ */
+export function limpiarNoPublicables(texto: string): string {
+  return texto.replace(new RegExp(`[${CARACTERES_NO_PUBLICABLES}]`, "g"), "");
+}
 
 /** Caracteres como los cuenta un lector, no bytes. */
 function largo(texto: string): number {
@@ -232,8 +280,13 @@ export function textoNoPublicable(crudo: Record<string, unknown>): TextoNoPublic
   if (recorrido.exceso !== null) return recorrido.exceso;
 
   for (const [ruta, texto] of recorrido.textos) {
-    if (CONTROLES.test(texto)) {
-      return { ruta, motivo: "lleva un carácter de control" };
+    if (NO_PUBLICABLE.test(texto)) {
+      // El motivo nombra las tres familias del criterio: un U+202E no es «control»
+      // para quien lee el 400, y decir solo «control» lo dejaría sin explicación.
+      return {
+        ruta,
+        motivo: "lleva un carácter de control, de dirección, un separador de línea o un relleno invisible",
+      };
     }
     const tope = topeDe(ruta);
     if (tope === null) {

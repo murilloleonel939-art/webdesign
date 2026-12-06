@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 
 import {
   ASIGNACIONES,
-  TOLERANCIA_LONGITUD,
+  SUELO_RELATIVO,
+  UMBRAL_SUELO,
   construirPeticionTraduccion,
   crearPlan,
   crearPropuestas,
@@ -18,7 +19,6 @@ import {
   validarTextosEn,
 } from "../src/motor/index.ts";
 import type { Carta, EntradaNegocio, Plan, TextosEs, TransporteDirector } from "../src/motor/index.ts";
-import { UMBRAL_PROPORCION } from "../src/motor/traduccion.ts";
 
 const CAFETERIA = "una cafetería en Barranquilla";
 const LANDING = "quiero una landing page para vender páginas web";
@@ -137,7 +137,29 @@ function inglesDe(textos: TextosEs): Ingles {
   return traducido;
 }
 
+/** El mismo texto en todos los huecos: lo que devuelve un modelo que no traduce. */
+function repetir(valor: unknown, texto: string): unknown {
+  if (typeof valor === "string") return texto;
+  if (Array.isArray(valor)) return valor.map((suyo) => repetir(suyo, texto));
+  if (valor !== null && typeof valor === "object") {
+    return Object.fromEntries(
+      Object.entries(valor).map(([clave, suyo]) => [clave, repetir(suyo, texto)]),
+    );
+  }
+  return valor;
+}
+
 type Peticion = { sistema: string; usuario: string; maxSalida: number };
+
+/** El español de una petición, que viaja literal dentro de ella. */
+function textosDeLaPeticion(peticion: Peticion): TextosEs {
+  return JSON.parse(
+    peticion.usuario.slice(
+      peticion.usuario.indexOf("TEXTO EN ESPAÑOL") + "TEXTO EN ESPAÑOL".length,
+      peticion.usuario.indexOf("CONTRATO DE SALIDA"),
+    ),
+  ) as TextosEs;
+}
 
 /**
  * Transporte de mentira: el Director contesta vacío (la página se queda la del
@@ -153,13 +175,30 @@ function transporteDe(
       traducciones.push(peticion.usuario);
       // El español viaja literal dentro de la petición: se recupera de ahí para
       // que la prueba traduzca el texto real del plan y no uno inventado.
-      const original = JSON.parse(
-        peticion.usuario.slice(
-          peticion.usuario.indexOf("TEXTO EN ESPAÑOL") + "TEXTO EN ESPAÑOL".length,
-          peticion.usuario.indexOf("CONTRATO DE SALIDA"),
-        ),
-      ) as TextosEs;
-      return Promise.resolve(traduccion(original));
+      return Promise.resolve(traduccion(textosDeLaPeticion(peticion)));
+    },
+  };
+  return { transporte, traducciones };
+}
+
+/**
+ * Un transporte que contesta distinto en cada intento de traducción, en orden: el
+ * último se repite si se le piden más vueltas que respuestas tiene. Es lo que hace
+ * falta para probar el reintento —el primer intento roto y el segundo bueno— sin
+ * tocar la red.
+ */
+function transportePorIntentos(
+  respuestas: ((textos: TextosEs) => string)[],
+): { transporte: TransporteDirector; traducciones: string[] } {
+  const traducciones: string[] = [];
+  let intento = 0;
+  const transporte: TransporteDirector = {
+    completo: (peticion: Peticion) => {
+      if (!peticion.usuario.includes(MARCA)) return Promise.resolve("");
+      traducciones.push(peticion.usuario);
+      const responder = respuestas[Math.min(intento, respuestas.length - 1)] ?? (() => "");
+      intento += 1;
+      return Promise.resolve(responder(textosDeLaPeticion(peticion)));
     },
   };
   return { transporte, traducciones };
@@ -267,8 +306,12 @@ test("la petición pide traducir, no reescribir, y manda el español tal cual", 
     peticion.includes("Conserva la longitud aproximada"),
     "no se le pide respetar la longitud",
   );
-  const porcentaje = `un ${Math.round(TOLERANCIA_LONGITUD * 100)} %`;
-  assert.ok(peticion.includes(porcentaje), `la tolerancia no dice cuánto es (${porcentaje})`);
+  const suelo = `por debajo del ${Math.round(SUELO_RELATIVO * 100)} % de su original`;
+  assert.ok(peticion.includes(suelo), `la petición no dice el suelo (${suelo})`);
+  assert.ok(
+    peticion.includes(`más de ${UMBRAL_SUELO} caracteres`),
+    "la petición no dice a partir de qué largo se mide el suelo",
+  );
   assert.ok(peticion.includes(textos.titular), "la petición no lleva el titular en español");
   // El autor del testimonio no viaja: es un nombre propio y no se le pide al traductor.
   assert.equal(/autor/i.test(peticion), false, "la petición le pide al traductor el autor del testimonio");
@@ -328,10 +371,12 @@ test("una traducción incompleta no se guarda: la página queda solo en español
 test("una traducción que se pasa de largo o llega vacía tampoco se guarda", async () => {
   const casos: { nombre: string; romper: (ingles: Ingles) => void; motivo: RegExp }[] = [
     {
-      nombre: "un titular un 40 % más largo",
+      // Cuatro veces el titular del fixture: 203 caracteres sobre 50, por encima del
+      // techo (el doble, 100, o el original más 120, 170; manda el mayor, 170).
+      nombre: "un titular que cuadruplica su largo",
       romper: (ingles) => {
         const largo = String(ingles.titular);
-        ingles.titular = `${largo} y además una coletilla que nadie escribió`;
+        ingles.titular = `${largo} ${largo} ${largo} ${largo}`;
       },
       motivo: /titular/,
     },
@@ -363,8 +408,12 @@ test("una traducción que se pasa de largo o llega vacía tampoco se guarda", as
       assert.deepEqual(traducido, planEnEspanol(cafeteria()), `${caso.nombre}: cambió el español`);
     });
     const suyos = deTraduccion(avisos);
-    assert.equal(suyos.length, 1, `${caso.nombre}: no se apuntó el motivo`);
-    assert.match(suyos[0] ?? "", caso.motivo, `${caso.nombre}: el motivo no dice qué rompió`);
+    // Un intento fallido con texto detrás se reintenta: dos avisos, uno por vuelta.
+    assert.equal(suyos.length, 2, `${caso.nombre}: no se apuntó el motivo de cada intento`);
+    for (const [indice, aviso] of suyos.entries()) {
+      assert.match(aviso, new RegExp(`intento ${indice + 1}`), `${caso.nombre}: el aviso no numera`);
+      assert.match(aviso, caso.motivo, `${caso.nombre}: el motivo no dice qué rompió`);
+    }
   }
 });
 
@@ -383,7 +432,224 @@ test("si el transporte revienta, la página sale igual y en español", async () 
   assert.equal(deTraduccion(avisos).length, 1, "el fallo de la traducción no se apuntó");
 });
 
-test("el inglés se valida por longitud con un 30 % de margen, ni más ni menos", () => {
+/** Una entradilla en inglés por debajo del mínimo de su ruta, del largo exacto que se pida. */
+function entradillaCorta(): string {
+  const tope = topeDe("copy.entradilla");
+  assert.notEqual(tope, null, "la entradilla no tiene tope declarado");
+  const corta = "We open early.";
+  assert.ok(
+    [...corta].length < (tope?.min ?? 0),
+    `la prueba necesita una entradilla por debajo del mínimo (${tope?.min ?? 0})`,
+  );
+  return corta;
+}
+
+test("una entradilla corta se reintenta con el motivo y el plan acaba con inglés", async () => {
+  const corta = entradillaCorta();
+  const { transporte, traducciones } = transportePorIntentos([
+    (textos) => JSON.stringify({ ...inglesDe(textos), entradilla: corta }),
+    (textos) => JSON.stringify(inglesDe(textos)),
+  ]);
+
+  let plan: Plan | undefined;
+  const avisos = await conAvisos(async () => {
+    plan = await crearPlan(cafeteria(), { transporte });
+  });
+
+  assert.notEqual(plan?.en, undefined, "el segundo intento bueno no se guardó");
+  assert.equal(traducciones.length, 2, "un fallo de validación no se reintentó una sola vez");
+  const [primera, segunda] = traducciones;
+  assert.equal(
+    primera?.includes("la vez anterior falló"),
+    false,
+    "el primer intento ya lleva una corrección que no existe",
+  );
+  // El motivo del primer intento viaja en la petición del segundo, con el campo.
+  assert.ok(segunda?.includes("la vez anterior falló en"), "la segunda petición no dice qué falló");
+  assert.ok(segunda?.includes("entradilla"), "el motivo del segundo intento no nombra el campo");
+  // La corrección se añade al contrato, no lo sustituye: el español sigue viajando.
+  assert.ok(segunda?.includes("TEXTO EN ESPAÑOL"), "la segunda petición perdió el español");
+  assert.ok(segunda?.includes("CONTRATO DE SALIDA"), "la segunda petición perdió el contrato");
+  assert.equal(segunda?.includes(corta), false, "la petición volcó el texto del modelo anterior");
+
+  const suyos = deTraduccion(avisos);
+  assert.equal(suyos.length, 1, "un solo intento fallido deja un solo aviso");
+  assert.match(suyos[0] ?? "", /intento 1/, "el aviso no numera el intento");
+  assert.match(suyos[0] ?? "", /entradilla/, "el aviso no dice qué campo falló");
+});
+
+test("dos intentos malos se quedan sin inglés, con dos avisos y sin excepción", async () => {
+  const corta = entradillaCorta();
+  const { transporte, traducciones } = transportePorIntentos([
+    (textos) => JSON.stringify({ ...inglesDe(textos), entradilla: corta }),
+  ]);
+
+  let plan: Plan | undefined;
+  const avisos = await conAvisos(async () => {
+    plan = await crearPlan(cafeteria(), { transporte });
+  });
+
+  assert.equal(plan?.en, undefined, "un inglés inválido se guardó igual");
+  assert.equal(plan?.idioma, "es", "el español dejó de ser el original");
+  assert.deepEqual(plan, planEnEspanol(cafeteria()), "la página en español cambió");
+  assert.equal(traducciones.length, 2, "no se hicieron exactamente dos intentos");
+
+  const suyos = deTraduccion(avisos);
+  assert.equal(suyos.length, 2, "no hay un aviso por intento fallido");
+  for (const [indice, aviso] of suyos.entries()) {
+    assert.match(aviso, new RegExp(`intento ${indice + 1}`), "el aviso no numera su intento");
+    assert.match(aviso, /entradilla/, "el aviso no dice qué campo falló");
+  }
+});
+
+test("un texto con caracteres de control entra limpio y no muere al publicar", async () => {
+  const base = textosTraducibles(planEnEspanol(cafeteria()));
+  /** El primer espacio del texto, vuelto un control: mismo largo, texto inválido. */
+  const conControl = (texto: string): string => texto.replace(" ", "\u0007");
+  const titularSucio = { titular: conControl(base.titular) };
+  assert.equal(
+    [...titularSucio.titular].length,
+    [...base.titular].length,
+    "la prueba necesita el mismo largo con y sin el control",
+  );
+  assert.notEqual(
+    textoNoPublicable({ copy: titularSucio })?.ruta,
+    undefined,
+    "la prueba necesita un texto que la publicación rechace tal cual llega",
+  );
+
+  const { transporte, traducciones } = transportePorIntentos([
+    (textos) => {
+      const ingles = inglesDe(textos);
+      const parrafos = ingles.parrafos as string[];
+      return JSON.stringify({
+        ...ingles,
+        titular: conControl(String(ingles.titular)),
+        entradilla: conControl(String(ingles.entradilla)),
+        parrafos: [conControl(parrafos[0] ?? ""), ...parrafos.slice(1)],
+      });
+    },
+  ]);
+
+  let plan: Plan | undefined;
+  const avisos = await conAvisos(async () => {
+    plan = await crearPlan(cafeteria(), { transporte });
+  });
+
+  assert.equal(traducciones.length, 1, "un control se limpia: no cuesta un reintento");
+  assert.deepEqual(deTraduccion(avisos), [], "un control limpio no deja aviso");
+  const en = plan?.en;
+  assert.notEqual(en, undefined, "el control tumbó el inglés de la página");
+  const esperado = inglesDe(base);
+  assert.equal(en?.titular, esperado.titular, "el titular limpio no es el que se tradujo");
+  assert.equal(en?.entradilla, esperado.entradilla, "la entradilla limpia no es la que se tradujo");
+  assert.equal(
+    en?.parrafos[0],
+    (esperado.parrafos as string[])[0],
+    "el párrafo limpio no es el que se tradujo",
+  );
+
+  // Y la página inglesa sale publicable: es lo que antes no pasaba.
+  const inglesPlan = plan === undefined ? undefined : planEnIdioma(plan, "en");
+  assert.notEqual(inglesPlan, undefined, "no se pudo poner la página en inglés");
+  assert.equal(
+    textoNoPublicable(JSON.parse(JSON.stringify(inglesPlan))),
+    null,
+    "la página inglesa con los controles limpios no se puede publicar",
+  );
+});
+
+/**
+ * Todos los code points del criterio, uno a uno y sacados de sus rangos: C0, DEL y
+ * C1, los separadores de línea y de párrafo, los controles de dirección y el BOM.
+ * La misma tabla que recorre `publicable.test.ts`, aquí del lado del traductor.
+ */
+function invisibles(): number[] {
+  const rangos: [number, number][] = [
+    [0x0000, 0x001f], // C0, el salto de línea incluido
+    [0x007f, 0x009f], // DEL y los C1, con el U+0085 dentro
+    [0x2028, 0x2029], // separador de línea y de párrafo
+    [0x202a, 0x202e], // embedding, override y pop de dirección
+    [0x2066, 0x2069], // aislamientos de dirección
+    [0xfeff, 0xfeff], // BOM
+  ];
+  return rangos.flatMap(([desde, hasta]) =>
+    Array.from({ length: hasta - desde + 1 }, (_, salto) => desde + salto),
+  );
+}
+
+test("los invisibles C1, separadores, dirección y BOM salen limpios y el inglés se conserva", async () => {
+  const base = textosTraducibles(planEnEspanol(cafeteria()));
+  const esperado = inglesDe(base);
+  const titularLimpio = String(esperado.titular);
+  assert.ok(titularLimpio.includes(" "), "la prueba necesita un espacio interior que ocupar");
+  /** El titular, con el invisible en el sitio del primer espacio: mismo largo. */
+  const conInvisible = (cp: number): string => titularLimpio.replace(" ", String.fromCodePoint(cp));
+
+  for (const cp of invisibles()) {
+    const codigo = `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`;
+    const { transporte, traducciones } = transportePorIntentos([
+      (textos) => JSON.stringify({ ...inglesDe(textos), titular: conInvisible(cp) }),
+    ]);
+
+    let plan: Plan | undefined;
+    const avisos = await conAvisos(async () => {
+      plan = await crearPlan(cafeteria(), { transporte });
+    });
+
+    assert.equal(traducciones.length, 1, `${codigo} costó un reintento en vez de limpiarse`);
+    assert.deepEqual(deTraduccion(avisos), [], `${codigo} dejó un aviso`);
+    const en = plan?.en;
+    assert.notEqual(en, undefined, `${codigo} tumbó el inglés de la página entera`);
+    assert.equal(en?.titular, titularLimpio, `${codigo} no se limpió del titular`);
+    assert.equal(en?.entradilla, esperado.entradilla, `${codigo} cambió la entradilla`);
+
+    // Y la página inglesa sale publicable: es lo que antes no pasaba.
+    const inglesPlan = plan === undefined ? undefined : planEnIdioma(plan, "en");
+    assert.notEqual(inglesPlan, undefined, `${codigo}: no se pudo poner la página en inglés`);
+    assert.equal(
+      textoNoPublicable(JSON.parse(JSON.stringify(inglesPlan))),
+      null,
+      `${codigo} deja la página inglesa sin poder publicarse`,
+    );
+  }
+});
+
+test("un acento, una eñe, un emoji y un guion largo cruzan la traducción sin tocarse", async () => {
+  const base = textosTraducibles(planEnEspanol(cafeteria()));
+  const titularLimpio = String(inglesDe(base).titular);
+  // Las marcas sustituyen un carácter por otro, uno a uno: el largo no cambia y lo
+  // único que se mueve es lo que se lee.
+  const marcas = [..."áéíóúñÑü🙂—"];
+  const marcado = [...titularLimpio];
+  for (const [indice, marca] of marcas.entries()) marcado[indice] = marca;
+  const conMarcas = marcado.join("");
+  assert.equal(
+    [...conMarcas].length,
+    [...titularLimpio].length,
+    "la prueba necesita el mismo largo con y sin las marcas",
+  );
+
+  const { transporte, traducciones } = transportePorIntentos([
+    (textos) => JSON.stringify({ ...inglesDe(textos), titular: conMarcas }),
+  ]);
+  let plan: Plan | undefined;
+  const avisos = await conAvisos(async () => {
+    plan = await crearPlan(cafeteria(), { transporte });
+  });
+
+  assert.equal(traducciones.length, 1, "las marcas costaron un reintento");
+  assert.deepEqual(deTraduccion(avisos), [], "las marcas dejaron un aviso");
+  assert.equal(plan?.en?.titular, conMarcas, "un acento, una eñe, un emoji o el guion largo no llegaron intactos");
+  const inglesPlan = plan === undefined ? undefined : planEnIdioma(plan, "en");
+  assert.equal(
+    textoNoPublicable(JSON.parse(JSON.stringify(inglesPlan))),
+    null,
+    "la página inglesa con acentos, eñe, emoji y guion largo no se publica",
+  );
+});
+
+test("el inglés se valida por techo —el doble o el original más 120— y por suelo", () => {
   const original: TextosEs = {
     titular: "Café tostado", // 12 caracteres
     entradilla: "Abrimos temprano y molemos al pedir", // 37
@@ -414,23 +680,156 @@ test("el inglés se valida por longitud con un 30 % de margen, ni más ni menos"
   assert.equal(justa.motivo, null, `una traducción correcta se rechazó: ${justa.motivo}`);
   assert.notEqual(justa.textos, null);
 
-  // La proporción solo mide desde `UMBRAL_PROPORCION`, así que el borde se mide
-  // sobre cuarenta caracteres: doce de más son exactamente un 30 % y entran;
-  // trece son un 32,5 % y no. Doce de menos entran; trece, tampoco.
-  const largo = "x".repeat(UMBRAL_PROPORCION + 10); // 40
-  const originalLargo: TextosEs = { ...original, titular: largo };
-  const medir = (cuantos: number) =>
-    validarTextosEn(JSON.stringify({ ...base, titular: "y".repeat(cuantos) }), originalLargo);
+  // El techo es el mayor de dos: el doble del original o el original más el margen.
+  // Sobre cuarenta caracteres manda el margen (40 + 120 = 160); sobre doscientos,
+  // el doble (400). El suelo del 30 % ya no existe: lo que no cabe en el tope de
+  // `publicable.ts` lo recorta `recortarAlTope`, y acortar no es un defecto.
+  const originalLargo: TextosEs = { ...original, titular: frasesDeLargo(40, "x") };
+  const medir = (cuantos: number, orig: TextosEs = originalLargo) =>
+    validarTextosEn(
+      JSON.stringify({ ...base, titular: exactoDe(cuantos, "The bar opens early. ") }),
+      orig,
+    );
 
-  assert.equal(medir(52).motivo, null, "un 30 % justo de diferencia se rechazó");
+  assert.equal(medir(53).motivo, null, "un 32,5 % más ya no es basura: lo recorta el tope");
+  assert.equal(medir(160).motivo, null, "el techo exacto (40 + 120) se rechazó");
+  // Un español de 40 que el inglés resuelve en 28 es legítimo: la proporción ya no
+  // puede tumbar la página, y por debajo de `UMBRAL_SUELO` no hay suelo.
   assert.equal(medir(28).motivo, null, "un 30 % justo de menos se rechazó");
+  // El único juez corto que queda es la banda de la ruta: un titular de diez
+  // caracteres no se publica (el mínimo de `copy.titular` es mayor) y por eso se
+  // rechaza con su motivo, no por proporción. Una ruta sin mínimo —el título de una
+  // sección— sí admite el mismo encogimiento: la proporción no es el juez.
+  const corto = medir(10);
+  assert.equal(corto.textos, null, "un titular de 10 sobre 40 se coló sin banda que lo mida");
+  assert.match(corto.motivo ?? "", /titular/, "el motivo no dice qué campo se quedó corto");
+  assert.match(
+    corto.motivo ?? "",
+    new RegExp(`entre ${topeDe("copy.titular")?.min ?? 0} y `),
+    "el motivo no cita la banda de la ruta",
+  );
+  const seccionCorta = validarTextosEn(
+    JSON.stringify({ ...base, horarioTitulo: "Hours" }),
+    { ...original, horarioTitulo: frasesDeLargo(40, "x") },
+  );
+  assert.equal(seccionCorta.motivo, null, "una ruta sin mínimo midió la proporción de un texto corto");
 
-  const pasada = medir(53);
-  assert.equal(pasada.textos, null, "un 32,5 % de diferencia se coló como traducción");
+  const pasada = medir(161);
+  assert.equal(pasada.textos, null, "161 caracteres sobre 40 se coló como traducción");
   assert.match(pasada.motivo ?? "", /titular/, "el motivo no dice qué campo se pasó");
 
-  const corta = medir(27);
-  assert.equal(corta.textos, null, "media frase también es desviarse de la longitud");
+  const originalDoble: TextosEs = { ...original, titular: frasesDeLargo(200, "x") };
+  assert.equal(medir(400, originalDoble).motivo, null, "el doble exacto (200 → 400) se rechazó");
+  const doblada = medir(401, originalDoble);
+  assert.equal(doblada.textos, null, "401 caracteres sobre 200 se colaron como traducción");
+  assert.match(doblada.motivo ?? "", /titular/, "el motivo no dice qué campo se dobló");
+
+  // El suelo nuevo: solo sobre un original de más de `UMBRAL_SUELO` caracteres y al
+  // `SUELO_RELATIVO`. Un párrafo convertido en una palabra no es una traducción.
+  const conParrafo = (baseEs: number): TextosEs => ({
+    ...original,
+    // Sin espacio colgando: el original se mide ya recortado, y uno de 121 con un
+    // espacio al final mide 120 y no llega al umbral.
+    parrafos: [exactoDe(baseEs, "Cada paso se explica entero. ")],
+  });
+  assert.equal([...(conParrafo(UMBRAL_SUELO + 1).parrafos[0] ?? "")].length, UMBRAL_SUELO + 1);
+  const medirParrafo = (cuantos: number, baseEs: number) =>
+    validarTextosEn(
+      JSON.stringify({ ...base, parrafos: [exactoDe(cuantos, "Every step is explained. ")] }),
+      conParrafo(baseEs),
+    );
+  const sueloDe200 = Math.ceil(200 * SUELO_RELATIVO);
+  assert.equal(sueloDe200, 80, "la prueba necesita un suelo de 80 sobre 200");
+  assert.equal(medirParrafo(sueloDe200, 200).motivo, null, "el 40 % exacto de 200 se rechazó");
+  assert.equal(medirParrafo(200, 200).motivo, null, "un párrafo de 200 → 200 se rechazó");
+
+  const seco = medirParrafo(sueloDe200 - 1, 200);
+  assert.equal(seco.textos, null, "79 caracteres sobre 200 (menos del 40 %) se colaron");
+  assert.match(seco.motivo ?? "", /parrafos\.0/, "el motivo no dice qué párrafo se quedó seco");
+
+  // El umbral es el largo del original: en 120 no se mide y en 121 sí.
+  assert.equal(medirParrafo(20, UMBRAL_SUELO).motivo, null, "en el umbral justo ya se medía el suelo");
+  const casi = medirParrafo(20, UMBRAL_SUELO + 1);
+  assert.equal(casi.textos, null, "un párrafo de 121 devuelto en 20 se coló");
+  assert.match(casi.motivo ?? "", /parrafos\.0/, "el motivo no dice qué párrafo se quedó seco");
+});
+
+test("los cinco casos medidos en producción entran y llegan al inglés tal cual", () => {
+  const base = textosTraducibles(planEnEspanol(conCarta()));
+  // Los largos reales del log, más el español de 60 que el inglés resuelve en 35:
+  // entran porque la longitud ya no tumba la página. Ninguno se pasa del tope de su
+  // campo, así que no hay recorte.
+  const es48 = "Si vienes en grupo, avísanos antes por WhatsApp."; // 48, horarioNota
+  const en64 = exactoDe(64, "Coming as a group? Tell us first. ");
+  const es38 = exactoDe(38, "Por WhatsApp respondemos rápido. ");
+  const en52 = exactoDe(52, "We answer fast on WhatsApp, always. ");
+  const es10 = "Escríbenos"; // 10, llamadaPrimaria
+  const en19 = "Text us on WhatsApp"; // 19
+  const es60 = exactoDe(60, "Cada visita empieza con una pregunta y acaba en café. "); // 60
+  const en35 = exactoDe(35, "Every visit starts with coffee. "); // 35, horarioTitulo
+  const es200 = exactoDe(200, "Cada paso se explica entero y sin prisa. ");
+  const en260 = exactoDe(260, "Every step is explained in full and in plain words. ");
+  assert.equal([...es60].length, 60, "la prueba necesita 60 caracteres de español");
+  assert.equal([...en35].length, 35, "la prueba necesita 35 caracteres de inglés");
+  assert.equal([...es200].length, 200, "la prueba necesita 200 caracteres de español");
+  assert.equal([...en64].length, 64, "la prueba necesita 64 caracteres de inglés");
+  assert.equal([...en52].length, 52, "la prueba necesita 52 caracteres de inglés");
+  assert.equal([...en19].length, 19, "la prueba necesita 19 caracteres de inglés");
+  assert.equal([...en260].length, 260, "la prueba necesita 260 caracteres de inglés");
+
+  const original: TextosEs = {
+    ...base,
+    llamadaPrimaria: es10,
+    parrafos: [es200],
+    horarioNota: es48,
+    horarioTitulo: es60,
+    cierre: { ...base.cierre, texto: es38 },
+  };
+  const plantilla = inglesDe(original);
+  const ingles: Ingles = {
+    ...plantilla,
+    llamadaPrimaria: en19,
+    parrafos: [en260],
+    horarioNota: en64,
+    horarioTitulo: en35,
+    cierre: { ...(plantilla.cierre as Record<string, unknown>), texto: en52 },
+  };
+
+  const resultado = validarTextosEn(JSON.stringify(ingles), original);
+  assert.equal(resultado.motivo, null, `un caso de producción se rechazó: ${resultado.motivo}`);
+  assert.equal(resultado.textos?.llamadaPrimaria, en19, "la llamada de 10 → 19 no llegó tal cual");
+  assert.equal(resultado.textos?.horarioNota, en64, "la nota de 48 → 64 no llegó tal cual");
+  assert.equal(resultado.textos?.horarioTitulo, en35, "el título de 60 → 35 no llegó tal cual");
+  assert.equal(resultado.textos?.cierre.texto, en52, "el cierre de 38 → 52 no llegó tal cual");
+  assert.equal(resultado.textos?.parrafos[0], en260, "el párrafo de 200 → 260 no llegó tal cual");
+});
+
+test("sigue fuera lo que no es una traducción: el botón corto y el párrafo repetido", () => {
+  const base = textosTraducibles(planEnEspanol(conCarta()));
+
+  // Diez letras donde el inglés pone cuatrocientas: el techo se mide también sobre
+  // un botón, porque publicarlo dejaría la página en un inglés de mentira.
+  const corto: TextosEs = { ...base, llamadaSecundaria: "Escríbenos" };
+  const cuatrocientas = frasesDeLargo(400, "y ");
+  assert.equal([...cuatrocientas].length, 400, "la prueba necesita 400 caracteres");
+  const boton: Ingles = { ...inglesDe(corto), llamadaSecundaria: cuatrocientas };
+  const porLargo = validarTextosEn(JSON.stringify(boton), corto);
+  assert.equal(porLargo.textos, null, "un botón de diez letras con 400 se coló");
+  assert.match(porLargo.motivo ?? "", /llamadaSecundaria/, "el motivo no señala el botón");
+
+  // El modelo que en vez de traducir repite un párrafo entero en todos los huecos:
+  // ese texto no cabe en el techo de un botón, así que la traducción entera se cae.
+  const parrafo = base.parrafos[1] ?? "";
+  assert.ok(parrafo.length > 20, "la prueba necesita un párrafo largo en el fixture");
+  const repetido = validarTextosEn(JSON.stringify(repetir(inglesDe(base), parrafo)), base);
+  assert.equal(repetido.textos, null, "el mismo párrafo en todos los campos se coló como inglés");
+  assert.match(repetido.motivo ?? "", /llamadaPrimaria/, "el motivo no dice qué campo se pasó");
+
+  // El límite nuevo, dicho en voz alta: un texto repetido que **sí** cabe en el
+  // techo de cada campo ya no tumba la página. La longitud dejó de ser el juez de si
+  // la traducción es buena; solo sigue fuera por largo lo imposible.
+  const cabe = validarTextosEn(JSON.stringify(repetir(inglesDe(base), base.entradilla)), base);
+  assert.notEqual(cabe.textos, null, "un texto repetido que cabe en los topes tumbó la página");
 });
 
 /** Un `TextosEs` con un solo campo de texto cambiado, sin perder el tipo. */
@@ -458,7 +857,7 @@ test("un original corto se mide por su tope y no por proporción", () => {
 
   for (const caso of casos) {
     const cuantos = [...caso.es].length;
-    assert.ok(cuantos < UMBRAL_PROPORCION, `${caso.es} no está bajo el umbral (${cuantos})`);
+    assert.ok(cuantos < UMBRAL_SUELO, `${caso.es} no está bajo el umbral (${cuantos})`);
     const original = conCampo(textos, caso.campo, caso.es);
     const ingles: Ingles = inglesDe(original);
     ingles[caso.campo] = caso.en;
@@ -513,6 +912,15 @@ function frasesDeLargo(cuantos: number, frase: string): string {
   let salida = "";
   while (salida.length < cuantos) salida += frase;
   return salida.slice(0, cuantos);
+}
+
+/**
+ * El mismo largo exacto, pero sin espacio colgando al final: la traducción se mide
+ * ya recortada, así que un texto que acaba en espacio mide uno menos.
+ */
+function exactoDe(cuantos: number, frase: string): string {
+  const bruto = frasesDeLargo(cuantos, frase);
+  return bruto.endsWith(" ") ? `${bruto.slice(0, -1)}.` : bruto;
 }
 
 /** El máximo de una ruta según la tabla de `publicable.ts`, sin copiar la cifra. */
@@ -596,15 +1004,88 @@ test("sin final de frase el recorte cae en el último espacio, nunca a mitad de 
   assert.equal(salida, salida.trim(), "el recorte dejó un espacio colgando");
 });
 
-test("un texto sin espacio ni puntuación que se pasa del tope se rechaza como antes", () => {
+test("un texto sin espacio ni punto que se pasa del tope se recorta y no se rechaza", () => {
   const base = conCampo(textosTraducibles(planEnEspanol(conCarta())), "llamadaPrimaria", "Ver la carta");
   const tope = maximoDe("copy.llamadaPrimaria");
   const ingles: Ingles = { ...inglesDe(base), llamadaPrimaria: "W".repeat(tope + 1) };
 
   const resultado = validarTextosEn(JSON.stringify(ingles), base);
-  assert.equal(resultado.textos, null, "un texto sin dónde cortar se coló como traducción");
-  assert.match(resultado.motivo ?? "", /llamadaPrimaria/, "el motivo no dice qué campo se pasó");
-  assert.match(resultado.motivo ?? "", /cortar/, "el motivo no dice que no había dónde cortar");
+  assert.equal(resultado.motivo, null, `un texto sin dónde cortar tumbó el inglés: ${resultado.motivo}`);
+  const salida = resultado.textos?.llamadaPrimaria ?? "";
+  assert.equal([...salida].length, tope, `el recorte dejó ${[...salida].length} caracteres y el tope es ${tope}`);
+  assert.equal(salida, "W".repeat(tope), "el recorte a lo bruto no es el principio del texto");
+  // Y lo recortado se publica: es feo, pero cabe en `publicable.ts` y no pierde el inglés.
+  assert.equal(
+    textoNoPublicable({ copy: { llamadaPrimaria: salida } }),
+    null,
+    "el texto recortado a lo bruto no se puede publicar",
+  );
+});
+
+/**
+ * El titular traducido que se pasa del tope y cuya última frase acaba antes del
+ * mínimo de su ruta. El recorte por frase lo dejaría fuera de la banda por abajo —y
+ * `textoNoPublicable` tiraría el inglés entero al publicar—, así que se corta en el
+ * carácter del máximo. Medido en producción: titular recortado a 23 con mínimo 24.
+ */
+function titularQueSePasaDeLargo(): { original: TextosEs; ingles: string; tope: ReturnType<typeof topeDe> } {
+  const original = textosTraducibles(planEnEspanol(conCarta()));
+  // «Now open.» acaba en el carácter nueve: por debajo del mínimo de `copy.titular`.
+  const ingles = `Now open. ${"Everything comes out of the oven before the sun is up early"}`;
+  const tope = topeDe("copy.titular");
+  assert.notEqual(tope, null, "el titular no tiene tope declarado");
+  assert.ok([...ingles].length > (tope?.max ?? 0), "la prueba necesita un titular que se pase del máximo");
+  const punto = ingles.lastIndexOf(".", (tope?.max ?? 1) - 1) + 1;
+  assert.ok(punto < (tope?.min ?? 0), "la prueba necesita que el último final de frase caiga bajo el mínimo");
+  return { original, ingles, tope };
+}
+
+test("un titular que se pasa del máximo y corta antes del mínimo queda en la banda y el inglés se conserva", () => {
+  const { original, ingles, tope } = titularQueSePasaDeLargo();
+  const minimo = tope?.min ?? 0;
+  const maximo = tope?.max ?? 0;
+  const todo: Ingles = { ...inglesDe(original), titular: ingles };
+
+  const resultado = validarTextosEn(JSON.stringify(todo), original);
+  assert.equal(resultado.motivo, null, `el titular mal recortado tumbó la traducción: ${resultado.motivo}`);
+  const salida = resultado.textos?.titular ?? "";
+  const cuantos = [...salida].length;
+  assert.ok(cuantos >= minimo, `el recorte dejó ${cuantos} caracteres y el mínimo es ${minimo}`);
+  assert.ok(cuantos <= maximo, `el recorte dejó ${cuantos} caracteres y el máximo es ${maximo}`);
+  assert.ok(ingles.startsWith(salida), "el recorte no es el principio del titular");
+
+  // Y el inglés se conserva: la página sale en inglés, no solo en español.
+  const textosEn = resultado.textos;
+  assert.notEqual(textosEn, null, "la traducción no trajo sus textos");
+  if (textosEn === null) return;
+  const plan: Plan = { ...planEnEspanol(conCarta()), en: textosEn };
+  const publicado = planEnIdioma(plan, "en");
+  assert.equal(publicado.copy.titular, salida, "el plan publicado no lleva el titular recortado");
+  assert.equal(
+    textoNoPublicable(JSON.parse(JSON.stringify(publicado))),
+    null,
+    "la página inglesa con el titular recortado no se puede publicar",
+  );
+});
+
+test("un recorte que ya caía dentro de la banda no cambia ni un carácter", () => {
+  const original = textosTraducibles(planEnEspanol(conCarta()));
+  const tope = topeDe("copy.titular");
+  assert.notEqual(tope, null, "el titular no tiene tope declarado");
+  const maximo = tope?.max ?? 0;
+  const minimo = tope?.min ?? 0;
+  // «Fresh bread every morning.» acaba en el carácter 26: dentro de la banda.
+  const ingles = `Fresh bread every morning. ${"The coffee is roasted here in the back room"}`;
+  assert.ok([...ingles].length > maximo, "la prueba necesita un titular que se pase del máximo");
+  // Lo que hacía el recorte de siempre: el último final de frase antes del tope.
+  const dentro = [...ingles].slice(0, maximo).join("");
+  const esperado = dentro.slice(0, dentro.lastIndexOf(".") + 1).trim();
+  assert.ok([...esperado].length >= minimo, "la prueba necesita un corte que ya caía en la banda");
+
+  const todo: Ingles = { ...inglesDe(original), titular: ingles };
+  const resultado = validarTextosEn(JSON.stringify(todo), original);
+  assert.equal(resultado.motivo, null, `el recorte en banda tumbó la traducción: ${resultado.motivo}`);
+  assert.equal(resultado.textos?.titular, esperado, "el recorte que ya cabía en la banda cambió");
 });
 
 test("el recorte mide con el tope de cada ruta, no con un número copiado", () => {
@@ -616,11 +1097,18 @@ test("el recorte mide con el tope de cada ruta, no con un número copiado", () =
       familias: [
         {
           nombre: "Del horno",
-          platos: [{ nombre: "Pan campesino", descripcion: "Masa madre, 900 g" }],
+          // El español también es largo: una descripción de diecisiete caracteres
+          // que vuelve con doscientas cincuenta no es una traducción, es otra cosa.
+          platos: [
+            {
+              nombre: "Pan campesino",
+              descripcion: frasesDeLargo(130, "Masa madre de fermentación lenta, 900 gramos. "),
+            },
+          ],
         },
       ],
     },
-    fotos: [{ alt: "La barra de mármol" }],
+    fotos: [{ alt: frasesDeLargo(110, "La barra de mármol, los taburetes y el molino. ") }],
   };
   const parrafo = frasesDeLargo(270, "Every step is explained in full. ");
   const descripcion = frasesDeLargo(250, "Sourdough with a dark crust and a soft crumb. ");

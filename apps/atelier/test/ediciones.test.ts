@@ -486,3 +486,51 @@ test("las claves de la oferta sobreviven al saneado del almacén", () => {
   assert.equal(saneadas.parches["oferta.incluye.0"], "Una portada");
   assert.equal("oferta.otra" in saneadas.parches, false, "entró una clave que no existe");
 });
+
+// --- El alt del estudio mira el texto con el criterio de publicable.ts, no con su
+// --- propia lista ASCII: un RLM o un control de dirección llegan publicados y el
+// --- lector de pantalla lee la foto al revés.
+
+/** El nombre del code point como se lee en un mensaje: `U+202E`. */
+function codigo(cp: number): string {
+  return `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`;
+}
+
+test("editar el alt desde el estudio con un RLM dentro no lo deja pasar", () => {
+  const plan = planCompleto();
+  const invisibles = [0x00ad, 0x061c, 0x200b, 0x200e, 0x200f, 0x202e, 0x2060];
+  for (const cp of invisibles) {
+    const alt = `Barra del café${String.fromCodePoint(cp)} con taburetes`;
+    const saneadas = sanearEdiciones({
+      medios: { portada: { tipo: "imagen", src: "https://cdn.example/b.jpg", poster: "", alt } },
+    });
+    const guardado = saneadas.medios["portada"]?.alt ?? "";
+    assert.equal(
+      guardado.includes(String.fromCodePoint(cp)),
+      false,
+      `el alt saneado conserva el ${codigo(cp)}`,
+    );
+
+    // Y tampoco en la foto que se pinta, que es la que acaba en el `<img>`.
+    const enLaFoto = aplicarEdiciones(plan, editar({ medios: saneadas.medios })).fotos.find(
+      (foto) => foto.uso === "portada",
+    );
+    assert.equal(
+      (enLaFoto?.alt ?? "").includes(String.fromCodePoint(cp)),
+      false,
+      `la foto de portada conserva el ${codigo(cp)}`,
+    );
+  }
+});
+
+test("el alt del estudio sigue igual con acentos, eñe y un emoji con selector de variación", () => {
+  const alt = "Fachada del café — toldo verde ☕\uFE0F";
+  const saneadas = sanearEdiciones({
+    medios: { portada: { tipo: "imagen", src: "https://cdn.example/b.jpg", poster: "", alt } },
+  });
+  assert.equal(saneadas.medios["portada"]?.alt, alt, "el saneado tocó un alt legible");
+  const foto = aplicarEdiciones(planCompleto(), editar({ medios: saneadas.medios })).fotos.find(
+    (f) => f.uso === "portada",
+  );
+  assert.equal(foto?.alt, alt, "la foto publicada no lleva el alt tal cual");
+});

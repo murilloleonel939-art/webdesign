@@ -15,7 +15,12 @@ import {
 } from "../src/motor/index.ts";
 // Los topes del recorrido se leen del módulo que los declara: son suyos, y el test
 // los compara contra la página real en vez de copiarlos aquí a mano.
-import { TOPE_NODOS, TOPE_PROFUNDIDAD } from "../src/motor/publicable.ts";
+import {
+  TOPE_NODOS,
+  TOPE_PROFUNDIDAD,
+  limpiarNoPublicables,
+  tieneNoPublicable,
+} from "../src/motor/publicable.ts";
 import { entradaDemo } from "../src/demo.ts";
 
 function foto(extra: Record<string, unknown> = {}): Record<string, unknown> {
@@ -153,6 +158,133 @@ test("un carácter de control se rechaza en cualquier texto publicado, no solo e
       assert.equal(roto?.ruta, ruta, `${ruta} con ${JSON.stringify(control)} no se rechaza`);
       assert.match(roto?.motivo ?? "", /control/);
     }
+  }
+});
+
+/**
+ * Todos los code points del criterio, uno a uno y sacados de sus rangos, no de una
+ * muestra: C0, DEL y C1, el guion blando, el marcador árabe, los rellenos de ancho
+ * cero con el LRM y el RLM, los separadores de línea y de párrafo, los controles de
+ * dirección y el BOM. Si mañana se abre un rango, la prueba lo recorre entero.
+ */
+function invisibles(): number[] {
+  const rangos: [number, number][] = [
+    [0x0000, 0x001f], // C0, el salto de línea incluido
+    [0x007f, 0x009f], // DEL y los C1, con el U+0085 dentro
+    [0x00ad, 0x00ad], // guion blando
+    [0x061c, 0x061c], // marcador árabe de orden
+    [0x200b, 0x200c], // ancho cero y no-joiner (ZWJ U+200D queda fuera: emoji compuestos)
+    [0x200e, 0x200f], // LRM y RLM
+    [0x2028, 0x2029], // separador de línea y de párrafo
+    [0x202a, 0x202e], // embedding, override y pop de dirección
+    [0x2060, 0x2060], // joiner de palabras
+    [0x2066, 0x2069], // aislamientos de dirección
+    [0xfeff, 0xfeff], // BOM
+  ];
+  return rangos.flatMap(([desde, hasta]) =>
+    Array.from({ length: hasta - desde + 1 }, (_, salto) => desde + salto),
+  );
+}
+
+/** El code point en la forma en que se lee en un mensaje: `U+202E`. */
+function codigo(cp: number): string {
+  return `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`;
+}
+
+test("los invisibles que no son ASCII también se rechazan: C1, separadores, dirección y BOM", () => {
+  const plan = planPublicable();
+  const rutas = ["copy.titular", "copy.entradilla", "datos.nombre", "copy.localParrafos.0"];
+  /**
+   * Un texto de la banda de todas esas rutas (51 caracteres, entre 40 y 68), con el
+   * invisible en el sitio de un espacio: el largo no cambia y lo único que puede
+   * rechazarlo es el carácter.
+   */
+  const base = "La barra abre temprano y el molino queda a la vista";
+  const conInvisible = (cp: number): string => base.replace(" ", String.fromCodePoint(cp));
+  assert.equal(
+    [...conInvisible(0x202e)].length,
+    [...base].length,
+    "la prueba no movió el largo",
+  );
+  for (const ruta of rutas) {
+    assert.equal(textoNoPublicable(conTexto(plan, ruta, base)), null, `${ruta} limpia no pasa`);
+    for (const cp of invisibles()) {
+      const roto = textoNoPublicable(conTexto(plan, ruta, conInvisible(cp)));
+      assert.equal(roto?.ruta, ruta, `${ruta} con ${codigo(cp)} no se rechaza`);
+      assert.match(roto?.motivo ?? "", /control/, `${ruta} con ${codigo(cp)} no dice por qué`);
+    }
+  }
+});
+
+/**
+ * Los añadidos al criterio —guion blando, marcador árabe de orden, ancho cero con el
+ * LRM y el RLM, y el joiner de palabras— son los que se colaban por el `alt`: la
+ * foto se validaba con una lista solo ASCII. Aquí van en las dos rutas de `alt`, una
+ * por foto y otra por candidata, que son las que llegan del navegador.
+ */
+test("cada invisible añadido se rechaza también en el alt de una foto y de una candidata", () => {
+  const plan = planPublicable();
+  // U+200D (ZWJ) ya no está: es el pegamento de los emoji compuestos y se deja pasar.
+  for (const cp of [0x00ad, 0x061c, 0x200b, 0x200c, 0x200e, 0x200f, 0x2060]) {
+    const alt = `Barra del café${String.fromCodePoint(cp)} con taburetes`;
+    for (const ruta of ["fotos.0.alt", "candidatas.portada.0.alt", "candidatas.local.2.alt"]) {
+      const roto = textoNoPublicable(conTexto(plan, ruta, alt));
+      assert.equal(roto?.ruta, ruta, `${ruta} con ${codigo(cp)} no se rechaza`);
+      assert.match(roto?.motivo ?? "", /control/, `${ruta} con ${codigo(cp)} no dice por qué`);
+    }
+    assert.equal(esFotoValida(foto({ alt })), false, `esFotoValida aceptó un alt con ${codigo(cp)}`);
+    assert.equal(esFotoValida(foto({ alt: `Portada${String.fromCodePoint(cp)} del local` })), false);
+  }
+});
+
+test("el ZWJ (U+200D) pasa intacto: es el pegamento de los emoji compuestos", () => {
+  const plan = planPublicable();
+  // 👨‍👩‍👧 y 🧑‍🍳 se forman con U+200D entre sus partes; sin él se rompen en glifos sueltos.
+  const frase = "Familia 👨\u200D👩\u200D👧 y cocinero 🧑\u200D🍳 bienvenidos";
+  assert.equal(tieneNoPublicable(frase), false, "el ZWJ entró en el criterio de no-publicables");
+  assert.equal(limpiarNoPublicables(frase), frase, "limpiarNoPublicables tocó el ZWJ");
+  for (const ruta of ["fotos.0.alt", "candidatas.local.0.alt", "copy.titular"]) {
+    // copy.titular necesita entre 24 y 68 caracteres; la frase tiene ese largo.
+    if (ruta === "copy.titular") {
+      const titulo = "Familiar 👨\u200D👩\u200D👧 y cocinero 🧑\u200D🍳";
+      assert.equal(textoNoPublicable(conTexto(plan, ruta, titulo)), null, `${ruta} rechaza un emoji ZWJ`);
+    } else {
+      assert.equal(textoNoPublicable(conTexto(plan, ruta, frase)), null, `${ruta} rechaza un emoji ZWJ`);
+    }
+  }
+  // U+200C (no-joiner) sigue rechazándose
+  assert.equal(tieneNoPublicable("texto\u200Ccon nojoiner"), true, "el no-joiner dejó de rechazarse");
+});
+
+test("un emoji con selector de variación y un alt con acentos pasan intactos", () => {
+  const plan = planPublicable();
+  // U+FE0F no es un invisible que se borra: es lo que hace que el ☕ se pinte como
+  // emoji. Los acentos y la eñe, tampoco. El criterio es «no se lee», no «no es ASCII».
+  const alt = "Barra del café — ☕\uFE0F y la eñe del cartel";
+  const emoji = "☕\uFE0F";
+  assert.equal(tieneNoPublicable(emoji), false, "el selector de variación entró en el criterio");
+  assert.equal(limpiarNoPublicables(alt), alt, "la limpieza tocó un alt que no tenía nada");
+  for (const ruta of ["fotos.0.alt", "candidatas.local.0.alt"]) {
+    assert.equal(textoNoPublicable(conTexto(plan, ruta, alt)), null, `${ruta} rechaza un emoji ☕️`);
+  }
+  assert.equal(esFotoValida(foto({ alt })), true, "esFotoValida rechaza un alt con acento y emoji");
+  assert.equal(limpiarNoPublicables("Casa\u200Fde café"), "Casade café", "el RLM sobrevive a la limpieza");
+  assert.equal(tieneNoPublicable(""), false, "la cadena vacía lleva un invisible");
+  assert.equal(limpiarNoPublicables(""), "", "limpiar la cadena vacía no la deja vacía");
+});
+
+test("un acento, una eñe, un emoji y un guion largo siguen pasando intactos", () => {
+  const plan = planPublicable();
+  // Lo que se lee y no está en ASCII: ni se rechaza ni cambia de largo al medirse.
+  const conMarca = "Café de la sierra, eñe y guion largo — 🙂 ¡abrimos ya!";
+  const cuantos = [...conMarca].length;
+  assert.ok(cuantos >= 24 && cuantos <= 68, "la prueba necesita un titular en su banda");
+  for (const ruta of ["copy.titular", "copy.entradilla", "datos.nombre", "copy.localParrafos.0"]) {
+    assert.equal(
+      textoNoPublicable(conTexto(plan, ruta, conMarca)),
+      null,
+      `${ruta} rechaza un acento, una eñe, un emoji o el guion largo`,
+    );
   }
 });
 

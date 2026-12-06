@@ -3,6 +3,7 @@
 // una clave que no está en la lista blanca se descarta sin ruido.
 import { elegirFotos } from "./fotos.ts";
 import { enlaceMapa, enlaceWhatsApp, mostrarTelefono, normalizarTelefono } from "./datos.ts";
+import { limpiarNoPublicables, tieneNoPublicable } from "./publicable.ts";
 import { TODAS_LAS_SECCIONES, anclaDe } from "./plan.ts";
 import type { Ediciones, Foto, Medio, Plan, SeccionId, UsoFoto } from "./tipos.ts";
 
@@ -42,13 +43,13 @@ function columnasLegales(valor: number): number {
   return Math.min(COLUMNAS_MAXIMAS, Math.max(COLUMNAS_MINIMAS, Math.round(valor)));
 }
 
-/** El `alt` guardado, en limpio: sin controles, sin sobras y recortado a 160. */
+/**
+ * El `alt` guardado, en limpio: sin los invisibles del criterio de `publicable.ts`
+ * —la misma lista, no una copia ASCII—, sin sobras y recortado a 160.
+ */
 export function limpiarAlt(valor: unknown): string {
   if (typeof valor !== "string") return "";
-  return valor
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .trim()
-    .slice(0, MAXIMO_ALT);
+  return limpiarNoPublicables(valor).trim().slice(0, MAXIMO_ALT);
 }
 
 const CAMPOS_COPY = [
@@ -116,7 +117,9 @@ export function esFotoValida(foto: unknown): boolean {
   if (f.src !== "" && !urlMedioSegura(f.src)) return false;
   if (f.poster !== undefined && f.poster !== "" && (typeof f.poster !== "string" || !urlMedioSegura(f.poster as string))) return false;
   if (typeof f.alt !== "string") return false;
-  if (/[\u0000-\u001f\u007f]/.test(f.alt)) return false;
+  // El mismo criterio que el resto del texto publicado: un control de dirección en
+  // un `alt` lo lee en voz alta el lector de pantalla al revés, y se publica.
+  if (tieneNoPublicable(f.alt)) return false;
   if ([...f.alt].length > 160) return false;
   if (f.video !== undefined && typeof f.video !== "boolean") return false;
   return true;

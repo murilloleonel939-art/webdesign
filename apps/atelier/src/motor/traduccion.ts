@@ -1,14 +1,15 @@
-// El inglés de la página: una traducción del español ya terminado, en una sola
-// llamada corta. Nunca se generan los dos idiomas a la vez —dos redacciones
-// paralelas acaban contando cosas distintas— y nunca se guarda a medias: si la
-// respuesta falla o viene incompleta, `Plan.en` no se pone y la página se queda
-// solo en español.
+// El inglés de la página: una traducción del español ya terminado, en una llamada
+// corta y —si la primera no pasa la validación— una segunda con el motivo del
+// fallo delante. Nunca se generan los dos idiomas a la vez —dos redacciones
+// paralelas acaban contando cosas distintas— y nunca se guarda a medias: si las
+// dos respuestas fallan o vienen incompletas, `Plan.en` no se pone y la página se
+// queda solo en español.
 //
 // Importa `director.ts` para reaprovechar `extraerJson`, que ya aguanta cercas de
 // markdown y charla alrededor. `plan.ts` importa ESTE módulo de forma dinámica,
 // así que no hay ciclo estático entre los tres.
 import { extraerJson } from "./director.ts";
-import { topeDe } from "./publicable.ts";
+import { CARACTERES_NO_PUBLICABLES, topeDe } from "./publicable.ts";
 import type {
   FamiliaCartaEn,
   Objecion,
@@ -36,25 +37,55 @@ const SISTEMA_TRADUCCION = [
 const TIMEOUT_MS = 60_000;
 
 /**
- * Cuánto puede separarse la traducción del original, en caracteres. Una frase en
- * inglés suele salir más corta que en español; un 30 % de desvío deja margen a la
- * traducción honesta y corta en seco la que se pone a explicar cosas nuevas.
+ * Lo mínimo que puede quedar de un párrafo traducido, en proporción: un 40 %. Un
+ * original de 200 caracteres que vuelve en 79 no es una traducción, es una palabra
+ * —y deja la página en un inglés de mentira—; de 80 para arriba entra.
  *
- * Solo se mide desde `UMBRAL_PROPORCION`: sobre un botón de diez letras una
- * proporción no significa nada. «Escríbenos» → «Write to us on WhatsApp» sube un
- * 130 % y es la traducción correcta; medirla así descontaba la página inglesa
- * entera por un botón (tres de tres en los logs de producción). Por debajo del
- * umbral solo se exige texto con algo dentro, y el tope absoluto lo pone quien ya
- * lo tiene: `publicable.ts` (60 caracteres para las llamadas, 40 para la
- * navegación, 80 para los títulos).
+ * El suelo se mide solo por encima de `UMBRAL_SUELO`: sobre un botón de diez letras
+ * la proporción no significa nada («Horario» → «Hours») y un español de 60 que el
+ * inglés resuelve en 35 es una traducción legítima. La longitud no puede tumbar la
+ * página salvo que el texto sea imposible: quien decide qué cabe en la página es el
+ * tope absoluto de `publicable.ts`, y `recortarAlTope` ya recorta lo que se pasa.
  */
-export const TOLERANCIA_LONGITUD = 0.3;
+export const SUELO_RELATIVO = 0.4;
 
 /**
- * Los caracteres a partir de los cuales el original es texto y no una etiqueta.
- * Un párrafo se mide por proporción; un botón, por su tope.
+ * El margen de caracteres que se le da al inglés sobre el original antes de darlo
+ * por otro texto. El ±30 % simétrico era un mal juez: fallaba traducciones
+ * correctas y se llevaba por delante la página entera, que es lo que se midió en
+ * producción (ocho de nueve páginas salieron solo en español). Los cuatro motivos
+ * reales del log, y los cuatro son traducciones buenas:
+ *
+ *   horarioNota     48 → 64 caracteres (+16, un 33 %)
+ *   cierre.texto    38 → 52 caracteres (+14, un 37 %)
+ *   llamadaPrimaria 10 → 16 caracteres (+6, un 60 %)
+ *   llamadaPrimaria 10 → 19 caracteres (+9, un 90 %)
+ *
+ * Que el inglés ocupe más que el español no dice nada de su calidad: dice cómo se
+ * escribe el inglés. Quien decide qué cabe en la página es el tope absoluto de
+ * `publicable.ts`, y `recortarAlTope` ya recorta lo que se pasa. La proporción se
+ * queda solo para cazar basura: rechaza cuando el inglés pasa del **mayor** de los
+ * dos —el doble del original o el original más este margen—, no de la suma de las
+ * dos reglas ni del 30 %.
  */
-export const UMBRAL_PROPORCION = 30;
+export const MARGEN_DE_CARACTERES = 120;
+
+/**
+ * Los caracteres a partir de los cuales el original es un párrafo y no una etiqueta.
+ * Un párrafo se mide además por proporción; un botón, un titular o la nota de un
+ * cierre de 38 caracteres se miden solo por su techo y por su tope.
+ */
+export const UMBRAL_SUELO = 120;
+
+/**
+ * Lo más largo que puede salir un campo traducido, en caracteres, para un original
+ * de `base`: el doble del original o el original más `MARGEN_DE_CARACTERES`, el que
+ * sea mayor. Con textos cortos manda el margen (un botón de 10 letras admite 130) y
+ * con textos largos manda la proporción (un párrafo de 200 admite 400).
+ */
+export function maximoDeTraduccion(base: number): number {
+  return Math.max(base * 2, base + MARGEN_DE_CARACTERES);
+}
 
 /** El texto del plan que se traduce: lo que se ve, en la forma que ya tiene. */
 export type TextosEs = {
@@ -144,20 +175,42 @@ function rutaPublicada(ruta: string): string {
 /** Los finales de frase donde se puede cortar sin partir una frase a la mitad. */
 const FINAL_DE_FRASE = new Set([".", "!", "?"]);
 
+/**
+ * Los caracteres que no se publican —`CARACTERES_NO_PUBLICABLES`, la misma clase
+ * que rechaza `publicable.ts`, sin copiar un solo rango—, de corrido y globales.
+ * Aquí no se juzgan: se quitan. Un `\u0007` colado en un titular es un fallo de
+ * forma del modelo, no una razón para tirar el inglés de la página entera, y la
+ * publicación lo rechazaría sin aviso. Lo mismo con el override bidireccional
+ * U+202E: quitarlo es lo que impide que la página publicada diga lo contrario de
+ * lo que pone.
+ */
+const NO_PUBLICABLES = new RegExp(`[${CARACTERES_NO_PUBLICABLES}]+`, "g");
+
 /** El fallo de una traducción concreta, con la ruta que lo rompió. */
 class Fallo extends Error {}
+
+/** Un texto sin caracteres que no se publican: cada corrida se vuelve un espacio. */
+function limpiarControles(texto: string): string {
+  return texto.replace(NO_PUBLICABLES, " ");
+}
 
 /**
  * Recorta un texto que no cabe en su tope. El máximo sale de `topeDe` —la misma
  * tabla que mata la página en `publicable.ts`, sin copiar ni una cifra—, y el
  * corte, por este orden: el último final de frase antes del tope, el último
- * espacio —nunca a mitad de palabra— o ninguno de los dos, y entonces el texto se
- * rechaza como antes. Un texto que ya cabe se devuelve tal cual, carácter a
+ * espacio —nunca a mitad de palabra— o el carácter del tope. Nunca lanza: un texto
+ * que se pasa y no tiene dónde cortar se recorta a lo bruto antes que perder el
+ * inglés entero de la página. Un texto que ya cabe se devuelve tal cual, carácter a
  * carácter: no se recorta para «redondear» una frase.
  *
  * Recortar en el último final de frase puede dejar el texto más corto de lo que
  * pide el tope, y por eso el modelo recibe los máximos en la petición: el recorte
- * es la red, no la forma normal de trabajar.
+ * es la red, no la forma normal de trabajar. Pero un corte por frase —o por
+ * espacio— que cae por debajo del mínimo de la ruta no arregla nada: deja el texto
+ * fuera de su banda por abajo y `textoNoPublicable` tira el inglés entero al
+ * publicar. Se midió en producción con un titular recortado a 23 y mínimo 24: la
+ * página salía solo en español y nadie se enteraba. Cuando la frontera no sirve, se
+ * corta en el carácter del máximo, que por definición cae dentro de la banda.
  */
 function recortarAlTope(texto: string, ruta: string): string {
   const tope = topeDe(rutaPublicada(ruta));
@@ -171,17 +224,17 @@ function recortarAlTope(texto: string, ruta: string): string {
     if (FINAL_DE_FRASE.has(dentro[i] ?? "")) corte = i + 1;
   }
   if (corte === 0) {
-    for (let i = dentro.length - 1; i >= 0 && corte === 0; i -= 1) {
+    for (let i = dentro.length - 1; i > 0 && corte === 0; i -= 1) {
       if (dentro[i] === " ") corte = i;
     }
   }
-  const recortado = corte > 0 ? dentro.slice(0, corte).join("").trim() : "";
-  if (recortado === "") {
-    throw new Fallo(
-      `${ruta}: ${letras.length} caracteres con tope ${tope.max} y sin final de frase ni espacio donde cortar`,
-    );
-  }
-  return recortado;
+  const porFrontera = (corte === 0 ? dentro : dentro.slice(0, corte)).join("").trim();
+  // El mínimo sale de la misma tabla que el máximo: sin copiar ni una cifra.
+  if (largo(porFrontera) >= (tope.min ?? 0)) return porFrontera;
+  // La frontera deja el texto fuera de la banda por abajo —media frase corta es
+  // mejor que la página entera en español, pero una frase que no llega al mínimo no
+  // se publica—: se corta en el carácter del máximo, que ya cabe en la banda.
+  return dentro.join("").trim();
 }
 
 /** El texto del plan, listo para mandarlo: mismas claves y mismo orden que `Plan`. */
@@ -332,9 +385,9 @@ export function construirPeticionTraduccion(original: TextosEs): string {
     "Traduce, no reescribas: no mejores el original ni lo adaptes a otro mercado.",
     "Traduce el sentido, no las palabras: un modismo o juego de palabras se resuelve con lo que un redactor inglés escribiría en su lugar, no con su equivalente literal. Ejemplo: «Se entra a las ocho y se sale con la boca cerrada» no es «You come in at eight and leave with your mouth shut» —que en inglés significa que el paciente no puede hablar— sino algo como «In at eight, out with your best smile» o una frase llana con la misma idea de discreción. Si no hay forma natural, escribe una frase llana con la misma idea. Nada de añadir promesas que el español no hace ni de cambiar el tono.",
     "No añadas ni quites datos: mismos nombres propios, precios, cifras, plazos y teléfonos.",
-    `Conserva la longitud aproximada: ningún campo puede separarse más de un ${Math.round(
-      TOLERANCIA_LONGITUD * 100,
-    )} % en caracteres de su original en español.`,
+    `Conserva la longitud aproximada: ningún campo puede pasar del doble de su original ni de ${MARGEN_DE_CARACTERES} caracteres más, lo que sea mayor; un párrafo de más de ${UMBRAL_SUELO} caracteres no puede quedarse por debajo del ${Math.round(
+      SUELO_RELATIVO * 100,
+    )} % de su original.`,
     "Ningún campo puede pasar de su máximo en caracteres: va escrito junto a cada hueco del contrato, y lo que se pase se recorta.",
     "Mismas claves, mismas listas y en el mismo orden. Ninguna cadena vacía. Sin markdown.",
     "Los campos `metaTitulo` y `metaDescripcion` no vienen del original: escríbelos en inglés a partir del titular y de la entradilla.",
@@ -362,26 +415,72 @@ function exigirLista(valor: unknown, ruta: string): unknown[] {
 }
 
 /**
- * Un texto traducido: presente, no vacío y —si el original pasa de etiqueta— sin
- * separarse más de la tolerancia. El original corto no se mide por proporción:
- * solo se le pide algo dentro y que quepa en su tope de `publicable.ts`. Si se
- * pasa del tope se recorta (`recortarAlTope`): una traducción que nace por encima
- * del máximo la mata `TextoNoPublicable` entera y en silencio.
+ * La banda de la ruta —el mínimo y el máximo de `topeDe`, la misma tabla con la que
+ * `textoNoPublicable` juzga la página al publicar—, comprobada sobre el texto ya
+ * recortado. Sin este paso quedaban dos caminos que tiraban el inglés entero y en
+ * silencio: una traducción que nace corta y no llega al mínimo de su ruta, y un
+ * recorte que la deja fuera de la banda por abajo. Los dos se venían midiendo en
+ * producción como «la página salió solo en español» y sin un aviso que lo dijera.
+ *
+ * El mínimo solo se le exige al inglés cuando el original lo cumple: si el español
+ * tampoco llega —cosa que el contrato no permite y que aquí solo aparece en
+ * pruebas—, la banda no puede ser el juez de la traducción.
+ */
+function dentroDeLaBanda(texto: string, ruta: string, base: number): string {
+  const tope = topeDe(rutaPublicada(ruta));
+  if (tope === null) return texto;
+  const cuantos = largo(texto);
+  const minimo = tope.min ?? 0;
+  const corto = cuantos < minimo && base >= minimo;
+  if (corto || cuantos > tope.max) {
+    throw new Fallo(`${ruta}: ${cuantos} caracteres, y hacen falta entre ${minimo} y ${tope.max}`);
+  }
+  return texto;
+}
+
+/**
+ * Un texto traducido: presente, no vacío, sin controles, sin pasar su techo y
+ * —solo si el original es un párrafo, más de `UMBRAL_SUELO` caracteres— sin
+ * quedarse por debajo de `SUELO_RELATIVO`. Del lado largo el techo es
+ * `maximoDeTraduccion`, el doble del original o el original más el margen. Que el
+ * inglés crezca no es un defecto —lo que no cabe lo recorta `recortarAlTope` con el
+ * tope de `publicable.ts`—, y una traducción que nace por encima del máximo la
+ * mataría `TextoNoPublicable` entera y en silencio.
+ *
+ * El techo se mide siempre, también sobre un botón de diez letras: cien o
+ * cuatrocientos caracteres donde el español tenía diez no es una traducción, es
+ * otro texto, y publicarlo deja la página en inglés de mentira.
+ *
+ * Lo que sale de aquí está ya en la banda de su ruta: lo que devuelve se puede
+ * publicar tal cual, y lo que no, se rechaza con el motivo para que `traducirPlan`
+ * pueda pedirlo otra vez.
  */
 function textoTraducido(valor: unknown, ruta: string, original: string): string {
   if (typeof valor !== "string") throw new Fallo(`${ruta}: falta o no es texto`);
-  const limpio = valor.trim();
+  const limpio = limpiarControles(valor).trim();
   if (limpio === "") throw new Fallo(`${ruta}: está vacío`);
   const base = largo(original.trim());
-  if (base === 0) return recortarAlTope(limpio, ruta);
-  if (base < UMBRAL_PROPORCION) return recortarAlTope(limpio, ruta);
   const cuantos = largo(limpio);
-  // La proporción se mide sobre lo que devolvió el modelo, antes de recortar: un
-  // texto que se dobla en inglés no se arregla cortándolo, se rechaza.
-  if (Math.abs(cuantos - base) / base > TOLERANCIA_LONGITUD) {
-    throw new Fallo(`${ruta}: ${cuantos} caracteres frente a ${base} del original`);
+  if (base > 0) {
+    // Se mide sobre lo que devolvió el modelo, antes de recortar: un texto que triplica
+    // al original no se arregla cortándolo, se rechaza.
+    const maximo = maximoDeTraduccion(base);
+    if (cuantos > maximo) {
+      throw new Fallo(
+        `${ruta}: ${cuantos} caracteres frente a ${base} del original, y el máximo es ${maximo}`,
+      );
+    }
+    // El suelo solo sobre un párrafo: por debajo del umbral, una etiqueta cambia de
+    // largo sin que signifique nada y la proporción solo rechazaría traducciones buenas.
+    if (base > UMBRAL_SUELO && cuantos < Math.ceil(base * SUELO_RELATIVO)) {
+      throw new Fallo(
+        `${ruta}: ${cuantos} caracteres frente a ${base} del original, por debajo del ${Math.round(
+          SUELO_RELATIVO * 100,
+        )} %`,
+      );
+    }
   }
-  return recortarAlTope(limpio, ruta);
+  return dentroDeLaBanda(recortarAlTope(limpio, ruta), ruta, base);
 }
 
 /** Una lista de textos con la misma longitud que la del original, en su orden. */
@@ -406,7 +505,10 @@ function textoOpcional(valor: unknown, ruta: string, original: string): string {
 /** Un metadato: no tiene original en español, así que solo se le pide que exista. */
 function metadato(valor: unknown, ruta: string): string {
   if (typeof valor !== "string") throw new Fallo(`${ruta}: falta o no es texto`);
-  const limpio = valor.trim();
+  // El `metaTitulo` sale en el `<title>` y el `metaDescripcion` en el `<head>`, que
+  // nadie mira al revisar la página: es donde un U+202E campa a sus anchas. Mismo
+  // criterio que el resto del texto traducido.
+  const limpio = limpiarControles(valor).trim();
   if (limpio === "") throw new Fallo(`${ruta}: está vacío`);
   return limpio;
 }
@@ -587,8 +689,9 @@ function armarTraduccion(salida: unknown, original: TextosEs): TextosEn {
 
 /**
  * La traducción, juzgada contra el original: todas las claves presentes, ninguna
- * vacía y ninguna separada más de un 30 % en caracteres. Un solo fallo tira la
- * traducción entera: media página en inglés no se publica.
+ * vacía, ninguna por encima de su techo (`maximoDeTraduccion`) y ningún párrafo por
+ * debajo de `SUELO_RELATIVO`. Un solo fallo tira la traducción entera: media página
+ * en inglés no se publica.
  */
 export function validarTextosEn(crudo: string, original: TextosEs): ResultadoTraduccion {
   const salida = extraerJson(crudo);
@@ -634,9 +737,68 @@ function sinIngles(plan: Plan): Plan {
 }
 
 /**
+ * La corrección que lleva la segunda petición: el motivo exacto del primer intento,
+ * con la misma forma que usa el Director en `correccion` —una línea por rotura, sin
+ * volcar el texto—. Sin él, el reintento sería pedir lo mismo otra vez y esperar otro
+ * resultado, que es exactamente lo que no funcionaba.
+ */
+function correccion(motivo: string | null): string {
+  return [
+    "",
+    "",
+    "ESTO ES LO QUE ROMPISTE EN LA TRADUCCIÓN ANTERIOR. CORRÍGELO Y DEVUELVE EL MISMO OBJETO JSON:",
+    `- la vez anterior falló en ${motivo ?? "la respuesta no pasó la validación"}`,
+    "Mide cada campo antes de contestar: lo que se quedó corto necesita más texto y lo que se pasó, menos, sin cambiar lo que dice ni dejar ningún hueco vacío.",
+  ].join("\n");
+}
+
+/**
+ * La línea de un intento fallido, en `console.warn`: una por intento y nada más,
+ * como `avisarIntento` en el Director. Sin esto, un reintento que tampoco acierta
+ * deja la página en español sin decir por qué falló cada vuelta. Se apunta el
+ * intento, el motivo y el largo del texto crudo —el largo basta para distinguir una
+ * respuesta cortada de una que nunca llegó— y el texto no se vuelca.
+ */
+function avisarIntento(intento: number, crudo: string, motivo: string | null): void {
+  const detalle =
+    crudo.trim() === ""
+      ? "transporte: no devolvió texto (vacío, error o tiempo agotado)"
+      : `validación: ${motivo ?? "la salida no pasó las reglas"}`;
+  console.warn(
+    `[traduccion] intento ${intento} fallido · ${detalle} · crudo de ${[...crudo].length} caracteres`,
+  );
+}
+
+/**
+ * Una vuelta completa: pedir la traducción —con la corrección del intento anterior,
+ * si la hay— y juzgarla contra el original.
+ */
+async function intentarTraduccion(
+  transporte: TransporteDirector,
+  peticion: string,
+  original: TextosEs,
+  timeoutMs: number,
+  correccionPrevia: string | null,
+): Promise<ResultadoTraduccion & { crudo: string }> {
+  const usuario = correccionPrevia === null ? peticion : peticion + correccion(correccionPrevia);
+  const crudo = await pedir(transporte, usuario, timeoutMs);
+  return { ...validarTextosEn(crudo, original), crudo };
+}
+
+/**
  * La propuesta ya validada, traducida. Sin transporte no hay a quién preguntar y
  * el plan se devuelve intacto; con transporte, o vuelve con `en` entero o vuelve
  * sin `en`. Esta función nunca lanza: una página en español siempre es publicable.
+ *
+ * Dos intentos como máximo. Un solo campo malo —una entradilla que nace corta, un
+ * control colado— descartaba antes el inglés de la página entera sin segunda
+ * oportunidad; ahora el motivo viaja en la segunda petición. Si el primer intento
+ * sale bien se devuelve enseguida y el reintento no cuesta ni una llamada de más.
+ *
+ * La segunda vuelta solo se paga cuando hay algo que corregir: si el transporte no
+ * devolvió ni un carácter —vacío, error o tiempo agotado— no hay texto al que
+ * apuntar qué se rompió, el reintento repetiría la misma espera y el peor caso
+ * pasaría de uno a dos minutos por una página que ya se publica en español.
  */
 export async function traducirPlan(
   plan: Plan,
@@ -645,11 +807,17 @@ export async function traducirPlan(
 ): Promise<Plan> {
   if (transporte === undefined) return sinIngles(plan);
   const original = textosTraducibles(plan);
-  const crudo = await pedir(transporte, construirPeticionTraduccion(original), opciones.timeoutMs ?? TIMEOUT_MS);
-  const resultado = validarTextosEn(crudo, original);
-  if (resultado.textos === null) {
-    console.warn(`[traduccion] la página se queda solo en español · ${resultado.motivo}`);
-    return sinIngles(plan);
+  const peticion = construirPeticionTraduccion(original);
+  const timeoutMs = opciones.timeoutMs ?? TIMEOUT_MS;
+
+  let motivo: string | null = null;
+  for (let intento = 1; intento <= 2; intento += 1) {
+    const resultado = await intentarTraduccion(transporte, peticion, original, timeoutMs, motivo);
+    if (resultado.textos !== null) return { ...plan, en: resultado.textos };
+    motivo = resultado.motivo;
+    avisarIntento(intento, resultado.crudo, motivo);
+    // Sin cuerpo no hay nada que corregir: se para aquí, como antes del reintento.
+    if (resultado.crudo.trim() === "") break;
   }
-  return { ...plan, en: resultado.textos };
+  return sinIngles(plan);
 }

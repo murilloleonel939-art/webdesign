@@ -73,7 +73,8 @@ export type {
 } from "./validacion.ts";
 export { acortarTitular, aplicarSugerencia, sugerencias } from "./sugerencias.ts";
 export {
-  TOLERANCIA_LONGITUD,
+  SUELO_RELATIVO,
+  UMBRAL_SUELO,
   construirPeticionTraduccion,
   textosTraducibles,
   traducirPlan,

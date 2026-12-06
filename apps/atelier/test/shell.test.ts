@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { documentoPublicado } from "../src/motor/index.ts";
+import { CARACTERES_NO_PUBLICABLES } from "../src/motor/publicable.ts";
 
 function fuente(ruta: string): string {
   return readFileSync(new URL(`../src/${ruta}`, import.meta.url), "utf8");
@@ -231,6 +232,41 @@ test("la página publicada aplica las ediciones guardadas en localStorage", () =
     id: "</script><script>alert(1)</script>",
   });
   assert.equal(sucio.includes("</script><script>alert(1)"), false);
+});
+
+/**
+ * El `alt` que el navegador repinta al aplicar una edición se filtraba con una lista
+ * solo ASCII (`\u0000-\u001f\u007f`), así que un RLM guardado en el alt se publicaba
+ * y el lector de pantalla leía la foto al revés. Ahora el script lleva la clase de
+ * `publicable.ts`, la misma del motor: se comprueba el literal, no una copia.
+ */
+test("el script de la publicada limpia el alt con la clase de publicable.ts", () => {
+  const html = documentoPublicado({
+    titulo: "t",
+    descripcion: "d",
+    css: "",
+    cuerpo: "",
+    id: "sitio-0123456789abcdef",
+  });
+  const capturada = /var NO_ALT = new RegExp\("\[" \+ (".+?") \+ "\]", "g"\);/.exec(html);
+  assert.ok(capturada?.[1] !== undefined, "el script de la publicada no declara la clase del alt");
+
+  // El literal del HTML es JavaScript de verdad: `JSON.parse` lo lee y devuelve la
+  // clase tal como la ve el navegador.
+  const clase = JSON.parse(capturada[1]) as string;
+  assert.equal(clase, CARACTERES_NO_PUBLICABLES, "el alt del navegador mira otra lista");
+  for (const rango of ["\\u00ad", "\\u061c", "\\u200b", "\\u200c", "\\u200e", "\\u200f", "\\u2060"]) {
+    assert.ok(clase.includes(rango), `la clase del alt se quedó sin ${rango}`);
+  }
+
+  // Y borra lo que el motor rechaza, sin tocar lo que se lee.
+  const altDe = (alt: string): string => alt.replace(new RegExp(`[${clase}]`, "g"), "").trim().slice(0, 160);
+  assert.equal(altDe("Casa\u200Fde café"), "Casade café", "el RLM del alt llega al navegador");
+  assert.equal(
+    altDe("Fachada del café — ☕\uFE0F"),
+    "Fachada del café — ☕\uFE0F",
+    "el script de la publicada se come el emoji o los acentos",
+  );
 });
 
 test("el panel izquierdo: sin etiqueta en mono, dos frases y lista numerada", () => {

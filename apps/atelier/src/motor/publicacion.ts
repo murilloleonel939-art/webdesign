@@ -1,7 +1,16 @@
 // Documento publicado: un HTML autocontenido (CSS dentro, sin JavaScript externo).
 // Función pura y testeable; el cuerpo viene del lienzo ya renderizado.
 
+import { CARACTERES_NO_PUBLICABLES } from "./publicable.ts";
 import type { Idioma } from "./tipos.ts";
+
+/**
+ * La clase de caracteres no publicables dentro del script de la publicada, sacada de
+ * `publicable.ts` para no copiar rangos: `JSON.stringify` la devuelve escapada dos
+ * veces (`"\\u0000…"`), que es lo que el navegador necesita para leerla como la clase
+ * `[\u0000…]` de una expresión y no como bytes de control dentro de una cadena.
+ */
+const CLASE_NO_PUBLICABLE = JSON.stringify(CARACTERES_NO_PUBLICABLES);
 
 export function escaparHtml(texto: string): string {
   return texto
@@ -74,10 +83,11 @@ function scriptEdiciones(id: string): string {
     try { var u = new URL(src); return u.protocol === "https:" || u.protocol === "http:"; } catch (e) { return false; }
   }
 
-  /* alt sin controles, ≤ 160 caracteres. */
+  /* alt sin invisibles, ≤ 160 caracteres. La clase es la de publicable.ts. */
+  var NO_ALT = new RegExp("[" + ${CLASE_NO_PUBLICABLE} + "]", "g");
   function altDe(medio) {
     if (!medio || typeof medio.alt !== "string") return "";
-    return medio.alt.replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 160);
+    return medio.alt.replace(NO_ALT, "").trim().slice(0, 160);
   }
 
   try {
