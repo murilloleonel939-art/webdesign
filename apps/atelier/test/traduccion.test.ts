@@ -254,6 +254,14 @@ test("la petición pide traducir, no reescribir, y manda el español tal cual", 
   const peticion = construirPeticionTraduccion(textos);
 
   assert.ok(peticion.includes("Traduce, no reescribas"), "no se le prohíbe reescribir");
+  assert.ok(
+    peticion.includes("Traduce el sentido, no las palabras"),
+    "no se le da la regla de modismos",
+  );
+  assert.ok(
+    peticion.includes("Se entra a las ocho y se sale con la boca cerrada"),
+    "la regla de modismos no lleva el ejemplo real",
+  );
   assert.ok(peticion.includes("No añadas ni quites datos"), "no se le prohíbe inventar datos");
   assert.ok(
     peticion.includes("Conserva la longitud aproximada"),
@@ -474,7 +482,12 @@ test("un párrafo largo devuelto corto sigue sin pasar", () => {
 test("un botón corto devuelto como párrafo de 400 no se publica", () => {
   const original = conCampo(textosTraducibles(planEnEspanol(conCarta())), "llamadaSecundaria", "Escríbenos");
   const parrafo = "y".repeat(400);
-  const ingles: Ingles = { ...inglesDe(original), llamadaSecundaria: parrafo };
+  // El campo se queda en su tope: lo que esta prueba mide es que la proporción
+  // no se aplica a un original de diez letras, no el recorte, que va aparte.
+  const tope = topeDe("copy.llamadaSecundaria");
+  assert.notEqual(tope, null, "la llamada no tiene tope declarado");
+  const dentro = "y".repeat(tope?.max ?? 0);
+  const ingles: Ingles = { ...inglesDe(original), llamadaSecundaria: dentro };
 
   // La traducción ya no mide proporción sobre diez letras; el tope absoluto sigue
   // siendo el de `publicable.ts`, que es el que mira `server.ts` al publicar el
@@ -484,8 +497,6 @@ test("un botón corto devuelto como párrafo de 400 no se publica", () => {
     null,
     "la traducción midió la proporción de un botón de diez letras",
   );
-  const tope = topeDe("copy.llamadaSecundaria");
-  assert.notEqual(tope, null, "la llamada no tiene tope declarado");
   assert.ok(parrafo.length > (tope?.max ?? 0), "el párrafo cabe en el tope de su campo");
 
   const rechazo = textoNoPublicable({ copy: { llamadaSecundaria: parrafo } });
@@ -495,6 +506,182 @@ test("un botón corto devuelto como párrafo de 400 no se publica", () => {
     null,
     "el control debería poder publicarse",
   );
+});
+
+/** Un texto del largo exacto pedido, hecho de frases que terminan en punto. */
+function frasesDeLargo(cuantos: number, frase: string): string {
+  let salida = "";
+  while (salida.length < cuantos) salida += frase;
+  return salida.slice(0, cuantos);
+}
+
+/** El máximo de una ruta según la tabla de `publicable.ts`, sin copiar la cifra. */
+function maximoDe(ruta: string): number {
+  const tope = topeDe(ruta);
+  assert.notEqual(tope, null, `${ruta} no tiene tope declarado`);
+  return tope?.max ?? 0;
+}
+
+test("un párrafo traducido que se pasa del tope se recorta y el inglés se conserva", () => {
+  const base = textosTraducibles(planEnEspanol(conCarta()));
+  const esPanorama = frasesDeLargo(210, "Cada paso se explica entero y sin prisa. ");
+  const enLargo266 = frasesDeLargo(266, "Every step is explained in full. ");
+  assert.equal([...enLargo266].length, 266, "la prueba necesita un párrafo de 266 caracteres");
+
+  const original: TextosEs = { ...base, parrafos: [esPanorama] };
+  const ingles: Ingles = { ...inglesDe(original), parrafos: [enLargo266] };
+
+  const resultado = validarTextosEn(JSON.stringify(ingles), original);
+  assert.equal(resultado.motivo, null, `el párrafo que se pasa del tope tumbó la traducción: ${resultado.motivo}`);
+  const salida = resultado.textos?.parrafos[0] ?? "";
+  const tope = maximoDe("copy.localParrafos.0");
+
+  assert.ok([...salida].length > 0, "el recorte dejó el párrafo vacío");
+  assert.ok([...salida].length <= tope, `el recorte dejó ${[...salida].length} caracteres y el tope es ${tope}`);
+  assert.match(salida, /[.!?]$/, "el recorte no acabó en final de frase");
+  assert.ok(enLargo266.startsWith(salida), "el recorte no es el principio de la traducción");
+  assert.equal(
+    [...salida].length,
+    enLargo266.lastIndexOf(".", tope - 1) + 1,
+    "el recorte no cayó en el último final de frase anterior al tope",
+  );
+
+  // Y el inglés se conserva: el plan publicado lo mantiene en lugar de perderlo.
+  const textosEn = resultado.textos;
+  assert.notEqual(textosEn, null, "la traducción no trajo sus textos");
+  if (textosEn === null) return;
+  const plan: Plan = { ...planEnEspanol(conCarta()), en: textosEn };
+  const publicado = planEnIdioma(plan, "en");
+  assert.equal(publicado.copy.localParrafos[0], salida, "el plan publicado no lleva el párrafo recortado");
+  assert.equal(
+    textoNoPublicable(JSON.parse(JSON.stringify(publicado))),
+    null,
+    "la página inglesa con el párrafo recortado no se puede publicar",
+  );
+});
+
+test("un texto que ya cabe no se toca, carácter a carácter", () => {
+  const base = textosTraducibles(planEnEspanol(conCarta()));
+  const topeParrafo = maximoDe("copy.localParrafos.0");
+  const enJusto = frasesDeLargo(topeParrafo, "Every step is explained in full. ");
+  assert.equal([...enJusto].length, topeParrafo, "la prueba necesita un párrafo justo en el tope");
+
+  const original: TextosEs = {
+    ...base,
+    parrafos: [frasesDeLargo(210, "Cada paso se explica entero y sin prisa. "), "Abrimos temprano"],
+  };
+  const ingles: Ingles = { ...inglesDe(original), parrafos: [enJusto, "We open  early."] };
+
+  const resultado = validarTextosEn(JSON.stringify(ingles), original);
+  assert.equal(resultado.motivo, null, `un texto que cabe se rechazó: ${resultado.motivo}`);
+  const salida = resultado.textos?.parrafos ?? [];
+  assert.deepEqual([...salida[0] ?? ""], [...enJusto], "el texto justo en el tope cambió al pasar por la traducción");
+  assert.deepEqual([...salida[1] ?? ""], [..."We open  early."], "el texto corto cambió al pasar por la traducción");
+});
+
+test("sin final de frase el recorte cae en el último espacio, nunca a mitad de palabra", () => {
+  const base = conCampo(textosTraducibles(planEnEspanol(conCarta())), "llamadaSecundaria", "Escríbenos");
+  const enLargo = "Write to us on WhatsApp when you need an appointment and we answer fast";
+  const tope = maximoDe("copy.llamadaSecundaria");
+  assert.ok([...enLargo].length > tope, "la prueba necesita un botón que se pase del tope");
+
+  const ingles: Ingles = { ...inglesDe(base), llamadaSecundaria: enLargo };
+  const resultado = validarTextosEn(JSON.stringify(ingles), base);
+  const salida = resultado.textos?.llamadaSecundaria ?? "";
+
+  assert.equal(resultado.motivo, null, `el botón sin punto final se rechazó: ${resultado.motivo}`);
+  assert.ok([...salida].length <= tope, `el recorte dejó ${[...salida].length} caracteres y el tope es ${tope}`);
+  assert.ok(enLargo.startsWith(salida), "el recorte no es el principio del botón");
+  assert.equal(enLargo[salida.length], " ", "el recorte partió una palabra por la mitad");
+  assert.equal(salida, salida.trim(), "el recorte dejó un espacio colgando");
+});
+
+test("un texto sin espacio ni puntuación que se pasa del tope se rechaza como antes", () => {
+  const base = conCampo(textosTraducibles(planEnEspanol(conCarta())), "llamadaPrimaria", "Ver la carta");
+  const tope = maximoDe("copy.llamadaPrimaria");
+  const ingles: Ingles = { ...inglesDe(base), llamadaPrimaria: "W".repeat(tope + 1) };
+
+  const resultado = validarTextosEn(JSON.stringify(ingles), base);
+  assert.equal(resultado.textos, null, "un texto sin dónde cortar se coló como traducción");
+  assert.match(resultado.motivo ?? "", /llamadaPrimaria/, "el motivo no dice qué campo se pasó");
+  assert.match(resultado.motivo ?? "", /cortar/, "el motivo no dice que no había dónde cortar");
+});
+
+test("el recorte mide con el tope de cada ruta, no con un número copiado", () => {
+  const base = textosTraducibles(planEnEspanol(conCarta()));
+  const original: TextosEs = {
+    ...base,
+    parrafos: [frasesDeLargo(210, "Cada paso se explica entero y sin prisa. ")],
+    carta: {
+      familias: [
+        {
+          nombre: "Del horno",
+          platos: [{ nombre: "Pan campesino", descripcion: "Masa madre, 900 g" }],
+        },
+      ],
+    },
+    fotos: [{ alt: "La barra de mármol" }],
+  };
+  const parrafo = frasesDeLargo(270, "Every step is explained in full. ");
+  const descripcion = frasesDeLargo(250, "Sourdough with a dark crust and a soft crumb. ");
+  const alt = frasesDeLargo(200, "The marble bar with stools and the mill in sight. ");
+  const ingles: Ingles = {
+    ...inglesDe(original),
+    parrafos: [parrafo],
+    carta: { familias: [{ nombre: "From the oven", platos: [{ nombre: "Farmhouse loaf", descripcion }] }] },
+    fotos: [{ alt }],
+  };
+
+  const resultado = validarTextosEn(JSON.stringify(ingles), original);
+  assert.equal(resultado.motivo, null, `el recorte por ruta tumbó la traducción: ${resultado.motivo}`);
+
+  const casos: { nombre: string; ruta: string; salida: string; entro: string }[] = [
+    { nombre: "párrafo", ruta: "copy.localParrafos.0", salida: resultado.textos?.parrafos[0] ?? "", entro: parrafo },
+    {
+      nombre: "descripción de plato",
+      ruta: "carta.familias.0.platos.0.descripcion",
+      salida: resultado.textos?.carta.familias[0]?.platos[0]?.descripcion ?? "",
+      entro: descripcion,
+    },
+    { nombre: "alt de foto", ruta: "fotos.0.alt", salida: resultado.textos?.fotos[0]?.alt ?? "", entro: alt },
+  ];
+  for (const caso of casos) {
+    const tope = maximoDe(caso.ruta);
+    assert.ok([...caso.entro].length > tope, `${caso.nombre}: la prueba no se pasa del tope`);
+    assert.ok([...caso.salida].length <= tope, `${caso.nombre}: ${[...caso.salida].length} caracteres con tope ${tope}`);
+    assert.match(caso.salida, /[.!?]$/, `${caso.nombre}: el recorte no acabó en final de frase`);
+    assert.ok(caso.entro.startsWith(caso.salida), `${caso.nombre}: el recorte no es el principio del texto`);
+  }
+});
+
+test("la petición le dice al modelo el máximo de cada campo, sacado de la tabla", () => {
+  const textos = textosTraducibles(planEnEspanol(conCarta()));
+  const peticion = construirPeticionTraduccion(textos);
+  const desde = peticion.indexOf("CONTRATO DE SALIDA");
+  const hasta = peticion.indexOf("\nRESPUESTA:");
+  assert.ok(desde > 0 && hasta > desde, "la petición perdió su contrato de salida");
+  const contrato = JSON.parse(
+    peticion.slice(peticion.indexOf("{", desde), hasta),
+  ) as Record<string, unknown>;
+
+  const conTope = (valor: unknown, ruta: string): void => {
+    assert.ok(
+      String(valor).includes(`máximo ${maximoDe(ruta)} caracteres`),
+      `${ruta}: la petición no dice su máximo (${String(valor)})`,
+    );
+  };
+  conTope(contrato.titular, "copy.titular");
+  conTope(contrato.entradilla, "copy.entradilla");
+  conTope((contrato.parrafos as unknown[])[0], "copy.localParrafos.0");
+  conTope(((contrato.navegacion as { etiqueta: unknown }[])[0] ?? {}).etiqueta, "copy.navegacion.0.etiqueta");
+  conTope(contrato.cartaTitulo, "copy.cartaTitulo");
+  conTope((contrato.cierre as Record<string, unknown>).accion, "copy.cierre.accion");
+  conTope((contrato.testimonio as Record<string, unknown>).texto, "datos.testimonio.texto");
+  const familia = (contrato.carta as { familias: { platos: { descripcion: unknown }[] }[] }).familias[0];
+  conTope(familia?.platos[0]?.descripcion, "carta.familias.0.platos.0.descripcion");
+  conTope(((contrato.fotos as { alt: unknown }[])[0] ?? {}).alt, "fotos.0.alt");
+  // Los metadatos no son texto del plan y no tienen tope en la tabla: no se inventa.
+  assert.equal(String(contrato.metaTitulo).includes("máximo"), false, "los metadatos ganaron un tope inventado");
 });
 
 test("una traducción realista del fixture entera ya no se descarta por longitud", () => {

@@ -8,6 +8,7 @@
 // markdown y charla alrededor. `plan.ts` importa ESTE módulo de forma dinámica,
 // así que no hay ciclo estático entre los tres.
 import { extraerJson } from "./director.ts";
+import { topeDe } from "./publicable.ts";
 import type {
   FamiliaCartaEn,
   Objecion,
@@ -104,8 +105,84 @@ function largo(texto: string): number {
   return [...texto].length;
 }
 
+/**
+ * Los campos que `publicable.ts` mide bajo `copy.`: el mismo texto, con la ruta
+ * con la que se publica. La carta, la oferta y los alt de las fotos ya se llaman
+ * igual en el plan; el testimonio se publica en `datos.testimonio.texto`.
+ */
+const CAMPOS_DE_COPY = new Set([
+  "titular",
+  "entradilla",
+  "llamadaPrimaria",
+  "llamadaSecundaria",
+  "parrafos",
+  "navegacion",
+  "cartaTitulo",
+  "cartaNota",
+  "localTitulo",
+  "horarioTitulo",
+  "horarioNota",
+  "testimonioTitulo",
+  "cierre",
+]);
+
+/**
+ * La ruta con la que se publica un texto traducido: la que mide `topeDe`. Sin
+ * este paso el tope de un párrafo se buscaría en «parrafos.0» y no hay ninguno:
+ * el recorte no se enteraría de que existe un máximo.
+ */
+function rutaPublicada(ruta: string): string {
+  if (ruta === "testimonio.texto") return "datos.testimonio.texto";
+  // Los párrafos viajan como `parrafos` y se publican como `copy.localParrafos`.
+  if (ruta === "parrafos" || ruta.startsWith("parrafos.")) {
+    return `copy.localParrafos${ruta.slice("parrafos".length)}`;
+  }
+  const campo = ruta.split(".")[0] ?? "";
+  return CAMPOS_DE_COPY.has(campo) ? `copy.${ruta}` : ruta;
+}
+
+/** Los finales de frase donde se puede cortar sin partir una frase a la mitad. */
+const FINAL_DE_FRASE = new Set([".", "!", "?"]);
+
 /** El fallo de una traducción concreta, con la ruta que lo rompió. */
 class Fallo extends Error {}
+
+/**
+ * Recorta un texto que no cabe en su tope. El máximo sale de `topeDe` —la misma
+ * tabla que mata la página en `publicable.ts`, sin copiar ni una cifra—, y el
+ * corte, por este orden: el último final de frase antes del tope, el último
+ * espacio —nunca a mitad de palabra— o ninguno de los dos, y entonces el texto se
+ * rechaza como antes. Un texto que ya cabe se devuelve tal cual, carácter a
+ * carácter: no se recorta para «redondear» una frase.
+ *
+ * Recortar en el último final de frase puede dejar el texto más corto de lo que
+ * pide el tope, y por eso el modelo recibe los máximos en la petición: el recorte
+ * es la red, no la forma normal de trabajar.
+ */
+function recortarAlTope(texto: string, ruta: string): string {
+  const tope = topeDe(rutaPublicada(ruta));
+  if (tope === null) return texto;
+  const letras = [...texto];
+  if (letras.length <= tope.max) return texto;
+
+  const dentro = letras.slice(0, tope.max);
+  let corte = 0;
+  for (let i = dentro.length - 1; i >= 0 && corte === 0; i -= 1) {
+    if (FINAL_DE_FRASE.has(dentro[i] ?? "")) corte = i + 1;
+  }
+  if (corte === 0) {
+    for (let i = dentro.length - 1; i >= 0 && corte === 0; i -= 1) {
+      if (dentro[i] === " ") corte = i;
+    }
+  }
+  const recortado = corte > 0 ? dentro.slice(0, corte).join("").trim() : "";
+  if (recortado === "") {
+    throw new Fallo(
+      `${ruta}: ${letras.length} caracteres con tope ${tope.max} y sin final de frase ni espacio donde cortar`,
+    );
+  }
+  return recortado;
+}
 
 /** El texto del plan, listo para mandarlo: mismas claves y mismo orden que `Plan`. */
 export function textosTraducibles(plan: Plan): TextosEs {
@@ -149,54 +226,96 @@ export function textosTraducibles(plan: Plan): TextosEs {
   return textos;
 }
 
+/**
+ * La descripción de un hueco del contrato, con el máximo de su campo pegado. El
+ * máximo sale de `topeDe`, la tabla de `publicable.ts`: si mañana cambia un tope,
+ * la petición cambia con él. Un campo sin tope en la tabla (los metadatos) se
+ * queda con su descripción tal cual.
+ */
+function hueco(descripcion: string, ruta: string): string {
+  const tope = topeDe(rutaPublicada(ruta));
+  return tope === null ? descripcion : `${descripcion} (máximo ${tope.max} caracteres)`;
+}
+
 /** La plantilla del contrato: la forma del original, con qué va en cada hueco. */
 function esquemaDeTraduccion(original: TextosEs): string {
   const plantilla: Record<string, unknown> = {
-    titular: "el titular, en inglés, sin punto final",
-    entradilla: "la entradilla, en inglés",
-    llamadaPrimaria: "el botón sólido de la portada, en inglés, en dos o tres palabras",
-    llamadaSecundaria: "el botón de al lado, en inglés, en dos o tres palabras",
-    parrafos: original.parrafos.map(() => "un párrafo, en inglés, el mismo número que el original"),
-    navegacion: original.navegacion.map(() => ({ etiqueta: "la etiqueta del enlace, en inglés" })),
-    cartaTitulo: "el título de la sección de la carta, en inglés",
-    cartaNota: "la nota pequeña de la carta, en inglés",
+    titular: hueco("el titular, en inglés, sin punto final", "titular"),
+    entradilla: hueco("la entradilla, en inglés", "entradilla"),
+    llamadaPrimaria: hueco(
+      "el botón sólido de la portada, en inglés, en dos o tres palabras",
+      "llamadaPrimaria",
+    ),
+    llamadaSecundaria: hueco(
+      "el botón de al lado, en inglés, en dos o tres palabras",
+      "llamadaSecundaria",
+    ),
+    parrafos: original.parrafos.map((_, indice) =>
+      hueco("un párrafo, en inglés, el mismo número que el original", `parrafos.${indice}`),
+    ),
+    navegacion: original.navegacion.map((_, indice) => ({
+      etiqueta: hueco("la etiqueta del enlace, en inglés", `navegacion.${indice}.etiqueta`),
+    })),
+    cartaTitulo: hueco("el título de la sección de la carta, en inglés", "cartaTitulo"),
+    cartaNota: hueco("la nota pequeña de la carta, en inglés", "cartaNota"),
     carta: {
-      familias: original.carta.familias.map((familia) => ({
-        nombre: "el nombre de la familia de la carta, en inglés, tal cual el original",
-        platos: familia.platos.map(() => ({
-          nombre: "el nombre del plato, en inglés",
-          descripcion: "la descripción del plato, en inglés; el precio no se traduce",
+      familias: original.carta.familias.map((familia, f) => ({
+        nombre: hueco(
+          "el nombre de la familia de la carta, en inglés, tal cual el original",
+          `carta.familias.${f}.nombre`,
+        ),
+        platos: familia.platos.map((_, p) => ({
+          nombre: hueco("el nombre del plato, en inglés", `carta.familias.${f}.platos.${p}.nombre`),
+          descripcion: hueco(
+            "la descripción del plato, en inglés; el precio no se traduce",
+            `carta.familias.${f}.platos.${p}.descripcion`,
+          ),
         })),
       })),
     },
-    localTitulo: "el título de la sección del local, en inglés",
-    horarioTitulo: "el título de la sección de horario, en inglés",
-    horarioNota: "la nota pequeña del horario, en inglés",
-    testimonioTitulo: "el título de la sección del testimonio, en inglés",
+    localTitulo: hueco("el título de la sección del local, en inglés", "localTitulo"),
+    horarioTitulo: hueco("el título de la sección de horario, en inglés", "horarioTitulo"),
+    horarioNota: hueco("la nota pequeña del horario, en inglés", "horarioNota"),
+    testimonioTitulo: hueco("el título de la sección del testimonio, en inglés", "testimonioTitulo"),
     testimonio:
       original.testimonio === null
         ? null
-        : { texto: "lo que dice el cliente, en inglés, sin cambiar lo que afirma" },
+        : {
+            texto: hueco(
+              "lo que dice el cliente, en inglés, sin cambiar lo que afirma",
+              "testimonio.texto",
+            ),
+          },
     cierre: {
-      titulo: "el título del cierre, en inglés",
-      texto: "el texto del cierre, en inglés",
-      accion: "la llamada a la acción del cierre, en inglés",
+      titulo: hueco("el título del cierre, en inglés", "cierre.titulo"),
+      texto: hueco("el texto del cierre, en inglés", "cierre.texto"),
+      accion: hueco("la llamada a la acción del cierre, en inglés", "cierre.accion"),
     },
   };
   if (original.oferta !== undefined) {
     plantilla.oferta = {
-      tituloIncluye: "el título de «qué incluye», en inglés",
-      incluye: original.oferta.incluye.map(() => "una línea de lo que incluye, en inglés"),
-      rotuloPrecio: "el rótulo del precio, en inglés; la cifra no se traduce",
-      condicion: "la condición del precio, en inglés",
-      tituloObjeciones: "el título de las objeciones, en inglés",
-      objeciones: original.oferta.objeciones.map(() => ({
-        pregunta: "la pregunta, en inglés, terminada en «?»",
-        respuesta: "la respuesta, en inglés",
+      tituloIncluye: hueco("el título de «qué incluye», en inglés", "oferta.tituloIncluye"),
+      incluye: original.oferta.incluye.map((_, indice) =>
+        hueco("una línea de lo que incluye, en inglés", `oferta.incluye.${indice}`),
+      ),
+      rotuloPrecio: hueco(
+        "el rótulo del precio, en inglés; la cifra no se traduce",
+        "oferta.rotuloPrecio",
+      ),
+      condicion: hueco("la condición del precio, en inglés", "oferta.condicion"),
+      tituloObjeciones: hueco("el título de las objeciones, en inglés", "oferta.tituloObjeciones"),
+      objeciones: original.oferta.objeciones.map((_, indice) => ({
+        pregunta: hueco(
+          "la pregunta, en inglés, terminada en «?»",
+          `oferta.objeciones.${indice}.pregunta`,
+        ),
+        respuesta: hueco("la respuesta, en inglés", `oferta.objeciones.${indice}.respuesta`),
       })),
     };
   }
-  plantilla.fotos = original.fotos.map(() => ({ alt: "el alt de la foto, en inglés" }));
+  plantilla.fotos = original.fotos.map((_, indice) => ({
+    alt: hueco("el alt de la foto, en inglés", `fotos.${indice}.alt`),
+  }));
   plantilla.metaTitulo = "el <title> de la página en inglés, de 40 a 60 caracteres";
   plantilla.metaDescripcion = "la meta description en inglés, de 80 a 155 caracteres";
   return JSON.stringify(plantilla, null, 2);
@@ -211,10 +330,12 @@ export function construirPeticionTraduccion(original: TextosEs): string {
   return [
     "TAREA: traducir al inglés un texto en español que ya está aprobado.",
     "Traduce, no reescribas: no mejores el original ni lo adaptes a otro mercado.",
+    "Traduce el sentido, no las palabras: un modismo o juego de palabras se resuelve con lo que un redactor inglés escribiría en su lugar, no con su equivalente literal. Ejemplo: «Se entra a las ocho y se sale con la boca cerrada» no es «You come in at eight and leave with your mouth shut» —que en inglés significa que el paciente no puede hablar— sino algo como «In at eight, out with your best smile» o una frase llana con la misma idea de discreción. Si no hay forma natural, escribe una frase llana con la misma idea. Nada de añadir promesas que el español no hace ni de cambiar el tono.",
     "No añadas ni quites datos: mismos nombres propios, precios, cifras, plazos y teléfonos.",
     `Conserva la longitud aproximada: ningún campo puede separarse más de un ${Math.round(
       TOLERANCIA_LONGITUD * 100,
     )} % en caracteres de su original en español.`,
+    "Ningún campo puede pasar de su máximo en caracteres: va escrito junto a cada hueco del contrato, y lo que se pase se recorta.",
     "Mismas claves, mismas listas y en el mismo orden. Ninguna cadena vacía. Sin markdown.",
     "Los campos `metaTitulo` y `metaDescripcion` no vienen del original: escríbelos en inglés a partir del titular y de la entradilla.",
     "",
@@ -243,20 +364,24 @@ function exigirLista(valor: unknown, ruta: string): unknown[] {
 /**
  * Un texto traducido: presente, no vacío y —si el original pasa de etiqueta— sin
  * separarse más de la tolerancia. El original corto no se mide por proporción:
- * solo se le pide algo dentro y que quepa en su tope de `publicable.ts`.
+ * solo se le pide algo dentro y que quepa en su tope de `publicable.ts`. Si se
+ * pasa del tope se recorta (`recortarAlTope`): una traducción que nace por encima
+ * del máximo la mata `TextoNoPublicable` entera y en silencio.
  */
 function textoTraducido(valor: unknown, ruta: string, original: string): string {
   if (typeof valor !== "string") throw new Fallo(`${ruta}: falta o no es texto`);
   const limpio = valor.trim();
   if (limpio === "") throw new Fallo(`${ruta}: está vacío`);
   const base = largo(original.trim());
-  if (base === 0) return limpio;
-  if (base < UMBRAL_PROPORCION) return limpio;
+  if (base === 0) return recortarAlTope(limpio, ruta);
+  if (base < UMBRAL_PROPORCION) return recortarAlTope(limpio, ruta);
   const cuantos = largo(limpio);
+  // La proporción se mide sobre lo que devolvió el modelo, antes de recortar: un
+  // texto que se dobla en inglés no se arregla cortándolo, se rechaza.
   if (Math.abs(cuantos - base) / base > TOLERANCIA_LONGITUD) {
     throw new Fallo(`${ruta}: ${cuantos} caracteres frente a ${base} del original`);
   }
-  return limpio;
+  return recortarAlTope(limpio, ruta);
 }
 
 /** Una lista de textos con la misma longitud que la del original, en su orden. */

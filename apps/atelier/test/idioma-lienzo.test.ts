@@ -24,7 +24,14 @@ import type { Ediciones, Plan, TextosEn } from "../src/motor/index.ts";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 
 type EdicionVista = { texto: (clave: string, valor: string) => void; medio: (uso: string, medio: null) => void };
-type PropsPagina = { plan: Plan; edicion?: EdicionVista; prefijo?: string; idioma?: "es" | "en" };
+type CambioVisto = { href: string; etiqueta: string; idioma: "es" | "en"; aria: string };
+type PropsPagina = {
+  plan: Plan;
+  edicion?: EdicionVista;
+  prefijo?: string;
+  idioma?: "es" | "en";
+  cambioDeIdioma?: CambioVisto;
+};
 type PropsApp = { plan: Plan; propuestas?: unknown[] };
 type PropsChat = {
   plan: Plan;
@@ -188,6 +195,16 @@ async function pintarPagina(plan: Plan, idioma?: "es" | "en", conEdicion = false
   if (idioma !== undefined) props.idioma = idioma;
   if (conEdicion) props.edicion = EDICION;
   return renderToStaticMarkup(createElement(Pagina, props));
+}
+
+/** La página con el enlace de idioma que arma el servidor al publicar. */
+async function pintarPublicada(
+  plan: Plan,
+  idioma: "es" | "en",
+  cambioDeIdioma: CambioVisto,
+): Promise<string> {
+  const Pagina = await cargarPagina();
+  return renderToStaticMarkup(createElement(Pagina, { plan, idioma, cambioDeIdioma }));
 }
 
 test("el selector de idioma solo aparece cuando hay traducción", async () => {
@@ -387,6 +404,37 @@ test("sin traducción no hay EN: pedirlo deja la página en español", async () 
   const html = await pintarPagina(plan, "en");
   assert.ok(html.includes(plan.copy.titular), "sin `en` la página se queda sin su titular");
   assert.equal(html.includes('lang="en"'), false, "sin `en` la página se declara en inglés");
+});
+
+test("el lienzo del estudio no pinta enlace de idioma: ahí ya está el selector", async () => {
+  // El estudio cambia de idioma con el grupo ES/EN de la cabecera. Si el lienzo
+  // pintara además el enlace de la publicada, habría dos caminos y ninguno claro.
+  for (const idioma of ["es", "en"] as const) {
+    const html = await pintarPagina(planConIngles(), idioma, true);
+    assert.equal(html.includes("a-idioma"), false, `el lienzo en «${idioma}» pinta enlace de idioma`);
+    assert.equal(/hreflang/i.test(html), false, `el lienzo en «${idioma}» declara un \`hreflang\``);
+  }
+});
+
+test("con la prop, el enlace de idioma va en la cabecera y antes del botón", async () => {
+  const cambio: CambioVisto = {
+    href: "/p/abc123/en",
+    etiqueta: "English",
+    idioma: "en",
+    aria: "Ver la página en inglés",
+  };
+  const html = await pintarPublicada(planConIngles(), "es", cambio);
+  const enlace = /<a class="a-idioma"[^>]*>English<\/a>/.exec(html)?.[0] ?? "";
+  assert.ok(enlace !== "", "la prop no pinta el enlace del idioma");
+  assert.ok(enlace.includes('href="/p/abc123/en"'), "el enlace no lleva su `href`");
+  // `hrefLang` es el nombre de React; en HTML el atributo no distingue mayúsculas.
+  assert.ok(/hreflang="en"/i.test(enlace), "el enlace no lleva su `hreflang`");
+  assert.ok(enlace.includes('lang="en"'), "el enlace no lleva su `lang`");
+  assert.ok(enlace.includes('aria-label="Ver la página en inglés"'), "el enlace no lleva su nombre");
+  assert.ok(
+    html.indexOf('class="a-idioma"') < html.indexOf('class="a-wa"'),
+    "el enlace no va antes del botón de WhatsApp",
+  );
 });
 
 test("en inglés no hay edición: ni Editable, ni realces, ni cursor de texto", async () => {

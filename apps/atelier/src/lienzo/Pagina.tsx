@@ -18,6 +18,22 @@ export type Edicion = {
 };
 
 /**
+ * El enlace al otro idioma de la página publicada: lo arma el servidor al
+ * publicar, porque es el único que conoce la URL del sitio. En el estudio no se
+ * pasa: ahí el cambio de idioma ya es el selector ES/EN de la cabecera.
+ */
+export type CambioDeIdioma = {
+  /** La URL de la misma página en el otro idioma: `/p/<id>` o `/p/<id>/en`. */
+  href: string;
+  /** Lo que se lee: «English» en la española, «Español» en la inglesa. */
+  etiqueta: string;
+  /** El idioma al que lleva, que es el del `hreflang` y el del `lang`. */
+  idioma: Idioma;
+  /** El nombre del enlace para quien no ve el texto, en el idioma de la página. */
+  aria: string;
+};
+
+/**
  * Lo que recibe cada sección. `prefijo` antepone los ids: la tira de propuestas
  * pinta tres páginas dentro del mismo documento y los ids no pueden repetirse.
  */
@@ -97,10 +113,12 @@ function Cabecera({
   plan,
   edicion,
   idioma,
+  cambioDeIdioma,
 }: {
   plan: Plan;
   edicion: Edicion | undefined;
   idioma: Idioma;
+  cambioDeIdioma: CambioDeIdioma | undefined;
 }) {
   const { datos, copy } = plan;
   return (
@@ -116,6 +134,24 @@ function Cabecera({
           </a>
         ))}
       </nav>
+      {/* El cambio de idioma del visitante, antes del botón: un enlace de texto y
+          no un segundo botón sólido. Los `hreflang` del documento son para el
+          buscador; esto es para quien está leyendo y no puede volver sin escribir
+          la URL. */}
+      {cambioDeIdioma !== undefined && (
+        <a
+          className="a-idioma"
+          href={cambioDeIdioma.href}
+          // `hrefLang` es el nombre de React: en el documento sale `hreflang`,
+          // que en HTML no distingue mayúsculas. Es el mismo del `<link
+          // rel="alternate">` del `head`, pero este lo pulsa una persona.
+          hrefLang={cambioDeIdioma.idioma}
+          lang={cambioDeIdioma.idioma}
+          aria-label={cambioDeIdioma.aria}
+        >
+          {cambioDeIdioma.etiqueta}
+        </a>
+      )}
       {/* Un solo camino al teléfono: el botón sólido de WhatsApp, en el borde
           derecho. En escritorio lleva el número; en móvil, solo el glifo. */}
       {datos.whatsapp !== "" && (
@@ -752,6 +788,7 @@ export function Pagina({
   edicion,
   prefijo = "",
   idioma = "es",
+  cambioDeIdioma,
 }: {
   plan: Plan;
   edicion?: Edicion;
@@ -759,6 +796,8 @@ export function Pagina({
   prefijo?: string;
   /** El idioma en que se pinta: el español del plan o su traducción validada. */
   idioma?: Idioma;
+  /** El enlace al otro idioma de la publicada. Sin él no se pinta nada. */
+  cambioDeIdioma?: CambioDeIdioma;
 }) {
   // El inglés no cambia la anatomía, solo el texto: el mismo lienzo pinta el plan
   // traducido y todo lo de abajo sigue valiendo sin saber en qué idioma está.
@@ -776,7 +815,7 @@ export function Pagina({
 
   return (
     <div className={`a-pagina a-pagina--${plan.direccion.id}`} lang={enIngles ? "en" : undefined}>
-      <Cabecera plan={plan} edicion={editar} idioma={idioma} />
+      <Cabecera plan={plan} edicion={editar} idioma={idioma} cambioDeIdioma={cambioDeIdioma} />
       <main>
         {visible("portada") && <Portada plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />}
         {visible("barra") && <Barra plan={plan} edicion={editar} prefijo={prefijo} idioma={idioma} />}

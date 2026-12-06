@@ -199,6 +199,26 @@ function planOfertaConIngles(): Plan {
 
 type Publicado = { id?: string; enlace?: string; enlaceEn?: string | null };
 
+/** El enlace de cambio de idioma de la cabecera, con sus atributos y su texto. */
+type EnlaceIdioma = { href: string; hreflang: string; lang: string; aria: string; etiqueta: string };
+
+function enlaceIdioma(html: string): EnlaceIdioma | null {
+  const enlace = /<a class="a-idioma"([^>]*)>([^<]*)<\/a>/.exec(html);
+  if (enlace === null) return null;
+  const atributos = enlace[1] ?? "";
+  // En HTML el nombre de un atributo no distingue mayúsculas: React lo escribe
+  // `hrefLang` en el marcado estático y el navegador lee `hreflang` igual.
+  const valor = (nombre: string): string =>
+    new RegExp(` ${nombre}="([^"]*)"`, "i").exec(atributos)?.[1] ?? "";
+  return {
+    href: valor("href"),
+    hreflang: valor("hreflang"),
+    lang: valor("lang"),
+    aria: valor("aria-label"),
+    etiqueta: enlace[2] ?? "",
+  };
+}
+
 async function publicar(base: string, plan: unknown): Promise<{ estado: number; cuerpo: Publicado }> {
   const respuesta = await fetch(`${base}/api/publicar`, {
     method: "POST",
@@ -356,6 +376,7 @@ test("sin inglés, /p/<id> sale igual que hoy y /p/<id>/en da 404 con el camino 
     assert.equal(html.includes("hreflang"), false, "un sitio sin inglés declara dos idiomas");
     assert.equal(html.includes("canonical"), false, "un sitio sin inglés estrena canónica");
     assert.equal(html.includes('lang="en"'), false, "un sitio sin inglés se declara en inglés");
+    assert.equal(enlaceIdioma(html), null, "un sitio sin inglés ofrece un cambio que no lleva a nada");
 
     const en = await fetch(`${base}/p/${id}/en`);
     const htmlEn = await en.text();
@@ -363,6 +384,42 @@ test("sin inglés, /p/<id> sale igual que hoy y /p/<id>/en da 404 con el camino 
     assert.match(en.headers.get("content-type") ?? "", /^text\/html/, "el 404 no es una página");
     assert.ok(htmlEn.includes(`href="${urlPublicada(id, "es")}"`), "el 404 no enlaza a la versión española");
     assert.equal(htmlEn.includes(plan.copy.titular), false, "el 404 sirve la página española como si fuera inglés");
+  });
+});
+
+test("la publicada deja cambiar de idioma: la española lleva al inglés y la inglesa al español", async () => {
+  await conServidor(async (base) => {
+    const plan = planConIngles();
+    const publicado = await publicar(base, plan);
+    assert.equal(publicado.estado, 200, "un plan con su inglés entero no se publica");
+    const id = publicado.cuerpo.id ?? "";
+
+    const htmlEs = await (await fetch(`${base}/p/${id}`)).text();
+    const htmlEn = await (await fetch(`${base}/p/${id}/en`)).text();
+
+    // La española: el enlace lleva a la versión inglesa y lo dice con `hreflang`.
+    const es = enlaceIdioma(htmlEs);
+    assert.notEqual(es, null, "la página española no tiene forma de pasar al inglés");
+    assert.equal(es?.href, urlPublicada(id, "en"), "el enlace español no lleva a /p/<id>/en");
+    assert.equal(es?.hreflang, "en", "el enlace no declara el idioma de destino con `hreflang`");
+    assert.equal(es?.lang, "en", "el enlace no declara su propio idioma con `lang`");
+    assert.equal(es?.etiqueta, "English", "el enlace al inglés no se lee «English»");
+    assert.ok(es?.aria !== "", "el enlace al inglés no tiene nombre accesible");
+
+    // La inglesa: el de vuelta al español, con su `hreflang` y su etiqueta.
+    const en = enlaceIdioma(htmlEn);
+    assert.notEqual(en, null, "la página inglesa no tiene forma de volver al español");
+    assert.equal(en?.href, urlPublicada(id, "es"), "el enlace inglés no vuelve a /p/<id>");
+    assert.equal(en?.hreflang, "es", "el enlace de vuelta no declara el español con `hreflang`");
+    assert.equal(en?.lang, "es", "el enlace de vuelta no declara su propio idioma con `lang`");
+    assert.equal(en?.etiqueta, "Español", "el enlace de vuelta no se lee «Español»");
+    assert.ok(en?.aria !== "", "el enlace de vuelta no tiene nombre accesible");
+
+    // Y va antes del botón de WhatsApp, que sigue siendo el que cierra la cabecera.
+    assert.ok(
+      htmlEs.indexOf('class="a-idioma"') < htmlEs.indexOf('class="a-wa"'),
+      "el cambio de idioma no está antes del botón de WhatsApp",
+    );
   });
 });
 

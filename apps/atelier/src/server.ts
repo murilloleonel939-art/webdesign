@@ -15,6 +15,7 @@ import { DATOS_POR_DEFECTO, crearAlmacen } from "./almacen/planes.ts";
 import type { Almacen } from "./almacen/planes.ts";
 import estilos from "./lienzo/estilos.css";
 import { Pagina } from "./lienzo/Pagina.tsx";
+import type { CambioDeIdioma } from "./lienzo/Pagina.tsx";
 import { PLAN_DEMO } from "./demo.ts";
 import { transporteDesdeEntorno } from "./gateway/transporte.ts";
 import {
@@ -672,6 +673,34 @@ function paginaSinIngles(id: string): string {
 `;
 }
 
+/**
+ * El enlace que el visitante ve para pasar de un idioma al otro, solo si el plan
+ * tiene su inglés. La etiqueta va en el idioma al que lleva —«English» se lee
+ * igual en las dos páginas— y el nombre accesible en el de la página que se está
+ * leyendo: quien no ve el texto necesita saber qué va a encontrar al pulsar.
+ */
+function cambioDeIdiomaDe(
+  id: string,
+  idioma: Idioma,
+  hayIngles: boolean,
+): CambioDeIdioma | undefined {
+  // Sin inglés publicado no hay a dónde cambiar: la página se queda como está.
+  if (!hayIngles) return undefined;
+  return idioma === "es"
+    ? {
+        href: urlPublicada(id, "en"),
+        etiqueta: "English",
+        idioma: "en",
+        aria: "Ver la página en inglés",
+      }
+    : {
+        href: urlPublicada(id, "es"),
+        etiqueta: "Español",
+        idioma: "es",
+        aria: "View this page in Spanish",
+      };
+}
+
 const TIPOS_FOTO: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -962,16 +991,25 @@ async function atender(
     const idioma: Idioma = enIngles ? "en" : "es";
     const plan = planEnIdioma(hoja.plan, idioma);
     const meta = metadatosDe(hoja.plan, idioma);
+    const hayIngles = hoja.plan.en !== undefined;
+    const cambioDeIdioma = cambioDeIdiomaDe(id, idioma, hayIngles);
     const html = documentoPublicado({
       titulo: meta.titulo,
       descripcion: meta.descripcion,
       css: estilos,
       id: plan.id,
       // Los dos alternos solo cuando el inglés existe de verdad.
-      en: hoja.plan.en !== undefined,
+      en: hayIngles,
       idioma,
       // Sin JSX en un `.ts`: se crea el elemento a mano.
-      cuerpo: renderToStaticMarkup(createElement(Pagina, { plan, idioma })),
+      cuerpo: renderToStaticMarkup(
+        createElement(Pagina, {
+          plan,
+          idioma,
+          // Sin inglés no hay enlace: el lienzo no pinta nada sin la prop.
+          ...(cambioDeIdioma === undefined ? {} : { cambioDeIdioma }),
+        }),
+      ),
     });
     enviar(res, 200, "text/html; charset=utf-8", html);
     return;
