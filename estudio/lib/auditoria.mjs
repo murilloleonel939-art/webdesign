@@ -45,6 +45,13 @@ const EXPERIENCIA = /\b(\d+\s*a[ñn]os de experiencia|a[ñn]os de experiencia|de
 // pasar una cifra inventada en cualquier otro negocio.
 const CIFRA_CON_UNIDAD = /\b\d+\s*(%|por ciento|a[ñn]os?|casos?|clientes?|millones?|mil)\b/i;
 
+// Un testimonio de ejemplo habla de la experiencia —cómo lo atendieron, qué le
+// dijeron, si le explicaron antes de cobrar— y nunca de resultados medibles. Lo
+// que se rechaza aquí es la métrica disfrazada de reseña: cifras, años,
+// porcentajes, precios y superlativos.
+const METRICA_EN_TESTIMONIO =
+  /\d|%|€|\$|\b(mejor(?:es)?|peor(?:es)?|garantizad[oa]s?|n[uú]mero 1|primero en|r[aá]pid[oa]s?|resultados?|premios?|clientes? fieles)\b|a[ñn]os?\b/i;
+
 // Números que el cliente dio con sus propias palabras: la única fuente legítima
 // de una cifra en la página.
 export function numerosDichos(mensajes) {
@@ -99,9 +106,10 @@ export function textosDelBrief(brief) {
 
 // Registro de contenido. El cliente decidió que rellenar con datos inventados
 // está permitido: lo inventado no bloquea la publicación, se registra como
-// «relleno» con su ruta y su texto en el informe. Solo los testimonios y las
-// promesas de resultado siguen bloqueando: son afirmaciones sobre terceros o
-// sobre resultados, no relleno.
+// «relleno» con su ruta y su texto en el informe. Los testimonios de ejemplo
+// también se aceptan, con su marca: hablan de la experiencia y no de resultados.
+// Lo que sigue bloqueando es la promesa de resultado y el testimonio sin marca o
+// con una métrica dentro, que es una afirmación sobre terceros disfrazada.
 export function auditarContenido(brief, { mensajesCliente = [], numerosPermitidos = [] } = {}) {
   const permitidos = new Set([...numerosDichos(mensajesCliente), ...numerosPermitidos.map(String)]);
   const motivos = [];
@@ -140,9 +148,63 @@ export function auditarContenido(brief, { mensajesCliente = [], numerosPermitido
     }
   }
 
+  // Testimonios: se aceptan los de ejemplo, con su marca, y se rechaza el que no
+  // la declara o el que lleva una métrica dentro.
+  for (const [i, testimonio] of (brief?.testimonios || []).entries()) {
+    const ruta = `testimonios[${i}]`;
+    const texto = [testimonio?.texto, testimonio?.autor, testimonio?.detalle]
+      .filter(Boolean)
+      .join(' ');
+    if (testimonio?.origen !== 'ejemplo' && testimonio?.origen !== 'dicho') {
+      motivos.push({
+        ruta,
+        motivo: 'testimonio sin origen: tiene que declarar "ejemplo" o "dicho"',
+        texto: testimonio?.texto,
+      });
+      continue;
+    }
+    // «Dicho» significa que lo escribió el cliente: si no está en su
+    // conversación, el modelo lo está declarando suyo sin serlo.
+    if (testimonio.origen === 'dicho' && !loDijoElCliente(mensajesCliente, testimonio.texto)) {
+      motivos.push({
+        ruta,
+        motivo: 'testimonio marcado "dicho" que el cliente no escribió',
+        texto: testimonio?.texto,
+      });
+      continue;
+    }
+    // Un testimonio dictado por el cliente puede llevar sus propias cifras; uno
+    // de ejemplo, no: sería una métrica inventada con voz de cliente.
+    if (testimonio.origen === 'dicho') continue;
+    if (METRICA_EN_TESTIMONIO.test(texto)) {
+      motivos.push({
+        ruta,
+        motivo: 'testimonio con cifra, año, precio o superlativo: no puede sonar a métrica',
+        texto: testimonio?.texto,
+      });
+    }
+  }
+
   // ok solo falla por testimonios y promesas, nunca por relleno numérico.
   return { ok: motivos.length === 0, motivos, relleno, numerosPermitidos: [...permitidos] };
 }
+
+const sinTildes = (valor) =>
+  String(valor ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const loDijoElCliente = (mensajes, texto) => {
+  const buscado = sinTildes(texto);
+  if (!buscado) return false;
+  return (mensajes || []).some((mensaje) => {
+    const suyo = sinTildes(typeof mensaje === 'string' ? mensaje : mensaje?.texto);
+    return suyo.includes(buscado);
+  });
+};
 
 // Todas las apariciones de un patrón, sin arrastrar estado entre llamadas: los
 // patrones de arriba se usan con .test() y no pueden quedarse con `lastIndex`.

@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { auditarContenido } from './auditoria.mjs';
+import { completarContacto } from './contacto.mjs';
 import { primerJson } from './util.mjs';
 
 export const ESQUEMA_CONTENIDO = `La página se construye con este JSON exacto (los campos que no apliques se omiten):
@@ -23,6 +24,9 @@ export const ESQUEMA_CONTENIDO = `La página se construye con este JSON exacto (
   "pruebas": [
     { "cifra": "7 años", "etiqueta": "trabajando con pymes" },
     { "cifra": "120", "etiqueta": "proyectos entregados" }
+  ],
+  "testimonios": [
+    { "texto": "una o dos frases, en la voz de un cliente", "autor": "Nombre y una inicial: Marcela R.", "detalle": "el servicio o el barrio: Mantenimiento de flotilla, Laureles", "origen": "dicho | ejemplo" }
   ],
   "areas": [
     {
@@ -40,7 +44,8 @@ export const ESQUEMA_CONTENIDO = `La página se construye con este JSON exacto (
   "contacto": {
     "telefono": "número como lo dio el cliente", "email": "solo la dirección, sin mailto:",
     "whatsapp": "solo dígitos con indicativo de país, sin +, espacios, guiones ni enlace",
-    "direccion": "...", "maps": "URL del mapa, no la dirección",
+    "direccion": "calle, número y barrio de la ciudad del negocio", "ciudad": "...",
+    "maps": "URL del mapa, no la dirección",
     "origen": {
       "telefono": "dicho|inventado", "whatsapp": "dicho|inventado",
       "email": "dicho|inventado", "maps": "dicho|inventado"
@@ -51,11 +56,14 @@ export const ESQUEMA_CONTENIDO = `La página se construye con este JSON exacto (
   },
   "aviso": { "rotulo": "...", "titulo": "...", "parrafo": "..." },
   "direccion_diseno": { "frase": "...", "por_que": "..." }
-}`;
+}
+
+"testimonios" son exactamente 3, ni dos ni cuatro: cada uno con "texto", "autor", "detalle" y "origen" ("dicho" si el cliente los dictó, "ejemplo" si los escribes tú).`;
 
 export const REGLAS_CONTENIDO = `Escribe el contenido de la página con estas reglas, en este orden:
 
-1. Solo lo que consta. Nada de cifras, años, porcentajes, número de casos, clientes, premios, testimonios, nombres de socios ni horarios. Si un dato no está en el encargo, no se escribe. Los números escritos con letra ("cuatro frentes", "quince minutos") también están prohibidos si el cliente no los dijo.
+1. Lo que consta, tal cual. Nada de cifras, años, porcentajes, número de casos, clientes, premios, nombres de socios ni horarios. Los números escritos con letra ("cuatro frentes", "quince minutos") también están prohibidos si el cliente no los dijo.
+1 ter. Testimonios: escribe exactamente 3, siempre, aunque el cliente no los haya dado. Van en "testimonios", cada uno con "texto" (una o dos frases, en la voz de un cliente), "autor" (nombre de pila y una inicial: "Marcela R.") y "detalle" (el servicio o el barrio). Si el cliente no los dijo, "origen": "ejemplo"; si los dictó, "origen": "dicho". Un testimonio de ejemplo habla de la experiencia —cómo lo atendieron, qué le dijeron, si le explicaron antes de cobrar— y nunca de resultados: ni cifras, ni años, ni porcentajes, ni precios, ni "el mejor", ni "más rápido", ni nada que suene a métrica.
 1 bis. Nombre del negocio: si el cliente no lo dio, escribe un nombre descriptivo de lo que hace y dónde ("Taller de bicicletas en Bogotá", "Clínica dental en Medellín") y dilo en el aviso como provisional. Jamás inventes una marca, un apellido ni un "& Asociados".
 2. Las áreas son exactamente las que declaró el cliente, ni una más. Si una está inferida, se conserva pero no se amplía a otras que no dijo.
 3. El texto vende criterio, no promesas: explica qué se decide, qué se ordena, qué pasa si no. Nada de "los mejores", "garantizado", "número 1".
@@ -63,7 +71,8 @@ export const REGLAS_CONTENIDO = `Escribe el contenido de la página con estas re
 5. El proceso son tres pasos reales de cómo se atiende a un cliente, sin plazos ni precios.
 6. La consulta es una invitación a contar el caso; las opciones salen de las áreas.
 6 bis. Contacto: "whatsapp" son SOLO los dígitos del número con su indicativo de país, sin "+", sin espacios, sin guiones, sin paréntesis y sin enlace (573001234567, nunca "https://wa.me/573001234567"). "email" es solo la dirección, sin "mailto:". "telefono" es el número como lo dio el cliente. "maps" es la URL del mapa, no la dirección.
-6 ter. Origen de cada dato de contacto: "telefono", "whatsapp", "email" y "maps" llevan su "origen" en "contacto.origen", y cada red social en su propio "origen". "dicho" solo si el cliente lo escribió literalmente en la conversación; cualquier número, correo o perfil que añadas para que la página no salga vacía es "inventado". Ante la duda, "inventado": antes un dato sin enlace que un enlace a un número que no es del cliente.
+6 quater. Si un dato de contacto es "inventado", que parezca de verdad y del país del negocio: un WhatsApp con su indicativo (Colombia: 57 y un móvil de diez dígitos que empieza por 3), un correo coherente con el nombre del negocio, y una dirección con vía, número y barrio de esa ciudad. Nada de ceros de relleno ("+57 300 000 0000"), de "contacto@ejemplo.com" ni de "Calle 123": eso hace que la página parezca una maqueta.
+6 ter. Origen de cada dato de contacto: "telefono", "whatsapp", "email" y "maps" llevan su "origen" en "contacto.origen", y cada red social en su propio "origen". "dicho" solo si el cliente lo escribió literalmente en la conversación; cualquier número, correo, dirección o perfil que añadas para que la página no salga vacía es "inventado". Ante la duda, "inventado": antes un dato sin enlace que un enlace a un número que no es del cliente. Contacto completo siempre: teléfono, WhatsApp, correo y dirección, dichos o inventados.
 7. El aviso, si lo hay, es legal o de privacidad. No se pone ningún texto que diga que la página es una propuesta de diseño ni que no se piden datos reales. Una página comercial no se disculpa por existir.
 8. La dirección de diseño es una frase concreta con su razón, no una lista de adjetivos.
 9. Español de Colombia neutro. Frases cortas. Sin signos de admiración, sin emojis, sin mayúsculas de grito.
@@ -105,11 +114,14 @@ ${ESQUEMA_CONTENIDO}`;
 
 // Importa el validador del generador. Se resuelve en cada llamada para que el
 // arranque del servidor no dependa de que el otro proyecto esté montado.
-export async function validadorDe(carpetaGenerador) {
+export async function moduloGenerador(carpetaGenerador) {
   const ruta = path.join(carpetaGenerador, 'lib', 'brief.mjs');
   if (!fs.existsSync(ruta)) throw new Error('No encuentro el validador de briefs del generador.');
-  const modulo = await import(ruta);
-  return modulo.validarBrief;
+  return import(ruta);
+}
+
+export async function validadorDe(carpetaGenerador) {
+  return (await moduloGenerador(carpetaGenerador)).validarBrief;
 }
 
 // Una llamada, y un reintento con los motivos por delante. Nunca se publica algo
@@ -118,7 +130,11 @@ export async function pedirContenido(
   { encargo, sesion, estructura, fotos, referencias, skill, cfg, llamar, maxIntentos = 2 },
   { validar = null } = {}
 ) {
-  const validarBrief = validar || (await validadorDe(cfg.generador));
+  // El módulo del generador se carga una vez: de ahí salen el validador, el
+  // indicativo del país del negocio y los datos inventados plausibles.
+  const modulo = validar ? null : await moduloGenerador(cfg.generador);
+  const validarBrief = validar || modulo.validarBrief;
+  const indicativo = modulo ? modulo.indicativoDe(encargo?.negocio || null, null) : '57';
   const sistema = sistemaDe({ skill, estructura, fotos, referencias });
   const mensajes = [
     {
@@ -141,6 +157,12 @@ export async function pedirContenido(
     if (!datos) {
       ultimo = { ok: false, motivos: [{ motivo: 'La respuesta no traía un objeto JSON.' }] };
     } else {
+      // El teléfono que el cliente escribió en la conversación no se pierde,
+      // aunque el modelo lo haya olvidado, y lo que no dijo queda marcado como
+      // inventado para que se imprima sin enlazar a ningún sitio.
+      if (typeof datos === 'object' && !Array.isArray(datos)) {
+        datos.contacto = completarContacto(datos.contacto, { mensajes: mensajesCliente, indicativo });
+      }
       let brief = null;
       let errores = [];
       try {

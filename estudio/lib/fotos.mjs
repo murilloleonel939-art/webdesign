@@ -68,29 +68,29 @@ export const OFICIOS = [
       'taller',
       'mecanic',
     ],
-    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
-    // con el detalle del oficio: herramientas, banco, instrumental.
+    // El lugar se enseña con el detalle del oficio —herramientas, banco,
+    // instrumental—, nunca con una fachada: ver `TERMINOS_DE_FACHADA`.
     detalle: 'mechanic tools workbench',
     secciones: {
       hero: ['mecánico trabajando', 'mechanic car repair', 'auto mechanic workshop'],
       familia: ['mecánico equipo', 'mechanics in garage', 'car repair workshop'],
       comercial: ['car handover customer', 'entrega carro cliente', 'mechanic customer keys'],
       proceso: ['reparación carro', 'mechanic car repair', 'car engine repair'],
-      ciudad: ['auto repair shop exterior', 'garage shop front', 'car workshop building'],
+      ciudad: ['mechanic tools workbench', 'workshop tools close up', 'car engine detail'],
     },
   },
   {
     coincide: /florister|florer|flor/,
     palabras: ['florist', 'florists', 'flower', 'flowers', 'bouquet', 'shop', 'floristeria', 'flores', 'ramo', 'plants'],
-    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
-    // con el detalle del oficio: herramientas, banco, instrumental.
+    // El lugar se enseña con el detalle del oficio —herramientas, banco,
+    // instrumental—, nunca con una fachada: ver `TERMINOS_DE_FACHADA`.
     detalle: 'florist scissors and ribbon',
     secciones: {
       hero: ['florista trabajando', 'florist working', 'flower shop arranging'],
       familia: ['florista equipo', 'florist team shop', 'flower shop staff'],
       comercial: ['florist handing flowers to customer', 'ramo flores cliente', 'flower shop customer'],
       proceso: ['florist arranging flowers in shop', 'preparación ramo', 'florist arranging bouquet'],
-      ciudad: ['flower shop exterior', 'flower shop storefront', 'florist shop front'],
+      ciudad: ['florist scissors and ribbon', 'flower wrapping table', 'florist workbench detail'],
     },
   },
   {
@@ -107,15 +107,15 @@ export const OFICIOS = [
       'hygienist',
       'x-ray',
     ],
-    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
-    // con el detalle del oficio: herramientas, banco, instrumental.
+    // El lugar se enseña con el detalle del oficio —herramientas, banco,
+    // instrumental—, nunca con una fachada: ver `TERMINOS_DE_FACHADA`.
     detalle: 'dental instruments tray',
     secciones: {
       hero: ['odontólogo trabajando', 'dentist working', 'dentist treating patient'],
       familia: ['odontólogo equipo', 'dentist team', 'dental team clinic'],
       comercial: ['paciente consulta dental', 'dentist talking to patient', 'dental patient consultation'],
       proceso: ['tratamiento dental sillón', 'dentist treating patient', 'dental treatment chair'],
-      ciudad: ['dental clinic exterior', 'dentist office front', 'dental office'],
+      ciudad: ['dental instruments tray', 'dental chair detail', 'dentist tools close up'],
     },
   },
   {
@@ -135,57 +135,57 @@ export const OFICIOS = [
       'contract',
       'court',
     ],
-    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
-    // con el detalle del oficio: herramientas, banco, instrumental.
+    // El lugar se enseña con el detalle del oficio —herramientas, banco,
+    // instrumental—, nunca con una fachada: ver `TERMINOS_DE_FACHADA`.
     detalle: 'lawyer desk documents and pen',
     secciones: {
       hero: ['abogado trabajando', 'lawyer working', 'attorney at desk'],
       familia: ['abogado equipo', 'lawyers meeting office', 'law firm team'],
       comercial: ['abogado cliente reunión', 'lawyer client meeting', 'attorney consulting client'],
       proceso: ['abogado revisando documentos', 'lawyer reviewing documents', 'legal documents signing'],
-      ciudad: ['law office exterior', 'law firm office', 'lawyer office door'],
+      ciudad: ['lawyer desk documents and pen', 'law books shelf detail', 'desk papers close up'],
     },
   },
   {
     coincide: /panader|pasteler/,
     palabras: ['baker', 'bakers', 'bakery', 'bread', 'dough', 'oven', 'panadero', 'pastry', 'cake', 'pan'],
-    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
-    // con el detalle del oficio: herramientas, banco, instrumental.
+    // El lugar se enseña con el detalle del oficio —herramientas, banco,
+    // instrumental—, nunca con una fachada: ver `TERMINOS_DE_FACHADA`.
     detalle: 'bakery tools rolling pin flour',
     secciones: {
       hero: ['panadero trabajando', 'baker working', 'baker kneading dough'],
       familia: ['panadero equipo', 'bakery team', 'bakers in bakery'],
       comercial: ['cliente comprando pan', 'bakery customer', 'customer buying bread'],
       proceso: ['amasado de pan', 'kneading bread dough', 'bread baking oven'],
-      ciudad: ['bakery exterior', 'bakery storefront', 'bakery shop front'],
+      ciudad: ['bakery tools rolling pin flour', 'bread on the shelf', 'baker hands dough detail'],
     },
   },
   {
     coincide: /cafeter|café|bar /,
     palabras: ['barista', 'coffee', 'cafe', 'espresso', 'latte', 'cafeteria', 'cup'],
-    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
-    // con el detalle del oficio: herramientas, banco, instrumental.
+    // El lugar se enseña con el detalle del oficio —herramientas, banco,
+    // instrumental—, nunca con una fachada: ver `TERMINOS_DE_FACHADA`.
     detalle: 'coffee grinder and beans',
     secciones: {
       hero: ['barista preparando café', 'barista making coffee', 'barista espresso machine'],
       familia: ['barista equipo', 'barista team cafe', 'coffee shop staff'],
       comercial: ['cliente en barra', 'coffee shop customer', 'customer at cafe counter'],
       proceso: ['preparación de café', 'espresso preparation', 'coffee brewing'],
-      ciudad: ['coffee shop exterior', 'cafe storefront', 'coffee shop front'],
+      ciudad: ['coffee grinder and beans', 'espresso machine detail', 'coffee beans close up'],
     },
   },
   {
     coincide: /restaurant|cocina|comida|comedor/,
     palabras: ['chef', 'cook', 'kitchen', 'restaurant', 'food', 'plate', 'cocinero', 'dish', 'waiter'],
-    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
-    // con el detalle del oficio: herramientas, banco, instrumental.
+    // El lugar se enseña con el detalle del oficio —herramientas, banco,
+    // instrumental—, nunca con una fachada: ver `TERMINOS_DE_FACHADA`.
     detalle: 'kitchen pans and utensils',
     secciones: {
       hero: ['cocinero trabajando', 'chef cooking', 'chef in kitchen'],
       familia: ['cocina equipo', 'kitchen staff', 'chefs working kitchen'],
       comercial: ['cliente servido mesa', 'waiter serving customer', 'restaurant customer table'],
       proceso: ['preparación plato', 'plating food', 'cooking dish kitchen'],
-      ciudad: ['restaurant exterior', 'restaurant storefront', 'restaurant front door'],
+      ciudad: ['kitchen pans and utensils', 'chef knives and board', 'stove and pans detail'],
     },
   },
 ];
@@ -200,7 +200,7 @@ export const OFICIO_POR_DEFECTO = {
     familia: ['equipo del oficio', 'small business team', 'staff working shop'],
     comercial: ['cliente atendido', 'customer being served', 'shop owner customer'],
     proceso: ['trabajo en proceso', 'craftsman working', 'work in progress shop'],
-    ciudad: ['shop exterior', 'storefront', 'office exterior'],
+    ciudad: ['tools of the trade workbench', 'workbench tools close up', 'hand tools detail'],
   },
 };
 
@@ -217,6 +217,25 @@ export const TERMINOS_DE_ESTILO_DE_VIDA = [
   'office life',
   'people smiling',
   'smiling',
+];
+
+// Del lugar no se pide la fachada. Desde el alt no se sabe si el cartel está en
+// otro idioma ni de qué país es la matrícula, y la última página publicada
+// enseñó un garaje de Ontario con «RUST CHECK» bajo un titular que decía
+// Laureles. La sección del lugar usa una foto de detalle del oficio —herramientas,
+// banco de trabajo, motor, llantas—, que no delata país. El día que el cliente
+// suba su propia foto de fachada, esa sí entrará: hoy no hay carga de fotos y no
+// se inventa la función.
+export const TERMINOS_DE_FACHADA = [
+  'exterior',
+  'storefront',
+  'shop front',
+  'front door',
+  'facade',
+  'fachada',
+  'building',
+  'office front',
+  'street view',
 ];
 
 // Lo que la foto no puede enseñar por muy bien que puntúe: postales de ciudad,
@@ -349,9 +368,20 @@ const tokens = (texto) => sinAcentos(texto).split(/[^a-z0-9]+/).filter(Boolean);
 // del oficio, o que pide un concepto de estilo de vida, es un error de
 // programación y revienta aquí — no se descubre tres semanas después mirando la
 // página publicada y viendo que cuatro de cinco secciones se quedaron sin foto.
-export function validarConsulta(consulta, sector) {
+export function validarConsulta(consulta, sector, seccion = null) {
   const texto = String(consulta || '').toLowerCase();
   const tipo = String(sector || '').toLowerCase();
+  // La fachada de banco de imágenes es un error de programación, no un fallo de
+  // la búsqueda: se rechaza aquí y se ve en las pruebas, no tres semanas después
+  // en la página publicada.
+  if (seccion === 'ciudad') {
+    const fachada = TERMINOS_DE_FACHADA.find((termino) => texto.includes(termino));
+    if (fachada) {
+      throw new ErrorDeConsulta(
+        `Consulta «${consulta}» pide la fachada («${fachada}») en la sección del lugar: desde el alt no se sabe de qué país es el local. La sección del lugar pide el detalle del oficio.`
+      );
+    }
+  }
   // El defecto que se vio en la API fue pegar la frase entera del sector detrás
   // del oficio: «mecánico trabajando taller mecánico de autos», cero resultados.
   // Un sector de una sola palabra puede ser parte legítima del oficio —«abogado»
@@ -397,13 +427,9 @@ export function construirPlan({ sector, ciudad = '', pais = '', oficio = null } 
     // Colombia» devolvió dos resultados y una postal de ciudad. El lugar se
     // enseña con el local del oficio, no con el panorama.
     const propias = secciones[nombre] || OFICIO_POR_DEFECTO.secciones[nombre];
-    // La fachada es la sección que más se equivoca de país: los carteles de los
-    // locales salen en inglés y en las fotos de banco casi todo es Norteamérica.
-    // Por eso lleva una cuarta consulta de reserva con el detalle del oficio:
-    // antes una foto de herramientas que una fachada de otro país.
-    const detalle = vocabulario.detalle || OFICIO_POR_DEFECTO.detalle;
-    const crudas = nombre === 'ciudad' && detalle ? [...propias, detalle] : propias;
-    const cadena = crudas
+    // La sección del lugar ya pide detalle del oficio en la tabla de oficios; la
+    // fachada de banco de imágenes no entra.
+    const cadena = propias
       .map((consulta) => consulta.toLowerCase().trim())
       .filter(Boolean);
     // Hero, confianza y atención al cliente enseñan a alguien trabajando: es lo
@@ -429,7 +455,7 @@ export function construirPlan({ sector, ciudad = '', pais = '', oficio = null } 
     seccion('ciudad', 'ciudad'),
   ].slice(0, LIMITES.fotos);
 
-  for (const paso of plan) for (const consulta of paso.cadena) validarConsulta(consulta, tipo);
+  for (const paso of plan) for (const consulta of paso.cadena) validarConsulta(consulta, tipo, paso.seccion);
   // La ciudad y el país siguen en la firma porque el encargo los trae, pero no
   // entran en ninguna consulta: lo que se enseña es el local, no el panorama.
   return plan;

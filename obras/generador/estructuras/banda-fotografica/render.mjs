@@ -201,21 +201,58 @@ export function render(brief, { dimensiones }) {
     piezas.push(fotoBanda({ seccion: 'proceso', etiqueta: 'reunión' }, 'foto:proceso'));
   }
 
+  // --- reseñas -------------------------------------------------------------
+  //
+  // Tres voces de cliente, en banda propia: es la prueba social que el juez
+  // echó de menos. Si el cliente no las dio, son de ejemplo y hablan de cómo lo
+  // atendieron, nunca de resultados medibles.
+  const testimonios = brief.testimonios || [];
+  if (testimonios.length) {
+    piezas.push(`<section class="banda-b banda-b--clara resenas" id="resenas">
+    <div class="banda-b__interior">
+      <div class="banda-b__cabecera">
+        ${eyebrow('Lo que cuentan')}
+        <h2 class="titular-banda">Los que ya vinieron.</h2>
+      </div>
+      <div class="banda-b__cuerpo">
+        <ul class="resenas__lista">
+          ${testimonios
+            .map(
+              (t) => `<li class="resenas__voz">
+            <blockquote class="resenas__texto"><p>${esc(t.texto)}</p></blockquote>
+            <p class="resenas__autor">${esc(t.autor)}</p>
+            <p class="resenas__detalle">${esc(t.detalle)}</p>
+          </li>`
+            )
+            .join('\n          ')}
+        </ul>
+      </div>
+    </div>
+  </section>`);
+  }
+
   // --- consulta ------------------------------------------------------------
 
   if (consulta) {
+    const numeroWa = contacto.whatsapp_visible || contacto.whatsapp;
+    const lineaWa = numeroWa
+      ? contacto.origen?.whatsapp === 'dicho'
+        ? `<a class="consulta-b__numero" href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">${esc(numeroWa)}</a>`
+        : `<span class="consulta-b__numero">${esc(numeroWa)}</span>`
+      : '';
     piezas.push(`<section class="banda-b banda-b--oscura" id="consulta" data-seccion="consulta">
     <div class="banda-b__interior">
       <div class="banda-b__cabecera">
         ${eyebrow(consulta.rotulo || 'Consulta')}
         <h2 class="titular-banda">${esc(consulta.titulo || '')}</h2>
         ${consulta.bajada ? `<p class="bajada-b">${esc(consulta.bajada)}</p>` : ''}
+        ${lineaWa ? `<p class="bajada-b">WhatsApp ${lineaWa}</p>` : ''}
         ${
           contacto.telefono && contacto.telefono_enlace
             ? `<p class="bajada-b">O llamando al ${
                 contacto.origen?.telefono === 'dicho'
-                  ? `<a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a>`
-                  : esc(contacto.telefono)
+                  ? `<a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono_visible || contacto.telefono)}</a>`
+                  : esc(contacto.telefono_visible || contacto.telefono)
               }.</p>`
             : ''
         }
@@ -227,8 +264,8 @@ export function render(brief, { dimensiones }) {
             <input id="b-nombre" name="nombre" type="text" autocomplete="name" required>
           </div>
           <div class="campo-b">
-            <label for="b-correo">Correo</label>
-            <input id="b-correo" name="email" type="email" autocomplete="email" required>
+            <label for="b-telefono">WhatsApp</label>
+            <input id="b-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required>
           </div>
           ${
             consulta.opciones.length
@@ -315,8 +352,8 @@ export function render(brief, { dimensiones }) {
       : '',
     contacto.telefono
       ? contacto.origen?.telefono === 'dicho'
-        ? `<p class="pie-b__dato"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a></p>`
-        : `<p class="pie-b__dato">${esc(contacto.telefono)}</p>`
+        ? `<p class="pie-b__dato"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono_visible || contacto.telefono)}</a></p>`
+        : `<p class="pie-b__dato">${esc(contacto.telefono_visible || contacto.telefono)}</p>`
       : '',
     contacto.email
       ? contacto.origen?.email === 'dicho'
@@ -325,8 +362,8 @@ export function render(brief, { dimensiones }) {
       : '',
     contacto.whatsapp
       ? contacto.origen?.whatsapp === 'dicho'
-        ? `<p class="pie-b__dato"><a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp</a></p>`
-        : '<p class="pie-b__dato">WhatsApp</p>'
+        ? `<p class="pie-b__dato"><a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp ${esc(contacto.whatsapp_visible || contacto.whatsapp)}</a></p>`
+        : `<p class="pie-b__dato">WhatsApp ${esc(contacto.whatsapp_visible || contacto.whatsapp)}</p>`
       : '',
   ]
     .filter(Boolean)

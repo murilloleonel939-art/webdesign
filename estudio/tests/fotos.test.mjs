@@ -72,12 +72,12 @@ test('terminoCorto corta en coma y paréntesis', () => {
   assert.equal(terminoCorto('muchas palabras de sobra aquí', 2), 'muchas palabras');
 });
 
-test('cada sección lleva tres consultas, y el lugar una cuarta de detalle', () => {
+test('cada sección lleva tres consultas, también la del lugar', () => {
   for (const { negocio } of SECTORES) {
     for (const paso of planDeFotos({ negocio })) {
-      // La fachada suma una reserva con el detalle del oficio: los carteles en
-      // inglés descartan casi toda foto de local de banco (ver F).
-      const esperadas = paso.seccion === 'ciudad' ? 4 : 3;
+      // El lugar ya no pide fachada: sus tres consultas son detalle del oficio
+      // (herramientas, banco, instrumental), que no delata país.
+      const esperadas = 3;
       assert.equal(paso.cadena.length, esperadas, `${negocio.tipo}/${paso.seccion}: la cadena no tiene ${esperadas} consultas`);
       assert.equal(paso.cadena[0], paso.consulta, `${negocio.tipo}/${paso.seccion}: la primera de la cadena es la consulta`);
       assert.equal(new Set(paso.cadena).size, esperadas, `${negocio.tipo}/${paso.seccion}: la cadena repite consultas`);

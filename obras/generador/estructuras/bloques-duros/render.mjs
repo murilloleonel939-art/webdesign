@@ -122,9 +122,9 @@ export function render(brief, { dimensiones }) {
 
   const filasIndice = [
     ...areas.map((area, i) => ({ href: `#${area.id}`, texto: area.titulo, numero: dosDigitos(i + 1) })),
-    proceso ? { href: '#proceso', texto: proceso.titulo, numero: dosDigitos(areas.length + 1) } : null,
-    consulta ? { href: '#consulta', texto: consulta.titulo || 'Consulta', numero: dosDigitos(areas.length + 2) } : null,
-    alcance ? { href: '#alcance', texto: alcance.titulo || 'Alcance', numero: dosDigitos(areas.length + 3) } : null,
+    proceso ? { href: '#proceso', texto: proceso.titulo, numero: dosDigitos(areas.length + 2) } : null,
+    consulta ? { href: '#consulta', texto: consulta.titulo || 'Consulta', numero: dosDigitos(areas.length + 3) } : null,
+    alcance ? { href: '#alcance', texto: alcance.titulo || 'Alcance', numero: dosDigitos(areas.length + 4) } : null,
   ].filter(Boolean);
 
   // Un índice de una sola línea no es un índice: si el brief no da secciones
@@ -202,12 +202,38 @@ export function render(brief, { dimensiones }) {
 
   const areasHtml = areas.map((area, i) => seccionDeArea(area, i)).join('\n\n  ');
 
+  // --- reseñas -------------------------------------------------------------
+  //
+  // Tres voces de cliente en su propia sección de la rejilla: la prueba social
+  // que faltaba. Sin testimonios del cliente son de ejemplo, y hablan de cómo
+  // los atendieron, no de resultados medibles.
+  const testimonios = brief.testimonios || [];
+  const seccionResenas = testimonios.length
+    ? `<section class="seccion-c resenas" id="resenas">
+    ${etiqueta('Lo que cuentan', dosDigitos(areas.length + 1))}
+    <div class="seccion-c__cuerpo">
+      <h2 class="titular-bloque titular-bloque--2">Los que ya vinieron.</h2>
+      <ul class="resenas__lista">
+        ${testimonios
+          .map(
+            (t) => `<li class="resenas__voz">
+          <blockquote class="resenas__texto"><p>${esc(t.texto)}</p></blockquote>
+          <p class="resenas__autor">${esc(t.autor)}</p>
+          <p class="resenas__detalle">${esc(t.detalle)}</p>
+        </li>`
+          )
+          .join('\n        ')}
+      </ul>
+    </div>
+  </section>`
+    : '';
+
   // --- proceso -------------------------------------------------------------
 
   const fotoProceso = proceso ? pedir({ seccion: 'proceso', etiqueta: 'reunión' }) : null;
   const seccionProceso = proceso
     ? `<section class="seccion-c" id="proceso" data-seccion="proceso">
-    ${etiqueta(proceso.rotulo || 'Cómo trabajamos', dosDigitos(areas.length + 1))}
+    ${etiqueta(proceso.rotulo || 'Cómo trabajamos', dosDigitos(areas.length + 2))}
     <div class="seccion-c__cuerpo">
       <h2 class="titular-bloque titular-bloque--2">${esc(proceso.titulo)}</h2>
       <ol class="filas-c">
@@ -235,18 +261,26 @@ export function render(brief, { dimensiones }) {
 
   // --- consulta ------------------------------------------------------------
 
+  const numeroWaC = contacto.whatsapp_visible || contacto.whatsapp;
+  const lineaWaC = numeroWaC
+    ? contacto.origen?.whatsapp === 'dicho'
+      ? `<p class="consulta-c__tel"><a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp ${esc(numeroWaC)}</a></p>`
+      : `<p class="consulta-c__tel">WhatsApp ${esc(numeroWaC)}</p>`
+    : '';
+
   const seccionConsulta = consulta
     ? `<section class="seccion-c seccion-c--consulta" id="consulta" data-seccion="consulta">
-    ${etiqueta(consulta.rotulo || 'Consulta', dosDigitos(areas.length + 2))}
+    ${etiqueta(consulta.rotulo || 'Consulta', dosDigitos(areas.length + 3))}
     <div class="seccion-c__cuerpo seccion-c__cuerpo--partido">
       <div class="consulta-c__texto">
         <h2 class="titular-bloque titular-bloque--2">${esc(consulta.titulo || '')}</h2>
         ${consulta.bajada ? `<p class="entrada-c">${esc(consulta.bajada)}</p>` : ''}
+        ${lineaWaC}
         ${
           contacto.telefono && contacto.telefono_enlace
             ? contacto.origen?.telefono === 'dicho'
-              ? `<p class="consulta-c__tel"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a></p>`
-              : `<p class="consulta-c__tel">${esc(contacto.telefono)}</p>`
+              ? `<p class="consulta-c__tel"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono_visible || contacto.telefono)}</a></p>`
+              : `<p class="consulta-c__tel">${esc(contacto.telefono_visible || contacto.telefono)}</p>`
             : ''
         }
       </div>
@@ -256,8 +290,8 @@ export function render(brief, { dimensiones }) {
           <input id="c-nombre" name="nombre" type="text" autocomplete="name" required>
         </div>
         <div class="campo-c">
-          <label for="c-correo">Correo</label>
-          <input id="c-correo" name="email" type="email" autocomplete="email" required>
+          <label for="c-telefono">WhatsApp</label>
+          <input id="c-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required>
         </div>
         ${
           consulta.opciones.length
@@ -284,7 +318,7 @@ export function render(brief, { dimensiones }) {
   const fotoCiudad = alcance ? pedir({ seccion: 'ciudad', etiqueta: 'ciudad' }) : null;
   const seccionAlcance = alcance
     ? `<section class="seccion-c" id="alcance" data-seccion="alcance">
-    ${etiqueta(alcance.rotulo || 'Dónde atendemos', dosDigitos(areas.length + 3))}
+    ${etiqueta(alcance.rotulo || 'Dónde atendemos', dosDigitos(areas.length + 4))}
     <div class="seccion-c__cuerpo">
       <h2 class="titular-bloque titular-bloque--2">${esc(alcance.titulo || '')}</h2>
       ${alcance.parrafo ? `<p class="entrada-c">${esc(alcance.parrafo)}</p>` : ''}
@@ -354,8 +388,8 @@ export function render(brief, { dimensiones }) {
       ${dato(
         contacto.telefono
           ? contacto.origen?.telefono === 'dicho'
-            ? `<a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a>`
-            : esc(contacto.telefono)
+            ? `<a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono_visible || contacto.telefono)}</a>`
+            : esc(contacto.telefono_visible || contacto.telefono)
           : ''
       )}
       ${dato(
@@ -368,8 +402,8 @@ export function render(brief, { dimensiones }) {
       ${dato(
         contacto.whatsapp
           ? contacto.origen?.whatsapp === 'dicho'
-            ? `<a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp</a>`
-            : 'WhatsApp'
+            ? `<a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp ${esc(contacto.whatsapp_visible || contacto.whatsapp)}</a>`
+            : `WhatsApp ${esc(contacto.whatsapp_visible || contacto.whatsapp)}`
           : ''
       )}
       ${redesHtml}
@@ -385,7 +419,7 @@ export function render(brief, { dimensiones }) {
 
   <main id="inicio">
 
-  ${[franjaProof, heroe, indice, areasHtml, seccionProceso, seccionConsulta, seccionAlcance, franjaCiudad, seccionAviso]
+  ${[franjaProof, heroe, indice, areasHtml, seccionResenas, seccionProceso, seccionConsulta, seccionAlcance, franjaCiudad, seccionAviso]
     .filter(Boolean)
     .join('\n\n  ')}
 

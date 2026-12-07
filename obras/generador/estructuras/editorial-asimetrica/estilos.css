@@ -596,3 +596,81 @@ a { color: inherit; }
 .pie__red:focus-visible { color: var(--acento); border-color: var(--acento); }
 
 .pie__red svg { width: 18px; height: 18px; }
+
+/* ---------- Reseñas ---------- */
+/* Tres voces de cliente en tres columnas separadas por filete: se leen como
+   citas, no como una caja de relleno. La comilla es el único adorno. */
+
+.resenas__lista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--filete);
+}
+
+.resenas__voz {
+  padding: 26px 24px 26px 0;
+  border-right: 1px solid var(--filete);
+}
+
+.resenas__voz + .resenas__voz { padding-left: 24px; }
+.resenas__voz:last-child { padding-right: 0; border-right: 0; }
+
+.resenas__texto {
+  margin: 0 0 16px;
+  font-family: var(--fuente-titular);
+  font-size: 1.12rem;
+  line-height: 1.42;
+}
+
+.resenas__texto p { margin: 0; }
+
+.resenas__texto p::before { content: "«"; color: var(--acento); }
+.resenas__texto p::after { content: "»"; color: var(--acento); }
+
+.resenas__autor {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+
+.resenas__detalle {
+  margin: 3px 0 0;
+  color: var(--tinta-suave);
+  font-size: 0.82rem;
+}
+
+/* El número junto al botón: se ve siempre, enlaza solo si es del cliente. */
+.consulta__contacto {
+  margin: 18px 0 0;
+  font-size: 0.95rem;
+}
+
+.consulta__rotulo {
+  margin-right: 8px;
+  color: var(--tinta-suave);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.consulta__numero {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+a.consulta__numero {
+  text-decoration: none;
+  border-bottom: 1px solid var(--acento);
+}
+
+@media (max-width: 860px) {
+  .resenas__lista { grid-template-columns: minmax(0, 1fr); }
+  .resenas__voz { padding: 22px 0; border-right: 0; border-bottom: 1px solid var(--filete); }
+  .resenas__voz + .resenas__voz { padding-left: 0; }
+  .resenas__voz:last-child { border-bottom: 0; }
+}

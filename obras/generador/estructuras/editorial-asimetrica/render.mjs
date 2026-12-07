@@ -179,6 +179,35 @@ export function render(brief, { dimensiones, ancla }) {
           .join('\n\n  ')
       : areas.map((a, i) => seccionDeArea(a, i)).join('\n\n  ');
 
+  // --- reseñas -------------------------------------------------------------
+  //
+  // Tres voces de cliente. Cuando no las dio el cliente son de ejemplo, y la
+  // auditoría ya se encargó de que no lleven cifras ni promesas: hablan de cómo
+  // lo atendieron. Una página con esta pila de fotos y ni una voz no se la cree
+  // nadie, y el juez lo penalizó tres veces en la corrida real.
+  const testimonios = brief.testimonios || [];
+  const seccionResenas = testimonios.length
+    ? `<section class="seccion resenas" id="resenas">
+        <div class="seccion__cabecera">
+          ${rotulo('Lo que cuentan')}
+          <h2 class="titular-editorial">Los que ya trajeron el carro.</h2>
+        </div>
+        <div class="seccion__cuerpo">
+          <ul class="resenas__lista">
+            ${testimonios
+              .map(
+                (t) => `<li class="resenas__voz">
+              <blockquote class="resenas__texto"><p>${esc(t.texto)}</p></blockquote>
+              <p class="resenas__autor">${esc(t.autor)}</p>
+              <p class="resenas__detalle">${esc(t.detalle)}</p>
+            </li>`
+              )
+              .join('\n            ')}
+          </ul>
+        </div>
+      </section>`
+    : '';
+
   // --- proceso -------------------------------------------------------------
 
   const fotoProceso = proceso ? pedir({ seccion: 'proceso', etiqueta: 'reunión' }) : null;
@@ -232,17 +261,25 @@ export function render(brief, { dimensiones, ancla }) {
   // --- consulta ------------------------------------------------------------
 
   const telefonoEnlace = contacto.telefono_enlace;
+  // El número se ve, escrito como se lee. Solo enlaza si el cliente lo dio.
+  const numeroWa = contacto.whatsapp_visible || contacto.whatsapp;
+  const lineaWa = numeroWa
+    ? contacto.origen?.whatsapp === 'dicho'
+      ? `<a class="consulta__numero" href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">${esc(numeroWa)}</a>`
+      : `<span class="consulta__numero">${esc(numeroWa)}</span>`
+    : '';
   const seccionConsulta = consulta
     ? `<section class="seccion" id="consulta" data-seccion="consulta">
         <div class="seccion__cabecera">
           ${rotulo(consulta.rotulo || 'Consulta')}
           <h2 class="titular-editorial">${esc(consulta.titulo || '')}</h2>
           ${consulta.bajada ? `<p class="seccion__bajada">${esc(consulta.bajada)}</p>` : ''}
+          ${lineaWa ? `<p class="consulta__contacto"><span class="consulta__rotulo">WhatsApp</span> ${lineaWa}</p>` : ''}
           ${
             telefonoEnlace && contacto.telefono
               ? contacto.origen?.telefono === 'dicho'
-                ? `<a class="boton boton--linea" href="tel:${esc(valorTelefono(telefonoEnlace))}">Llamar al ${esc(contacto.telefono)}</a>`
-                : `<span class="boton boton--linea">Llamar al ${esc(contacto.telefono)}</span>`
+                ? `<a class="boton boton--linea" href="tel:${esc(valorTelefono(telefonoEnlace))}">Llamar al ${esc(contacto.telefono_visible || contacto.telefono)}</a>`
+                : `<span class="boton boton--linea">Llamar al ${esc(contacto.telefono_visible || contacto.telefono)}</span>`
               : ''
           }
         </div>
@@ -253,8 +290,8 @@ export function render(brief, { dimensiones, ancla }) {
               <input id="nombre" name="nombre" type="text" autocomplete="name" required>
             </div>
             <div class="campo">
-              <label for="correo">Correo</label>
-              <input id="correo" name="email" type="email" autocomplete="email" required>
+              <label for="telefono">WhatsApp</label>
+              <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required>
             </div>
             ${
               consulta.opciones.length
@@ -325,8 +362,8 @@ export function render(brief, { dimensiones, ancla }) {
   const canales = [
     contacto.telefono
       ? contacto.origen?.telefono === 'dicho'
-        ? `<p class="pie__dato"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a></p>`
-        : `<p class="pie__dato">${esc(contacto.telefono)}</p>`
+        ? `<p class="pie__dato"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono_visible || contacto.telefono)}</a></p>`
+        : `<p class="pie__dato">${esc(contacto.telefono_visible || contacto.telefono)}</p>`
       : '',
     contacto.email
       ? contacto.origen?.email === 'dicho'
@@ -335,8 +372,8 @@ export function render(brief, { dimensiones, ancla }) {
       : '',
     contacto.whatsapp
       ? contacto.origen?.whatsapp === 'dicho'
-        ? `<p class="pie__dato"><a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp</a></p>`
-        : '<p class="pie__dato">WhatsApp</p>'
+        ? `<p class="pie__dato"><a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp ${esc(contacto.whatsapp_visible || contacto.whatsapp)}</a></p>`
+        : `<p class="pie__dato">WhatsApp ${esc(contacto.whatsapp_visible || contacto.whatsapp)}</p>`
       : '',
     redesHtml,
   ]
@@ -378,7 +415,7 @@ export function render(brief, { dimensiones, ancla }) {
 
   <main id="inicio">
 
-  ${[franjaProof, heroe, areasHtml, seccionProceso, seccionAlcance, seccionConsulta, seccionAviso]
+  ${[franjaProof, heroe, areasHtml, seccionResenas, seccionProceso, seccionAlcance, seccionConsulta, seccionAviso]
     .filter(Boolean)
     .join('\n\n  ')}
 

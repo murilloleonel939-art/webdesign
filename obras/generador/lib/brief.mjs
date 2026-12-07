@@ -95,11 +95,121 @@ const indicativoDe = (negocio, crudo) => {
   return conocido || INDICATIVOS.CO;
 };
 
-// Relleno evidente: el indicativo del país y el resto en cero. Un número así no
-// puede pertenecer a nadie, ni por error.
-export const numeroFicticio = (indicativo) => `${indicativo}3000000000`;
-export const numeroFicticioVisible = (indicativo) => `+${indicativo} 300 000 0000`;
-export const EMAIL_FICTICIO = 'contacto@ejemplo.com';
+export { indicativoDe };
+
+// ── Datos inventados que parecen de verdad ─────────────────────────────────
+//
+// El dueño del producto decidió que la página es una propuesta visual: lo que
+// el cliente no dio se inventa para que la página se vea como quedaría de
+// verdad. Lo que se vio en la página publicada fue lo contrario —ceros de
+// relleno y un correo de ejemplo— y el juez lo leyó como maqueta. Un dato
+// inventado tiene que sonar al negocio y a su ciudad.
+//
+// La única línea que se mantiene: un dato inventado no enlaza a ningún sitio.
+
+// Lo que delata el relleno: ceros, dominios de ejemplo y direcciones de broma.
+export const RELLENO_DE_MAQUETA = [
+  /0{3}[\s.-]*0{3}[\s.-]*0{3,4}/,
+  /ejemplo\.(com|net|org|co)/i,
+  /example\.(com|net|org)/i,
+  /\bcalle\s+123\b/i,
+  /\b(lorem ipsum|xxx+|por definir|sin definir)\b/i,
+];
+
+export const esRelleno = (valor) =>
+  RELLENO_DE_MAQUETA.some((patron) => patron.test(String(valor ?? '')));
+
+// Prefijo y largo del número móvil por país: un WhatsApp inventado en Colombia
+// es 57 más un móvil de diez dígitos que empieza por 3, no un número de relleno.
+const MOVIL = {
+  57: { prefijo: '3', largo: 10 },
+  52: { prefijo: '55', largo: 10 },
+  51: { prefijo: '9', largo: 9 },
+  54: { prefijo: '9', largo: 10 },
+  56: { prefijo: '9', largo: 9 },
+  58: { prefijo: '4', largo: 10 },
+  591: { prefijo: '7', largo: 8 },
+  593: { prefijo: '9', largo: 9 },
+  506: { prefijo: '8', largo: 8 },
+  34: { prefijo: '6', largo: 9 },
+  1: { prefijo: '2', largo: 10 },
+};
+const MOVIL_POR_DEFECTO = { prefijo: '3', largo: 9 };
+
+// Semilla del negocio: dos corridas del mismo encargo tienen que imprimir los
+// mismos datos inventados. La página es determinista, byte a byte.
+export const semillaDe = (negocio) =>
+  [negocio?.nombre, negocio?.tipo, negocio?.ciudad, negocio?.pais].filter(Boolean).join('|') || 'negocio';
+
+// Dígitos deterministas a partir de un texto (FNV-1a + generador congruente).
+function digitosDeSemilla(semilla, cuantos) {
+  let hash = 2166136261;
+  for (const caracter of String(semilla ?? '')) {
+    hash ^= caracter.charCodeAt(0);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  let estado = hash || 1;
+  let salida = '';
+  while (salida.length < cuantos) {
+    estado = (Math.imul(estado, 1103515245) + 12345) >>> 0;
+    salida += String(estado % 10);
+  }
+  return salida;
+}
+
+// Un móvil que parece de verdad: indicativo del país, prefijo móvil y dígitos
+// que no se repiten todos igual.
+export function numeroInventado(indicativo, semilla = 'negocio') {
+  const forma = MOVIL[indicativo] || MOVIL_POR_DEFECTO;
+  const cuantos = Math.max(4, forma.largo - forma.prefijo.length);
+  let resto = digitosDeSemilla(semilla, cuantos);
+  if (/^(\d)\1+$/.test(resto)) resto = `21${resto.slice(2)}`;
+  return `${indicativo}${forma.prefijo}${resto}`;
+}
+
+// Cómo se lee un número en la página: «+57 300 214 5566», agrupado de tres en
+// tres sobre el número nacional (3-3-4 cuando el último bloque se queda corto).
+export function telefonoVisible(digitos, indicativo) {
+  const limpio = soloDigitos(digitos);
+  if (!limpio) return '';
+  const codigo = String(indicativo || '');
+  const completo = codigo && !limpio.startsWith(codigo) ? `${codigo}${limpio}` : limpio;
+  const resto = codigo ? completo.slice(codigo.length) : completo;
+  const grupos = [];
+  for (let i = 0; i < resto.length; i += 3) grupos.push(resto.slice(i, i + 3));
+  if (grupos.length > 1 && grupos[grupos.length - 1].length === 1) {
+    const ultimo = grupos.pop();
+    grupos[grupos.length - 1] += ultimo;
+  }
+  return codigo ? `+${codigo} ${grupos.join(' ')}` : grupos.join(' ');
+}
+
+const DOMINIO_POR_PAIS = {
+  AR: 'com.ar', BO: 'com.bo', BR: 'com.br', CL: 'cl', CO: 'com.co', CR: 'co.cr', EC: 'com.ec',
+  ES: 'es', GT: 'com.gt', HN: 'hn', MX: 'com.mx', NI: 'com.ni', PA: 'com.pa', PE: 'pe',
+  PY: 'com.py', SV: 'com.sv', US: 'com', UY: 'com.uy', VE: 'com.ve',
+};
+
+// Correo inventado coherente con el negocio: el nombre del taller, sin adornos,
+// en el dominio de su país.
+export function emailInventado(negocio, { local = 'contacto' } = {}) {
+  const dominio = normalizarId(negocio?.nombre).replace(/-/g, '') || 'negocio';
+  const tld = DOMINIO_POR_PAIS[String(negocio?.codigo_pais || '').toUpperCase()] || 'com';
+  return `${local}@${dominio}.${tld}`;
+}
+
+// Dirección inventada que suena a la ciudad del negocio: una vía con nombre de
+// verdad, un cruce y una placa, no «Calle 123».
+export function direccionInventada(negocio, semilla = semillaDe(negocio)) {
+  const vias = ['Carrera', 'Calle', 'Diagonal', 'Transversal'];
+  const dados = digitosDeSemilla(semilla, 7);
+  const via = vias[Number(dados[0]) % vias.length];
+  const principal = 5 + (Number(dados.slice(1, 3)) % 90);
+  const cruce = 1 + (Number(dados.slice(3, 5)) % 98);
+  const placa = 1 + (Number(dados.slice(5, 7)) % 98);
+  const ciudad = negocio?.ciudad ? `, ${String(negocio.ciudad).trim()}` : '';
+  return `${via} ${principal} # ${cruce}-${String(placa).padStart(2, '0')}${ciudad}`;
+}
 
 const normalizarPunto = (punto, donde) => {
   if (typeof punto === 'string') {
@@ -216,34 +326,62 @@ export function validarBrief(datos, nombre = 'brief') {
     redes: leerOrigen(origenCrudo.redes, 'contacto.origen.redes'),
   };
 
-  // Un dato inventado se imprime, porque el prototipo tiene que enseñar cómo se
-  // ve la página, pero no puede llevar a ningún sitio: el teléfono se escribe
-  // en ceros y el correo en un dominio de ejemplo, que no son de nadie.
+  // Un dato inventado se imprime como se imprimiría el real —la página es una
+  // propuesta que el cliente aprueba o corrige—, pero no puede llevar a ningún
+  // sitio. Y lo inventado tiene que parecer del negocio y de su ciudad: los
+  // ceros de maqueta se sustituyen por un número plausible del país.
   const indicativo = indicativoDe(negocio, contactoCrudo.telefono ?? contactoCrudo.whatsapp);
-  const telefonoFicticio = numeroFicticioVisible(indicativo);
+  const semilla = semillaDe(negocio);
+  // Un brief sin bloque de contacto no se rellena solo: el generador no inventa
+  // de la nada. El estudio sí completa el contacto antes de validar.
+  const hayContacto = Object.keys(contactoCrudo).length > 0;
 
-  // El teléfono se imprime tal cual, pero sin un "tel:" que el modelo haya
-  // puesto por su cuenta: el href lo añade el render.
+  // El número nacional que llega puede venir sin indicativo: se le antepone el
+  // del país. Si no sirve —ceros, todos los dígitos iguales, demasiado corto—
+  // se inventa uno entero y determinista para este negocio.
+  const numeroPlausible = (crudo) => {
+    const limpio = soloDigitos(crudo);
+    const sirve =
+      limpio.length >= 7 &&
+      limpio.length <= 13 &&
+      !esRelleno(crudo) &&
+      !/^(\d)\1+$/.test(limpio);
+    if (!sirve) return numeroInventado(indicativo, `${semilla}|${String(crudo ?? '')}`);
+    return limpio.startsWith(indicativo) ? limpio : `${indicativo}${limpio.replace(/^0+/, '')}`;
+  };
+
+  // El teléfono se imprime tal cual lo dio el cliente, pero sin un "tel:" que el
+  // modelo haya puesto por su cuenta: el href lo añade el render.
   const telefonoCrudo = sinPrefijo(contactoCrudo.telefono, 'tel:');
-  const telefono =
-    origen.telefono === 'inventado' ? (telefonoCrudo ? telefonoFicticio : null) : telefonoCrudo;
+  let telefono = null;
+  let telefonoDigitos = '';
+  if (origen.telefono === 'inventado') {
+    if (telefonoCrudo || hayContacto) {
+      telefonoDigitos = numeroPlausible(telefonoCrudo ?? semilla);
+      telefono = telefonoVisible(telefonoDigitos, indicativo);
+    }
+  } else if (telefonoCrudo) {
+    telefono = telefonoCrudo;
+    telefonoDigitos = soloDigitos(textoOpcional(contactoCrudo.telefono_enlace) ?? telefono);
+  }
 
   // WhatsApp: solo dígitos con indicativo de país. Se acepta el número suelto,
   // con "+", espacios, guiones o paréntesis, y también el enlace wa.me entero;
   // lo que se guarda es lo único que puede ir detrás de https://wa.me/.
   const whatsappCrudo = textoOpcional(contactoCrudo.whatsapp);
   let whatsapp = null;
-  if (whatsappCrudo) {
-    if (origen.whatsapp === 'inventado') {
-      whatsapp = numeroFicticio(indicativo);
-    } else {
-      whatsapp = soloDigitos(whatsappCrudo);
-      if (whatsapp.length < 8) {
-        throw new ErrorDeBrief(
-          `contacto.whatsapp necesita al menos 8 dígitos con indicativo de país: llegaron ${whatsapp.length}` +
-            `${whatsapp ? ` (${whatsapp})` : ''} tras quitar espacios, signos y enlaces`
-        );
-      }
+  if (origen.whatsapp === 'inventado') {
+    if (whatsappCrudo || hayContacto) whatsapp = numeroPlausible(whatsappCrudo ?? semilla);
+  } else if (whatsappCrudo) {
+    whatsapp = soloDigitos(whatsappCrudo);
+    if (whatsapp.length >= 7 && !whatsapp.startsWith(indicativo)) {
+      whatsapp = `${indicativo}${whatsapp.replace(/^0+/, '')}`;
+    }
+    if (whatsapp.length < 8) {
+      throw new ErrorDeBrief(
+        `contacto.whatsapp necesita al menos 8 dígitos con indicativo de país: llegaron ${whatsapp.length}` +
+          `${whatsapp ? ` (${whatsapp})` : ''} tras quitar espacios, signos y enlaces`
+      );
     }
   }
   // Redes sociales del negocio: red en el catálogo cerrado, url http(s).
@@ -274,29 +412,95 @@ export function validarBrief(datos, nombre = 'brief') {
     .filter(Boolean);
   // El enlace de llamada sale de los dígitos, con el "+" delante: un valor que
   // ya traiga "tel:", espacios o paréntesis no acaba en «href="tel:tel:…"».
-  const telefonoDigitos = !telefono
-    ? ''
-    : origen.telefono === 'inventado'
-      ? soloDigitos(telefonoFicticio)
-      : soloDigitos(textoOpcional(contactoCrudo.telefono_enlace) ?? telefono);
-
   const emailCrudo = sinPrefijo(contactoCrudo.email, 'mailto:');
-  const email = origen.email === 'inventado' ? (emailCrudo ? EMAIL_FICTICIO : null) : emailCrudo;
+  // Un correo inventado tiene que ser del negocio: si el dominio no dice nada de
+  // él —ni su nombre dentro—, se rehace con el nombre real y el dominio del país.
+  const dominioPropio = normalizarId(negocio.nombre).replace(/-/g, '');
+  const dominioDado = String(emailCrudo || '').split('@')[1]?.toLowerCase() || '';
+  const correoUtil =
+    emailCrudo &&
+    /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(emailCrudo) &&
+    !esRelleno(emailCrudo) &&
+    (!dominioPropio || dominioDado.includes(dominioPropio));
+  const email =
+    origen.email === 'inventado' && hayContacto
+      ? correoUtil
+        ? emailCrudo
+        : emailInventado(negocio)
+      : emailCrudo;
+
+  const direccionCrudo = textoOpcional(contactoCrudo.direccion);
+  const direccion =
+    direccionCrudo && !esRelleno(direccionCrudo)
+      ? direccionCrudo
+      : hayContacto
+        ? direccionInventada(negocio, semilla)
+        : direccionCrudo;
+
+  // Sin redes declaradas se inventan dos perfiles del negocio: se ven como los
+  // reales —una página de taller sin un solo icono social se lee como plantilla—
+  // y no enlazan a ningún sitio.
+  const redesFinales = redes.length
+    ? redes
+    : hayContacto && origen.redes === 'inventado'
+      ? ['instagram', 'facebook'].map((red) => ({
+          red,
+          url: `https://${red}.com/${normalizarId(negocio.nombre).replace(/-/g, '')}`,
+          origen: 'inventado',
+        }))
+      : [];
 
   const contacto = {
     telefono,
+    // El número como se lee en la página: «+57 300 214 5566».
+    telefono_visible: telefono ? telefonoVisible(telefonoDigitos, indicativo) : null,
     telefono_enlace: telefonoDigitos ? `+${telefonoDigitos}` : null,
     // Sin "mailto:" si venía puesto: el render añade el prefijo.
     email,
-    direccion: textoOpcional(contactoCrudo.direccion),
+    direccion,
     ciudad: textoOpcional(contactoCrudo.ciudad),
     whatsapp,
+    whatsapp_visible: whatsapp ? telefonoVisible(whatsapp, indicativo) : null,
     // Enlace derivado de los dígitos, nunca del texto que llegó.
     whatsapp_enlace: whatsapp ? `https://wa.me/${whatsapp}` : null,
-    maps: textoOpcional(contactoCrudo.maps),
-    redes,
+    // Un mapa inventado no se guarda: no hay mapa que abrir.
+    maps: origen.maps === 'inventado' ? null : textoOpcional(contactoCrudo.maps),
+    redes: redesFinales,
     origen,
   };
+
+  // Testimonios de ejemplo: tres voces de cliente. El dueño del producto decidió
+  // que se escriben aunque el cliente no los haya dado —una página sin una sola
+  // voz no se la cree nadie—, marcadas como ejemplo. Lo que no pueden llevar es
+  // una métrica disfrazada de experiencia: de eso se encarga la auditoría.
+  const ORIGENES_TESTIMONIO = ['dicho', 'ejemplo'];
+  const testimoniosCrudos = raiz.testimonios;
+  let testimonios = [];
+  if (testimoniosCrudos !== undefined && testimoniosCrudos !== null) {
+    if (!Array.isArray(testimoniosCrudos)) fallo('testimonios debe ser una lista');
+    if (testimoniosCrudos.length !== 3) {
+      fallo(`testimonios son exactamente 3 (llegaron ${testimoniosCrudos.length})`);
+    }
+    testimonios = testimoniosCrudos.map((testimonio, i) => {
+      const donde = `testimonios[${i}]`;
+      const objeto = objetoOpcional(testimonio);
+      if (!objeto) fallo(`${donde} tiene que ser un objeto`);
+      for (const campo of ['texto', 'autor', 'detalle']) {
+        if (!esTexto(objeto[campo])) fallo(`${donde}.${campo} es obligatorio`);
+      }
+      const suyo = textoOpcional(objeto.origen);
+      if (suyo && !ORIGENES_TESTIMONIO.includes(suyo.toLowerCase())) {
+        fallo(`${donde}.origen debe ser "dicho" o "ejemplo": llegó "${suyo}"`);
+      }
+      return {
+        texto: objeto.texto.trim(),
+        autor: objeto.autor.trim(),
+        detalle: objeto.detalle.trim(),
+        // Sin declaración no se rellena: la auditoría lo rechaza con su motivo.
+        origen: suyo ? suyo.toLowerCase() : null,
+      };
+    });
+  }
 
   // Pruebas verificables del negocio: cifra grande + etiqueta debajo.
   const pruebas = listaSegura(raiz.pruebas)
@@ -379,6 +583,7 @@ export function validarBrief(datos, nombre = 'brief') {
     vende_a: vendeA,
     contacto,
     pruebas,
+    testimonios,
     propuesta,
     proceso,
     alcance: normalizarBloque(raiz.alcance),

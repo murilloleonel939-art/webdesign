@@ -52,6 +52,38 @@
       "url_de_la_foto": "https://unsplash.com/photos/people-sitting-on-chair-in-front-of-table-while-holding-pens-during-daytime-KdeqA3aTnBY",
       "etiquetas": ["reunión", "despacho", "comercial", "personas", "consulta", "cómo trabajamos"],
       "uso_en_la_pagina": "Sección «Cómo trabajamos»: la primera reunión."
+    },
+    {
+      "archivo": "img/hero-taller.jpg",
+      "descripcion": "Mecánicos trabajando en un taller amplio, con un carro rojo en el elevador.",
+      "fotógrafo": "Mehmet Talha Onuk",
+      "url_del_fotógrafo": "https://unsplash.com/@mtonuk",
+      "licencia": "Unsplash License",
+      "origen": "Unsplash"
+    },
+    {
+      "archivo": "img/comercial-taller.jpg",
+      "descripcion": "Dos personas se dan la mano frente a un carro, entrega de llaves.",
+      "fotógrafo": "Vitaly Gariev",
+      "url_del_fotógrafo": "https://unsplash.com/@silverkblack",
+      "licencia": "Unsplash License",
+      "origen": "Unsplash"
+    },
+    {
+      "archivo": "img/proceso-taller.jpg",
+      "descripcion": "Un mecánico con una llave sobre el motor del carro.",
+      "fotógrafo": "Sasun Bughdaryan",
+      "url_del_fotógrafo": "https://unsplash.com/@sasun1990",
+      "licencia": "Unsplash License",
+      "origen": "Unsplash"
+    },
+    {
+      "archivo": "img/detalle-taller.jpg",
+      "descripcion": "Un mecánico junto a su caja de herramientas en el taller.",
+      "fotógrafo": "Remco Guijs",
+      "url_del_fotógrafo": "https://unsplash.com/@indall",
+      "licencia": "Unsplash License",
+      "origen": "Unsplash"
     }
   ]
 }

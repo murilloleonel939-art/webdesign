@@ -112,12 +112,16 @@ test('un origen que no es "dicho" ni "inventado" se rechaza al validar', () => {
   );
 });
 
-test('un número inventado se imprime en ceros y un correo inventado en dominio de ejemplo', () => {
+// El dueño del producto cambió la regla: lo inventado se imprime como se
+// imprimiría el dato real, plausible y del país del negocio. Lo que sigue igual
+// es que no enlaza a ningún sitio.
+test('un número inventado es plausible y un correo inventado lleva el dominio del negocio', () => {
   const brief = validado(INVENTADO);
-  assert.equal(brief.contacto.telefono, '+57 300 000 0000');
-  assert.equal(brief.contacto.telefono_enlace, '+573000000000');
-  assert.equal(brief.contacto.whatsapp, '573000000000');
-  assert.equal(brief.contacto.email, 'contacto@ejemplo.com');
+  assert.match(brief.contacto.whatsapp, /^57\d{10}$/, brief.contacto.whatsapp);
+  assert.match(brief.contacto.telefono_visible, /^\+57 \d{3} \d{3} \d{4}$/, brief.contacto.telefono_visible);
+  assert.match(brief.contacto.telefono_enlace, /^\+\d{11,13}$/, brief.contacto.telefono_enlace);
+  assert.match(brief.contacto.email, /@/, brief.contacto.email);
+  assert.doesNotMatch(brief.contacto.email, /ejemplo\.com/i);
 });
 
 test('un número dicho por el cliente se conserva tal cual', () => {
@@ -171,10 +175,11 @@ for (const nombre of NOMBRES) {
     );
   });
 
-  test(`${nombre}: el número inventado visible es el de ceros`, () => {
-    const html = htmlDe(validado(INVENTADO), nombre);
-    assert.ok(html.includes('+57 300 000 0000'), 'no aparece el teléfono ficticio en ceros');
-    assert.ok(!html.includes('601 508 1120'), 'aparece el teléfono de relleno tal cual');
+  test(`${nombre}: el número inventado visible es plausible, no un relleno`, () => {
+    const brief = validado(INVENTADO);
+    const html = htmlDe(brief, nombre);
+    assert.ok(html.includes(brief.contacto.telefono_visible), 'no aparece el teléfono inventado');
+    assert.doesNotMatch(html, /000\s*000\s*0000/, 'el teléfono sigue en ceros de maqueta');
     assert.ok(!html.includes('573001234567'), 'aparece el whatsapp de relleno tal cual');
   });
 
@@ -209,6 +214,6 @@ for (const nombre of NOMBRES) {
     assert.ok(html.includes('href="https://wa.me/573001234567"'), 'el whatsapp dicho no enlaza');
     assert.ok(!html.includes('mailto:'), 'el correo inventado se enlazó igual');
     assert.ok(!html.includes('tel:'), 'el teléfono inventado se enlazó igual');
-    assert.ok(html.includes('contacto@ejemplo.com'), 'el correo inventado no se imprime como texto');
+    assert.ok(html.includes(brief.contacto.email), 'el correo inventado no se imprime como texto');
   });
 }

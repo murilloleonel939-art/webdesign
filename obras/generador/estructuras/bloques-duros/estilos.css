@@ -594,3 +594,66 @@ a { color: inherit; }
 }
 
 .pie-c__red svg { width: 18px; height: 18px; }
+
+/* ---------- Reseñas ---------- */
+/* Tres celdas de la rejilla, separadas por la misma regla de 2 px de todo el
+   documento. Nada de comillas decorativas: el texto va en caja normal y el
+   nombre se marca como un rótulo. */
+
+.resenas__lista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--regla) solid var(--tinta);
+  border-bottom: var(--regla) solid var(--tinta);
+}
+
+.resenas__voz {
+  padding: 26px 24px 26px 0;
+  border-left: var(--regla) solid var(--tinta);
+}
+
+.resenas__voz:first-child { border-left: 0; }
+.resenas__voz + .resenas__voz { padding-left: 24px; }
+.resenas__voz:last-child { padding-right: 0; }
+
+.resenas__texto {
+  margin: 0 0 18px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.resenas__texto p { margin: 0; }
+
+.resenas__autor {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.resenas__detalle {
+  margin: 6px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid rgba(13, 13, 14, 0.35);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave, #4a4a4d);
+}
+
+@media (max-width: 820px) {
+  .resenas__lista { grid-template-columns: minmax(0, 1fr); }
+  .resenas__voz {
+    padding: 22px 0;
+    border-left: 0;
+    border-bottom: 1px solid rgba(13, 13, 14, 0.35);
+  }
+  .resenas__voz + .resenas__voz { padding-left: 0; }
+  .resenas__voz:last-child { border-bottom: 0; }
+}
