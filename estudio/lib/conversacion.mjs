@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { extraerTelefono } from './contacto.mjs';
 import { conReintentos, esTexto, primerJson, sinAcentos, texto } from './util.mjs';
 
 export const ESTADOS = ['conversando', 'trabajando', 'listo', 'error'];
@@ -27,6 +28,8 @@ export const ESQUEMA = `Devuelve SIEMPRE un único objeto JSON, sin texto alrede
     "vende_a": "personas|empresas|ambas|null",
     "arquetipo": "uno de los seis arquetipos de la skill, con su razón aparte",
     "direccion_diseno": { "frase": "...", "por_que": "..." },
+    "tono": { "valor": "sobrio|con_fuerza|neutro", "origen": "dicho|inferido" },
+    "contacto": { "telefono": "solo si el cliente lo escribió", "whatsapp": "solo dígitos con indicativo, solo si lo escribió" },
     "faltantes": ["dato que sigue faltando y no bloquea"],
     "procedencia": {
       "negocio.ciudad": { "origen": "dicho|inferido", "confianza": "alta|media|baja" }
@@ -44,12 +47,60 @@ export const REGLAS = `Reglas del turno, sin excepciones:
 7. "respuesta" va en el idioma del cliente y no repite el cuestionario: dice qué entendiste y qué corregirías.
 8. "negocio.tipo" nombra el sector en un sintagma corto de 6 palabras como máximo: «estudio de diseño web», «clínica dental», «despacho de abogados». Sin cifras, sin punto y coma, sin dos puntos y sin verbos conjugados. Cuánta gente trabaja, desde qué año, precios, proyectos o cualquier otra explicación no van ahí: cada dato tiene su campo, y si no lo tiene, va en "faltantes".`;
 
+// El teléfono y el tono sí se preguntan; lo demás se inventa y se marca. Son los
+// dos datos que deciden si la página sirve, y cuando el cliente los tenía a mano
+// inventarlos era peor que preguntarlos.
+export const REGLAS_DATOS = `9. "tono" es el ánimo que el cliente pidió para la página, en valor cerrado: "sobrio", "con_fuerza" o "neutro". "origen": "dicho" solo si lo pidió con esas palabras; si lo deduces, "inferido". Si no hay señal clara, "neutro" con "inferido".
+10. El teléfono y el WhatsApp no se inventan en este turno: "contacto" lleva solo los dígitos que el cliente escribió. Si no los dio, déjalo vacío; el estudio los pedirá o los pondrá de ejemplo más adelante.`;
+
 // ---------------------------------------------------------------------------
 // Normalización del brief de encargo
 // ---------------------------------------------------------------------------
 
 const ORIGENES = ['dicho', 'inferido'];
 const CONFIANZAS = ['alta', 'media', 'baja'];
+
+// Valores cerrados del tono: la paleta decide con esto, así que no puede ser
+// texto libre.
+export const TONOS = ['sobrio', 'con_fuerza', 'neutro'];
+
+const TONO_ALIAS = new Map([
+  ['sobrio', 'sobrio'],
+  ['sobria', 'sobrio'],
+  ['serio', 'sobrio'],
+  ['seria', 'sobrio'],
+  ['discreto', 'sobrio'],
+  ['discreta', 'sobrio'],
+  ['callado', 'sobrio'],
+  ['con_fuerza', 'con_fuerza'],
+  ['fuerza', 'con_fuerza'],
+  ['fuerte', 'con_fuerza'],
+  ['intenso', 'con_fuerza'],
+  ['intensa', 'con_fuerza'],
+  ['que_grite', 'con_fuerza'],
+  ['atrevido', 'con_fuerza'],
+  ['atrevida', 'con_fuerza'],
+  ['neutro', 'neutro'],
+  ['neutra', 'neutro'],
+  ['neutral', 'neutro'],
+]);
+
+// Acepta la forma del esquema ({valor, origen}) y también un texto suelto, que
+// es lo que devuelven algunos modelos. Lo que no está en la lista no es un tono:
+// se descarta en vez de inventarse.
+export function normalizarTono(crudo) {
+  if (crudo === null || crudo === undefined) return null;
+  const objeto =
+    typeof crudo === 'string' ? { valor: crudo } : crudo && typeof crudo === 'object' && !Array.isArray(crudo) ? crudo : null;
+  if (!objeto) return null;
+  const clave = sinAcentos(texto(objeto.valor) || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  const valor = TONO_ALIAS.get(clave);
+  if (!valor) return null;
+  return { valor, origen: ORIGENES.includes(objeto.origen) ? objeto.origen : 'inferido' };
+}
 
 // "negocio.tipo" nombra el sector, no cuenta la vida del negocio. Un modelo
 // devolvió "estudio de dos personas dedicado a la venta de páginas web; proyectos
@@ -115,6 +166,7 @@ export function normalizarBrief(crudo) {
   }
 
   const direccion = raiz.direccion_diseno && typeof raiz.direccion_diseno === 'object' ? raiz.direccion_diseno : {};
+  const contactoCrudo = raiz.contacto && typeof raiz.contacto === 'object' && !Array.isArray(raiz.contacto) ? raiz.contacto : {};
 
   return {
     negocio: {
@@ -130,6 +182,11 @@ export function normalizarBrief(crudo) {
     direccion_diseno: {
       frase: texto(direccion.frase),
       por_que: texto(direccion.por_que),
+    },
+    tono: normalizarTono(raiz.tono),
+    contacto: {
+      telefono: texto(contactoCrudo.telefono),
+      whatsapp: texto(contactoCrudo.whatsapp),
     },
     faltantes: (Array.isArray(raiz.faltantes) ? raiz.faltantes : []).filter(esTexto).map((f) => f.trim()),
     procedencia,
@@ -296,24 +353,109 @@ export function preguntaFaltante(brief) {
   return null;
 }
 
+// --- Las dos preguntas que sí se hacen --------------------------------------
+//
+// En la corrida real el cliente escribió que quería «una página para que la
+// gente me escriba por WhatsApp» y el estudio cerró sin preguntar nada: publicó
+// un teléfono inventado y una paleta que no tenía que ver con el negocio. El
+// teléfono y el tono son los dos datos que deciden si la página sirve, y los dos
+// estaban a mano.
+//
+// Se preguntan estos dos, en este orden, y nada más. El resto de lo que falta
+// —horario, flotas, fotos reales— sigue sin preguntarse: se inventa y se marca
+// como ejemplo. Y cada dato se pregunta una sola vez: si el cliente contesta «no
+// sé», se sigue adelante con el dato inventado en vez de insistir.
+
+export const PREGUNTA_WHATSAPP =
+  '¿A qué WhatsApp quieres que te escriban? Si no lo tienes a mano, lo dejo de ejemplo y lo cambias después.';
+
+export const PREGUNTA_TONO = '¿Cómo quieres que se sienta la página: sobria y de barrio, o con fuerza, que grite?';
+
+const TEMA_WHATSAPP = /\b(whats ?app|wsp|tel[eé]fonos?|celular(?:es)?|n[uú]meros?)\b/i;
+const TEMA_TONO = /\btono\b|\bsobri[oa]s?\b|\bcon fuerza\b|\bque grite\b|\bse sienta\b|\bneutr[oa]\b/i;
+
+// Qué dato pide una pregunta. Solo se reconocen las dos que el estudio escribe;
+// lo que pregunte el modelo por su cuenta no gasta el presupuesto de estas dos.
+export function temaDeLaPregunta(pregunta) {
+  const limpia = sinAcentos(texto(pregunta) || '');
+  if (!limpia) return null;
+  if (TEMA_TONO.test(limpia)) return 'tono';
+  if (TEMA_WHATSAPP.test(limpia)) return 'whatsapp';
+  return null;
+}
+
+// Lo que ya se le preguntó al cliente, leído de los turnos del estudio. Es lo
+// que evita el bucle: una pregunta hecha no se repite aunque el cliente no
+// conteste el dato.
+export function datosPreguntados(sesion) {
+  const vistos = new Set();
+  for (const mensaje of sesion?.mensajes || []) {
+    if (mensaje?.rol !== 'estudio') continue;
+    const tema = temaDeLaPregunta(mensaje.pregunta);
+    if (tema) vistos.add(tema);
+  }
+  return [...vistos];
+}
+
+// ¿El cliente dio un número? Se mira su conversación, no el brief: la extracción
+// es la misma que después alimenta la página, así que si aquí aparece, aparece
+// publicada.
+export function tieneTelefonoDelCliente(sesion) {
+  const mensajes = (sesion?.mensajes || []).filter((m) => m?.rol === 'cliente');
+  if (extraerTelefono(mensajes)) return true;
+  const contacto = sesion?.encargo?.contacto || {};
+  return esTexto(contacto.whatsapp) || esTexto(contacto.telefono);
+}
+
+// El siguiente dato que el estudio pregunta: el WhatsApp, el tono y, si esos dos
+// ya están, la ciudad o el país que falten. Devuelve null cuando no queda nada
+// que preguntar.
+export function preguntaPendiente(sesion) {
+  const encargo = sesion?.encargo;
+  const hechas = datosPreguntados(sesion);
+  if (!hechas.includes('whatsapp') && !tieneTelefonoDelCliente(sesion)) {
+    return { dato: 'whatsapp', pregunta: PREGUNTA_WHATSAPP };
+  }
+  if (!hechas.includes('tono') && !encargo?.tono?.valor) {
+    return { dato: 'tono', pregunta: PREGUNTA_TONO };
+  }
+  const esencial = preguntaFaltante(encargo);
+  if (esencial) return { dato: 'esenciales', pregunta: esencial };
+  return null;
+}
+
 // Qué hace el estudio en este turno, decidido aquí y no por el modelo:
 //
 //   libre      el modelo lleva la conversación como siempre.
-//   preguntar  queda una respuesta por recibir y falta ciudad o país: la última
-//              pregunta la escribe el estudio, solo por ese dato, y el modelo no
-//              vuelve a abrir el cuestionario.
-//   cerrar     ya se recibieron las respuestas convenidas: se cierra con lo que
-//              haya. Lo que falte se dice en "faltantes", no se pregunta más.
+//   preguntar  falta el WhatsApp, el tono (o, con esos dos dichos, la ciudad y
+//              el país): la pregunta la escribe el estudio, solo por ese dato, y
+//              el modelo no vuelve a abrir el cuestionario.
+//   cerrar     ya se hicieron las dos preguntas: se cierra con lo que haya. Lo
+//              que falte se dice en "faltantes" y se marca como ejemplo.
 //
-// Así el cliente nunca recibe una tercera pregunta.
+// Así el cliente nunca recibe una tercera pregunta, y nunca se queda en bucle:
+// cada dato se pregunta una vez.
 export function planificarTurno(sesion, { maxPreguntas = MAX_PREGUNTAS } = {}) {
   const respuestas = (sesion?.mensajes || []).filter((m) => m.rol === 'cliente').length;
+  if (!respuestas) return { accion: 'libre' };
+
+  const hechas = datosPreguntados(sesion);
+  if (hechas.length >= maxPreguntas) return { accion: 'cerrar' };
+
+  const pendiente = preguntaPendiente(sesion);
+  if (pendiente) return { accion: 'preguntar', pregunta: pendiente.pregunta };
+
+  // No queda dato que preguntar: el modelo cierra cuando el brief esté entero,
+  // y si se alarga, el estudio cierra por su cuenta.
   if (respuestas >= maxPreguntas) return { accion: 'cerrar' };
-  if (respuestas === maxPreguntas - 1) {
-    const pregunta = preguntaFaltante(sesion?.encargo);
-    if (pregunta) return { accion: 'preguntar', pregunta };
-  }
   return { accion: 'libre' };
+}
+
+// La pregunta que este turno escribe el estudio, ya con el brief actualizado: si
+// el cliente acaba de dictar el número en su respuesta, no se le vuelve a pedir.
+export function preguntaDelTurno(sesion) {
+  const pendiente = preguntaPendiente(sesion);
+  return pendiente ? pendiente.pregunta : null;
 }
 
 // La pregunta "¿ya toca cerrar?" se responde con el mismo plan que usa el
@@ -339,7 +481,7 @@ export function sistemaDe(skill) {
   const cabecera = skill
     ? `Vas a trabajar con esta skill. Es el razonamiento del estudio y manda sobre cualquier otra costumbre:\n\n${skill}`
     : 'Trabajas como diseñador de encargos: razonas antes de preguntar y no inventas datos.';
-  return `${cabecera}\n\n---\n\n## Contrato de la herramienta\n\n${ESQUEMA}\n\n${REGLAS}\n\nEn esta herramienta el brief se entrega como JSON, no como página; el resto de la skill se aplica igual.`;
+  return `${cabecera}\n\n---\n\n## Contrato de la herramienta\n\n${ESQUEMA}\n\n${REGLAS}\n${REGLAS_DATOS}\n\nEn esta herramienta el brief se entrega como JSON, no como página; el resto de la skill se aplica igual.`;
 }
 
 const mensajesDe = (sesion) =>

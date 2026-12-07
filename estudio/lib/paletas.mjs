@@ -42,6 +42,21 @@ export const NOMBRE_DE_ROL = {
   neutra: 'neutra: papel claro, tinta derivada y el acento solo en botones y detalles',
 };
 
+// Lo que la página de opciones dice de cada paleta. El tono aplicado forma parte
+// de lo que la hace distinta: dos propuestas con el mismo kit se leen distinto si
+// una va apagada y la otra a plena saturación.
+export const NOMBRE_DE_TONO = {
+  sobrio: 'sobrio: color apagado y el acento solo en botones y detalles',
+  con_fuerza: 'con fuerza: el color del kit a plena saturación',
+  neutro: 'neutro: ni apagado ni a gritos',
+};
+
+export function fraseDePaleta(rol, tono = null) {
+  const base = NOMBRE_DE_ROL[rol] || '';
+  if (!tono || !NOMBRE_DE_TONO[tono]) return base;
+  return `${base}; tono ${NOMBRE_DE_TONO[tono]}`;
+}
+
 const RATIO_AA = 4.5;
 const RATIO_BANDA = 3;
 
@@ -51,6 +66,13 @@ const LUM_TINTA_NEUTRA = 0.06;
 const LUM_SUPERFICIE_NEUTRA = 0.025;
 const LUM_PAPEL_NEUTRO = 0.95;
 const SATURACION_NEUTRA = 0.08;
+
+// Tono sobrio: el color del sitio no se tira, se apaga. Papel, tinta y
+// superficies bajan de saturación; el acento del kit sigue ahí, pero solo en
+// botones y detalles, nunca como banda a sangre. En la corrida real el cliente
+// no había pedido nada y la página salió en rojo y magenta: cuando pide «sobrio»
+// el kit no puede chillar.
+export const SATURACION_SOBRIA = { papel: 0.08, tinta: 0.12, superficie: 0.14 };
 
 const array = (hex) => {
   const c = color.parsearColor(hex);
@@ -68,6 +90,34 @@ const luminanciaDe = (hex) => {
   return c ? color.luminancia(c) : null;
 };
 
+// El mismo tono con menos saturación: se apaga el color sin cambiar de familia.
+// En los extremos de luminosidad el redondeo a 8 bits vuelve a subir la
+// saturación (un papel casi blanco pierde el matiz pero no el dígito), así que si
+// tras bajar la saturación sigue por encima del tope se mezcla con su gris.
+const apagar = (hexColor, maximo) => {
+  const c = color.parsearColor(hexColor);
+  if (!c) return hexColor;
+  const hsl = aHsl(c);
+  if (!(hsl.s > maximo)) return hexColor;
+  const gris = deHsl({ h: hsl.h, s: 0, l: hsl.l });
+  let intento = aHex(deHsl({ h: hsl.h, s: maximo, l: hsl.l }));
+  for (let paso = 1; paso <= 50; paso += 1) {
+    if (saturacionDe(intento) <= maximo) return intento;
+    const t = paso / 50;
+    intento = aHex({
+      r: c.r + (gris.r - c.r) * t,
+      g: c.g + (gris.g - c.g) * t,
+      b: c.b + (gris.b - c.b) * t,
+    });
+  }
+  return aHex(gris);
+};
+
+export function saturacionDe(hexColor) {
+  const c = color.parsearColor(hexColor);
+  return c ? aHsl(c).s : null;
+}
+
 export function contraste(aHexColor, bHexColor) {
   const a = color.parsearColor(aHexColor);
   const b = color.parsearColor(bHexColor);
@@ -84,6 +134,43 @@ export function hastaContraste(hexColor, fondoHex, objetivo = RATIO_AA) {
   const fondo = array(fondoHex);
   const corregido = hexDe(kitCal.corregirContraste(array(hexColor), fondo, { objetivo }));
   return { color: corregido, corregido: true, ratio: contraste(corregido, fondoHex) };
+}
+
+// La superficie oscura tiene que seguir separándose del papel al menos 3:1, o el
+// texto de la banda deja de leerse. Apagarla cambia la luminosidad poco, pero se
+// comprueba igual y, si hace falta, se mueve hasta el umbral.
+export function hastaBanda(superficieHex, papelHex, objetivo = RATIO_BANDA) {
+  if (!superficieHex || !papelHex) return superficieHex;
+  const actual = contraste(superficieHex, papelHex);
+  if (actual !== null && actual >= objetivo) return superficieHex;
+  const papelClaro = (luminanciaDe(papelHex) ?? 1) > 0.5;
+  let hsl = aHsl(color.parsearColor(superficieHex));
+  for (let paso = 0; paso < 40; paso += 1) {
+    hsl = { ...hsl, l: Math.min(1, Math.max(0, hsl.l + (papelClaro ? -0.03 : 0.03))) };
+    const candidato = aHex(deHsl(hsl));
+    const ratio = contraste(candidato, papelHex);
+    if (ratio !== null && ratio >= objetivo) return candidato;
+  }
+  return superficieHex;
+}
+
+// Corrige el texto hacia el lado del que viene: si la tinta es más clara que el
+// fondo se aclara, y si es más oscura se oscurece. `hastaContraste` mueve el
+// color hacia el fondo contrario sin mirar de dónde parte, y en la paleta
+// invertida —fondo oscuro, texto claro— oscurecía el texto para «corregirlo»,
+// dejando la página ilegible.
+function tintaHastaAA(hexColor, fondoHex, objetivo = RATIO_AA) {
+  if (!hexColor || !fondoHex) return hexColor;
+  const actual = contraste(hexColor, fondoHex);
+  if (actual !== null && actual >= objetivo) return hexColor;
+  const masClara = (luminanciaDe(hexColor) ?? 0) >= (luminanciaDe(fondoHex) ?? 0);
+  let hsl = aHsl(color.parsearColor(hexColor));
+  for (let paso = 0; paso < 50; paso += 1) {
+    hsl = { ...hsl, l: Math.min(1, Math.max(0, hsl.l + (masClara ? 0.02 : -0.02))) };
+    const candidato = aHex(deHsl(hsl));
+    if (contraste(candidato, fondoHex) >= objetivo) return candidato;
+  }
+  return hexColor;
 }
 
 // Un color secundario apagado: se acerca al fondo y luego se corrige hasta AA,
@@ -277,25 +364,76 @@ function paletaNeutra(kit) {
   };
 }
 
+// Tono sobrio aplicado a una paleta ya resuelta: papel, tinta y superficie se
+// apagan y se vuelven a comprobar (AA en el texto, 3:1 en la banda). Los tres
+// roles siguen siendo distintos porque la estructura del color no cambia: A
+// sigue siendo el papel del kit, B la invertida y C la neutra.
+export function paletaSobria(paleta) {
+  if (!paleta?.tokens?.['--papel']) return paleta;
+  const tokens = { ...paleta.tokens };
+  const notas = [...(paleta.notas || [])];
+
+  const papel = apagar(tokens['--papel'], SATURACION_SOBRIA.papel);
+  const tintaColor = tintaHastaAA(apagar(tokens['--tinta'], SATURACION_SOBRIA.tinta), papel, RATIO_AA);
+  const superficie = hastaBanda(apagar(tokens['--superficie-oscura'], SATURACION_SOBRIA.superficie), papel);
+
+  if (papel !== tokens['--papel']) notas.push(`tono sobrio: papel ${tokens['--papel']} apagado a ${papel}`);
+  if (tintaColor !== tokens['--tinta']) notas.push(`tono sobrio: tinta ${tokens['--tinta']} apagada a ${tintaColor}`);
+  if (superficie !== tokens['--superficie-oscura']) {
+    notas.push(`tono sobrio: superficie ${tokens['--superficie-oscura']} apagada a ${superficie}`);
+  }
+  notas.push('tono sobrio: el acento del kit queda en botones y detalles, nunca como banda a sangre');
+
+  tokens['--papel'] = papel;
+  tokens['--papel-b'] = papel;
+  tokens['--tinta'] = tintaColor;
+  tokens['--tinta-b'] = tintaColor;
+  tokens['--tinta-c'] = tintaColor;
+  tokens['--superficie-oscura'] = superficie;
+  tokens['--tinta-suave'] = apagado(tintaColor, papel);
+  tokens['--filete'] = rgbaDe(tintaColor, 0.18);
+  if (tokens['--acento']) {
+    tokens['--amarillo'] = rellenoDeDetalle(tokens['--acento'], papel, tintaColor);
+    tokens['--amarillo-c'] = tokens['--amarillo'];
+  }
+
+  return {
+    ...paleta,
+    tono: 'sobrio',
+    tokens,
+    notas,
+    contraste: {
+      texto: redondear(contraste(tokens['--tinta'], tokens['--papel'])),
+      texto_sobre_banda: redondear(contraste(tokens['--papel'], tokens['--superficie-oscura'])),
+      acento_sobre_papel: redondear(contraste(tokens['--acento'], tokens['--papel'])),
+    },
+  };
+}
+
 // Una paleta por propuesta. `kit` es el bloque `colores/tipografia/forma` de la
-// mejor referencia medida, o null si no hubo ninguna.
-export function paletaDe(kit, rol) {
+// mejor referencia medida, o null si no hubo ninguna. `tono` es el ánimo que
+// pidió el cliente: con "sobrio" el kit se apaga; con "con_fuerza" o "neutro"
+// (o sin tono) se queda como está hoy.
+export function paletaDe(kit, rol, { tono = null } = {}) {
   if (!kit?.colores) return sinKit(rol);
+  let paleta;
   try {
-    if (rol === 'a') return paletaKit(kit);
-    if (rol === 'b') return paletaInvertida(kit);
-    if (rol === 'c') return paletaNeutra(kit);
+    if (rol === 'a') paleta = paletaKit(kit);
+    else if (rol === 'b') paleta = paletaInvertida(kit);
+    else if (rol === 'c') paleta = paletaNeutra(kit);
+    else throw new Error(`Rol de paleta desconocido: ${rol}`);
   } catch (error) {
     return {
       ...sinKit(rol),
       notas: [`el kit no permitió derivar la paleta (${error.message}): la estructura usa la suya`],
     };
   }
-  throw new Error(`Rol de paleta desconocido: ${rol}`);
+  if (tono !== 'sobrio') return { ...paleta, tono: paleta.tono || null };
+  return paletaSobria(paleta);
 }
 
-export function paletasDe(kit) {
-  return Object.fromEntries(ROLES.map((rol) => [rol, paletaDe(kit, rol)]));
+export function paletasDe(kit, { tono = null } = {}) {
+  return Object.fromEntries(ROLES.map((rol) => [rol, paletaDe(kit, rol, { tono })]));
 }
 
 // Dos propuestas son la misma página con otro nombre si comparten papel, tinta y

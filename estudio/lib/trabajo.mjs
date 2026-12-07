@@ -16,6 +16,7 @@ import { conseguirFotos } from './fotos.mjs';
 import { medirEnSerie, medirUrl } from './medir.mjs';
 import { componerObra, slugDisponible, unirBrief } from './obra.mjs';
 import { cargarSkill, nombreEsProvisional } from './conversacion.mjs';
+import { datosDeEjemplo } from './contacto.mjs';
 import { pedirContenido } from './contenido.mjs';
 import { FORMULA_NOTA_COMERCIAL, capturaDeReferencia, capturarObra, juzgarObra, notaComercialDe } from './juicio.mjs';
 import { llamarModelo } from './modelo.mjs';
@@ -543,8 +544,11 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     // que el cliente ve primero lo que el análisis dice que le sienta mejor.
     const directorioObra = path.join(cfg.obras, slugObra);
     fs.mkdirSync(directorioObra, { recursive: true });
-    const listaPropuestas = propuestasDe(estructura.nombre);
-    const paletas = paletasDe(kit);
+    // El tono que pidió el cliente manda sobre la paleta: con "sobrio" el kit se
+    // apaga; con "con_fuerza" o sin tono, el color se queda como está.
+    const tono = encargo?.tono?.valor || null;
+    const listaPropuestas = propuestasDe(estructura.nombre, { tono });
+    const paletas = paletasDe(kit, { tono });
     const compuestas = [];
     for (const propuesta of listaPropuestas) {
       const compuesta = await deps.componerObra({
@@ -640,11 +644,21 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       };
     });
     const resumenDePropuestas = resumenPropuestas(propuestasInforme, { umbral: UMBRAL_APTO });
+    // Qué datos puso el estudio porque el cliente no los dio. Es lo que hay que
+    // reemplazar antes de publicar, y se dice en el informe y en la página de
+    // opciones: dentro de la página publicada no se avisa de nada.
+    const ejemplo = datosDeEjemplo(briefFinal);
 
     const informeObj = {
       generado_en: marcaDeTiempo(),
       estado: estadoFinal,
       encargo,
+      tono: {
+        valor: tono || 'neutro',
+        origen: encargo?.tono?.origen || null,
+        aplicado: Boolean(tono),
+      },
+      datos_de_ejemplo: ejemplo,
       nombre_provisional: nombreProvisional,
       estructura: { ...estructura, secciones: obra.secciones, orden: obra.orden, meta: obra.meta },
       consultas_ejecutadas: sesion.trabajo.consultas || [],
@@ -702,7 +716,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       aviso: sesion.trabajo.aviso || null,
       // El resumen de portada dice también qué pasó con las tres: cuál sacó
       // mejor nota y si alguna llega al umbral.
-      resumen: [fraseFinal, textoPuntuacion, resumenDePropuestas.frase].filter(Boolean).join(' '),
+      resumen: [fraseFinal, textoPuntuacion, resumenDePropuestas.frase, ejemplo.frase].filter(Boolean).join(' '),
       bitacora: registro,
     };
     fs.writeFileSync(path.join(directorioObra, 'informe.json'), `${JSON.stringify(informeObj, null, 2)}\n`);
@@ -718,6 +732,8 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
         propuestas: propuestasInforme,
         eleccion: null,
         resumen: resumenDePropuestas,
+        tono: tono || null,
+        datos: ejemplo,
       })
     );
 

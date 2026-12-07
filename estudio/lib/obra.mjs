@@ -51,13 +51,14 @@ async function piezasDe(cfg, nombre) {
 
 const libs = async (cfg) => {
   const base = path.join(cfg.generador, 'lib');
-  const [jsonld, fotos, salida, html] = await Promise.all([
+  const [jsonld, fotos, salida, html, imagen] = await Promise.all([
     import(path.join(base, 'jsonld.mjs')),
     import(path.join(base, 'fotos.mjs')),
     import(path.join(base, 'salida.mjs')),
     import(path.join(base, 'html.mjs')),
+    import(path.join(base, 'imagen.mjs')),
   ]);
-  return { jsonld, fotos, salida, html };
+  return { jsonld, fotos, salida, html, imagen };
 };
 
 // El documento es el mismo que arma el generador (misma cabecera, mismo JSON-LD,
@@ -416,17 +417,34 @@ function ajustesDeRol(paleta) {
 // misma matemática.
 export const herramientasDeColor = { color, kitCal, hexDe, aHsl, deHsl };
 
-export async function componerObra({ brief, estructura, destino, cfg, kit = null, paleta = null }) {
+// `carpetas` permite que una foto viva fuera de la biblioteca —la que sube el
+// cliente, que se guarda en la carpeta de imágenes de la obra— sin tocar el
+// generador: se busca el archivo en cada carpeta por orden y se copia el que se
+// encuentra. Sin el parámetro, todo sale de la biblioteca, como siempre.
+export async function componerObra({ brief, estructura, destino, cfg, kit = null, paleta = null, carpetas = null }) {
   const { modulo, css } = await piezasDe(cfg, estructura);
-  const { jsonld, fotos, salida, html } = await libs(cfg);
+  const { jsonld, fotos, salida, html, imagen } = await libs(cfg);
 
-  const dimensiones = fotos.dimensionesDeFotos(brief, cfg.biblioteca);
+  const origenes = (
+    Array.isArray(carpetas) && carpetas.filter(Boolean).length ? carpetas.filter(Boolean) : [cfg.biblioteca]
+  ).map((carpeta) => path.resolve(carpeta));
+  const origenDe = (archivo) =>
+    origenes.map((carpeta) => path.join(carpeta, archivo)).find((ruta) => fs.existsSync(ruta)) || null;
+
+  // Las dimensiones, del archivo que de verdad se va a copiar: una foto subida no
+  // está en la biblioteca y sin esto saldría sin width/height.
+  const dimensiones = new Map();
+  for (const foto of Array.isArray(brief.fotos) ? brief.fotos : []) {
+    if (!foto || dimensiones.has(foto.archivo)) continue;
+    const ruta = origenDe(foto.archivo);
+    dimensiones.set(foto.archivo, ruta ? imagen.dimensionesDeArchivo(ruta) : null);
+  }
   const { cuerpo, archivos, orden } = modulo.render(brief, { dimensiones, ancla: '#' });
 
   // Una foto que la estructura pide y el brief no trae sería una imagen rota: se
   // avisa antes de escribir la página.
   for (const archivo of archivos) {
-    if (!fs.existsSync(path.join(cfg.biblioteca, archivo))) {
+    if (!origenDe(archivo)) {
       throw new Error(`La estructura ${estructura} usa ${archivo}, que no está en la biblioteca.`);
     }
   }
@@ -446,14 +464,23 @@ export async function componerObra({ brief, estructura, destino, cfg, kit = null
     construirJsonLd: jsonld.construirJsonLd,
   });
 
+  // El generador copia de una sola carpeta; las que no están en la biblioteca se
+  // copian aquí, después, al mismo destino.
+  const enBiblioteca = archivos.filter((archivo) => fs.existsSync(path.join(cfg.biblioteca, archivo)));
+  const fuera = archivos.filter((archivo) => !enBiblioteca.includes(archivo));
+
   const escritos = salida.escribirPagina({
     destino,
     html: pagina,
     css: cssFinal,
-    archivos,
+    archivos: enBiblioteca,
     carpetaImg: cfg.biblioteca,
     raizPermitida: cfg.obras,
   });
+
+  for (const archivo of fuera) {
+    fs.copyFileSync(origenDe(archivo), path.join(escritos.directorio, 'img', archivo));
+  }
 
   return {
     directorio: escritos.directorio,

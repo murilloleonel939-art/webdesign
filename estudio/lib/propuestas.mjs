@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { NOMBRE_DE_ROL, ROL_DE_PROPUESTA, ROLES } from './paletas.mjs';
+import { fraseDePaleta, NOMBRE_DE_TONO, ROL_DE_PROPUESTA, ROLES } from './paletas.mjs';
 import { esc, leerJson, marcaDeTiempo } from './util.mjs';
 
 // El orden en que el generador presenta las estructuras cuando no hay motivo
@@ -41,7 +41,7 @@ export const FRASE_ESTRUCTURA = {
 // lado para comparar. Las paletas no dependen de la estructura: A es el kit tal
 // cual, B la versión invertida y C la neutra, sea cual sea la estructura que
 // cada una monte.
-export function propuestasDe(recomendada) {
+export function propuestasDe(recomendada, { tono = null } = {}) {
   const primera = ESTRUCTURAS.includes(recomendada) ? recomendada : ESTRUCTURAS[0];
   const orden = [primera, ...ESTRUCTURAS.filter((nombre) => nombre !== primera)];
   return orden.map((estructura, indice) => ({
@@ -52,7 +52,7 @@ export function propuestasDe(recomendada) {
     nombre_estructura: NOMBRE_ESTRUCTURA[estructura] || estructura,
     frase_estructura: FRASE_ESTRUCTURA[estructura] || '',
     rol: ROL_DE_PROPUESTA[ROLES[indice]],
-    frase_paleta: NOMBRE_DE_ROL[ROL_DE_PROPUESTA[ROLES[indice]]] || '',
+    frase_paleta: fraseDePaleta(ROL_DE_PROPUESTA[ROLES[indice]], tono),
   }));
 }
 
@@ -223,6 +223,8 @@ h1{font:600 30px/1.2 "Newsreader",Georgia,serif;margin:0 0 8px}
 .opcion__acciones form{margin:0}
 .elegida{font-size:13px;color:var(--verde);font-weight:600}
 .pie{margin-top:40px;border-top:1px solid var(--linea);padding-top:14px;font-size:12px;color:var(--suave)}
+.pie + .pie{margin-top:10px;border-top:0;padding-top:0}
+.pie strong{color:var(--tinta)}
 @media (max-width:820px){.opciones{grid-template-columns:1fr}}`;
 
 const notaDe = (valor) => (typeof valor === 'number' ? valor.toFixed(1) : 'sin nota');
@@ -259,15 +261,31 @@ function tarjeta(propuesta, { elegida, nombreObra }) {
     </li>`;
 }
 
-export function paginaOpciones({ slug, nombre, propuestas = [], eleccion = null, resumen = null }) {
+const ETIQUETA_TONO = {
+  sobrio: 'sobrio',
+  con_fuerza: 'con fuerza',
+  neutro: 'neutro',
+};
+
+export function paginaOpciones({ slug, nombre, propuestas = [], eleccion = null, resumen = null, tono = null, datos = null }) {
   const elegida = eleccion?.propuesta || null;
   const aviso = elegida
     ? `<p class="eleccion">Elegiste la propuesta ${esc(elegida.toUpperCase())}${
         eleccion?.fecha ? ` el ${esc(String(eleccion.fecha).slice(0, 10))}` : ''
-      }. <a href="final">Ver la página final</a> · las tres siguen disponibles aquí para comparar.</p>`
+      }. <a href="final">Ver la página final</a> · <a href="editar">Editar textos y fotos</a> · las tres siguen disponibles aquí para comparar.</p>`
     : `<p class="eleccion">Ninguna propuesta está elegida todavía. Mira las tres y elige una: la elegida pasa a ser la página final de ${esc(
         nombre || 'la obra'
       )}.</p>`;
+  const lineaTono =
+    tono && ETIQUETA_TONO[tono]
+      ? `<p class="pie">Tono aplicado: <strong>${esc(ETIQUETA_TONO[tono])}</strong> — ${esc(NOMBRE_DE_TONO[tono] || '')}. Las tres propuestas lo respetan.</p>`
+      : '';
+  const campos = Array.isArray(datos?.campos) ? datos.campos.filter((c) => typeof c === 'string' && c.trim()) : [];
+  const lineaDatos = campos.length
+    ? `<p class="pie"><strong>Datos de ejemplo</strong>, para reemplazar por los tuyos antes de publicar: ${esc(campos.join(', '))}.</p>`
+    : datos
+      ? '<p class="pie">Ningún dato de la página es de ejemplo: todo lo escribió el cliente.</p>'
+      : '';
   return `<!DOCTYPE html>
 <html lang="es-CO">
 <head>
@@ -288,6 +306,8 @@ export function paginaOpciones({ slug, nombre, propuestas = [], eleccion = null,
   <ul class="opciones">
     ${propuestas.map((p) => tarjeta(p, { elegida, nombreObra: nombre })).join('\n    ')}
   </ul>
+  ${lineaTono}
+  ${lineaDatos}
   ${resumen?.frase ? `<p class="pie">${esc(resumen.frase)}</p>` : ''}
   <p class="pie">Sin JavaScript: enlaces y formularios. Cada propuesta vive en su carpeta con su CSS y sus imágenes.</p>
 </main>
@@ -325,5 +345,7 @@ export function paginaDeOpcionesDeObra({ cfg, slugObra }) {
     propuestas: informe.propuestas,
     eleccion: leerEleccion(cfg, slugObra),
     resumen: informe.resumen_propuestas || null,
+    tono: informe.tono?.valor || informe.tono || null,
+    datos: informe.datos_de_ejemplo || null,
   });
 }

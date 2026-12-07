@@ -116,3 +116,35 @@ export function completarContacto(crudo, { mensajes = [], indicativo = '57' } = 
   contacto.origen = origen;
   return contacto;
 }
+
+// Qué datos de la página no son del cliente. El dueño del producto permite
+// inventarlos para que la página no salga vacía, pero entonces se dice: es lo
+// único que el cliente tiene que reemplazar antes de publicar. Va en la página de
+// opciones y en el informe, nunca dentro de la página publicada.
+export const NOMBRE_DEL_DATO = {
+  telefono: 'teléfono',
+  email: 'correo',
+  direccion: 'dirección',
+  redes: 'redes',
+  testimonios: 'testimonios',
+};
+
+export function datosDeEjemplo(brief) {
+  const origen = brief?.contacto?.origen || {};
+  const campos = [];
+  if (origen.telefono === 'inventado' || origen.whatsapp === 'inventado') campos.push(NOMBRE_DEL_DATO.telefono);
+  if (origen.email === 'inventado') campos.push(NOMBRE_DEL_DATO.email);
+  if (origen.direccion === 'inventado') campos.push(NOMBRE_DEL_DATO.direccion);
+  if ((Array.isArray(brief?.contacto?.redes) ? brief.contacto.redes : []).some((red) => red?.origen === 'inventado')) {
+    campos.push(NOMBRE_DEL_DATO.redes);
+  }
+  if ((Array.isArray(brief?.testimonios) ? brief.testimonios : []).some((testimonio) => testimonio?.origen === 'ejemplo')) {
+    campos.push(NOMBRE_DEL_DATO.testimonios);
+  }
+
+  const frase = campos.length
+    ? `Datos de ejemplo, para reemplazar por los tuyos antes de publicar: ${campos.join(', ')}.`
+    : 'Ningún dato de la página es de ejemplo: todo lo escribió el cliente.';
+
+  return { campos, frase };
+}

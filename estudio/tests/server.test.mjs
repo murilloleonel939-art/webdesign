@@ -139,7 +139,10 @@ test('POST /mensaje guarda el turno y redirige a /', async () => {
 
   const pagina = await s.pedir('/', { cookie });
   assert.match(pagina.cuerpo, /Entendido: un buffet de abogados/);
-  assert.match(pagina.cuerpo, /¿Qué áreas atiende\?/);
+  // El brief no trae número: la pregunta del turno la escribe el estudio, no el
+  // modelo, aunque el modelo preguntara por otra cosa.
+  assert.match(pagina.cuerpo, /¿A qué WhatsApp quieres que te escriban\?/);
+  assert.doesNotMatch(pagina.cuerpo, /¿Qué áreas atiende\?/);
 
   const estado = JSON.parse((await s.pedir('/estado', { cookie })).cuerpo);
   assert.equal(estado.estado, 'conversando');
@@ -147,9 +150,9 @@ test('POST /mensaje guarda el turno y redirige a /', async () => {
 });
 
 // Preguntar lo mínimo, de punta a punta: aunque el modelo insista en preguntar,
-// el cliente no recibe una tercera pregunta. La segunda la escribe el estudio por
-// la ciudad y el país que faltan, y en el turno siguiente el encargo se cierra.
-test('un cliente que no dice dónde está recibe dos preguntas y el encargo se cierra', async () => {
+// el cliente recibe dos preguntas —el WhatsApp y el tono—, las dos escritas por
+// el estudio, y en el turno siguiente el encargo se cierra.
+test('un cliente que no da número ni tono recibe dos preguntas y el encargo se cierra', async () => {
   const turnos = [];
   const s = await arrancar({
     enTurno: async ({ sesion, mensaje, forzarCierre }) => {
@@ -173,15 +176,18 @@ test('un cliente que no dice dónde está recibe dos preguntas y el encargo se c
   await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=necesito una página', cookie });
   const tras1 = await s.pedir('/', { cookie });
   assert.equal(preguntas(tras1.cuerpo), 1);
-  assert.match(tras1.cuerpo, /¿A quién le vende\?/);
+  // Sin número en el brief, lo que se pregunta es el WhatsApp: la pregunta la
+  // escribe el estudio y sustituye a la del modelo.
+  assert.match(tras1.cuerpo, /¿A qué WhatsApp quieres que te escriban\?/);
+  assert.doesNotMatch(tras1.cuerpo, /¿A quién le vende\?/);
 
   await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=atendemos ortodoncia', cookie });
   const tras2 = await s.pedir('/', { cookie });
-  // La pregunta del turno 2 la escribe el estudio, no el modelo: el historial
-  // conserva la anterior, pero la nueva es la del dato que falta.
+  // El número sigue sin llegar (el cliente no lo dio), pero ya se pidió: no se
+  // repite. La pregunta del turno 2 es el tono.
   assert.equal(preguntas(tras2.cuerpo), 2);
-  assert.equal((tras2.cuerpo.match(/¿A quién le vende\?/g) || []).length, 1);
-  assert.match(tras2.cuerpo, /¿En qué ciudad y país está el negocio\?/);
+  assert.equal((tras2.cuerpo.match(/¿A qué WhatsApp quieres que te escriban\?/g) || []).length, 1);
+  assert.match(tras2.cuerpo, /¿Cómo quieres que se sienta la página: sobria y de barrio, o con fuerza, que grite\?/);
 
   await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=para familias', cookie });
   const tras3 = await s.pedir('/', { cookie });
@@ -194,6 +200,90 @@ test('un cliente que no dice dónde está recibe dos preguntas y el encargo se c
   // La conversación se cerró: o está trabajando o el trabajo (falso, rápido) ya
   // terminó. Lo que no puede es seguir preguntando.
   assert.notEqual(estado.estado, 'conversando');
+  await s.cerrar();
+});
+
+// El fallo de la corrida real, de punta a punta: el modelo quiso cerrar sin
+// preguntar nada, y el estudio no arranca la obra hasta preguntar el WhatsApp y
+// el tono. Si el cliente no los da, se construye igual pero el informe dice que
+// son de ejemplo.
+test('un modelo que cierra sin preguntar no arranca la obra: faltan el número y el tono', async () => {
+  const deps = depsFalsas();
+  deps.pedirContenido = async () => ({
+    brief: {
+      negocio: { nombre: 'Taller El Progreso', tipo: 'taller mecánico', ciudad: 'Medellín', pais: 'Colombia' },
+      areas: [{ id: 'carro', titulo: 'Carros', puntos: [{ texto: 'Se revisa antes de cobrar.' }] }],
+      propuesta: { titular: 'Carro o moto', entradilla: 'Se revisa antes de tocar.' },
+      seo: { titulo: 'Taller en Medellín', descripcion: 'Taller mecánico' },
+      fotos: [],
+      // El contenido inventa el contacto para que la página no salga vacía.
+      contacto: {
+        telefono: '+57 312 408 7651',
+        whatsapp: '573124087651',
+        email: 'contacto@tallerelprogreso.com.co',
+        direccion: 'Carrera 78 # 34-12, Laureles',
+        origen: { telefono: 'inventado', whatsapp: 'inventado', email: 'inventado', direccion: 'inventado', maps: 'inventado' },
+        redes: [],
+      },
+      testimonios: [{ texto: 'Me explicaron antes de cobrar.', autor: 'Marcela R.', detalle: 'Frenos', origen: 'ejemplo' }],
+    },
+    intentos: [{ intento: 1, ok: true }],
+  });
+
+  const s = await arrancar({
+    deps,
+    enTurno: async ({ sesion, mensaje }) => {
+      sesion.mensajes.push({ rol: 'cliente', texto: mensaje, en: '' });
+      return {
+        brief: {
+          negocio: { nombre: 'Taller El Progreso', tipo: 'taller mecánico', ciudad: 'Medellín', pais: 'Colombia' },
+          areas: [{ id: 'carro', titulo: 'Carros' }],
+          vende_a: 'personas',
+        },
+        respuesta: 'Entendido: taller mecánico en Medellín.',
+        pregunta: null,
+        listo: true,
+      };
+    },
+  });
+
+  const inicio = await s.pedir('/');
+  const cookie = cookieDeRespuesta(inicio);
+
+  await s.pedir('/mensaje', {
+    metodo: 'POST',
+    cuerpo: 'mensaje=tengo un taller mecánico en Medellín, quiero que me escriban por WhatsApp y pida cita',
+    cookie,
+  });
+  const tras1 = await s.pedir('/', { cookie });
+  assert.match(tras1.cuerpo, /¿A qué WhatsApp quieres que te escriban\?/);
+  assert.equal(JSON.parse((await s.pedir('/estado', { cookie })).cuerpo).estado, 'conversando', 'no puede empezar la obra sin preguntar');
+
+  await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=no sé, no me lo sé de memoria', cookie });
+  const tras2 = await s.pedir('/', { cookie });
+  assert.match(tras2.cuerpo, /¿Cómo quieres que se sienta la página/);
+  assert.equal(JSON.parse((await s.pedir('/estado', { cookie })).cuerpo).estado, 'conversando');
+
+  await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=lo que sea', cookie });
+  let estado = JSON.parse((await s.pedir('/estado', { cookie })).cuerpo);
+  for (let i = 0; i < 100 && estado.estado === 'trabajando'; i += 1) {
+    await new Promise((r) => setTimeout(r, 20));
+    estado = JSON.parse((await s.pedir('/estado', { cookie })).cuerpo);
+  }
+  assert.equal(estado.estado, 'listo', estado.error);
+
+  // Lo inventado se dice en la página de opciones y en el informe, no en la
+  // página publicada.
+  const informe = JSON.parse((await s.pedir(`/obra/${estado.obra}/informe.json`)).cuerpo);
+  assert.deepEqual(informe.datos_de_ejemplo.campos, ['teléfono', 'correo', 'dirección', 'testimonios']);
+  assert.equal(informe.tono.valor, 'neutro');
+  assert.equal(informe.tono.aplicado, false);
+
+  const opciones = await s.pedir(`/obra/${estado.obra}`);
+  assert.match(opciones.cuerpo, /Datos de ejemplo/);
+  const propuesta = await s.pedir(`/obra/${estado.obra}/a`);
+  assert.doesNotMatch(propuesta.cuerpo, /Datos de ejemplo/);
+
   await s.cerrar();
 });
 
@@ -252,6 +342,8 @@ test('el estado de un rechazo incluye los motivos y la página los explica', asy
           negocio: { nombre: 'Estudio Norte', tipo: 'agencia de diseño web', ciudad: 'Bogotá', pais: 'Colombia' },
           areas: [{ id: 'marca', titulo: 'branding' }],
           vende_a: 'empresas',
+          tono: { valor: 'sobrio', origen: 'dicho' },
+          contacto: { telefono: '300 214 5566', whatsapp: '573002145566' },
         },
         respuesta: 'Con eso ya puedo empezar.',
         pregunta: null,
@@ -291,6 +383,8 @@ test('cuando el encargo está listo el trabajo corre en segundo plano y la obra 
           negocio: { nombre: 'Buffet Legal', tipo: 'buffet de abogados', ciudad: 'Bogotá', pais: 'Colombia' },
           areas: [{ id: 'familia', titulo: 'divorcios' }],
           vende_a: 'personas',
+          tono: { valor: 'sobrio', origen: 'dicho' },
+          contacto: { telefono: '300 214 5566', whatsapp: '573002145566' },
         },
         respuesta: 'Con eso ya puedo empezar.',
         pregunta: null,
@@ -372,7 +466,13 @@ test('mientras trabaja el formulario queda deshabilitado', async () => {
     enTurno: async ({ sesion, mensaje }) => {
       sesion.mensajes.push({ rol: 'cliente', texto: mensaje, en: '' });
       return {
-        brief: { negocio: { nombre: 'X', ciudad: 'Bogotá', pais: 'Colombia' }, areas: [{ id: 'a', titulo: 'a' }], vende_a: 'personas' },
+        brief: {
+          negocio: { nombre: 'X', ciudad: 'Bogotá', pais: 'Colombia' },
+          areas: [{ id: 'a', titulo: 'a' }],
+          vende_a: 'personas',
+          tono: { valor: 'sobrio', origen: 'dicho' },
+          contacto: { telefono: '300 214 5566', whatsapp: '573002145566' },
+        },
         respuesta: 'Vamos.',
         pregunta: null,
         listo: true,
@@ -409,6 +509,8 @@ test('GET /obra/<slug>/informe.json devuelve 200 y JSON cuando existe', async ()
           negocio: { nombre: 'Informe Test', tipo: 'despacho', ciudad: 'Bogotá', pais: 'Colombia' },
           areas: [{ id: 'familia', titulo: 'divorcios' }],
           vende_a: 'personas',
+          tono: { valor: 'sobrio', origen: 'dicho' },
+          contacto: { telefono: '300 214 5566', whatsapp: '573002145566' },
         },
         respuesta: 'Listo.',
         pregunta: null,

@@ -16,7 +16,7 @@ import { LIMITES } from '../lib/config.mjs';
 import { crearAlmacen } from '../lib/sesiones.mjs';
 import { componerObra } from '../lib/obra.mjs';
 import { ESTRUCTURAS, propuestasDe, resumenPropuestas } from '../lib/propuestas.mjs';
-import { contraste, paletasDe, sonDistintas } from '../lib/paletas.mjs';
+import { contraste, paletasDe, saturacionDe, sonDistintas } from '../lib/paletas.mjs';
 import { ejecutarTrabajo, trabajoNuevo } from '../lib/trabajo.mjs';
 
 const carpeta = () => fs.mkdtempSync(path.join(os.tmpdir(), 'estudio-propuestas-'));
@@ -218,6 +218,70 @@ test('un encargo publica tres propuestas con estructuras distintas y el mismo co
     assert.ok(fs.existsSync(path.join(cfg.obras, sesion.obra.slug, id, 'index.html')), `falta la propuesta ${id}`);
     assert.ok(fs.existsSync(path.join(cfg.obras, sesion.obra.slug, id, 'css', 'estilos.css')), `falta el CSS de ${id}`);
   }
+});
+
+// El tono que pidió el cliente llega hasta el final: apaga las tres paletas, se
+// dice en la página de opciones y en el informe, y los datos que puso el estudio
+// se listan fuera de la página publicada.
+test('con tono sobrio el informe y la página de opciones lo dicen, y lo inventado se lista', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const deps = depsFalsas();
+  deps.pedirContenido = async () => ({
+    brief: {
+      negocio: { nombre: 'Taller El Progreso', tipo: 'taller mecánico', ciudad: 'Medellín', pais: 'Colombia' },
+      areas: [{ id: 'carro', titulo: 'Carros', puntos: [{ texto: 'Se revisa primero.' }] }],
+      propuesta: { titular: 'Carro o moto', entradilla: 'Se revisa antes de tocar.' },
+      seo: { titulo: 'Taller en Medellín', descripcion: 'Taller mecánico' },
+      fotos: [],
+      contacto: {
+        telefono: '+57 312 408 7651',
+        whatsapp: '573124087651',
+        email: 'contacto@tallerelprogreso.com.co',
+        direccion: 'Carrera 78 # 34-12, Laureles',
+        origen: { telefono: 'inventado', whatsapp: 'inventado', email: 'inventado', direccion: 'inventado', maps: 'inventado' },
+        redes: [{ red: 'instagram', url: 'https://instagram.com/tallerelprogreso', origen: 'inventado' }],
+      },
+      testimonios: [{ texto: 'Me explicaron antes de cobrar.', autor: 'Marcela R.', detalle: 'Mantenimiento', origen: 'ejemplo' }],
+    },
+    intentos: [{ intento: 1, ok: true }],
+  });
+
+  const { almacen, sesion } = sesionLista(cfg);
+  sesion.encargo = { ...encargo, tono: { valor: 'sobrio', origen: 'dicho' } };
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+  assert.equal(sesion.estado, 'listo', sesion.error);
+
+  const informe = JSON.parse(fs.readFileSync(path.join(cfg.obras, sesion.obra.slug, 'informe.json'), 'utf8'));
+  assert.equal(informe.tono.valor, 'sobrio');
+  assert.equal(informe.tono.origen, 'dicho');
+
+  // Las tres paletas aplicadas son sobrias: nada chillón en papel, tinta ni
+  // superficie, y el acento sigue disponible para botones y detalles.
+  for (const propuesta of informe.propuestas) {
+    const tokens = propuesta.paleta.colores;
+    assert.equal(propuesta.paleta.rol && tokens['--papel'] ? 'ok' : 'no', 'ok', `la propuesta ${propuesta.id} no publicó paleta`);
+    for (const token of ['--papel', '--tinta', '--superficie-oscura']) {
+      const saturacion = saturacionDe(tokens[token]);
+      assert.ok(saturacion <= 0.2, `propuesta ${propuesta.id}: ${token} ${tokens[token]} sigue saturado (${saturacion})`);
+    }
+    assert.match(propuesta.frase_paleta, /tono sobrio/i);
+  }
+
+  // Lo inventado se dice, en una línea, y fuera de la página publicada.
+  assert.deepEqual(informe.datos_de_ejemplo.campos, ['teléfono', 'correo', 'dirección', 'redes', 'testimonios']);
+  assert.match(informe.resumen, /Datos de ejemplo/);
+
+  const opciones = fs.readFileSync(path.join(cfg.obras, sesion.obra.slug, 'index.html'), 'utf8');
+  assert.match(opciones, /Tono aplicado: <strong>sobrio<\/strong>/);
+  assert.match(opciones, /Datos de ejemplo/);
+  assert.match(opciones, /teléfono, correo, dirección, redes, testimonios/);
+
+  // El brief que recibe la página no lleva el aviso: se imprime una página
+  // comercial, no una maqueta disculpándose.
+  const briefPublicado = deps.llamadas.componer[0].brief;
+  assert.ok(!JSON.stringify(briefPublicado).includes('Datos de ejemplo'));
 });
 
 test('sin kit las tres propuestas se quedan con la paleta de su estructura y lo dicen', async () => {

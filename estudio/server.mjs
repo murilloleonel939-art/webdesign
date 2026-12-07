@@ -19,7 +19,7 @@ import {
   planificarTurno,
   sistemaDe,
   preguntaDeRespaldo,
-  preguntaFaltante,
+  preguntaDelTurno,
   ErrorDeTurno,
 } from './lib/conversacion.mjs';
 import { llamarModelo } from './lib/modelo.mjs';
@@ -33,9 +33,27 @@ import {
   leerEleccion,
   paginaDeOpcionesDeObra,
 } from './lib/propuestas.mjs';
-import { marcaDeTiempo } from './lib/util.mjs';
+import {
+  aplicarEdiciones,
+  CARPETA_SUBIDAS,
+  editarDesdeFormulario,
+  ErrorDeEdicion,
+  fotosDeObra,
+  guardarEdiciones,
+  guardarFotoSubida,
+  leerEdiciones,
+  leerMultipart,
+  MAX_FOTO,
+  paginaEditar,
+  paginaPideElegir,
+  recomponerObra,
+  tipoDeImagen,
+} from './lib/editor.mjs';
+import { leerJson, marcaDeTiempo } from './lib/util.mjs';
 
 const MAX_CUERPO = 32 * 1024;
+// El formulario de edición lleva una foto de hasta 8 MB más los campos de texto.
+const MAX_CUERPO_EDITOR = MAX_FOTO + 2 * 1024 * 1024;
 const TIPOS = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -103,6 +121,34 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
       });
       req.on('end', () => resolver(Buffer.concat(trozos).toString('utf8')));
       req.on('error', rechazar);
+    });
+  }
+
+  // Cuerpo binario: el formulario del editor lleva una foto dentro y no se puede
+  // leer como texto. Al pasarse del tope se deja de acumular y se responde 413.
+  function leerCuerpoCrudo(req, limite) {
+    return new Promise((resolver, rechazar) => {
+      const trozos = [];
+      let total = 0;
+      let pasado = false;
+      req.on('data', (trozo) => {
+        if (pasado) return;
+        total += trozo.length;
+        if (total > limite) {
+          pasado = true;
+          rechazar(new ErrorDeEdicion(`La foto pasa del tope de ${MAX_FOTO / (1024 * 1024)} MB.`, 413));
+          req.removeAllListeners('data');
+          req.resume();
+          return;
+        }
+        trozos.push(trozo);
+      });
+      req.on('end', () => {
+        if (!pasado) resolver(Buffer.concat(trozos));
+      });
+      req.on('error', (error) => {
+        if (!pasado) rechazar(error);
+      });
     });
   }
 
@@ -328,6 +374,152 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
     res.end(req.method === 'HEAD' ? undefined : conBase(contenido, slugObra, `${eleccion.propuesta}/`));
   }
 
+  // --- El editor del cliente ------------------------------------------------
+  //
+  // GET /obra/<slug>/editar enseña el formulario con lo que hay puesto ahora.
+  // POST aplica los cambios, los guarda en ediciones.json y recompone las tres
+  // propuestas con el generador. Ni una llamada al modelo en todo el camino.
+
+  function datosDeLaObra(slugObra) {
+    const directorio = path.join(cfg.obras, slugObra);
+    const informe = leerJson(path.join(directorio, 'informe.json'), null);
+    const brief = leerJson(path.join(directorio, 'brief.json'), null);
+    const nombre =
+      informe?.encargo?.negocio?.nombre || brief?.negocio?.nombre || informe?.brief?.negocio?.nombre || slugObra;
+    return { directorio, informe, brief, nombre };
+  }
+
+  // Una foto de la obra para la miniatura del editor: primero la que subió el
+  // cliente, después la de la biblioteca. Solo el nombre del archivo, sin rutas.
+  async function servirFotoObra(req, res, slugObra, archivo) {
+    if (!obraExistente(slugObra)) {
+      responder(res, 404, paginaError({ titulo: 'Esa obra no existe', detalle: 'No hay fotos que enseñar.', estado: 404 }));
+      return;
+    }
+    const nombre = String(archivo || '');
+    if (!nombre || nombre.includes('..') || nombre.includes('/') || nombre.includes('\\') || nombre.includes('\0')) {
+      responder(res, 403, paginaError({ titulo: 'Ese archivo no se puede servir', detalle: 'El nombre de la foto no es válido.', estado: 403 }));
+      return;
+    }
+    const candidatos = [
+      path.join(cfg.obras, slugObra, CARPETA_SUBIDAS, nombre),
+      path.join(cfg.biblioteca, nombre),
+    ];
+    for (const candidato of candidatos) {
+      let contenido;
+      try {
+        contenido = fs.readFileSync(candidato);
+      } catch {
+        continue;
+      }
+      const formato = tipoDeImagen(contenido);
+      const tipo = formato ? formato.tipo : TIPOS[path.extname(nombre).toLowerCase()] || 'application/octet-stream';
+      res.writeHead(200, { 'content-type': tipo, 'content-length': contenido.length, 'cache-control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : contenido);
+      return;
+    }
+    responder(res, 404, paginaError({ titulo: 'Esa foto no está', detalle: `La obra no tiene la foto «${nombre}».`, estado: 404 }));
+  }
+
+  async function editarObra(req, res, slugObra, url) {
+    if (!obraExistente(slugObra)) {
+      responder(res, 404, paginaError({ titulo: 'Esa obra no existe', detalle: 'Puede que todavía no se haya generado.', estado: 404 }));
+      return;
+    }
+    const { informe, brief, nombre } = datosDeLaObra(slugObra);
+    const eleccion = leerEleccion(cfg, slugObra);
+
+    // Una obra sin elegir no se edita a ciegas: no hay «su» página todavía.
+    if (!eleccion) {
+      res.writeHead(409, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : paginaPideElegir({ slug: slugObra, nombre }));
+      return;
+    }
+    if (!brief || !Array.isArray(informe?.propuestas) || !informe.propuestas.length) {
+      responder(
+        res,
+        404,
+        paginaError({
+          titulo: 'Esta obra no tiene editor',
+          detalle: `La obra "${slugObra}" se publicó antes de que existieran las tres propuestas: no hay brief que editar.`,
+          estado: 404,
+        })
+      );
+      return;
+    }
+
+    const ediciones = leerEdiciones(cfg, slugObra);
+    const estado = { slug: slugObra, nombre, fotos: fotosDeObra(brief, ediciones), ediciones };
+
+    if (req.method === 'HEAD' || req.method === 'GET') {
+      const guardado = url?.searchParams?.get('guardado') === '1';
+      responder(
+        res,
+        200,
+        paginaEditar({ ...estado, brief: aplicarEdiciones(brief, ediciones), guardado })
+      );
+      return;
+    }
+
+    // POST: aplicar, guardar y recomponer. Si algo no vale, no se guarda nada.
+    let cuerpo = null;
+    let campos = {};
+    let archivos = [];
+    try {
+      cuerpo = await leerCuerpoCrudo(req, MAX_CUERPO_EDITOR);
+      const tipo = String(req.headers['content-type'] || '');
+      if (tipo.includes('multipart/form-data')) {
+        ({ campos, archivos } = leerMultipart(cuerpo, tipo));
+      } else {
+        campos = Object.fromEntries(new URLSearchParams(cuerpo.toString('utf8')));
+        archivos = [];
+      }
+    } catch (error) {
+      const estadoError = error instanceof ErrorDeEdicion ? error.estado : 400;
+      responder(
+        res,
+        estadoError,
+        paginaEditar({
+          ...estado,
+          brief: aplicarEdiciones(brief, ediciones),
+          error: error?.message || 'No se pudo leer el formulario.',
+        })
+      );
+      return;
+    }
+
+    try {
+      const resultado = editarDesdeFormulario({
+        brief,
+        ediciones,
+        campos,
+        archivos,
+        guardarFoto: ({ datos, nombreOriginal }) =>
+          guardarFotoSubida({ cfg, slugObra, datos, nombreOriginal }),
+      });
+      guardarEdiciones(cfg, slugObra, resultado.ediciones);
+      const capturar = typeof dependenciasDelTrabajo.capturarObra === 'function'
+        ? (args) => dependenciasDelTrabajo.capturarObra(args)
+        : null;
+      await recomponerObra({ cfg, slugObra, capturar });
+    } catch (error) {
+      const estadoError = error instanceof ErrorDeEdicion ? error.estado : 500;
+      process.stderr.write(`[editor ${slugObra}] ${error?.message || error}\n`);
+      responder(
+        res,
+        estadoError,
+        paginaEditar({
+          ...estado,
+          brief: aplicarEdiciones(brief, leerEdiciones(cfg, slugObra)),
+          error: error?.message || 'No se pudo guardar la edición.',
+        })
+      );
+      return;
+    }
+
+    redirigir(res, `/obra/${encodeURIComponent(slugObra)}/editar?guardado=1`);
+  }
+
   async function manejar(req, res) {
     const url = new URL(req.url, 'http://estudio.local');
     const ruta = url.pathname;
@@ -383,18 +575,25 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
 
       try {
         // Qué se hace en este turno lo decide el estudio, no el modelo: cerrar,
-        // escribir la última pregunta por el dato que falta, o dejar hablar.
-        const plan = planificarTurno(sesion);
+        // escribir la pregunta por el dato que falta, o dejar hablar. El plan se
+        // calcula con el mensaje que acaba de llegar: si no, la primera pregunta
+        // —el WhatsApp— se quedaba para el turno siguiente.
+        const plan = planificarTurno({
+          ...sesion,
+          mensajes: [...sesion.mensajes, { rol: 'cliente', texto: mensaje }],
+        });
         const forzarCierre = plan.accion === 'cerrar';
         let turno = enTurno
           ? await enTurno({ sesion, mensaje, forzarCierre })
           : await avanzar({ sesion, mensaje, sistema, llamar, forzarCierre });
 
-        // Última pregunta disponible: la escribe el estudio, solo por el dato que
-        // sigue faltando en el brief ya actualizado, en una frase. El modelo no
-        // vuelve a abrir el cuestionario.
-        if (plan.accion === 'preguntar' && !turno.listo) {
-          const falta = preguntaFaltante(turno.brief);
+        // La pregunta la escribe el estudio, solo por el dato que sigue faltando
+        // en el brief ya actualizado, en una frase. Manda incluso si el modelo
+        // quiso cerrar: cerrar con el teléfono o el tono en el aire era el fallo
+        // de la corrida real. Cuando ya se hicieron las dos preguntas, el plan es
+        // "cerrar" y esto no se ejecuta.
+        if (plan.accion === 'preguntar') {
+          const falta = preguntaDelTurno({ ...sesion, encargo: turno.brief });
           if (falta) turno = { ...turno, pregunta: falta, listo: false };
         }
 
@@ -431,6 +630,19 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
 
       redirigir(res, '/');
       return;
+    }
+
+    // El editor del cliente: /obra/<slug>/editar, formulario y POST.
+    if (ruta.startsWith('/obra/') && (req.method === 'GET' || req.method === 'HEAD' || req.method === 'POST')) {
+      const pedazos = ruta.slice('/obra/'.length).split('/').filter(Boolean).map((p) => decodeURIComponent(p));
+      if (pedazos.length === 2 && pedazos[1] === 'editar') {
+        await editarObra(req, res, pedazos[0], url);
+        return;
+      }
+      if (pedazos.length === 3 && pedazos[1] === 'foto' && (req.method === 'GET' || req.method === 'HEAD')) {
+        await servirFotoObra(req, res, pedazos[0], pedazos[2]);
+        return;
+      }
     }
 
     // La elección del cliente: POST /obra/<slug>/elegir con el campo `propuesta`.
