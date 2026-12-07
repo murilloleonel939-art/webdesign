@@ -607,6 +607,13 @@ a { color: inherit; }
 .pasos-b__icono { display: inline-flex; padding-top: 2px; }
 .pasos-b__icono svg { width: 28px; height: 28px; }
 
+/* El icono ocupa la pista estrecha y el texto, la ancha. Sin declararlo, la
+   colocación automática manda el párrafo a la pista estrecha —que se ensancha
+   con él— y deja el título en el hueco que sobra: 79 px, una palabra por
+   renglón. */
+.pasos-b__titulo,
+.pasos-b p { grid-column: 2; }
+
 /* --- redes en el pie ------------------------------------------------------- */
 
 .pie-b__redes { display: flex; gap: 10px; margin-top: 12px; }

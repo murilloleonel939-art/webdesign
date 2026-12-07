@@ -9,7 +9,7 @@
 // El vocabulario es «sección con celda de etiqueta» y «fila de tabla», no «banda».
 
 import { esc, dosDigitos, clavesDeSeccion, soloDigitos, valorTelefono, sinPrefijo } from '../../lib/html.mjs';
-import { fotoDe, imagen, creditosUsados } from '../../lib/fotos.mjs';
+import { fotoDe, imagen, atribucionTexto, enComentario } from '../../lib/fotos.mjs';
 import { ICONO_WHATSAPP, ICONO_CHECK, ICONO_PASO, ICONOS_REDES } from '../../lib/iconos.mjs';
 
 export const meta = {
@@ -330,7 +330,9 @@ export function render(brief, { dimensiones }) {
     </nav>
   </header>`;
 
-  const creditos = creditosUsados(brief, usadas);
+  // La atribución que exige la licencia va en un comentario: el visitante no
+  // tiene por qué leer que la foto es de banco de imágenes.
+  const atribucion = atribucionTexto(brief, usadas);
 
   // Cada dato del pie se imprime solo si el brief lo trae: nada de <p> vacíos.
   const dato = (contenido) =>
@@ -375,7 +377,7 @@ export function render(brief, { dimensiones }) {
     <div class="pie-c__fila pie-c__fila--legal">
       ${aviso ? `<p class="pie-c__dato"><a href="#aviso-legal">Aviso legal y privacidad</a></p>` : ''}
       ${consulta ? `<p class="pie-c__dato"><a href="#consulta">Consulta</a></p>` : ''}
-      ${creditos.length ? `<p class="pie-c__credito">Fotografías de ${creditos.join(' · ')}.</p>` : ''}
+      ${atribucion ? enComentario(`Fotografías: ${atribucion}.`) : ''}
     </div>
   </footer>`;
 

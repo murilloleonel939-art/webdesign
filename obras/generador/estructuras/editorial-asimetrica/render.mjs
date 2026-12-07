@@ -9,7 +9,7 @@
 // nombres de clase, ni el orden.
 
 import { esc, clavesDeSeccion, soloDigitos, valorTelefono, sinPrefijo } from '../../lib/html.mjs';
-import { fotoDe, imagen, creditosUsados } from '../../lib/fotos.mjs';
+import { fotoDe, imagen, atribucionTexto, enComentario } from '../../lib/fotos.mjs';
 import { ICONO_WHATSAPP, ICONO_CHECK, ICONO_PASO, ICONOS_REDES } from '../../lib/iconos.mjs';
 
 export const meta = {
@@ -315,7 +315,40 @@ export function render(brief, { dimensiones, ancla }) {
   </header>`;
 
   const direccion = [contacto.direccion, contacto.ciudad].filter(Boolean).join('<br>');
-  const creditos = creditosUsados(brief, usadas);
+  // La atribución que exige la licencia va en un comentario: el visitante no
+  // tiene por qué leer que la foto es de banco de imágenes.
+  const atribucion = atribucionTexto(brief, usadas);
+
+  // El bloque de contacto solo se emite si hay algún canal. Un rótulo «Hablar
+  // con el negocio» sin nada debajo es un hueco que promete lo que el encargo no
+  // dio.
+  const canales = [
+    contacto.telefono
+      ? contacto.origen?.telefono === 'dicho'
+        ? `<p class="pie__dato"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a></p>`
+        : `<p class="pie__dato">${esc(contacto.telefono)}</p>`
+      : '',
+    contacto.email
+      ? contacto.origen?.email === 'dicho'
+        ? `<p class="pie__dato"><a href="mailto:${esc(sinPrefijo(contacto.email, 'mailto:'))}">${esc(sinPrefijo(contacto.email, 'mailto:'))}</a></p>`
+        : `<p class="pie__dato">${esc(sinPrefijo(contacto.email, 'mailto:'))}</p>`
+      : '',
+    contacto.whatsapp
+      ? contacto.origen?.whatsapp === 'dicho'
+        ? `<p class="pie__dato"><a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp</a></p>`
+        : '<p class="pie__dato">WhatsApp</p>'
+      : '',
+    redesHtml,
+  ]
+    .filter(Boolean)
+    .join('');
+
+  const bloqueContacto = canales
+    ? `<div class="pie__bloque">
+        <p class="pie__titulo">Hablar con el negocio</p>
+        ${canales}
+      </div>`
+    : '';
 
   const pie = `<footer class="pie">
     <div class="pie__rejilla">
@@ -331,42 +364,14 @@ export function render(brief, { dimensiones, ancla }) {
             : ''
         }
       </div>
-      <div class="pie__bloque">
-        <p class="pie__titulo">Hablar con el negocio</p>
-        ${
-          contacto.telefono
-            ? contacto.origen?.telefono === 'dicho'
-              ? `<p class="pie__dato"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a></p>`
-              : `<p class="pie__dato">${esc(contacto.telefono)}</p>`
-            : ''
-        }
-        ${
-          contacto.email
-            ? contacto.origen?.email === 'dicho'
-              ? `<p class="pie__dato"><a href="mailto:${esc(sinPrefijo(contacto.email, 'mailto:'))}">${esc(sinPrefijo(contacto.email, 'mailto:'))}</a></p>`
-              : `<p class="pie__dato">${esc(sinPrefijo(contacto.email, 'mailto:'))}</p>`
-            : ''
-        }
-        ${
-          contacto.whatsapp
-            ? contacto.origen?.whatsapp === 'dicho'
-              ? `<p class="pie__dato"><a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp</a></p>`
-              : '<p class="pie__dato">WhatsApp</p>'
-            : ''
-        }
-        ${redesHtml}
-      </div>
+      ${bloqueContacto}
       <div class="pie__bloque pie__bloque--chico">
         <p class="pie__titulo">El sitio</p>
         ${aviso ? `<p class="pie__dato"><a href="#aviso-legal">Aviso legal y privacidad</a></p>` : ''}
         ${consulta ? `<p class="pie__dato"><a href="#consulta">Consulta</a></p>` : ''}
       </div>
     </div>
-    ${
-      creditos.length
-        ? `<p class="pie__demo">Fotografías de ${creditos.join(' · ')}.</p>`
-        : ''
-    }
+    ${atribucion ? enComentario(`Fotografías: ${atribucion}.`) : ''}
   </footer>`;
 
   const cuerpo = `${cabecera}

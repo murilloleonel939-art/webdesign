@@ -67,7 +67,9 @@ export function creditoDe(foto) {
   return partes.length ? partes.join(' · ') : null;
 }
 
-// Créditos únicos de todas las fotos usadas, en el orden del brief.
+// Créditos únicos de todas las fotos usadas, en el orden del brief, con enlaces.
+// No se imprime en la página: eso le dice al cliente que las fotos son de banco.
+// Para el fuente del documento, `atribucionTexto` las deja en texto plano.
 export function creditosUsados(brief, archivos) {
   const vistos = new Set();
   const salida = [];
@@ -80,3 +82,30 @@ export function creditosUsados(brief, archivos) {
   }
   return salida;
 }
+
+// La misma atribución, en texto plano y sin enlaces. La licencia de Unsplash
+// exige nombrar al fotógrafo, pero el visitante no tiene por qué leer que la
+// foto es de banco: se cumple en el fuente de la página, no en su cara.
+export function atribucionTexto(brief, archivos) {
+  return creditosUsadosTexto(brief, archivos).join(' · ');
+}
+
+export function creditosUsadosTexto(brief, archivos) {
+  const vistos = new Set();
+  const salida = [];
+  for (const foto of fotosDe(brief)) {
+    if (!archivos.includes(foto.archivo)) continue;
+    const { fotografo, origen, licencia } = foto.credito || {};
+    const partes = [fotografo, origen, licencia].filter(Boolean);
+    if (!partes.length) continue;
+    const credito = partes.join(' · ');
+    if (vistos.has(credito)) continue;
+    vistos.add(credito);
+    salida.push(credito);
+  }
+  return salida;
+}
+
+// Un comentario HTML no admite «--» dentro: se recorta para que el fuente no se
+// rompa con un nombre o una licencia que lo traigan.
+export const enComentario = (texto) => `<!-- ${String(texto ?? '').replace(/--+/g, '—')} -->`;

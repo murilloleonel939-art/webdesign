@@ -8,7 +8,7 @@
 // 7. Nada de filetes horizontales: los cortes son de color.
 
 import { esc, clavesDeSeccion, soloDigitos, valorTelefono, sinPrefijo } from '../../lib/html.mjs';
-import { fotoDe, imagen, creditosUsados } from '../../lib/fotos.mjs';
+import { fotoDe, imagen, atribucionTexto, enComentario } from '../../lib/fotos.mjs';
 import { ICONO_WHATSAPP, ICONO_CHECK, ICONO_PASO, ICONOS_REDES } from '../../lib/iconos.mjs';
 
 export const meta = {
@@ -299,48 +299,48 @@ export function render(brief, { dimensiones }) {
     </nav>
   </header>`;
 
-  const creditos = creditosUsados(brief, usadas);
+  // La atribución que exige la licencia va en un comentario: el visitante no
+  // tiene por qué leer que la foto es de banco de imágenes.
+  const atribucion = atribucionTexto(brief, usadas);
+
+  // Los datos del pie solo se emiten si hay alguno: un contenedor vacío deja el
+  // mismo hueco que una foto que no cargó.
+  const datosPie = [
+    contacto.direccion
+      ? `<p class="pie-b__dato">${
+          contacto.maps && contacto.origen?.maps === 'dicho'
+            ? `<a href="${esc(contacto.maps)}">${esc(contacto.direccion)}</a>`
+            : esc(contacto.direccion)
+        }<br>${esc(contacto.ciudad || '')}</p>`
+      : '',
+    contacto.telefono
+      ? contacto.origen?.telefono === 'dicho'
+        ? `<p class="pie-b__dato"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a></p>`
+        : `<p class="pie-b__dato">${esc(contacto.telefono)}</p>`
+      : '',
+    contacto.email
+      ? contacto.origen?.email === 'dicho'
+        ? `<p class="pie-b__dato"><a href="mailto:${esc(sinPrefijo(contacto.email, 'mailto:'))}">${esc(sinPrefijo(contacto.email, 'mailto:'))}</a></p>`
+        : `<p class="pie-b__dato">${esc(sinPrefijo(contacto.email, 'mailto:'))}</p>`
+      : '',
+    contacto.whatsapp
+      ? contacto.origen?.whatsapp === 'dicho'
+        ? `<p class="pie-b__dato"><a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp</a></p>`
+        : '<p class="pie-b__dato">WhatsApp</p>'
+      : '',
+  ]
+    .filter(Boolean)
+    .join('');
 
   const pie = `<footer class="pie-b">
     <div class="pie-b__interior">
       <p class="pie-b__marca">${esc(negocio.nombre)}</p>
-      <div class="pie-b__datos">
-        ${
-          contacto.direccion
-            ? `<p class="pie-b__dato">${
-                contacto.maps && contacto.origen?.maps === 'dicho'
-                  ? `<a href="${esc(contacto.maps)}">${esc(contacto.direccion)}</a>`
-                  : esc(contacto.direccion)
-              }<br>${esc(contacto.ciudad || '')}</p>`
-            : ''
-        }
-        ${
-          contacto.telefono
-            ? contacto.origen?.telefono === 'dicho'
-              ? `<p class="pie-b__dato"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a></p>`
-              : `<p class="pie-b__dato">${esc(contacto.telefono)}</p>`
-            : ''
-        }
-        ${
-          contacto.email
-            ? contacto.origen?.email === 'dicho'
-              ? `<p class="pie-b__dato"><a href="mailto:${esc(sinPrefijo(contacto.email, 'mailto:'))}">${esc(sinPrefijo(contacto.email, 'mailto:'))}</a></p>`
-              : `<p class="pie-b__dato">${esc(sinPrefijo(contacto.email, 'mailto:'))}</p>`
-            : ''
-        }
-        ${
-          contacto.whatsapp
-            ? contacto.origen?.whatsapp === 'dicho'
-              ? `<p class="pie-b__dato"><a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp</a></p>`
-              : '<p class="pie-b__dato">WhatsApp</p>'
-            : ''
-        }
-      </div>
+      ${datosPie ? `<div class="pie-b__datos">${datosPie}</div>` : ''}
       ${redesHtml}
       <div class="pie-b__legal">
         ${aviso ? `<p class="pie-b__dato"><a href="#aviso-legal">Aviso legal y privacidad</a></p>` : ''}
         ${consulta ? `<p class="pie-b__dato"><a href="#consulta">Consulta</a></p>` : ''}
-        ${creditos.length ? `<p class="pie-b__credito">Fotografías de ${creditos.join(' · ')}.</p>` : ''}
+        ${atribucion ? enComentario(`Fotografías: ${atribucion}.`) : ''}
       </div>
     </div>
   </footer>`;

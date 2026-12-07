@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "id": "taller-los-pinos",
+  "idioma": "es-CO",
+  "negocio": {
+    "nombre": "Taller Los Pinos",
+    "tipo": "taller mecánico",
+    "ciudad": "Medellín",
+    "pais": "Colombia",
+    "region": "Antioquia",
+    "codigo_pais": "CO",
+    "alcance": "Medellín y el área metropolitana"
+  },
+  "vende_a": "personas",
+  "seo": {
+    "titulo": "Taller mecánico en Medellín · Taller Los Pinos",
+    "descripcion": "Taller mecánico de barrio en Medellín: mantenimiento, frenos y diagnóstico. Se dice qué tiene el carro antes de tocarlo.",
+    "url": "https://tallerlospinos.com/"
+  },
+  "accion": {
+    "texto": "Pedir una revisión",
+    "destino": "#consulta"
+  },
+  "propuesta": {
+    "titular": "El carro hace un ruido y nadie te dice qué es.",
+    "entradilla": "En un taller de barrio uno entrega las llaves y espera. Aquí se explica primero qué se va a revisar, qué se encontró y cuánto cuesta antes de mover una pieza.",
+    "nota": "Mantenimiento, frenos y suspensión. Atendemos en Medellín."
+  },
+  "areas": [
+    {
+      "id": "mantenimiento",
+      "rotulo": "Mantenimiento",
+      "menu": "Mantenimiento",
+      "titulo": "Cambio de aceite y revisión de los puntos que se gastan.",
+      "problema": "Un mantenimiento hecho a tiempo sale más barato que la avería que evita. Se revisa lo que el fabricante pide a ese kilometraje y se avisa lo que viene.",
+      "puntos": [
+        {
+          "titulo": "Aceite y filtros",
+          "texto": "Aceite de motor, filtro de aceite, filtro de aire y filtro de cabina, con la referencia que corresponde al motor del carro."
+        },
+        {
+          "titulo": "Frenos",
+          "texto": "Pastillas, discos y líquido. Se mide el espesor y se dice cuántos kilómetros quedan antes de cambiarlos."
+        },
+        {
+          "titulo": "Suspensión",
+          "texto": "Amortiguadores, bujes y terminales: es lo que se siente como un golpe seco al pasar un resalto."
+        }
+      ]
+    },
+    {
+      "id": "diagnostico",
+      "rotulo": "Diagnóstico",
+      "menu": "Diagnóstico",
+      "titulo": "La luz del tablero encendida se lee, no se adivina.",
+      "problema": "El escáner dice qué sistema reportó la falla; no dice qué pieza cambiaron. Se lee el código, se prueba el circuito y se explica qué se encontró.",
+      "puntos": [
+        "Lectura de códigos de falla con escáner",
+        "Prueba de sensores y del circuito de carga",
+        "Revisión de fugas y de mangueras"
+      ]
+    }
+  ],
+  "proceso": {
+    "rotulo": "Cómo trabajamos",
+    "menu": "Cómo trabajamos",
+    "titulo": "Tres pasos. El primero no compromete nada.",
+    "pasos": [
+      {
+        "titulo": "Se cuenta qué hace el carro",
+        "texto": "Qué ruido hace, cuándo lo hace y desde cuándo. Con eso se decide si el carro se puede mover o si hay que ir por él."
+      },
+      {
+        "titulo": "Se revisa y se cotiza por escrito",
+        "texto": "Se revisa el punto que se describió y se entrega la lista de lo que hay que hacer, con el precio de cada cosa. Nada se cambia sin que el dueño lo apruebe."
+      },
+      {
+        "titulo": "Se entrega con lo que se cambió",
+        "texto": "Las piezas viejas se devuelven al dueño y se explica qué se cambió y por qué. Si algo quedó pendiente, queda anotado en la orden."
+      }
+    ]
+  },
+  "alcance": {
+    "rotulo": "Dónde se atiende",
+    "menu": "Dónde se atiende",
+    "titulo": "Se atiende en Medellín y en el área metropolitana.",
+    "parrafo": "El taller recibe carros de Medellín, Envigado, Itagüí y Bello. Para un carro que no arranca se coordina la recogida."
+  },
+  "consulta": {
+    "rotulo": "Consulta",
+    "menu": "Consulta",
+    "titulo": "Cuéntame qué hace el carro.",
+    "bajada": "Con el modelo, el año y el ruido o la luz que aparece, se puede decir si conviene llevarlo o esperar.",
+    "boton": "Enviar la consulta",
+    "pregunta": "¿Qué tipo de trabajo necesita?",
+    "etiqueta_mensaje": "Qué hace el carro",
+    "opciones": ["Mantenimiento", "Frenos", "Diagnóstico", "Otra cosa"]
+  },
+  "aviso": {
+    "rotulo": "Aviso legal",
+    "titulo": "Los datos que dejes aquí se usan solo para responderte.",
+    "parrafo": "Este sitio no usa cookies de publicidad. Los datos de la consulta se guardan para responder y no se pasan a terceros."
+  },
+  "contacto": {},
+  "fotos": [
+    {
+      "archivo": "hero-ventana.jpg",
+      "alt": "Mechanic working under a car lift in a garage",
+      "seccion": "hero",
+      "etiquetas": ["hero", "taller", "mecanico"],
+      "credito": { "fotografo": "Mike Schmidt", "fotografo_url": "https://unsplash.com/@mike", "origen": "Unsplash", "licencia": "Unsplash License" }
+    },
+    {
+      "archivo": "manos-familia.jpg",
+      "alt": "Family hands holding each other",
+      "seccion": "familia",
+      "etiquetas": ["familia"],
+      "credito": { "fotografo": "Mike Schmidt", "fotografo_url": "https://unsplash.com/@mike", "origen": "Unsplash", "licencia": "Unsplash License" }
+    },
+    {
+      "archivo": "contrato.jpg",
+      "alt": "Signing a contract at a desk",
+      "seccion": "comercial",
+      "etiquetas": ["comercial"],
+      "credito": { "fotografo": "Mike Schmidt", "fotografo_url": "https://unsplash.com/@mike", "origen": "Unsplash", "licencia": "Unsplash License" }
+    },
+    {
+      "archivo": "reunion.jpg",
+      "alt": "Business meeting around a table",
+      "seccion": "proceso",
+      "etiquetas": ["reunión"],
+      "credito": { "fotografo": "Mike Schmidt", "fotografo_url": "https://unsplash.com/@mike", "origen": "Unsplash", "licencia": "Unsplash License" }
+    },
+    {
+      "archivo": "bogota.jpg",
+      "alt": "Silhouettes against a sunset sky",
+      "seccion": "ciudad",
+      "etiquetas": ["ciudad"],
+      "credito": { "fotografo": "Mike Schmidt", "fotografo_url": "https://unsplash.com/@mike", "origen": "Unsplash", "licencia": "Unsplash License" }
+    }
+  ]
+}

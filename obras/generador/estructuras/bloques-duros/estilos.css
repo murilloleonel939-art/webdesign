@@ -329,6 +329,10 @@ a { color: inherit; }
 .bloque-foto-c img {
   display: block;
   width: 100%;
+  /* Sin height: auto, el alto lo pone el atributo height del <img> (el del
+     archivo, 1067 px) y la proporción declarada no llega a aplicarse: el bloque
+     se estira al tamaño de la foto y queda un rectángulo vacío enorme. */
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: 50% 45%;
@@ -347,6 +351,9 @@ a { color: inherit; }
 .franja-foto-c img {
   display: block;
   width: 100%;
+  /* Igual que el bloque de foto: sin esto manda el atributo height del archivo
+     y la franja sale con el alto de la foto en vez de con su 21/9. */
+  height: auto;
   aspect-ratio: 21 / 9;
   object-fit: cover;
   object-position: 50% 38%;

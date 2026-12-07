@@ -25,11 +25,12 @@ test('el plan cubre las cinco secciones que piden las tres estructuras', () => {
 
 test('las consultas salen del encargo, no de una lista fija', () => {
   const plan = planDeFotos(encargo);
-  assert.equal(plan[0].consulta, 'divorcios Bogotá Colombia');
-  assert.equal(plan[1].consulta, 'family hands');
-  assert.equal(plan[2].consulta, 'signing contract');
-  assert.equal(plan[3].consulta, 'business meeting');
-  assert.equal(plan[4].consulta, 'Bogotá Colombia');
+  // Todas empiezan por el sector: es lo que ata la foto al negocio.
+  assert.equal(plan[0].consulta, 'despacho de abogados Bogotá Colombia');
+  assert.equal(plan[1].consulta, 'despacho de abogados family hands');
+  assert.equal(plan[2].consulta, 'despacho de abogados signing contract');
+  assert.equal(plan[3].consulta, 'despacho de abogados business meeting');
+  assert.equal(plan[4].consulta, 'despacho de abogados Bogotá Colombia');
 });
 
 test('una descripción larga del negocio se corta en un término buscable', () => {
@@ -40,7 +41,7 @@ test('una descripción larga del negocio se corta en un término buscable', () =
     },
     areas: [{ titulo: 'Derecho comercial para empresas pequeñas y socios' }],
   });
-  assert.equal(plan[0].consulta, 'Derecho comercial para Bogotá');
+  assert.equal(plan[0].consulta, 'despacho de abogados Bogotá');
   assert.ok(plan.every((p) => !p.consulta.includes('(')));
   assert.ok(plan.every((p) => p.consulta.length < 60));
 });
@@ -55,6 +56,50 @@ test('terminoCorto corta en coma y paréntesis', () => {
 test('sin áreas se usan el tipo y la ciudad', () => {
   const plan = planDeFotos({ negocio: { tipo: 'cafetería', ciudad: 'Cali' } });
   assert.match(plan[0].consulta, /cafetería Cali/);
+});
+
+// El caso que destapó el defecto: un taller mecánico. La búsqueda pedía
+// «family hands», «signing contract» y el nombre de la ciudad, y volvió con
+// siluetas al atardecer en mitad de la página.
+const taller = {
+  negocio: { nombre: 'Taller Los Pinos', tipo: 'taller mecánico', ciudad: 'Medellín', pais: 'Colombia' },
+  areas: [{ titulo: 'Mantenimiento' }, { titulo: 'Diagnóstico' }],
+};
+
+test('la consulta de cada sección contiene el tipo de negocio', () => {
+  const plan = planDeFotos(taller);
+  assert.equal(plan.length, 5);
+  for (const paso of plan) {
+    assert.match(
+      paso.consulta.toLowerCase(),
+      /taller mecánico/,
+      `${paso.seccion}: la consulta «${paso.consulta}» no nombra el sector y trae lo que sea`
+    );
+  }
+});
+
+test('la foto del lugar también se busca por el sector, no solo por la ciudad', () => {
+  const plan = planDeFotos(taller);
+  const ciudad = plan.find((p) => p.seccion === 'ciudad');
+  assert.match(ciudad.consulta, /taller mecánico/);
+  assert.match(ciudad.consulta, /Medellín/);
+});
+
+test('el sector va primero: es lo que decide la foto', () => {
+  const plan = planDeFotos(taller);
+  for (const paso of plan) {
+    assert.ok(
+      paso.consulta.toLowerCase().startsWith('taller mecánico'),
+      `${paso.seccion}: «${paso.consulta}» empieza por algo que no es el sector`
+    );
+  }
+});
+
+test('cada consulta de fotos lleva el tipo de negocio', () => {
+  const plan = planDeFotos(encargo);
+  for (const paso of plan) {
+    assert.match(paso.consulta, /despacho de abogados/, `${paso.seccion}: «${paso.consulta}»`);
+  }
 });
 
 test('una foto de Unsplash llega al brief con etiquetas y crédito', () => {

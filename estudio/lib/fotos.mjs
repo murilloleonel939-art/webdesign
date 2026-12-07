@@ -26,8 +26,11 @@ export const terminoCorto = (texto, palabras = 3) => {
 // criterios del estudio sobre qué foto sirve en cada sitio de la página. Van en
 // inglés porque así está descrito casi todo el catálogo de Unsplash: en español
 // "familia" devuelve la señal de un aparcamiento y "family hands" devuelve manos.
-// La ciudad solo entra en el hero y en la sección de dónde atiende: mezclarla con
-// los demás conceptos hace que Unsplash devuelva edificios en lugar de personas.
+//
+// Ninguna consulta va sola: siempre empieza por el tipo de negocio del encargo.
+// Una búsqueda de "family hands" o del nombre de la ciudad a secas devuelve lo
+// que sea —una silueta al atardecer en mitad de un taller mecánico—, porque
+// Unsplash no sabe de qué negocio es la página.
 export const CLAVE_DE_SECCION = {
   hero: '',
   familia: 'family hands',
@@ -41,22 +44,21 @@ export function planDeFotos(encargo) {
   const negocio = encargo?.negocio || {};
   const ciudad = negocio.ciudad || '';
   const pais = negocio.pais || '';
-  const tipo = terminoCorto(negocio.tipo, 4) || 'servicios profesionales';
-  const areas = (Array.isArray(encargo?.areas) ? encargo.areas : [])
-    .map((area) => (typeof area === 'string' ? area : area?.titulo))
-    .filter(Boolean)
-    .map((area) => terminoCorto(area));
-
+  // El sector manda: es lo que hace que la foto sea de este negocio y no de
+  // cualquiera. Si el encargo no lo trae, se cae al genérico de servicios.
+  const sector = terminoCorto(negocio.tipo, 4) || 'servicios profesionales';
   const lugar = [ciudad, pais].filter(Boolean).join(' ');
-  const primera = areas[0] || tipo || 'servicios profesionales';
-  const segunda = areas[1] || tipo || 'empresa';
+
+  const consulta = (concepto) => [sector, concepto, lugar].filter(Boolean).join(' ');
 
   return [
-    { seccion: 'hero', etiqueta: 'hero', consulta: [primera, lugar].filter(Boolean).join(' ') },
-    { seccion: 'familia', etiqueta: 'familia', consulta: CLAVE_DE_SECCION.familia },
-    { seccion: 'comercial', etiqueta: 'comercial', consulta: CLAVE_DE_SECCION.comercial },
-    { seccion: 'proceso', etiqueta: 'reunión', consulta: CLAVE_DE_SECCION.proceso },
-    { seccion: 'ciudad', etiqueta: 'ciudad', consulta: lugar || 'ciudad' },
+    // El hero y la sección de dónde se atiende llevan el lugar: son las dos en
+    // las que el visitante tiene que reconocer su ciudad.
+    { seccion: 'hero', etiqueta: 'hero', consulta: consulta('') },
+    { seccion: 'familia', etiqueta: 'familia', consulta: [sector, CLAVE_DE_SECCION.familia].join(' ') },
+    { seccion: 'comercial', etiqueta: 'comercial', consulta: [sector, CLAVE_DE_SECCION.comercial].join(' ') },
+    { seccion: 'proceso', etiqueta: 'reunión', consulta: [sector, CLAVE_DE_SECCION.proceso].join(' ') },
+    { seccion: 'ciudad', etiqueta: 'ciudad', consulta: consulta('') },
   ].slice(0, LIMITES.fotos);
 }
 
