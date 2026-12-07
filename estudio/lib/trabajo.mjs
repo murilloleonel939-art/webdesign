@@ -17,7 +17,7 @@ import { medirEnSerie, medirUrl } from './medir.mjs';
 import { componerObra, slugDisponible, unirBrief } from './obra.mjs';
 import { cargarSkill, nombreEsProvisional } from './conversacion.mjs';
 import { pedirContenido } from './contenido.mjs';
-import { capturaDeReferencia, capturarObra, juzgarObra } from './juicio.mjs';
+import { FORMULA_NOTA_COMERCIAL, capturaDeReferencia, capturarObra, juzgarObra, notaComercialDe } from './juicio.mjs';
 import { llamarModelo } from './modelo.mjs';
 import { marcaDeTiempo, texto } from './util.mjs';
 
@@ -179,6 +179,43 @@ export function diagnosticoDeCaptura(captura) {
     nota: typeof captura?.nota === 'number' ? captura.nota : null,
     error: captura?.ok ? null : captura?.error || 'No se capturó la obra.',
   };
+}
+
+// Debajo de esta nota comercial la página no es apta para entregar a un cliente.
+// Es un umbral, no una nota: 6.5 en la escala de 0 a 10 del juez.
+export const UMBRAL_APTO = 6.5;
+
+// Las dos notas juntas y con nombre, para que el informe no pueda decir 9.2 y
+// esconder un 4 de confianza. `apto` es tri-estado a propósito: `null` significa
+// "no hubo juicio", que no es lo mismo que "no apta".
+export function aptitud({ notaTecnica = null, notaComercial = null, motivo = null } = {}) {
+  const tecnica = typeof notaTecnica === 'number' && !Number.isNaN(notaTecnica) ? notaTecnica : null;
+  const comercial = typeof notaComercial === 'number' && !Number.isNaN(notaComercial) ? notaComercial : null;
+  const apto = comercial === null ? null : comercial >= UMBRAL_APTO;
+
+  return {
+    nota_tecnica: tecnica,
+    nota_comercial: comercial,
+    apto,
+    umbral: UMBRAL_APTO,
+    formula: FORMULA_NOTA_COMERCIAL,
+    motivo: apto === null ? motivo || 'Sin juicio visual: no hay nota comercial que sostener.' : null,
+  };
+}
+
+const decimal = (numero) => (typeof numero === 'number' ? numero.toFixed(1) : 'sin dato');
+
+// La frase que se lee en el informe y en el mensaje al cliente. La nota técnica
+// y la comercial van juntas: una sola de las dos cuenta media verdad.
+export function fraseDePuntuacion({ nota_tecnica, nota_comercial, apto, umbral, motivo }) {
+  const tecnica = `Nota técnica ${decimal(nota_tecnica)}/10`;
+  if (apto === null) {
+    return `${tecnica}; sin nota comercial (${motivo}), así que no se declara apta ni no apta.`;
+  }
+  const comercial = `nota comercial ${decimal(nota_comercial)}/10`;
+  return apto
+    ? `${tecnica}; ${comercial}: es apta para entregar (umbral ${umbral}).`
+    : `${tecnica}; ${comercial}: no es apta para entregar (umbral ${umbral}), aunque la página se entrega igual.`;
 }
 
 const avanzar = (sesion, guardar, fase, detalle, extra = {}) => {
@@ -400,6 +437,17 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       captura: diagnosticoDeCaptura(resultadoCaptura),
     };
 
+    // Dos notas, dos preguntas: la técnica dice si la página está bien hecha
+    // (rúbrica del calificador) y la comercial si además convence a quien
+    // compra (media ponderada del juez). `apto` no bloquea nada: la página se
+    // entrega igual, pero el informe dice la verdad sobre lo que es.
+    const puntuacion = aptitud({
+      notaTecnica: resultadoCaptura?.nota ?? null,
+      notaComercial: notaComercialDe(juicioInforme.obra),
+      motivo: juicioInforme.obra?.error || (!juicioInforme.obra ? juicioInforme.captura.error : null),
+    });
+    const textoPuntuacion = fraseDePuntuacion(puntuacion);
+
     const informeObj = {
       generado_en: marcaDeTiempo(),
       estado: estadoFinal,
@@ -414,6 +462,9 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       candidatos: medicionesParaInforme,
       mediciones_ok: medidasBien.length,
       mediciones_fallidas: conteos.fallidas,
+      // Marca de aptitud en la raíz: quien abra el informe la ve sin buscarla.
+      apto: puntuacion.apto,
+      puntuacion,
       // Lectura visual de la obra, en paralelo a la nota de la rúbrica. El
       // calificador mide hechos; esto dice si la página vende.
       juicio: juicioInforme,
@@ -427,7 +478,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       descartes: { dominios: descartados.length, fotos: fotosDescartadas },
       fotos: fotos.map((f) => ({ archivo: f.archivo, seccion: f.seccion, alt: f.alt, etiquetas: f.etiquetas, credito: f.credito })),
       aviso: sesion.trabajo.aviso || null,
-      resumen: fraseFinal,
+      resumen: `${fraseFinal} ${textoPuntuacion}`,
       bitacora: registro,
     };
     fs.writeFileSync(path.join(obra.directorio, 'informe.json'), `${JSON.stringify(informeObj, null, 2)}\n`);
@@ -437,6 +488,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       medidasBien.length
         ? `Se midieron ${medidasBien.length} referencias del sector (nota media ${promedio(medidasBien)}/10).`
         : fraseFinal,
+      textoPuntuacion,
       `Estructura: ${estructura.nombre}, porque ${minuscula(estructura.razon)}`,
       nombreProvisional
         ? `No me diste el nombre del negocio, así que la página usa uno descriptivo y provisional: cámbialo cuando quieras.`
@@ -454,6 +506,9 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       referencias_medidas: medidasBien.length,
       nota_media: medidasBien.length ? promedio(medidasBien) : null,
       fotos: fotos.length,
+      nota_tecnica: puntuacion.nota_tecnica,
+      nota_comercial: puntuacion.nota_comercial,
+      apto: puntuacion.apto,
       generada_en: marcaDeTiempo(),
     };
     sesion.mensajes.push({ rol: 'estudio', texto: frase, en: marcaDeTiempo() });
@@ -468,6 +523,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     // de un contenido rechazado— va a datos/informes: no se publica una carpeta
     // de obra vacía, pero queda constancia de por qué se detuvo.
     const motivos = Array.isArray(error?.motivos) ? error.motivos : [];
+    const sinObra = aptitud({ motivo: 'la corrida abortó antes de poder juzgar la obra.' });
     const informeParcial = {
       generado_en: marcaDeTiempo(),
       estado: estadoInforme,
@@ -480,6 +536,9 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       candidatos: medicionesParaInforme,
       mediciones_ok: medicionesParaInforme.filter((m) => m.ok).length,
       mediciones_fallidas: conteos.fallidas,
+      // Sin obra no hay nota técnica ni juicio: se dice, no se deja el hueco.
+      apto: null,
+      puntuacion: sinObra,
       aviso: sesion.trabajo?.aviso || null,
       resumen: `La corrida abortó con estado "${estadoInforme}": ${error?.message || 'error inesperado'}`,
       error: error?.message || 'error inesperado',

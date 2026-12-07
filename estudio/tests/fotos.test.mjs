@@ -4,7 +4,17 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { conseguirFotos, fotoDeUnsplash, ordenarPorRelevancia, pistasDe, planDeFotos, soloRelevantes, terminoCorto } from '../lib/fotos.mjs';
+import {
+  construirPlan,
+  conseguirFotos,
+  fotoDeUnsplash,
+  ordenarPorRelevancia,
+  pistasDe,
+  planDeFotos,
+  soloRelevantes,
+  terminoCorto,
+  validarConsulta,
+} from '../lib/fotos.mjs';
 
 const encargo = {
   negocio: { nombre: 'Berrocal & Sierra', tipo: 'despacho de abogados', ciudad: 'Bogotá', pais: 'Colombia' },
@@ -23,16 +33,6 @@ test('el plan cubre las cinco secciones que piden las tres estructuras', () => {
   );
 });
 
-test('las consultas salen del encargo, no de una lista fija', () => {
-  const plan = planDeFotos(encargo);
-  // Todas empiezan por el sector: es lo que ata la foto al negocio.
-  assert.equal(plan[0].consulta, 'despacho de abogados Bogotá Colombia');
-  assert.equal(plan[1].consulta, 'despacho de abogados family hands');
-  assert.equal(plan[2].consulta, 'despacho de abogados signing contract');
-  assert.equal(plan[3].consulta, 'despacho de abogados business meeting');
-  assert.equal(plan[4].consulta, 'despacho de abogados Bogotá Colombia');
-});
-
 test('una descripción larga del negocio se corta en un término buscable', () => {
   const plan = planDeFotos({
     negocio: {
@@ -41,9 +41,10 @@ test('una descripción larga del negocio se corta en un término buscable', () =
     },
     areas: [{ titulo: 'Derecho comercial para empresas pequeñas y socios' }],
   });
-  assert.equal(plan[0].consulta, 'despacho de abogados Bogotá');
   assert.ok(plan.every((p) => !p.consulta.includes('(')));
   assert.ok(plan.every((p) => p.consulta.length < 60));
+  // El sector recortado, no la descripción entera, en todas las consultas.
+  for (const paso of plan) assert.match(paso.consulta, /despacho de abogados/, paso.seccion);
 });
 
 test('terminoCorto corta en coma y paréntesis', () => {
@@ -53,18 +54,87 @@ test('terminoCorto corta en coma y paréntesis', () => {
   assert.equal(terminoCorto('muchas palabras de sobra aquí', 2), 'muchas palabras');
 });
 
-test('sin áreas se usan el tipo y la ciudad', () => {
+test('la sección del lugar lleva el tipo y la ciudad; sin áreas también', () => {
   const plan = planDeFotos({ negocio: { tipo: 'cafetería', ciudad: 'Cali' } });
-  assert.match(plan[0].consulta, /cafetería Cali/);
+  const ciudad = plan.find((p) => p.seccion === 'ciudad');
+  assert.equal(ciudad.consulta, 'cafetería Cali');
 });
 
 // El caso que destapó el defecto: un taller mecánico. La búsqueda pedía
 // «family hands», «signing contract» y el nombre de la ciudad, y volvió con
-// siluetas al atardecer en mitad de la página.
+// unas manos de banco de imágenes en mitad de la página. El sector en la
+// consulta no basta si lo que se pide es un concepto de estilo de vida.
 const taller = {
   negocio: { nombre: 'Taller Los Pinos', tipo: 'taller mecánico', ciudad: 'Medellín', pais: 'Colombia' },
   areas: [{ titulo: 'Mantenimiento' }, { titulo: 'Diagnóstico' }],
 };
+
+// Conceptos que devuelven foto de catálogo, del sector que sea. Ninguno puede
+// volver a aparecer en una consulta del plan.
+const DE_ESTILO_DE_VIDA = [
+  'family hands',
+  'team work',
+  'teamwork',
+  'business meeting',
+  'signing contract',
+  'happy people',
+  'office lifestyle',
+  'office life',
+  'people smiling',
+  'smiling',
+];
+
+const SECTORES = [
+  { negocio: { nombre: 'Taller Los Pinos', tipo: 'taller mecánico', ciudad: 'Medellín', pais: 'Colombia' }, oficio: /mecánic/ },
+  { negocio: { nombre: 'Floristería La Rosa', tipo: 'floristería', ciudad: 'Bogotá', pais: 'Colombia' }, oficio: /florista/ },
+  { negocio: { nombre: 'Clínica Dental Sur', tipo: 'clínica dental', ciudad: 'Cali', pais: 'Colombia' }, oficio: /odontólog|dental/ },
+];
+
+test('tres sectores: ninguna consulta pide un concepto de estilo de vida', () => {
+  for (const { negocio } of SECTORES) {
+    for (const paso of planDeFotos({ negocio })) {
+      const consulta = paso.consulta.toLowerCase();
+      for (const generico of DE_ESTILO_DE_VIDA) {
+        assert.ok(
+          !consulta.includes(generico),
+          `${negocio.tipo}/${paso.seccion}: «${paso.consulta}» vuelve a pedir «${generico}», que trae foto de banco de imágenes`
+        );
+      }
+    }
+  }
+});
+
+test('tres sectores: cada consulta pide lo que esa sección necesita de ese negocio', () => {
+  for (const { negocio, oficio } of SECTORES) {
+    const plan = planDeFotos({ negocio });
+    assert.match(plan[0].consulta, oficio, `${negocio.tipo}: el hero no pide el oficio`);
+    // El proceso es el trabajo concreto del oficio, no una reunión de oficina.
+    assert.ok(
+      plan[3].consulta.split(' ').length >= 3,
+      `${negocio.tipo}: el proceso pide «${plan[3].consulta}», demasiado vago`
+    );
+  }
+});
+
+test('tres sectores: todas las consultas contienen el tipo de negocio', () => {
+  for (const { negocio } of SECTORES) {
+    for (const paso of planDeFotos({ negocio })) {
+      assert.match(
+        paso.consulta.toLowerCase(),
+        new RegExp(negocio.tipo.toLowerCase()),
+        `${negocio.tipo}/${paso.seccion}: «${paso.consulta}» no nombra el negocio`
+      );
+    }
+  }
+});
+
+test('el taller mecánico pide oficio en acción, no manos anónimas', () => {
+  const plan = planDeFotos(taller);
+  assert.equal(plan[0].consulta, 'mecánico trabajando taller mecánico');
+  assert.equal(plan[3].consulta, 'reparación carro taller mecánico');
+  assert.match(plan[1].consulta, /equipo/, 'la sección de confianza pide gente en su oficio');
+  assert.doesNotMatch(plan[1].consulta, /manos/);
+});
 
 test('la consulta de cada sección contiene el tipo de negocio', () => {
   const plan = planDeFotos(taller);
@@ -82,17 +152,7 @@ test('la foto del lugar también se busca por el sector, no solo por la ciudad',
   const plan = planDeFotos(taller);
   const ciudad = plan.find((p) => p.seccion === 'ciudad');
   assert.match(ciudad.consulta, /taller mecánico/);
-  assert.match(ciudad.consulta, /Medellín/);
-});
-
-test('el sector va primero: es lo que decide la foto', () => {
-  const plan = planDeFotos(taller);
-  for (const paso of plan) {
-    assert.ok(
-      paso.consulta.toLowerCase().startsWith('taller mecánico'),
-      `${paso.seccion}: «${paso.consulta}» empieza por algo que no es el sector`
-    );
-  }
+  assert.equal(ciudad.consulta, 'taller mecánico Medellín Colombia');
 });
 
 test('cada consulta de fotos lleva el tipo de negocio', () => {
@@ -100,6 +160,24 @@ test('cada consulta de fotos lleva el tipo de negocio', () => {
   for (const paso of plan) {
     assert.match(paso.consulta, /despacho de abogados/, `${paso.seccion}: «${paso.consulta}»`);
   }
+});
+
+// Una consulta sin el sector es un error de programación, no una foto regular:
+// si el plan deja de atar la búsqueda al negocio, esto tiene que reventar.
+test('una consulta sin el tipo de negocio es un error de programación', () => {
+  assert.throws(
+    () =>
+      construirPlan({
+        sector: 'taller mecánico',
+        ciudad: 'Medellín',
+        oficio: { hero: 'family hands', familia: 'mecánico equipo', comercial: 'entrega carro', proceso: 'reparación' },
+      }),
+    /error de programación/i
+  );
+  assert.throws(() => validarConsulta('family hands', 'taller mecánico'), /error de programación/i);
+  assert.throws(() => validarConsulta('mecánico trabajando', 'taller mecánico'), /error de programación/i);
+  // Y con el sector dentro, la misma consulta pasa.
+  assert.equal(validarConsulta('mecánico trabajando taller mecánico', 'taller mecánico'), 'mecánico trabajando taller mecánico');
 });
 
 test('una foto de Unsplash llega al brief con etiquetas y crédito', () => {
@@ -278,4 +356,31 @@ test('soloRelevantes descarta lo que no tiene que ver si hay alternativa', () =>
 test('si nada coincide se conservan todos: mejor una foto que ninguna', () => {
   const resultados = [{ id: 'a', alt_description: 'algo' }];
   assert.equal(soloRelevantes(resultados, pistasDe('family hands')).length, 1);
+});
+
+// Un sector no puede disfrazarse de otro oficio ni colarse en mayúsculas: la
+// consulta tiene que hablar del negocio que es.
+test('cada sector conocido pide su propio oficio, no el del vecino', () => {
+  const esperado = [
+    ['panadería artesanal', /panadero/],
+    ['cafetería', /barista/],
+    ['restaurante', /cocinero/],
+    ['clínica dental', /odontólog/],
+    ['floristería', /florista/],
+    ['taller mecánico', /mecánic/],
+    ['despacho de abogados', /abogado/],
+  ];
+  for (const [tipo, oficio] of esperado) {
+    const hero = planDeFotos({ negocio: { tipo, ciudad: 'Cali', pais: 'Colombia' } })[0];
+    assert.match(hero.consulta, oficio, `${tipo}: «${hero.consulta}»`);
+  }
+});
+
+test('el tipo de negocio se busca en minúsculas aunque el encargo venga en mayúsculas', () => {
+  const plan = planDeFotos({ negocio: { tipo: 'TALLER MECÁNICO', ciudad: 'Medellín', pais: 'Colombia' } });
+  for (const paso of plan) {
+    // El nombre del lugar conserva su mayúscula; el sector, no.
+    assert.ok(paso.consulta.includes('taller mecánico'), `«${paso.consulta}» no lleva el tipo en minúsculas`);
+    assert.ok(!/TALLER/.test(paso.consulta), `«${paso.consulta}» lleva el sector en mayúsculas`);
+  }
 });

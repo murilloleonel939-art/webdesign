@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { crearAlmacen } from '../lib/sesiones.mjs';
-import { ejecutarTrabajo, trabajoNuevo, estadoMedicion } from '../lib/trabajo.mjs';
+import { UMBRAL_APTO, aptitud, ejecutarTrabajo, fraseDePuntuacion, trabajoNuevo, estadoMedicion } from '../lib/trabajo.mjs';
 
 const carpeta = () => fs.mkdtempSync(path.join(os.tmpdir(), 'estudio-informe-'));
 
@@ -37,7 +37,7 @@ const sesionDe = () => ({
   trabajo: trabajoNuevo(),
 });
 
-function depsFalsas({ buscar = null, medir = null, componer = null, contenido = null, juzgarObra = null } = {}) {
+function depsFalsas({ buscar = null, medir = null, componer = null, contenido = null, juzgarObra = null, capturarObra = null } = {}) {
   return {
     buscar: buscar || (async ({ q }) => ({
       motor: 'serper',
@@ -81,6 +81,7 @@ function depsFalsas({ buscar = null, medir = null, componer = null, contenido = 
     llamarModelo: async () => ({ texto: '{}' }),
     // Sin juez inyectado, el trabajo no debe inventar un juicio.
     ...(juzgarObra ? { juzgarObra } : {}),
+    ...(capturarObra ? { capturarObra } : {}),
   };
 }
 
@@ -484,4 +485,168 @@ test('informe: un juez que lanza no tumba la corrida', async () => {
   const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
   assert.match(informe.juicio.obra.error, /sin juez/);
   assert.equal(sesion.estado, 'listo');
+});
+
+// ─── Aptitud: la nota que ve un comprador, junto a la nota técnica ──────────
+
+test('informe: nota técnica 9.2 con juez 5/8/4/6 sale no apta con nota comercial 5.5', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const deps = depsFalsas({
+    capturarObra: async () => ({ ok: true, intentada: true, nota: 9.2, captura: 'captura-escritorio.png' }),
+    juzgarObra: async () => ({
+      obra: {
+        captura: 'captura-escritorio.png',
+        impacto: 5,
+        promesa: 8,
+        confianza: 4,
+        contacto: 6,
+        veredicto: 'La foto del hero parece de banco de imágenes.',
+        motivos: [],
+      },
+      contra_referencia: null,
+      referencia_url: null,
+    }),
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+
+  assert.equal(informe.apto, false, 'un 9.2 técnico con confianza 4 no puede leerse como apta');
+  assert.equal(informe.puntuacion.nota_tecnica, 9.2);
+  assert.equal(informe.puntuacion.nota_comercial, 5.5);
+  assert.equal(informe.puntuacion.apto, false);
+  assert.equal(informe.puntuacion.umbral, 6.5);
+  assert.match(informe.puntuacion.formula, /impacto/);
+  // La rúbrica no se toca: el 9.2 sigue donde estaba.
+  assert.equal(informe.juicio.captura.nota, 9.2);
+  // Y la contradicción se lee en el texto, no hay que adivinar.
+  assert.match(informe.resumen, /9\.2/);
+  assert.match(informe.resumen, /5\.5/);
+  assert.match(informe.resumen, /no es apta|no apta/i);
+});
+
+test('informe: juez 8/8/7/8 sale apto con nota comercial 7.7', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const deps = depsFalsas({
+    capturarObra: async () => ({ ok: true, intentada: true, nota: 9.2 }),
+    juzgarObra: async () => ({
+      obra: { captura: 'captura-escritorio.png', impacto: 8, promesa: 8, confianza: 7, contacto: 8, veredicto: 'Vende.', motivos: [] },
+      contra_referencia: null,
+      referencia_url: null,
+    }),
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+  assert.equal(informe.apto, true);
+  assert.equal(informe.puntuacion.nota_comercial, 7.7);
+  assert.match(informe.resumen, /7\.7/);
+  assert.match(informe.resumen, /apta/i);
+  // La entrega no se bloquea: la página está publicada igual.
+  assert.equal(sesion.estado, 'listo');
+  assert.ok(fs.existsSync(path.join(dir, 'index.html')));
+});
+
+test('informe: sin juicio la aptitud es null con su motivo, no un apto falso', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const deps = depsFalsas({
+    capturarObra: async () => ({ ok: false, intentada: true, error: 'Timeout de 60 s' }),
+    juzgarObra: async () => null,
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+  assert.equal(informe.apto, null);
+  assert.equal(informe.puntuacion.nota_comercial, null);
+  assert.equal(informe.puntuacion.nota_tecnica, null);
+  assert.equal(typeof informe.puntuacion.motivo, 'string');
+  assert.ok(informe.puntuacion.motivo.length > 0);
+  assert.equal(sesion.estado, 'listo', 'sin juicio la página se entrega igual');
+});
+
+test('informe: si el juez falla, la aptitud es null y el motivo es el del juez', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const deps = depsFalsas({
+    capturarObra: async () => ({ ok: true, intentada: true, nota: 8.4 }),
+    juzgarObra: async () => ({
+      obra: { error: 'El modelo del juez devolvió 503' },
+      contra_referencia: null,
+      referencia_url: null,
+    }),
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+  assert.equal(informe.apto, null);
+  assert.match(informe.puntuacion.motivo, /503/);
+  assert.equal(informe.puntuacion.nota_tecnica, 8.4, 'la nota técnica se informa aunque no haya juicio');
+});
+
+// ─── Unidad: aptitud en el borde del umbral ─────────────────────────────────
+
+test('aptitud: el umbral es inclusivo y no se redondea a favor', () => {
+  assert.equal(UMBRAL_APTO, 6.5);
+  assert.equal(aptitud({ notaComercial: 6.5 }).apto, true);
+  assert.equal(aptitud({ notaComercial: 6.6 }).apto, true);
+  assert.equal(aptitud({ notaComercial: 6.4 }).apto, false);
+  assert.equal(aptitud({ notaComercial: 6.45 }).apto, false);
+  assert.equal(aptitud({ notaComercial: 0 }).apto, false);
+  assert.equal(aptitud({ notaComercial: 10 }).apto, true);
+});
+
+test('aptitud: sin nota comercial no hay veredicto, y el motivo no se pierde', () => {
+  const sinJuicio = aptitud({ notaTecnica: 9.2, motivo: 'Timeout de 60 s' });
+  assert.equal(sinJuicio.apto, null);
+  assert.equal(sinJuicio.nota_comercial, null);
+  assert.equal(sinJuicio.nota_tecnica, 9.2);
+  assert.match(sinJuicio.motivo, /Timeout/);
+  // Un dato que no es número tampoco inventa nota.
+  assert.equal(aptitud({ notaComercial: '5.5' }).nota_comercial, null);
+  assert.equal(aptitud({ notaComercial: NaN }).apto, null);
+  // La fórmula viaja con la nota: nadie tiene que adivinarla.
+  assert.match(aptitud({}).formula, /impacto/);
+});
+
+test('fraseDePuntuacion: las dos notas y el veredicto en la misma frase', () => {
+  const noApta = fraseDePuntuacion(aptitud({ notaTecnica: 9.2, notaComercial: 5.5 }));
+  assert.match(noApta, /9\.2/);
+  assert.match(noApta, /5\.5/);
+  assert.match(noApta, /no es apta/);
+  assert.match(noApta, /6\.5/);
+
+  const apta = fraseDePuntuacion(aptitud({ notaTecnica: 9.2, notaComercial: 7.7 }));
+  assert.match(apta, /es apta/);
+  assert.doesNotMatch(apta, /no es apta/);
+
+  const sinJuicio = fraseDePuntuacion(aptitud({ notaTecnica: 8, motivo: 'sin captura' }));
+  assert.match(sinJuicio, /sin nota comercial/);
+  assert.match(sinJuicio, /sin captura/);
 });

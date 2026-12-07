@@ -18,6 +18,32 @@ import path from 'node:path';
 
 import { LIMITES } from './config.mjs';
 
+// La nota comercial: lo que ve quien va a comprar, con la misma vara para todas
+// las obras. Es una media ponderada de los cuatro ejes del juez, no un número
+// nuevo: impacto y confianza pesan más porque son lo que decide si alguien se
+// queda o se va; promesa y contacto, lo que decide si escribe.
+//
+// No sustituye a la rúbrica técnica del calificador. Son dos medidas distintas:
+// la técnica dice si la página está bien hecha, la comercial si además vende.
+export const PESOS_NOTA_COMERCIAL = { impacto: 0.3, promesa: 0.2, confianza: 0.3, contacto: 0.2 };
+export const FORMULA_NOTA_COMERCIAL =
+  'nota_comercial = impacto*0.3 + promesa*0.2 + confianza*0.3 + contacto*0.2 (redondeada a un decimal)';
+
+const unDecimal = (numero) => Math.round(numero * 10) / 10;
+
+// `null` cuando el juez no dio los cuatro ejes: sin los cuatro no hay nota, y
+// no se rellena el hueco con la media de los que haya.
+export function notaComercialDe(obra) {
+  if (!obra) return null;
+  if (typeof obra.nota_comercial === 'number') return obra.nota_comercial;
+
+  const ejes = Object.keys(PESOS_NOTA_COMERCIAL).map((eje) => obra[eje]);
+  if (ejes.some((nota) => typeof nota !== 'number' || Number.isNaN(nota))) return null;
+
+  const suma = Object.entries(PESOS_NOTA_COMERCIAL).reduce((total, [eje, peso]) => total + obra[eje] * peso, 0);
+  return unDecimal(suma);
+}
+
 // Nombres que el calificador y las corridas manuales ya usan para la captura de
 // escritorio de una página.
 export const NOMBRES_CAPTURA = ['captura-escritorio.png', 'captura.png', 'captura-hero.png'];
@@ -185,6 +211,13 @@ export async function juzgarObra({ directorio, juzgar, comparar = null, referenc
     } catch (error) {
       salida.obra = { captura: nombre, error: mensaje(error) };
     }
+  }
+
+  // La nota comercial va con la fórmula escrita al lado: quien lea el informe no
+  // tiene que adivinar de dónde sale ni con qué pesos.
+  const notaComercial = notaComercialDe(salida.obra);
+  if (notaComercial !== null) {
+    salida.obra = { ...salida.obra, nota_comercial: notaComercial, formula: FORMULA_NOTA_COMERCIAL };
   }
 
   salida.contra_referencia = await contraReferencia({ buffer, comparar, referencia, cfg });

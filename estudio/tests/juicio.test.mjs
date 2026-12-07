@@ -5,12 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 
 import {
+  FORMULA_NOTA_COMERCIAL,
   NOMBRES_CAPTURA,
   capturaDeObra,
   capturaDeReferencia,
   capturarObra,
   juezDelCalificador,
   juzgarObra,
+  notaComercialDe,
 } from '../lib/juicio.mjs';
 
 const carpeta = () => fs.mkdtempSync(path.join(os.tmpdir(), 'estudio-juicio-'));
@@ -280,4 +282,54 @@ test('capturaDeReferencia: sin nada en disco devuelve null', () => {
     { url: 'https://no-existe.com/' }
   );
   assert.equal(ruta, null);
+});
+
+// ─── Nota comercial: lo que ve un comprador, con la fórmula a la vista ──────
+
+test('notaComercialDe: media ponderada exacta de los cuatro ejes', () => {
+  // 5*0.3 + 8*0.2 + 4*0.3 + 6*0.2 = 1.5 + 1.6 + 1.2 + 1.2
+  assert.equal(notaComercialDe({ impacto: 5, promesa: 8, confianza: 4, contacto: 6 }), 5.5);
+  // 8*0.3 + 8*0.2 + 7*0.3 + 8*0.2 = 2.4 + 1.6 + 2.1 + 1.6
+  assert.equal(notaComercialDe({ impacto: 8, promesa: 8, confianza: 7, contacto: 8 }), 7.7);
+  // Los extremos de la escala se quedan en un decimal.
+  assert.equal(notaComercialDe({ impacto: 10, promesa: 10, confianza: 10, contacto: 10 }), 10);
+  assert.equal(notaComercialDe({ impacto: 0, promesa: 0, confianza: 0, contacto: 0 }), 0);
+});
+
+test('notaComercialDe: sin los cuatro ejes no se inventa la nota', () => {
+  assert.equal(notaComercialDe(null), null);
+  assert.equal(notaComercialDe({ impacto: 5, promesa: 8 }), null);
+  assert.equal(notaComercialDe({ impacto: 5, promesa: 8, confianza: 4, contacto: null }), null);
+  assert.equal(notaComercialDe({ error: 'Sin juez disponible.' }), null);
+});
+
+test('notaComercialDe: si ya viene calculada, no se recalcula a espaldas del juez', () => {
+  assert.equal(notaComercialDe({ impacto: 5, promesa: 8, confianza: 4, contacto: 6, nota_comercial: 5.5 }), 5.5);
+});
+
+test('juzgarObra: guarda la nota comercial y su fórmula dentro del juicio de la obra', async () => {
+  const dir = carpeta();
+  capturaEn(dir, 'png');
+  const resultado = await juzgarObra({
+    directorio: dir,
+    juzgar: async () => ({ impacto: 5, promesa: 8, confianza: 4, contacto: 6, veredicto: 'Cumple, no vende.', motivos: [] }),
+  });
+  assert.equal(resultado.obra.nota_comercial, 5.5);
+  assert.equal(resultado.obra.formula, FORMULA_NOTA_COMERCIAL);
+  assert.match(resultado.obra.formula, /impacto/);
+  assert.match(resultado.obra.formula, /0\.3/);
+  assert.equal(resultado.obra.impacto, 5, 'los cuatro ejes siguen ahí');
+});
+
+test('juzgarObra: sin ejes (error del juez) no hay nota comercial', async () => {
+  const dir = carpeta();
+  capturaEn(dir, 'png');
+  const resultado = await juzgarObra({
+    directorio: dir,
+    juzgar: async () => {
+      throw new Error('503 del modelo');
+    },
+  });
+  assert.equal(resultado.obra.nota_comercial, undefined);
+  assert.match(resultado.obra.error, /503/);
 });
