@@ -6,6 +6,7 @@
 // memoria del contenedor.
 
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -81,7 +82,10 @@ export async function medirUrl(
   { ejecutar = correrCalificador } = {}
 ) {
   const inicio = Date.now();
-  const cwd = path.join(cfg.mediciones, `corrida-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+  // Nombre corto, y corto importa: el cwd de la corrida aloja el perfil de
+  // Chromium y, con el esquema anterior (`corrida-<ms>-<6>`), la ruta crecía hasta
+  // romper el límite del socket AF_UNIX de instancia única.
+  const cwd = path.join(cfg.mediciones, `r-${crypto.randomBytes(4).toString('hex')}`);
   fs.mkdirSync(cwd, { recursive: true });
 
   try {

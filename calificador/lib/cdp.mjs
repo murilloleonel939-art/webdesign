@@ -2,6 +2,7 @@
 // No usa Playwright ni Puppeteer: lanza Chromium headless y habla CDP a mano.
 
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,6 +26,78 @@ export function rutaChromium() {
     );
   }
   return ruta;
+}
+
+// --- Temporales de Chromium -------------------------------------------------
+// El socket de instancia única de Chromium es un AF_UNIX: el núcleo no admite
+// rutas de más de 107 caracteres y bind() falla con "Socket path too long".
+// Chromium lo crea dentro de TMPDIR, con un id de instancia propio:
+//   $TMPDIR/org.chromium.Chromium.<id>/SingletonSocket
+// Con TMPDIR dentro del perfil —que en el contenedor cuelga del cwd de la
+// corrida— la ruta pasaba de 115 caracteres: Chromium moría antes de escribir
+// DevToolsActivePort y el CLI salía con 1 y stdout vacío. Por eso el TMPDIR es un
+// directorio corto aparte, bajo el temporal del sistema. El perfil puede seguir
+// donde estaba: su ruta larga no rompe nada, solo el socket depende de TMPDIR.
+
+// 10 caracteres de margen sobre los 107 del núcleo (y por debajo de 108).
+export const LARGO_MAXIMO_SOCKET = 100;
+// El id que Chromium añade a la ruta; en la práctica son 6 caracteres y aquí se
+// reservan 8, que es el peor caso.
+export const ID_INSTANCIA = 'XXXXXXXX';
+
+export function rutaSocketSingleton(tmpdir, id = ID_INSTANCIA) {
+  return `${tmpdir}/org.chromium.Chromium.${id}/SingletonSocket`;
+}
+
+export function largoDelSocket(tmpdir, id) {
+  return rutaSocketSingleton(tmpdir, id).length;
+}
+
+// Candidatos cortos: el temporal del sistema y, si ese no sirve, la memoria
+// compartida, que también es un tmpfs escribible en Linux.
+export function candidatosTemporales() {
+  const corto = () => `calc-${crypto.randomBytes(3).toString('hex')}`;
+  return [path.join(os.tmpdir(), corto()), path.join('/dev/shm', corto())];
+}
+
+// Comprueba un TMPDIR ya elegido: cabe y es escribible. Devuelve su largo para
+// poder reportarlo.
+export function verificarTemporal(temporal) {
+  const largo = largoDelSocket(temporal);
+  if (largo > LARGO_MAXIMO_SOCKET) {
+    throw new Error(
+      `El TMPDIR de Chromium no cabe: el socket quedaría en ${rutaSocketSingleton(temporal)}, ` +
+        `que son ${largo} caracteres (máximo ${LARGO_MAXIMO_SOCKET}). Elegí un TMPDIR más corto.`
+    );
+  }
+  if (!esDirectorioEscribible(temporal)) {
+    throw new Error(`El TMPDIR de Chromium no es escribible: ${temporal}`);
+  }
+  return { temporal, largo };
+}
+
+// Elige y crea el TMPDIR corto. Se prueba candidato a candidato: el primero que
+// quepa y admita archivos gana. Si ninguno sirve, el error dice qué se probó y
+// con qué longitud, no un "falló Chromium" genérico.
+export function prepararTemporalDeChromium({ candidatos = candidatosTemporales() } = {}) {
+  const descartes = [];
+  for (const candidato of candidatos) {
+    const largo = largoDelSocket(candidato);
+    if (largo > LARGO_MAXIMO_SOCKET) {
+      descartes.push(`${candidato} (${largo} caracteres)`);
+      continue;
+    }
+    if (!esDirectorioEscribible(candidato)) {
+      descartes.push(`${candidato} (no escribible)`);
+      continue;
+    }
+    return { temporal: candidato, largo };
+  }
+  throw new Error(
+    `No hay ningún TMPDIR lo bastante corto para el socket de Chromium: ` +
+      `$TMPDIR/org.chromium.Chromium.${ID_INSTANCIA}/SingletonSocket no puede pasar de ` +
+      `${LARGO_MAXIMO_SOCKET} caracteres. Probados: ${descartes.join(', ')}.`
+  );
 }
 
 // --- Registro de navegadores vivos -----------------------------------------
@@ -212,6 +285,16 @@ async function cerrarNavegador(estado) {
     /* el perfil temporal lo limpia el sistema */
   }
 
+  // El TMPDIR corto es nuestro: si queda, se acumula un directorio por corrida en
+  // /tmp. Se borra igual que el perfil.
+  if (estado.temporal) {
+    try {
+      fs.rmSync(estado.temporal, { recursive: true, force: true });
+    } catch {
+      /* el temporal lo limpia el sistema */
+    }
+  }
+
   estado.cierre = cierre;
   return cierre;
 }
@@ -256,14 +339,23 @@ function esDirectorioEscribible(ruta) {
 // $HOME y, cuando no puede, aborta antes de abrir CDP con el mensaje
 // "chrome_crashpad_handler: --database is required" (el síntoma que se veía en
 // producción: nunca aparecía DevToolsActivePort). Todo lo que Chromium escribe
-// fuera del perfil —home, config, caché y temporales— se redirige a dentro del
+// fuera del perfil —home, config, caché y fallos— se redirige a dentro del
 // perfil, que ya está probado como escribible.
-export function entornoDeChromium(perfil) {
+//
+// TMPDIR es la excepción: no puede vivir en el perfil porque Chromium cuelga ahí
+// el socket de instancia única y la ruta se pasa del límite de AF_UNIX. Se pasa
+// un temporal corto y aparte, ya verificado.
+export function entornoDeChromium(perfil, { temporal } = {}) {
+  if (!temporal) {
+    throw new Error(
+      'entornoDeChromium necesita un temporal corto para TMPDIR; usá prepararTemporalDeChromium().'
+    );
+  }
+  verificarTemporal(temporal);
   const destinos = {
     HOME: path.join(perfil, '.hogar'),
     XDG_CONFIG_HOME: path.join(perfil, '.config'),
     XDG_CACHE_HOME: path.join(perfil, '.cache'),
-    TMPDIR: path.join(perfil, '.tmp'),
     fallos: path.join(perfil, '.fallos'),
   };
   const imposibles = Object.values(destinos).filter((destino) => !esDirectorioEscribible(destino));
@@ -273,19 +365,46 @@ export function entornoDeChromium(perfil) {
     );
   }
   const env = { ...process.env };
-  for (const clave of ['HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'TMPDIR']) {
+  for (const clave of ['HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME']) {
     env[clave] = destinos[clave];
   }
+  env.TMPDIR = temporal;
   return { env, fallos: destinos.fallos };
 }
 
-export async function lanzarNavegador({ chrome, perfil: perfilDado, esperaArranqueMs = 20_000 } = {}) {
+export async function lanzarNavegador({
+  chrome,
+  perfil: perfilDado,
+  temporal: temporalDado,
+  esperaArranqueMs = 20_000,
+} = {}) {
   const binario = chrome || rutaChromium();
   // Con perfil explícito se usa tal cual (ya existe: lo preparó quien llama); sin
   // él se cae al temporal del sistema, que sirve para el host de desarrollo.
   const perfil = perfilDado || fs.mkdtempSync(path.join(os.tmpdir(), 'calificador-perfil-'));
+  const perfilPropio = !perfilDado;
   fs.mkdirSync(perfil, { recursive: true });
-  const { env, fallos } = entornoDeChromium(perfil);
+  // El TMPDIR se decide y se comprueba antes de lanzar nada: si el socket no cabe,
+  // el error dice la ruta y su largo en vez de dejar morir a Chromium en FATAL.
+  let temporal = null;
+  let env = null;
+  let fallos = null;
+  try {
+    ({ temporal } = temporalDado ? verificarTemporal(temporalDado) : prepararTemporalDeChromium());
+    ({ env, fallos } = entornoDeChromium(perfil, { temporal }));
+  } catch (error) {
+    // Todavía no se lanzó nada: lo creado en este intento se borra antes de
+    // propagar, para no dejar directorios sueltos ni en /tmp ni en el cwd.
+    for (const ruta of [perfilPropio ? perfil : null, temporal]) {
+      if (!ruta) continue;
+      try {
+        fs.rmSync(ruta, { recursive: true, force: true });
+      } catch {
+        /* nada que limpiar */
+      }
+    }
+    throw error;
+  }
   const proceso = spawn(
     binario,
     [
@@ -321,6 +440,7 @@ export async function lanzarNavegador({ chrome, perfil: perfilDado, esperaArranq
   const estado = {
     proceso,
     perfil,
+    temporal,
     ws: null,
     cdp: null,
     cerrado: false,
@@ -329,9 +449,16 @@ export async function lanzarNavegador({ chrome, perfil: perfilDado, esperaArranq
   };
 
   let stderr = '';
+  let avisadoSocket = false;
   proceso.stderr.setEncoding('utf8');
   proceso.stderr.on('data', (trozo) => {
     stderr += trozo;
+    // Cuando el que detecta el socket largo es Chromium, la línea propia se emite
+    // en cuanto llega: ruta y longitud, además de su stderr.
+    if (!avisadoSocket && /Socket path too long/i.test(stderr)) {
+      avisadoSocket = true;
+      process.stderr.write(`${lineaSocketLargo(stderr, temporal)}\n`);
+    }
   });
 
   // Red de seguridad: si el proceso Node desaparece sin llamar a cerrar(),
@@ -393,13 +520,34 @@ export async function lanzarNavegador({ chrome, perfil: perfilDado, esperaArranq
     const detalle = salida
       ? `\nstderr de chromium (${salida.length} caracteres):\n${salida}`
       : '\nchromium no escribió nada en stderr.';
+    // Si el socket no cupo, además de la línea ya emitida al vuelo, queda en el
+    // error con la ruta y el largo: es la causa concreta, no un fallo genérico.
+    if (!avisadoSocket && /Socket path too long/i.test(stderr)) {
+      avisadoSocket = true;
+      process.stderr.write(`${lineaSocketLargo(stderr, temporal)}\n`);
+    }
+    const socket = /Socket path too long/i.test(stderr)
+      ? `\n${lineaSocketLargo(stderr, temporal)}`
+      : '';
     // Un fallo al arrancar no puede dejar un Chromium a medias.
     await cerrarNavegador(estado);
     throw new Error(
       `${error.message}\nHOME de chromium: ${hogar} (escribible: ${escribible ? 'sí' : 'no'})\n` +
-        `perfil: ${perfil}${detalle}`
+        `perfil: ${perfil}\nTMPDIR de chromium: ${temporal} (socket de ${largoDelSocket(temporal)} caracteres, ` +
+        `máximo ${LARGO_MAXIMO_SOCKET})${socket}${detalle}`
     );
   }
+}
+
+// Línea propia para el caso en que Chromium reporta el socket largo. Se toma la
+// ruta de su propio mensaje (es la real, con su id de instancia) y, si no se
+// puede leer, la que se calcula con TMPDIR.
+export function lineaSocketLargo(stderr, temporal) {
+  const coincidencia = String(stderr ?? '').match(/Socket path too long:?\s*([^\s]+)/i);
+  const ruta = coincidencia
+    ? coincidencia[1].replace(/[.;,]$/, '')
+    : rutaSocketSingleton(temporal);
+  return `Chromium: el socket de instancia única no cabe: ${ruta} (${ruta.length} caracteres, máximo ${LARGO_MAXIMO_SOCKET})`;
 }
 
 // Crea una pestaña nueva y la deja lista para navegar.

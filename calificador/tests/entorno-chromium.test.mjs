@@ -15,7 +15,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { entornoDeChromium, lanzarNavegador, rutaChromium } from '../lib/cdp.mjs';
+import {
+  LARGO_MAXIMO_SOCKET,
+  entornoDeChromium,
+  largoDelSocket,
+  lanzarNavegador,
+  prepararTemporalDeChromium,
+  rutaChromium,
+} from '../lib/cdp.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.dirname(AQUI);
@@ -45,9 +52,12 @@ function hogarInutilizable() {
 
 test('el entorno de Chromium apunta dentro del perfil y es escribible', () => {
   const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'calificador-entorno-'));
-  const { env, fallos } = entornoDeChromium(perfil);
+  // TMPDIR queda fuera del perfil a propósito: el socket de instancia única de
+  // Chromium no cabe en una ruta tan larga (ver socket-chromium.test.mjs).
+  const { temporal } = prepararTemporalDeChromium();
+  const { env, fallos } = entornoDeChromium(perfil, { temporal });
 
-  for (const clave of ['HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'TMPDIR']) {
+  for (const clave of ['HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME']) {
     assert.ok(env[clave], `falta ${clave}`);
     assert.ok(
       path.resolve(env[clave]).startsWith(path.resolve(perfil) + path.sep),
@@ -58,8 +68,14 @@ test('el entorno de Chromium apunta dentro del perfil y es escribible', () => {
     fs.writeFileSync(prueba, 'ok');
     fs.rmSync(prueba, { force: true });
   }
+  assert.equal(env.TMPDIR, temporal);
+  assert.ok(largoDelSocket(env.TMPDIR) <= LARGO_MAXIMO_SOCKET, `TMPDIR demasiado largo: ${env.TMPDIR}`);
+  fs.writeFileSync(path.join(env.TMPDIR, '.prueba-entorno'), 'ok');
+  fs.rmSync(path.join(env.TMPDIR, '.prueba-entorno'), { force: true });
   assert.ok(path.resolve(fallos).startsWith(path.resolve(perfil) + path.sep));
   assert.notEqual(path.resolve(env.HOME), '/app');
+  fs.rmSync(temporal, { recursive: true, force: true });
+  fs.rmSync(perfil, { recursive: true, force: true });
 });
 
 test('el arranque hereda un HOME inútil y aun así mide', sinChromium, async () => {

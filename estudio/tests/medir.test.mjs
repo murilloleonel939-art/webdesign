@@ -95,6 +95,23 @@ test('la corrida no deja basura en la carpeta de mediciones', async () => {
   assert.deepEqual(fs.readdirSync(c.mediciones), []);
 });
 
+// El cwd de la corrida aloja el perfil de Chromium: cuanto más corto, mejor. El
+// nombre anterior (`corrida-<ms>-<6>`) hacía crecer la ruta hasta romper el socket
+// de instancia única de Chromium.
+test('el directorio de corrida se llama r-<8 hex> y es único', async () => {
+  const c = cfg();
+  const vistos = [];
+  const ejecutar = async ({ cwd }) => {
+    vistos.push(path.basename(cwd));
+    return { codigo: 0, salida: informe(), errores: '', vencido: false };
+  };
+  await medirUrl({ url: 'https://x.com/', cfg: c }, { ejecutar });
+  await medirUrl({ url: 'https://x.com/', cfg: c }, { ejecutar });
+  assert.equal(vistos.length, 2);
+  for (const nombre of vistos) assert.match(nombre, /^r-[0-9a-f]{8}$/);
+  assert.notEqual(vistos[0], vistos[1]);
+});
+
 test('se miden como mucho seis sitios y en serie, uno detrás de otro', async () => {
   const urls = Array.from({ length: 9 }, (_, i) => `https://s${i}.com/`);
   const orden = [];
