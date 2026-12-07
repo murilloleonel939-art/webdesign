@@ -801,6 +801,23 @@ export function medidasDeLaPagina() {
 
   // --- Estética: paleta realmente usada (colores deduplicados)
 
+  // Un widget flotante de terceros —el botón de WhatsApp, una burbuja de chat—
+  // no pinta el sitio: es un control pegado a una esquina. Se reconoce por su
+  // forma (fijo o pegajoso, pocas decenas de píxeles de lado, anclado a una
+  // esquina), no por su color: un sitio de marca verde también es verde.
+  const WIDGET_LADO_MAX = 160;
+  const WIDGET_MARGEN = 48;
+  const esWidgetDeEsquina = (el, cs) => {
+    if (cs.position !== 'fixed' && cs.position !== 'sticky') return false;
+    const r = el.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return false;
+    if (r.width > WIDGET_LADO_MAX || r.height > WIDGET_LADO_MAX) return false;
+    const cerca = (a, b) => Math.abs(a - b) <= WIDGET_MARGEN;
+    const enLadoX = cerca(r.left, 0) || cerca(r.right, VW);
+    const enLadoY = cerca(r.top, 0) || cerca(r.bottom, VH);
+    return enLadoX && enLadoY;
+  };
+
   const paleta = intentar(
     'paleta',
     () => {
@@ -810,12 +827,25 @@ export function medidasDeLaPagina() {
       };
       const fondos = new Map();
       const textos = new Map();
+      const excluidos = new Map();
+      // El fondo dominante se decide por área pintada, no por número de nodos:
+      // un <div> de 60 px no puede pesar lo mismo que el body de la página.
+      const areaPintada = (el) => {
+        const r = el.getBoundingClientRect();
+        return Math.max(0, r.width) * Math.max(0, r.height);
+      };
       for (const el of todosVisibles) {
         const cs = estilo(el);
         const fondo = parsearColor(cs.backgroundColor);
         if (fondo && fondo.a > 0.05) {
           const k = claveColor(fondo);
-          fondos.set(k, (fondos.get(k) || 0) + 1);
+          if (esWidgetDeEsquina(el, cs)) {
+            const previo = excluidos.get(k) || { usos: 0, motivo: 'flotante-fijo-en-esquina' };
+            excluidos.set(k, { ...previo, usos: previo.usos + 1 });
+          } else {
+            const actual = fondos.get(k) || { usos: 0, area: 0 };
+            fondos.set(k, { usos: actual.usos + 1, area: actual.area + areaPintada(el) });
+          }
         }
         if (padresConTexto.has(el)) {
           const texto = parsearColor(cs.color);
@@ -825,22 +855,49 @@ export function medidasDeLaPagina() {
           }
         }
       }
-      const ordenar = (mapa) =>
+      const ordenarFondos = (mapa) =>
+        Array.from(mapa.entries())
+          .sort((a, b) => b[1].area - a[1].area || b[1].usos - a[1].usos)
+          .map(([color, datos]) => ({
+            color,
+            usos: datos.usos,
+            area: Math.round(datos.area),
+          }));
+      const ordenarTextos = (mapa) =>
         Array.from(mapa.entries())
           .sort((a, b) => b[1] - a[1])
           .map(([color, usos]) => ({ color, usos }));
-      const listaFondos = ordenar(fondos);
-      const listaTextos = ordenar(textos);
+      const listaFondos = ordenarFondos(fondos);
+      const listaTextos = ordenarTextos(textos);
+      const areaDocumento =
+        Math.max(1, Math.round(cuerpo.scrollWidth * cuerpo.scrollHeight)) ||
+        Math.round(VW * VH);
       return {
         fondos_distintos: listaFondos.length,
         textos_distintos: listaTextos.length,
         fondos: listaFondos.slice(0, 12),
         textos: listaTextos.slice(0, 12),
+        area_documento: Math.max(areaDocumento, Math.round(VW * VH)),
+        widgets_excluidos: Array.from(excluidos.entries()).map(([color, datos]) => ({
+          color,
+          motivo: datos.motivo,
+          elementos: datos.usos,
+        })),
         elementos_considerados: todosVisibles.length,
-        criterio: 'color computado con alfa > 0.05, deduplicado por valor rgb exacto',
+        criterio:
+          'color computado con alfa > 0.05, deduplicado por valor rgb exacto, ordenado por área pintada; ' +
+          'fuera los widgets fijos o pegajosos anclados a una esquina',
       };
     },
-    { fondos_distintos: 0, textos_distintos: 0, fondos: [], textos: [], elementos_considerados: 0 }
+    {
+      fondos_distintos: 0,
+      textos_distintos: 0,
+      fondos: [],
+      textos: [],
+      area_documento: 0,
+      widgets_excluidos: [],
+      elementos_considerados: 0,
+    }
   );
 
   // --- Estética: color de acento

@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { auditarContenido } from './auditoria.mjs';
-import { completarContacto } from './contacto.mjs';
+import { completarContacto, extraerTelefono } from './contacto.mjs';
 import { primerJson } from './util.mjs';
 
 export const ESQUEMA_CONTENIDO = `La página se construye con este JSON exacto (los campos que no apliques se omiten):
@@ -146,7 +146,16 @@ export async function pedirContenido(
     },
   ];
 
-  const mensajesCliente = sesion.mensajes.filter((m) => m.rol === 'cliente').map((m) => m.texto);
+  // La conversación REAL del cliente, no una lista vacía ni solo el brief. El
+  // encargo va detrás como respaldo: si el recorte de la sesión se llevó el
+  // mensaje donde dictó el número, queda lo que el propio encargo copió.
+  const mensajesCliente = (Array.isArray(sesion?.mensajes) ? sesion.mensajes : [])
+    .filter((m) => m?.rol === 'cliente')
+    .map((m) => m?.texto)
+    .filter((texto) => typeof texto === 'string' && texto.trim());
+  const fuentesContacto = [...mensajesCliente];
+  if (encargo && typeof encargo === 'object') fuentesContacto.push(JSON.stringify(encargo));
+  const dicho = extraerTelefono(fuentesContacto, { indicativo });
   const intentos = [];
   let ultimo = null;
 
@@ -160,8 +169,22 @@ export async function pedirContenido(
       // El teléfono que el cliente escribió en la conversación no se pierde,
       // aunque el modelo lo haya olvidado, y lo que no dijo queda marcado como
       // inventado para que se imprima sin enlazar a ningún sitio.
+      let reemplazos = [];
       if (typeof datos === 'object' && !Array.isArray(datos)) {
-        datos.contacto = completarContacto(datos.contacto, { mensajes: mensajesCliente, indicativo });
+        const delModelo =
+          datos.contacto && typeof datos.contacto === 'object'
+            ? { telefono: datos.contacto.telefono ?? null, whatsapp: datos.contacto.whatsapp ?? null }
+            : { telefono: null, whatsapp: null };
+        datos.contacto = completarContacto(datos.contacto, { mensajes: fuentesContacto, indicativo });
+        // El número dictado manda; se deja anotado qué se cambió y por qué.
+        if (dicho && String(delModelo.whatsapp ?? '') !== dicho.whatsapp) {
+          reemplazos.push({
+            campo: 'whatsapp',
+            del_modelo: delModelo.whatsapp,
+            del_cliente: dicho.whatsapp,
+            motivo: 'el cliente lo dictó; el modelo proponía otro',
+          });
+        }
       }
       let brief = null;
       let errores = [];
@@ -172,10 +195,22 @@ export async function pedirContenido(
       }
 
       if (brief) {
+        // Si el cliente dictó un número y el brief acaba con otro, esto no se
+        // publica: es un error que tiene que verse, no una página con un
+        // teléfono que no es del negocio.
+        if (dicho) {
+          const enBrief = String(brief.contacto?.whatsapp ?? '');
+          if (enBrief !== dicho.whatsapp) {
+            throw new Error(
+              `El cliente dictó el WhatsApp ${dicho.whatsapp} (${dicho.telefono}) y el brief iba a publicar ` +
+                `${enBrief || 'ninguno'}. No se publica un número que el cliente no dio.`
+            );
+          }
+        }
         const auditoria = auditarContenido(brief, { mensajesCliente });
         if (auditoria.ok) {
-          intentos.push({ intento, ok: true });
-          return { brief, intentos, auditoria };
+          intentos.push({ intento, ok: true, reemplazos });
+          return { brief, intentos, auditoria: { ...auditoria, reemplazos } };
         }
         ultimo = { ok: false, motivos: auditoria.motivos };
       } else {
@@ -183,7 +218,7 @@ export async function pedirContenido(
       }
     }
 
-    intentos.push({ intento, ok: false, motivos: ultimo.motivos });
+    intentos.push({ intento, ok: false, motivos: ultimo.motivos, reemplazos: [] });
 
     if (intento < maxIntentos) {
       const detalle = ultimo.motivos

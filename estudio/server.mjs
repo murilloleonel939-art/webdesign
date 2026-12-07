@@ -26,6 +26,13 @@ import { llamarModelo } from './lib/modelo.mjs';
 import { paginaChat, paginaError } from './lib/pagina.mjs';
 import { cookieDe, crearAlmacen, sidDe } from './lib/sesiones.mjs';
 import { dependencias, ejecutarTrabajo, FASES, trabajoNuevo } from './lib/trabajo.mjs';
+import { ROLES } from './lib/paletas.mjs';
+import {
+  guardarEleccion,
+  informeConEleccion,
+  leerEleccion,
+  paginaDeOpcionesDeObra,
+} from './lib/propuestas.mjs';
 import { marcaDeTiempo } from './lib/util.mjs';
 
 const MAX_CUERPO = 32 * 1024;
@@ -46,8 +53,13 @@ const TIPOS = {
 // Inserta `<base>` para que los enlaces relativos de la página resuelvan contra
 // /obra/<slug>/ aunque se pida sin barra final. Si el documento no trae <head>
 // (una página mínima), se pone delante: nunca se sirve una página sin base.
-export function conBase(html, slugObra) {
-  const base = `<base href="/obra/${encodeURIComponent(slugObra)}/">`;
+//
+// `sub` es la carpeta de la propuesta dentro de la obra (`a/`, `b/`, `c/`): cada
+// propuesta tiene su propio `css/estilos.css` e `img/`, así que su base no puede
+// ser la de la obra.
+export function conBase(html, slugObra, sub = '') {
+  const carpeta = sub && !String(sub).endsWith('/') ? `${sub}/` : sub || '';
+  const base = `<base href="/obra/${encodeURIComponent(slugObra)}/${carpeta}">`;
   if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, (etiqueta) => `${etiqueta}\n${base}`);
   if (/<html[^>]*>/i.test(html)) return html.replace(/<html[^>]*>/i, (etiqueta) => `${etiqueta}\n${base}`);
   return `${base}\n${html}`;
@@ -155,10 +167,36 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
     if (archivos.length === 0) {
       archivos.push('index.html');
     }
+    const raiz = path.resolve(cfg.obras);
+    const base = path.resolve(raiz, slugObra);
+
+    // La puerta de una obra con propuestas es su página de opciones, compuesta
+    // al servirla para que enseñe la elección en cuanto exista. Una obra vieja,
+    // sin propuestas, sigue sirviendo su index.html tal cual.
+    if (archivos.length === 1 && archivos[0] === 'index.html' && base.startsWith(path.resolve(cfg.obras) + path.sep)) {
+      const opciones = paginaDeOpcionesDeObra({ cfg, slugObra });
+      if (opciones) {
+        res.writeHead(200, {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'no-store',
+        });
+        // Con base también: los enlaces a `a/`, `b/`, `c/` y las capturas son
+        // relativos y la obra se pide sin barra final.
+        res.end(req.method === 'HEAD' ? undefined : conBase(opciones, slugObra));
+        return;
+      }
+    }
+
     // Sin subir por encima de la carpeta de obras, ni por `..`, ni por rutas
     // absolutas.
-    const base = path.resolve(cfg.obras, slugObra);
-    const destino = path.resolve(base, ...(archivos.length ? archivos : ['index.html']));
+    let destino = path.resolve(base, ...(archivos.length ? archivos : ['index.html']));
+    // /obra/<slug>/a es una carpeta con su propio index.html: se sirve ese, igual
+    // que haría un servidor estático. Sin esto la propuesta daba 404.
+    try {
+      if (fs.statSync(destino).isDirectory()) destino = path.join(destino, 'index.html');
+    } catch {
+      // Si no existe, el readFileSync de abajo responde 404 con su página.
+    }
     if (!base.startsWith(path.resolve(cfg.obras) + path.sep) || !destino.startsWith(base + path.sep)) {
       responder(res, 403, paginaError({ titulo: 'No se puede servir ese archivo', detalle: 'La ruta pedida sale de la obra.', estado: 403 }));
       return;
@@ -180,9 +218,11 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
     }
     // La página del generador enlaza `css/estilos.css` e `img/x.jpg` en relativo.
     // Servida en /obra/<slug> —sin barra final— el navegador resolvería a
-    // /obra/css/..., que no existe: se fija la base para que cargue de verdad.
+    // /obra/css/..., que no existe: se fija la base para que cargue de verdad. En
+    // una propuesta la base apunta a SU carpeta, no a la de la obra.
     if (path.basename(destino) === 'index.html') {
-      contenido = conBase(String(contenido), slugObra);
+      const carpeta = path.relative(base, path.dirname(destino)).split(path.sep).filter(Boolean).join('/');
+      contenido = conBase(String(contenido), slugObra, carpeta ? `${carpeta}/` : '');
     }
     const tipo = TIPOS[path.extname(destino).toLowerCase()] || 'application/octet-stream';
     res.writeHead(200, {
@@ -191,6 +231,101 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
       'cache-control': 'public, max-age=300',
     });
     res.end(req.method === 'HEAD' ? undefined : contenido);
+  }
+
+  // --- La obra como tres propuestas y la elección del cliente --------------
+
+  // Devuelve el slug si la obra existe dentro de la carpeta de obras; null si no.
+  function obraExistente(slugObra) {
+    if (!slugObra || slugObra.includes('..') || slugObra.includes('/') || slugObra.includes('\\')) return null;
+    const base = path.resolve(cfg.obras, slugObra);
+    if (!base.startsWith(path.resolve(cfg.obras) + path.sep)) return null;
+    try {
+      if (!fs.statSync(base).isDirectory()) return null;
+    } catch {
+      return null;
+    }
+    return slugObra;
+  }
+
+  async function elegirPropuesta(req, res, slugObra) {
+    if (!obraExistente(slugObra)) {
+      responderJson(res, 404, { error: `No existe la obra "${slugObra}".` });
+      return;
+    }
+
+    let propuesta = '';
+    try {
+      const cuerpo = await leerCuerpo(req);
+      // El formulario de la página de opciones manda un único campo; se acepta
+      // JSON por comodidad de las pruebas y de cualquier cliente de línea.
+      if ((req.headers['content-type'] || '').includes('application/json')) {
+        propuesta = String(JSON.parse(cuerpo || '{}').propuesta || '').trim().toLowerCase();
+      } else {
+        propuesta = String(new URLSearchParams(cuerpo).get('propuesta') || '').trim().toLowerCase();
+      }
+    } catch (error) {
+      responder(res, 400, paginaError({ titulo: 'No se pudo leer la elección', detalle: error.message, estado: 400 }));
+      return;
+    }
+
+    if (!ROLES.includes(propuesta)) {
+      responder(
+        res,
+        400,
+        paginaError({
+          titulo: 'Propuesta desconocida',
+          detalle: `Elige una de las tres: ${ROLES.map((r) => r.toUpperCase()).join(', ')}.`,
+          estado: 400,
+        })
+      );
+      return;
+    }
+    if (!fs.existsSync(path.join(cfg.obras, slugObra, propuesta, 'index.html'))) {
+      responder(
+        res,
+        404,
+        paginaError({ titulo: 'Esa propuesta no está publicada', detalle: `La obra "${slugObra}" no tiene la propuesta ${propuesta.toUpperCase()}.`, estado: 404 })
+      );
+      return;
+    }
+
+    const eleccion = guardarEleccion(cfg, slugObra, { propuesta });
+    redirigir(res, `/obra/${encodeURIComponent(slugObra)}/final`);
+  }
+
+  async function servirFinal(req, res, slugObra) {
+    if (!obraExistente(slugObra)) {
+      responder(res, 404, paginaError({ titulo: 'Esa obra no existe', detalle: 'Puede que todavía no se haya generado.', estado: 404 }));
+      return;
+    }
+    const eleccion = leerEleccion(cfg, slugObra);
+    // Sin elección no hay final: se vuelve a las opciones, que es donde se elige.
+    if (!eleccion) {
+      redirigir(res, `/obra/${encodeURIComponent(slugObra)}`);
+      return;
+    }
+    const destino = path.join(cfg.obras, slugObra, eleccion.propuesta, 'index.html');
+    let contenido;
+    try {
+      contenido = fs.readFileSync(destino, 'utf8');
+    } catch {
+      responder(
+        res,
+        404,
+        paginaError({
+          titulo: 'La propuesta elegida no está',
+          detalle: `La obra "${slugObra}" ya no tiene la propuesta ${eleccion.propuesta.toUpperCase()}. Vuelve a las opciones y elige otra.`,
+          estado: 404,
+        })
+      );
+      return;
+    }
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+    });
+    res.end(req.method === 'HEAD' ? undefined : conBase(contenido, slugObra, `${eleccion.propuesta}/`));
   }
 
   async function manejar(req, res) {
@@ -298,10 +433,29 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
       return;
     }
 
-    // El formulario de la página no envía datos a ningún sitio: al enviarlo se
-    // vuelve a la misma página en vez de dar un 404.
+    // La elección del cliente: POST /obra/<slug>/elegir con el campo `propuesta`.
+    // Es un formulario de la página de opciones, no JavaScript.
     if (ruta.startsWith('/obra/') && req.method === 'POST') {
+      const pedazos = ruta.slice('/obra/'.length).split('/').filter(Boolean).map((p) => decodeURIComponent(p));
+      if (pedazos.length === 2 && pedazos[1] === 'elegir') {
+        await elegirPropuesta(req, res, pedazos[0]);
+        return;
+      }
+      // El formulario de la página no envía datos a ningún sitio: al enviarlo se
+      // vuelve a la misma página en vez de dar un 404.
       redirigir(res, ruta.split('/').slice(0, 3).join('/'));
+      return;
+    }
+
+    // GET /obra/<slug>/final — la propuesta que eligió el cliente. Sin elección
+    // no hay final: redirige a la página de opciones, que es donde se elige.
+    if (ruta.startsWith('/obra/') && ruta.endsWith('/final') && (req.method === 'GET' || req.method === 'HEAD')) {
+      const pedazos = ruta.slice('/obra/'.length).split('/').filter(Boolean).map((p) => decodeURIComponent(p));
+      if (pedazos.length !== 2 || pedazos[1] !== 'final') {
+        responder(res, 404, paginaError({ titulo: 'Esa página no existe', detalle: 'La dirección de la propuesta final es /obra/<obra>/final.', estado: 404 }));
+        return;
+      }
+      await servirFinal(req, res, pedazos[0]);
       return;
     }
 
@@ -332,6 +486,17 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
       } catch {
         responderJson(res, 404, { error: `No existe el informe para la obra "${slugObra}".` });
         return;
+      }
+      // El informe en disco es el de la publicación; la elección del cliente
+      // cambia después, así que se injerta aquí para que /informe.json diga
+      // cuál está elegida ahora mismo.
+      try {
+        const informe = JSON.parse(contenidoInforme);
+        if (Array.isArray(informe?.propuestas)) {
+          contenidoInforme = `${JSON.stringify(informeConEleccion(informe, leerEleccion(cfg, slugObra)), null, 2)}\n`;
+        }
+      } catch {
+        // Si el archivo no es JSON válido se sirve tal cual: no se inventa nada.
       }
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       res.end(req.method === 'HEAD' ? undefined : contenidoInforme);

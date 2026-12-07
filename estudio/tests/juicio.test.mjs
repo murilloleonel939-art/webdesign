@@ -333,3 +333,63 @@ test('juzgarObra: sin ejes (error del juez) no hay nota comercial', async () => 
   assert.equal(resultado.obra.nota_comercial, undefined);
   assert.match(resultado.obra.error, /503/);
 });
+
+test('juzgarObra: devuelve las pasadas y la dispersión tal como las da el juez', async () => {
+  const dir = carpeta();
+  capturaEn(dir, 'png');
+  const resultado = await juzgarObra({
+    directorio: dir,
+    juzgar: async () => ({
+      impacto: 5.7,
+      promesa: 7.7,
+      confianza: 4.7,
+      contacto: 7,
+      nota_comercial: 6.1,
+      pasadas_ok: 3,
+      dispersion: { impacto: 1, promesa: 1, confianza: 2, contacto: 2 },
+      dispersion_maxima: 2,
+      inestable: true,
+      ejes_inestables: ['confianza', 'contacto'],
+      veredicto: 'Parece un taller de verdad.',
+      motivos: [],
+      pasadas: [
+        { impacto: 5, promesa: 7, confianza: 4, contacto: 6 },
+        { impacto: 6, promesa: 8, confianza: 4, contacto: 7 },
+        { impacto: 6, promesa: 8, confianza: 6, contacto: 8 },
+      ],
+    }),
+  });
+
+  assert.equal(resultado.obra.pasadas.length, 3);
+  assert.deepEqual(resultado.obra.dispersion, { impacto: 1, promesa: 1, confianza: 2, contacto: 2 });
+  assert.equal(resultado.obra.inestable, true);
+  assert.deepEqual(resultado.obra.ejes_inestables, ['confianza', 'contacto']);
+  // La nota que ya viene calculada sobre las medias no se recalcula aquí.
+  assert.equal(resultado.obra.nota_comercial, 6.1);
+});
+
+test('juzgarObra: una sola pasada se guarda como una sola pasada', async () => {
+  const dir = carpeta();
+  capturaEn(dir, 'png');
+  const resultado = await juzgarObra({
+    directorio: dir,
+    juzgar: async () => ({
+      impacto: 7,
+      promesa: 6,
+      confianza: 5,
+      contacto: 4,
+      pasadas_ok: 1,
+      dispersion: { impacto: 0, promesa: 0, confianza: 0, contacto: 0 },
+      dispersion_maxima: 0,
+      inestable: false,
+      ejes_inestables: [],
+      veredicto: 'Muestra única.',
+      motivos: [],
+      pasadas: [{ impacto: 7, promesa: 6, confianza: 5, contacto: 4 }],
+    }),
+  });
+
+  assert.equal(resultado.obra.pasadas_ok, 1);
+  assert.equal(resultado.obra.pasadas.length, 1);
+  assert.equal(resultado.obra.inestable, false);
+});

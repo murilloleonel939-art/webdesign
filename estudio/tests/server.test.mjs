@@ -323,7 +323,10 @@ test('cuando el encargo está listo el trabajo corre en segundo plano y la obra 
   // se resuelva contra /obra/css/estilos.css.
   assert.match(obra.cuerpo, new RegExp(`<base href="/obra/${estado.obra}/">`));
 
-  const css = await s.pedir(`/obra/${estado.obra}/css/estilos.css`);
+  // Desde que un encargo publica tres propuestas, la hoja de cada una vive en su
+  // propia carpeta: /obra/<slug>/a/css/estilos.css. La raíz de la obra es la
+  // página de opciones.
+  const css = await s.pedir(`/obra/${estado.obra}/a/css/estilos.css`);
   assert.equal(css.estado, 200);
   assert.match(css.cabeceras['content-type'], /text\/css/);
 

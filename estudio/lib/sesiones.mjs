@@ -13,6 +13,30 @@ import { marcaDeTiempo } from './util.mjs';
 export const COOKIE = 'estudio_sid';
 const MAX_MENSAJES = 60;
 
+// El recorte de la sesión no puede tirar lo que dijo el cliente: es la única
+// fuente de los datos que no se inventan (teléfono, correo, dirección) y el
+// mensaje donde dictó el número suele ser el primero de la conversación. Se
+// recortan los mensajes del estudio, que son contexto, no prueba. Del cliente se
+// guardan el principio y el final: el encargo inicial y lo último que dijo.
+const MAX_MENSAJES_CLIENTE = 30;
+
+function recortarDelCliente(lista) {
+  if (lista.length <= MAX_MENSAJES_CLIENTE) return lista;
+  const mitad = MAX_MENSAJES_CLIENTE / 2;
+  return [...lista.slice(0, mitad), ...lista.slice(-mitad)];
+}
+
+export function recortarMensajes(mensajes, maximo = MAX_MENSAJES) {
+  if (!Array.isArray(mensajes) || mensajes.length <= maximo) return mensajes;
+  const conIndice = mensajes.map((mensaje, indice) => ({ mensaje, indice }));
+  const clientes = recortarDelCliente(conIndice.filter(({ mensaje }) => mensaje?.rol === 'cliente'));
+  const otros = conIndice.filter(({ mensaje }) => mensaje?.rol !== 'cliente');
+  const cupo = Math.max(0, maximo - clientes.length);
+  return [...clientes, ...otros.slice(-cupo)]
+    .sort((a, b) => a.indice - b.indice)
+    .map(({ mensaje }) => mensaje);
+}
+
 export function nuevaSesion() {
   return {
     id: crypto.randomUUID(),
@@ -55,9 +79,7 @@ export function crearAlmacen(carpeta, { activo = () => false } = {}) {
     guardar(sesion) {
       const id = sesion.id;
       if (!valida(id)) throw new Error('Identificador de sesión inválido');
-      if (sesion.mensajes.length > MAX_MENSAJES) {
-        sesion.mensajes = sesion.mensajes.slice(-MAX_MENSAJES);
-      }
+      sesion.mensajes = recortarMensajes(sesion.mensajes, MAX_MENSAJES);
       sesion.actualizada_en = marcaDeTiempo();
       // Escritura atómica: un corte a mitad no deja un JSON truncado.
       const temporal = `${ruta(id)}.${process.pid}.tmp`;

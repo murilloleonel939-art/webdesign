@@ -14,6 +14,22 @@ import { esPng, reducirPng } from './png.mjs';
 const MAX_TOKENS = 1500;
 const TIMEOUT_MS = 90_000;
 
+// Una sola pasada del juez no es una medida: la misma captura, juzgada dos veces,
+// salta de 5.3 a 6.8 sin que cambie un píxel. Por eso se juzga varias veces y se
+// publica la media; el coste (una llamada por pasada) está aceptado. Se puede
+// bajar a 1 para pruebas.
+export const PASADAS_JUICIO = 3;
+
+// A partir de aquí la discrepancia entre pasadas es un aviso, no un matiz: dos
+// puntos en un eje de diez cambian si la página es apta o no.
+export const UMBRAL_INESTABLE = 2;
+
+// La nota comercial: la misma media ponderada que usa el estudio, con los mismos
+// pesos. Vive también en `estudio/lib/juicio.mjs` — los dos proyectos no se
+// importan entre sí — y si cambia tiene que cambiar en los dos, o la nota del
+// informe no cuadraría con la que se puede recalcular a mano.
+export const PESOS_NOTA_COMERCIAL = { impacto: 0.3, promesa: 0.2, confianza: 0.3, contacto: 0.2 };
+
 // El modelo rechaza imágenes de más de 8000 px por lado ("At least one of the
 // image dimensions exceed max allowed size: 8000 pixels"). Una captura de página
 // completa pasa de ahí con facilidad, así que se reduce por debajo del límite,
@@ -369,17 +385,21 @@ export function interpretarComparacion(json) {
 
 // --- juzgar una página
 
-export async function juzgar(
-  capturaPng,
-  { env = process.env, fetchImpl = fetch, timeoutMs = TIMEOUT_MS, ladoMaximo = LADO_MAXIMO } = {}
-) {
-  let data;
-  try {
-    data = aBase64(capturaPng, ladoMaximo);
-  } catch (error) {
-    return { error: error.message };
-  }
+const unDecimal = (numero) => Math.round(numero * 10) / 10;
 
+// La nota comercial de un juicio, calculada sobre las medias publicadas: así se
+// puede recomprobar con una calculadora y da lo mismo que en el informe.
+export function notaComercialDeMedias(medias) {
+  if (!medias) return null;
+  const ejes = Object.keys(PESOS_NOTA_COMERCIAL).map((eje) => medias[eje]);
+  if (ejes.some((valor) => typeof valor !== 'number' || Number.isNaN(valor))) return null;
+  const suma = Object.entries(PESOS_NOTA_COMERCIAL).reduce((total, [eje, peso]) => total + medias[eje] * peso, 0);
+  return unDecimal(suma);
+}
+
+// Una pasada completa: la primera petición, el reintento si la respuesta no traía
+// el objeto y la interpretación. Devuelve el juicio de un solo tiro o `{ error }`.
+async function juzgarUnaVez(data, { env, fetchImpl, timeoutMs }) {
   const primero = await pedir({
     env,
     fetchImpl,
@@ -387,13 +407,8 @@ export async function juzgar(
     construir: (nombre) => cuerpoDeJuicio(data, nombre),
   });
 
-  const intentar = (json) => {
-    const juicio = interpretarJuicio(json);
-    return juicio;
-  };
-
   if (!primero.error && primero.json) {
-    const juicio = intentar(primero.json);
+    const juicio = interpretarJuicio(primero.json);
     if (!juicio.error) return juicio;
     // El objeto llegó, pero incompleto: antes de rendirse se mira el texto
     // entero, que puede traer los ejes fuera del JSON.
@@ -412,13 +427,104 @@ export async function juzgar(
   });
 
   if (!segundo.error && segundo.json) {
-    const juicio = intentar(segundo.json);
+    const juicio = interpretarJuicio(segundo.json);
     if (!juicio.error) return juicio;
   }
 
   const texto = segundo.texto || primero.texto;
   if (texto) return desenvolver(interpretarTexto(texto));
   return { error: segundo.error };
+}
+
+// Juntar varias pasadas: media por eje, dispersión por eje y la marca de
+// inestabilidad. La media manda para la nota; la dispersión solo se informa.
+export function promediarJuicios(juicios) {
+  if (!Array.isArray(juicios) || !juicios.length) return { error: 'No hay ninguna pasada del juez que promediar.' };
+
+  const medias = {};
+  const dispersion = {};
+  for (const eje of EJES) {
+    const valores = juicios.map((juicio) => juicio[eje]);
+    medias[eje] = unDecimal(valores.reduce((total, valor) => total + valor, 0) / valores.length);
+    dispersion[eje] = unDecimal(Math.max(...valores) - Math.min(...valores));
+  }
+
+  const ejesInestables = EJES.filter((eje) => dispersion[eje] >= UMBRAL_INESTABLE);
+  const primero = juicios[0];
+
+  return {
+    ...medias,
+    nota_comercial: notaComercialDeMedias(medias),
+    // Cuántas pasadas sostienen esta media: con una sola, lo que se lee es una
+    // muestra, y el resultado lo dice en vez de disimularlo.
+    pasadas_ok: juicios.length,
+    dispersion,
+    dispersion_maxima: Math.max(...EJES.map((eje) => dispersion[eje])),
+    inestable: ejesInestables.length > 0,
+    ejes_inestables: ejesInestables,
+    // El veredicto es prosa de una sola pasada: se conserva el de la primera que
+    // llegó y no se inventa una media de frases.
+    veredicto: primero.veredicto,
+    motivos: primero.motivos,
+    pasadas: juicios.map((juicio) => ({
+      impacto: juicio.impacto,
+      promesa: juicio.promesa,
+      confianza: juicio.confianza,
+      contacto: juicio.contacto,
+    })),
+  };
+}
+
+const normalizarPasadas = (pasadas) => {
+  const numero = Math.floor(Number(pasadas));
+  if (!Number.isFinite(numero) || numero < 1) return PASADAS_JUICIO;
+  return numero;
+};
+
+export async function juzgar(
+  capturaPng,
+  {
+    env = process.env,
+    fetchImpl = fetch,
+    timeoutMs = TIMEOUT_MS,
+    ladoMaximo = LADO_MAXIMO,
+    pasadas = PASADAS_JUICIO,
+  } = {}
+) {
+  let data;
+  try {
+    data = aBase64(capturaPng, ladoMaximo);
+  } catch (error) {
+    return { error: error.message };
+  }
+
+  // La configuración se comprueba antes de la primera petición: sin clave no se
+  // gasta ninguna de las tres pasadas.
+  const { url, clave, nombre } = configModelo(env);
+  if (!url || !clave) return { error: MENSAJE_SIN_CONFIGURACION };
+  if (!nombre) return { error: 'Falta MODEL_NAME: no sé qué modelo llamar.' };
+
+  const total = normalizarPasadas(pasadas);
+  const juicios = [];
+  let ultimoError = null;
+
+  for (let i = 0; i < total; i += 1) {
+    // En serie, no en paralelo: el endpoint limita peticiones y en paralelo se
+    // satura; tres llamadas de golpe devuelven más fallos que las mismas tres
+    // encadenadas.
+    const resultado = await juzgarUnaVez(data, { env, fetchImpl, timeoutMs });
+    if (resultado.error) {
+      ultimoError = resultado;
+      continue;
+    }
+    juicios.push(resultado);
+  }
+
+  // Ninguna pasada llegó: se devuelve el error como antes, con el texto del
+  // modelo cuando lo hubo, para que se distinga un juez tonto de un juez roto.
+  if (!juicios.length) return { error: ultimoError?.error || 'El juez no dio ninguna pasada.' };
+
+  return promediarJuicios(juicios);
 }
 
 // --- comparar dos páginas

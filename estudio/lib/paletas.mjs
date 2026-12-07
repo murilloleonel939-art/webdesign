@@ -1,0 +1,309 @@
+// Las tres paletas de una obra: tres lecturas del mismo kit.
+//
+// El dueño del producto pidió tres prototipos distintos por encargo para que el
+// cliente elija. Cambiar solo la estructura no basta: tres páginas con el mismo
+// papel y el mismo acento se leen como la misma plantilla repetida. Así que las
+// tres propuestas comparten brief, fotos y estructura del negocio, pero cada una
+// usa una paleta derivada del mismo kit:
+//
+//   A — el kit tal cual: el papel del sitio y su superficie oscura, sin tocar.
+//   B — la invertida: la superficie oscura del sitio pasa a dominante y el papel
+//       se vuelve texto. La misma marca leída al revés.
+//   C — la neutra: papel claro y tinta derivada de la tinta del sitio, con el
+//       acento del kit solo en botones y detalles.
+//
+// Sin kit no se inventa identidad: las tres devuelven cero tokens y cada
+// estructura se queda con la paleta que trae escrita en su hoja.
+//
+// La matemática de color no se reescribe aquí: es la del calificador, la misma
+// que decide el contraste de los sitios medidos.
+
+import {
+  acentoDePagina,
+  esColorDeWhatsapp,
+  herramientasDeColor,
+  papelDelKit,
+  separarAcentoDeBanda,
+  superficieOscura,
+  tokensDelKit,
+} from './obra.mjs';
+
+const { color, kitCal, hexDe, aHsl, deHsl } = herramientasDeColor;
+
+export const ROLES = ['a', 'b', 'c'];
+
+// Qué rol de paleta lleva cada letra. Las letras son del encargo (A, B, C); los
+// roles son de color, y no dependen de qué estructura monte cada propuesta.
+export const ROL_DE_PROPUESTA = { a: 'kit', b: 'invertida', c: 'neutra' };
+
+export const NOMBRE_DE_ROL = {
+  kit: 'el kit del sitio tal cual',
+  invertida: 'el kit invertido: superficie oscura dominante y papel como texto',
+  neutra: 'neutra: papel claro, tinta derivada y el acento solo en botones y detalles',
+};
+
+const RATIO_AA = 4.5;
+const RATIO_BANDA = 3;
+
+// Cuánto hay que moverse para que las tres no se confundan entre sí.
+const LUM_SUPERFICIE_INVERTIDA = 0.12;
+const LUM_TINTA_NEUTRA = 0.06;
+const LUM_SUPERFICIE_NEUTRA = 0.025;
+const LUM_PAPEL_NEUTRO = 0.95;
+const SATURACION_NEUTRA = 0.08;
+
+const array = (hex) => {
+  const c = color.parsearColor(hex);
+  return c ? [c.r, c.g, c.b] : null;
+};
+
+const objeto = (rgb) => ({ r: rgb[0], g: rgb[1], b: rgb[2], a: 1 });
+
+const aHex = (o) => hexDe([o.r, o.g, o.b]);
+
+const redondear = (n) => (typeof n === 'number' ? color.redondear(n, 2) : null);
+
+const luminanciaDe = (hex) => {
+  const c = color.parsearColor(hex);
+  return c ? color.luminancia(c) : null;
+};
+
+export function contraste(aHexColor, bHexColor) {
+  const a = color.parsearColor(aHexColor);
+  const b = color.parsearColor(bHexColor);
+  return a && b ? color.ratioContraste(a, b) : null;
+}
+
+// Devuelve el color tal cual si ya llega al contraste pedido y, si no, el mismo
+// tono movido en luminosidad hasta alcanzarlo. `corregido` deja constancia en el
+// informe: no es lo mismo un color del sitio que uno ajustado para leerse.
+export function hastaContraste(hexColor, fondoHex, objetivo = RATIO_AA) {
+  if (!hexColor || !fondoHex) return { color: hexColor, corregido: false, ratio: null };
+  const actual = contraste(hexColor, fondoHex);
+  if (actual !== null && actual >= objetivo) return { color: hexColor, corregido: false, ratio: actual };
+  const fondo = array(fondoHex);
+  const corregido = hexDe(kitCal.corregirContraste(array(hexColor), fondo, { objetivo }));
+  return { color: corregido, corregido: true, ratio: contraste(corregido, fondoHex) };
+}
+
+// Un color secundario apagado: se acerca al fondo y luego se corrige hasta AA,
+// que es lo que hace legible el pie de foto y la fecha.
+function apagado(hexColor, fondoHex) {
+  const c = color.parsearColor(hexColor);
+  const f = color.parsearColor(fondoHex);
+  if (!c || !f) return hexColor;
+  const mezcla = aHex(color.mezclarSobre({ ...c, a: 0.72 }, f));
+  return hastaContraste(mezcla, fondoHex, RATIO_AA).color;
+}
+
+const rgbaDe = (hexColor, alfa) => {
+  const c = color.parsearColor(hexColor);
+  if (!c) return null;
+  return `rgba(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)}, ${alfa})`;
+};
+
+// `--amarillo` (y `--amarillo-c`) no es el acento: es el relleno de la celda de
+// etiqueta y de la franja de pruebas de bloques-duros, que llevan la TINTA
+// encima. Pintarlas con el acento a pelo dejaba texto oscuro sobre azul saturado
+// —4,6:1, AA de milagro y feo—. El relleno es un tinte del acento: 18 % de
+// acento sobre el papel, corregido hasta AA contra la tinta.
+export function rellenoDeDetalle(acentoHex, papelHex, tintaHex) {
+  const acento = color.parsearColor(acentoHex);
+  const papel = color.parsearColor(papelHex);
+  if (!acento || !papel) return acentoHex;
+  const tinte = aHex(color.mezclarSobre({ ...acento, a: 0.18 }, papel));
+  return hastaContraste(tinte, tintaHex, RATIO_AA).color;
+}
+
+const sinKit = (rol) => ({
+  rol,
+  letra: rol === 'a' ? 'A' : rol === 'b' ? 'B' : 'C',
+  tokens: {},
+  notas: ['sin kit de diseño: esta propuesta usa la paleta propia de su estructura; no se inventó identidad'],
+  contraste: null,
+});
+
+// A — el kit tal cual. Los colores salen de `tokensDelKit`, que es exactamente
+// lo que el estudio publicaba antes de existir las propuestas: la propuesta A es
+// la página de siempre.
+function paletaKit(kit) {
+  const { tokens, notas } = tokensDelKit(kit);
+  const ajustes = [];
+  // El papel y la superficie son los del kit tal cual. El relleno de detalle no:
+  // pintado con el acento a pelo deja la tinta de la celda ilegible.
+  if (tokens['--tinta'] && tokens['--papel'] && tokens['--acento']) {
+    const relleno = rellenoDeDetalle(tokens['--acento'], tokens['--papel'], tokens['--tinta']);
+    ajustes.push(`relleno de etiqueta: tinte del acento (${relleno}) para leerse bajo la tinta`);
+    tokens['--amarillo'] = relleno;
+    tokens['--amarillo-c'] = relleno;
+  }
+  if (tokens['--tinta'] && tokens['--papel']) {
+    tokens['--tinta-suave'] = apagado(tokens['--tinta'], tokens['--papel']);
+    tokens['--filete'] = rgbaDe(tokens['--tinta'], 0.18);
+  }
+  return {
+    rol: 'kit',
+    letra: 'A',
+    tokens,
+    notas: [...notas, ...ajustes],
+    contraste: {
+      texto: redondear(contraste(tokens['--tinta'], tokens['--papel'])),
+      texto_sobre_banda: redondear(contraste(tokens['--papel'], tokens['--superficie-oscura'])),
+      acento_sobre_papel: redondear(contraste(tokens['--acento'], tokens['--papel'])),
+    },
+  };
+}
+
+// B — la invertida. La superficie oscura del kit manda y el papel se vuelve
+// tinta. Las bandas dejan de ser oscuras: si el fondo de la página es oscuro, el
+// texto que las estructuras pintan con `var(--papel)` tiene que ir sobre claro.
+function paletaInvertida(kit) {
+  const c = kit.colores;
+  const { acento: acentoMarca } = acentoDePagina(c);
+  const notas = [];
+
+  const base = superficieOscura(c, acentoMarca);
+  let fondo = base.color;
+  if (luminanciaDe(fondo) > LUM_SUPERFICIE_INVERTIDA) {
+    fondo = hexDe(kitCal.oscurecerHasta(array(fondo), LUM_SUPERFICIE_INVERTIDA));
+    notas.push(`superficie del kit ${base.color} oscurecida a ${fondo} para que domine la página`);
+  } else {
+    notas.push(`fondo dominante: ${fondo} (${base.origen})`);
+  }
+
+  // El papel del kit hace de texto. Si el sitio medido ya era oscuro, su papel es
+  // oscuro y no sirve de texto sobre otra superficie oscura: no hay contraste que
+  // rescatar moviendo la luminosidad 40 pasos. Ahí se usa un claro neutro y se
+  // dice, en vez de publicar una página con el texto casi invisible.
+  let papelKit = papelDelKit(c) || (c.texto && !esColorDeWhatsapp(c.texto) ? c.texto : null);
+  let tinta = papelKit ? hastaContraste(papelKit, fondo, RATIO_AA) : { color: '#f6f6f4', corregido: false, ratio: null };
+  if (!papelKit || (tinta.ratio !== null && tinta.ratio < RATIO_AA)) {
+    notas.push(`el papel del kit (${papelKit || 'sin papel'}) no da texto legible sobre ${fondo}: se usa un claro neutro`);
+    papelKit = '#f6f6f4';
+    tinta = hastaContraste(papelKit, fondo, RATIO_AA);
+  }
+  if (tinta.corregido) notas.push(`el papel ${papelKit} se aclaró a ${tinta.color} para leerse sobre ${fondo}`);
+
+  const banda = hastaContraste(papelKit, fondo, RATIO_AA);
+  if (banda.corregido) notas.push(`las bandas usan ${banda.color} para que el texto oscuro se lea encima`);
+
+  const sep = separarAcentoDeBanda(acentoMarca, { color: fondo, origen: 'fondo invertido' });
+  const tintaAcento = hastaContraste(sep.acento, fondo, RATIO_AA);
+  if (tintaAcento.corregido) notas.push(`acento ${sep.acento} aclarado a ${tintaAcento.color} para leerse sobre el fondo`);
+
+  // Relleno de etiqueta: fondo de celda con la tinta encima.
+  const relleno = rellenoDeDetalle(sep.acento, banda.color, tinta.color);
+
+  const tokens = {
+    '--papel': fondo,
+    '--tinta': tinta.color,
+    '--tinta-b': tinta.color,
+    '--tinta-c': tinta.color,
+    '--papel-b': fondo,
+    // `--papel` hace de texto, pero apagado: es lo que lleva el rótulo pequeño de
+    // la franja de pruebas sobre la banda clara.
+    '--papel-suave': apagado(fondo, banda.color),
+    '--acento': tintaAcento.color,
+    '--amarillo': relleno,
+    '--amarillo-c': relleno,
+    '--superficie-oscura': banda.color,
+    '--tinta-suave': apagado(tinta.color, fondo),
+    '--filete': rgbaDe(tinta.color, 0.22),
+  };
+
+  return {
+    rol: 'invertida',
+    letra: 'B',
+    tokens,
+    notas: [...notas, 'acento del kit conservado como tono; solo se movió su luminosidad'],
+    contraste: {
+      texto: redondear(contraste(tokens['--tinta'], tokens['--papel'])),
+      texto_sobre_banda: redondear(contraste(tokens['--papel'], tokens['--superficie-oscura'])),
+      acento_sobre_papel: redondear(contraste(tokens['--acento'], tokens['--papel'])),
+    },
+  };
+}
+
+// C — la neutra. Papel claro sin el tono del sitio, tinta oscura derivada de la
+// tinta medida y superficie oscura derivada de esa misma tinta. El acento no
+// pinta superficies: queda para botones, filetes y detalles.
+function paletaNeutra(kit) {
+  const c = kit.colores;
+  const notas = [];
+
+  const papelBase = papelDelKit(c) || '#ffffff';
+  const hslPapel = aHsl(color.parsearColor(papelBase));
+  const papel = aHex(deHsl({ h: hslPapel.h, s: Math.min(hslPapel.s, SATURACION_NEUTRA), l: LUM_PAPEL_NEUTRO }));
+  notas.push(`papel neutro ${papel} derivado de ${papelBase}`);
+
+  const textoBase = c.texto && !esColorDeWhatsapp(c.texto) ? c.texto : '#1c1c1c';
+  const hslTexto = aHsl(color.parsearColor(textoBase));
+  const tintaBase = aHex(deHsl({ h: hslTexto.h, s: Math.min(hslTexto.s, SATURACION_NEUTRA), l: LUM_TINTA_NEUTRA }));
+  const tinta = hastaContraste(tintaBase, papel, RATIO_AA);
+  if (tinta.corregido) notas.push(`tinta ${tintaBase} corregida a ${tinta.color} para llegar a AA sobre el papel`);
+
+  const superficie = hexDe(kitCal.oscurecerHasta(array(tintaBase), LUM_SUPERFICIE_NEUTRA));
+  notas.push(`superficie oscura ${superficie} derivada de la tinta del sitio`);
+
+  const { acento: acentoMarca, origen } = acentoDePagina(c);
+  const acento = hastaContraste(acentoMarca, papel, RATIO_AA);
+  if (acento.corregido) notas.push(`acento ${acentoMarca} corregido a ${acento.color} para leerse sobre el papel`);
+  const relleno = rellenoDeDetalle(acentoMarca, papel, tinta.color);
+
+  const tokens = {
+    '--papel': papel,
+    '--tinta': tinta.color,
+    '--tinta-b': tinta.color,
+    '--tinta-c': tinta.color,
+    '--papel-b': papel,
+    '--acento': acento.color,
+    '--amarillo': relleno,
+    '--amarillo-c': relleno,
+    '--superficie-oscura': superficie,
+    '--tinta-suave': apagado(tinta.color, papel),
+    '--filete': rgbaDe(tinta.color, 0.16),
+  };
+
+  return {
+    rol: 'neutra',
+    letra: 'C',
+    tokens,
+    notas: [...notas, `acento ${tokens['--acento']} reservado a botones, filetes y detalles (origen ${origen})`],
+    contraste: {
+      texto: redondear(contraste(tokens['--tinta'], tokens['--papel'])),
+      texto_sobre_banda: redondear(contraste(tokens['--papel'], tokens['--superficie-oscura'])),
+      acento_sobre_papel: redondear(contraste(tokens['--acento'], tokens['--papel'])),
+    },
+  };
+}
+
+// Una paleta por propuesta. `kit` es el bloque `colores/tipografia/forma` de la
+// mejor referencia medida, o null si no hubo ninguna.
+export function paletaDe(kit, rol) {
+  if (!kit?.colores) return sinKit(rol);
+  try {
+    if (rol === 'a') return paletaKit(kit);
+    if (rol === 'b') return paletaInvertida(kit);
+    if (rol === 'c') return paletaNeutra(kit);
+  } catch (error) {
+    return {
+      ...sinKit(rol),
+      notas: [`el kit no permitió derivar la paleta (${error.message}): la estructura usa la suya`],
+    };
+  }
+  throw new Error(`Rol de paleta desconocido: ${rol}`);
+}
+
+export function paletasDe(kit) {
+  return Object.fromEntries(ROLES.map((rol) => [rol, paletaDe(kit, rol)]));
+}
+
+// Dos propuestas son la misma página con otro nombre si comparten papel, tinta y
+// superficie. Sirve para el informe y para las pruebas: no basta con que el
+// objeto cambie, los tres colores que se ven tienen que cambiar.
+export function sonDistintas(a, b) {
+  const claves = ['--papel', '--tinta', '--superficie-oscura', '--acento'];
+  return claves.some((clave) => String(a?.tokens?.[clave] || '').toLowerCase() !== String(b?.tokens?.[clave] || '').toLowerCase());
+}
+
+export { RATIO_AA, RATIO_BANDA };

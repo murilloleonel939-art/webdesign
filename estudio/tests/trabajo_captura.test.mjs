@@ -145,7 +145,13 @@ test('la obra publicada se captura, se juzga y se compara en el mismo flujo', as
   await ejecutarTrabajo({ sesion, almacen, cfg, deps });
 
   assert.equal(sesion.estado, 'listo');
-  assert.equal(deps.llamadas.capturar.length, 1, 'la obra se captura una sola vez');
+  // Tres propuestas, tres capturas: la página de opciones necesita la de cada una.
+  assert.equal(deps.llamadas.capturar.length, 3, 'se capturan las tres propuestas');
+  assert.deepEqual(
+    deps.llamadas.capturar.map((c) => c.propuesta),
+    ['a', 'b', 'c'],
+    'cada captura dice de qué propuesta es'
+  );
   const capturada = deps.llamadas.capturar[0];
   assert.equal(capturada.slug, sesion.obra.slug);
   assert.equal(capturada.puerto, 4500);
@@ -185,7 +191,8 @@ test('el juez recibe la referencia mejor puntuada, no la primera', async () => {
   const { almacen, sesion } = sesionLista(cfg);
   await ejecutarTrabajo({ sesion, almacen, cfg, deps });
 
-  assert.equal(deps.llamadas.juzgar.length, 1);
+  // Tres propuestas × una pasada del juez (las pruebas bajan LIMITES): tres juicios.
+  assert.equal(deps.llamadas.juzgar.length, 3);
   assert.equal(
     deps.llamadas.juzgar[0].referencia.url,
     medidas[1],

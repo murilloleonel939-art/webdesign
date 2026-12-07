@@ -142,17 +142,20 @@ const esteticaConAcento = (acentoRgb) => ({
   radios_y_sombras: { valores_radios: ['0px'], radios_distintos: 0, sombras_distintas: 0 },
 });
 
-test('B: el verde de marca de WhatsApp se declara "whatsapp" y no es el acento', () => {
+test('B: el verde de marca de WhatsApp se descarta y queda anotado en el kit', () => {
   const kit = kitDeMedidas({ estetica: esteticaConAcento('37,211,102') });
-  assert.equal(kit.colores.acento_origen, 'whatsapp');
-  assert.equal(kit.colores.acento_detectado, '#25d366');
+  // Ya no se corona como acento ni como nada: se aparta y se deja constancia.
+  assert.ok(
+    kit.descartados.some((d) => d.color === '#25d366' && d.motivo === 'whatsapp'),
+    `el verde no quedó en descartados: ${JSON.stringify(kit.descartados)}`
+  );
   assert.notEqual(kit.colores.acento, '#25d366');
   assert.ok(kit.colores.acento, 'la página necesita un acento propio');
 });
 
 test('B: el otro verde de botón de WhatsApp (#08b91e) también se descarta', () => {
   const kit = kitDeMedidas({ estetica: esteticaConAcento('8,185,30') });
-  assert.equal(kit.colores.acento_origen, 'whatsapp');
+  assert.ok(kit.descartados.some((d) => d.color === '#08b91e' && d.motivo === 'whatsapp'));
   assert.notEqual((kit.colores.acento || '').toLowerCase(), '#08b91e');
 });
 

@@ -187,13 +187,42 @@ export function acentoDePagina(colores) {
   return { acento: hexDe(kitCal.oscurecerHasta(rgbDe(acento), 0.18)), origen };
 }
 
+// El papel tampoco: el color de fondo del kit se descarta si es de la marca del
+// widget. Solo se acepta cuando consta que ese color cubre el documento —un
+// negocio que de verdad es verde—, y eso lo demuestra el área que midió el
+// calificador. Un kit viejo, sin área, no se cree: la estructura conserva su
+// propia paleta en vez de publicarse con el verde de un botón.
+const CUBRE_DOCUMENTO = 0.5;
+
+export function papelDelKit(colores) {
+  exigirColor();
+  const rgb = color.parsearColor(colores?.fondo);
+  if (!rgb) return null;
+  if (!kitCal.esColorDeWhatsapp(rgbDe(rgb))) return colores.fondo;
+  const area = Number(colores.fondo_area_px);
+  const total = Number(colores.area_documento);
+  const cubre = Number.isFinite(area) && Number.isFinite(total) && total > 0 && area / total >= CUBRE_DOCUMENTO;
+  return cubre ? colores.fondo : null;
+}
+
+// ¿Este color es de la marca del widget flotante?
+export function esColorDeWhatsapp(valor) {
+  exigirColor();
+  const rgb = color.parsearColor(valor);
+  return Boolean(rgb) && kitCal.esColorDeWhatsapp(rgbDe(rgb));
+}
+
 // Fondo de las bandas oscuras. Orden: el secundario si ya es oscuro, el acento
 // oscurecido, y por último una tinta derivada del color de texto. Nunca el gris
 // intermedio del kit.
 export function superficieOscura(colores, acentoPaginaHex) {
   exigirColor();
   const secundario = color.parsearColor(colores.fondo_secundario);
-  if (secundario && color.luminancia(secundario) <= LUMINANCIA_OSCURA) {
+  if (
+    secundario &&
+    !kitCal.esColorDeWhatsapp(rgbDe(secundario)) &&
+    color.luminancia(secundario) <= LUMINANCIA_OSCURA
+  ) {
     return { color: colores.fondo_secundario, origen: 'fondo_secundario' };
   }
   const acento = color.parsearColor(acentoPaginaHex);
@@ -274,32 +303,56 @@ export function textoLegible(textoHex, papelHex) {
 // Convierte el kit de la mejor referencia en un bloque de CSS que sobreescribe
 // los tokens de color y tipografía de la estructura. Solo sobreescribe lo que el
 // kit trae; el resto de la hoja queda como la escribió la estructura.
-export function cssDelKit(kit, prefijoTokens = {}) {
-  if (!kit?.colores) return '';
-  const lineas = [];
+// Los tokens de color que salen del kit, sin CSS. Se separan de `cssDelKit` para
+// que las tres propuestas puedan declarar en el informe qué colores usaron sin
+// tener que volver a analizar su propia hoja de estilos.
+export function tokensDelKit(kit) {
+  if (!kit?.colores) return { tokens: {}, notas: [] };
   const c = kit.colores;
   const { acento: acentoResuelto, origen: origenAcento } = acentoDePagina(c);
   const { acento, superficie, ratio: ratioAcento, ajuste } = separarAcentoDeBanda(
     acentoResuelto,
     superficieOscura(c, acentoResuelto)
   );
-  const texto = textoLegible(c.texto, c.fondo);
+  // El papel y la tinta del kit solo entran si no son la marca del widget. Sin
+  // papel honesto no se emite `--papel`: la estructura se queda con el suyo.
+  const papel = papelDelKit(c);
+  const textoBruto = esColorDeWhatsapp(c.texto) ? null : c.texto;
+  const texto = textoBruto && papel ? textoLegible(textoBruto, papel) : textoBruto;
 
   const tokens = {
-    '--papel': c.fondo,
+    '--papel': papel,
     '--tinta': texto,
     '--tinta-b': texto,
     '--tinta-c': texto,
     // `--papel-b` lo usan las estructuras como color de texto sobre una banda
     // oscura (la franja de pruebas), nunca como fondo: si el kit mete ahí el
     // secundario oscuro, el texto desaparece contra la banda. El papel es papel.
-    '--papel-b': c.fondo,
+    '--papel-b': papel,
     '--acento': acento,
     '--amarillo': acento,
     '--amarillo-c': acento,
     '--superficie-oscura': superficie.color,
-    ...prefijoTokens,
   };
+
+  const notas = [
+    ...(papel ? [] : [`papel: ${c.fondo} descartado (marca de WhatsApp sin área que lo respalde)`]),
+    `superficie oscura: ${superficie.color} (${superficie.origen})`,
+    `acento: ${acento || 'sin acento'} (${origenAcento})`,
+  ];
+  if (ratioAcento) {
+    notas.push(
+      `acento/banda: ${color.redondear(ratioAcento, 2)}:1 (objetivo ${RATIO_ACENTO}:1${ajuste ? `, ${ajuste}` : ''})`
+    );
+  }
+  return { tokens, notas };
+}
+
+export function cssDelKit(kit, prefijoTokens = {}) {
+  if (!kit?.colores) return '';
+  const lineas = [];
+  const { tokens: delKit, notas } = tokensDelKit(kit);
+  const tokens = { ...delKit, ...prefijoTokens };
   for (const [token, valor] of Object.entries(tokens)) {
     if (valor) lineas.push(`  ${token}: ${valor};`);
   }
@@ -315,19 +368,55 @@ export function cssDelKit(kit, prefijoTokens = {}) {
   if (kit.forma?.radio_mas_usado) {
     lineas.push(`  --radio: ${kit.forma.radio_mas_usado};`);
   }
-  const notas = [
-    `superficie oscura: ${superficie.color} (${superficie.origen})`,
-    `acento: ${acento || 'sin acento'} (${origenAcento})`,
-  ];
-  if (ratioAcento) {
-    notas.push(
-      `acento/banda: ${color.redondear(ratioAcento, 2)}:1 (objetivo ${RATIO_ACENTO}:1${ajuste ? `, ${ajuste}` : ''})`
-    );
-  }
   return `/* Kit de diseño aplicado desde la mejor referencia medida.\n   Generado por el estudio; auditable en informe.json (kit_diseno).\n   ${notas.join(' · ')} */\n:root {\n${lineas.join('\n')}\n}\n`;
 }
 
-export async function componerObra({ brief, estructura, destino, cfg, kit = null }) {
+// Emite una paleta ya resuelta (la de una propuesta) como bloque de CSS. A
+// diferencia de `cssDelKit`, aquí no se decide nada: los colores vienen dados y
+// lo único que se toma del kit es la tipografía y el radio, para que las tres
+// propuestas de una misma obra sigan pareciendo del mismo negocio.
+export function cssDePaleta(paleta, kit = null, prefijoTokens = {}) {
+  const tokens = { ...(paleta?.tokens || {}), ...prefijoTokens };
+  if (!Object.keys(tokens).length) return '';
+
+  const lineas = [];
+  for (const [token, valor] of Object.entries(tokens)) {
+    if (valor) lineas.push(`  ${token}: ${valor};`);
+  }
+  if (kit?.tipografia?.texto) lineas.push(`  --fuente-texto: ${kit.tipografia.texto};`);
+  if (kit?.tipografia?.titular) {
+    lineas.push(`  --fuente-titular: ${kit.tipografia.titular};`);
+    lineas.push(`  --fuente-display: ${kit.tipografia.titular};`);
+    lineas.push(`  --fuente-display-b: ${kit.tipografia.titular};`);
+    lineas.push(`  --fuente-titular-c: ${kit.tipografia.titular};`);
+  }
+  if (kit?.forma?.radio_mas_usado) lineas.push(`  --radio: ${kit.forma.radio_mas_usado};`);
+
+  const notas = Array.isArray(paleta?.notas) && paleta.notas.length ? `\n   ${paleta.notas.join(' · ')}` : '';
+  return `/* Paleta de la propuesta ${paleta?.letra || ''}: ${paleta?.rol || 'paleta'}.${notas} */\n:root {\n${lineas.join('\n')}\n}\n${ajustesDeRol(paleta)}`;
+}
+
+// Cuando la paleta invierte el papel y la banda, dos rótulos y un panel de las
+// estructuras dejan de leerse: están escritos a mano dando por hecho que la
+// franja de pruebas es oscura y que el formulario va sobre blanco. No se toca el
+// generador: se atan esos tres sitios a los tokens de la propia paleta, y solo en
+// la propuesta que invierte.
+function ajustesDeRol(paleta) {
+  if (paleta?.rol !== 'invertida') return '';
+  return `/* La propuesta invertida deja el papel oscuro y las bandas claras: los rótulos
+   que las estructuras escribían en claro se atan aquí a la paleta. */
+.prueba-b__etiqueta,
+.prueba__etiqueta { color: var(--papel-suave, var(--papel)); }
+.form-c { background: var(--papel); }
+`;
+}
+
+// Las herramientas de color del calificador, para que las paletas de las tres
+// propuestas se calculen aquí y no en un módulo paralelo con otra copia de la
+// misma matemática.
+export const herramientasDeColor = { color, kitCal, hexDe, aHsl, deHsl };
+
+export async function componerObra({ brief, estructura, destino, cfg, kit = null, paleta = null }) {
   const { modulo, css } = await piezasDe(cfg, estructura);
   const { jsonld, fotos, salida, html } = await libs(cfg);
 
@@ -343,8 +432,10 @@ export async function componerObra({ brief, estructura, destino, cfg, kit = null
   }
 
   // PARTE C: los colores y tipografías salen del kit de la mejor referencia,
-  // no del tema fijo de la estructura. Sin kit, la hoja queda como está.
-  const cssFinal = kit ? `${css}\n${cssDelKit(kit)}` : css;
+  // no del tema fijo de la estructura. Sin kit, la hoja queda como está. Una
+  // propuesta puede traer su paleta ya resuelta: entonces manda esa.
+  const bloqueDeColor = paleta ? cssDePaleta(paleta, kit) : kit ? cssDelKit(kit) : '';
+  const cssFinal = bloqueDeColor ? `${css}\n${bloqueDeColor}` : css;
 
   const pagina = documento({
     brief,

@@ -41,10 +41,31 @@ test('no se puede guardar con un id que no es un id', () => {
 test('el historial se recorta para que el archivo no crezca sin fin', () => {
   const almacen = crearAlmacen(carpeta());
   const s = almacen.crear();
-  for (let i = 0; i < 100; i += 1) s.mensajes.push({ rol: 'cliente', texto: `m${i}` });
+  for (let i = 0; i < 100; i += 1) s.mensajes.push({ rol: 'estudio', texto: `m${i}` });
   almacen.guardar(s);
   assert.equal(almacen.leer(s.id).mensajes.length, 60);
   assert.equal(almacen.leer(s.id).mensajes.at(-1).texto, 'm99');
+});
+
+// Lo que dijo el cliente no se tira: de ahí salen el teléfono, el correo y la
+// dirección, y el número suele estar en el primer mensaje de la conversación.
+test('el recorte conserva el primer mensaje del cliente y el último', () => {
+  const almacen = crearAlmacen(carpeta());
+  const s = almacen.crear();
+  for (let i = 0; i < 100; i += 1) {
+    s.mensajes.push({ rol: 'cliente', texto: `c${i}` });
+    s.mensajes.push({ rol: 'estudio', texto: `e${i}` });
+  }
+  almacen.guardar(s);
+  const guardados = almacen.leer(s.id).mensajes;
+  const dichos = guardados.filter((m) => m.rol === 'cliente').map((m) => m.texto);
+  assert.equal(dichos[0], 'c0', 'el encargo inicial se perdió');
+  assert.equal(dichos.at(-1), 'c99');
+  assert.ok(guardados.length <= 60, `la sesión creció a ${guardados.length} mensajes`);
+  assert.ok(
+    guardados.some((m) => m.rol === 'estudio'),
+    'también se conserva el hilo del estudio'
+  );
 });
 
 test('un trabajo que sobrevivió al proceso se marca interrumpido', () => {

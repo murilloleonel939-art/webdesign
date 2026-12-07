@@ -24,6 +24,17 @@ export const LIMITES = {
   // cuota a mitad de la tarde.
   consultas_fotos: 10,
   max_tokens: 8_000,
+  // Una sola pasada del juez no es estable: la misma captura salta de 5.3 a 6.8
+  // entre llamadas. El juicio se hace por tres pasadas y se publica la media.
+  // Se puede bajar a 1 para pruebas.
+  pasadas_juicio: 3,
+  // Un encargo publica tres propuestas y se captura y juzga cada una: tres
+  // capturas y 3 × 3 = 9 llamadas al modelo por obra. Está aceptado a sabiendas
+  // (es el precio de comparar tres prototipos); el número vive aquí para que no
+  // se descubra por sorpresa en la factura y para que las pruebas lo bajen.
+  propuestas: 3,
+  capturas_obra: 3,
+  llamadas_juicio_por_obra: 9,
 };
 
 export class ErrorDeConfig extends Error {

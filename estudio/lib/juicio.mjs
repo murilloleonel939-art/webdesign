@@ -49,8 +49,19 @@ export function notaComercialDe(obra) {
 export const NOMBRES_CAPTURA = ['captura-escritorio.png', 'captura.png', 'captura-hero.png'];
 export const CAPTURA_DE_OBRA = NOMBRES_CAPTURA[0];
 
-export function capturaDeObra(directorio) {
+// Cada propuesta tiene su captura, en `capturas/<a|b|c>.png` dentro de la obra:
+// la página de opciones las enseña y el juez mira la de cada propuesta.
+export const CARPETA_CAPTURAS = 'capturas';
+
+export function capturaDePropuesta(directorio, propuesta) {
+  if (!directorio || !propuesta) return null;
+  const ruta = path.join(directorio, CARPETA_CAPTURAS, `${propuesta}.png`);
+  return existe(ruta) ? ruta : null;
+}
+
+export function capturaDeObra(directorio, propuesta = null) {
   if (!directorio) return null;
+  if (propuesta) return capturaDePropuesta(directorio, propuesta);
   for (const nombre of NOMBRES_CAPTURA) {
     const ruta = path.join(directorio, nombre);
     if (fs.existsSync(ruta)) return ruta;
@@ -75,13 +86,14 @@ const existe = (ruta) => {
 // mismo. El PNG se queda en la carpeta de la obra, dentro de /data: así sobrevive
 // al redespliegue y el informe puede citarlo.
 
-export function urlDeObra(slug, puerto) {
-  return `http://127.0.0.1:${Number(puerto) || 4500}/obra/${encodeURIComponent(slug)}`;
+export function urlDeObra(slug, puerto, propuesta = null) {
+  const base = `http://127.0.0.1:${Number(puerto) || 4500}/obra/${encodeURIComponent(slug)}`;
+  return propuesta ? `${base}/${encodeURIComponent(propuesta)}` : base;
 }
 
-export async function capturarObra({ directorio, slug, puerto, medir, timeoutMs = LIMITES.juicio_ms }) {
-  const url = urlDeObra(slug, puerto);
-  const destino = path.join(directorio, CAPTURA_DE_OBRA);
+export async function capturarObra({ directorio, slug, puerto, medir, propuesta = null, timeoutMs = LIMITES.juicio_ms }) {
+  const url = urlDeObra(slug, puerto, propuesta);
+  const destino = propuesta ? path.join(directorio, CARPETA_CAPTURAS, `${propuesta}.png`) : path.join(directorio, CAPTURA_DE_OBRA);
   const resultado = { ok: false, url, captura: null, nota: null, error: null, duracion_ms: 0 };
 
   if (typeof medir !== 'function') {
@@ -91,6 +103,7 @@ export async function capturarObra({ directorio, slug, puerto, medir, timeoutMs 
 
   const inicio = Date.now();
   try {
+    if (propuesta) fs.mkdirSync(path.dirname(destino), { recursive: true });
     // El tope lo aplica el medidor: mata a su Chromium y devuelve `ok: false`.
     // Aquí no se encadena otro temporizador porque un segundo lanzador no cerraría
     // el navegador del primero.
@@ -188,8 +201,13 @@ async function contraReferencia({ buffer, comparar, referencia, cfg }) {
 // `referencia` es `{ url, captura }` (la captura puede ser null: entonces se
 // busca en la caché si llega `cfg`). Devuelve siempre la misma forma:
 //   { obra: {...}, contra_referencia: {...} | null, referencia_url }
-export async function juzgarObra({ directorio, juzgar, comparar = null, referencia = null, cfg = null }) {
-  const captura = capturaDeObra(directorio);
+//
+// `obra` lleva lo que devuelve el juez, tal cual: las cuatro medias, la nota
+// comercial, las pasadas sueltas (`pasadas`), la dispersión por eje y la marca
+// `inestable`. Aquí no se recalcula nada: si se recalculara, el informe diría una
+// cosa y el juez otra.
+export async function juzgarObra({ directorio, juzgar, comparar = null, referencia = null, cfg = null, propuesta = null }) {
+  const captura = capturaDeObra(directorio, propuesta);
   if (!captura) return null;
 
   const nombre = path.basename(captura);
@@ -227,8 +245,8 @@ export async function juzgarObra({ directorio, juzgar, comparar = null, referenc
 // El juez vive en el calificador, que es otro proyecto del mismo repo. Se importa
 // por ruta en tiempo de ejecución (no en la cabecera) para que el estudio siga
 // arrancando aunque el calificador no esté montado.
-export async function juezDelCalificador(cfg) {
+export async function juezDelCalificador(cfg, opciones = {}) {
   const ruta = path.join(cfg.calificador || '', 'lib', 'juez.mjs');
   const modulo = await import(ruta);
-  return (captura) => modulo.juzgar(captura);
+  return (captura) => modulo.juzgar(captura, opciones);
 }

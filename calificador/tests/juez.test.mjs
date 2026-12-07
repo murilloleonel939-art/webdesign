@@ -31,6 +31,32 @@ function falsoFetch(texto) {
   return impl;
 }
 
+// Cada llamada recibe la siguiente respuesta de la lista (la última se repite).
+// Un `Error` en la lista se lanza, que es como se ve una caída de red. De paso
+// cuenta cuántas peticiones hubo a la vez: las pasadas tienen que ir en serie.
+function falsoFetchSecuencia(respuestas) {
+  const llamadas = [];
+  let enVuelo = 0;
+  let maximoEnVuelo = 0;
+
+  const impl = async (url, opciones) => {
+    enVuelo += 1;
+    maximoEnVuelo = Math.max(maximoEnVuelo, enVuelo);
+    llamadas.push({ url, opciones, cuerpo: JSON.parse(opciones.body) });
+    try {
+      const respuesta = respuestas[Math.min(llamadas.length - 1, respuestas.length - 1)];
+      if (respuesta instanceof Error) throw respuesta;
+      return respuestaTexto(respuesta);
+    } finally {
+      enVuelo -= 1;
+    }
+  };
+
+  impl.llamadas = llamadas;
+  impl.maximoEnVuelo = () => maximoEnVuelo;
+  return impl;
+}
+
 const jsonJuez = (extra = {}) =>
   JSON.stringify({
     impacto: 7,
@@ -46,6 +72,14 @@ const jsonJuez = (extra = {}) =>
     ],
     ...extra,
   });
+
+// Las tres pasadas medidas a mano contra la captura de taller-el-progreso-4: la
+// misma imagen, tres notas distintas. Son la razón de promediar.
+const PASADAS_3 = [
+  jsonJuez({ impacto: 5, promesa: 7, confianza: 4, contacto: 6 }),
+  jsonJuez({ impacto: 6, promesa: 8, confianza: 4, contacto: 7 }),
+  jsonJuez({ impacto: 6, promesa: 8, confianza: 6, contacto: 8 }),
+];
 
 const jsonComparacion = (extra = {}) =>
   JSON.stringify({
@@ -67,7 +101,8 @@ test('juzgar: llama al endpoint del modelo con la forma probada', async () => {
   const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
 
   assert.equal(resultado.error, undefined);
-  assert.equal(fetchImpl.llamadas.length, 1);
+  // Tres pasadas por defecto: una sola nota no es una medida.
+  assert.equal(fetchImpl.llamadas.length, 3);
   const { url, opciones, cuerpo } = fetchImpl.llamadas[0];
   assert.equal(url, 'https://api.ejemplo.test/v1/messages');
   assert.equal(opciones.method, 'POST');
@@ -193,6 +228,111 @@ test('juzgar: una captura que cabe se manda tal cual', async () => {
   assert.ok(LADO_MAXIMO < 8000);
 });
 
+// --- promediar las pasadas -------------------------------------------------
+
+test('juzgar: 3 pasadas con 5/7/4/6, 6/8/4/7 y 6/8/6/8 dan medias 5.7, 7.7, 4.7 y 7.0', async () => {
+  const fetchImpl = falsoFetchSecuencia(PASADAS_3);
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+
+  assert.equal(resultado.error, undefined);
+  assert.equal(fetchImpl.llamadas.length, 3);
+  assert.equal(resultado.impacto, 5.7);
+  assert.equal(resultado.promesa, 7.7);
+  assert.equal(resultado.confianza, 4.7);
+  assert.equal(resultado.contacto, 7.0);
+  assert.equal(resultado.pasadas_ok, 3);
+});
+
+test('juzgar: la lista de pasadas conserva los cuatro ejes de cada llamada', async () => {
+  const fetchImpl = falsoFetchSecuencia(PASADAS_3);
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+
+  assert.equal(resultado.pasadas.length, 3);
+  assert.deepEqual(resultado.pasadas, [
+    { impacto: 5, promesa: 7, confianza: 4, contacto: 6 },
+    { impacto: 6, promesa: 8, confianza: 4, contacto: 7 },
+    { impacto: 6, promesa: 8, confianza: 6, contacto: 8 },
+  ]);
+});
+
+test('juzgar: la nota comercial sale de las medias y no de la primera pasada', async () => {
+  const fetchImpl = falsoFetchSecuencia(PASADAS_3);
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+
+  // Medias: 5.7*0.3 + 7.7*0.2 + 4.7*0.3 + 7.0*0.2 = 1.71+1.54+1.41+1.40 = 6.06 → 6.1
+  assert.equal(resultado.nota_comercial, 6.1);
+  // La primera pasada sola (5/7/4/6) daría 5.3: es lo que ya no se publica.
+  assert.notEqual(resultado.nota_comercial, 5.3);
+});
+
+test('juzgar: una pasada que falla no tumba el juicio y quedan dos', async () => {
+  const fetchImpl = falsoFetchSecuencia([PASADAS_3[0], new Error('ECONNRESET'), PASADAS_3[2]]);
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+
+  assert.equal(resultado.error, undefined);
+  assert.equal(resultado.pasadas_ok, 2);
+  assert.equal(resultado.pasadas.length, 2);
+  // Media de las dos que llegaron: impacto (5+6)/2 = 5.5, promesa (7+8)/2 = 7.5
+  assert.equal(resultado.impacto, 5.5);
+  assert.equal(resultado.promesa, 7.5);
+});
+
+test('juzgar: si todas las pasadas fallan, el error lleva el texto del modelo', async () => {
+  const textoDelModelo = 'No puedo puntuar esto: la imagen me parece un cartel de taller.';
+  const fetchImpl = falsoFetchSecuencia([textoDelModelo]);
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+
+  assert.equal(typeof resultado.error, 'string');
+  assert.match(resultado.error, /Contestó/);
+  assert.match(resultado.error, /cartel de taller/);
+  assert.equal(resultado.pasadas, undefined);
+});
+
+test('juzgar: dispersión de 2 o más marca el resultado como inestable y nombra el eje', async () => {
+  const fetchImpl = falsoFetchSecuencia(PASADAS_3);
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+
+  // confianza: 4, 4, 6 → 2 de dispersión. contacto: 6, 7, 8 → 2.
+  assert.equal(resultado.dispersion.confianza, 2);
+  assert.equal(resultado.dispersion.contacto, 2);
+  assert.equal(resultado.dispersion.impacto, 1);
+  assert.equal(resultado.dispersion_maxima, 2);
+  assert.equal(resultado.inestable, true);
+  assert.deepEqual(resultado.ejes_inestables, ['confianza', 'contacto']);
+});
+
+test('juzgar: pasadas 1 hace una sola llamada y lo declara', async () => {
+  const fetchImpl = falsoFetchSecuencia([PASADAS_3[0]]);
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl, pasadas: 1 });
+
+  assert.equal(fetchImpl.llamadas.length, 1);
+  assert.equal(resultado.pasadas_ok, 1);
+  assert.equal(resultado.pasadas.length, 1);
+  assert.equal(resultado.impacto, 5);
+  assert.deepEqual(resultado.dispersion, { impacto: 0, promesa: 0, confianza: 0, contacto: 0 });
+  assert.equal(resultado.inestable, false);
+  assert.deepEqual(resultado.ejes_inestables, []);
+});
+
+test('juzgar: por defecto hace tres pasadas y las hace en serie, no en paralelo', async () => {
+  const fetchImpl = falsoFetchSecuencia([PASADAS_3[0]]);
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+
+  assert.equal(fetchImpl.llamadas.length, 3);
+  assert.equal(fetchImpl.maximoEnVuelo(), 1, 'las pasadas se encadenan: el endpoint limita peticiones');
+  assert.equal(resultado.pasadas_ok, 3);
+  // Tres veces la misma nota: no hay dispersión que avisar.
+  assert.equal(resultado.inestable, false);
+});
+
+test('juzgar: sin credenciales no se gasta ninguna de las tres pasadas', async () => {
+  const fetchImpl = falsoFetchSecuencia([PASADAS_3[0]]);
+  const resultado = await juzgar(PNG_A, { env: { MODEL_NAME: 'x' }, fetchImpl });
+
+  assert.equal(fetchImpl.llamadas.length, 0);
+  assert.match(resultado.error, /MODEL_BASE_URL|MODEL_API_KEY/);
+});
+
 // --- comparar -------------------------------------------------------------
 
 test('comparar: manda las dos capturas, A primero y B después', async () => {
@@ -281,7 +421,8 @@ test('extraerJson: recorta al primer { y al último }', () => {
 test('D: JSON envuelto en prosa da nota sin reintentar', async () => {
   const envuelto = `Miré la captura. Esto es lo que veo:\n${jsonJuez()}\n¿Te sirve así?`;
   const fetchImpl = falsoFetch(envuelto);
-  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+  // Una pasada: aquí se mide el reintento de UNA pasada, no cuántas pasadas hay.
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl, pasadas: 1 });
   assert.equal(resultado.error, undefined);
   assert.equal(resultado.impacto, 7);
   assert.equal(fetchImpl.llamadas.length, 1, 'no hacía falta gastar un segundo intento');
@@ -298,7 +439,7 @@ test('D: si el primer intento no trae JSON, reintenta una vez con la orden expl�
   };
   fetchImpl.llamadas = [];
 
-  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl, pasadas: 1 });
   assert.equal(fetchImpl.llamadas.length, 2);
   assert.equal(resultado.error, undefined);
   assert.equal(resultado.impacto, 7);
@@ -318,7 +459,7 @@ test('D: un reintento que tampoco trae JSON se rescata con el parser tolerante',
     'Le pongo un 7 en impacto, 6 en promesa, 5 en confianza y 4 en contacto. ' +
     'El veredicto es que parece un negocio real, pero no empuja a escribir.';
   const fetchImpl = falsoFetch(prosaConEjes);
-  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl, pasadas: 1 });
   assert.equal(resultado.error, undefined);
   assert.deepEqual(
     { impacto: resultado.impacto, promesa: resultado.promesa, confianza: resultado.confianza, contacto: resultado.contacto },

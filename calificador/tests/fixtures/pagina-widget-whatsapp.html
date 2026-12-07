@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Taller de barrio con botón flotante de WhatsApp</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        color: #1a1a1a;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        min-height: 100vh;
+      }
+      header,
+      section,
+      footer {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 24px;
+      }
+      h1 {
+        font-size: 48px;
+        margin: 24px 0 12px;
+      }
+      p {
+        font-size: 18px;
+        line-height: 1.6;
+        max-width: 65ch;
+      }
+      /* El widget: fijo, anclado a la esquina, 60x60. No es la identidad del
+         sitio aunque su verde sea el más vivo de la página. */
+      .wa-flotante {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #25d366;
+      }
+    </style>
+  </head>
+  <body>
+    <header><h1>Taller El Progreso</h1></header>
+    <section>
+      <h2>Mecánica general y diagnóstico por escáner</h2>
+      <p>Catorce años en el mismo punto de Laureles atendiendo carros y motos.</p>
+      <p>Abrimos de lunes a sábado y contestamos el mismo día.</p>
+    </section>
+    <footer><p>Carrera 78 # 34-12, Laureles, Medellín</p></footer>
+    <a class="wa-flotante" href="https://wa.me/573002145566" aria-label="Escríbenos por WhatsApp"></a>
+  </body>
+</html>

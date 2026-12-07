@@ -651,6 +651,132 @@ test('fraseDePuntuacion: las dos notas y el veredicto en la misma frase', () => 
   assert.match(sinJuicio, /sin captura/);
 });
 
+// ─── Unidad: la nota comercial dice de dónde sale ───────────────────────────
+
+const conPasadas = (extra = {}) =>
+  aptitud({
+    notaTecnica: 8.4,
+    notaComercial: 6.1,
+    pasadasOk: 3,
+    dispersion: { impacto: 1, promesa: 1, confianza: 2, contacto: 2 },
+    inestable: true,
+    ejesInestables: ['confianza', 'contacto'],
+    ...extra,
+  });
+
+test('fraseDePuntuacion: dice en cuántas pasadas se midió y la dispersión máxima', () => {
+  const frase = fraseDePuntuacion(conPasadas());
+  assert.match(frase, /nota comercial 6\.1\/10 en 3 pasadas/);
+  assert.match(frase, /dispersión máxima 2 en confianza, contacto/);
+});
+
+test('fraseDePuntuacion: con una sola pasada avisa de que es una muestra', () => {
+  const frase = fraseDePuntuacion(
+    aptitud({
+      notaTecnica: 8,
+      notaComercial: 7.2,
+      pasadasOk: 1,
+      dispersion: { impacto: 0, promesa: 0, confianza: 0, contacto: 0 },
+    })
+  );
+  assert.match(frase, /en 1 pasada \(muestra única\)/);
+  assert.doesNotMatch(frase, /dispersión/);
+});
+
+test('fraseDePuntuacion: una nota a menos de 0.3 del umbral se declara en el borde', () => {
+  const justoArriba = fraseDePuntuacion(aptitud({ notaTecnica: 8, notaComercial: 6.6, pasadasOk: 3 }));
+  assert.match(justoArriba, /es apta/);
+  assert.match(justoArriba, /en el borde/);
+
+  const justoAbajo = fraseDePuntuacion(aptitud({ notaTecnica: 8, notaComercial: 6.2, pasadasOk: 3 }));
+  assert.match(justoAbajo, /no es apta/);
+  assert.match(justoAbajo, /en el borde/);
+
+  // Fuera del margen no se matiza: el veredicto es tajante.
+  const lejos = fraseDePuntuacion(aptitud({ notaTecnica: 8, notaComercial: 7.0, pasadasOk: 3 }));
+  assert.doesNotMatch(lejos, /en el borde/);
+
+  // El borde viaja también en el dato, no solo en la frase.
+  assert.equal(aptitud({ notaComercial: 6.6 }).en_el_borde, true);
+  assert.equal(aptitud({ notaComercial: 7.0 }).en_el_borde, false);
+});
+
+test('fraseDePuntuacion: dispersión de 2 o más avisa de que el veredicto es inestable', () => {
+  const frase = fraseDePuntuacion(conPasadas());
+  assert.match(frase, /veredicto es inestable/);
+  assert.match(frase, /repetir el juicio/);
+
+  const estable = fraseDePuntuacion(
+    conPasadas({ inestable: false, ejesInestables: [], dispersion: { impacto: 0, promesa: 0, confianza: 0, contacto: 0 } })
+  );
+  assert.doesNotMatch(estable, /inestable/);
+  assert.match(estable, /sin dispersión/);
+});
+
+test('aptitud: la dispersión y la marca de inestabilidad viajan con la nota', () => {
+  const dato = conPasadas();
+  assert.equal(dato.pasadas_ok, 3);
+  assert.equal(dato.dispersion_maxima, 2);
+  assert.deepEqual(dato.dispersion, { impacto: 1, promesa: 1, confianza: 2, contacto: 2 });
+  assert.equal(dato.inestable, true);
+  assert.deepEqual(dato.ejes_inestables, ['confianza', 'contacto']);
+  // Sin juez no hay pasadas que contar.
+  assert.equal(aptitud({ motivo: 'sin captura' }).pasadas_ok, null);
+});
+
+// ─── Integración: el informe guarda las pasadas ─────────────────────────────
+
+test('el informe guarda las tres pasadas del juicio, la dispersión y la inestabilidad', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  // Lo que devuelve el juez promediado: las tres pasadas de la captura real de
+  // taller-el-progreso-4 y sus medias (5.7 / 7.7 / 4.7 / 7.0).
+  const obra = {
+    captura: 'captura-escritorio.png',
+    impacto: 5.7,
+    promesa: 7.7,
+    confianza: 4.7,
+    contacto: 7,
+    veredicto: 'Parece un taller de verdad, pero no empuja a escribir.',
+    motivos: [],
+    pasadas_ok: 3,
+    dispersion: { impacto: 1, promesa: 1, confianza: 2, contacto: 2 },
+    dispersion_maxima: 2,
+    inestable: true,
+    ejes_inestables: ['confianza', 'contacto'],
+    pasadas: [
+      { impacto: 5, promesa: 7, confianza: 4, contacto: 6 },
+      { impacto: 6, promesa: 8, confianza: 4, contacto: 7 },
+      { impacto: 6, promesa: 8, confianza: 6, contacto: 8 },
+    ],
+  };
+
+  const deps = depsFalsas({
+    capturarObra: async () => ({ ok: true, intentada: true, nota: 8.4, captura: 'captura-escritorio.png' }),
+    juzgarObra: async () => ({ obra, contra_referencia: null, referencia_url: null }),
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+
+  assert.equal(informe.juicio.obra.pasadas.length, 3);
+  assert.deepEqual(informe.juicio.obra.pasadas[1], { impacto: 6, promesa: 8, confianza: 4, contacto: 7 });
+  assert.equal(informe.juicio.obra.dispersion.confianza, 2);
+  assert.equal(informe.juicio.obra.inestable, true);
+  assert.deepEqual(informe.juicio.obra.ejes_inestables, ['confianza', 'contacto']);
+  // La nota comercial sale de las medias: 6.06 → 6.1, por debajo del umbral 6.5.
+  assert.equal(informe.puntuacion.nota_comercial, 6.1);
+  assert.equal(informe.apto, false);
+  assert.match(informe.resumen, /en 3 pasadas/);
+  assert.match(informe.resumen, /inestable/);
+});
+
 // ─── Integración: el informe dice de dónde salió cada foto ──────────────────
 
 test('el informe guarda qué consulta ganó cada foto y cuáles fallaron antes', async () => {

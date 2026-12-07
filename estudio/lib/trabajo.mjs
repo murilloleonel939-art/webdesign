@@ -19,6 +19,8 @@ import { cargarSkill, nombreEsProvisional } from './conversacion.mjs';
 import { pedirContenido } from './contenido.mjs';
 import { FORMULA_NOTA_COMERCIAL, capturaDeReferencia, capturarObra, juzgarObra, notaComercialDe } from './juicio.mjs';
 import { llamarModelo } from './modelo.mjs';
+import { paletasDe } from './paletas.mjs';
+import { paginaOpciones, propuestasDe, resumenPropuestas, rutaDePropuesta } from './propuestas.mjs';
 import { marcaDeTiempo, texto } from './util.mjs';
 
 export const FASES = {
@@ -161,7 +163,9 @@ export function dependencias(cfg) {
       return juzgarObra({
         ...args,
         cfg,
-        juzgar: (captura) => modulo.juzgar(captura),
+        // Tres pasadas por obra, en serie. El número vive en LIMITES para poder
+        // bajarlo a 1 en pruebas sin tocar el juez.
+        juzgar: (captura) => modulo.juzgar(captura, { pasadas: LIMITES.pasadas_juicio }),
         comparar: (a, b) => modulo.comparar(a, b),
         referencia: referencia ? { url: referencia.url, captura: capturaDeReferencia(cfg, referencia) } : null,
       });
@@ -185,13 +189,33 @@ export function diagnosticoDeCaptura(captura) {
 // Es un umbral, no una nota: 6.5 en la escala de 0 a 10 del juez.
 export const UMBRAL_APTO = 6.5;
 
+// Dentro de esta distancia del umbral la nota está en el borde: la decisión
+// depende de una décima y el juez, entre pasadas, se mueve más que eso. No se
+// cambia el veredicto — se dice que está en el borde.
+export const MARGEN_BORDE = 0.3;
+
 // Las dos notas juntas y con nombre, para que el informe no pueda decir 9.2 y
 // esconder un 4 de confianza. `apto` es tri-estado a propósito: `null` significa
 // "no hubo juicio", que no es lo mismo que "no apta".
-export function aptitud({ notaTecnica = null, notaComercial = null, motivo = null } = {}) {
+//
+// La media de las pasadas es lo que decide `apto`; la dispersión y la marca de
+// inestabilidad viajan al lado para que el informe pueda decir que el veredicto
+// es de fiar o que hay que repetirlo.
+export function aptitud({
+  notaTecnica = null,
+  notaComercial = null,
+  motivo = null,
+  pasadasOk = null,
+  dispersion = null,
+  inestable = false,
+  ejesInestables = [],
+} = {}) {
   const tecnica = typeof notaTecnica === 'number' && !Number.isNaN(notaTecnica) ? notaTecnica : null;
   const comercial = typeof notaComercial === 'number' && !Number.isNaN(notaComercial) ? notaComercial : null;
   const apto = comercial === null ? null : comercial >= UMBRAL_APTO;
+  const pasadas = typeof pasadasOk === 'number' && pasadasOk > 0 ? Math.floor(pasadasOk) : null;
+  const porEje = dispersion && typeof dispersion === 'object' ? { ...dispersion } : null;
+  const dispersiones = porEje ? Object.values(porEje).filter((valor) => typeof valor === 'number') : [];
 
   return {
     nota_tecnica: tecnica,
@@ -199,29 +223,154 @@ export function aptitud({ notaTecnica = null, notaComercial = null, motivo = nul
     apto,
     umbral: UMBRAL_APTO,
     formula: FORMULA_NOTA_COMERCIAL,
+    // De dónde sale la nota: cuántas pasadas la sostienen y cuánto se movieron.
+    pasadas_ok: pasadas,
+    dispersion: porEje,
+    dispersion_maxima: dispersiones.length ? Math.max(...dispersiones) : null,
+    en_el_borde: comercial === null ? null : Math.abs(comercial - UMBRAL_APTO) < MARGEN_BORDE,
+    inestable: inestable === true,
+    ejes_inestables: Array.isArray(ejesInestables) ? ejesInestables.filter(Boolean) : [],
     motivo: apto === null ? motivo || 'Sin juicio visual: no hay nota comercial que sostener.' : null,
   };
 }
 
 const decimal = (numero) => (typeof numero === 'number' ? numero.toFixed(1) : 'sin dato');
 
+// La dispersión se cuenta en puntos enteros casi siempre: "2 en confianza" se lee
+// mejor que "2.0 en confianza", y una décima se sigue viendo cuando toca.
+const punto = (numero) => (Number.isInteger(numero) ? String(numero) : numero.toFixed(1));
+
+// De dónde sale la nota comercial y cuánto bailó: "en 3 pasadas (dispersión
+// máxima 2 en confianza)". Con una sola pasada se dice que es una muestra.
+function procedencia({ pasadas_ok: pasadas, dispersion_maxima: maxima, ejes_inestables: ejes }) {
+  if (!pasadas) return '';
+  if (pasadas === 1) return ' en 1 pasada (muestra única)';
+  if (typeof maxima !== 'number' || maxima === 0) return ` en ${pasadas} pasadas (sin dispersión)`;
+  const culpables = Array.isArray(ejes) && ejes.length ? ` en ${ejes.join(', ')}` : '';
+  return ` en ${pasadas} pasadas (dispersión máxima ${punto(maxima)}${culpables})`;
+}
+
 // La frase que se lee en el informe y en el mensaje al cliente. La nota técnica
 // y la comercial van juntas: una sola de las dos cuenta media verdad.
-export function fraseDePuntuacion({ nota_tecnica, nota_comercial, apto, umbral, motivo }) {
+export function fraseDePuntuacion({
+  nota_tecnica,
+  nota_comercial,
+  apto,
+  umbral,
+  motivo,
+  pasadas_ok,
+  dispersion_maxima,
+  en_el_borde,
+  inestable,
+  ejes_inestables,
+}) {
   const tecnica = `Nota técnica ${decimal(nota_tecnica)}/10`;
   if (apto === null) {
     return `${tecnica}; sin nota comercial (${motivo}), así que no se declara apta ni no apta.`;
   }
-  const comercial = `nota comercial ${decimal(nota_comercial)}/10`;
-  return apto
-    ? `${tecnica}; ${comercial}: es apta para entregar (umbral ${umbral}).`
-    : `${tecnica}; ${comercial}: no es apta para entregar (umbral ${umbral}), aunque la página se entrega igual.`;
+
+  const comercial = `nota comercial ${decimal(nota_comercial)}/10${procedencia({
+    pasadas_ok,
+    dispersion_maxima,
+    ejes_inestables,
+  })}`;
+
+  // A menos de tres décimas del umbral no hay veredicto tajante: la media de las
+  // pasadas decide, pero la próxima pasada puede caer al otro lado.
+  const parte = en_el_borde
+    ? apto
+      ? `es apta para entregar (umbral ${umbral}), pero está en el borde: la nota queda a menos de ${MARGEN_BORDE} del umbral.`
+      : `no es apta para entregar (umbral ${umbral}): está en el borde, la nota queda a menos de ${MARGEN_BORDE} del umbral. La página se entrega igual.`
+    : apto
+      ? `es apta para entregar (umbral ${umbral}).`
+      : `no es apta para entregar (umbral ${umbral}), aunque la página se entrega igual.`;
+
+  const aviso = inestable
+    ? ` El veredicto es inestable: las pasadas del juez no coinciden${
+        Array.isArray(ejes_inestables) && ejes_inestables.length ? ` en ${ejes_inestables.join(', ')}` : ''
+      }, así que hay que repetir el juicio antes de fiarse de la nota.`
+    : '';
+
+  return `${tecnica}; ${comercial}: ${parte}${aviso}`;
 }
 
 const avanzar = (sesion, guardar, fase, detalle, extra = {}) => {
   sesion.trabajo = { ...sesion.trabajo, ...extra, fase, detalle, actualizado_en: marcaDeTiempo() };
   guardar(sesion);
 };
+
+// Los cuatro ejes del juez, sin rellenar huecos: si uno falta, vale null y el
+// informe puede decir que no hay con qué comparar ese eje.
+export const EJES_DE_JUEZ = ['impacto', 'promesa', 'confianza', 'contacto'];
+
+export function ejesDe(obra) {
+  const salida = {};
+  for (const eje of EJES_DE_JUEZ) {
+    const valor = obra?.[eje];
+    salida[eje] = typeof valor === 'number' && !Number.isNaN(valor) ? valor : null;
+  }
+  return salida;
+}
+
+// Captura y juicio de UNA propuesta. Se repite tres veces por obra —una por
+// propuesta— y por eso vive aquí y no dentro del bucle: el error de una no puede
+// arrastrar a las otras ni tumbar la publicación.
+export async function juicioDePropuesta({ deps, directorio, slug, puerto, propuesta = null, referencia = null }) {
+  let resultadoCaptura = {
+    ok: false,
+    intentada: false,
+    url: null,
+    nota: null,
+    error: `No se intentó capturar la propuesta ${propuesta || 'de la obra'}.`,
+  };
+  if (typeof deps.capturarObra === 'function') {
+    resultadoCaptura = { ...resultadoCaptura, intentada: true };
+    try {
+      const medida = await deps.capturarObra({ directorio, slug, puerto, propuesta });
+      resultadoCaptura = { ...resultadoCaptura, ...(medida || {}), intentada: true };
+    } catch (error) {
+      resultadoCaptura.error = error && error.message ? error.message : String(error);
+    }
+  }
+
+  let juicio = null;
+  if (typeof deps.juzgarObra === 'function') {
+    try {
+      juicio = await deps.juzgarObra({ directorio, referencia, propuesta });
+    } catch (error) {
+      juicio = {
+        obra: { error: error && error.message ? error.message : String(error) },
+        contra_referencia: null,
+        referencia_url: referencia?.url ?? null,
+      };
+    }
+  }
+
+  // `juzgarObra` devuelve null cuando no llegó a haber captura. Ese null mudo
+  // era el defecto: el informe tiene que decir que no hubo juicio y por qué.
+  const juicioInforme = {
+    ...(juicio || { obra: null, contra_referencia: null, referencia_url: referencia?.url ?? null }),
+    // Siempre: qué pasó con la captura, aunque el juicio haya salido bien.
+    captura: diagnosticoDeCaptura(resultadoCaptura),
+  };
+
+  // Dos notas, dos preguntas: la técnica dice si la página está bien hecha
+  // (rúbrica del calificador) y la comercial si además convence a quien compra
+  // (media ponderada del juez). `apto` no bloquea nada: la página se entrega
+  // igual, pero el informe dice la verdad sobre lo que es.
+  const obraJuzgada = juicioInforme.obra || {};
+  const puntuacion = aptitud({
+    notaTecnica: resultadoCaptura?.nota ?? null,
+    notaComercial: notaComercialDe(juicioInforme.obra),
+    motivo: juicioInforme.obra?.error || (!juicioInforme.obra ? juicioInforme.captura.error : null),
+    pasadasOk: obraJuzgada.pasadas_ok ?? null,
+    dispersion: obraJuzgada.dispersion ?? null,
+    inestable: obraJuzgada.inestable === true,
+    ejesInestables: obraJuzgada.ejes_inestables || [],
+  });
+
+  return { captura: resultadoCaptura, juicio: juicioInforme, puntuacion };
+}
 
 export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencias(cfg) }) {
   const guardar = (s) => almacen.guardar(s);
@@ -389,15 +538,37 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       });
     }
 
-    const obra = await deps.componerObra({
-      brief: briefFinal,
-      estructura: estructura.nombre,
-      destino: path.join(cfg.obras, slugObra),
-      kit,
-    });
+    // Un encargo, tres propuestas: mismo brief, mismas fotos, mismo kit; cambia
+    // la composición y la paleta. La primera es la que recomienda la regla, así
+    // que el cliente ve primero lo que el análisis dice que le sienta mejor.
+    const directorioObra = path.join(cfg.obras, slugObra);
+    fs.mkdirSync(directorioObra, { recursive: true });
+    const listaPropuestas = propuestasDe(estructura.nombre);
+    const paletas = paletasDe(kit);
+    const compuestas = [];
+    for (const propuesta of listaPropuestas) {
+      const compuesta = await deps.componerObra({
+        brief: briefFinal,
+        estructura: propuesta.estructura,
+        destino: path.join(directorioObra, propuesta.id),
+        kit,
+        paleta: paletas[propuesta.id],
+      });
+      compuestas.push({ ...propuesta, obra: compuesta, paleta: paletas[propuesta.id] });
+      registro.push({
+        tipo: 'propuesta-publicada',
+        propuesta: propuesta.id,
+        estructura: propuesta.estructura,
+        paleta: paletas[propuesta.id]?.rol || null,
+        colores: paletas[propuesta.id]?.tokens || {},
+      });
+    }
+    // La propuesta A (la recomendada) es la que sostiene los campos de siempre
+    // del informe: estructura, secciones y orden. Las tres están en `propuestas`.
+    const obra = compuestas[0].obra;
 
     // El brief y el informe quedan en la carpeta de la obra.
-    fs.writeFileSync(path.join(obra.directorio, 'brief.json'), `${JSON.stringify(briefFinal, null, 2)}\n`);
+    fs.writeFileSync(path.join(directorioObra, 'brief.json'), `${JSON.stringify(briefFinal, null, 2)}\n`);
 
     // --- g) captura y juicio visual de lo publicado ------------------------
     //
@@ -409,58 +580,66 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       ? { url: mejorReferencia.url, captura: mejorReferencia.captura || null }
       : null;
 
-    let resultadoCaptura = {
-      ok: false,
-      intentada: false,
-      url: null,
-      nota: null,
-      error: 'No se intentó capturar la obra.',
-    };
-    if (typeof deps.capturarObra === 'function') {
-      resultadoCaptura = { ...resultadoCaptura, intentada: true };
-      try {
-        const medida = await deps.capturarObra({
-          directorio: obra.directorio,
+    // Se captura y se juzga CADA propuesta: tres capturas y tres juicios por
+    // obra. La página de opciones necesita la captura de cada una y la nota
+    // comercial solo compara si las tres se midieron con la misma vara.
+    const juicios = [];
+    for (const compuesta of compuestas) {
+      juicios.push(
+        await juicioDePropuesta({
+          deps,
+          directorio: directorioObra,
           slug: slugObra,
           puerto: cfg.puerto,
-        });
-        resultadoCaptura = { ...resultadoCaptura, ...(medida || {}), intentada: true };
-      } catch (error) {
-        resultadoCaptura.error = error && error.message ? error.message : String(error);
-      }
+          propuesta: compuesta.id,
+          referencia: referenciaJuicio,
+        })
+      );
     }
 
-    let juicio = null;
-    if (typeof deps.juzgarObra === 'function') {
-      try {
-        juicio = await deps.juzgarObra({ directorio: obra.directorio, referencia: referenciaJuicio });
-      } catch (error) {
-        juicio = {
-          obra: { error: error && error.message ? error.message : String(error) },
-          contra_referencia: null,
-          referencia_url: referenciaJuicio?.url ?? null,
-        };
-      }
-    }
-
-    // `juzgarObra` devuelve null cuando no llegó a haber captura. Ese null mudo
-    // era el defecto: el informe tiene que decir que no hubo juicio y por qué.
-    const juicioInforme = {
-      ...(juicio || { obra: null, contra_referencia: null, referencia_url: referenciaJuicio?.url ?? null }),
-      // Siempre: qué pasó con la captura, aunque el juicio haya salido bien.
-      captura: diagnosticoDeCaptura(resultadoCaptura),
-    };
+    // La propuesta A es la que da la nota de portada del informe; las tres van
+    // enteras en `propuestas`.
+    const principal = juicios[0];
+    const resultadoCaptura = principal.captura;
+    const juicioInforme = principal.juicio;
+    const puntuacion = principal.puntuacion;
 
     // Dos notas, dos preguntas: la técnica dice si la página está bien hecha
     // (rúbrica del calificador) y la comercial si además convence a quien
     // compra (media ponderada del juez). `apto` no bloquea nada: la página se
     // entrega igual, pero el informe dice la verdad sobre lo que es.
-    const puntuacion = aptitud({
-      notaTecnica: resultadoCaptura?.nota ?? null,
-      notaComercial: notaComercialDe(juicioInforme.obra),
-      motivo: juicioInforme.obra?.error || (!juicioInforme.obra ? juicioInforme.captura.error : null),
-    });
     const textoPuntuacion = fraseDePuntuacion(puntuacion);
+
+    const propuestasInforme = compuestas.map((compuesta, indice) => {
+      const { captura, juicio: juicioDeLaPropuesta, puntuacion: nota } = juicios[indice];
+      return {
+        id: compuesta.id,
+        letra: compuesta.letra,
+        estructura: compuesta.estructura,
+        nombre_estructura: compuesta.nombre_estructura,
+        rol_paleta: compuesta.paleta?.rol || null,
+        frase_estructura: compuesta.frase_estructura,
+        frase_paleta: compuesta.frase_paleta,
+        ruta: rutaDePropuesta(slugObra, compuesta.id),
+        captura: captura.ok ? `capturas/${compuesta.id}.png` : null,
+        paleta: {
+          rol: compuesta.paleta?.rol || null,
+          notas: compuesta.paleta?.notas || [],
+          colores: compuesta.paleta?.tokens || {},
+          contraste: compuesta.paleta?.contraste || null,
+        },
+        nota_tecnica: nota.nota_tecnica,
+        nota_comercial: nota.nota_comercial,
+        apto: nota.apto,
+        ejes: ejesDe(juicioDeLaPropuesta.obra),
+        pasadas_ok: nota.pasadas_ok,
+        dispersion_maxima: nota.dispersion_maxima,
+        inestable: nota.inestable,
+        error: juicioDeLaPropuesta.obra?.error || captura.error || null,
+        juicio: juicioDeLaPropuesta,
+      };
+    });
+    const resumenDePropuestas = resumenPropuestas(propuestasInforme, { umbral: UMBRAL_APTO });
 
     const informeObj = {
       generado_en: marcaDeTiempo(),
@@ -482,6 +661,14 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       // Lectura visual de la obra, en paralelo a la nota de la rúbrica. El
       // calificador mide hechos; esto dice si la página vende.
       juicio: juicioInforme,
+      // Las tres propuestas, cada una con su estructura, su paleta, su ruta y
+      // sus dos notas. `elegida` solo se sabe cuando el cliente elige: el
+      // archivo en disco se escribe con null y /informe.json lo completa al
+      // servir con lo que haya en eleccion.json.
+      propuestas: propuestasInforme,
+      resumen_propuestas: resumenDePropuestas,
+      umbral_apto: UMBRAL_APTO,
+      elegida: null,
       kit_diseno: kit
         ? {
             url_referencia: mejorReferencia.url,
@@ -513,18 +700,37 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
         fallidas: paso.intentos || [],
       })),
       aviso: sesion.trabajo.aviso || null,
-      resumen: `${fraseFinal} ${textoPuntuacion}`,
+      // El resumen de portada dice también qué pasó con las tres: cuál sacó
+      // mejor nota y si alguna llega al umbral.
+      resumen: [fraseFinal, textoPuntuacion, resumenDePropuestas.frase].filter(Boolean).join(' '),
       bitacora: registro,
     };
-    fs.writeFileSync(path.join(obra.directorio, 'informe.json'), `${JSON.stringify(informeObj, null, 2)}\n`);
+    fs.writeFileSync(path.join(directorioObra, 'informe.json'), `${JSON.stringify(informeObj, null, 2)}\n`);
+
+    // La puerta de la obra es la página de opciones: las tres propuestas con su
+    // captura, su estructura y sus notas. Se escribe aquí y se vuelve a componer
+    // al servirla, para que enseñe la elección en cuanto el cliente elija.
+    fs.writeFileSync(
+      path.join(directorioObra, 'index.html'),
+      paginaOpciones({
+        slug: slugObra,
+        nombre: briefFinal.negocio?.nombre || slugObra,
+        propuestas: propuestasInforme,
+        eleccion: null,
+        resumen: resumenDePropuestas,
+      })
+    );
 
     const frase = [
-      `La página está en /obra/${slugObra}.`,
+      `Hay tres propuestas en /obra/${slugObra}: ${compuestas
+        .map((c) => `${c.letra} ${c.nombre_estructura}`)
+        .join(', ')}. Elige una ahí y pasa a ser la página final.`,
       medidasBien.length
         ? `Se midieron ${medidasBien.length} referencias del sector (nota media ${promedio(medidasBien)}/10).`
         : fraseFinal,
       textoPuntuacion,
-      `Estructura: ${estructura.nombre}, porque ${minuscula(estructura.razon)}`,
+      `La primera, ${estructura.nombre}, porque ${minuscula(estructura.razon)}`,
+      resumenDePropuestas.frase,
       nombreProvisional
         ? `No me diste el nombre del negocio, así que la página usa uno descriptivo y provisional: cámbialo cuando quieras.`
         : null,
@@ -544,6 +750,16 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       nota_tecnica: puntuacion.nota_tecnica,
       nota_comercial: puntuacion.nota_comercial,
       apto: puntuacion.apto,
+      propuestas: propuestasInforme.map((p) => ({
+        id: p.id,
+        letra: p.letra,
+        estructura: p.estructura,
+        ruta: p.ruta,
+        nota_comercial: p.nota_comercial,
+      })),
+      mejor_propuesta: resumenDePropuestas.mejor?.id || null,
+      resumen_propuestas: resumenDePropuestas.frase,
+      elegida: null,
       generada_en: marcaDeTiempo(),
     };
     sesion.mensajes.push({ rol: 'estudio', texto: frase, en: marcaDeTiempo() });
