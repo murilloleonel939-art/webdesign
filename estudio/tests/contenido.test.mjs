@@ -151,6 +151,24 @@ test('el prompt incluye la estructura y las referencias, no los secretos', async
   assert.match(capturado.sistema, /no las escribes tú/);
 });
 
+test('el esquema pide marcar cada dato de contacto como dicho o inventado', async () => {
+  const capturado = {};
+  await pedirContenido(
+    { encargo: {}, sesion, estructura, fotos, referencias: [], skill: null, cfg: {}, llamar: async (args) => {
+      capturado.sistema = args.sistema;
+      return { texto: JSON.stringify(contenidoBueno) };
+    } },
+    { validar: validador }
+  );
+  // El contrato con el generador: el origen viaja en `contacto.origen`.
+  assert.match(capturado.sistema, /"origen"/);
+  assert.match(capturado.sistema, /dicho/);
+  assert.match(capturado.sistema, /inventado/);
+  // La duda se resuelve del lado conservador: antes no enlazar que enlazar a
+  // un número ajeno.
+  assert.match(capturado.sistema, /[Aa]nte la duda/);
+});
+
 test('sin JSON se reintenta una vez con el motivo', async () => {
   const respuestas = ['No puedo ayudarte con eso.', JSON.stringify(contenidoBueno)];
   const r = await pedirContenido(

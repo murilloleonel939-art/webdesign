@@ -8,7 +8,7 @@
 //
 // El vocabulario es «sección con celda de etiqueta» y «fila de tabla», no «banda».
 
-import { esc, dosDigitos, clavesDeSeccion } from '../../lib/html.mjs';
+import { esc, dosDigitos, clavesDeSeccion, soloDigitos, valorTelefono, sinPrefijo } from '../../lib/html.mjs';
 import { fotoDe, imagen, creditosUsados } from '../../lib/fotos.mjs';
 import { ICONO_WHATSAPP, ICONO_CHECK, ICONO_PASO, ICONOS_REDES } from '../../lib/iconos.mjs';
 
@@ -60,10 +60,16 @@ export function render(brief, { dimensiones }) {
 
   // --- botón flotante de WhatsApp ------------------------------------------
 
+  // El prototipo se mira, no se navega: el botón y los iconos se ven igual
+  // siempre, pero solo llevan a algún sitio si el cliente dio el dato.
   const botonWa = contacto.whatsapp
-    ? `<a class="wa-flotante" href="https://wa.me/${esc(contacto.whatsapp)}" rel="noopener noreferrer" aria-label="Escribir por WhatsApp" target="_blank">
+    ? contacto.origen?.whatsapp === 'dicho'
+      ? `<a class="wa-flotante" href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer" aria-label="Escribir por WhatsApp" target="_blank">
       ${ICONO_WHATSAPP}
     </a>`
+      : `<span class="wa-flotante" role="img" aria-label="Escribir por WhatsApp">
+      ${ICONO_WHATSAPP}
+    </span>`
     : '';
 
   // --- iconos de redes para el pie -----------------------------------------
@@ -71,7 +77,9 @@ export function render(brief, { dimensiones }) {
   const redesHtml = (contacto.redes && contacto.redes.length)
     ? `<div class="pie-c__redes" aria-label="Redes sociales">
       ${contacto.redes.map((r) =>
-        `<a href="${esc(r.url)}" rel="noopener noreferrer" aria-label="${esc(r.red)}" target="_blank" class="pie-c__red">${ICONOS_REDES[r.red] || ''}</a>`
+        r.origen === 'dicho'
+          ? `<a href="${esc(r.url)}" rel="noopener noreferrer" aria-label="${esc(r.red)}" target="_blank" class="pie-c__red">${ICONOS_REDES[r.red] || ''}</a>`
+          : `<span role="img" aria-label="${esc(r.red)}" class="pie-c__red">${ICONOS_REDES[r.red] || ''}</span>`
       ).join('\n      ')}
     </div>`
     : '';
@@ -236,9 +244,9 @@ export function render(brief, { dimensiones }) {
         ${consulta.bajada ? `<p class="entrada-c">${esc(consulta.bajada)}</p>` : ''}
         ${
           contacto.telefono && contacto.telefono_enlace
-            ? `<p class="consulta-c__tel"><a href="tel:${esc(contacto.telefono_enlace)}">${esc(
-                contacto.telefono
-              )}</a></p>`
+            ? contacto.origen?.telefono === 'dicho'
+              ? `<p class="consulta-c__tel"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a></p>`
+              : `<p class="consulta-c__tel">${esc(contacto.telefono)}</p>`
             : ''
         }
       </div>
@@ -335,7 +343,7 @@ export function render(brief, { dimensiones }) {
       <p class="pie-c__marca">${esc(negocio.nombre)}</p>
       ${dato(
         contacto.direccion
-          ? contacto.maps
+          ? contacto.maps && contacto.origen?.maps === 'dicho'
             ? `<a href="${esc(contacto.maps)}">${esc(contacto.direccion)}</a>`
             : esc(contacto.direccion)
           : ''
@@ -343,12 +351,24 @@ export function render(brief, { dimensiones }) {
       ${dato(sitio ? esc(sitio) : '')}
       ${dato(
         contacto.telefono
-          ? `<a href="tel:${esc(contacto.telefono_enlace)}">${esc(contacto.telefono)}</a>`
+          ? contacto.origen?.telefono === 'dicho'
+            ? `<a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono)}</a>`
+            : esc(contacto.telefono)
           : ''
       )}
-      ${dato(contacto.email ? `<a href="mailto:${esc(contacto.email)}">${esc(contacto.email)}</a>` : '')}
       ${dato(
-        contacto.whatsapp ? `<a href="https://wa.me/${esc(contacto.whatsapp)}" rel="noopener noreferrer">WhatsApp</a>` : ''
+        contacto.email
+          ? contacto.origen?.email === 'dicho'
+            ? `<a href="mailto:${esc(sinPrefijo(contacto.email, 'mailto:'))}">${esc(sinPrefijo(contacto.email, 'mailto:'))}</a>`
+            : esc(sinPrefijo(contacto.email, 'mailto:'))
+          : ''
+      )}
+      ${dato(
+        contacto.whatsapp
+          ? contacto.origen?.whatsapp === 'dicho'
+            ? `<a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp</a>`
+            : 'WhatsApp'
+          : ''
       )}
       ${redesHtml}
     </div>

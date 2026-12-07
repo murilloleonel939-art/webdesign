@@ -15,6 +15,7 @@ import path from 'node:path';
 import { lanzarNavegador, abrirPagina, cerrarPagina, navegarYEsperar, capturaPantallaCompleta, evaluar, cerrarTodos, prepararPerfil } from './lib/cdp.mjs';
 import { medirPagina } from './lib/medir.mjs';
 import { kitDeMedidas } from './lib/kit.mjs';
+import { esPaginaDeError } from './lib/pagina-error.mjs';
 import { cerrarConsentimiento } from './lib/consentimiento.mjs';
 import { puntuar } from './lib/puntuar.mjs';
 import { tablaComparativa } from './lib/tabla.mjs';
@@ -78,6 +79,21 @@ export async function medirUna(navegador, urlCruda, rubrica) {
     }
 
     const medidas = await medirPagina(navegador.cdp, pagina.sessionId, { consentimiento });
+
+    // Una pantalla de error del navegador se mide igual que un sitio, pero no lo
+    // es. Si Chromium se quedó en chrome-error:// (certificado autofirmado, TLS,
+    // DNS) o el documento no tiene una sola palabra, no se puntúa: se deja el
+    // sitio como fallido y se dice con qué url_final terminó.
+    const veredicto = esPaginaDeError({ urlFinal: informe.url_final, medidas });
+    if (veredicto.esError) {
+      informe.medidas = medidas;
+      informe.ok = false;
+      informe.puntuacion = null;
+      informe.error = veredicto.motivo;
+      progreso(`  ${slug}: ERROR ${veredicto.motivo}`);
+      return informe;
+    }
+
     const puntuacion = puntuar(medidas, { rubrica });
 
     const rutaCaptura = path.join(directorio, 'captura-escritorio.png');

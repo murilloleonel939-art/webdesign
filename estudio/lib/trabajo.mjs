@@ -32,31 +32,66 @@ export const FASES = {
   error: 'Se detuvo',
 };
 
-// Calcula el estado de medición y la frase descriptiva según cuántos candidatos
-// hubo y cuántos se midieron bien.
-export function estadoMedicion(numCandidatos, numMedicionesOk) {
-  if (numCandidatos === 0) {
+// Calcula el estado de medición y la frase descriptiva. Son tres números porque
+// son tres cosas distintas: los candidatos encontrados, los que se llegaron a
+// intentar (el tope corta la lista) y los que se midieron bien. Restar candidatos
+// menos medidos contaba como fallidos los que nunca se intentaron.
+export function estadoMedicion(numCandidatos, numIntentados, numMedicionesOk) {
+  const candidatos = Math.max(0, Number(numCandidatos) || 0);
+  const intentados = Math.max(0, Number(numIntentados) || 0);
+  const bien = Math.max(0, Number(numMedicionesOk) || 0);
+  const noIntentados = Math.max(0, candidatos - intentados);
+  const fallidos = Math.max(0, intentados - bien);
+  const porElTope = noIntentados
+    ? `${noIntentados} no se intentaron por el tope de ${intentados} mediciones.`
+    : '';
+
+  if (candidatos === 0) {
     return {
       estado: 'sin_candidatos',
       frase:
         'No se pudo consultar ningún buscador, así que no hay referencias medidas. La página se generó solo con lo que dijo el cliente; no se inventó ninguna referencia.',
     };
   }
-  if (numMedicionesOk === 0) {
+  if (intentados === 0) {
     return {
       estado: 'candidatos_sin_medicion',
-      frase: `Se encontraron ${numCandidatos} candidatos, pero ninguno se pudo medir. La página sale solo del encargo.`,
+      frase: `Se encontraron ${candidatos} candidatos, pero no se intentó medir ninguno. La página sale solo del encargo.`,
     };
   }
-  if (numMedicionesOk < numCandidatos) {
+  if (bien === 0) {
+    return {
+      estado: 'candidatos_sin_medicion',
+      frase:
+        `Se encontraron ${candidatos} candidatos, pero ninguno se pudo medir (${intentados} intentados).` +
+        `${porElTope ? ` ${porElTope}` : ''} La página sale solo del encargo.`,
+    };
+  }
+  if (fallidos === 0 && noIntentados === 0) {
+    return {
+      estado: 'completa',
+      frase: `Se midieron los ${bien} candidatos sin errores.`,
+    };
+  }
+  if (fallidos === 0) {
     return {
       estado: 'medicion_parcial',
-      frase: `De ${numCandidatos} candidatos, ${numMedicionesOk} se midieron correctamente y ${numCandidatos - numMedicionesOk} fallaron.`,
+      frase:
+        `De ${candidatos} candidatos, ${bien} se midieron correctamente; ` +
+        `los otros ${noIntentados} no se intentaron por el tope de ${intentados} mediciones.`,
+    };
+  }
+  if (noIntentados === 0) {
+    return {
+      estado: 'medicion_parcial',
+      frase: `De ${candidatos} candidatos, ${bien} se midieron correctamente y ${fallidos} fallaron.`,
     };
   }
   return {
-    estado: 'completa',
-    frase: `Se midieron los ${numMedicionesOk} candidatos sin errores.`,
+    estado: 'medicion_parcial',
+    frase:
+      `De ${candidatos} candidatos, ${bien} se midieron correctamente, ` +
+      `${fallidos} fallaron y ${noIntentados} no se intentaron por el tope de ${intentados} mediciones.`,
   };
 }
 
@@ -117,6 +152,9 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
   let estadoInforme = 'sin_candidatos';
   let medicionesParaInforme = [];
   let directorioInforme = null;
+  // Conteos de la corrida para el informe. Son cinco números distintos a
+  // propósito: un candidato sin intentar no es una medición fallida.
+  let conteos = { total: 0, intentados: 0, no_intentados: 0, ok: 0, fallidas: 0 };
 
   try {
     // --- a) descubrir ------------------------------------------------------
@@ -142,7 +180,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     });
 
     if (!candidatos.length) {
-      const { frase } = estadoMedicion(0, 0);
+      const { frase } = estadoMedicion(0, 0, 0);
       sesion.trabajo.aviso = frase;
       registro.push({ tipo: 'sin-referencias', motores, total });
     }
@@ -173,8 +211,23 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       };
     });
 
+    conteos = {
+      total: candidatos.length,
+      intentados: mediciones.length,
+      no_intentados: Math.max(0, candidatos.length - mediciones.length),
+      ok: mediciones.filter((m) => m.ok).length,
+      fallidas: mediciones.filter((m) => !m.ok).length,
+    };
+
     const medidasBienParcial = mediciones.filter((m) => m.ok);
-    const { estado: estParcial, frase: fraseParcial } = estadoMedicion(candidatos.length, medidasBienParcial.length);
+    // Los intentados son los que devolvieron un resultado: la lista se corta en
+    // LIMITES.medidos y el resto nunca se llegó a abrir.
+    const intentados = mediciones.length;
+    const { estado: estParcial, frase: fraseParcial } = estadoMedicion(
+      candidatos.length,
+      intentados,
+      medidasBienParcial.length
+    );
     estadoInforme = estParcial;
     if (estParcial === 'candidatos_sin_medicion' || estParcial === 'medicion_parcial') {
       sesion.trabajo.aviso = fraseParcial;
@@ -218,7 +271,11 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
 
     // --- f) publicar -------------------------------------------------------
     const medidasBien = mediciones.filter((m) => m.ok);
-    const { estado: estadoFinal, frase: fraseFinal } = estadoMedicion(candidatos.length, medidasBien.length);
+    const { estado: estadoFinal, frase: fraseFinal } = estadoMedicion(
+      candidatos.length,
+      mediciones.length,
+      medidasBien.length
+    );
     estadoInforme = estadoFinal;
 
     // PARTE C: la referencia mejor puntuada aporta el kit de diseño (paleta,
@@ -256,8 +313,12 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       estructura: { ...estructura, secciones: obra.secciones, orden: obra.orden, meta: obra.meta },
       consultas_ejecutadas: sesion.trabajo.consultas || [],
       buscadores_usados: sesion.trabajo.motores || [],
+      candidatos_total: conteos.total,
+      candidatos_intentados: conteos.intentados,
+      candidatos_no_intentados: conteos.no_intentados,
       candidatos: medicionesParaInforme,
       mediciones_ok: medidasBien.length,
+      mediciones_fallidas: conteos.fallidas,
       kit_diseno: kit
         ? {
             url_referencia: mejorReferencia.url,
@@ -315,8 +376,12 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       encargo,
       consultas_ejecutadas: sesion.trabajo?.consultas || [],
       buscadores_usados: sesion.trabajo?.motores || [],
+      candidatos_total: conteos.total,
+      candidatos_intentados: conteos.intentados,
+      candidatos_no_intentados: conteos.no_intentados,
       candidatos: medicionesParaInforme,
       mediciones_ok: medicionesParaInforme.filter((m) => m.ok).length,
+      mediciones_fallidas: conteos.fallidas,
       aviso: sesion.trabajo?.aviso || null,
       resumen: `La corrida abortó con estado "${estadoInforme}": ${error?.message || 'error inesperado'}`,
       error: error?.message || 'error inesperado',

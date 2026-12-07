@@ -85,20 +85,21 @@ function depsFalsas({ buscar = null, medir = null, componer = null, contenido = 
 // ─── Unidad: estadoMedicion ───────────────────────────────────────────────────
 
 test('estadoMedicion: sin_candidatos cuando hay 0 candidatos', () => {
-  const r = estadoMedicion(0, 0);
+  const r = estadoMedicion(0, 0, 0);
   assert.equal(r.estado, 'sin_candidatos');
   assert.match(r.frase, /no hay referencias medidas/);
+  assert.doesNotMatch(r.frase, /fall/i, 'sin candidatos no hay nada que pueda fallar');
 });
 
 test('estadoMedicion: candidatos_sin_medicion cuando hay candidatos pero 0 ok', () => {
-  const r = estadoMedicion(3, 0);
+  const r = estadoMedicion(3, 3, 0);
   assert.equal(r.estado, 'candidatos_sin_medicion');
   assert.match(r.frase, /3 candidatos/);
   assert.match(r.frase, /ninguno se pudo medir/);
 });
 
 test('estadoMedicion: medicion_parcial cuando solo algunos se midieron', () => {
-  const r = estadoMedicion(4, 2);
+  const r = estadoMedicion(4, 4, 2);
   assert.equal(r.estado, 'medicion_parcial');
   assert.match(r.frase, /4 candidatos/);
   assert.match(r.frase, /2 se midieron/);
@@ -106,9 +107,34 @@ test('estadoMedicion: medicion_parcial cuando solo algunos se midieron', () => {
 });
 
 test('estadoMedicion: completa cuando todos se midieron', () => {
-  const r = estadoMedicion(3, 3);
+  const r = estadoMedicion(3, 3, 3);
   assert.equal(r.estado, 'completa');
   assert.match(r.frase, /3 candidatos/);
+});
+
+// El defecto real: con 12 candidatos y tope de 6, los 6 que ni se intentaron
+// contaban como fallidos. La frase no puede hablar de fallos que no ocurrieron.
+test('estadoMedicion: 12 candidatos, 6 intentados y 6 bien no inventa fallos', () => {
+  const r = estadoMedicion(12, 6, 6);
+  assert.equal(r.estado, 'medicion_parcial');
+  assert.match(r.frase, /12 candidatos/);
+  assert.match(r.frase, /6 se midieron correctamente/);
+  assert.match(r.frase, /6 no se intentaron por el tope de 6/, 'falta decir que 6 quedaron fuera por el tope');
+  assert.doesNotMatch(r.frase, /fall/i, `la frase habla de fallos: "${r.frase}"`);
+});
+
+test('estadoMedicion: 12 candidatos, 6 intentados y 4 bien distingue fallos de no intentados', () => {
+  const r = estadoMedicion(12, 6, 4);
+  assert.equal(r.estado, 'medicion_parcial');
+  assert.match(r.frase, /2 fallaron/, 'los intentados que fallaron se cuentan');
+  assert.match(r.frase, /6 no se intentaron por el tope de 6/, 'los no intentados se cuentan aparte');
+});
+
+test('estadoMedicion: 3 candidatos, 3 intentados y 3 bien es completa', () => {
+  const r = estadoMedicion(3, 3, 3);
+  assert.equal(r.estado, 'completa');
+  assert.match(r.frase, /3 candidatos/);
+  assert.doesNotMatch(r.frase, /fall/i);
 });
 
 // ─── Integración: estado candidatos_sin_medicion ─────────────────────────────
@@ -302,4 +328,45 @@ test('informe incluye estado, consultas, buscadores, candidatos, mediciones_ok y
     assert.ok('motivo' in c, 'falta motivo en candidato');
     assert.ok('nota' in c, 'falta nota en candidato');
   }
+});
+
+// ─── Integración: 12 candidatos con el tope de 6 ────────────────────────────
+
+test('informe: los candidatos que no se intentaron no cuentan como fallidos', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const deps = depsFalsas({
+    buscar: async () => ({
+      motor: 'serper',
+      resultados: Array.from({ length: 12 }, (_, i) => ({ url: `https://sitio${i}.com/`, titulo: `Sitio ${i}` })),
+      error: null,
+    }),
+    // Igual que medirEnSerie: corta en el tope y devuelve un resultado por intento.
+    medir: async (urls, { alMedir, limite }) => {
+      const lote = urls.slice(0, limite);
+      return lote.map((url, i) => {
+        const m = { url, ok: true, nota: 8, error: null };
+        if (alMedir) alMedir(m, i + 1);
+        return m;
+      });
+    },
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+
+  assert.equal(informe.estado, 'medicion_parcial');
+  assert.equal(informe.candidatos_intentados, 6, 'se intentaron 6');
+  assert.equal(informe.candidatos_no_intentados, 6, '6 quedaron fuera por el tope');
+  assert.equal(informe.mediciones_ok, 6);
+  assert.equal(informe.mediciones_fallidas, 0, 'no falló ninguno');
+  assert.equal(informe.candidatos.length, 6, 'el informe detalla los intentados, no los 12');
+  assert.doesNotMatch(informe.resumen, /fall/i, `el resumen habla de fallos: "${informe.resumen}"`);
+  assert.match(informe.resumen, /6 no se intentaron por el tope de 6/);
 });

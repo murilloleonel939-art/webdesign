@@ -11,6 +11,21 @@ const ENTIDADES = {
 
 export const esc = (valor) => String(valor ?? '').replace(/[&<>"']/g, (c) => ENTIDADES[c]);
 
+// Defensa final de los enlaces de contacto. El brief ya normaliza al entrar,
+// pero el render no se fía: si un número llegara con el enlace entero puesto
+// («https://wa.me/573001234567»), anteponer el prefijo lo duplicaría.
+export const soloDigitos = (valor) => String(valor ?? '').replace(/\D/g, '');
+
+// Quita un prefijo que venga ya escrito: «tel:tel:+57…» y «mailto:mailto:…».
+export const sinPrefijo = (valor, prefijo) =>
+  String(valor ?? '')
+    .trim()
+    .replace(new RegExp(`^${prefijo}`, 'i'), '')
+    .trim();
+
+// Un teléfono de href no lleva espacios ni paréntesis.
+export const valorTelefono = (valor) => sinPrefijo(valor, 'tel:').replace(/[\s()]/g, '');
+
 export const palabras = (texto) =>
   String(texto ?? '')
     .trim()

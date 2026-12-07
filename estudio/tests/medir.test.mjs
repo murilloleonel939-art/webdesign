@@ -140,3 +140,25 @@ test('al medir se avisa del progreso', async () => {
   });
   assert.deepEqual(vistos, [1, 2]);
 });
+
+// Defecto C: el calificador puede devolver ok:true con un url_final que es una
+// pantalla de error de Chromium. El estudio no puede contar eso como medición.
+test('un ok:true con url_final de error de Chromium es medición fallida', async () => {
+  const salida = JSON.stringify({
+    sitios: [
+      {
+        url: 'https://autofirmado.local/',
+        url_final: 'chrome-error://chromewebdata/',
+        ok: true,
+        puntuacion: { nota_final: 5.3, dimensiones: { claridad: { nota: 5 } } },
+      },
+    ],
+  });
+  const r = await medirUrl(
+    { url: 'https://autofirmado.local/', cfg: cfg() },
+    { ejecutar: async () => ({ codigo: 0, salida, errores: '', vencido: false }) }
+  );
+  assert.equal(r.ok, false, 'una página de error no es una medición buena');
+  assert.equal(r.nota, null, 'no se le inventa nota');
+  assert.match(r.error, /chrome-error:\/\/chromewebdata\//);
+});

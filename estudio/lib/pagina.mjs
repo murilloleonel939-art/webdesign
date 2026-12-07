@@ -79,7 +79,11 @@ function panelTrabajo(sesion) {
   const hechos = [
     t.consultas?.length ? `${t.consultas.length} consultas lanzadas` : null,
     t.referencias?.length ? `${t.referencias.length} candidatos, ${t.descartes?.length || 0} dominios descartados` : null,
-    t.mediciones?.length ? `${t.mediciones.length} sitios medidos` : null,
+    // Un intento fallido no es un sitio medido: se cuentan los buenos y se dice
+    // sobre cuántos.
+    t.mediciones?.length
+      ? `${t.mediciones.filter((m) => m.ok).length} de ${t.mediciones.length} sitios medidos`
+      : null,
     t.fotos?.length ? `${t.fotos.length} fotos con licencia` : null,
   ].filter(Boolean);
 

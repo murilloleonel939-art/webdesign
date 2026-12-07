@@ -24,6 +24,10 @@ calificador/biblioteca/
 # Capturas de evidencia de las obras (se regeneran)
 obras/*/captura-escritorio.png
 
+# Capturas de las obras: las regenera obras/generador/capturar.mjs y no se
+# versionan (obras/generador/salida/ ya tiene su propio .gitignore)
+obras/capturas/
+
 # Estudio: sesiones, obras publicadas e informes de ejecucion
 estudio/data/
 estudio/informes/

@@ -13,6 +13,12 @@ import path from 'node:path';
 import { LIMITES } from './config.mjs';
 import { primerJson } from './util.mjs';
 
+// Mismo criterio que lib/pagina-error.mjs del calificador, aplicado solo a la
+// url_final: el estudio no puede contar como medición buena una pantalla de
+// error del navegador. Se repite aquí en vez de importarlo para no acoplar los
+// dos proyectos ni exigir que el calificador esté montado al arrancar.
+const ESQUEMAS_DE_ERROR = ['chrome-error:', 'about:', 'data:'];
+
 // El CLI del calificador escribe el motivo real de su fallo en stderr. Si solo se
 // informa el código de salida, una corrida entera de diez sitios falla con el
 // mismo mensaje mudo y no hay forma de saber qué pasó. Se recorta por el final
@@ -122,9 +128,26 @@ export async function medirUrl(
       };
     }
 
+    // Defensa: si el calificador devolviera ok con una url_final de error, no es
+    // una medición. Se descarta como fallida y se guarda el motivo.
+    const urlFinal = sitio.url_final || url;
+    const esquemaDeError = ESQUEMAS_DE_ERROR.find((prefijo) =>
+      String(urlFinal).toLowerCase().startsWith(prefijo)
+    );
+    if (esquemaDeError) {
+      return {
+        url,
+        url_final: urlFinal,
+        ok: false,
+        nota: null,
+        error: `El medidor terminó en una página de error del navegador (${urlFinal}), no en el sitio.`,
+        duracion_ms: Date.now() - inicio,
+      };
+    }
+
     return {
       url,
-      url_final: sitio.url_final || url,
+      url_final: urlFinal,
       ok: true,
       nota: sitio.puntuacion?.nota_final ?? null,
       dimensiones: sitio.puntuacion?.dimensiones
