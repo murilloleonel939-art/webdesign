@@ -650,3 +650,58 @@ test('fraseDePuntuacion: las dos notas y el veredicto en la misma frase', () => 
   assert.match(sinJuicio, /sin nota comercial/);
   assert.match(sinJuicio, /sin captura/);
 });
+
+// ─── Integración: el informe dice de dónde salió cada foto ──────────────────
+
+test('el informe guarda qué consulta ganó cada foto y cuáles fallaron antes', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const deps = depsFalsas();
+  deps.conseguirFotos = async () => ({
+    fotos: [
+      {
+        archivo: 'hero-a.jpg',
+        seccion: 'hero',
+        alt: 'A mechanic in a grey uniform inspecting the engine of a car',
+        etiquetas: ['hero'],
+        credito: { fotografo: 'A' },
+        unsplash: { id: 'a', consulta: 'mechanic car repair' },
+      },
+    ],
+    descartes: [],
+    plan: [
+      {
+        seccion: 'hero',
+        cadena: ['mecánico trabajando', 'mechanic car repair', 'auto mechanic workshop'],
+        ganadora: 'mechanic car repair',
+        resultados: 10,
+        alt: 'A mechanic in a grey uniform inspecting the engine of a car',
+        intentos: [{ consulta: 'mecánico trabajando', motivo: 'ningún alt del oficio entre 10 resultados', resultados: 10 }],
+      },
+    ],
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+  assert.equal(informe.plan_fotos.length, 1);
+  assert.equal(informe.plan_fotos[0].ganadora, 'mechanic car repair');
+  assert.deepEqual(
+    informe.plan_fotos[0].fallidas.map((f) => f.consulta),
+    ['mecánico trabajando']
+  );
+  assert.equal(informe.fotos[0].consulta, 'mechanic car repair');
+  assert.ok(
+    informe.bitacora.some((b) => b.tipo === 'foto-elegida' && b.consulta === 'mechanic car repair'),
+    'la bitácora no dice qué consulta ganó'
+  );
+  assert.ok(
+    informe.bitacora.some((b) => b.tipo === 'foto-descartada' && b.consulta === 'mecánico trabajando'),
+    'la bitácora no dice qué consulta falló'
+  );
+});

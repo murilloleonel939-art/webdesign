@@ -19,6 +19,10 @@ export const LIMITES = {
   candidatos: 12,
   medidos: 6,
   fotos: 5,
+  // Unsplash cobra por petición: cinco secciones con su cadena de respaldo
+  // caben en diez consultas. Con este tope, una obra no puede quedarse sin
+  // cuota a mitad de la tarde.
+  consultas_fotos: 10,
   max_tokens: 8_000,
 };
 

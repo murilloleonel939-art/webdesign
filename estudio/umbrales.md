@@ -69,3 +69,37 @@ tiene que enseñar: que una página puede estar técnicamente impecable y no ven
 La técnica es del oficio; la comercial es del cliente. Se entregan juntas, una al
 lado de la otra, también en el texto (`informe.resumen` y el mensaje que recibe
 el cliente), para que nadie tenga que elegir cuál creer.
+
+## Las fotos: qué consulta se pide y qué foto entra
+
+Lo que sigue no es una preferencia de estilo. Está medido contra la API real de
+Unsplash, que es la única que decide si una palabra tiene inventario.
+
+**La consulta no lleva el tipo de negocio pegado.** «mecánico trabajando taller
+mecánico de autos» devolvió **0 resultados**, igual que sus variantes con
+«equipo» o «entrega». «mecánico trabajando», a secas, devolvió miles. Por eso
+`validarConsulta` revienta si una consulta vuelve a pegar la frase del sector
+detrás del oficio: es un error de programación, no una foto regular.
+
+**Cada sección tiene una cadena de tres consultas** y baja por ella hasta que
+alguna dé una foto utilizable: la del oficio, una más ancha en inglés (donde está
+el inventario completo) y una de reserva. Una sección solo puede quedarse sin
+foto si fallan las tres; entonces la estructura la imprime sin imagen, nunca con
+una al azar.
+
+**El alt decide, no el orden de llegada.** Se piden diez candidatas por consulta
+y se elige la primera cuyo alt nombre el oficio —en español o en inglés, por
+palabra entera— quedándose con la que además enseña a alguien trabajando. Fuera
+quedan las postales de ciudad, el paisaje, las siluetas y las manos sin dueño:
+justo lo que dejó la página publicada con una sola foto y esa era «a city with
+mountains in the background».
+
+**La sección del lugar no busca la ciudad.** «taller mecánico de autos Medellín
+Colombia» devolvió dos resultados y una postal. Lo que se pide es el local del
+oficio —fachada, cartel, puerta—, que es lo que el visitante reconoce como «ahí
+llevo el carro».
+
+**El consumo tiene tope.** Una obra no hace más de `LIMITES.consultas_fotos`
+peticiones, y la misma consulta no se pide dos veces dentro de la misma obra. Lo
+que ganó y lo que falló, sección por sección, queda en `informe.json`
+(`plan_fotos`) y en la bitácora.

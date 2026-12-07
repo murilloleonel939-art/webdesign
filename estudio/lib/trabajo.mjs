@@ -319,10 +319,24 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     avanzar(sesion, guardar, 'fotos', FASES.fotos, { estructura });
 
     // --- d) fotos ----------------------------------------------------------
-    const { fotos, descartes: fotosDescartadas } = await deps.conseguirFotos({
-      encargo,
-      alDescartar: (plan, motivo) => registro.push({ tipo: 'foto-descartada', seccion: plan.seccion, motivo }),
-    });
+    // El plan que devuelve conseguirFotos dice, sección por sección, qué consulta
+    // ganó, cuántos resultados trajo y cuáles fallaron antes: eso es lo que
+    // permite auditar por qué esta página lleva esta foto y no otra.
+    const { fotos, descartes: fotosDescartadas, plan: planFotos } = await deps.conseguirFotos({ encargo });
+    for (const paso of planFotos || []) {
+      if (paso.ganadora) {
+        registro.push({
+          tipo: 'foto-elegida',
+          seccion: paso.seccion,
+          consulta: paso.ganadora,
+          resultados: paso.resultados,
+          alt: paso.alt,
+        });
+      }
+      for (const intento of paso.intentos || []) {
+        registro.push({ tipo: 'foto-descartada', seccion: paso.seccion, consulta: intento.consulta, motivo: intento.motivo });
+      }
+    }
     avanzar(sesion, guardar, 'escribiendo', FASES.escribiendo, { fotos });
 
     // --- e) contenido + generar -------------------------------------------
@@ -476,7 +490,24 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
           }
         : null,
       descartes: { dominios: descartados.length, fotos: fotosDescartadas },
-      fotos: fotos.map((f) => ({ archivo: f.archivo, seccion: f.seccion, alt: f.alt, etiquetas: f.etiquetas, credito: f.credito })),
+      // Cada foto con la consulta que la ganó: el informe dice de dónde salió, no
+      // solo qué archivo es.
+      fotos: fotos.map((f) => ({
+        archivo: f.archivo,
+        seccion: f.seccion,
+        alt: f.alt,
+        etiquetas: f.etiquetas,
+        consulta: f.unsplash?.consulta || null,
+        credito: f.credito,
+      })),
+      plan_fotos: (planFotos || []).map((paso) => ({
+        seccion: paso.seccion,
+        cadena: paso.cadena,
+        ganadora: paso.ganadora ?? null,
+        resultados: paso.resultados ?? 0,
+        alt: paso.alt ?? null,
+        fallidas: paso.intentos || [],
+      })),
       aviso: sesion.trabajo.aviso || null,
       resumen: `${fraseFinal} ${textoPuntuacion}`,
       bitacora: registro,

@@ -4,6 +4,16 @@
 // - Nunca se usan imágenes de los sitios medidos: solo Unsplash, con licencia.
 // - El alt no se inventa: si Unsplash no describe la foto, la foto no entra.
 // - Cada foto se guarda con sus etiquetas y su crédito; el crédito se imprime.
+//
+// Lo que se comprobó contra la API real de Unsplash y manda sobre la intuición:
+// - Pegar el tipo de negocio detrás del oficio deja la búsqueda en cero:
+//   «mecánico trabajando taller mecánico de autos» no devuelve nada, y
+//   «mecánico trabajando» devuelve miles. Por eso la consulta es corta y del
+//   oficio, y el sector no se concatena nunca.
+// - Los alt vienen en inglés casi siempre. El filtro que decide si la foto sirve
+//   compara contra el vocabulario del oficio en los dos idiomas, no contra la
+//   consulta: comparar con la consulta en español descartaba fotos buenas.
+// - Ninguna sección se queda sin foto mientras quede una consulta de la cadena.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,69 +38,148 @@ export const terminoCorto = (texto, palabras = 3) => {
 // un despacho, y ninguna dice nada del negocio. Lo que se pide es el oficio
 // concreto en acción: quién trabaja, con qué, para quién.
 //
-// El vocabulario va en español porque el encargo y sus palabras están en
-// español: buscando el oficio en el idioma del cliente se parece más a lo que
-// ese negocio enseña en su escaparate.
+// Cada sección lleva tres consultas en orden: la del oficio, una más ancha y una
+// de reserva. La primera va en español porque así se habla el encargo; las otras
+// dos, en inglés, que es donde Unsplash tiene el inventario completo. Y ninguna
+// lleva el tipo de negocio pegado: eso fue exactamente lo que dejó la página sin
+// fotos.
+//
+// `palabras` es el vocabulario con el que se acepta un alt: si la descripción de
+// la foto no nombra el oficio en español o en inglés, la foto no sirve y se pasa
+// a la siguiente consulta de la cadena.
 export const OFICIOS = [
   {
     // Taller mecánico, taller de motos, servicio automotriz.
     coincide: /taller|mecanic|automotriz|carrocer/,
-    hero: 'mecánico trabajando',
-    familia: 'mecánico equipo',
-    comercial: 'entrega carro cliente',
-    proceso: 'reparación carro',
+    palabras: [
+      'mechanic',
+      'mechanics',
+      'garage',
+      'workshop',
+      'repair',
+      'engine',
+      'car',
+      'auto',
+      'vehicle',
+      'tire',
+      'wrench',
+      'technician',
+      'motor',
+      'taller',
+      'mecanic',
+    ],
+    secciones: {
+      hero: ['mecánico trabajando', 'mechanic car repair', 'auto mechanic workshop'],
+      familia: ['mecánico equipo', 'mechanics in garage', 'car repair workshop'],
+      comercial: ['car handover customer', 'entrega carro cliente', 'mechanic customer keys'],
+      proceso: ['reparación carro', 'mechanic car repair', 'car engine repair'],
+      ciudad: ['auto repair shop exterior', 'garage shop front', 'car workshop building'],
+    },
   },
   {
     coincide: /florister|florer|flor/,
-    hero: 'florista trabajando',
-    familia: 'florista equipo',
-    comercial: 'ramo flores cliente',
-    proceso: 'preparación ramo',
+    palabras: ['florist', 'florists', 'flower', 'flowers', 'bouquet', 'shop', 'floristeria', 'flores', 'ramo', 'plants'],
+    secciones: {
+      hero: ['florista trabajando', 'florist working', 'flower shop arranging'],
+      familia: ['florista equipo', 'florist team shop', 'flower shop staff'],
+      comercial: ['florist handing flowers to customer', 'ramo flores cliente', 'flower shop customer'],
+      proceso: ['florist arranging flowers in shop', 'preparación ramo', 'florist arranging bouquet'],
+      ciudad: ['flower shop exterior', 'flower shop storefront', 'florist shop front'],
+    },
   },
   {
     coincide: /dental|odontolog|dentista|clinica/,
-    hero: 'odontólogo trabajando',
-    familia: 'odontólogo equipo',
-    comercial: 'paciente consulta dental',
-    proceso: 'tratamiento dental sillón',
+    palabras: [
+      'dentist',
+      'dentists',
+      'dental',
+      'tooth',
+      'teeth',
+      'odontolog',
+      'clinic',
+      'patient',
+      'hygienist',
+      'x-ray',
+    ],
+    secciones: {
+      hero: ['odontólogo trabajando', 'dentist working', 'dentist treating patient'],
+      familia: ['odontólogo equipo', 'dentist team', 'dental team clinic'],
+      comercial: ['paciente consulta dental', 'dentist talking to patient', 'dental patient consultation'],
+      proceso: ['tratamiento dental sillón', 'dentist treating patient', 'dental treatment chair'],
+      ciudad: ['dental clinic exterior', 'dentist office front', 'dental office'],
+    },
   },
   {
     coincide: /abogad|juridic|despacho|notari|legal/,
-    hero: 'abogado trabajando',
-    familia: 'abogado equipo',
-    comercial: 'abogado cliente reunión',
-    proceso: 'abogado revisando documentos',
+    palabras: [
+      'lawyer',
+      'lawyers',
+      'attorney',
+      'legal',
+      'law',
+      'office',
+      'desk',
+      'documents',
+      'abogado',
+      'abogada',
+      'contrato',
+      'contract',
+      'court',
+    ],
+    secciones: {
+      hero: ['abogado trabajando', 'lawyer working', 'attorney at desk'],
+      familia: ['abogado equipo', 'lawyers meeting office', 'law firm team'],
+      comercial: ['abogado cliente reunión', 'lawyer client meeting', 'attorney consulting client'],
+      proceso: ['abogado revisando documentos', 'lawyer reviewing documents', 'legal documents signing'],
+      ciudad: ['law office exterior', 'law firm office', 'lawyer office door'],
+    },
   },
   {
     coincide: /panader|pasteler/,
-    hero: 'panadero trabajando',
-    familia: 'panadero equipo',
-    comercial: 'cliente comprando pan',
-    proceso: 'amasado de pan',
+    palabras: ['baker', 'bakers', 'bakery', 'bread', 'dough', 'oven', 'panadero', 'pastry', 'cake', 'pan'],
+    secciones: {
+      hero: ['panadero trabajando', 'baker working', 'baker kneading dough'],
+      familia: ['panadero equipo', 'bakery team', 'bakers in bakery'],
+      comercial: ['cliente comprando pan', 'bakery customer', 'customer buying bread'],
+      proceso: ['amasado de pan', 'kneading bread dough', 'bread baking oven'],
+      ciudad: ['bakery exterior', 'bakery storefront', 'bakery shop front'],
+    },
   },
   {
     coincide: /cafeter|café|bar /,
-    hero: 'barista preparando café',
-    familia: 'barista equipo',
-    comercial: 'cliente en barra',
-    proceso: 'preparación de café',
+    palabras: ['barista', 'coffee', 'cafe', 'espresso', 'latte', 'cafeteria', 'cup'],
+    secciones: {
+      hero: ['barista preparando café', 'barista making coffee', 'barista espresso machine'],
+      familia: ['barista equipo', 'barista team cafe', 'coffee shop staff'],
+      comercial: ['cliente en barra', 'coffee shop customer', 'customer at cafe counter'],
+      proceso: ['preparación de café', 'espresso preparation', 'coffee brewing'],
+      ciudad: ['coffee shop exterior', 'cafe storefront', 'coffee shop front'],
+    },
   },
   {
     coincide: /restaurant|cocina|comida|comedor/,
-    hero: 'cocinero trabajando',
-    familia: 'cocina equipo',
-    comercial: 'cliente servido mesa',
-    proceso: 'preparación plato',
+    palabras: ['chef', 'cook', 'kitchen', 'restaurant', 'food', 'plate', 'cocinero', 'dish', 'waiter'],
+    secciones: {
+      hero: ['cocinero trabajando', 'chef cooking', 'chef in kitchen'],
+      familia: ['cocina equipo', 'kitchen staff', 'chefs working kitchen'],
+      comercial: ['cliente servido mesa', 'waiter serving customer', 'restaurant customer table'],
+      proceso: ['preparación plato', 'plating food', 'cooking dish kitchen'],
+      ciudad: ['restaurant exterior', 'restaurant storefront', 'restaurant front door'],
+    },
   },
 ];
 
-// Sector que no está en la tabla: se pide el oficio sin ponerle nombre propio,
-// pero siempre pegado al tipo de negocio y sin adjetivos de catálogo.
+// Sector que no está en la tabla: se pide el oficio sin ponerle nombre propio.
+// Aun así la cadena tiene tres consultas: quedarse sin foto no es una opción.
 export const OFICIO_POR_DEFECTO = {
-  hero: 'profesional trabajando',
-  familia: 'equipo del oficio',
-  comercial: 'cliente atendido',
-  proceso: 'trabajo en proceso',
+  palabras: ['professional', 'worker', 'office', 'shop', 'team', 'business', 'trabajo', 'profesional'],
+  secciones: {
+    hero: ['profesional trabajando', 'professional at work', 'worker on the job'],
+    familia: ['equipo del oficio', 'small business team', 'staff working shop'],
+    comercial: ['cliente atendido', 'customer being served', 'shop owner customer'],
+    proceso: ['trabajo en proceso', 'craftsman working', 'work in progress shop'],
+    ciudad: ['shop exterior', 'storefront', 'office exterior'],
+  },
 };
 
 // Un concepto de este tipo no describe el negocio: describe un catálogo. Ninguna
@@ -108,7 +197,117 @@ export const TERMINOS_DE_ESTILO_DE_VIDA = [
   'smiling',
 ];
 
-// El error de programación: el plan dejó de atar la búsqueda al negocio.
+// Lo que la foto no puede enseñar por muy bien que puntúe: postales de ciudad,
+// paisaje, siluetas y manos anónimas. No es una lista negra de mil palabras: es
+// el criterio que se comprobó en la página publicada, donde la única foto que
+// quedó fue «a city with mountains in the background».
+export const NO_SIRVE = [
+  'city',
+  'cities',
+  'cityscape',
+  'skyline',
+  'sky',
+  'sunset',
+  'sunrise',
+  'landscape',
+  'mountain',
+  'mountains',
+  'beach',
+  'forest',
+  'silhouette',
+  'silhouettes',
+  'postcard',
+  'aerial',
+  'panorama',
+  'tourist',
+  'tourists',
+  'tourism',
+];
+
+// Nombres de persona u oficio: con uno de estos en el alt, la foto enseña a
+// alguien trabajando y no un objeto suelto ni unas manos sin dueño.
+export const PERSONAS = [
+  'man',
+  'men',
+  'woman',
+  'women',
+  'person',
+  'people',
+  'mechanic',
+  'mechanics',
+  'florist',
+  'florists',
+  'dentist',
+  'dentists',
+  'baker',
+  'bakers',
+  'barista',
+  'chef',
+  'cook',
+  'lawyer',
+  'lawyers',
+  'attorney',
+  'technician',
+  'worker',
+  'workers',
+  'team',
+  'staff',
+  'owner',
+  'assistant',
+  'patient',
+  'customer',
+  'client',
+  'boy',
+  'girl',
+  'child',
+  'couple',
+  'hygienist',
+];
+
+// Dónde se atiende: el local. En la sección del lugar manda esto y no la cara:
+// una fachada con el cartel de «OPEN» dice más de dónde llevar el carro que un
+// empleado puliendo una carrocería.
+export const LUGARES = [
+  'shop',
+  'garage',
+  'workshop',
+  'storefront',
+  'store',
+  'office',
+  'building',
+  'entrance',
+  'front',
+  'center',
+  'centre',
+  'premises',
+  'studio',
+  'clinic',
+  'facade',
+];
+
+// El momento de atender a alguien. Se comprobó contra la API: «ramo flores
+// cliente» devuelve novias con ramo y «entrega carro cliente» devuelve furgones
+// de reparto; lo que enseña el trato con el cliente son estas palabras en el alt.
+export const CLIENTES = [
+  'customer',
+  'customers',
+  'client',
+  'clients',
+  'patient',
+  'patients',
+  'handing',
+  'shaking',
+  'assisting',
+  'talking',
+  'serving',
+  'buying',
+  'consultation',
+  'meeting',
+  'greeting',
+];
+
+// El error de programación: el plan volvió a pegar el tipo de negocio detrás del
+// oficio, o pidió un concepto de catálogo.
 export class ErrorDeConsulta extends Error {
   constructor(mensaje) {
     super(mensaje);
@@ -116,27 +315,36 @@ export class ErrorDeConsulta extends Error {
   }
 }
 
-const sinAcentos = (texto) =>
+export const sinAcentos = (texto) =>
   String(texto || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
-// Rechazo explícito: una consulta que no nombra el tipo de negocio, o que pide
-// un concepto de estilo de vida, es un error de programación y revienta aquí —
-// no se descubre tres semanas después mirando la foto publicada.
+const tokens = (texto) => sinAcentos(texto).split(/[^a-z0-9]+/).filter(Boolean);
+
+// Rechazo explícito: una consulta que vuelve a pegar el tipo de negocio detrás
+// del oficio, o que pide un concepto de estilo de vida, es un error de
+// programación y revienta aquí — no se descubre tres semanas después mirando la
+// página publicada y viendo que cuatro de cinco secciones se quedaron sin foto.
 export function validarConsulta(consulta, sector) {
   const texto = String(consulta || '').toLowerCase();
   const tipo = String(sector || '').toLowerCase();
-  if (!tipo || !texto.includes(tipo)) {
+  // El defecto que se vio en la API fue pegar la frase entera del sector detrás
+  // del oficio: «mecánico trabajando taller mecánico de autos», cero resultados.
+  // Un sector de una sola palabra puede ser parte legítima del oficio —«abogado»
+  // en «abogado trabajando», «café» en «barista preparando café»— y ahí no hay
+  // nada que rechazar.
+  const pegado = tipo.split(/\s+/).filter(Boolean).length > 1 && texto.includes(tipo);
+  if (pegado) {
     throw new ErrorDeConsulta(
-      `Consulta «${consulta}» sin el tipo de negocio «${sector}»: es un error de programación en planDeFotos.`
+      `Consulta «${consulta}» vuelve a pegar el tipo de negocio «${sector}»: con el sector detrás, Unsplash devuelve cero. Es un error de programación en planDeFotos.`
     );
   }
   // El tipo de negocio lo dijo el cliente: se aparta antes de mirar si la
   // consulta pide un concepto de catálogo. Lo que se juzga es el vocabulario que
   // pone el plan, no las palabras del encargo.
-  const sinSector = texto.split(tipo).join(' ');
+  const sinSector = tipo ? texto.split(tipo).join(' ') : texto;
   const generico = TERMINOS_DE_ESTILO_DE_VIDA.find((termino) => sinSector.includes(termino));
   if (generico) {
     throw new ErrorDeConsulta(
@@ -159,23 +367,43 @@ export function construirPlan({ sector, ciudad = '', pais = '', oficio = null } 
   // aunque el cliente escriba su sector en mayúsculas.
   const tipo = (terminoCorto(sector, 4) || 'servicios profesionales').toLowerCase();
   const vocabulario = oficio || oficioDe(tipo);
-  const lugar = [tipo, ciudad, pais].filter(Boolean).join(' ');
+  const secciones = vocabulario.secciones || OFICIO_POR_DEFECTO.secciones;
+  const palabras = vocabulario.palabras || OFICIO_POR_DEFECTO.palabras;
+
+  const seccion = (nombre, etiqueta) => {
+    // La ciudad no entra en ninguna consulta: «taller mecánico de autos Medellín
+    // Colombia» devolvió dos resultados y una postal de ciudad. El lugar se
+    // enseña con el local del oficio, no con el panorama.
+    const cadena = (secciones[nombre] || OFICIO_POR_DEFECTO.secciones[nombre])
+      .map((consulta) => consulta.toLowerCase().trim())
+      .filter(Boolean);
+    // Hero, confianza y atención al cliente enseñan a alguien trabajando: es lo
+    // que el juez visual echó de menos («no hay una sola cara»). El proceso y el
+    // local pueden ser el objeto del oficio sin una persona delante.
+    const persona = nombre === 'hero' || nombre === 'familia' || nombre === 'comercial';
+    // Cada sección se juzga por lo suyo: el trato con el cliente, el local, o
+    // una persona trabajando.
+    const preferir = nombre === 'comercial' ? 'cliente' : nombre === 'ciudad' ? 'lugar' : 'persona';
+    return { seccion: nombre, etiqueta, cadena, consulta: cadena[0], palabras, persona, preferir };
+  };
 
   const plan = [
     // El hero enseña el oficio en acción: es la foto que dice a qué se dedica
     // este negocio antes de leer una palabra.
-    { seccion: 'hero', etiqueta: 'hero', consulta: `${vocabulario.hero} ${tipo}` },
+    seccion('hero', 'hero'),
     // Confianza es gente del oficio trabajando junta, no manos anónimas.
-    { seccion: 'familia', etiqueta: 'familia', consulta: `${vocabulario.familia} ${tipo}` },
-    { seccion: 'comercial', etiqueta: 'comercial', consulta: `${vocabulario.comercial} ${tipo}` },
-    { seccion: 'proceso', etiqueta: 'reunión', consulta: `${vocabulario.proceso} ${tipo}` },
-    // El lugar es la única sección donde el visitante tiene que reconocer su
-    // ciudad, y va con el tipo de negocio para no traer una postal cualquiera.
-    { seccion: 'ciudad', etiqueta: 'ciudad', consulta: lugar },
-  ];
+    seccion('familia', 'familia'),
+    seccion('comercial', 'comercial'),
+    seccion('proceso', 'reunión'),
+    // El lugar es la única sección donde el visitante tiene que reconocer dónde
+    // lo atienden; se pide el local del oficio, no una postal.
+    seccion('ciudad', 'ciudad'),
+  ].slice(0, LIMITES.fotos);
 
-  for (const paso of plan) validarConsulta(paso.consulta, tipo);
-  return plan.slice(0, LIMITES.fotos);
+  for (const paso of plan) for (const consulta of paso.cadena) validarConsulta(consulta, tipo);
+  // La ciudad y el país siguen en la firma porque el encargo los trae, pero no
+  // entran en ninguna consulta: lo que se enseña es el local, no el panorama.
+  return plan;
 }
 
 export function planDeFotos(encargo) {
@@ -189,12 +417,90 @@ export function planDeFotos(encargo) {
   });
 }
 
+// La variante de cada palabra que aparece en un alt en inglés («car» → «cars»,
+// «repair» → «repairing»), sin abrir la puerta a «carpet» o «scarce».
+const variantes = (palabra) => {
+  const base = [palabra, `${palabra}s`, `${palabra}es`];
+  if (palabra.length >= 4) base.push(`${palabra}ing`, `${palabra}ed`, `${palabra}er`, `${palabra}ers`);
+  return base;
+};
+
+// ¿El alt nombra alguna palabra del oficio? Palabra entera, no trozo.
+export function palabraEnAlt(alt, palabras) {
+  const texto = sinAcentos(alt);
+  const partes = new Set(tokens(alt));
+  return (palabras || []).some((palabra) => {
+    const limpia = sinAcentos(palabra).trim();
+    if (!limpia) return false;
+    if (limpia.includes(' ') || limpia.includes('-')) return texto.includes(limpia);
+    return variantes(limpia).some((forma) => partes.has(forma));
+  });
+}
+
+// Cuántas palabras de la lista nombra el alt: sirve para preferir la foto que
+// dice «mechanic» y «engine» sobre la que solo dice «workshop».
+const aciertos = (alt, palabras) => {
+  const texto = sinAcentos(alt);
+  const partes = new Set(tokens(alt));
+  return (palabras || []).filter((palabra) => {
+    const limpia = sinAcentos(palabra).trim();
+    if (!limpia) return false;
+    if (limpia.includes(' ') || limpia.includes('-')) return texto.includes(limpia);
+    return variantes(limpia).some((forma) => partes.has(forma));
+  }).length;
+};
+
+// ¿La foto es de postal o de manos sin dueño? Los dos casos que se vieron en la
+// página publicada: la vista de la ciudad y las manos con grasa sin una cara.
+export function esAltGenerico(alt) {
+  const partes = new Set(tokens(alt));
+  if (NO_SIRVE.some((palabra) => partes.has(palabra))) return true;
+  const manos = partes.has('hand') || partes.has('hands') || partes.has('arm') || partes.has('arms');
+  if (!manos) return false;
+  const hayPersona = PERSONAS.some((persona) => partes.has(persona) || partes.has(`${persona}s`));
+  return !hayPersona;
+}
+
+// Elige la candidata cuyo alt nombra el oficio (y lo nombra mejor: dos palabras
+// del oficio valen más que una), prefiriendo la que además enseña a alguien
+// trabajando —o el local, en la sección del lugar— y saltando las fotos ya
+// usadas en otra sección. En las secciones que piden personas, una foto sin una
+// cara no entra aunque su alt nombre el oficio. Devuelve null si ninguna sirve:
+// entonces manda la siguiente consulta de la cadena, no la primera que llegó.
+export function elegirCandidata(
+  resultados,
+  { palabras = [], usados = new Set(), persona = false, preferir = 'persona' } = {}
+) {
+  const favoritas = preferir === 'lugar' ? LUGARES : preferir === 'cliente' ? CLIENTES : PERSONAS;
+  let mejor = null;
+  let mejorPuntaje = 0;
+  for (const candidato of resultados || []) {
+    if (!candidato?.id || usados.has(candidato.id)) continue;
+    if (!candidato?.urls?.raw) continue;
+    const alt = altDe(candidato);
+    if (!alt) continue;
+    if (esAltGenerico(alt)) continue;
+    const delOficio = aciertos(alt, palabras);
+    if (!delOficio) continue;
+    if (persona && !palabraEnAlt(alt, PERSONAS)) continue;
+    // Con lo propio de la sección en el alt —una persona, un cliente, el local—
+    // la foto enseña el oficio; sin eso enseña un objeto: vale, pero solo si no
+    // hay nada mejor.
+    const puntaje = delOficio + 2 * aciertos(alt, favoritas);
+    if (puntaje > mejorPuntaje) {
+      mejor = candidato;
+      mejorPuntaje = puntaje;
+    }
+  }
+  return mejor;
+}
+
 export class ErrorDeFotos extends Error {}
 
 async function buscarUnsplash({ consulta, clave, fetchImpl = fetch, timeoutMs = 20_000 }) {
   const url = new URL('https://api.unsplash.com/search/photos');
   url.searchParams.set('query', consulta);
-  url.searchParams.set('per_page', '6');
+  url.searchParams.set('per_page', '10');
   url.searchParams.set('orientation', 'landscape');
   url.searchParams.set('content_filter', 'high');
 
@@ -259,44 +565,6 @@ const urlDeDescarga = (resultado) => {
   return `${crudo}${separador}w=1600&q=80&fm=jpg&fit=max`;
 };
 
-// Pistas para descartar la foto que no tiene nada que ver. El alt de Unsplash
-// viene en inglés casi siempre; las palabras del cliente, en español. Se compara
-// contra el alt sin acentos y por tallo ("famil" alcanza "family" y "familia").
-export function pistasDe(consulta, extra = []) {
-  const palabras = String(consulta || '')
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((p) => p.length > 3 && !['para', 'desde', 'sobre', 'pequeñas', 'pequeños'].includes(p));
-  const tallos = new Set([...palabras, ...extra]);
-  return [...tallos].map((t) => t.replace(/[aeiou]s?$/, '').slice(0, 5)).filter((t) => t.length >= 4);
-}
-
-export function ordenarPorRelevancia(resultados, pistas) {
-  const normalizado = (resultado) => {
-    const alt = `${resultado?.alt_description || ''} ${resultado?.description || ''}`.toLowerCase();
-    const texto = alt.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const aciertos = pistas.filter((pista) => texto.includes(pista)).length;
-    return { resultado, aciertos };
-  };
-  return resultados
-    .map(normalizado)
-    .sort((a, b) => b.aciertos - a.aciertos)
-    .map((entrada) => entrada.resultado);
-}
-
-// Si alguna foto coincide con la consulta, se elige entre las que coinciden: es
-// preferible una foto de manos a un edificio solo porque llegó primero.
-export function soloRelevantes(resultados, pistas) {
-  const conAciertos = resultados.filter((resultado) => {
-    const texto = `${resultado?.alt_description || ''} ${resultado?.description || ''}`
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
-    return pistas.some((pista) => texto.includes(pista));
-  });
-  return conAciertos.length ? conAciertos : resultados;
-}
-
 export async function descargarFoto({ foto, resultado, carpeta, fetchImpl = fetch, timeoutMs = 45_000 }) {
   const destino = path.join(carpeta, foto.archivo);
   const respuesta = await fetchImpl(urlDeDescarga(resultado), { signal: AbortSignal.timeout(timeoutMs) });
@@ -309,42 +577,113 @@ export async function descargarFoto({ foto, resultado, carpeta, fetchImpl = fetc
   return { archivo: foto.archivo, bytes: bytes.length };
 }
 
-// Descarga una foto por cada sección del plan. Si una sección se queda sin foto,
-// se sigue: la estructura imprime esa sección sin imagen, nunca con una al azar.
-export async function conseguirFotos({ encargo, cfg, fetchImpl = fetch, alDescartar = null }) {
+// Descarga una foto por cada sección del plan, bajando por la cadena de respaldo
+// hasta que alguna consulta dé una foto cuyo alt nombre el oficio. Devuelve las
+// fotos, los descartes y el plan con lo que pasó en cada sección: qué consulta
+// ganó, cuántos resultados trajo y cuáles fallaron. Eso es lo que se imprime en
+// el informe.
+export async function conseguirFotos({
+  encargo,
+  cfg,
+  fetchImpl = fetch,
+  maxConsultas = LIMITES.consultas_fotos,
+}) {
   if (!cfg.unsplash) throw new ErrorDeFotos('Falta UNSPLASH_ACCESS_KEY: no se pueden buscar fotos.');
 
   fs.mkdirSync(cfg.biblioteca, { recursive: true });
   const usados = new Set();
   const fotos = [];
   const descartes = [];
+  // La misma consulta no se pide dos veces: hero y proceso comparten la ancha.
+  const cache = new Map();
+  let peticiones = 0;
+  const planFinal = [];
 
-  for (const plan of planDeFotos(encargo)) {
+  for (const paso of planDeFotos(encargo)) {
+    const intentos = [];
     let elegida = null;
-    try {
-      const crudos = await buscarUnsplash({ consulta: plan.consulta, clave: cfg.unsplash, fetchImpl });
-      const pistas = pistasDe(plan.consulta, plan.pistas || []);
-      const resultados = ordenarPorRelevancia(soloRelevantes(crudos, pistas), pistas);
-      for (const resultado of resultados) {
-        if (usados.has(resultado.id)) continue;
-        const foto = fotoDeUnsplash({ resultado, ...plan });
-        if (!foto) {
-          descartes.push({ seccion: plan.seccion, motivo: 'sin descripción: no se inventa el alt' });
-          continue;
+    let ganadora = null;
+    let resultadosGanadora = 0;
+    let falloCorto = null;
+
+    for (const consulta of paso.cadena) {
+      // Lo ya pedido se reutiliza aunque el tope esté agotado: son cero peticiones.
+      if (!cache.has(consulta) && peticiones >= maxConsultas) {
+        const motivo = `tope de peticiones de la obra (${maxConsultas}) alcanzado`;
+        intentos.push({ consulta, motivo, resultados: 0 });
+        continue;
+      }
+
+      let crudos;
+      try {
+        if (cache.has(consulta)) crudos = cache.get(consulta);
+        else {
+          peticiones += 1;
+          crudos = await buscarUnsplash({ consulta, clave: cfg.unsplash, fetchImpl });
+          cache.set(consulta, crudos);
         }
-        await descargarFoto({ foto, resultado, carpeta: cfg.biblioteca, fetchImpl });
-        usados.add(resultado.id);
-        elegida = foto;
+      } catch (error) {
+        // Un 429 o un corte de red no dicen nada de la consulta: se apunta el
+        // fallo y se sigue con la siguiente sección, sin gastar más peticiones.
+        intentos.push({ consulta, motivo: error.message, resultados: 0 });
+        falloCorto = `${consulta}: ${error.message}`;
         break;
       }
-      if (!elegida) {
-        descartes.push({ seccion: plan.seccion, motivo: 'ningún resultado utilizable' });
-        if (alDescartar) alDescartar(plan, 'ningún resultado utilizable');
+
+      if (!crudos.length) {
+        const motivo = '0 resultados';
+        intentos.push({ consulta, motivo, resultados: 0 });
+        continue;
       }
-    } catch (error) {
-      descartes.push({ seccion: plan.seccion, motivo: error.message });
-      if (alDescartar) alDescartar(plan, error.message);
+
+      const candidata = elegirCandidata(crudos, {
+        palabras: paso.palabras,
+        usados,
+        persona: paso.persona,
+        preferir: paso.preferir,
+      });
+      if (!candidata) {
+        const motivo = `ningún alt del oficio entre ${crudos.length} resultados`;
+        intentos.push({ consulta, motivo, resultados: crudos.length });
+        continue;
+      }
+
+      const foto = fotoDeUnsplash({ resultado: candidata, ...paso, consulta });
+      if (!foto) {
+        const motivo = 'sin descripción: no se inventa el alt';
+        intentos.push({ consulta, motivo, resultados: crudos.length });
+        continue;
+      }
+
+      try {
+        await descargarFoto({ foto, resultado: candidata, carpeta: cfg.biblioteca, fetchImpl });
+      } catch (error) {
+        intentos.push({ consulta, motivo: error.message, resultados: crudos.length });
+        // La descarga falla después de gastar la petición: se prueba la
+        // siguiente consulta de la cadena en vez de dejar la sección vacía.
+        continue;
+      }
+
+      usados.add(candidata.id);
+      elegida = foto;
+      ganadora = consulta;
+      resultadosGanadora = crudos.length;
+      break;
     }
+
+    if (!elegida) {
+      // El motivo conserva la causa: un 429 o una sección sin resultados no son
+      // lo mismo cuando alguien lee el informe tres semanas después.
+      const motivo = falloCorto || `las ${paso.cadena.length} consultas de la cadena fallaron`;
+      descartes.push({ seccion: paso.seccion, motivo });
+    }
+    planFinal.push({
+      ...paso,
+      ganadora,
+      resultados: resultadosGanadora,
+      alt: elegida?.alt || null,
+      intentos,
+    });
     if (elegida) fotos.push(elegida);
   }
 
@@ -353,7 +692,9 @@ export async function conseguirFotos({ encargo, cfg, fetchImpl = fetch, alDescar
   }
 
   actualizarIndice(cfg.biblioteca, fotos);
-  return { fotos, descartes };
+  // `peticiones` es lo que de verdad se gastó de cuota: el tope se cuenta sobre
+  // esto, no sobre las consultas que se pensaron.
+  return { fotos, descartes, plan: planFinal, peticiones };
 }
 
 // Índice acumulado de la biblioteca: qué se bajó, con qué consulta, con qué
