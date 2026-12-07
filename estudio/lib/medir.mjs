@@ -34,32 +34,84 @@ export function detalleDeError(stderr, limite = 600) {
   return limpio.length > limite ? `…${limpio.slice(-limite)}` : limpio;
 }
 
+// Techo para el cierre ordenado del CLI. Su cierre pide Browser.close (hasta 3 s)
+// y luego espera la salida real de Chromium (hasta 5 s): 8 s. Cortarlo antes con
+// SIGKILL deja a Chromium —que vive en su propio grupo, no en el del CLI— vivo y
+// huérfano, y el pid 1 del contenedor no lo recoge: de ahí salían los zombis.
+export const ESPERA_CIERRE_ORDENADO = 8_000;
+export const ESPERA_TRAS_SIGKILL = 2_000;
+
+// Espera la salida de verdad —el evento `exit`—, no un setTimeout fijo que solo
+// diría que pasó el tiempo.
+export function esperarSalida(hijo, limiteMs) {
+  if (!hijo || hijo.pid === undefined) return Promise.resolve(true);
+  if (hijo.exitCode !== null || hijo.signalCode !== null) return Promise.resolve(true);
+  return new Promise((resolver) => {
+    const temporizador = setTimeout(() => resolver(false), limiteMs);
+    hijo.once('exit', () => {
+      clearTimeout(temporizador);
+      resolver(true);
+    });
+  });
+}
+
+// Matanza de último recurso: el grupo entero, no solo el padre. El hijo se lanza
+// con detached, así que -pid alcanza a lo que haya abierto él; matar al padre y
+// nada más deja hijos sueltos.
+export function matarGrupo(hijo) {
+  if (!hijo || hijo.pid === undefined) return false;
+  try {
+    process.kill(-hijo.pid, 'SIGKILL');
+    return true;
+  } catch {
+    try {
+      hijo.kill('SIGKILL');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
 // Ejecución real del CLI. Aislada para poder inyectar una falsa en los tests.
-export function correrCalificador({ script, url, cwd, env, timeoutMs }) {
+export function correrCalificador({
+  script,
+  url,
+  cwd,
+  env,
+  timeoutMs,
+  esperaCierreMs = ESPERA_CIERRE_ORDENADO,
+  esperaTrasKillMs = ESPERA_TRAS_SIGKILL,
+}) {
   return new Promise((resolver) => {
     const hijo = spawn(process.execPath, [script, '--json', url], {
       cwd,
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
+      // Grupo de procesos propio: si hay que matar, -pid se lleva también a los
+      // hijos que abrió el CLI y no quedan sueltos.
+      detached: true,
     });
 
     let salida = '';
     let errores = '';
     let vencido = false;
-    let matanza = null;
 
-    const temporizador = setTimeout(() => {
+    const temporizador = setTimeout(async () => {
       vencido = true;
-      // SIGTERM hace que el CLI cierre Chromium y salga; si a los 5 s sigue, se
-      // mata el grupo entero.
-      hijo.kill('SIGTERM');
-      matanza = setTimeout(() => {
-        try {
-          process.kill(-hijo.pid, 'SIGKILL');
-        } catch {
-          hijo.kill('SIGKILL');
-        }
-      }, 5_000);
+      // 1. Cierre ordenado: SIGTERM hace que el CLI cierre Chromium por CDP y
+      //    salga por su propio pie.
+      try {
+        hijo.kill('SIGTERM');
+      } catch {
+        /* ya había muerto */
+      }
+      // 2. Solo si tras el techo sigue vivo, se mata el grupo completo.
+      const salio = await esperarSalida(hijo, esperaCierreMs);
+      if (!salio) {
+        matarGrupo(hijo);
+        await esperarSalida(hijo, esperaTrasKillMs);
+      }
     }, timeoutMs);
 
     hijo.stdout.on('data', (trozo) => {
@@ -71,13 +123,11 @@ export function correrCalificador({ script, url, cwd, env, timeoutMs }) {
 
     hijo.on('error', (error) => {
       clearTimeout(temporizador);
-      if (matanza) clearTimeout(matanza);
       resolver({ codigo: null, salida, errores: `${errores}${error.message}`, vencido });
     });
 
     hijo.on('close', (codigo) => {
       clearTimeout(temporizador);
-      if (matanza) clearTimeout(matanza);
       resolver({ codigo, salida, errores, vencido });
     });
   });

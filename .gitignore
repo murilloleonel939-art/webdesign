@@ -31,3 +31,8 @@ obras/capturas/
 # Estudio: sesiones, obras publicadas e informes de ejecucion
 estudio/data/
 estudio/informes/
+
+# Perfil de navegador que dejaban las corridas locales de Chromium. Ya no se crea
+# en el arbol (prepararPerfil usa el temporal del sistema), pero la regla queda:
+# son 27 MB de cache e historial que nunca deben versionarse.
+**/.perfil-chromium/

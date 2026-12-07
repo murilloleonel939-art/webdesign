@@ -147,6 +147,10 @@ function instalarCentinela() {
 }
 
 function esperarExit(proceso, limiteMs) {
+  // Un spawn que no llegó a ejecutarse (EAGAIN, ENOMEM) no tiene pid ni va a
+  // emitir `exit`: esperarlo sería gastar el techo de tiempo en un proceso que
+  // nunca existió.
+  if (!proceso || proceso.pid === undefined) return Promise.resolve(true);
   if (proceso.exitCode !== null || proceso.signalCode !== null) return Promise.resolve(true);
   return new Promise((resolver) => {
     const temporizador = setTimeout(() => resolver(false), limiteMs);
@@ -300,12 +304,16 @@ async function cerrarNavegador(estado) {
 }
 
 // Chromium necesita poder escribir su perfil (historial, caché, DevToolsActivePort).
-// En el contenedor el proceso corre como uid 10001 y su HOME no siempre es
-// escribible, así que el perfil se crea dentro del cwd de la corrida y se prueba
-// escribiendo un archivo: si falla, el error dice exactamente eso y no se lanza
-// Chromium para que muera con un mensaje genérico.
-export function prepararPerfil({ base = process.cwd() } = {}) {
-  const perfil = path.join(base, '.perfil-chromium');
+// El perfil NO puede vivir en el árbol del proyecto: cada corrida local dejaba
+// .perfil-chromium/ (27 MB de caché e historial) dentro del repositorio, y ahí se
+// versionaba por error. Se crea en el temporal del sistema, que es escribible
+// para cualquier uid, y se prueba escribiendo un archivo: si falla, el error dice
+// exactamente eso y no se lanza Chromium para que muera con un mensaje genérico.
+// `base` existe solo para los tests, que quieren el perfil dentro de su temporal.
+export function prepararPerfil({ base } = {}) {
+  const perfil = base
+    ? path.join(base, '.perfil-chromium')
+    : fs.mkdtempSync(path.join(os.tmpdir(), 'calificador-perfil-'));
   try {
     fs.mkdirSync(perfil, { recursive: true });
     const prueba = path.join(perfil, '.prueba');
@@ -437,6 +445,21 @@ export async function lanzarNavegador({
     { stdio: ['ignore', 'ignore', 'pipe'], detached: true, env }
   );
 
+  // Un spawn que no llega a ejecutarse —EAGAIN cuando no quedan pids, ENOMEM,
+  // EACCES— emite `error` en el hijo y, sin oyente, Node lo convierte en una
+  // excepción no capturada: el proceso se cae sin pasar por el cierre. Se captura
+  // aquí para que ese fallo siga el camino normal (cerrar y propagar con motivo).
+  let falloDeSpawn = null;
+  const promesaDeSpawn = new Promise((_resolver, rechazar) => {
+    proceso.once('error', (error) => {
+      falloDeSpawn = error;
+      rechazar(error);
+    });
+  });
+  // Si nadie la espera (el arranque siguió por otro lado), no puede quedar como
+  // rechazo sin manejar.
+  promesaDeSpawn.catch(() => {});
+
   const estado = {
     proceso,
     perfil,
@@ -476,7 +499,13 @@ export async function lanzarNavegador({
   ABIERTOS.add(publico);
 
   try {
-    const puertoTexto = await esperarArchivo(path.join(perfil, 'DevToolsActivePort'), esperaArranqueMs);
+    // El arranque se espera contra el fallo del propio spawn: si el binario no
+    // llegó a ejecutarse, no tiene sentido quedarse 20 s aguardando un archivo
+    // que nadie va a escribir.
+    const puertoTexto = await Promise.race([
+      esperarArchivo(path.join(perfil, 'DevToolsActivePort'), esperaArranqueMs),
+      promesaDeSpawn,
+    ]);
     const puerto = parseInt(puertoTexto.split('\n')[0], 10);
     if (!Number.isFinite(puerto)) {
       throw new Error(`Puerto de depuración inválido: ${JSON.stringify(puertoTexto)}`);
@@ -531,8 +560,11 @@ export async function lanzarNavegador({
       : '';
     // Un fallo al arrancar no puede dejar un Chromium a medias.
     await cerrarNavegador(estado);
+    const arranque = falloDeSpawn
+      ? `No pude ejecutar Chromium (${binario}): ${falloDeSpawn.message}\n`
+      : '';
     throw new Error(
-      `${error.message}\nHOME de chromium: ${hogar} (escribible: ${escribible ? 'sí' : 'no'})\n` +
+      `${arranque}${error.message}\nHOME de chromium: ${hogar} (escribible: ${escribible ? 'sí' : 'no'})\n` +
         `perfil: ${perfil}\nTMPDIR de chromium: ${temporal} (socket de ${largoDelSocket(temporal)} caracteres, ` +
         `máximo ${LARGO_MAXIMO_SOCKET})${socket}${detalle}`
     );

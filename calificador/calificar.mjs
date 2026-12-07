@@ -161,9 +161,9 @@ export async function principal() {
   fs.mkdirSync(SALIDA, { recursive: true });
   // Si los pesos no suman 100, cargarRubrica lanza y la corrida no llega a medir nada.
   const rubrica = cargarRubrica();
-  // El perfil va dentro del cwd de la corrida: es el único sitio que el proceso
-  // puede escribir cuando corre sin HOME propio. Si no se puede crear, el error
-  // lo dice y no se llega a lanzar Chromium.
+  // El perfil se crea en el temporal del sistema, nunca en el árbol del proyecto:
+  // dentro del cwd dejaba .perfil-chromium/ (27 MB) versionado. Si no se puede
+  // crear, el error lo dice y no se llega a lanzar Chromium.
   const perfil = prepararPerfil();
   const navegador = await lanzarNavegador({ perfil });
   const informes = [];
