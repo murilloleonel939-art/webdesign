@@ -222,7 +222,9 @@ export function puntuarEstetica(m = {}) {
     const cantidad = numero(nodo(e, 'colores', 'fondos_distintos'));
     let puntos;
     if (cantidad === null) puntos = 6;
-    else if (cantidad <= 4) puntos = 10;
+    else if (enRango(cantidad, 2, 4)) puntos = 10;
+    // Un solo fondo no es sobriedad: es una página sin jerarquía visual.
+    else if (cantidad <= 1) puntos = 3;
     else if (cantidad <= 8) puntos = 6;
     else puntos = 3;
     reglas.push(
@@ -230,7 +232,7 @@ export function puntuarEstetica(m = {}) {
         'EST.colores_fondo',
         'Colores de fondo distintos realmente usados (deduplicados)',
         { cantidad, muestra: nodo(e, 'colores', 'fondos') || [] },
-        '≤4 → 10; 5–8 → 6; ≥9 → 3',
+        '2–4 → 10; 1 → 3; 5–8 → 6; ≥9 → 3',
         puntos
       )
     );
@@ -238,8 +240,14 @@ export function puntuarEstetica(m = {}) {
 
   {
     const cantidad = numero(nodo(e, 'colores', 'textos_distintos'));
+    // Si el único color de texto es el mismo que el fondo dominante, no hay
+    // texto que leer: la página es una mancha de un solo color.
+    const textoUnico = (nodo(e, 'colores', 'textos') || [])[0]?.color ?? null;
+    const fondoDominante = (nodo(e, 'colores', 'fondos') || [])[0]?.color ?? null;
+    const mismoColor = textoUnico !== null && textoUnico === fondoDominante;
     let puntos;
     if (cantidad === null) puntos = 6;
+    else if (cantidad <= 1 && mismoColor) puntos = 3;
     else if (cantidad <= 3) puntos = 10;
     else if (cantidad <= 6) puntos = 6;
     else puntos = 3;
@@ -247,8 +255,91 @@ export function puntuarEstetica(m = {}) {
       regla(
         'EST.colores_texto',
         'Colores de texto distintos realmente usados (deduplicados)',
-        { cantidad, muestra: nodo(e, 'colores', 'textos') || [] },
-        '≤3 → 10; 4–6 → 6; ≥7 → 3',
+        { cantidad, muestra: nodo(e, 'colores', 'textos') || [], mismo_color_que_fondo: mismoColor },
+        '1–3 → 10; 4–6 → 6; ≥7 → 3; un solo color idéntico al fondo → 3',
+        puntos
+      )
+    );
+  }
+
+  {
+    // Paleta con intención: ni un desierto de un color ni un carnaval. Dos a
+    // cuatro fondos y de uno a tres textos, con un acento que existe.
+    const fondos = numero(nodo(e, 'colores', 'fondos_distintos'));
+    const textos = numero(nodo(e, 'colores', 'textos_distintos'));
+    const hayAcento = nodo(e, 'acento', 'hay') === true;
+    let puntos;
+    if (fondos === null || textos === null) puntos = 6;
+    else if (fondos <= 1 && textos <= 1) puntos = 2;
+    else if (enRango(fondos, 2, 4) && enRango(textos, 1, 3) && hayAcento) puntos = 10;
+    else if (enRango(fondos, 2, 4) && enRango(textos, 1, 3)) puntos = 6;
+    else if (enRango(fondos, 5, 8) && enRango(textos, 1, 3)) puntos = 6;
+    else puntos = 3;
+    reglas.push(
+      regla(
+        'EST.paleta',
+        'Paleta deliberada: fondos 2–4, textos 1–3 y un acento propio',
+        { fondos, textos, hay_acento: hayAcento },
+        '2–4 fondos y 1–3 textos y acento → 10; sin acento → 6; todo de un color → 2; resto → 3',
+        puntos
+      )
+    );
+  }
+
+  {
+    const hay = nodo(e, 'acento', 'hay');
+    const enCta = nodo(e, 'acento', 'en_cta') === true;
+    let puntos;
+    if (hay === undefined || hay === null) puntos = 6;
+    else if (hay !== true) puntos = 3;
+    else if (enCta) puntos = 10;
+    else puntos = 6;
+    reglas.push(
+      regla(
+        'EST.acento',
+        'Color de acento distinto del fondo y del texto, usado en la llamada a la acción',
+        e.acento || null,
+        'acento en la CTA → 10; acento que no toca la CTA → 6; sin acento → 3',
+        puntos
+      )
+    );
+  }
+
+  {
+    const ratio = numero(nodo(e, 'contraste', 'ratio'));
+    // Texto encima de una foto o de un degradado: el contraste no se puede
+    // determinar, así que no se premia ni se castiga.
+    const indeterminado = nodo(e, 'contraste', 'indeterminado') === true;
+    let puntos;
+    if (ratio === null || indeterminado) puntos = 6;
+    else if (ratio >= 4.5) puntos = 10;
+    else if (ratio >= 3) puntos = 4;
+    else puntos = 2;
+    reglas.push(
+      regla(
+        'EST.contraste',
+        'Contraste texto/fondo del bloque dominante (WCAG AA = 4.5:1)',
+        e.contraste || null,
+        '≥4.5:1 → 10; 3–4.5 → 4; <3 → 2 (sin medir o indeterminado → 6)',
+        puntos
+      )
+    );
+  }
+
+  {
+    const pct = numero(nodo(e, 'imagen_escala', 'pct_ancho_viewport'));
+    const hay = nodo(e, 'imagen_escala', 'hay') === true;
+    let puntos;
+    if (!hay || pct === null) puntos = 3;
+    else if (pct >= 50) puntos = 10;
+    else if (pct >= 25) puntos = 6;
+    else puntos = 3;
+    reglas.push(
+      regla(
+        'EST.imagen',
+        'Imagen a escala: la foto más grande del primer viewport, en % del ancho',
+        e.imagen_escala || null,
+        '≥50% del ancho → 10; 25–50% → 6; menos o sin imagen → 3',
         puntos
       )
     );
@@ -257,7 +348,10 @@ export function puntuarEstetica(m = {}) {
   {
     const cantidad = numero(nodo(e, 'familias_tipograficas', 'cantidad')) ?? 0;
     let puntos;
-    if (cantidad <= 2 && cantidad > 0) puntos = 10;
+    // Dos familias dan contraste de voz; una sola familia en toda la página no
+    // es minimalismo, es no haber elegido jerarquía.
+    if (cantidad === 2) puntos = 10;
+    else if (cantidad === 1) puntos = 6;
     else if (cantidad === 3) puntos = 7;
     else if (cantidad === 0) puntos = 3;
     else puntos = 3;
@@ -266,7 +360,7 @@ export function puntuarEstetica(m = {}) {
         'EST.familias',
         'Familias tipográficas distintas en uso',
         { cantidad, valores: nodo(e, 'familias_tipograficas', 'valores') || [] },
-        '≤2 → 10; 3 → 7; ≥4 → 3',
+        '2 → 10; 1 → 6; 3 → 7; ≥4 → 3',
         puntos
       )
     );

@@ -37,7 +37,7 @@ const sesionDe = () => ({
   trabajo: trabajoNuevo(),
 });
 
-function depsFalsas({ buscar = null, medir = null, componer = null, contenido = null } = {}) {
+function depsFalsas({ buscar = null, medir = null, componer = null, contenido = null, juzgarObra = null } = {}) {
   return {
     buscar: buscar || (async ({ q }) => ({
       motor: 'serper',
@@ -79,6 +79,8 @@ function depsFalsas({ buscar = null, medir = null, componer = null, contenido = 
       };
     }),
     llamarModelo: async () => ({ texto: '{}' }),
+    // Sin juez inyectado, el trabajo no debe inventar un juicio.
+    ...(juzgarObra ? { juzgarObra } : {}),
   };
 }
 
@@ -369,4 +371,97 @@ test('informe: los candidatos que no se intentaron no cuentan como fallidos', as
   assert.equal(informe.candidatos.length, 6, 'el informe detalla los intentados, no los 12');
   assert.doesNotMatch(informe.resumen, /fall/i, `el resumen habla de fallos: "${informe.resumen}"`);
   assert.match(informe.resumen, /6 no se intentaron por el tope de 6/);
+});
+
+// ─── Juicio visual: acompaña a la nota, no la sustituye ─────────────────────
+
+test('informe: sin captura de la obra el juicio es null y la nota sigue igual', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const deps = depsFalsas({
+    // El juez de verdad devuelve null cuando no hay captura en la carpeta.
+    juzgarObra: async () => null,
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+  assert.equal(informe.juicio, null);
+  assert.ok(informe.candidatos.some((c) => typeof c.nota === 'number'), 'la nota de la rúbrica no se toca');
+});
+
+test('informe: el juicio visual se guarda aparte de la nota', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const juicio = {
+    captura: 'captura-escritorio.png',
+    impacto: 4,
+    promesa: 6,
+    confianza: 3,
+    contacto: 2,
+    veredicto: 'Se entiende qué ofrece, pero no parece un negocio que exista.',
+    motivos: ['impacto: hero sin foto', 'confianza: ni una cara'],
+  };
+
+  const deps = depsFalsas({ juzgarObra: async () => juicio });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+  assert.deepEqual(informe.juicio, juicio);
+  assert.equal(informe.estado, 'completa');
+  // La nota de la rúbrica de los candidatos sigue donde estaba.
+  assert.ok(informe.candidatos.every((c) => 'nota' in c));
+});
+
+test('informe: si el juez falla se guarda el error y el resto del informe sigue', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const deps = depsFalsas({
+    juzgarObra: async () => ({ error: 'El modelo del juez devolvió 503' }),
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  assert.equal(sesion.estado, 'listo');
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+  assert.equal(informe.juicio.error, 'El modelo del juez devolvió 503');
+  assert.equal(informe.estado, 'completa');
+  assert.ok(informe.candidatos.length > 0);
+});
+
+test('informe: un juez que lanza no tumba la corrida', async () => {
+  const datos = carpeta();
+  const cfg = cfgDe(datos);
+  const almacen = crearAlmacen(cfg.sesiones);
+  const sesion = almacen.crear();
+  Object.assign(sesion, sesionDe(), { id: sesion.id });
+
+  const deps = depsFalsas({
+    juzgarObra: async () => {
+      throw new Error('sin juez disponible');
+    },
+  });
+
+  await ejecutarTrabajo({ sesion, almacen, cfg, deps });
+
+  const dir = path.join(cfg.obras, sesion.obra.slug);
+  const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
+  assert.match(informe.juicio.error, /sin juez/);
+  assert.equal(sesion.estado, 'listo');
 });

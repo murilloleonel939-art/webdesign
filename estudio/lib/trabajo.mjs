@@ -17,6 +17,7 @@ import { medirEnSerie } from './medir.mjs';
 import { componerObra, slugDisponible, unirBrief } from './obra.mjs';
 import { cargarSkill, nombreEsProvisional } from './conversacion.mjs';
 import { pedirContenido } from './contenido.mjs';
+import { juezDelCalificador, juzgarObra } from './juicio.mjs';
 import { llamarModelo } from './modelo.mjs';
 import { marcaDeTiempo, texto } from './util.mjs';
 
@@ -135,6 +136,17 @@ export function dependencias(cfg) {
     componerObra: (args) => componerObra({ cfg, ...args }),
     pedirContenido: (args) => pedirContenido({ cfg, ...args }),
     llamarModelo: (args) => llamarModelo(cfg.modelo, args),
+    // El juicio visual es opcional: sin juez válido devuelve error y el informe
+    // se escribe igual.
+    juzgarObra: async (args) => {
+      let juzgar = null;
+      try {
+        juzgar = await juezDelCalificador(cfg);
+      } catch (error) {
+        return { error: `Sin juez disponible: ${error.message}` };
+      }
+      return juzgarObra({ ...args, juzgar });
+    },
   };
 }
 
@@ -305,6 +317,18 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     // El brief y el informe quedan en la carpeta de la obra.
     fs.writeFileSync(path.join(obra.directorio, 'brief.json'), `${JSON.stringify(briefFinal, null, 2)}\n`);
 
+    // Juicio visual de la página publicada, si hay captura en la carpeta de la
+    // obra. Va aparte de la rúbrica: la nota no se toca. Un fallo del juez se
+    // guarda como error y no detiene la corrida.
+    let juicio = null;
+    if (typeof deps.juzgarObra === 'function') {
+      try {
+        juicio = await deps.juzgarObra({ directorio: obra.directorio });
+      } catch (error) {
+        juicio = { error: error && error.message ? error.message : String(error) };
+      }
+    }
+
     const informeObj = {
       generado_en: marcaDeTiempo(),
       estado: estadoFinal,
@@ -319,6 +343,9 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       candidatos: medicionesParaInforme,
       mediciones_ok: medidasBien.length,
       mediciones_fallidas: conteos.fallidas,
+      // Lectura visual de la obra, en paralelo a la nota de la rúbrica. El
+      // calificador mide hechos; esto dice si la página vende.
+      juicio,
       kit_diseno: kit
         ? {
             url_referencia: mejorReferencia.url,

@@ -843,6 +843,156 @@ export function medidasDeLaPagina() {
     { fondos_distintos: 0, textos_distintos: 0, fondos: [], textos: [], elementos_considerados: 0 }
   );
 
+  // --- Estética: color de acento
+  //
+  // El acento no sale de una lista de colores "bonitos": se busca un color que
+  // (a) tenga saturación de verdad —los grises no cuentan—, (b) esté lejos del
+  // fondo y del texto dominantes y (c) aparezca en un control. Si no hay, es que
+  // la página es toda del mismo tono.
+  const acento = intentar(
+    'acento',
+    () => {
+      const rgb = (c) => ({ r: c.r, g: c.g, b: c.b });
+      const saturacion = (c) => {
+        const max = Math.max(c.r, c.g, c.b) / 255;
+        const min = Math.min(c.r, c.g, c.b) / 255;
+        return max === 0 ? 0 : (max - min) / max;
+      };
+      const distancia = (a, b) =>
+        Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b));
+      const clave = (c) => `${Math.round(c.r)},${Math.round(c.g)},${Math.round(c.b)}`;
+
+      const fondoBase = paleta.fondos && paleta.fondos[0] ? parsearColor(paleta.fondos[0].color) : null;
+      const textoBase = paleta.textos && paleta.textos[0] ? parsearColor(paleta.textos[0].color) : null;
+
+      // Candidatos: los colores que la paleta ya vio, con sus usos.
+      const candidatos = new Map();
+      const sumar = (color, usos) => {
+        if (!color || color.a < 0.05) return;
+        const k = clave(color);
+        const previo = candidatos.get(k);
+        candidatos.set(k, { color: rgb(color), usos: (previo ? previo.usos : 0) + usos, saturacion: saturacion(color) });
+      };
+      for (const c of paleta.fondos || []) sumar(parsearColor(c.color), c.usos);
+      for (const c of paleta.textos || []) sumar(parsearColor(c.color), c.usos);
+
+      // La paleta guarda solo los 12 colores más usados, y el acento es justo el
+      // que menos se usa: un botón rojo aparece una vez y se queda fuera. Por eso
+      // los controles se miran aparte y sus colores entran como candidatos.
+      const controles = Array.from(
+        doc.querySelectorAll('a, button, [role="button"], input[type="submit"], input[type="button"]')
+      ).filter((el) => esVisible(el) && formaDeBoton(el));
+      const coloresDeControl = (el) => {
+        const cs = estilo(el);
+        return [
+          parsearColor(cs.backgroundColor),
+          parsearColor(cs.borderTopColor),
+          parsearColor(cs.borderBottomColor),
+          parsearColor(cs.color),
+        ].filter((c) => c && c.a > 0.05);
+      };
+      for (const el of controles) {
+        for (const color of coloresDeControl(el)) sumar(color, 1);
+      }
+
+      let elegido = null;
+      for (const cand of candidatos.values()) {
+        if (cand.saturacion < 0.25) continue; // gris: no es acento
+        if (fondoBase && distancia(cand.color, fondoBase) < 60) continue;
+        if (textoBase && distancia(cand.color, textoBase) < 60) continue;
+        if (
+          !elegido ||
+          cand.usos > elegido.usos ||
+          (cand.usos === elegido.usos && cand.saturacion > elegido.saturacion)
+        ) {
+          elegido = cand;
+        }
+      }
+
+      if (!elegido) {
+        return {
+          hay: false,
+          color: null,
+          usos: 0,
+          en_cta: false,
+          contraste_con_fondo: null,
+          criterio: 'sin color saturado distinto del fondo y del texto dominantes',
+        };
+      }
+
+      // ¿Ese acento se usa en algún control con forma de botón?
+      const claveAcento = clave(elegido.color);
+      let usosEnCta = 0;
+      let ejemploCta = null;
+      for (const el of controles) {
+        const delControl = coloresDeControl(el);
+        if (delControl.some((c) => clave(c) === claveAcento)) {
+          usosEnCta += 1;
+          if (!ejemploCta) ejemploCta = normalizarEspacios(el.innerText || el.value || '').slice(0, 60) || null;
+        }
+      }
+
+      const contraste = fondoBase ? ratioContraste(elegido.color, fondoBase) : null;
+      return {
+        hay: true,
+        color: claveAcento,
+        usos: elegido.usos,
+        en_cta: usosEnCta > 0,
+        usos_en_cta: usosEnCta,
+        ejemplo_cta: ejemploCta,
+        contraste_con_fondo: contraste === null ? null : redondear(contraste, 2),
+        criterio:
+          'saturación ≥ 0.25 y distancia ≥ 60 en algún canal contra el fondo y el texto dominantes; en_cta si tiñe fondo, borde o texto de un control',
+      };
+    },
+    {
+      hay: false,
+      color: null,
+      usos: 0,
+      en_cta: false,
+      contraste_con_fondo: null,
+      criterio: 'no medido',
+    }
+  );
+
+  // --- Estética: imagen a escala
+  //
+  // La foto más grande que se ve en el primer viewport, medida en ancho como
+  // porcentaje del ancho de pantalla. Un icono de 48px no es una imagen; una foto
+  // a sangre sí. Se cuentan <img>, <video>, <canvas>, <svg> e <iframe> visibles.
+  const imagenEscala = intentar(
+    'imagen_escala',
+    () => {
+      let mejor = null;
+      for (const el of imagenes) {
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        if (r.top >= VH || r.bottom <= 0) continue; // tiene que verse en el primer viewport
+        const area = r.width * r.height;
+        if (!mejor || area > mejor.area) mejor = { el, r, area };
+      }
+      if (!mejor) {
+        return {
+          hay: false,
+          ancho_px: 0,
+          alto_px: 0,
+          pct_ancho_viewport: 0,
+          etiqueta: null,
+          criterio: 'ninguna imagen visible en el primer viewport',
+        };
+      }
+      return {
+        hay: true,
+        ancho_px: Math.round(mejor.r.width),
+        alto_px: Math.round(mejor.r.height),
+        pct_ancho_viewport: redondear((mejor.r.width / VW) * 100, 1),
+        etiqueta: mejor.el.tagName.toLowerCase(),
+        criterio: 'imagen visible más grande del primer viewport, ancho / ancho de pantalla',
+      };
+    },
+    { hay: false, ancho_px: 0, alto_px: 0, pct_ancho_viewport: 0, etiqueta: null, criterio: 'no medido' }
+  );
+
   // --- Estética: proporción de aire del primer viewport
   //
   // Rejilla fija de 24x15 celdas sobre los 1440x900. Una celda cuenta como
@@ -1597,6 +1747,9 @@ export function medidasDeLaPagina() {
     jerarquia,
     estetica: {
       colores: paleta,
+      acento,
+      imagen_escala: imagenEscala,
+      contraste: contrasteDe(parrafoDominante),
       aire,
       familias_tipograficas: {
         cantidad: familias.size,

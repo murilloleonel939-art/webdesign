@@ -61,9 +61,13 @@ sus reglas.
 | `JER.peso` | Diferencia de peso tipográfico entre H1 y cuerpo (con el tamaño como respaldo) | ≥300 (p. ej. 700 sobre 400) → 10; 100–299 → 8; <100 pero H1 ≥2.5× el cuerpo → 7; resto → 3 | `estandar` · contraste de peso 400→700 en la jerarquía titular/cuerpo |
 | `JER.competencia` | Elementos que compiten en el primer viewport (bloques de texto + botones) | 4–12 → 10; 13–20 → 6; <4 → 6 (poco contenido para juzgar); >20 → 3 | `calibrado` |
 | `JER.cta_dominante` | El CTA principal es el control más grande y destaca sobre el fondo del primer viewport | más grande y con contraste de fondo ≥3:1 → 10; solo una de las dos → 6; ninguna o sin control con texto en el primer viewport → 3 | `calibrado` |
-| `EST.colores_fondo` | Colores de fondo distintos realmente usados (deduplicados) | ≤4 → 10; 5–8 → 6; ≥9 → 3 | `criterio` |
-| `EST.colores_texto` | Colores de texto distintos realmente usados (deduplicados) | ≤3 → 10; 4–6 → 6; ≥7 → 3 | `criterio` |
-| `EST.familias` | Familias tipográficas distintas en uso | ≤2 → 10; 3 → 7; ≥4 → 3 | `estandar` · máximo 2 familias en uso (Bringhurst; guías de identidad corporativa) |
+| `EST.colores_fondo` | Colores de fondo distintos realmente usados (deduplicados) | 2–4 → 10; 1 → 3; 5–8 → 6; ≥9 → 3 | `criterio` |
+| `EST.colores_texto` | Colores de texto distintos realmente usados (deduplicados) | 1–3 → 10; 4–6 → 6; ≥7 → 3; un solo color idéntico al fondo → 3 | `criterio` |
+| `EST.paleta` | Paleta deliberada: fondos 2–4, textos 1–3 y un acento propio | 2–4 fondos y 1–3 textos y acento → 10; sin acento → 6; todo de un color → 2; resto → 3 | `criterio` |
+| `EST.acento` | Color de acento distinto del fondo y del texto, usado en la llamada a la acción | acento en la CTA → 10; acento que no toca la CTA → 6; sin acento → 3 | `criterio` |
+| `EST.contraste` | Contraste texto/fondo del bloque dominante (WCAG AA = 4.5:1) | ≥4.5:1 → 10; 3–4.5 → 4; <3 → 2 (sin medir o indeterminado → 6) | `estandar` · WCAG 2.1 AA, contraste mínimo 4.5:1 para texto normal |
+| `EST.imagen` | Imagen a escala: la foto más grande del primer viewport, en % del ancho | ≥50% del ancho → 10; 25–50% → 6; menos o sin imagen → 3 | `criterio` |
+| `EST.familias` | Familias tipográficas distintas en uso | 2 → 10; 1 → 6; 3 → 7; ≥4 → 3 | `estandar` · máximo 2 familias en uso (Bringhurst; guías de identidad corporativa) |
 | `EST.radios_sombras` | Valores distintos de border-radius + box-shadow | ≤4 → 10; 5–8 → 6; ≥9 → 3 | `criterio` |
 | `EST.aire` | Proporción de aire en el primer viewport (rejilla 24x15) | 45–75% libre → 10; 30–44% u 76–88% → 6; <30% o >88% → 3 | `criterio` |
 | `EST.centrados` | % de bloques de texto centrados (2 primeros viewports) | ≤25% → 10; 25.1–50% → 6; >50% → 3 | `criterio` |
