@@ -118,8 +118,22 @@
     "email": "hola@berrocalysierra.com",
     "direccion": "Carrera 11 No. 93-52, oficina 403",
     "ciudad": "Bogotá",
-    "whatsapp": "573105081120",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Carrera%2011%20No.%2093-52%2C%20Bogot%C3%A1%2C%20Colombia"
+    "whatsapp": "573001234567",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Carrera%2011%20No.%2093-52%2C%20Bogot%C3%A1%2C%20Colombia",
+    "redes": [
+      {
+        "red": "instagram",
+        "url": "https://instagram.com/ejemplo"
+      },
+      {
+        "red": "facebook",
+        "url": "https://facebook.com/ejemplo"
+      },
+      {
+        "red": "linkedin",
+        "url": "https://linkedin.com/company/ejemplo"
+      }
+    ]
   },
   "direccion_diseno": {
     "frase": "Papel cálido, tinta casi negra, un solo acento oxblood. Serif de display para los titulares y una sans neutra para el texto.",
@@ -131,7 +145,12 @@
       "seccion": "hero",
       "alt": "Mujer sentada en el alféizar de una ventana, de perfil, mirando hacia la calle",
       "descripcion": "Una mujer sentada en el alféizar de una ventana, de perfil, esperando.",
-      "etiquetas": ["hero", "espera", "silencio", "interior"],
+      "etiquetas": [
+        "hero",
+        "espera",
+        "silencio",
+        "interior"
+      ],
       "credito": {
         "fotografo": "Kelly Sikkema",
         "fotografo_url": "https://unsplash.com/@kellysikkema",
@@ -145,7 +164,12 @@
       "alt": "Manos de un adulto sostienen las manos de un bebé; en una de ellas se ve una alianza",
       "descripcion": "Manos adultas sostienen manos de un bebé; se ve una alianza. Blanco y negro.",
       "pie": "Cuando hay hijos, el acuerdo sobre ellos se escribe primero.",
-      "etiquetas": ["familia", "hijos", "detalle", "blanco y negro"],
+      "etiquetas": [
+        "familia",
+        "hijos",
+        "detalle",
+        "blanco y negro"
+      ],
       "credito": {
         "fotografo": "Liv Bruce",
         "fotografo_url": "https://unsplash.com/@livbruce6",
@@ -158,7 +182,12 @@
       "seccion": "comercial",
       "alt": "Dos personas revisan y firman documentos sobre una mesa de trabajo",
       "descripcion": "Dos personas señalan y firman documentos sobre una mesa gris.",
-      "etiquetas": ["comercial", "contrato", "documentos", "personas"],
+      "etiquetas": [
+        "comercial",
+        "contrato",
+        "documentos",
+        "personas"
+      ],
       "credito": {
         "fotografo": "Gabrielle Henderson",
         "fotografo_url": "https://unsplash.com/@gabriellefaithhenderson",
@@ -171,7 +200,11 @@
       "seccion": "ciudad",
       "alt": "Vista de Bogotá con la cordillera de los Andes al fondo",
       "descripcion": "Vista de Bogotá con la cordillera al fondo.",
-      "etiquetas": ["ciudad", "Bogotá", "paisaje"],
+      "etiquetas": [
+        "ciudad",
+        "Bogotá",
+        "paisaje"
+      ],
       "credito": {
         "fotografo": "Victor Rosario",
         "fotografo_url": "https://unsplash.com/@victorrosario",
@@ -184,13 +217,31 @@
       "seccion": "proceso",
       "alt": "Varias personas toman notas con bolígrafo alrededor de una mesa de madera",
       "descripcion": "Personas alrededor de una mesa de madera tomando notas con bolígrafo.",
-      "etiquetas": ["reunión", "consulta", "personas"],
+      "etiquetas": [
+        "reunión",
+        "consulta",
+        "personas"
+      ],
       "credito": {
         "fotografo": "Dylan Gillis",
         "fotografo_url": "https://unsplash.com/@mainermedia",
         "origen": "Unsplash",
         "licencia": "Unsplash License"
       }
+    }
+  ],
+  "pruebas": [
+    {
+      "cifra": "7 años",
+      "etiqueta": "trabajando con pymes"
+    },
+    {
+      "cifra": "120",
+      "etiqueta": "proyectos entregados"
+    },
+    {
+      "cifra": "desde 3 M",
+      "etiqueta": "por proyecto"
     }
   ]
 }

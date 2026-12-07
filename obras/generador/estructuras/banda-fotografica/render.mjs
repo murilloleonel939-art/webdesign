@@ -9,6 +9,7 @@
 
 import { esc, clavesDeSeccion } from '../../lib/html.mjs';
 import { fotoDe, imagen, creditosUsados } from '../../lib/fotos.mjs';
+import { ICONO_WHATSAPP, ICONO_CHECK, ICONO_PASO, ICONOS_REDES } from '../../lib/iconos.mjs';
 
 export const meta = {
   nombre: 'banda-fotografica',
@@ -35,7 +36,7 @@ export const meta = {
       'min-height: calc(var(--alto-pantalla) - 72px)',
     ],
   },
-  orden: ['heroe', 'area:primera', 'foto:familia', 'area:segunda', 'foto:comercial', 'proceso', 'foto:proceso', 'consulta', 'alcance', 'foto:ciudad', 'aviso'],
+  orden: ['pruebas', 'heroe', 'area:primera', 'foto:familia', 'area:segunda', 'foto:comercial', 'proceso', 'foto:proceso', 'consulta', 'alcance', 'foto:ciudad', 'aviso'],
   fuentes:
     'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap',
 };
@@ -43,6 +44,39 @@ export const meta = {
 export function render(brief, { dimensiones }) {
   const { negocio, propuesta, areas, proceso, alcance, consulta, aviso, contacto, accion } = brief;
   const usadas = [];
+
+  // --- franja de pruebas ---------------------------------------------------
+
+  const franjaProof = brief.pruebas && brief.pruebas.length
+    ? `<div class="pruebas-b" data-seccion="pruebas" aria-label="Datos del negocio">
+      <ul class="pruebas-b__lista">
+      ${brief.pruebas.map((p) =>
+        `<li class="prueba-b">
+          <strong class="prueba-b__cifra">${esc(p.cifra)}</strong>
+          <em class="prueba-b__etiqueta">${esc(p.etiqueta)}</em>
+        </li>`
+      ).join('\n      ')}
+      </ul>
+    </div>`
+    : '';
+
+  // --- botón flotante de WhatsApp ------------------------------------------
+
+  const botonWa = contacto.whatsapp
+    ? `<a class="wa-flotante" href="https://wa.me/${esc(contacto.whatsapp)}" rel="noopener noreferrer" aria-label="Escribir por WhatsApp" target="_blank">
+      ${ICONO_WHATSAPP}
+    </a>`
+    : '';
+
+  // --- iconos de redes para el pie -----------------------------------------
+
+  const redesHtml = (contacto.redes && contacto.redes.length)
+    ? `<div class="pie-b__redes" aria-label="Redes sociales">
+      ${contacto.redes.map((r) =>
+        `<a href="${esc(r.url)}" rel="noopener noreferrer" aria-label="${esc(r.red)}" target="_blank" class="pie-b__red">${ICONOS_REDES[r.red] || ''}</a>`
+      ).join('\n      ')}
+    </div>`
+    : '';
 
   const pedir = (opciones) => {
     const foto = fotoDe(brief, opciones);
@@ -87,7 +121,7 @@ export function render(brief, { dimensiones }) {
     if (!hayTitulos) {
       return `<div class="banda-b__cuerpo">
         ${area.problema ? `<p class="entrada-b">${esc(area.problema)}</p>` : ''}
-        <ul class="lista-b">${puntos.map((p) => `<li>${esc(p.texto || p.titulo)}</li>`).join('')}</ul>
+        <ul class="lista-b">${puntos.map((p) => `<li><span class="lista-b__icono" aria-hidden="true">${ICONO_CHECK}</span>${esc(p.texto || p.titulo)}</li>`).join('')}</ul>
       </div>`;
     }
     return `<div class="banda-b__cuerpo">
@@ -95,7 +129,7 @@ export function render(brief, { dimensiones }) {
       <ol class="bloques-b">${puntos
         .map(
           (punto) => `<li>
-          ${punto.titulo ? `<h3 class="bloques-b__titulo">${esc(punto.titulo)}</h3>` : ''}
+          ${punto.titulo ? `<span class="bloques-b__icono" aria-hidden="true">${ICONO_CHECK}</span><h3 class="bloques-b__titulo">${esc(punto.titulo)}</h3>` : ''}
           ${punto.texto ? `<p>${esc(punto.texto)}</p>` : ''}
         </li>`
         )
@@ -145,7 +179,8 @@ export function render(brief, { dimensiones }) {
         <ol class="pasos-b">
           ${proceso.pasos
             .map(
-              (paso) => `<li>
+              (paso, i) => `<li>
+            <span class="pasos-b__icono" aria-hidden="true">${ICONO_PASO(i + 1)}</span>
             <h3 class="pasos-b__titulo">${esc(paso.titulo)}</h3>
             <p>${esc(paso.texto)}</p>
           </li>`
@@ -279,10 +314,11 @@ export function render(brief, { dimensiones }) {
         }
         ${
           contacto.whatsapp
-            ? `<p class="pie-b__dato"><a href="https://wa.me/${esc(contacto.whatsapp)}" rel="noopener">WhatsApp</a></p>`
+            ? `<p class="pie-b__dato"><a href="https://wa.me/${esc(contacto.whatsapp)}" rel="noopener noreferrer">WhatsApp</a></p>`
             : ''
         }
       </div>
+      ${redesHtml}
       <div class="pie-b__legal">
         ${aviso ? `<p class="pie-b__dato"><a href="#aviso-legal">Aviso legal y privacidad</a></p>` : ''}
         ${consulta ? `<p class="pie-b__dato"><a href="#consulta">Consulta</a></p>` : ''}
@@ -295,11 +331,13 @@ export function render(brief, { dimensiones }) {
 
   <main id="inicio">
 
-  ${[heroe, ...piezas].filter(Boolean).join('\n\n  ')}
+  ${[franjaProof, heroe, ...piezas].filter(Boolean).join('\n\n  ')}
 
   </main>
 
-  ${pie}`;
+  ${pie}
+
+  ${botonWa}`;
 
   const orden = clavesDeSeccion(cuerpo);
 

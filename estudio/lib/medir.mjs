@@ -132,6 +132,7 @@ export async function medirUrl(
             Object.entries(sitio.puntuacion.dimensiones).map(([clave, valor]) => [clave, valor?.nota ?? null])
           )
         : null,
+      kit: sitio.kit_diseno || null,
       duracion_ms: Date.now() - inicio,
     };
   } catch (error) {

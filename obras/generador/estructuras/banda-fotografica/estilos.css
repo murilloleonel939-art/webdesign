@@ -532,3 +532,98 @@ a { color: inherit; }
   .bloques-b { grid-template-columns: minmax(0, 1fr); }
   .form-b { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* --- franja de pruebas ----------------------------------------------------- */
+
+.pruebas-b {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  background: var(--tinta-b, #0e0e0e);
+  color: var(--papel-b, #f9f6f1);
+  padding: 24px 40px;
+  gap: 0;
+}
+
+.prueba-b {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 20px;
+  border-left: 1px solid rgba(249, 246, 241, 0.2);
+}
+
+.prueba-b:first-child { border-left: none; }
+
+.prueba-b__cifra {
+  font-family: var(--fuente-display-b, "Bricolage Grotesque", sans-serif);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.prueba-b__etiqueta {
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(249, 246, 241, 0.65);
+}
+
+/* --- botón flotante de WhatsApp -------------------------------------------- */
+
+.wa-flotante {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #25d366;
+  color: #fff;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3);
+  z-index: 900;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.wa-flotante:hover,
+.wa-flotante:focus-visible {
+  transform: scale(1.08);
+  box-shadow: 0 6px 20px rgba(0,0,0,.38);
+}
+
+.wa-flotante svg { width: 30px; height: 30px; }
+
+/* --- iconos en listas y pasos ---------------------------------------------- */
+
+.lista-b li { display: flex; gap: 10px; align-items: baseline; }
+.lista-b__icono,
+.bloques-b__icono { display: inline-flex; color: inherit; flex-shrink: 0; }
+.lista-b__icono svg, .bloques-b__icono svg { width: 18px; height: 18px; }
+
+.pasos-b li { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; align-items: start; }
+.pasos-b__icono { display: inline-flex; padding-top: 2px; }
+.pasos-b__icono svg { width: 28px; height: 28px; }
+
+/* --- redes en el pie ------------------------------------------------------- */
+
+.pie-b__redes { display: flex; gap: 10px; margin-top: 12px; }
+
+.pie-b__red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  color: inherit;
+  transition: opacity 140ms ease;
+}
+
+.pie-b__red:hover,
+.pie-b__red:focus-visible { opacity: 0.75; }
+
+.pie-b__red svg { width: 18px; height: 18px; }

@@ -31,13 +31,12 @@ test('una cifra inventada se detecta y se señala con su ruta', () => {
   const conCifra = structuredClone(limpio);
   conCifra.propuesta.entradilla = 'Atendemos más de 500 casos al año en Bogotá.';
   const r = auditarContenido(conCifra, { mensajesCliente: ['tengo un buffet de abogados'] });
-  assert.equal(r.ok, false);
-  assert.ok(r.motivos.some((m) => m.ruta === 'propuesta.entradilla'));
-  assert.ok(r.motivos.some((m) => /500/.test(m.motivo)));
+  // Con la nueva regla, cifras no-dichas van a relleno (no bloquean).
+  assert.equal(r.ok, true, 'cifra no-dicha pasa como relleno');
+  assert.ok(r.relleno.some((m) => m.ruta === 'propuesta.entradilla'), JSON.stringify(r.relleno));
+  assert.ok(r.relleno.some((m) => /500/.test(m.motivo)), JSON.stringify(r.relleno));
 });
 
-// La lista de unidades era de despacho: fuera de ese sector, una cifra inventada
-// con la unidad correcta de otros oficios pasaba sin ruido.
 test('las cifras con unidad se detectan en cualquier sector', () => {
   const clinica = {
     propuesta: { titular: 'Tu primera cita', entradilla: 'Llevamos 250 casos de ortodoncia.' },
@@ -46,10 +45,11 @@ test('las cifras con unidad se detectan en cualquier sector', () => {
     fotos: [{ alt: 'Silla de odontología junto a una ventana' }],
   };
   const r = auditarContenido(clinica, { mensajesCliente: [] });
-  assert.equal(r.ok, false);
+  // Cifras con unidad no-dichas → relleno, no motivo de bloqueo.
+  assert.equal(r.ok, true, 'cifra con unidad no-dicha pasa como relleno');
   assert.ok(
-    r.motivos.some((m) => m.motivo === 'cifra con unidad: no consta'),
-    JSON.stringify(r.motivos)
+    r.relleno.some((m) => m.motivo === 'cifra con unidad: no consta'),
+    JSON.stringify(r.relleno)
   );
 });
 
@@ -79,8 +79,9 @@ test('los años de experiencia inventados se detectan', () => {
   const conAnios = structuredClone(limpio);
   conAnios.propuesta.titular = 'Veinte años de experiencia en familia';
   const r = auditarContenido(conAnios, { mensajesCliente: [] });
-  assert.equal(r.ok, false);
-  assert.ok(r.motivos.some((m) => /años o trayectoria/.test(m.motivo)));
+  // Trayectoria no-dicha → relleno.
+  assert.equal(r.ok, true, 'trayectoria no-dicha pasa como relleno');
+  assert.ok(r.relleno.some((m) => /años o trayectoria/.test(m.motivo)), JSON.stringify(r.relleno));
 });
 
 test('una promesa de resultado se detecta', () => {
@@ -95,7 +96,9 @@ test('el año suelto en el título también es una cifra inventada', () => {
   const conAnio = structuredClone(limpio);
   conAnio.seo.descripcion = 'Despacho fundado en 1998.';
   const r = auditarContenido(conAnio, { mensajesCliente: [] });
-  assert.equal(r.ok, false);
+  // Año no-dicho → relleno, no bloqueo.
+  assert.equal(r.ok, true, '1998 no-dicho pasa como relleno');
+  assert.ok(r.relleno.some((m) => /1998/.test(m.motivo) || /cifra/.test(m.motivo)), JSON.stringify(r.relleno));
 });
 
 test('los números del cliente se recogen de todos sus mensajes', () => {
@@ -139,14 +142,15 @@ test('una cifra con unidad que el cliente dijo no se rechaza', () => {
   assert.equal(r.ok, true, JSON.stringify(r.motivos));
 });
 
-test('una cifra con unidad que el cliente no dio se rechaza y dice cuál', () => {
+test('una cifra con unidad que el cliente no dio se registra como relleno y dice cuál', () => {
   const brief = briefDeEstudio();
   brief.propuesta.entradilla = 'Llevamos más de 40 proyectos entregados.';
   const r = auditarContenido(brief, { mensajesCliente: clienteEstudio });
-  assert.equal(r.ok, false);
+  // 40 no-dicho → relleno, no bloqueo.
+  assert.equal(r.ok, true, 'cifra no-dicha pasa como relleno');
   assert.ok(
-    r.motivos.some((m) => /40/.test(m.motivo)),
-    JSON.stringify(r.motivos)
+    r.relleno.some((m) => /40/.test(m.motivo)),
+    JSON.stringify(r.relleno)
   );
 });
 
@@ -157,14 +161,15 @@ test('una trayectoria que el cliente dijo se puede imprimir', () => {
   assert.equal(r.ok, true, JSON.stringify(r.motivos));
 });
 
-test('la misma trayectoria sin haberla dicho se sigue rechazando', () => {
+test('la misma trayectoria sin haberla dicho va a relleno', () => {
   const brief = briefDeEstudio();
   brief.propuesta.nota = 'En el mercado desde 2019, con el mismo equipo.';
   const r = auditarContenido(brief, { mensajesCliente: clienteEstudio });
-  assert.equal(r.ok, false);
+  // Trayectoria no-dicha → relleno.
+  assert.equal(r.ok, true);
   assert.ok(
-    r.motivos.some((m) => m.ruta === 'propuesta.nota' && /2019/.test(m.motivo)),
-    JSON.stringify(r.motivos)
+    r.relleno.some((m) => m.ruta === 'propuesta.nota' && /2019/.test(m.motivo)),
+    JSON.stringify(r.relleno)
   );
 });
 
@@ -183,9 +188,10 @@ test('los años de experiencia que el cliente dijo también se imprimen', () => 
   assert.equal(dicho.ok, true, JSON.stringify(dicho.motivos));
 
   const sinDecirlo = auditarContenido(brief, { mensajesCliente: clienteEstudio });
-  assert.equal(sinDecirlo.ok, false);
+  // 20 no-dicho → relleno, no bloqueo.
+  assert.equal(sinDecirlo.ok, true);
   assert.ok(
-    sinDecirlo.motivos.some((m) => m.ruta === 'propuesta.nota' && /20/.test(m.motivo)),
-    JSON.stringify(sinDecirlo.motivos)
+    sinDecirlo.relleno.some((m) => m.ruta === 'propuesta.nota' && /20/.test(m.motivo)),
+    JSON.stringify(sinDecirlo.relleno)
   );
 });

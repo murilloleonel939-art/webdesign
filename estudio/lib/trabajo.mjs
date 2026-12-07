@@ -216,20 +216,37 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     fs.mkdirSync(directorioInforme, { recursive: true });
     avanzar(sesion, guardar, 'publicando', FASES.publicando, {});
 
-    const obra = await deps.componerObra({
-      brief: briefFinal,
-      estructura: estructura.nombre,
-      destino: path.join(cfg.obras, slugObra),
-    });
-
-    // El brief y el informe quedan en la carpeta de la obra: son la prueba de que
-    // nada se inventó y de dónde salió cada decisión.
-    fs.writeFileSync(path.join(obra.directorio, 'brief.json'), `${JSON.stringify(briefFinal, null, 2)}\n`);
-
     // --- f) publicar -------------------------------------------------------
     const medidasBien = mediciones.filter((m) => m.ok);
     const { estado: estadoFinal, frase: fraseFinal } = estadoMedicion(candidatos.length, medidasBien.length);
     estadoInforme = estadoFinal;
+
+    // PARTE C: la referencia mejor puntuada aporta el kit de diseño (paleta,
+    // familias, radio, sombras). El generador lo aplica a la estructura elegida.
+    const mejorReferencia = medidasBien
+      .filter((m) => typeof m.nota === 'number')
+      .sort((a, b) => b.nota - a.nota)[0] || null;
+    const kit = mejorReferencia?.kit || null;
+    if (kit) {
+      registro.push({
+        tipo: 'kit-diseno',
+        url: mejorReferencia.url,
+        nota: mejorReferencia.nota,
+        colores: kit.colores,
+        tipografia: kit.tipografia,
+        contraste: kit.contraste,
+      });
+    }
+
+    const obra = await deps.componerObra({
+      brief: briefFinal,
+      estructura: estructura.nombre,
+      destino: path.join(cfg.obras, slugObra),
+      kit,
+    });
+
+    // El brief y el informe quedan en la carpeta de la obra.
+    fs.writeFileSync(path.join(obra.directorio, 'brief.json'), `${JSON.stringify(briefFinal, null, 2)}\n`);
 
     const informeObj = {
       generado_en: marcaDeTiempo(),
@@ -241,6 +258,13 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       buscadores_usados: sesion.trabajo.motores || [],
       candidatos: medicionesParaInforme,
       mediciones_ok: medidasBien.length,
+      kit_diseno: kit
+        ? {
+            url_referencia: mejorReferencia.url,
+            nota_referencia: mejorReferencia.nota,
+            ...kit,
+          }
+        : null,
       descartes: { dominios: descartados.length, fotos: fotosDescartadas },
       fotos: fotos.map((f) => ({ archivo: f.archivo, seccion: f.seccion, alt: f.alt, etiquetas: f.etiquetas, credito: f.credito })),
       aviso: sesion.trabajo.aviso || null,

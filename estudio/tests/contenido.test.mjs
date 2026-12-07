@@ -54,7 +54,7 @@ test('un contenido limpio se devuelve a la primera', async () => {
   assert.equal(r.brief.negocio.nombre, 'Buffet Legal');
 });
 
-test('una cifra inventada obliga a rehacer, y el segundo intento pasa', async () => {
+test('una cifra no-dicha ya no obliga a rehacer: pasa en el primer intento como relleno', async () => {
   const conCifra = structuredClone(contenidoBueno);
   conCifra.propuesta.entradilla = 'Atendemos más de 300 casos al año.';
 
@@ -70,13 +70,11 @@ test('una cifra inventada obliga a rehacer, y el segundo intento pasa', async ()
     { validar: validador }
   );
 
-  assert.equal(llamadas.length, 2);
-  assert.equal(r.intentos[0].ok, false);
-  assert.ok(r.intentos[0].motivos.some((m) => /300/.test(m.motivo)));
-  // El feedback del reintento dice qué sobra.
-  const ultimo = llamadas[1].mensajes.at(-1).content;
-  assert.match(ultimo, /300/);
-  assert.match(ultimo, /Corrige/);
+  // Con la nueva regla, cifras no-dichas van a relleno (no bloquean):
+  // solo se hace una llamada, el contenido pasa y el relleno queda registrado.
+  assert.equal(llamadas.length, 1);
+  assert.equal(r.intentos[0].ok, true);
+  assert.ok(r.auditoria.relleno.some((m) => /300/.test(m.motivo)), JSON.stringify(r.auditoria.relleno));
 });
 
 test('si no valida dos veces no se publica nada', async () => {

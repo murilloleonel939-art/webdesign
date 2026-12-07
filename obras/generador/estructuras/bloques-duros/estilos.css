@@ -489,3 +489,100 @@ a { color: inherit; }
   .filas-c li { grid-template-columns: 44px minmax(0, 1fr); }
   .indice-c a { grid-template-columns: 44px minmax(0, 1fr); }
 }
+
+/* --- franja de pruebas ----------------------------------------------------- */
+
+.pruebas-c {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  background: var(--amarillo-c, #f5c800);
+  color: var(--tinta-c, #111);
+  padding: 20px var(--sangria-c, 24px);
+  border-bottom: 2px solid var(--regla-c, #111);
+}
+
+.prueba-c {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 20px;
+  border-left: 2px solid var(--regla-c, #111);
+}
+
+.prueba-c:first-child { border-left: none; }
+
+.prueba-c__cifra {
+  font-family: var(--fuente-titular-c, "Oswald", sans-serif);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.prueba-c__etiqueta {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+
+/* --- botón flotante de WhatsApp -------------------------------------------- */
+
+.wa-flotante {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #25d366;
+  color: #fff;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 rgba(0,0,0,.5);
+  z-index: 900;
+  transition: transform 120ms ease;
+}
+
+.wa-flotante:hover,
+.wa-flotante:focus-visible { transform: translate(-2px, -2px); }
+
+.wa-flotante svg { width: 30px; height: 30px; }
+
+/* --- iconos en listas y pasos ---------------------------------------------- */
+
+.filas-c__icono {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--amarillo-c, #f5c800);
+}
+
+.filas-c__icono svg { width: 18px; height: 18px; }
+
+/* --- redes en el pie ------------------------------------------------------- */
+
+.pie-c__redes { display: flex; gap: 10px; margin-top: 10px; }
+
+.pie-c__red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid currentColor;
+  border-radius: 0;
+  color: inherit;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.pie-c__red:hover,
+.pie-c__red:focus-visible {
+  background: var(--amarillo-c, #f5c800);
+  color: var(--tinta-c, #111);
+  border-color: var(--amarillo-c, #f5c800);
+}
+
+.pie-c__red svg { width: 18px; height: 18px; }

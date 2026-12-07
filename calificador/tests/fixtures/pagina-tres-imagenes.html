@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tres imágenes separadas por 100vh</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fff; }
+    .bloque {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+    img {
+      width: 400px;
+      height: 300px;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="bloque">
+    <img src="imagen-roja.png" alt="imagen roja" decoding="async" id="img1">
+  </div>
+  <div class="bloque">
+    <img src="imagen-verde.png" alt="imagen verde" decoding="async" id="img2">
+  </div>
+  <div class="bloque">
+    <img src="imagen-azul.png" alt="imagen azul" decoding="async" id="img3">
+  </div>
+</body>
+</html>

@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { lanzarNavegador, abrirPagina, cerrarPagina, navegarYEsperar, capturaPantallaCompleta, evaluar, cerrarTodos, prepararPerfil } from './lib/cdp.mjs';
 import { medirPagina } from './lib/medir.mjs';
+import { kitDeMedidas } from './lib/kit.mjs';
 import { cerrarConsentimiento } from './lib/consentimiento.mjs';
 import { puntuar } from './lib/puntuar.mjs';
 import { tablaComparativa } from './lib/tabla.mjs';
@@ -112,6 +113,7 @@ export async function medirUna(navegador, urlCruda, rubrica) {
             dimensiones: rubrica.dimensiones.map((d) => ({ id: d.id, nombre: d.nombre, peso: d.peso })),
           },
           medidas,
+          kit_diseno: kitDeMedidas(medidas),
           puntuacion,
         },
         null,
@@ -179,6 +181,7 @@ export async function principal() {
             error: i.error,
             consentimiento: i.consentimiento,
             medidas: i.medidas,
+            kit_diseno: i.ok ? kitDeMedidas(i.medidas) : null,
             puntuacion: i.puntuacion,
             capturas: i.capturas,
           })),

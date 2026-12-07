@@ -128,6 +128,25 @@ export function validarBrief(datos, nombre = 'brief') {
 
   const contactoCrudo = objetoOpcional(raiz.contacto) || {};
   const telefono = textoOpcional(contactoCrudo.telefono);
+  // Redes sociales del negocio: red en el catálogo cerrado, url http(s).
+  const REDES = ['instagram', 'facebook', 'linkedin', 'tiktok', 'x', 'youtube'];
+  const redes = listaSegura(contactoCrudo.redes)
+    .map((red, i) => {
+      const objeto = objetoOpcional(red);
+      if (!objeto) return null;
+      const nombre = textoOpcional(objeto.red);
+      const url = textoOpcional(objeto.url);
+      if (!nombre || !url) return null;
+      const normalizada = nombre.trim().toLowerCase();
+      if (!REDES.includes(normalizada)) {
+        throw new ErrorDeBrief(`contacto.redes[${i}]: red desconocida "${normalizada}" (válidas: ${REDES.join(', ')})`);
+      }
+      if (!/^https?:\/\//.test(url)) {
+        throw new ErrorDeBrief(`contacto.redes[${i}].url debe empezar por http:// o https://`);
+      }
+      return { red: normalizada, url };
+    })
+    .filter(Boolean);
   const contacto = {
     telefono,
     telefono_enlace:
@@ -137,7 +156,22 @@ export function validarBrief(datos, nombre = 'brief') {
     ciudad: textoOpcional(contactoCrudo.ciudad),
     whatsapp: textoOpcional(contactoCrudo.whatsapp),
     maps: textoOpcional(contactoCrudo.maps),
+    redes,
   };
+
+  // Pruebas verificables del negocio: cifra grande + etiqueta debajo.
+  const pruebas = listaSegura(raiz.pruebas)
+    .map((prueba, i) => {
+      const objeto = objetoOpcional(prueba);
+      if (!objeto) return null;
+      const cifra = textoOpcional(objeto.cifra);
+      const etiqueta = textoOpcional(objeto.etiqueta);
+      if (!cifra || !etiqueta) {
+        throw new ErrorDeBrief(`pruebas[${i}]: cada prueba necesita cifra y etiqueta`);
+      }
+      return { cifra, etiqueta };
+    })
+    .filter(Boolean);
 
   const propuestaCruda = objetoOpcional(raiz.propuesta) || {};
   const propuesta = {
@@ -205,6 +239,7 @@ export function validarBrief(datos, nombre = 'brief') {
     areas,
     vende_a: vendeA,
     contacto,
+    pruebas,
     propuesta,
     proceso,
     alcance: normalizarBloque(raiz.alcance),

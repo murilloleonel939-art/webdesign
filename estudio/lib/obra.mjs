@@ -81,7 +81,43 @@ export function unirBrief(contenido, { fotos, encargo }) {
   };
 }
 
-export async function componerObra({ brief, estructura, destino, cfg }) {
+// Convierte el kit de la mejor referencia en un bloque de CSS que sobreescribe
+// los tokens de color y tipografía de la estructura. Solo sobreescribe lo que el
+// kit trae; el resto de la hoja queda como la escribió la estructura.
+export function cssDelKit(kit, prefijoTokens = {}) {
+  if (!kit?.colores) return '';
+  const lineas = [];
+  const c = kit.colores;
+  const tokens = {
+    '--papel': c.fondo,
+    '--tinta': c.texto,
+    '--tinta-b': c.texto,
+    '--tinta-c': c.texto,
+    '--papel-b': c.fondo_secundario || c.fondo,
+    '--acento': c.acento,
+    '--amarillo': c.acento,
+    '--amarillo-c': c.acento,
+    ...prefijoTokens,
+  };
+  for (const [token, valor] of Object.entries(tokens)) {
+    if (valor) lineas.push(`  ${token}: ${valor};`);
+  }
+  if (kit.tipografia?.texto) {
+    lineas.push(`  --fuente-texto: ${kit.tipografia.texto};`);
+  }
+  if (kit.tipografia?.titular) {
+    lineas.push(`  --fuente-titular: ${kit.tipografia.titular};`);
+    lineas.push(`  --fuente-display: ${kit.tipografia.titular};`);
+    lineas.push(`  --fuente-display-b: ${kit.tipografia.titular};`);
+    lineas.push(`  --fuente-titular-c: ${kit.tipografia.titular};`);
+  }
+  if (kit.forma?.radio_mas_usado) {
+    lineas.push(`  --radio: ${kit.forma.radio_mas_usado};`);
+  }
+  return `/* Kit de diseño aplicado desde la mejor referencia medida.\n   Generado por el estudio; auditable en informe.json (kit_diseno). */\n:root {\n${lineas.join('\n')}\n}\n`;
+}
+
+export async function componerObra({ brief, estructura, destino, cfg, kit = null }) {
   const { modulo, css } = await piezasDe(cfg, estructura);
   const { jsonld, fotos, salida, html } = await libs(cfg);
 
@@ -96,6 +132,10 @@ export async function componerObra({ brief, estructura, destino, cfg }) {
     }
   }
 
+  // PARTE C: los colores y tipografías salen del kit de la mejor referencia,
+  // no del tema fijo de la estructura. Sin kit, la hoja queda como está.
+  const cssFinal = kit ? `${css}\n${cssDelKit(kit)}` : css;
+
   const pagina = documento({
     brief,
     meta: modulo.meta,
@@ -108,7 +148,7 @@ export async function componerObra({ brief, estructura, destino, cfg }) {
   const escritos = salida.escribirPagina({
     destino,
     html: pagina,
-    css,
+    css: cssFinal,
     archivos,
     carpetaImg: cfg.biblioteca,
     raizPermitida: cfg.obras,

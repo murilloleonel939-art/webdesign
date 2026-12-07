@@ -626,11 +626,36 @@ export async function navegarYEsperar(cdp, sessionId, url) {
   }
 }
 
-export async function capturaPantallaCompleta(cdp, sessionId, rutaSalida, { ancho }) {
+export async function capturaPantallaCompleta(cdp, sessionId, rutaSalida, { ancho, recorrerDocumento = true }) {
   const metricas = await cdp.enviar('Page.getLayoutMetrics', {}, sessionId);
   const tamano = metricas.cssContentSize || metricas.contentSize;
   const alturaPx = Math.min(Math.ceil(tamano.height), 20000);
   const anchoPx = ancho;
+
+  // Recorre el documento en pasos para forzar la decodificación de imágenes que
+  // están fuera del primer viewport. Sin este scroll, las imágenes con
+  // decoding="async" no llegan a pintarse y la captura fullPage sale con huecos.
+  // `recorrerDocumento` en false reproduce la captura antigua (solo para test).
+  if (recorrerDocumento) {
+    await evaluar(
+      cdp,
+      sessionId,
+      `(async () => {
+        const alturaTotal = document.documentElement.scrollHeight;
+        const paso = window.innerHeight || 900;
+        for (let y = 0; y < alturaTotal; y += paso) {
+          window.scrollTo(0, y);
+          // Pausa suficiente para decodificación de imágenes async (lazy o no).
+          await new Promise(r => setTimeout(r, 120));
+        }
+        window.scrollTo(0, 0);
+        // Segunda pausa: deja que el compositor repinte tras volver al inicio.
+        await new Promise(r => setTimeout(r, 300));
+      })()`,
+      { awaitPromise: true }
+    );
+  }
+
   const { data } = await cdp.enviar(
     'Page.captureScreenshot',
     {

@@ -20,6 +20,10 @@ export const ESQUEMA_CONTENIDO = `La página se construye con este JSON exacto (
   "seo": { "titulo": "máximo 60 caracteres", "descripcion": "máximo 155 caracteres" },
   "accion": { "texto": "verbo concreto", "destino": "#consulta" },
   "propuesta": { "titular": "...", "entradilla": "...", "nota": "..." },
+  "pruebas": [
+    { "cifra": "7 años", "etiqueta": "trabajando con pymes" },
+    { "cifra": "120", "etiqueta": "proyectos entregados" }
+  ],
   "areas": [
     {
       "id": "slug",
@@ -33,6 +37,10 @@ export const ESQUEMA_CONTENIDO = `La página se construye con este JSON exacto (
   "proceso": { "rotulo": "...", "menu": "...", "titulo": "...", "pasos": [ { "titulo": "...", "texto": "..." } ] },
   "alcance": { "rotulo": "...", "menu": "...", "titulo": "...", "parrafo": "..." },
   "consulta": { "rotulo": "...", "menu": "...", "titulo": "...", "bajada": "...", "boton": "...", "opciones": ["..."] },
+  "contacto": {
+    "telefono": "...", "email": "...", "whatsapp": "...", "direccion": "...",
+    "redes": [ { "red": "instagram|facebook|linkedin|tiktok|x|youtube", "url": "https://..." } ]
+  },
   "aviso": { "rotulo": "...", "titulo": "...", "parrafo": "..." },
   "direccion_diseno": { "frase": "...", "por_que": "..." }
 }`;
@@ -46,7 +54,7 @@ export const REGLAS_CONTENIDO = `Escribe el contenido de la página con estas re
 4. Cada área necesita su "problema" y al menos dos "puntos": es lo que la página imprime como cuerpo.
 5. El proceso son tres pasos reales de cómo se atiende a un cliente, sin plazos ni precios.
 6. La consulta es una invitación a contar el caso; las opciones salen de las áreas.
-7. El aviso dice que la página es una propuesta de diseño y que no se piden datos personales. Nada más.
+7. El aviso, si lo hay, es legal o de privacidad. No se pone ningún texto que diga que la página es una propuesta de diseño ni que no se piden datos reales. Una página comercial no se disculpa por existir.
 8. La dirección de diseño es una frase concreta con su razón, no una lista de adjetivos.
 9. Español de Colombia neutro. Frases cortas. Sin signos de admiración, sin emojis, sin mayúsculas de grito.
 10. Devuelve solo el objeto JSON, sin texto alrededor.`;

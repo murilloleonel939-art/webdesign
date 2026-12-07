@@ -484,3 +484,114 @@ a { color: inherit; }
   .hero h1 { font-size: 40px; }
   .seccion__cabecera h2 { font-size: 32px; }
 }
+
+/* --- franja de pruebas (cifras verificables del negocio) ------------------- */
+
+.pruebas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0;
+  border-bottom: 1px solid var(--filete);
+  background: var(--tinta);
+  color: var(--papel);
+  padding: 26px var(--sangria);
+}
+
+.prueba {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 18px;
+  border-left: 1px solid rgba(244, 239, 230, 0.25);
+}
+
+.prueba:first-child { border-left: none; }
+
+.prueba__cifra {
+  font-family: var(--fuente-titular);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.prueba__etiqueta {
+  font-size: 13.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(244, 239, 230, 0.75);
+}
+
+/* --- botón flotante de WhatsApp -------------------------------------------- */
+
+.wa-flotante {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #25d366;
+  color: #fff;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  z-index: 900;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.wa-flotante:hover,
+.wa-flotante:focus-visible {
+  transform: scale(1.08);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+}
+
+.wa-flotante svg { width: 30px; height: 30px; }
+
+/* --- iconos de listas y pasos ---------------------------------------------- */
+
+.frentes__icono,
+.lista__icono,
+.etapas__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--acento);
+  flex-shrink: 0;
+}
+
+.lista li { display: flex; gap: 10px; align-items: baseline; }
+
+.frentes__icono svg { width: 20px; height: 20px; }
+.lista__icono svg { width: 18px; height: 18px; }
+.etapas__icono svg { width: 28px; height: 28px; }
+
+.etapas li { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; }
+.etapas li h3 { grid-column: 2; margin: 0; }
+.etapas li p { grid-column: 2; }
+
+/* --- redes en el pie --------------------------------------------------------- */
+
+.pie__redes {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pie__red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--filete);
+  border-radius: 50%;
+  color: var(--tinta);
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.pie__red:hover,
+.pie__red:focus-visible { color: var(--acento); border-color: var(--acento); }
+
+.pie__red svg { width: 18px; height: 18px; }

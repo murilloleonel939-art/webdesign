@@ -97,10 +97,15 @@ export function textosDelBrief(brief) {
   return salida;
 }
 
-// Motivos por los que el contenido no se puede publicar.
+// Registro de contenido. El cliente decidió que rellenar con datos inventados
+// está permitido: lo inventado no bloquea la publicación, se registra como
+// «relleno» con su ruta y su texto en el informe. Solo los testimonios y las
+// promesas de resultado siguen bloqueando: son afirmaciones sobre terceros o
+// sobre resultados, no relleno.
 export function auditarContenido(brief, { mensajesCliente = [], numerosPermitidos = [] } = {}) {
   const permitidos = new Set([...numerosDichos(mensajesCliente), ...numerosPermitidos.map(String)]);
   const motivos = [];
+  const relleno = [];
 
   for (const { ruta, texto } of textosDelBrief(brief)) {
     if (TESTIMONIO.test(texto)) {
@@ -108,18 +113,15 @@ export function auditarContenido(brief, { mensajesCliente = [], numerosPermitido
     }
 
     // Una cifra con unidad y una trayectoria no se rechazan por su forma: se
-    // rechazan si el número no está en lo que dijo el cliente. Antes bastaba la
-    // unidad ("8 millones", "desde 2019") para tumbar un contenido que el cliente
-    // había dado con sus propias palabras.
+    // registran como relleno si el número no está en lo que dijo el cliente.
     const noConsta = (m) => {
       const cifras = cifrasDe(m[0]);
-      // "años de experiencia" sin número tampoco consta: nadie dijo cuántos.
       return !cifras.length || !cifras.every((c) => permitidos.has(c));
     };
 
     const trayectoria = coincidencias(EXPERIENCIA, texto);
     if (trayectoria.some(noConsta)) {
-      motivos.push({ ruta, motivo: 'años o trayectoria: no consta', texto });
+      relleno.push({ ruta, motivo: 'años o trayectoria: no consta', texto });
     }
 
     if (PROMESA.test(texto)) {
@@ -128,17 +130,18 @@ export function auditarContenido(brief, { mensajesCliente = [], numerosPermitido
 
     const conUnidad = coincidencias(CIFRA_CON_UNIDAD, texto);
     if (conUnidad.some(noConsta)) {
-      motivos.push({ ruta, motivo: 'cifra con unidad: no consta', texto });
+      relleno.push({ ruta, motivo: 'cifra con unidad: no consta', texto });
     }
 
     for (const cifra of cifrasDe(texto)) {
       if (!permitidos.has(cifra)) {
-        motivos.push({ ruta, motivo: `la cifra ${cifra} no está en lo que dijo el cliente`, texto });
+        relleno.push({ ruta, motivo: `la cifra ${cifra} no está en lo que dijo el cliente`, texto });
       }
     }
   }
 
-  return { ok: motivos.length === 0, motivos, numerosPermitidos: [...permitidos] };
+  // ok solo falla por testimonios y promesas, nunca por relleno numérico.
+  return { ok: motivos.length === 0, motivos, relleno, numerosPermitidos: [...permitidos] };
 }
 
 // Todas las apariciones de un patrón, sin arrastrar estado entre llamadas: los
