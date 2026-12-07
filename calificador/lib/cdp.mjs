@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { leerPng } from './png.mjs';
+
 // Respaldo del entorno de desarrollo. En Docker se define CHROMIUM_PATH.
 export const RUTA_CHROMIUM_POR_DEFECTO =
   '/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome';
@@ -658,7 +660,96 @@ export async function navegarYEsperar(cdp, sessionId, url) {
   }
 }
 
-export async function capturaPantallaCompleta(cdp, sessionId, rutaSalida, { ancho, recorrerDocumento = true }) {
+// Cajas de las imágenes en coordenadas del documento. La captura es a escala 1
+// y desde (0,0), así que estas coordenadas son también las del PNG.
+async function cajasDeImagenes(cdp, sessionId) {
+  return (
+    (await evaluar(
+      cdp,
+      sessionId,
+      `(() => Array.from(document.images).map((img) => {
+        const r = img.getBoundingClientRect();
+        return { x: r.left + window.scrollX, y: r.top + window.scrollY, ancho: r.width, alto: r.height };
+      }))()`
+    )) || []
+  );
+}
+
+// Espera la decodificación real de todas las imágenes, con tope: `decode()`
+// resuelve cuando los píxeles están listos, no cuando llega la respuesta. El
+// tope existe porque una imagen rota o una red muerta no pueden colgar la
+// captura entera.
+async function esperarImagenes(cdp, sessionId, topeMs) {
+  await evaluar(
+    cdp,
+    sessionId,
+    `(async () => {
+      const fotos = Array.from(document.images);
+      const todas = Promise.all(fotos.map((img) => img.decode().catch(() => {})));
+      const tope = new Promise((r) => setTimeout(r, ${Math.max(0, Math.round(topeMs))}));
+      await Promise.race([todas, tope]);
+      return fotos.length;
+    })()`,
+    { awaitPromise: true }
+  );
+}
+
+// ¿Hay franjas de un solo color dentro de alguna imagen? Es la firma de una
+// foto que no llegó a pintarse: el navegador deja el hueco y se ve el fondo.
+// Se mira una de cada `paso` columnas para no recorrer 1440 px por fila.
+export function franjasPlanas(png, cajas, { altoMinimo = 400, paso = 4 } = {}) {
+  const imagen = leerPng(png);
+  if (!imagen) return [];
+
+  const encontradas = [];
+  for (const caja of cajas) {
+    const x0 = Math.max(0, Math.floor(caja.x));
+    const x1 = Math.min(imagen.ancho, Math.ceil(caja.x + caja.ancho));
+    const y0 = Math.max(0, Math.floor(caja.y));
+    const y1 = Math.min(imagen.alto, Math.ceil(caja.y + caja.alto));
+    if (x1 - x0 < 8 || y1 - y0 < altoMinimo) continue;
+
+    let inicio = null;
+    for (let y = y0; y <= y1; y += 1) {
+      let plana = false;
+      if (y < y1) {
+        const base = (y * imagen.ancho + x0) * 4;
+        const r = imagen.pixeles[base];
+        const g = imagen.pixeles[base + 1];
+        const b = imagen.pixeles[base + 2];
+        plana = true;
+        for (let x = x0 + paso * 4; x < x1; x += paso * 4) {
+          const i = (y * imagen.ancho + x) * 4;
+          if (imagen.pixeles[i] !== r || imagen.pixeles[i + 1] !== g || imagen.pixeles[i + 2] !== b) {
+            plana = false;
+            break;
+          }
+        }
+      }
+      if (plana && inicio === null) inicio = y;
+      if (!plana && inicio !== null) {
+        if (y - inicio > altoMinimo) encontradas.push({ x: x0, y: inicio, alto: y - inicio });
+        inicio = null;
+      }
+    }
+  }
+  return encontradas;
+}
+
+export async function capturaPantallaCompleta(
+  cdp,
+  sessionId,
+  rutaSalida,
+  {
+    ancho,
+    recorrerDocumento = true,
+    // Con `recorrerDocumento: false` se reproduce la captura antigua entera:
+    // sin scroll, sin espera de decodificación y sin verificación.
+    esperaDecodificacionMs = 5000,
+    pausaEntreReintentosMs = 600,
+    maxReintentos = 2,
+  }
+) {
   const metricas = await cdp.enviar('Page.getLayoutMetrics', {}, sessionId);
   const tamano = metricas.cssContentSize || metricas.contentSize;
   const alturaPx = Math.min(Math.ceil(tamano.height), 20000);
@@ -686,17 +777,49 @@ export async function capturaPantallaCompleta(cdp, sessionId, rutaSalida, { anch
       })()`,
       { awaitPromise: true }
     );
+    // El scroll fuerza a pedir las imágenes; esto espera a que estén decodificadas
+    // de verdad. Sin esta espera, la captura dispara antes de que el compositor
+    // tenga los píxeles y el hueco sale gris: la carrera que se vio en producción.
+    await esperarImagenes(cdp, sessionId, esperaDecodificacionMs);
   }
 
-  const { data } = await cdp.enviar(
-    'Page.captureScreenshot',
-    {
-      format: 'png',
-      captureBeyondViewport: true,
-      clip: { x: 0, y: 0, width: anchoPx, height: alturaPx, scale: 1 },
-    },
-    sessionId
-  );
-  fs.writeFileSync(rutaSalida, Buffer.from(data, 'base64'));
-  return { ancho: anchoPx, alto: alturaPx, recortada: Math.ceil(tamano.height) > 20000 };
+  let reintentos = 0;
+  let franjas = [];
+  for (;;) {
+    const { data } = await cdp.enviar(
+      'Page.captureScreenshot',
+      {
+        format: 'png',
+        captureBeyondViewport: true,
+        clip: { x: 0, y: 0, width: anchoPx, height: alturaPx, scale: 1 },
+      },
+      sessionId
+    );
+    const png = Buffer.from(data, 'base64');
+
+    // Sin verificación (captura antigua) se escribe y se sale.
+    if (!recorrerDocumento) {
+      fs.writeFileSync(rutaSalida, png);
+      return { ancho: anchoPx, alto: alturaPx, recortada: Math.ceil(tamano.height) > 20000, reintentos: 0, franjas: [] };
+    }
+
+    const cajas = await cajasDeImagenes(cdp, sessionId);
+    franjas = franjasPlanas(png, cajas);
+    if (!franjas.length || reintentos >= maxReintentos) {
+      fs.writeFileSync(rutaSalida, png);
+      return {
+        ancho: anchoPx,
+        alto: alturaPx,
+        recortada: Math.ceil(tamano.height) > 20000,
+        reintentos,
+        franjas,
+      };
+    }
+
+    reintentos += 1;
+    // Una pausa deja llegar lo que faltaba y se vuelve a esperar la
+    // decodificación antes de disparar otra vez.
+    await new Promise((listo) => setTimeout(listo, pausaEntreReintentosMs));
+    await esperarImagenes(cdp, sessionId, esperaDecodificacionMs);
+  }
 }

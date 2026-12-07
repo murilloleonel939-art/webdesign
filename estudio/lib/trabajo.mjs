@@ -498,6 +498,10 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
         alt: f.alt,
         etiquetas: f.etiquetas,
         consulta: f.unsplash?.consulta || null,
+        // La URL que se pidió a Unsplash, con su recorte: así se audita en el
+        // informe que la foto de personas se pidió centrada en caras.
+        url_pedida: f.unsplash?.url_pedida || null,
+        recorte: f.unsplash?.recorte || null,
         credito: f.credito,
       })),
       plan_fotos: (planFotos || []).map((paso) => ({

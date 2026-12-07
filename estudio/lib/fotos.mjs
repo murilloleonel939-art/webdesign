@@ -68,6 +68,9 @@ export const OFICIOS = [
       'taller',
       'mecanic',
     ],
+    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
+    // con el detalle del oficio: herramientas, banco, instrumental.
+    detalle: 'mechanic tools workbench',
     secciones: {
       hero: ['mecánico trabajando', 'mechanic car repair', 'auto mechanic workshop'],
       familia: ['mecánico equipo', 'mechanics in garage', 'car repair workshop'],
@@ -79,6 +82,9 @@ export const OFICIOS = [
   {
     coincide: /florister|florer|flor/,
     palabras: ['florist', 'florists', 'flower', 'flowers', 'bouquet', 'shop', 'floristeria', 'flores', 'ramo', 'plants'],
+    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
+    // con el detalle del oficio: herramientas, banco, instrumental.
+    detalle: 'florist scissors and ribbon',
     secciones: {
       hero: ['florista trabajando', 'florist working', 'flower shop arranging'],
       familia: ['florista equipo', 'florist team shop', 'flower shop staff'],
@@ -101,6 +107,9 @@ export const OFICIOS = [
       'hygienist',
       'x-ray',
     ],
+    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
+    // con el detalle del oficio: herramientas, banco, instrumental.
+    detalle: 'dental instruments tray',
     secciones: {
       hero: ['odontólogo trabajando', 'dentist working', 'dentist treating patient'],
       familia: ['odontólogo equipo', 'dentist team', 'dental team clinic'],
@@ -126,6 +135,9 @@ export const OFICIOS = [
       'contract',
       'court',
     ],
+    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
+    // con el detalle del oficio: herramientas, banco, instrumental.
+    detalle: 'lawyer desk documents and pen',
     secciones: {
       hero: ['abogado trabajando', 'lawyer working', 'attorney at desk'],
       familia: ['abogado equipo', 'lawyers meeting office', 'law firm team'],
@@ -137,6 +149,9 @@ export const OFICIOS = [
   {
     coincide: /panader|pasteler/,
     palabras: ['baker', 'bakers', 'bakery', 'bread', 'dough', 'oven', 'panadero', 'pastry', 'cake', 'pan'],
+    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
+    // con el detalle del oficio: herramientas, banco, instrumental.
+    detalle: 'bakery tools rolling pin flour',
     secciones: {
       hero: ['panadero trabajando', 'baker working', 'baker kneading dough'],
       familia: ['panadero equipo', 'bakery team', 'bakers in bakery'],
@@ -148,6 +163,9 @@ export const OFICIOS = [
   {
     coincide: /cafeter|café|bar /,
     palabras: ['barista', 'coffee', 'cafe', 'espresso', 'latte', 'cafeteria', 'cup'],
+    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
+    // con el detalle del oficio: herramientas, banco, instrumental.
+    detalle: 'coffee grinder and beans',
     secciones: {
       hero: ['barista preparando café', 'barista making coffee', 'barista espresso machine'],
       familia: ['barista equipo', 'barista team cafe', 'coffee shop staff'],
@@ -159,6 +177,9 @@ export const OFICIOS = [
   {
     coincide: /restaurant|cocina|comida|comedor/,
     palabras: ['chef', 'cook', 'kitchen', 'restaurant', 'food', 'plate', 'cocinero', 'dish', 'waiter'],
+    // Si ninguna fachada sirve (cartel en inglés), se ilustra la sección
+    // con el detalle del oficio: herramientas, banco, instrumental.
+    detalle: 'kitchen pans and utensils',
     secciones: {
       hero: ['cocinero trabajando', 'chef cooking', 'chef in kitchen'],
       familia: ['cocina equipo', 'kitchen staff', 'chefs working kitchen'],
@@ -173,6 +194,7 @@ export const OFICIOS = [
 // Aun así la cadena tiene tres consultas: quedarse sin foto no es una opción.
 export const OFICIO_POR_DEFECTO = {
   palabras: ['professional', 'worker', 'office', 'shop', 'team', 'business', 'trabajo', 'profesional'],
+  detalle: 'tools of the trade workbench',
   secciones: {
     hero: ['profesional trabajando', 'professional at work', 'worker on the job'],
     familia: ['equipo del oficio', 'small business team', 'staff working shop'],
@@ -374,7 +396,14 @@ export function construirPlan({ sector, ciudad = '', pais = '', oficio = null } 
     // La ciudad no entra en ninguna consulta: «taller mecánico de autos Medellín
     // Colombia» devolvió dos resultados y una postal de ciudad. El lugar se
     // enseña con el local del oficio, no con el panorama.
-    const cadena = (secciones[nombre] || OFICIO_POR_DEFECTO.secciones[nombre])
+    const propias = secciones[nombre] || OFICIO_POR_DEFECTO.secciones[nombre];
+    // La fachada es la sección que más se equivoca de país: los carteles de los
+    // locales salen en inglés y en las fotos de banco casi todo es Norteamérica.
+    // Por eso lleva una cuarta consulta de reserva con el detalle del oficio:
+    // antes una foto de herramientas que una fachada de otro país.
+    const detalle = vocabulario.detalle || OFICIO_POR_DEFECTO.detalle;
+    const crudas = nombre === 'ciudad' && detalle ? [...propias, detalle] : propias;
+    const cadena = crudas
       .map((consulta) => consulta.toLowerCase().trim())
       .filter(Boolean);
     // Hero, confianza y atención al cliente enseñan a alguien trabajando: es lo
@@ -461,6 +490,56 @@ export function esAltGenerico(alt) {
   return !hayPersona;
 }
 
+// Rótulos en inglés: lo que delata que el local de la foto está en otro país.
+// Se comprobó en la página publicada, donde el alt de la sección `ciudad`
+// citaba el cartel de un garaje de Ontario («OPEN») debajo de un titular que
+// hablaba de Laureles. Un rótulo extranjero no se arregla con un recorte: la
+// foto no vale para un negocio en español.
+//
+// La lista no es una sola: hay palabras que nombran el cartel y palabras que
+// describen la escena. Tratadas igual se comían 4 de los 10 alts reales de
+// `mechanic car repair`, entre ellos el del hero publicado —«Mechanics working
+// on cars in a bright, spacious automotive repair workshop»—, donde «repair»
+// cuenta el local, no copia un letrero. Quedaban 2 alts utilizables de 10.
+
+// Estas no describen una escena: dicen lo que está pintado en el cartel. Cuentan
+// siempre, en cualquier caja y en cualquier posición del alt.
+export const ROTULOS_SIEMPRE = [
+  'auto service',
+  'days a week',
+  'since',
+  'motors',
+  'tires',
+  '7 days',
+  'mon-fri',
+];
+
+// Y estas sí pueden describir la escena («a man working on a car in a garage»).
+// Solo son rótulo si van como van los carteles: en mayúsculas, copiadas tras
+// «sign reading» / «sign that reads» / «reads», o entre comillas.
+export const ROTULOS_EN_CARTEL = ['open', 'repair', 'garage'];
+
+// El alt que cita un cartel. La comilla es la señal más fuerte —está copiando lo
+// que leyó, en cualquier idioma—, y le sigue el anuncio explícito del letrero. La
+// matrícula legible no se puede ver desde el alt: esa parte se mira en la foto.
+const CITA_DE_CARTEL = /\bsign\s+(?:reading|saying|that\s+reads|that\s+says)\b|\breads\b/i;
+
+// La palabra tal como está pintada en el cartel: en mayúsculas, con la caja que
+// no usa una descripción.
+const enMayusculas = (texto, palabras) => {
+  const crudos = String(texto).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return palabras.some((palabra) => crudos.includes(palabra.toUpperCase()));
+};
+
+export function citaRotuloExtranjero(alt) {
+  const texto = String(alt ?? '');
+  if (!texto.trim()) return false;
+  if (/["“”«»]/.test(texto)) return true;
+  if (CITA_DE_CARTEL.test(texto)) return true;
+  if (palabraEnAlt(texto, ROTULOS_SIEMPRE)) return true;
+  return enMayusculas(texto, ROTULOS_EN_CARTEL);
+}
+
 // Elige la candidata cuyo alt nombra el oficio (y lo nombra mejor: dos palabras
 // del oficio valen más que una), prefiriendo la que además enseña a alguien
 // trabajando —o el local, en la sección del lugar— y saltando las fotos ya
@@ -480,6 +559,9 @@ export function elegirCandidata(
     const alt = altDe(candidato);
     if (!alt) continue;
     if (esAltGenerico(alt)) continue;
+    // Un cartel en inglés pone un local de otro país en una página que habla de
+    // este: antes sin foto que con una fachada que no es la del cliente.
+    if (citaRotuloExtranjero(alt)) continue;
     const delOficio = aciertos(alt, palabras);
     if (!delOficio) continue;
     if (persona && !palabraEnAlt(alt, PERSONAS)) continue;
@@ -559,15 +641,60 @@ export function fotoDeUnsplash({ resultado, seccion, etiqueta, consulta }) {
   };
 }
 
-const urlDeDescarga = (resultado) => {
+// Tamaño de la foto: 1600 de ancho es lo que pide la hoja, y 620 de alto es
+// exactamente la proporción de la banda de la estructura (alto de pantalla
+// 0.62 sobre 1440 px de ancho son 558 px; 1440/558 = 1600/620). Con ese par el
+// archivo ya trae la forma que se va a pintar y el `object-fit: cover` no tiene
+// que reencuadrar nada.
+export const ANCHO_FOTO = 1600;
+export const ALTO_BANDA = 620;
+
+// ¿El alt de la foto habla de alguien? En una foto de personas se pide el
+// recorte centrado en caras; en una fachada, no: recortar por caras una foto sin
+// caras la deja en un detalle arbitrario.
+export function mencionaPersonas(alt) {
+  return palabraEnAlt(alt, [...PERSONAS, ...PERSONAS_ES]);
+}
+
+const PERSONAS_ES = [
+  'mecánico',
+  'mecanico',
+  'mecánicos',
+  'manos',
+  'mano',
+  'retrato',
+  'retratos',
+  'equipo',
+  'cliente',
+  'clientes',
+  'dentista',
+  'dentistas',
+  'florista',
+  'floristas',
+  'persona',
+  'personas',
+];
+
+// La URL que de verdad se pide, con el recorte ya aplicado por imgix. Se
+// devuelve aparte para poder guardarla en el registro y auditar en el informe
+// qué se pidió, no solo qué archivo quedó.
+export function urlDeDescarga(resultado, { personas = false } = {}) {
   const crudo = resultado.urls.raw;
   const separador = crudo.includes('?') ? '&' : '?';
-  return `${crudo}${separador}w=1600&q=80&fm=jpg&fit=max`;
-};
+  const comunes = `w=${ANCHO_FOTO}&q=80&fm=jpg`;
+  return personas
+    ? `${crudo}${separador}${comunes}&h=${ALTO_BANDA}&fit=crop&crop=faces`
+    : `${crudo}${separador}${comunes}&fit=max`;
+}
 
 export async function descargarFoto({ foto, resultado, carpeta, fetchImpl = fetch, timeoutMs = 45_000 }) {
   const destino = path.join(carpeta, foto.archivo);
-  const respuesta = await fetchImpl(urlDeDescarga(resultado), { signal: AbortSignal.timeout(timeoutMs) });
+  const personas = mencionaPersonas(foto.alt);
+  const url = urlDeDescarga(resultado, { personas });
+  // Queda en el registro (y en el informe): la URL pedida es la prueba de que el
+  // recorte se aplicó.
+  foto.unsplash = { ...(foto.unsplash || {}), url_pedida: url, recorte: personas ? 'caras' : 'completo' };
+  const respuesta = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
   if (!respuesta.ok) throw new Error(`No se pudo descargar la foto (${respuesta.status})`);
   const tipo = respuesta.headers.get('content-type') || '';
   if (!tipo.startsWith('image/')) throw new Error('La descarga no devolvió una imagen');
@@ -643,8 +770,13 @@ export async function conseguirFotos({
         preferir: paso.preferir,
       });
       if (!candidata) {
-        const motivo = `ningún alt del oficio entre ${crudos.length} resultados`;
-        intentos.push({ consulta, motivo, resultados: crudos.length });
+        // Cuántas cayeron por cartel se dice aparte: no es lo mismo que la
+        // consulta no traiga nada a que traiga fotos de un garaje de Ontario.
+        const conRotulo = crudos.filter((c) => citaRotuloExtranjero(altDe(c))).length;
+        const motivo = conRotulo
+          ? `${conRotulo} de ${crudos.length} resultados con cartel o rótulo en inglés`
+          : `ningún alt del oficio entre ${crudos.length} resultados`;
+        intentos.push({ consulta, motivo, resultados: crudos.length, descartadas_por_rotulo: conRotulo });
         continue;
       }
 

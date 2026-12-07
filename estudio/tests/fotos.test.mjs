@@ -72,12 +72,15 @@ test('terminoCorto corta en coma y paréntesis', () => {
   assert.equal(terminoCorto('muchas palabras de sobra aquí', 2), 'muchas palabras');
 });
 
-test('cada sección lleva una cadena de tres consultas: oficio, ancha y reserva', () => {
+test('cada sección lleva tres consultas, y el lugar una cuarta de detalle', () => {
   for (const { negocio } of SECTORES) {
     for (const paso of planDeFotos({ negocio })) {
-      assert.equal(paso.cadena.length, 3, `${negocio.tipo}/${paso.seccion}: la cadena no tiene tres consultas`);
+      // La fachada suma una reserva con el detalle del oficio: los carteles en
+      // inglés descartan casi toda foto de local de banco (ver F).
+      const esperadas = paso.seccion === 'ciudad' ? 4 : 3;
+      assert.equal(paso.cadena.length, esperadas, `${negocio.tipo}/${paso.seccion}: la cadena no tiene ${esperadas} consultas`);
       assert.equal(paso.cadena[0], paso.consulta, `${negocio.tipo}/${paso.seccion}: la primera de la cadena es la consulta`);
-      assert.equal(new Set(paso.cadena).size, 3, `${negocio.tipo}/${paso.seccion}: la cadena repite consultas`);
+      assert.equal(new Set(paso.cadena).size, esperadas, `${negocio.tipo}/${paso.seccion}: la cadena repite consultas`);
     }
   }
 });
@@ -259,7 +262,7 @@ test('elegirCandidata no devuelve nada si ningún alt nombra el oficio', () => {
 test('elegirCandidata salta las fotos ya usadas en otra sección', () => {
   const resultados = [
     resultado('repetida', 'A mechanic inspecting a car engine'),
-    resultado('nueva', 'A mechanic working on a car in a garage'),
+    resultado('nueva', 'A mechanic working under a lifted car'),
   ];
   const elegida = elegirCandidata(resultados, { palabras: ['mechanic'], usados: new Set(['repetida']) });
   assert.equal(elegida.id, 'nueva');
@@ -290,9 +293,11 @@ test('el plan pide persona en hero, confianza y atención, y no en el proceso ni
 test('en la sección del lugar manda la fachada del local, no el empleado trabajando', () => {
   const resultados = [
     resultado('pulidor', 'A person polishes a dark car with an electric polisher'),
-    resultado('fachada', 'Cars parked in front of an auto service garage with a sign reading OPEN'),
+    // Una fachada sin cartel en inglés: la que cita el rótulo («OPEN») se
+    // descarta antes de llegar aquí, ver F.
+    resultado('fachada', 'Cars parked outside an auto shop on a sunny day'),
   ];
-  const palabras = ['mechanic', 'garage', 'repair', 'car', 'auto'];
+  const palabras = ['mechanic', 'car', 'auto', 'shop'];
   assert.equal(elegirCandidata(resultados, { palabras, preferir: 'lugar' }).id, 'fachada');
   assert.equal(elegirCandidata(resultados, { palabras }).id, 'pulidor');
 });
@@ -442,7 +447,7 @@ test('si la primera consulta no devuelve nada, se prueba la siguiente de la cade
   // (hero y proceso comparten la ancha: cada uno se queda con una distinta).
   for (const paso of plan) {
     mapa[paso.cadena[1]] = [
-      resultado(`ancha-${paso.seccion}`, 'A mechanic working on a car in a garage'),
+      resultado(`ancha-${paso.seccion}`, 'A mechanic working under a lifted car'),
       resultado(`ancha-${paso.seccion}-b`, 'A mechanic inspecting a car engine in a workshop'),
     ];
   }
@@ -469,11 +474,11 @@ test('un alt que no nombra el oficio no entra: se baja a la consulta de reserva'
   const mapa = {
     [hero.cadena[0]]: [resultado('a', 'a group of people standing next to each other')],
     [hero.cadena[1]]: [resultado('b', 'a city with mountains in the background')],
-    [hero.cadena[2]]: [resultado('c', 'Mechanics working on cars in a bright automotive repair workshop')],
-    [plan[1].cadena[0]]: [resultado('d', 'A mechanic standing next to a toolbox in a garage')],
+    [hero.cadena[2]]: [resultado('c', 'Mechanics working on cars in a bright, spacious workshop')],
+    [plan[1].cadena[0]]: [resultado('d', 'A mechanic standing next to a toolbox')],
     [plan[2].cadena[0]]: [resultado('e', 'A mechanic handing car keys to a customer')],
-    [plan[3].cadena[0]]: [resultado('f', 'A mechanic repairing a car engine')],
-    [plan[4].cadena[0]]: [resultado('g', 'Cars parked in front of an auto service garage with a sign reading OPEN')],
+    [plan[3].cadena[0]]: [resultado('f', 'A mechanic rebuilding a car engine')],
+    [plan[4].cadena[0]]: [resultado('g', 'Cars parked outside an auto shop on a sunny day')],
   };
   const falso = unsplashFalso(mapa);
   const { fotos, plan: planFinal, descartes } = await conseguirFotos({
@@ -496,7 +501,7 @@ test('una sección solo se queda sin foto si fallan las tres consultas', async (
   const mapa = {};
   // Todas las secciones menos el proceso encuentran foto.
   for (const paso of plan) {
-    if (paso.seccion !== 'proceso') mapa[paso.cadena[0]] = conAlts(paso.seccion, ['A mechanic repairing a car']);
+    if (paso.seccion !== 'proceso') mapa[paso.cadena[0]] = conAlts(paso.seccion, ['A mechanic overhauling a car']);
   }
   const { fotos, plan: planFinal, descartes } = await conseguirFotos({
     encargo: taller,
@@ -553,15 +558,15 @@ test('la misma consulta no se pide dos veces en la misma obra', async () => {
   for (const paso of plan) {
     mapa[paso.cadena[0]] = [resultado(`mala-${paso.seccion}`, 'a group of people standing next to each other')];
     mapa[paso.cadena[1]] = [
-      resultado(`ancha-${paso.seccion}`, 'A mechanic working on a car in a garage'),
-      resultado(`ancha-${paso.seccion}-b`, 'A mechanic repairing a car engine'),
+      resultado(`ancha-${paso.seccion}`, 'A mechanic working under a lifted car'),
+      resultado(`ancha-${paso.seccion}-b`, 'A mechanic rebuilding a car engine'),
     ];
   }
   // Hero y proceso comparten la misma consulta ancha: cinco candidatas para los
   // dos, y la consulta se pide una sola vez.
   mapa[plan[0].cadena[1]] = [
-    resultado('ancha1', 'A mechanic working on a car in a garage'),
-    resultado('ancha2', 'A mechanic repairing a car engine'),
+    resultado('ancha1', 'A mechanic working under a lifted car'),
+    resultado('ancha2', 'A mechanic rebuilding a car engine'),
     resultado('ancha3', 'Mechanics fixing a car in a workshop'),
     resultado('ancha4', 'A mechanic inspecting a car engine'),
     resultado('ancha5', 'A mechanic with a wrench fixing an engine'),
@@ -580,8 +585,8 @@ test('una obra no hace más peticiones que el tope, y lo dice en el plan', async
   const biblioteca = fs.mkdtempSync(path.join(os.tmpdir(), 'estudio-biblioteca-'));
   const plan = planDeFotos(taller);
   const falso = unsplashFalso({
-    [plan[0].cadena[0]]: [resultado('a', 'A mechanic working on a car in a garage')],
-    [plan[1].cadena[0]]: [resultado('b', 'A mechanic repairing an engine')],
+    [plan[0].cadena[0]]: [resultado('a', 'A mechanic working under a lifted car')],
+    [plan[1].cadena[0]]: [resultado('b', 'A mechanic rebuilding an engine')],
   });
   const { plan: planFinal } = await conseguirFotos({
     encargo: taller,

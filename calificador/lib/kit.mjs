@@ -47,6 +47,38 @@ export const ratioContraste = (a, b) => {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 };
 
+// Los dos verdes que reparte el botón flotante de WhatsApp: el de su marca
+// (#25d366) y el que usan las burbujas de terceros (#08b91e). El medidor los ve
+// como un fondo más —el botón es un <a> con background— y sin este filtro el kit
+// los corona como color de marca del negocio.
+const VERDES_DE_WHATSAPP = [
+  [0x25, 0xd3, 0x66],
+  [0x08, 0xb9, 0x1e],
+];
+
+// Tolerancia pequeña en RGB (distancia euclídea ≤ 32, un 12 % del canal): cubre
+// el mismo verde comprimido o con alfa ya compuesto sin admitir un verde de
+// planta cualquiera.
+const TOLERANCIA_WHATSAPP = 32;
+
+export function esVerdeWhatsapp(rgb) {
+  if (!Array.isArray(rgb) || rgb.length < 3) return false;
+  return VERDES_DE_WHATSAPP.some((verde) => {
+    const d = Math.hypot(rgb[0] - verde[0], rgb[1] - verde[1], rgb[2] - verde[2]);
+    return d <= TOLERANCIA_WHATSAPP;
+  });
+}
+
+// Oscurece un color, sin cambiarle el tono, hasta que su luminancia baje del
+// tope. Es la salida cuando el kit no trae ninguna superficie oscura.
+export function oscurecerHasta(rgb, tope, factor = 0.82) {
+  const actual = [...rgb];
+  for (let paso = 0; paso < 60 && luminancia(actual) > tope; paso += 1) {
+    for (let i = 0; i < 3; i += 1) actual[i] = Math.max(0, actual[i] * factor);
+  }
+  return actual.map((n) => Math.round(n));
+}
+
 // Endurece o aclara un color hasta alcanzar contraste AA (4.5:1) contra el
 // fondo, manteniendo el tono dominante: se mueve solo la luminancia.
 export function corregirContraste(texto, fondo, { objetivo = 4.5 } = {}) {
@@ -88,6 +120,24 @@ export function kitDeMedidas(medidas) {
     .map((f) => ({ rgb: rgbDe(f.color), sat: saturacion(rgbDe(f.color)), usos: f.usos }))
     .sort((a, b) => b.sat - a.sat || b.usos - a.usos)[0];
   const acento = candAcento && candAcento.sat > 0.15 ? candAcento.rgb : null;
+  const detectado = acento ? hex(acento.join(',')) : null;
+
+  // De dónde salió el acento. Por color, no por elemento: la paleta del
+  // medidor guarda valores `r,g,b` sin el nodo que los produjo, así que no hay
+  // forma de saber si el verde venía de un botón flotante; se decide por su
+  // valor y se declara en el kit para que el informe lo muestre.
+  const acentoOrigen = !acento ? 'ninguno' : esVerdeWhatsapp(acento) ? 'whatsapp' : 'marca';
+
+  // Un acento de WhatsApp no pinta la página: el botón se queda con su verde y
+  // la marca toma el secundario (o un tono derivado del propio verde, más
+  // oscuro, si no hay secundario).
+  let acentoPagina = acentoOrigen === 'marca' ? detectado : null;
+  if (acentoOrigen === 'whatsapp') {
+    const secundarioUtil = secundario && !esVerdeWhatsapp(secundario);
+    acentoPagina = secundarioUtil
+      ? hex(candSecundario.color)
+      : hex(oscurecerHasta(acento, 0.18).join(','));
+  }
 
   const texto = rgbDe(textos[0].color);
 
@@ -95,7 +145,9 @@ export function kitDeMedidas(medidas) {
     colores: {
       fondo: hex(fondos[0].color),
       fondo_secundario: secundario ? hex(candSecundario.color) : null,
-      acento: acento ? `#${acento.map((n) => n.toString(16).padStart(2, '0')).join('')}` : null,
+      acento: acentoPagina,
+      acento_detectado: detectado,
+      acento_origen: acentoOrigen,
       texto: hex(textos[0].color),
     },
     tipografia: {

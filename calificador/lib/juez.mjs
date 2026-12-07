@@ -132,6 +132,63 @@ export function cuerpoDeJuicio(captura, nombre, ladoMaximo = LADO_MAXIMO) {
   };
 }
 
+// El reintento: misma captura, misma dureza de la rúbrica, pero se le dice al
+// modelo con todas las letras que lo único que se acepta es el objeto. No cambia
+// qué se puntúa ni cómo, solo deja de admitir prosa alrededor.
+const ORDEN_SOLO_JSON =
+  'La respuesta anterior no se pudo leer como el objeto pedido. Responde de nuevo, SOLO el objeto JSON, ' +
+  'sin texto antes ni después ni cerca de código, con las claves "impacto", "promesa", "confianza", ' +
+  '"contacto", "veredicto" y "motivos". Mismos criterios y el mismo rigor que la vez anterior.';
+
+export function cuerpoDeReintento(captura, nombre, ladoMaximo = LADO_MAXIMO) {
+  const data = aBase64(captura, ladoMaximo);
+  return {
+    model: nombre,
+    max_tokens: MAX_TOKENS,
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: INSTRUCCIONES_UNO },
+          { type: 'image', source: { type: 'base64', media_type: 'image/png', data } },
+          { type: 'text', text: ORDEN_SOLO_JSON },
+        ],
+      },
+    ],
+  };
+}
+
+// Parser tolerante: cuando no hay objeto que parsear, se buscan los nombres de
+// los ejes junto a su número. Sirve para el JSON truncado a la mitad y para la
+// respuesta que contesta en prosa ("un 7 en impacto, 6 en promesa…"). No
+// inventa: si un eje no tiene número al lado, devuelve null y quien llama
+// decide.
+export function extraerEjesDeTexto(texto) {
+  if (typeof texto !== 'string' || !texto.trim()) return null;
+  const numero = '(\\d{1,2}(?:[.,]\\d+)?)';
+  const encontrado = {};
+
+  for (const eje of EJES) {
+    const nombre = eje.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Tres formas de nombrar un eje, en orden de fiabilidad: como clave JSON
+    // ("impacto": 7), como línea de lista (- impacto: 7) y en prosa con el número
+    // delante (un 7 en impacto). Leer «el número que venga después del nombre»
+    // baraja las notas: en «5 en confianza y 4 en contacto», el 4 es de contacto.
+    const comoClave = new RegExp(`"?'?\\b${nombre}\\b"?'?\\s*[:=]\\s*"?${numero}`, 'i');
+    const comoLinea = new RegExp(`^[\\s*-]*\\b${nombre}\\b\\s*[:=-]\\s*"?${numero}`, 'im');
+    const enProsa = new RegExp(`${numero}\\s*(?:\\/\\s*10\\s*)?(?:en|para|de)?\\s*"?\\b${nombre}\\b`, 'i');
+    const m = texto.match(comoClave) || texto.match(comoLinea) || texto.match(enProsa);
+    encontrado[eje] = m ? m[1] : null;
+  }
+
+  if (EJES.some((eje) => encontrado[eje] === null)) return null;
+
+  const m = texto.match(/veredicto"?\s*(?:es\b|:)?\s*["«]?([^"\n»]+)/i);
+  const veredicto = m ? m[1].trim().replace(/[.,;]+$/, '') : 'Sin veredicto.';
+
+  return { ...encontrado, veredicto, motivos: [], rescatado: true };
+}
+
 export function cuerpoDeComparacion(capturaA, capturaB, nombre, ladoMaximo = LADO_MAXIMO) {
   const dataA = aBase64(capturaA, ladoMaximo);
   const dataB = aBase64(capturaB, ladoMaximo);
@@ -210,8 +267,42 @@ async function pedir({ env, fetchImpl, timeoutMs, construir }) {
   if (!textoPlano(texto)) return { error: 'El modelo del juez contestó sin texto.' };
 
   const json = extraerJson(texto);
-  if (!json) return { error: 'El modelo del juez no devolvió un JSON legible.' };
+  // `reintentable` marca el único fallo que merece un segundo intento: la
+  // respuesta llegó, pero no traía el objeto. Una caída de red o un 500 no se
+  // arreglan pidiéndolo otra vez.
+  if (!json) return { error: 'El modelo del juez no devolvió un JSON legible.', texto, reintentable: true };
   return { json, texto };
+}
+
+// Texto del modelo recortado para el error: sin esto, quien lee el informe no
+// sabe qué contestó y no puede distinguir un juez tonto de un juez roto.
+const recorte = (texto, maximo = 300) => {
+  const limpio = String(texto ?? '').replace(/\s+/g, ' ').trim();
+  return limpio.length > maximo ? `${limpio.slice(0, maximo)}…` : limpio;
+};
+
+// Un texto del modelo convertido en juicio, por dos caminos: el objeto JSON y,
+// si no lo hay, los cuatro ejes sueltos. Devuelve `{ juicio }` o `{ error }`.
+const desenvolver = (resultado) => (resultado.juicio ? resultado.juicio : resultado);
+
+function interpretarTexto(texto) {
+  let detalle = 'El modelo del juez no devolvió un JSON legible.';
+
+  const json = extraerJson(texto);
+  if (json) {
+    const juicio = interpretarJuicio(json);
+    if (!juicio.error) return { juicio };
+    detalle = juicio.error;
+  }
+
+  const rescatado = extraerEjesDeTexto(texto);
+  if (rescatado) {
+    const juicio = interpretarJuicio(rescatado);
+    if (!juicio.error) return { juicio };
+    detalle = juicio.error;
+  }
+
+  return { error: `${detalle} Contestó: ${recorte(texto)}` };
 }
 
 // --- Interpretación de la respuesta
@@ -289,14 +380,45 @@ export async function juzgar(
     return { error: error.message };
   }
 
-  const { json, error } = await pedir({
+  const primero = await pedir({
     env,
     fetchImpl,
     timeoutMs,
     construir: (nombre) => cuerpoDeJuicio(data, nombre),
   });
-  if (error) return { error };
-  return interpretarJuicio(json);
+
+  const intentar = (json) => {
+    const juicio = interpretarJuicio(json);
+    return juicio;
+  };
+
+  if (!primero.error && primero.json) {
+    const juicio = intentar(primero.json);
+    if (!juicio.error) return juicio;
+    // El objeto llegó, pero incompleto: antes de rendirse se mira el texto
+    // entero, que puede traer los ejes fuera del JSON.
+    return primero.texto ? desenvolver(interpretarTexto(primero.texto)) : { error: juicio.error };
+  }
+
+  // Una caída de red o un error del endpoint no se arreglan insistiendo.
+  if (primero.error && !primero.reintentable) return { error: primero.error };
+
+  // Un solo reintento: se vuelve a mandar la captura con la orden explícita.
+  const segundo = await pedir({
+    env,
+    fetchImpl,
+    timeoutMs,
+    construir: (nombre) => cuerpoDeReintento(data, nombre),
+  });
+
+  if (!segundo.error && segundo.json) {
+    const juicio = intentar(segundo.json);
+    if (!juicio.error) return juicio;
+  }
+
+  const texto = segundo.texto || primero.texto;
+  if (texto) return desenvolver(interpretarTexto(texto));
+  return { error: segundo.error };
 }
 
 // --- comparar dos páginas

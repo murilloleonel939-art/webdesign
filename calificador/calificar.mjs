@@ -109,6 +109,10 @@ export async function medirUna(navegador, urlCruda, rubrica) {
       ancho: captura.ancho,
       alto: captura.alto,
       recortada_a_20000px: captura.recortada,
+      // Cuántas veces hubo que repetir la captura porque faltaban fotos, y qué
+      // franjas planas quedaron si se agotaron los reintentos.
+      reintentos: captura.reintentos ?? 0,
+      franjas_planas: captura.franjas ?? [],
     };
     informe.ok = true;
 

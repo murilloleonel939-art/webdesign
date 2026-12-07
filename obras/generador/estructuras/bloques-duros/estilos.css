@@ -7,6 +7,7 @@
 :root {
   --papel: #f3f2ef;
   --tinta: #0d0d0e;
+  --superficie-oscura: #0d0d0e;
   --amarillo: #e8c341;
   --fuente-display: "Oswald", "Arial Narrow", Impact, sans-serif;
   --fuente-texto: "IBM Plex Sans", Helvetica, Arial, sans-serif;
@@ -151,7 +152,7 @@ a { color: inherit; }
   align-items: center;
   min-height: 58px;
   padding: 0 26px;
-  background: var(--tinta);
+  background: var(--superficie-oscura);
   color: var(--papel);
   font-family: var(--fuente-texto);
   font-size: 15px;
@@ -429,7 +430,7 @@ a { color: inherit; }
 /* ---------- Pie ---------- */
 
 .pie-c {
-  background: var(--tinta);
+  background: var(--superficie-oscura);
   color: var(--papel);
   padding: 40px 32px 48px;
 }

@@ -7,6 +7,7 @@
 :root {
   --papel: #ece7de;
   --tinta: #0f1214;
+  --superficie-oscura: #0f1214;
   --tinta-suave: #4a453e;
   --acento: #c4471f;
   --fuente-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
@@ -49,7 +50,7 @@ a { color: inherit; }
   gap: 32px;
   height: 72px;
   padding: 0 40px;
-  background: var(--tinta);
+  background: var(--superficie-oscura);
   color: var(--papel);
 }
 
@@ -86,7 +87,7 @@ a { color: inherit; }
 .hero-b {
   position: relative;
   min-height: calc(var(--alto-pantalla) - 72px);
-  background: var(--tinta);
+  background: var(--superficie-oscura);
   overflow: hidden;
 }
 
@@ -106,7 +107,7 @@ a { color: inherit; }
 .hero-b__vacio {
   position: absolute;
   inset: 0;
-  background: var(--tinta);
+  background: var(--superficie-oscura);
 }
 
 /* El texto se monta encima, en un panel sólido pegado a la esquina inferior
@@ -118,7 +119,7 @@ a { color: inherit; }
   bottom: 0;
   width: min(700px, 94%);
   padding: 46px 48px 44px;
-  background: var(--tinta);
+  background: var(--superficie-oscura);
   color: var(--papel);
 }
 
@@ -196,7 +197,7 @@ a { color: inherit; }
 }
 
 .banda-b--oscura {
-  background: var(--tinta);
+  background: var(--superficie-oscura);
   color: var(--papel);
 }
 
@@ -400,7 +401,7 @@ a { color: inherit; }
 
 .foto-banda {
   width: 100%;
-  background: var(--tinta);
+  background: var(--superficie-oscura);
 }
 
 .foto-banda img {
@@ -462,7 +463,7 @@ a { color: inherit; }
 /* ---------- Pie ---------- */
 
 .pie-b {
-  background: var(--tinta);
+  background: var(--superficie-oscura);
   color: var(--papel);
   padding: 56px 0 48px;
   border-top: 4px solid var(--acento);
@@ -538,7 +539,7 @@ a { color: inherit; }
 .pruebas-b {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  background: var(--tinta-b, #0e0e0e);
+  background: var(--superficie-oscura);
   color: var(--papel-b, #f9f6f1);
   padding: 24px 40px;
   gap: 0;

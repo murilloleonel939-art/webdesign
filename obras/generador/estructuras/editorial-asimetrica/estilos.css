@@ -6,6 +6,7 @@
 :root {
   --papel: #f4efe6;
   --tinta: #14110d;
+  --superficie-oscura: #14110d;
   --tinta-suave: #4f4943;
   --acento: #9e2b12;
   --filete: rgba(20, 17, 13, 0.16);
@@ -401,7 +402,7 @@ a { color: inherit; }
 /* ---------- Pie ---------- */
 
 .pie {
-  background: var(--tinta);
+  background: var(--superficie-oscura);
   color: var(--papel);
   padding: 64px 0 40px;
 }
@@ -492,7 +493,7 @@ a { color: inherit; }
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 0;
   border-bottom: 1px solid var(--filete);
-  background: var(--tinta);
+  background: var(--superficie-oscura);
   color: var(--papel);
   padding: 26px var(--sangria);
 }

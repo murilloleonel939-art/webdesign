@@ -7,8 +7,34 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const estructuras = new Map();
+
+// --- Contraste y color, del calificador
+//
+// WCAG ya está resuelto en `calificador/lib/color.mjs` y `calificador/lib/kit.mjs`
+// (luminancia, ratio, corrección de tono). El estudio no lo reescribe: carga esos
+// módulos del mismo calificador con el que mide. Si no están, se falla en voz
+// alta antes de publicar una paleta que no se puede comprobar.
+const AQUI_LIB = path.dirname(fileURLToPath(import.meta.url));
+
+function buscarCalificador() {
+  const candidatos = [
+    process.env.CALIFICADOR_DIR,
+    '/app/calificador',
+    path.join(AQUI_LIB, '..', '..', 'calificador'),
+  ];
+  for (const candidato of candidatos) {
+    if (!candidato) continue;
+    if (fs.existsSync(path.join(candidato, 'lib', 'color.mjs'))) return path.resolve(candidato);
+  }
+  return null;
+}
+
+const RUTA_CALIFICADOR = buscarCalificador();
+const color = RUTA_CALIFICADOR ? await import(path.join(RUTA_CALIFICADOR, 'lib', 'color.mjs')) : null;
+const kitCal = RUTA_CALIFICADOR ? await import(path.join(RUTA_CALIFICADOR, 'lib', 'kit.mjs')) : null;
 
 async function piezasDe(cfg, nombre) {
   if (estructuras.has(`${cfg.generador}:${nombre}`)) return estructuras.get(`${cfg.generador}:${nombre}`);
@@ -81,6 +107,170 @@ export function unirBrief(contenido, { fotos, encargo }) {
   };
 }
 
+// La paleta del kit tiene dos semánticas que no se pueden mezclar: tinta es
+// color de texto, superficie oscura es fondo de banda. Cuando el único color
+// oscuro del kit es su gris de texto (#737373), las bandas a sangre salían
+// grises y el texto encima no se leía.
+const RATIO_AA = 4.5;
+const LUMINANCIA_OSCURA = 0.25;
+// Una tinta derivada va por debajo de eso: el gris medio del texto no sirve de
+// fondo aunque su luminancia pase el umbral de banda.
+const LUMINANCIA_TINTA = 0.1;
+
+const rgbDe = (c) => [c.r, c.g, c.b];
+
+const hexDe = (rgb) =>
+  `#${rgb.map((n) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0')).join('')}`;
+
+// HSL para mover solo la luminosidad de un color: en RGB, aclarar termina
+// recortando el canal más alto y el tono se va con él.
+function aHsl({ r, g, b }) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (!d) return { h: 0, s: 0, l };
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+  else if (max === gn) h = ((bn - rn) / d + 2) / 6;
+  else h = ((rn - gn) / d + 4) / 6;
+  return { h, s, l };
+}
+
+function deHsl({ h, s, l }) {
+  if (!s) return { r: l * 255, g: l * 255, b: l * 255, a: 1 };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const canal = (t) => {
+    let u = t;
+    if (u < 0) u += 1;
+    if (u > 1) u -= 1;
+    if (u < 1 / 6) return p + (q - p) * 6 * u;
+    if (u < 1 / 2) return q;
+    if (u < 2 / 3) return p + (q - p) * (2 / 3 - u) * 6;
+    return p;
+  };
+  return { r: canal(h + 1 / 3) * 255, g: canal(h) * 255, b: canal(h - 1 / 3) * 255, a: 1 };
+}
+
+// Mismo tono y saturación, otra luminosidad.
+const conLuminosidad = (hsl, l) => deHsl({ h: hsl.h, s: hsl.s, l: Math.min(1, Math.max(0, l)) });
+
+function exigirColor() {
+  if (!color || !kitCal) {
+    throw new Error(
+      'No encuentro calificador/lib/color.mjs: sin él no se puede comprobar el contraste del kit ' +
+        '(CALIFICADOR_DIR apunta al calificador del estudio).'
+    );
+  }
+}
+
+// El verde del botón flotante de WhatsApp no es la marca del negocio. Si el kit
+// lo declara (o, en kits viejos sin `acento_origen`, si el color lo delata), la
+// página usa el secundario o un tono derivado, y el verde se queda en su botón.
+export function acentoDePagina(colores) {
+  exigirColor();
+  const acento = color.parsearColor(colores.acento);
+  const origen =
+    colores.acento_origen ||
+    (!acento ? 'ninguno' : kitCal.esVerdeWhatsapp(rgbDe(acento)) ? 'whatsapp' : 'marca');
+  if (origen !== 'whatsapp' || !acento) return { acento: colores.acento, origen };
+
+  const secundario = color.parsearColor(colores.fondo_secundario);
+  if (secundario && !kitCal.esVerdeWhatsapp(rgbDe(secundario))) {
+    return { acento: colores.fondo_secundario, origen };
+  }
+  return { acento: hexDe(kitCal.oscurecerHasta(rgbDe(acento), 0.18)), origen };
+}
+
+// Fondo de las bandas oscuras. Orden: el secundario si ya es oscuro, el acento
+// oscurecido, y por último una tinta derivada del color de texto. Nunca el gris
+// intermedio del kit.
+export function superficieOscura(colores, acentoPaginaHex) {
+  exigirColor();
+  const secundario = color.parsearColor(colores.fondo_secundario);
+  if (secundario && color.luminancia(secundario) <= LUMINANCIA_OSCURA) {
+    return { color: colores.fondo_secundario, origen: 'fondo_secundario' };
+  }
+  const acento = color.parsearColor(acentoPaginaHex);
+  if (acento) {
+    return { color: hexDe(kitCal.oscurecerHasta(rgbDe(acento), LUMINANCIA_OSCURA)), origen: 'acento_oscurecido' };
+  }
+  const texto = color.parsearColor(colores.texto) || { r: 32, g: 32, b: 32 };
+  return { color: hexDe(kitCal.oscurecerHasta(rgbDe(texto), LUMINANCIA_TINTA)), origen: 'tinta_derivada' };
+}
+
+// El acento tiene que distinguirse de la banda oscura. En la página publicada los
+// dos resolvían al mismo azul (#1d4ed8): el acento declarado se descartaba por ser
+// el verde de WhatsApp, caía al secundario, y el secundario era justo la banda.
+// Un botón con `background: var(--acento)` desaparecía en la banda.
+//
+// La marca no se toca mientras quede margen: se oscurece la banda hasta 3:1. El
+// suelo de luminancia marca el límite —por debajo la banda deja de ser un color
+// del kit— y solo entonces se aclara el acento. Se mueve la luminosidad en HSL,
+// nunca el tono: el acento sigue siendo el color del negocio.
+const RATIO_ACENTO = 3;
+const LUMINANCIA_MINIMA_BANDA = 0.02;
+
+export function separarAcentoDeBanda(acentoHex, superficie) {
+  exigirColor();
+  const acento = color.parsearColor(acentoHex);
+  const banda = color.parsearColor(superficie?.color);
+  if (!acento || !banda) return { acento: acentoHex, superficie, ratio: null, ajuste: null };
+
+  let ratio = color.ratioContraste(acento, banda);
+  if (ratio >= RATIO_ACENTO) return { acento: acentoHex, superficie, ratio, ajuste: null };
+
+  // 1) la banda baja mientras le quede luminancia que gastar
+  const hslBanda = aHsl(banda);
+  let bandaActual = banda;
+  let luzBanda = hslBanda.l;
+  while (color.luminancia(bandaActual) > LUMINANCIA_MINIMA_BANDA && luzBanda > 0) {
+    luzBanda = Math.max(0, luzBanda - 0.02);
+    bandaActual = conLuminosidad(hslBanda, luzBanda);
+    ratio = color.ratioContraste(acento, bandaActual);
+    if (ratio >= RATIO_ACENTO) {
+      return {
+        acento: acentoHex,
+        superficie: { color: hexDe(rgbDe(bandaActual)), origen: `${superficie.origen}+oscurecida` },
+        ratio,
+        ajuste: 'banda oscurecida',
+      };
+    }
+  }
+
+  // 2) la banda ya no puede bajar: se aclara el acento, mismo tono y saturación
+  const hslAcento = aHsl(acento);
+  let acentoActual = acento;
+  let luzAcento = hslAcento.l;
+  while (ratio < RATIO_ACENTO && luzAcento < 1) {
+    luzAcento = Math.min(1, luzAcento + 0.01);
+    acentoActual = conLuminosidad(hslAcento, luzAcento);
+    ratio = color.ratioContraste(acentoActual, bandaActual);
+  }
+  return {
+    acento: hexDe(rgbDe(acentoActual)),
+    superficie: { color: hexDe(rgbDe(bandaActual)), origen: `${superficie.origen}+oscurecida` },
+    ratio,
+    ajuste: 'acento aclarado',
+  };
+}
+
+// El texto del kit contra el papel: si no llega a AA se corrige el tono, con la
+// misma función que usa el calificador al construir el kit.
+export function textoLegible(textoHex, papelHex) {
+  exigirColor();
+  const texto = color.parsearColor(textoHex);
+  const papel = color.parsearColor(papelHex);
+  if (!texto || !papel) return textoHex;
+  if (color.ratioContraste(texto, papel) >= RATIO_AA) return textoHex;
+  return hexDe(kitCal.corregirContraste(rgbDe(texto), rgbDe(papel)));
+}
+
 // Convierte el kit de la mejor referencia en un bloque de CSS que sobreescribe
 // los tokens de color y tipografía de la estructura. Solo sobreescribe lo que el
 // kit trae; el resto de la hoja queda como la escribió la estructura.
@@ -88,15 +278,26 @@ export function cssDelKit(kit, prefijoTokens = {}) {
   if (!kit?.colores) return '';
   const lineas = [];
   const c = kit.colores;
+  const { acento: acentoResuelto, origen: origenAcento } = acentoDePagina(c);
+  const { acento, superficie, ratio: ratioAcento, ajuste } = separarAcentoDeBanda(
+    acentoResuelto,
+    superficieOscura(c, acentoResuelto)
+  );
+  const texto = textoLegible(c.texto, c.fondo);
+
   const tokens = {
     '--papel': c.fondo,
-    '--tinta': c.texto,
-    '--tinta-b': c.texto,
-    '--tinta-c': c.texto,
-    '--papel-b': c.fondo_secundario || c.fondo,
-    '--acento': c.acento,
-    '--amarillo': c.acento,
-    '--amarillo-c': c.acento,
+    '--tinta': texto,
+    '--tinta-b': texto,
+    '--tinta-c': texto,
+    // `--papel-b` lo usan las estructuras como color de texto sobre una banda
+    // oscura (la franja de pruebas), nunca como fondo: si el kit mete ahí el
+    // secundario oscuro, el texto desaparece contra la banda. El papel es papel.
+    '--papel-b': c.fondo,
+    '--acento': acento,
+    '--amarillo': acento,
+    '--amarillo-c': acento,
+    '--superficie-oscura': superficie.color,
     ...prefijoTokens,
   };
   for (const [token, valor] of Object.entries(tokens)) {
@@ -114,7 +315,16 @@ export function cssDelKit(kit, prefijoTokens = {}) {
   if (kit.forma?.radio_mas_usado) {
     lineas.push(`  --radio: ${kit.forma.radio_mas_usado};`);
   }
-  return `/* Kit de diseño aplicado desde la mejor referencia medida.\n   Generado por el estudio; auditable en informe.json (kit_diseno). */\n:root {\n${lineas.join('\n')}\n}\n`;
+  const notas = [
+    `superficie oscura: ${superficie.color} (${superficie.origen})`,
+    `acento: ${acento || 'sin acento'} (${origenAcento})`,
+  ];
+  if (ratioAcento) {
+    notas.push(
+      `acento/banda: ${color.redondear(ratioAcento, 2)}:1 (objetivo ${RATIO_ACENTO}:1${ajuste ? `, ${ajuste}` : ''})`
+    );
+  }
+  return `/* Kit de diseño aplicado desde la mejor referencia medida.\n   Generado por el estudio; auditable en informe.json (kit_diseno).\n   ${notas.join(' · ')} */\n:root {\n${lineas.join('\n')}\n}\n`;
 }
 
 export async function componerObra({ brief, estructura, destino, cfg, kit = null }) {

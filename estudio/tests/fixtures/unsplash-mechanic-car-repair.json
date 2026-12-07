@@ -1,0 +1,20 @@
+{
+  "consulta": "mechanic car repair",
+  "per_page": 10,
+  "orientation": "landscape",
+  "content_filter": "high",
+  "pedida": "2026-12-07",
+  "nota": "Los 10 alt_description reales que devolvió Unsplash para la consulta del hero del taller mecánico. Se guardaron tal cual, sin retocar, porque la lista de rótulos se estaba comiendo 4 de ellos.",
+  "alts": [
+    "A mechanic in a grey uniform inspecting the engine of a car",
+    "Hands with grease working on a car engine with a metal wrench",
+    "man holding open-wide car trunk",
+    "Mechanics working on cars in a bright, spacious automotive repair workshop",
+    "man in gray shirt sitting on red plastic chair",
+    "person holding red metal frame",
+    "Mechanic inspecting a car engine with hood open",
+    "a man working on a car in a garage",
+    "black car in grayscale photography",
+    "Mechanic working on a car engine in a workshop"
+  ]
+}

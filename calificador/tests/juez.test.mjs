@@ -113,11 +113,15 @@ test('juzgar: tolera ```json alrededor y prosa antes y después', async () => {
   assert.equal(resultado.impacto, 7);
 });
 
-test('juzgar: una respuesta cortada devuelve error, no una excepción', async () => {
+test('juzgar: una respuesta cortada a la mitad se rescata y da nota', async () => {
   const cortado = jsonJuez().slice(0, jsonJuez().length - 40);
   const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl: falsoFetch(cortado) });
-  assert.equal(typeof resultado.error, 'string');
-  assert.equal(resultado.impacto, undefined);
+  assert.equal(resultado.error, undefined);
+  assert.deepEqual(
+    { impacto: resultado.impacto, promesa: resultado.promesa, confianza: resultado.confianza, contacto: resultado.contacto },
+    { impacto: 7, promesa: 6, confianza: 5, contacto: 4 }
+  );
+  assert.match(resultado.veredicto, /negocio/);
 });
 
 test('juzgar: JSON válido sin las cuatro notas es un error, no un cero silencioso', async () => {
@@ -265,4 +269,80 @@ test('extraerJson: recorta al primer { y al último }', () => {
   assert.equal(extraerJson('{"a": 1'), null);
   assert.equal(extraerJson(''), null);
   assert.equal(extraerJson(null), null);
+});
+
+// --- D: el juez siempre devuelve algo ------------------------------------
+//
+// Tres fixtures reales de lo que contesta el modelo: JSON limpio, JSON envuelto
+// en prosa y JSON truncado. En los tres casos tiene que salir una nota; si de
+// verdad no hay forma, el error lleva el texto del modelo, nunca una frase
+// genérica que no deja auditar nada.
+
+test('D: JSON envuelto en prosa da nota sin reintentar', async () => {
+  const envuelto = `Miré la captura. Esto es lo que veo:\n${jsonJuez()}\n¿Te sirve así?`;
+  const fetchImpl = falsoFetch(envuelto);
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+  assert.equal(resultado.error, undefined);
+  assert.equal(resultado.impacto, 7);
+  assert.equal(fetchImpl.llamadas.length, 1, 'no hacía falta gastar un segundo intento');
+});
+
+test('D: si el primer intento no trae JSON, reintenta una vez con la orden explícita', async () => {
+  let n = 0;
+  const fetchImpl = async (url, opciones) => {
+    n += 1;
+    const cuerpo = JSON.parse(opciones.body);
+    fetchImpl.llamadas.push({ url, opciones, cuerpo });
+    // Primero una excusa en prosa, después el objeto.
+    return respuestaTexto(n === 1 ? 'No puedo puntuar esto, lo siento.' : jsonJuez());
+  };
+  fetchImpl.llamadas = [];
+
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+  assert.equal(fetchImpl.llamadas.length, 2);
+  assert.equal(resultado.error, undefined);
+  assert.equal(resultado.impacto, 7);
+
+  const segundo = fetchImpl.llamadas[1].cuerpo.messages[0].content;
+  const textos = segundo.filter((bloque) => bloque.type === 'text').map((bloque) => bloque.text);
+  assert.ok(
+    textos.some((texto) => /solo el objeto json/i.test(texto)),
+    'el reintento tiene que pedir solo el objeto JSON'
+  );
+  const imagenes = segundo.filter((bloque) => bloque.type === 'image');
+  assert.equal(imagenes.length, 1, 'el reintento vuelve a mandar la captura');
+});
+
+test('D: un reintento que tampoco trae JSON se rescata con el parser tolerante', async () => {
+  const prosaConEjes =
+    'Le pongo un 7 en impacto, 6 en promesa, 5 en confianza y 4 en contacto. ' +
+    'El veredicto es que parece un negocio real, pero no empuja a escribir.';
+  const fetchImpl = falsoFetch(prosaConEjes);
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl });
+  assert.equal(resultado.error, undefined);
+  assert.deepEqual(
+    { impacto: resultado.impacto, promesa: resultado.promesa, confianza: resultado.confianza, contacto: resultado.contacto },
+    { impacto: 7, promesa: 6, confianza: 5, contacto: 4 }
+  );
+  assert.match(resultado.veredicto, /negocio/);
+  assert.equal(fetchImpl.llamadas.length, 2, 'un solo reintento, no más');
+});
+
+test('D: si nada se puede rescatar, el error lleva el texto del modelo recortado a 300', async () => {
+  const largo = `No hay manera de puntuar esto. ${'x'.repeat(500)}`;
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl: falsoFetch(largo) });
+  assert.equal(typeof resultado.error, 'string');
+  assert.ok(resultado.error.includes('No hay manera de puntuar esto'), 'el error tiene que citar al modelo');
+  assert.ok(
+    resultado.error.length < 300 + 200,
+    `el recorte se pasó: ${resultado.error.length} caracteres`
+  );
+  assert.ok(!resultado.error.includes('x'.repeat(400)), 'el texto va recortado, no entero');
+});
+
+test('D: un JSON al que le falta un eje tampoco se queda en un motivo genérico', async () => {
+  const tresEjes = JSON.stringify({ impacto: 7, promesa: 6, contacto: 4, veredicto: 'flojo' });
+  const resultado = await juzgar(PNG_A, { env: ENV, fetchImpl: falsoFetch(tresEjes) });
+  assert.equal(typeof resultado.error, 'string');
+  assert.ok(resultado.error.includes('confianza'), 'el error dice qué eje falta');
 });

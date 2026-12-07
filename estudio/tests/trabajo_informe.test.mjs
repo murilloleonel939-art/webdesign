@@ -669,7 +669,12 @@ test('el informe guarda qué consulta ganó cada foto y cuáles fallaron antes',
         alt: 'A mechanic in a grey uniform inspecting the engine of a car',
         etiquetas: ['hero'],
         credito: { fotografo: 'A' },
-        unsplash: { id: 'a', consulta: 'mechanic car repair' },
+        unsplash: {
+          id: 'a',
+          consulta: 'mechanic car repair',
+          url_pedida: 'https://images.unsplash.com/photo-abc?w=1600&q=80&fm=jpg&h=620&fit=crop&crop=faces',
+          recorte: 'caras',
+        },
       },
     ],
     descartes: [],
@@ -696,6 +701,9 @@ test('el informe guarda qué consulta ganó cada foto y cuáles fallaron antes',
     ['mecánico trabajando']
   );
   assert.equal(informe.fotos[0].consulta, 'mechanic car repair');
+  // La URL pedida queda en el informe: se audita el recorte, no solo el archivo.
+  assert.match(informe.fotos[0].url_pedida, /crop=faces/);
+  assert.equal(informe.fotos[0].recorte, 'caras');
   assert.ok(
     informe.bitacora.some((b) => b.tipo === 'foto-elegida' && b.consulta === 'mechanic car repair'),
     'la bitácora no dice qué consulta ganó'
