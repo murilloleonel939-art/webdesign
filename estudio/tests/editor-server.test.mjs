@@ -97,11 +97,11 @@ async function publicarObra(cfg, { slug = 'taller', eleccion = 'a' } = {}) {
   return directorio;
 }
 
-async function arrancar({ eleccion = 'a', publicar = true } = {}) {
+async function arrancar({ eleccion = 'a', publicar = true, deps = {} } = {}) {
   const datos = carpeta();
   const cfg = cfgDe(datos);
   if (publicar) await publicarObra(cfg, { eleccion });
-  const { servidor } = crearServidor({ cfg, deps: {} });
+  const { servidor } = crearServidor({ cfg, deps });
   await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
   ABIERTOS.add(servidor);
   const { port } = servidor.address();
@@ -401,4 +401,119 @@ test('una foto de fuera de la obra no se puede asignar', async () => {
   assert.equal(r.estado, 400);
   assert.match(r.cuerpo, /no está en esta obra/);
   assert.ok(!fs.existsSync(path.join(cfg.obras, 'taller', 'ediciones.json')));
+});
+
+// --- E: el chat que edita ---------------------------------------------------
+
+// El modelo simulado del chat: una sola respuesta, contada.
+const modeloDeJuego = (objeto) => {
+  const llamadas = [];
+  return {
+    llamadas,
+    deps: {
+      llamarModelo: async (args) => {
+        llamadas.push(args);
+        return { texto: typeof objeto === 'string' ? objeto : JSON.stringify(objeto) };
+      },
+    },
+  };
+};
+
+const instruir = (pedir, texto) =>
+  pedir('/obra/taller/editar/chat', {
+    metodo: 'POST',
+    cuerpo: `instruccion=${encodeURIComponent(texto)}`,
+    tipo: 'application/x-www-form-urlencoded',
+  });
+
+test('el chat: una instrucción válida se aplica y se ve en la página', async () => {
+  const modelo = modeloDeJuego({ operacion: 'campo', ruta: 'propuesta.titular', valor: 'Su carro, listo el mismo día' });
+  const { cfg, pedir } = await arrancar({ deps: modelo.deps });
+  const original = fs.readFileSync(path.join(cfg.obras, 'taller', 'brief.json'), 'utf8');
+
+  const aplicado = await instruir(pedir, 'cambia el titular a Su carro, listo el mismo día');
+  assert.equal(aplicado.estado, 303, aplicado.cuerpo.slice(0, 400));
+  assert.match(aplicado.cabeceras.location, /^\/obra\/taller\/editar\?chat=/);
+  assert.equal(modelo.llamadas.length, 1, 'una instrucción es una llamada al modelo');
+
+  // Se ve en las tres propuestas y en la final.
+  for (const id of ['a', 'b', 'c']) {
+    assert.match(leerPagina(cfg, 'taller', id), /Su carro, listo el mismo día/, `la propuesta ${id} no tiene el titular nuevo`);
+  }
+  const final = await pedir('/obra/taller/final');
+  assert.match(final.cuerpo, /Su carro, listo el mismo día/);
+
+  // Se guarda como la edición a mano: brief intacto y ediciones.json por ruta.
+  assert.equal(fs.readFileSync(path.join(cfg.obras, 'taller', 'brief.json'), 'utf8'), original);
+  const ediciones = JSON.parse(fs.readFileSync(path.join(cfg.obras, 'taller', 'ediciones.json'), 'utf8'));
+  assert.deepEqual(ediciones.campos, { 'propuesta.titular': 'Su carro, listo el mismo día' });
+
+  // Y la pantalla del editor lo cuenta.
+  const vuelta = await pedir(aplicado.cabeceras.location);
+  assert.equal(vuelta.estado, 200);
+  assert.match(vuelta.cuerpo, /Listo: «Titular de la portada» ahora dice/);
+  assert.match(vuelta.cuerpo, /Deshacer el último cambio/);
+});
+
+test('el chat: una instrucción ambigua no toca nada y lo dice', async () => {
+  const modelo = modeloDeJuego({ operacion: 'ninguna', motivo: 'No sé qué texto quieres cambiar.' });
+  const { cfg, pedir } = await arrancar({ deps: modelo.deps });
+
+  const respuesta = await instruir(pedir, 'hazlo más bonito');
+  assert.equal(respuesta.estado, 200);
+  assert.match(respuesta.cuerpo, /No sé qué texto quieres cambiar\./);
+  assert.ok(!fs.existsSync(path.join(cfg.obras, 'taller', 'ediciones.json')), 'una instrucción ambigua no puede guardar ediciones');
+});
+
+test('el chat: pedir HTML o pedir diseño se rechaza sin tocar la obra', async () => {
+  const modelo = modeloDeJuego({ operacion: 'campo', ruta: 'propuesta.titular', valor: 'otra cosa' });
+  const { cfg, pedir } = await arrancar({ deps: modelo.deps });
+
+  const conHtml = await instruir(pedir, 'pon <h1>Su carro</h1> de titular');
+  assert.equal(conHtml.estado, 200);
+  assert.match(conHtml.cuerpo, /texto plano/);
+
+  const conDiseno = await instruir(pedir, 'cámbiame la estructura a bloques duros');
+  assert.equal(conDiseno.estado, 200);
+  assert.match(conDiseno.cuerpo, /contenido, no el diseño/);
+
+  assert.equal(modelo.llamadas.length, 0, 'ni el HTML ni el diseño gastan una llamada al modelo');
+  assert.ok(!fs.existsSync(path.join(cfg.obras, 'taller', 'ediciones.json')));
+});
+
+test('el chat: quitar un testimonio y deshacerlo vuelve a como estaba', async () => {
+  const modelo = modeloDeJuego({ operacion: 'quitar_testimonio', indice: 1 });
+  const { cfg, pedir } = await arrancar({ deps: modelo.deps });
+  const antes = leerPagina(cfg, 'taller', 'a');
+
+  const quitado = await instruir(pedir, 'quita el segundo testimonio');
+  assert.equal(quitado.estado, 303);
+  assert.ok(!leerPagina(cfg, 'taller', 'a').includes('Dejaron el carro andando el mismo día.'), 'el testimonio sigue ahí');
+
+  const deshecho = await pedir('/obra/taller/editar/deshacer', { metodo: 'POST', cuerpo: '', tipo: 'application/x-www-form-urlencoded' });
+  assert.equal(deshecho.estado, 303, deshecho.cuerpo.slice(0, 300));
+  assert.equal(leerPagina(cfg, 'taller', 'a'), antes, 'deshacer no devolvió la página a como estaba');
+});
+
+test('el horario que el cliente escribe en el editor se ve en la página', async () => {
+  const { cfg, pedir } = await arrancar();
+  const brief = JSON.parse(fs.readFileSync(path.join(cfg.obras, 'taller', 'brief.json'), 'utf8'));
+  const antes = leerPagina(cfg, 'taller', 'a');
+  assert.ok(!antes.includes('Lunes a viernes de 8:00 a 16:00'));
+
+  const horario = 'Lunes a viernes de 8:00 a 16:00';
+  const { cuerpo, tipo } = multipart(formulario(brief, { 'contacto.horario': horario }));
+  const guardado = await pedir('/obra/taller/editar', { metodo: 'POST', cuerpo, tipo });
+  assert.equal(guardado.estado, 303, guardado.cuerpo.slice(0, 300));
+
+  // Lo que el cliente escribió se lee en las tres propuestas, en el contacto y
+  // en el pie, no solo en ediciones.json.
+  for (const id of ['a', 'b', 'c']) {
+    const html = leerPagina(cfg, 'taller', id);
+    assert.ok(html.includes(horario), `la propuesta ${id} no imprime el horario`);
+    assert.ok(html.slice(html.indexOf('<footer')).includes(horario), `el pie de la propuesta ${id} no trae el horario`);
+  }
+
+  const ediciones = JSON.parse(fs.readFileSync(path.join(cfg.obras, 'taller', 'ediciones.json'), 'utf8'));
+  assert.equal(ediciones.campos['contacto.horario'], horario);
 });

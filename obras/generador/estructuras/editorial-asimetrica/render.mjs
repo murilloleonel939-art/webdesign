@@ -275,6 +275,7 @@ export function render(brief, { dimensiones, ancla }) {
           <h2 class="titular-editorial">${esc(consulta.titulo || '')}</h2>
           ${consulta.bajada ? `<p class="seccion__bajada">${esc(consulta.bajada)}</p>` : ''}
           ${lineaWa ? `<p class="consulta__contacto"><span class="consulta__rotulo">WhatsApp</span> ${lineaWa}</p>` : ''}
+          ${contacto.horario ? `<p class="consulta__contacto"><span class="consulta__rotulo">Horario</span> ${esc(contacto.horario)}</p>` : ''}
           ${
             telefonoEnlace && contacto.telefono
               ? contacto.origen?.telefono === 'dicho'
@@ -375,6 +376,9 @@ export function render(brief, { dimensiones, ancla }) {
         ? `<p class="pie__dato"><a href="https://wa.me/${esc(soloDigitos(contacto.whatsapp))}" rel="noopener noreferrer">WhatsApp ${esc(contacto.whatsapp_visible || contacto.whatsapp)}</a></p>`
         : `<p class="pie__dato">WhatsApp ${esc(contacto.whatsapp_visible || contacto.whatsapp)}</p>`
       : '',
+    // El horario, con el mismo párrafo que la dirección. Sin horario no se
+    // emite nada: ni la línea vacía ni el rótulo suelto.
+    contacto.horario ? `<p class="pie__dato">Horario: ${esc(contacto.horario)}</p>` : '',
     redesHtml,
   ]
     .filter(Boolean)
@@ -400,6 +404,7 @@ export function render(brief, { dimensiones, ancla }) {
               }</p>`
             : ''
         }
+        ${contacto.horario ? `<p class="pie__dato">Horario: ${esc(contacto.horario)}</p>` : ''}
       </div>
       ${bloqueContacto}
       <div class="pie__bloque pie__bloque--chico">

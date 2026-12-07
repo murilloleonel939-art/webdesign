@@ -256,6 +256,7 @@ export function render(brief, { dimensiones }) {
               }.</p>`
             : ''
         }
+        ${contacto.horario ? `<p class="bajada-b">Horario: ${esc(contacto.horario)}</p>` : ''}
       </div>
       <div class="banda-b__cuerpo">
         <form class="form-b" action="#consulta" method="post">
@@ -350,6 +351,7 @@ export function render(brief, { dimensiones }) {
             : esc(contacto.direccion)
         }<br>${esc(contacto.ciudad || '')}</p>`
       : '',
+    contacto.horario ? `<p class="pie-b__dato">Horario: ${esc(contacto.horario)}</p>` : '',
     contacto.telefono
       ? contacto.origen?.telefono === 'dicho'
         ? `<p class="pie-b__dato"><a href="tel:${esc(valorTelefono(contacto.telefono_enlace))}">${esc(contacto.telefono_visible || contacto.telefono)}</a></p>`

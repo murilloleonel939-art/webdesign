@@ -49,6 +49,7 @@ import {
   recomponerObra,
   tipoDeImagen,
 } from './lib/editor.mjs';
+import { deshacerUltima, editarConInstruccion } from './lib/chat-editor.mjs';
 import { leerJson, marcaDeTiempo } from './lib/util.mjs';
 
 const MAX_CUERPO = 32 * 1024;
@@ -453,10 +454,19 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
 
     if (req.method === 'HEAD' || req.method === 'GET') {
       const guardado = url?.searchParams?.get('guardado') === '1';
+      // El mensaje del chat viaja en la URL para que recargar la página no
+      // vuelva a aplicar la instrucción.
+      const mensajeChat = url?.searchParams?.get('chat') || null;
       responder(
         res,
         200,
-        paginaEditar({ ...estado, brief: aplicarEdiciones(brief, ediciones), guardado })
+        paginaEditar({
+          ...estado,
+          brief: aplicarEdiciones(brief, ediciones),
+          guardado,
+          mensajeChat,
+          hayDeshacer: Boolean(ediciones?.anterior),
+        })
       );
       return;
     }
@@ -518,6 +528,155 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
     }
 
     redirigir(res, `/obra/${encodeURIComponent(slugObra)}/editar?guardado=1`);
+  }
+
+  // El chat del editor: una instrucción en texto, una llamada al modelo y una
+  // operación de la lista cerrada. Lo que no se valida no se guarda.
+  async function editarPorChat(req, res, slugObra) {
+    if (!obraExistente(slugObra)) {
+      responder(res, 404, paginaError({ titulo: 'Esa obra no existe', detalle: 'Puede que todavía no se haya generado.', estado: 404 }));
+      return;
+    }
+    const { informe, brief, nombre } = datosDeLaObra(slugObra);
+    const eleccion = leerEleccion(cfg, slugObra);
+    if (!eleccion) {
+      res.writeHead(409, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(paginaPideElegir({ slug: slugObra, nombre }));
+      return;
+    }
+    if (!brief || !Array.isArray(informe?.propuestas) || !informe.propuestas.length) {
+      responder(
+        res,
+        404,
+        paginaError({
+          titulo: 'Esta obra no tiene editor',
+          detalle: `La obra "${slugObra}" se publicó antes de que existieran las tres propuestas: no hay brief que editar.`,
+          estado: 404,
+        })
+      );
+      return;
+    }
+
+    const ediciones = leerEdiciones(cfg, slugObra);
+    const estado = {
+      slug: slugObra,
+      nombre,
+      fotos: fotosDeObra(brief, ediciones),
+      ediciones,
+      brief: aplicarEdiciones(brief, ediciones),
+      hayDeshacer: Boolean(ediciones?.anterior),
+    };
+
+    let instruccion = '';
+    try {
+      const cuerpo = await leerCuerpoCrudo(req, MAX_CUERPO_EDITOR);
+      const tipo = String(req.headers['content-type'] || '');
+      const campos = tipo.includes('multipart/form-data')
+        ? leerMultipart(cuerpo, tipo).campos
+        : Object.fromEntries(new URLSearchParams(cuerpo.toString('utf8')));
+      instruccion = String(campos.instruccion || '').trim();
+    } catch (error) {
+      const estadoError = error instanceof ErrorDeEdicion ? error.estado : 400;
+      responder(res, estadoError, paginaEditar({ ...estado, error: error?.message || 'No se pudo leer la instrucción.' }));
+      return;
+    }
+    if (!instruccion) {
+      responder(res, 400, paginaEditar({ ...estado, error: 'Escribe qué quieres cambiar.' }));
+      return;
+    }
+
+    const llamar =
+      typeof dependenciasDelTrabajo.llamarModelo === 'function'
+        ? dependenciasDelTrabajo.llamarModelo
+        : (args) => llamarModelo(cfg.modelo, args);
+
+    let resultado;
+    try {
+      resultado = await editarConInstruccion({ instruccion, brief, ediciones, llamar });
+    } catch (error) {
+      process.stderr.write(`[chat ${slugObra}] ${error?.message || error}\n`);
+      responder(
+        res,
+        502,
+        paginaEditar({ ...estado, error: error?.message || 'No se pudo entender la instrucción ahora mismo.' })
+      );
+      return;
+    }
+
+    if (!resultado.aplicado) {
+      // No se tocó nada: se dice por qué y se vuelve a enseñar la página tal cual.
+      responder(res, 200, paginaEditar({ ...estado, mensajeChat: resultado.mensaje }));
+      return;
+    }
+
+    try {
+      guardarEdiciones(cfg, slugObra, resultado.ediciones);
+      const capturar =
+        typeof dependenciasDelTrabajo.capturarObra === 'function'
+          ? (args) => dependenciasDelTrabajo.capturarObra(args)
+          : null;
+      await recomponerObra({ cfg, slugObra, capturar });
+    } catch (error) {
+      process.stderr.write(`[chat ${slugObra}] ${error?.message || error}\n`);
+      responder(res, 500, paginaEditar({ ...estado, error: 'El cambio se entendió pero no se pudo guardar.' }));
+      return;
+    }
+
+    redirigir(res, `/obra/${encodeURIComponent(slugObra)}/editar?chat=${encodeURIComponent(resultado.mensaje)}`);
+  }
+
+  // Deshacer el último cambio del chat: vuelve al estado anterior y recompone.
+  async function deshacerPorChat(req, res, slugObra) {
+    if (!obraExistente(slugObra)) {
+      responder(res, 404, paginaError({ titulo: 'Esa obra no existe', detalle: 'Puede que todavía no se haya generado.', estado: 404 }));
+      return;
+    }
+    const { informe, brief, nombre } = datosDeLaObra(slugObra);
+    const ediciones = leerEdiciones(cfg, slugObra);
+    if (!brief || !Array.isArray(informe?.propuestas) || !informe.propuestas.length) {
+      responder(
+        res,
+        404,
+        paginaError({ titulo: 'Esta obra no tiene editor', detalle: 'No hay brief que editar.', estado: 404 })
+      );
+      return;
+    }
+    const estado = {
+      slug: slugObra,
+      nombre,
+      fotos: fotosDeObra(brief, ediciones),
+      ediciones,
+      brief: aplicarEdiciones(brief, ediciones),
+      hayDeshacer: Boolean(ediciones?.anterior),
+    };
+
+    try {
+      // El cuerpo del formulario no se mira: deshacer no lleva instrucción.
+      await leerCuerpoCrudo(req, MAX_CUERPO_EDITOR);
+    } catch {
+      /* sin cuerpo también se deshace */
+    }
+
+    const resultado = deshacerUltima(ediciones);
+    if (!resultado.deshecho) {
+      responder(res, 200, paginaEditar({ ...estado, mensajeChat: resultado.mensaje }));
+      return;
+    }
+
+    try {
+      guardarEdiciones(cfg, slugObra, resultado.ediciones);
+      const capturar =
+        typeof dependenciasDelTrabajo.capturarObra === 'function'
+          ? (args) => dependenciasDelTrabajo.capturarObra(args)
+          : null;
+      await recomponerObra({ cfg, slugObra, capturar });
+    } catch (error) {
+      process.stderr.write(`[deshacer ${slugObra}] ${error?.message || error}\n`);
+      responder(res, 500, paginaEditar({ ...estado, error: 'No se pudo deshacer ahora mismo.' }));
+      return;
+    }
+
+    redirigir(res, `/obra/${encodeURIComponent(slugObra)}/editar?chat=${encodeURIComponent(resultado.mensaje)}`);
   }
 
   async function manejar(req, res) {
@@ -637,6 +796,16 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
       const pedazos = ruta.slice('/obra/'.length).split('/').filter(Boolean).map((p) => decodeURIComponent(p));
       if (pedazos.length === 2 && pedazos[1] === 'editar') {
         await editarObra(req, res, pedazos[0], url);
+        return;
+      }
+      // El chat que edita: POST /obra/<slug>/editar/chat con la instrucción, y
+      // POST /obra/<slug>/editar/deshacer para volver al estado anterior.
+      if (req.method === 'POST' && pedazos.length === 3 && pedazos[1] === 'editar' && pedazos[2] === 'chat') {
+        await editarPorChat(req, res, pedazos[0]);
+        return;
+      }
+      if (req.method === 'POST' && pedazos.length === 3 && pedazos[1] === 'editar' && pedazos[2] === 'deshacer') {
+        await deshacerPorChat(req, res, pedazos[0]);
         return;
       }
       if (pedazos.length === 3 && pedazos[1] === 'foto' && (req.method === 'GET' || req.method === 'HEAD')) {

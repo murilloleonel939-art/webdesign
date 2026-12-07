@@ -416,7 +416,11 @@ export function preguntaPendiente(sesion) {
   if (!hechas.includes('whatsapp') && !tieneTelefonoDelCliente(sesion)) {
     return { dato: 'whatsapp', pregunta: PREGUNTA_WHATSAPP };
   }
-  if (!hechas.includes('tono') && !encargo?.tono?.valor) {
+  // El tono que el modelo dedujo no es una respuesta del cliente: si no consta
+  // dicho, se pregunta igual. Antes bastaba con que el campo viniera lleno y el
+  // estudio arrancaba con un tono inventado —«con_fuerza»— que nadie pidió.
+  const tonoDicho = encargo?.tono?.origen === 'dicho' && Boolean(encargo?.tono?.valor);
+  if (!hechas.includes('tono') && !tonoDicho) {
     return { dato: 'tono', pregunta: PREGUNTA_TONO };
   }
   const esencial = preguntaFaltante(encargo);

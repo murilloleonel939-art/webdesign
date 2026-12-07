@@ -283,6 +283,7 @@ export function render(brief, { dimensiones }) {
               : `<p class="consulta-c__tel">${esc(contacto.telefono_visible || contacto.telefono)}</p>`
             : ''
         }
+        ${contacto.horario ? `<p class="entrada-c">Horario: ${esc(contacto.horario)}</p>` : ''}
       </div>
       <form class="form-c" action="#consulta" method="post">
         <div class="campo-c">
@@ -384,6 +385,7 @@ export function render(brief, { dimensiones }) {
             : esc(contacto.direccion)
           : ''
       )}
+      ${dato(contacto.horario ? `Horario: ${esc(contacto.horario)}` : '')}
       ${dato(sitio ? esc(sitio) : '')}
       ${dato(
         contacto.telefono

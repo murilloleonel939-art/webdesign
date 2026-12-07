@@ -86,11 +86,18 @@ export function normalizarEdiciones(crudo) {
       bytes: Number.isFinite(s.bytes) ? s.bytes : null,
       subida_en: typeof s.subida_en === 'string' ? s.subida_en : null,
     }));
+  // El estado anterior de la última edición del chat, para poder deshacerla. No
+  // se imprime en la página: es la huella de lo que había antes.
+  const anterior =
+    base.anterior && typeof base.anterior === 'object' && !Array.isArray(base.anterior)
+      ? normalizarEdiciones({ campos: base.anterior.campos, fotos: base.anterior.fotos, subidas: base.anterior.subidas })
+      : null;
   return {
     actualizado_en: typeof base.actualizado_en === 'string' ? base.actualizado_en : null,
     campos,
     fotos,
     subidas,
+    ...(anterior ? { anterior: { campos: anterior.campos, fotos: anterior.fotos, subidas: anterior.subidas } } : {}),
   };
 }
 
@@ -646,6 +653,11 @@ h1{font:600 30px/1.2 "Newsreader",Georgia,serif;margin:0 0 8px}
 .entrada{color:var(--suave);margin:0 0 24px;max-width:70ch}
 .aviso{margin:0 0 24px;padding:14px 16px;border:1px solid var(--linea);border-left:4px solid var(--verde);background:#fff;font-size:15px}
 .aviso--error{border-left-color:var(--oxblood)}
+.aviso--chat{border-left-color:var(--verde)}
+.chat{display:grid;gap:10px;margin:0 0 28px;padding:20px;border:1px solid var(--linea);background:#fff}
+.chat label{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
+.chat textarea{width:100%;padding:11px 12px;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);font:inherit;font-size:15px}
+.chat .pista{font-size:12px;color:var(--suave)}
 fieldset{margin:0 0 28px;padding:20px;border:1px solid var(--linea);background:#fff}
 legend{font:600 17px/1.3 "Newsreader",Georgia,serif;padding:0 8px}
 .campo{margin:0 0 18px}
@@ -718,7 +730,7 @@ function bloqueFotos({ slug, fotos, actuales, seccion }) {
   return lista;
 }
 
-export function paginaEditar({ slug, nombre, brief, ediciones = null, fotos = [], guardado = false, error = null }) {
+export function paginaEditar({ slug, nombre, brief, ediciones = null, fotos = [], guardado = false, error = null, mensajeChat = null, hayDeshacer = false }) {
   const campos = camposDeFormulario(brief);
   const porGrupo = new Map();
   for (const campo of campos) {
@@ -769,6 +781,26 @@ export function paginaEditar({ slug, nombre, brief, ediciones = null, fotos = []
     : '';
   const lineaError = error ? `<p class="aviso aviso--error">${esc(error)}</p>` : '';
 
+  // La caja de texto: el cliente escribe lo que quiere cambiar y el estudio lo
+  // aplica. Es otro formulario, con su propio botón, para que no se mezcle con
+  // el guardado de los campos de abajo.
+  const lineaChat = mensajeChat
+    ? `<p class="aviso aviso--chat">${esc(mensajeChat)}</p>`
+    : '';
+  const chat = `<form class="chat" method="post" action="/obra/${esc(slug)}/editar/chat">
+    <label for="instruccion">O dímelo escribiendo: «cambia el titular a…», «pon otra foto en la portada», «quita el segundo testimonio».</label>
+    <textarea id="instruccion" name="instruccion" rows="3" placeholder="Escribe el cambio y el estudio lo aplica" required></textarea>
+    <div class="acciones">
+      <button class="boton" type="submit">Aplicar el cambio</button>
+      ${
+        hayDeshacer
+          ? `<button class="boton boton--linea" type="submit" formaction="/obra/${esc(slug)}/editar/deshacer" formnovalidate>Deshacer el último cambio</button>`
+          : ''
+      }
+    </div>
+    <span class="pista">El estudio solo cambia el contenido: textos, una foto que ya esté en la obra y los testimonios. La estructura y los colores no se tocan aquí.</span>
+  </form>`;
+
   return `<!DOCTYPE html>
 <html lang="es-CO">
 <head>
@@ -787,6 +819,8 @@ export function paginaEditar({ slug, nombre, brief, ediciones = null, fotos = []
   <p class="entrada">Cambia los textos y las fotos y guarda: las tres propuestas se vuelven a componer con lo que escribas. Lo que dejes en blanco no se imprime. La composición y los colores no se tocan aquí.</p>
   ${lineaGuardado}
   ${lineaError}
+  ${lineaChat}
+  ${chat}
   <form method="post" action="/obra/${esc(slug)}/editar" enctype="multipart/form-data">
 ${bloques.join('\n')}
     <div class="acciones">

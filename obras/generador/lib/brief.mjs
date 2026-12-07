@@ -459,6 +459,9 @@ export function validarBrief(datos, nombre = 'brief') {
     email,
     direccion,
     ciudad: textoOpcional(contactoCrudo.ciudad),
+    // El horario va tal cual lo escribió el cliente: no se inventa ni se
+    // rellena. Si viene vacío no hay horario y no se imprime nada.
+    horario: textoOpcional(contactoCrudo.horario),
     whatsapp,
     whatsapp_visible: whatsapp ? telefonoVisible(whatsapp, indicativo) : null,
     // Enlace derivado de los dígitos, nunca del texto que llegó.
