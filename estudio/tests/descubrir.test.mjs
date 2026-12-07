@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { buscar, buscarBrave, buscarSerper } from '../lib/busqueda.mjs';
-import { EXCLUIDOS, MAX_CONSULTAS, candidatosDe, consultasDe, esExcluido } from '../lib/descubrir.mjs';
+import { EXCLUIDOS, MAX_CONSULTAS, candidatosDe, consultasDe, esExcluido, tipoConsultable } from '../lib/descubrir.mjs';
 
 const respuestaJson = (datos, ok = true, status = 200) => ({
   ok,
@@ -240,4 +240,33 @@ test('el tope por defecto es 12 candidatos', () => {
   const resultados = Array.from({ length: 30 }, (_, i) => ({ url: `https://sitio${i}.com/`, titulo: `${i}` }));
   const { candidatos } = candidatosDe([{ etiqueta: 'general', resultados }]);
   assert.equal(candidatos.length, 12);
+});
+
+// --- el tipo que llegó como frase -------------------------------------------
+// Un brief guardado antes de validar la forma trae la frase entera en "tipo".
+// Metida en la consulta, el buscador no encuentra nada; recortada, al menos busca
+// el sector.
+const TIPO_FRASE =
+  'estudio de dos personas dedicado a la venta de páginas web; proyectos de 3 a 8 millones de pesos, activo desde 2019';
+
+test('un tipo válido se usa tal cual', () => {
+  assert.equal(tipoConsultable('estudio de diseño web'), 'estudio de diseño web');
+  assert.equal(tipoConsultable('  clínica dental  '), 'clínica dental');
+});
+
+test('un tipo con forma de frase se recorta antes de la consulta', () => {
+  assert.equal(tipoConsultable(TIPO_FRASE), 'estudio de dos personas dedicado', 'no queda colgando de una preposición');
+  assert.equal(tipoConsultable('diseño web, marketing y branding'), 'diseño web');
+  assert.equal(tipoConsultable(''), '');
+});
+
+test('consultasDe con la frase no genera la frase entera como consulta', () => {
+  const consultas = consultasDe({ negocio: { tipo: TIPO_FRASE, ciudad: 'Bogotá' }, areas: [] });
+  const general = consultas.find((c) => c.etiqueta === 'general');
+  assert.equal(general.q, 'estudio de dos personas dedicado Bogotá');
+  for (const consulta of consultas) {
+    assert.ok(!consulta.q.includes(';'), `la consulta conserva el ';': ${consulta.q}`);
+    assert.ok(!consulta.q.includes('millones'), `la consulta conserva cifras: ${consulta.q}`);
+    assert.ok(!consulta.q.includes('2019'), `la consulta conserva el año: ${consulta.q}`);
+  }
 });

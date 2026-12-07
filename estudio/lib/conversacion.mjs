@@ -22,7 +22,7 @@ export const ESQUEMA = `Devuelve SIEMPRE un único objeto JSON, sin texto alrede
   "pregunta": "la única pregunta del turno, o null",
   "listo": false,
   "brief": {
-    "negocio": { "nombre": "...", "tipo": "...", "ciudad": "...", "pais": "...", "alcance": "local|nacional|internacional" },
+    "negocio": { "nombre": "...", "tipo": "sintagma del sector, máximo 6 palabras: «estudio de diseño web», «clínica dental»", "ciudad": "...", "pais": "...", "alcance": "local|nacional|internacional" },
     "areas": [ { "id": "slug", "titulo": "el área tal como la dijo el cliente" } ],
     "vende_a": "personas|empresas|ambas|null",
     "arquetipo": "uno de los seis arquetipos de la skill, con su razón aparte",
@@ -41,7 +41,8 @@ export const REGLAS = `Reglas del turno, sin excepciones:
 4. "listo" es true cuando el brief ya tiene áreas, ciudad y país y no queda nada que cambie el diseño. Ahí "pregunta" es null.
 5. Nada de datos inventados: ni cifras, ni años, ni testimonios, ni nombres de socios, ni casos de éxito. Lo que el cliente no dijo no existe.
 6. Los "id" de las áreas son slugs en minúsculas sin acentos.
-7. "respuesta" va en el idioma del cliente y no repite el cuestionario: dice qué entendiste y qué corregirías.`;
+7. "respuesta" va en el idioma del cliente y no repite el cuestionario: dice qué entendiste y qué corregirías.
+8. "negocio.tipo" nombra el sector en un sintagma corto de 6 palabras como máximo: «estudio de diseño web», «clínica dental», «despacho de abogados». Sin cifras, sin punto y coma, sin dos puntos y sin verbos conjugados. Cuánta gente trabaja, desde qué año, precios, proyectos o cualquier otra explicación no van ahí: cada dato tiene su campo, y si no lo tiene, va en "faltantes".`;
 
 // ---------------------------------------------------------------------------
 // Normalización del brief de encargo
@@ -49,6 +50,27 @@ export const REGLAS = `Reglas del turno, sin excepciones:
 
 const ORIGENES = ['dicho', 'inferido'];
 const CONFIANZAS = ['alta', 'media', 'baja'];
+
+// "negocio.tipo" nombra el sector, no cuenta la vida del negocio. Un modelo
+// devolvió "estudio de dos personas dedicado a la venta de páginas web; proyectos
+// de 3 a 8 millones de pesos, activo desde 2019" y esa frase acabó literalmente
+// en la consulta del buscador, que no encontró nada. La forma se comprueba aquí:
+// seis palabras, sin cifras y sin ';' ni ':'.
+export const MAX_PALABRAS_TIPO = 6;
+
+// Devuelve los motivos por los que el tipo no sirve, o null si es válido.
+export function motivosDeTipo(tipo) {
+  const limpio = texto(tipo);
+  if (!limpio) return null; // vacío no es un error de forma: puede faltar aún
+  const motivos = [];
+  const palabras = limpio.split(/\s+/).filter(Boolean);
+  if (palabras.length > MAX_PALABRAS_TIPO) {
+    motivos.push(`ocupa ${palabras.length} palabras y el máximo es ${MAX_PALABRAS_TIPO}`);
+  }
+  if (/\d/.test(limpio)) motivos.push('contiene cifras');
+  if (limpio.includes(';') || limpio.includes(':')) motivos.push("contiene ';' o ':'");
+  return motivos.length ? motivos : null;
+}
 
 const normalizarArea = (area, indice) => {
   if (typeof area === 'string') {
@@ -144,6 +166,16 @@ export function validarTurno(datos, { exigirEsenciales = true } = {}) {
   // final, el contenido usa uno descriptivo y provisional y así se avisa.
   if (!Array.isArray(datos.brief?.areas) && datos.brief?.areas !== undefined) {
     errores.push('"brief.areas" debe ser una lista.');
+  }
+
+  // El tipo alimenta la búsqueda de referentes: si es una frase, la consulta no
+  // encuentra nada. El reintento del turno lleva este motivo y lo corrige.
+  const motivosTipo = motivosDeTipo(brief.negocio.tipo);
+  if (motivosTipo) {
+    errores.push(
+      `"negocio.tipo" debe nombrar el sector en un sintagma corto («estudio de diseño web», «clínica dental») y ${motivosTipo.join(', ')}. ` +
+        'El resto de los datos va en su campo; si no hay campo, va en "faltantes".'
+    );
   }
 
   if (datos.listo === true) {

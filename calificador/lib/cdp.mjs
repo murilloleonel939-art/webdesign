@@ -236,12 +236,56 @@ export function prepararPerfil({ base = process.cwd() } = {}) {
   return perfil;
 }
 
-export async function lanzarNavegador({ chrome, perfil: perfilDado } = {}) {
+// Prueba de escritura real: `mkdir` puede funcionar y el directorio seguir sin
+// admitir archivos. Es lo mismo que necesita Chromium para su perfil.
+function esDirectorioEscribible(ruta) {
+  try {
+    fs.mkdirSync(ruta, { recursive: true });
+    const prueba = path.join(ruta, '.prueba');
+    fs.writeFileSync(prueba, 'ok');
+    fs.rmSync(prueba, { force: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Chromium no hereda el entorno del proceso: heredarlo es lo que lo mataba en el
+// contenedor, donde HOME=/app es de root y el proceso corre con un uid que no
+// puede escribir ahí. Su crashpad necesita crear la base de datos de fallos bajo
+// $HOME y, cuando no puede, aborta antes de abrir CDP con el mensaje
+// "chrome_crashpad_handler: --database is required" (el síntoma que se veía en
+// producción: nunca aparecía DevToolsActivePort). Todo lo que Chromium escribe
+// fuera del perfil —home, config, caché y temporales— se redirige a dentro del
+// perfil, que ya está probado como escribible.
+export function entornoDeChromium(perfil) {
+  const destinos = {
+    HOME: path.join(perfil, '.hogar'),
+    XDG_CONFIG_HOME: path.join(perfil, '.config'),
+    XDG_CACHE_HOME: path.join(perfil, '.cache'),
+    TMPDIR: path.join(perfil, '.tmp'),
+    fallos: path.join(perfil, '.fallos'),
+  };
+  const imposibles = Object.values(destinos).filter((destino) => !esDirectorioEscribible(destino));
+  if (imposibles.length) {
+    throw new Error(
+      `No pude preparar el entorno escribible de Chromium dentro de ${perfil}: ${imposibles.join(', ')}`
+    );
+  }
+  const env = { ...process.env };
+  for (const clave of ['HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'TMPDIR']) {
+    env[clave] = destinos[clave];
+  }
+  return { env, fallos: destinos.fallos };
+}
+
+export async function lanzarNavegador({ chrome, perfil: perfilDado, esperaArranqueMs = 20_000 } = {}) {
   const binario = chrome || rutaChromium();
   // Con perfil explícito se usa tal cual (ya existe: lo preparó quien llama); sin
   // él se cae al temporal del sistema, que sirve para el host de desarrollo.
   const perfil = perfilDado || fs.mkdtempSync(path.join(os.tmpdir(), 'calificador-perfil-'));
   fs.mkdirSync(perfil, { recursive: true });
+  const { env, fallos } = entornoDeChromium(perfil);
   const proceso = spawn(
     binario,
     [
@@ -259,12 +303,19 @@ export async function lanzarNavegador({ chrome, perfil: perfilDado } = {}) {
       '--disable-background-timer-throttling',
       '--disable-renderer-backgrounding',
       '--mute-audio',
+      // El reportador de fallos necesita un --database escribible: si no lo tiene,
+      // Chromium se niega a arrancar. Se apaga y, si algo lo reactivara, sus
+      // volcados van dentro del perfil y no a un HOME ajeno.
+      '--disable-breakpad',
+      '--disable-crash-reporter',
+      `--crash-dumps-dir=${fallos}`,
       `--user-data-dir=${perfil}`,
       'about:blank',
     ],
     // detached: Chromium encabeza su propio grupo de procesos para que un
     // SIGKILL a -pid se lleve también a sus hijos.
-    { stdio: ['ignore', 'ignore', 'pipe'], detached: true }
+    // env explícito: nunca el del proceso, que en el contenedor no es escribible.
+    { stdio: ['ignore', 'ignore', 'pipe'], detached: true, env }
   );
 
   const estado = {
@@ -298,7 +349,7 @@ export async function lanzarNavegador({ chrome, perfil: perfilDado } = {}) {
   ABIERTOS.add(publico);
 
   try {
-    const puertoTexto = await esperarArchivo(path.join(perfil, 'DevToolsActivePort'), 20_000);
+    const puertoTexto = await esperarArchivo(path.join(perfil, 'DevToolsActivePort'), esperaArranqueMs);
     const puerto = parseInt(puertoTexto.split('\n')[0], 10);
     if (!Number.isFinite(puerto)) {
       throw new Error(`Puerto de depuración inválido: ${JSON.stringify(puertoTexto)}`);
@@ -334,9 +385,20 @@ export async function lanzarNavegador({ chrome, perfil: perfilDado } = {}) {
     publico.stderr = () => stderr;
     return publico;
   } catch (error) {
+    // El diagnóstico se arma antes de cerrar: cerrarNavegador borra el perfil y
+    // con él la prueba de escritura que se quiere reportar.
+    const hogar = env.HOME;
+    const escribible = esDirectorioEscribible(hogar);
+    const salida = stderr.trim();
+    const detalle = salida
+      ? `\nstderr de chromium (${salida.length} caracteres):\n${salida}`
+      : '\nchromium no escribió nada en stderr.';
     // Un fallo al arrancar no puede dejar un Chromium a medias.
     await cerrarNavegador(estado);
-    throw new Error(`${error.message}${stderr ? `\nchromium: ${stderr.slice(-500)}` : ''}`);
+    throw new Error(
+      `${error.message}\nHOME de chromium: ${hogar} (escribible: ${escribible ? 'sí' : 'no'})\n` +
+        `perfil: ${perfil}${detalle}`
+    );
   }
 }
 

@@ -183,11 +183,40 @@ export function concordarReferentes(tipo) {
 //
 // El alcance decide el lugar: un negocio nacional no se busca solo por la ciudad
 // donde tiene la oficina.
+//
+// Defensa en profundidad con el tipo: el esquema pide un sintagma corto y
+// validarTurno lo hace cumplir, pero un encargo guardado antes de esa validación
+// sigue trayendo la frase entera —"estudio de dos personas dedicado a la venta de
+// páginas web; proyectos de 3 a 8 millones…"—. Una frase así como consulta no
+// devuelve nada útil: aquí se recorta al primer segmento (antes de ';' o ',') y a
+// sus primeras seis palabras, que es la forma que pide el esquema. No se inventa
+// un sector: se usa lo que el cliente dijo, lo más corto posible.
+export const MAX_PALABRAS_TIPO = 6;
+
+// Cortar a seis palabras puede dejar el sintagma colgando de una preposición
+// ("estudio de dos personas dedicado a"). Una consulta no termina en "a" ni en
+// "de": se quitan esas palabras del final, nunca del principio.
+const SIN_VALOR_AL_FINAL = new Set([
+  'a', 'al', 'de', 'del', 'en', 'con', 'para', 'por', 'y', 'e', 'o', 'u',
+  'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'que', 'su', 'sus',
+]);
+
+export function tipoConsultable(tipo) {
+  const limpio = String(tipo || '').trim();
+  if (!limpio) return '';
+  const segmento = limpio.split(/[;,]/, 1)[0].trim();
+  const palabras = segmento.split(/\s+/).filter(Boolean).slice(0, MAX_PALABRAS_TIPO);
+  while (palabras.length > 1 && SIN_VALOR_AL_FINAL.has(palabras[palabras.length - 1].toLowerCase())) {
+    palabras.pop();
+  }
+  return palabras.join(' ');
+}
+
 export function consultasDe(encargo) {
   const negocio = encargo?.negocio || {};
   const ciudad = negocio.ciudad || '';
   const pais = negocio.pais || '';
-  const tipo = negocio.tipo || '';
+  const tipo = tipoConsultable(negocio.tipo);
   const areas = (Array.isArray(encargo?.areas) ? encargo.areas : [])
     .map((area) => (typeof area === 'string' ? area : area?.titulo))
     .filter(Boolean);

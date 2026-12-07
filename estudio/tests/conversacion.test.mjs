@@ -442,3 +442,75 @@ test('el nombre es provisional si el cliente no lo dijo', () => {
   );
   assert.equal(nombreEsProvisional({ negocio: { nombre: 'X' } }), true, 'sin procedencia declarada no se da por dicho');
 });
+
+// --- forma de negocio.tipo --------------------------------------------------
+// El campo nombra el sector, no cuenta la vida del negocio. Un modelo devolvió
+// "estudio de dos personas dedicado a la venta de páginas web; proyectos de 3 a 8
+// millones de pesos, activo desde 2019" y esa frase se usó como consulta de
+// búsqueda: no encontró nada. Se rechaza en el turno, así que el reintento lo
+// corrige.
+const TIPO_REAL_QUE_FALLO =
+  'estudio de dos personas dedicado a la venta de páginas web; proyectos de 3 a 8 millones de pesos, activo desde 2019';
+
+test('un tipo que nombra el sector es un turno válido', () => {
+  for (const tipo of ['estudio de diseño web', 'clínica dental', 'despacho de abogados']) {
+    const r = validarTurno({ ...turnoValido(), brief: { negocio: { tipo }, areas: [] } });
+    assert.equal(r.ok, true, `rechazó un tipo válido: ${tipo}`);
+    assert.equal(r.brief.negocio.tipo, tipo);
+  }
+});
+
+test('la frase que se coló como tipo es un error de turno', () => {
+  const r = validarTurno({ ...turnoValido(), brief: { negocio: { tipo: TIPO_REAL_QUE_FALLO }, areas: [] } });
+  assert.equal(r.ok, false);
+  const motivo = r.errores.join(' ');
+  assert.match(motivo, /negocio\.tipo/);
+  assert.match(motivo, /palabras/);
+  assert.match(motivo, /cifras/);
+});
+
+test('el tipo se rechaza por cifras, por ";" o ":" y por pasar de 6 palabras', () => {
+  const rechazado = (tipo) =>
+    validarTurno({ ...turnoValido(), brief: { negocio: { tipo }, areas: [] } }).ok;
+  assert.equal(rechazado('clínica dental 24 horas'), false, 'cifras');
+  assert.equal(rechazado('estudio de diseño; también marketing'), false, 'punto y coma');
+  assert.equal(rechazado('estudio: diseño web'), false, 'dos puntos');
+  assert.equal(rechazado('estudio de diseño web y marketing digital para pymes'), false, 'más de 6 palabras');
+  assert.equal(rechazado('estudio de diseño web y marketing digital ahora'), false, '7 palabras');
+  assert.equal(rechazado('estudio de diseño web y marketing'), true, '6 palabras justas');
+});
+
+test('el reintento recibe el motivo del tipo rechazado', () => {
+  const r = validarTurno({ ...turnoValido(), brief: { negocio: { tipo: TIPO_REAL_QUE_FALLO }, areas: [] } });
+  // planificarTurno arma el mensaje de reintento con revision.errores.join(' ').
+  assert.ok(r.errores.some((e) => /negocio\.tipo/.test(e) && /cifras/.test(e)));
+});
+
+test('una frase como "tipo" se reintenta y el reintento lleva el motivo', async () => {
+  const malo = JSON.stringify({
+    respuesta: 'Entendido, un estudio de dos personas.',
+    pregunta: '¿Qué proyectos has hecho?',
+    listo: false,
+    brief: { negocio: { tipo: TIPO_REAL_QUE_FALLO }, areas: [] },
+  });
+  const bueno = JSON.stringify({
+    respuesta: 'Entendido, un estudio de diseño web.',
+    pregunta: '¿Qué servicios ofrece el estudio?',
+    listo: false,
+    brief: { negocio: { tipo: 'estudio de diseño web' }, areas: [] },
+  });
+
+  const respuestas = [malo, bueno];
+  const vistos = [];
+  const llamar = async ({ mensajes }) => {
+    vistos.push(mensajes[mensajes.length - 1].content);
+    return { texto: respuestas.shift() };
+  };
+
+  const r = await avanzar({ sesion: sesionBase(), mensaje: 'somos un estudio', sistema: 'sys', llamar });
+  assert.equal(r.intentos, 2);
+  assert.equal(r.brief.negocio.tipo, 'estudio de diseño web');
+  assert.match(vistos[1], /negocio\.tipo/);
+  assert.match(vistos[1], /palabras/);
+  assert.match(vistos[1], /cifras/);
+});
