@@ -133,8 +133,46 @@ export function correrCalificador({
   });
 }
 
+// El CLI deja la captura dentro de su cwd, y la corrida borra ese cwd al
+// terminar. Si no se copia antes, la captura se pierde y el juicio visual de la
+// página —que necesita el PNG— se queda sin nada que mirar.
+export const NOMBRE_CAPTURA = 'captura-escritorio.png';
+
+export function capturaDeCorrida(cwd, sitio) {
+  const rutas = [];
+  const archivo = sitio?.capturas?.escritorio?.archivo;
+  if (archivo) rutas.push(path.resolve(cwd, archivo));
+  if (sitio?.slug) rutas.push(path.join(cwd, 'informes', 'calificador', sitio.slug, NOMBRE_CAPTURA));
+
+  for (const ruta of rutas) {
+    try {
+      if (fs.statSync(ruta).size > 0) return ruta;
+    } catch {
+      /* siguiente candidata */
+    }
+  }
+  return null;
+}
+
+// Copia la captura de la corrida al destino pedido. Nunca lanza: la captura es
+// control de calidad, no un requisito para que la medición valga.
+export function guardarCaptura(cwd, sitio, destino) {
+  if (!destino) return { captura: null, captura_error: null };
+
+  const origen = capturaDeCorrida(cwd, sitio);
+  if (!origen) return { captura: null, captura_error: 'El medidor no dejó ninguna captura de la página.' };
+
+  try {
+    fs.mkdirSync(path.dirname(destino), { recursive: true });
+    fs.copyFileSync(origen, destino);
+    return { captura: destino, captura_error: null };
+  } catch (error) {
+    return { captura: null, captura_error: `No se pudo copiar la captura: ${error.message}` };
+  }
+}
+
 export async function medirUrl(
-  { url, cfg, timeoutMs = LIMITES.sitio_ms },
+  { url, cfg, timeoutMs = LIMITES.sitio_ms, capturaDestino = null, capturaCarpeta = null },
   { ejecutar = correrCalificador } = {}
 ) {
   const inicio = Date.now();
@@ -154,7 +192,13 @@ export async function medirUrl(
     });
 
     if (resultado.vencido) {
-      return { url, ok: false, nota: null, error: 'Timeout de 60 s', duracion_ms: Date.now() - inicio };
+      return {
+        url,
+        ok: false,
+        nota: null,
+        error: `Timeout de ${Math.round(timeoutMs / 1000)} s`,
+        duracion_ms: Date.now() - inicio,
+      };
     }
 
     const datos = primerJson(resultado.salida);
@@ -195,9 +239,16 @@ export async function medirUrl(
       };
     }
 
+    // La captura va con el nombre que el propio medidor le dio al sitio, salvo
+    // que el llamador pida una ruta exacta (la carpeta de la obra).
+    const slug = sitio.slug || null;
+    const destino = capturaDestino || (capturaCarpeta && slug ? path.join(capturaCarpeta, `${slug}.png`) : null);
+    const copia = guardarCaptura(cwd, sitio, destino);
+
     return {
       url,
       url_final: urlFinal,
+      slug,
       ok: true,
       nota: sitio.puntuacion?.nota_final ?? null,
       dimensiones: sitio.puntuacion?.dimensiones
@@ -206,6 +257,7 @@ export async function medirUrl(
           )
         : null,
       kit: sitio.kit_diseno || null,
+      ...copia,
       duracion_ms: Date.now() - inicio,
     };
   } catch (error) {
@@ -218,10 +270,14 @@ export async function medirUrl(
 }
 
 // Mide en serie, respetando el tope de sitios. Un fallo no detiene la lista.
-export async function medirEnSerie(urls, { cfg, limite = LIMITES.medidos, alMedir = null, ejecutar } = {}) {
+export async function medirEnSerie(
+  urls,
+  { cfg, limite = LIMITES.medidos, alMedir = null, ejecutar, capturaCarpeta = null } = {}
+) {
   const mediciones = [];
   for (const url of urls.slice(0, limite)) {
-    const medicion = await medirUrl({ url, cfg }, ejecutar ? { ejecutar } : undefined);
+    const opciones = { url, cfg, capturaCarpeta };
+    const medicion = await medirUrl(opciones, ejecutar ? { ejecutar } : undefined);
     mediciones.push(medicion);
     if (alMedir) alMedir(medicion, mediciones.length);
   }

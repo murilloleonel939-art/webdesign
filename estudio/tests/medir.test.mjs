@@ -162,3 +162,121 @@ test('un ok:true con url_final de error de Chromium es medición fallida', async
   assert.equal(r.nota, null, 'no se le inventa nota');
   assert.match(r.error, /chrome-error:\/\/chromewebdata\//);
 });
+
+// ─── Captura de la página medida ──────────────────────────────────────────────
+//
+// El CLI del calificador escribe la captura dentro de su cwd, y la corrida borra
+// ese cwd al terminar. Si no se copia antes, la captura se pierde: eso es lo que
+// dejaba `juicio: null` en el informe de una obra nueva.
+
+const salidaConCaptura = (slug) =>
+  JSON.stringify({
+    sitios: [
+      {
+        url: 'https://x.com/',
+        url_final: 'https://x.com/',
+        slug,
+        ok: true,
+        puntuacion: { nota_final: 7.2, dimensiones: { claridad: { nota: 7 } } },
+        capturas: { escritorio: { archivo: `informes/calificador/${slug}/captura-escritorio.png` } },
+      },
+    ],
+  });
+
+const dejarCaptura = (cwd, slug, contenido = 'png-de-verdad') => {
+  const dir = path.join(cwd, 'informes', 'calificador', slug);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'captura-escritorio.png'), contenido);
+};
+
+test('la captura del calificador se copia al destino pedido', async () => {
+  const c = cfg();
+  const destino = path.join(c.mediciones, 'obras', 'mi-obra', 'captura-escritorio.png');
+  const r = await medirUrl(
+    { url: 'https://x.com/', cfg: c, capturaDestino: destino },
+    {
+      ejecutar: async ({ cwd }) => {
+        dejarCaptura(cwd, 'x-com');
+        return { codigo: 0, salida: salidaConCaptura('x-com'), errores: '', vencido: false };
+      },
+    }
+  );
+
+  assert.equal(r.ok, true);
+  assert.equal(r.slug, 'x-com');
+  assert.equal(r.captura, destino);
+  assert.equal(fs.readFileSync(destino, 'utf8'), 'png-de-verdad');
+  assert.equal(r.captura_error, null);
+});
+
+test('un medidor que no deja captura no invalida la medición, pero lo dice', async () => {
+  const c = cfg();
+  const destino = path.join(c.mediciones, 'obras', 'mi-obra', 'captura-escritorio.png');
+  const r = await medirUrl(
+    { url: 'https://x.com/', cfg: c, capturaDestino: destino },
+    { ejecutar: async () => ({ codigo: 0, salida: salidaConCaptura('x-com'), errores: '', vencido: false }) }
+  );
+
+  assert.equal(r.ok, true, 'la nota sigue siendo válida sin captura');
+  assert.equal(r.nota, 7.2);
+  assert.equal(r.captura, null);
+  assert.match(r.captura_error, /no dejó|captura/i);
+  assert.equal(fs.existsSync(destino), false);
+});
+
+test('capturaCarpeta guarda la captura con el slug del sitio', async () => {
+  const c = cfg();
+  const carpeta = path.join(c.mediciones, 'capturas');
+  const r = await medirUrl(
+    { url: 'https://x.com/', cfg: c, capturaCarpeta: carpeta },
+    {
+      ejecutar: async ({ cwd }) => {
+        dejarCaptura(cwd, 'x-com', 'ref');
+        return { codigo: 0, salida: salidaConCaptura('x-com'), errores: '', vencido: false };
+      },
+    }
+  );
+
+  assert.equal(r.captura, path.join(carpeta, 'x-com.png'));
+  assert.equal(fs.readFileSync(r.captura, 'utf8'), 'ref');
+});
+
+test('si no se puede copiar la captura, la medición sigue buena y guarda el motivo', async () => {
+  const c = cfg();
+  // El padre del destino es un archivo, así que mkdir falla.
+  const padre = path.join(c.mediciones, 'no-es-carpeta');
+  fs.mkdirSync(c.mediciones, { recursive: true });
+  fs.writeFileSync(padre, 'archivo');
+  const destino = path.join(padre, 'captura-escritorio.png');
+
+  const r = await medirUrl(
+    { url: 'https://x.com/', cfg: c, capturaDestino: destino },
+    {
+      ejecutar: async ({ cwd }) => {
+        dejarCaptura(cwd, 'x-com');
+        return { codigo: 0, salida: salidaConCaptura('x-com'), errores: '', vencido: false };
+      },
+    }
+  );
+
+  assert.equal(r.ok, true);
+  assert.equal(r.captura, null);
+  assert.equal(typeof r.captura_error, 'string');
+  assert.ok(r.captura_error.length > 0);
+});
+
+test('con capturaDestino la corrida tampoco deja su carpeta temporal', async () => {
+  const c = cfg();
+  await medirUrl(
+    { url: 'https://x.com/', cfg: c, capturaDestino: path.join(c.mediciones, 'obras', 'o', 'captura-escritorio.png') },
+    {
+      ejecutar: async ({ cwd }) => {
+        dejarCaptura(cwd, 'x-com');
+        return { codigo: 0, salida: salidaConCaptura('x-com'), errores: '', vencido: false };
+      },
+    }
+  );
+
+  const restos = fs.readdirSync(c.mediciones).filter((n) => n.startsWith('r-'));
+  assert.deepEqual(restos, [], 'quedaron carpetas de corrida sueltas');
+});

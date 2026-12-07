@@ -13,6 +13,9 @@ export const AQUI = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const LIMITES = {
   modelo_ms: 90_000,
   sitio_ms: 60_000,
+  // Capturar y medir la propia obra cuesta un Chromium más. Tiene el mismo tope
+  // que cualquier sitio: si se pasa, se registra el fallo y la obra se entrega.
+  juicio_ms: 60_000,
   candidatos: 12,
   medidos: 6,
   fotos: 5,

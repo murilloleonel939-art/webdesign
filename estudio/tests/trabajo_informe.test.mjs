@@ -375,7 +375,7 @@ test('informe: los candidatos que no se intentaron no cuentan como fallidos', as
 
 // ─── Juicio visual: acompaña a la nota, no la sustituye ─────────────────────
 
-test('informe: sin captura de la obra el juicio es null y la nota sigue igual', async () => {
+test('informe: sin captura de la obra el juicio dice por qué y la nota sigue igual', async () => {
   const datos = carpeta();
   const cfg = cfgDe(datos);
   const almacen = crearAlmacen(cfg.sesiones);
@@ -391,7 +391,11 @@ test('informe: sin captura de la obra el juicio es null y la nota sigue igual', 
 
   const dir = path.join(cfg.obras, sesion.obra.slug);
   const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
-  assert.equal(informe.juicio, null);
+  // `null` mudo era el defecto: el informe tiene que decir que no hubo juicio.
+  assert.notEqual(informe.juicio, null);
+  assert.equal(informe.juicio.obra, null);
+  assert.equal(informe.juicio.contra_referencia, null);
+  assert.equal(typeof informe.juicio.captura.error, 'string');
   assert.ok(informe.candidatos.some((c) => typeof c.nota === 'number'), 'la nota de la rúbrica no se toca');
 });
 
@@ -402,14 +406,23 @@ test('informe: el juicio visual se guarda aparte de la nota', async () => {
   const sesion = almacen.crear();
   Object.assign(sesion, sesionDe(), { id: sesion.id });
 
+  // La forma que devuelve juzgarObra: la obra por un lado y la referencia por otro.
   const juicio = {
-    captura: 'captura-escritorio.png',
-    impacto: 4,
-    promesa: 6,
-    confianza: 3,
-    contacto: 2,
-    veredicto: 'Se entiende qué ofrece, pero no parece un negocio que exista.',
-    motivos: ['impacto: hero sin foto', 'confianza: ni una cara'],
+    obra: {
+      captura: 'captura-escritorio.png',
+      impacto: 4,
+      promesa: 6,
+      confianza: 3,
+      contacto: 2,
+      veredicto: 'Se entiende qué ofrece, pero no parece un negocio que exista.',
+      motivos: ['impacto: hero sin foto', 'confianza: ni una cara'],
+    },
+    contra_referencia: {
+      mejor: 'B',
+      por_eje: { impacto: { a: 4, b: 7, mejor: 'B' } },
+      veredicto: 'La referencia gana de calle.',
+    },
+    referencia_url: 'https://referencia.com/',
   };
 
   const deps = depsFalsas({ juzgarObra: async () => juicio });
@@ -418,7 +431,10 @@ test('informe: el juicio visual se guarda aparte de la nota', async () => {
 
   const dir = path.join(cfg.obras, sesion.obra.slug);
   const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
-  assert.deepEqual(informe.juicio, juicio);
+  const { captura, ...sinCaptura } = informe.juicio;
+  assert.deepEqual(sinCaptura, juicio);
+  // La captura va aparte: qué pasó con ella, siempre.
+  assert.equal(typeof captura.ok, 'boolean');
   assert.equal(informe.estado, 'completa');
   // La nota de la rúbrica de los candidatos sigue donde estaba.
   assert.ok(informe.candidatos.every((c) => 'nota' in c));
@@ -432,7 +448,11 @@ test('informe: si el juez falla se guarda el error y el resto del informe sigue'
   Object.assign(sesion, sesionDe(), { id: sesion.id });
 
   const deps = depsFalsas({
-    juzgarObra: async () => ({ error: 'El modelo del juez devolvió 503' }),
+    juzgarObra: async () => ({
+      obra: { error: 'El modelo del juez devolvió 503' },
+      contra_referencia: null,
+      referencia_url: null,
+    }),
   });
 
   await ejecutarTrabajo({ sesion, almacen, cfg, deps });
@@ -440,7 +460,7 @@ test('informe: si el juez falla se guarda el error y el resto del informe sigue'
   assert.equal(sesion.estado, 'listo');
   const dir = path.join(cfg.obras, sesion.obra.slug);
   const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
-  assert.equal(informe.juicio.error, 'El modelo del juez devolvió 503');
+  assert.equal(informe.juicio.obra.error, 'El modelo del juez devolvió 503');
   assert.equal(informe.estado, 'completa');
   assert.ok(informe.candidatos.length > 0);
 });
@@ -462,6 +482,6 @@ test('informe: un juez que lanza no tumba la corrida', async () => {
 
   const dir = path.join(cfg.obras, sesion.obra.slug);
   const informe = JSON.parse(fs.readFileSync(path.join(dir, 'informe.json'), 'utf8'));
-  assert.match(informe.juicio.error, /sin juez/);
+  assert.match(informe.juicio.obra.error, /sin juez/);
   assert.equal(sesion.estado, 'listo');
 });

@@ -13,11 +13,11 @@ import { buscar } from './busqueda.mjs';
 import { candidatosDe, consultasDe } from './descubrir.mjs';
 import { elegirEstructura } from './estructura.mjs';
 import { conseguirFotos } from './fotos.mjs';
-import { medirEnSerie } from './medir.mjs';
+import { medirEnSerie, medirUrl } from './medir.mjs';
 import { componerObra, slugDisponible, unirBrief } from './obra.mjs';
 import { cargarSkill, nombreEsProvisional } from './conversacion.mjs';
 import { pedirContenido } from './contenido.mjs';
-import { juezDelCalificador, juzgarObra } from './juicio.mjs';
+import { capturaDeReferencia, capturarObra, juzgarObra } from './juicio.mjs';
 import { llamarModelo } from './modelo.mjs';
 import { marcaDeTiempo, texto } from './util.mjs';
 
@@ -129,24 +129,55 @@ export const motivosVisibles = (motivos) =>
 // Dependencias inyectables: los tests ejercitan la secuencia sin red, modelo ni
 // Chromium.
 export function dependencias(cfg) {
+  // La captura de cada referencia medida se guarda aquí. No cuesta un Chromium
+  // más: el PNG ya lo escribió el calificador y solo se copia antes de que la
+  // corrida borre su carpeta. Sin esta copia no habría con qué comparar la obra.
+  const capturasDeReferencias = path.join(cfg.mediciones, 'capturas');
+
   return {
     buscar: (args) => buscar({ ...args, claves: cfg.busqueda }),
-    medirEnSerie: (urls, opciones) => medirEnSerie(urls, { cfg, ...opciones }),
+    medirEnSerie: (urls, opciones) => medirEnSerie(urls, { cfg, capturaCarpeta: capturasDeReferencias, ...opciones }),
     conseguirFotos: (args) => conseguirFotos({ cfg, ...args }),
     componerObra: (args) => componerObra({ cfg, ...args }),
     pedirContenido: (args) => pedirContenido({ cfg, ...args }),
     llamarModelo: (args) => llamarModelo(cfg.modelo, args),
+    // La obra se mide con el mismo medidor que las referencias, apuntando a la
+    // URL con la que este mismo servidor la sirve.
+    capturarObra: (args) => capturarObra({ ...args, medir: (opciones) => medirUrl({ ...opciones, cfg }) }),
     // El juicio visual es opcional: sin juez válido devuelve error y el informe
     // se escribe igual.
     juzgarObra: async (args) => {
-      let juzgar = null;
+      const referencia = args.referencia || null;
+      let modulo = null;
       try {
-        juzgar = await juezDelCalificador(cfg);
+        modulo = await import(path.join(cfg.calificador || '', 'lib', 'juez.mjs'));
       } catch (error) {
-        return { error: `Sin juez disponible: ${error.message}` };
+        return {
+          obra: { error: `Sin juez disponible: ${error.message}` },
+          contra_referencia: null,
+          referencia_url: referencia?.url ?? null,
+        };
       }
-      return juzgarObra({ ...args, juzgar });
+      return juzgarObra({
+        ...args,
+        cfg,
+        juzgar: (captura) => modulo.juzgar(captura),
+        comparar: (a, b) => modulo.comparar(a, b),
+        referencia: referencia ? { url: referencia.url, captura: capturaDeReferencia(cfg, referencia) } : null,
+      });
     },
+  };
+}
+
+// Lo que el informe dice de la captura de la propia obra. Va con el juicio para
+// que un fallo del medidor no se lea como "no hubo nada que decir".
+export function diagnosticoDeCaptura(captura) {
+  return {
+    ok: Boolean(captura?.ok),
+    intentada: Boolean(captura?.intentada),
+    url: captura?.url || null,
+    nota: typeof captura?.nota === 'number' ? captura.nota : null,
+    error: captura?.ok ? null : captura?.error || 'No se capturó la obra.',
   };
 }
 
@@ -317,17 +348,57 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     // El brief y el informe quedan en la carpeta de la obra.
     fs.writeFileSync(path.join(obra.directorio, 'brief.json'), `${JSON.stringify(briefFinal, null, 2)}\n`);
 
-    // Juicio visual de la página publicada, si hay captura en la carpeta de la
-    // obra. Va aparte de la rúbrica: la nota no se toca. Un fallo del juez se
-    // guarda como error y no detiene la corrida.
+    // --- g) captura y juicio visual de lo publicado ------------------------
+    //
+    // La obra ya está en disco y este mismo proceso la sirve en /obra/<slug>, así
+    // que se mide esa URL con el medidor de siempre y el PNG se queda en la
+    // carpeta de la obra. Todo esto es control de calidad: si el medidor, el juez
+    // o el comparador fallan, se anota el motivo y el cliente ve su página igual.
+    const referenciaJuicio = mejorReferencia
+      ? { url: mejorReferencia.url, captura: mejorReferencia.captura || null }
+      : null;
+
+    let resultadoCaptura = {
+      ok: false,
+      intentada: false,
+      url: null,
+      nota: null,
+      error: 'No se intentó capturar la obra.',
+    };
+    if (typeof deps.capturarObra === 'function') {
+      resultadoCaptura = { ...resultadoCaptura, intentada: true };
+      try {
+        const medida = await deps.capturarObra({
+          directorio: obra.directorio,
+          slug: slugObra,
+          puerto: cfg.puerto,
+        });
+        resultadoCaptura = { ...resultadoCaptura, ...(medida || {}), intentada: true };
+      } catch (error) {
+        resultadoCaptura.error = error && error.message ? error.message : String(error);
+      }
+    }
+
     let juicio = null;
     if (typeof deps.juzgarObra === 'function') {
       try {
-        juicio = await deps.juzgarObra({ directorio: obra.directorio });
+        juicio = await deps.juzgarObra({ directorio: obra.directorio, referencia: referenciaJuicio });
       } catch (error) {
-        juicio = { error: error && error.message ? error.message : String(error) };
+        juicio = {
+          obra: { error: error && error.message ? error.message : String(error) },
+          contra_referencia: null,
+          referencia_url: referenciaJuicio?.url ?? null,
+        };
       }
     }
+
+    // `juzgarObra` devuelve null cuando no llegó a haber captura. Ese null mudo
+    // era el defecto: el informe tiene que decir que no hubo juicio y por qué.
+    const juicioInforme = {
+      ...(juicio || { obra: null, contra_referencia: null, referencia_url: referenciaJuicio?.url ?? null }),
+      // Siempre: qué pasó con la captura, aunque el juicio haya salido bien.
+      captura: diagnosticoDeCaptura(resultadoCaptura),
+    };
 
     const informeObj = {
       generado_en: marcaDeTiempo(),
@@ -345,7 +416,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       mediciones_fallidas: conteos.fallidas,
       // Lectura visual de la obra, en paralelo a la nota de la rúbrica. El
       // calificador mide hechos; esto dice si la página vende.
-      juicio,
+      juicio: juicioInforme,
       kit_diseno: kit
         ? {
             url_referencia: mejorReferencia.url,
