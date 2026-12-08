@@ -1,0 +1,221 @@
+{
+  "slug": "solstice",
+  "tema": {
+    "slug": "solstice",
+    "nombre": "Solstice",
+    "genero": "editorial",
+    "oficio": "book"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "b6b044",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Catalogue · genre: editorial · theme: Solstice (by request · catálogo 37/50, seed b6b044) · job: book · draw: b6b044 · hero: Poster · nav: banner over a retracting bar · footer: mast · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: la carta por momentos del día · lead: the thing itself, close · axes: light/high-contrast-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "cta_nav",
+      "bloque": "",
+      "valor": "Reservar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Cocina de mercado que cambia cada semana",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "Restaurante de barrio en Lisboa.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Reservar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "slot_item",
+      "bloque": "b2",
+      "valor": "Hoy Dos mesas para cuatro, a las ocho.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "slot_item",
+      "bloque": "b2",
+      "valor": "Mañana Barra completa a partir de las siete.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "slot_item",
+      "bloque": "b2",
+      "valor": "El sábado La mesa larga, para seis.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "hours_item",
+      "bloque": "b3",
+      "valor": "Martes a viernes Ocho de la mañana a once de la noche",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "hours_item",
+      "bloque": "b3",
+      "valor": "Sábado Diez a once",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "hours_item",
+      "bloque": "b3",
+      "valor": "Domingo Diez a cuatro",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "dish_item",
+      "bloque": "b4",
+      "valor": "De la mañana Tostada, huevo y fruta del puesto.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "dish_item",
+      "bloque": "b4",
+      "valor": "Del mediodía Un guiso, verdura y pan de la casa.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "dish_item",
+      "bloque": "b4",
+      "valor": "De la tarde Bizcocho del día y café de origen.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "room_item",
+      "bloque": "b5",
+      "valor": "Doce mesas, una barra larga y la cocina a la vista. Sin música de fondo.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Reservar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Lisboa",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 146
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 150
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 154
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 28,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-schedule",
+      "linea": 45,
+      "slots": [
+        "slot_item",
+        "slot_item",
+        "slot_item"
+      ]
+    },
+    {
+      "id": "b3",
+      "nombre": "horario",
+      "linea": 70,
+      "slots": [
+        "hours_item",
+        "hours_item",
+        "hours_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "carta",
+      "linea": 95,
+      "slots": [
+        "dish_item",
+        "dish_item",
+        "dish_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "sala",
+      "linea": 120,
+      "slots": [
+        "room_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 135,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 163,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

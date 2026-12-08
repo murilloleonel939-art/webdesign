@@ -1,0 +1,272 @@
+{
+  "slug": "dusk",
+  "tema": {
+    "slug": "dusk",
+    "nombre": "Dusk",
+    "arquetipo": "producto"
+  },
+  "deal": {
+    "modo": "ancla",
+    "trio": [
+      "editorial",
+      "dusk",
+      "pasteup"
+    ],
+    "seed": null
+  },
+  "stamp": "Hallmark · shape: Map / Diagram · genre: modern-minimal · theme: Dusk (deal 2/3, seed 4b0f4b) · job: try · draw: 4b0f4b · dusk: fog/periwinkle-apricot/glass · hero: Counter · nav: edge-aligned inside the hour · footer: index columns · imagery: two library photographs of the hour, one glass pane each · signature: the reconciliation list, open items in apricot · axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Cierra marzo el día 3",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "sub",
+      "bloque": "b1",
+      "valor": "Cruza pagos, facturas y extractos; solo queda lo que no cuadra.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Probar 14 días",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_secondary",
+      "bloque": "b1",
+      "valor": "Ver una conciliación",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "product_shot",
+      "bloque": "b1",
+      "valor": "Conciliación de marzo 1.284 movimientos Payouts PSE 41 cuadra Tarjeta, lote 12 208 cuadra Transferencias Ach 96 cuadra Notas crédito 3 abierto Tres movimientos abiertos, todos con su factura señalada.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "feature_item",
+      "bloque": "b3",
+      "valor": "Cruza Empareja cada pago con su factura, por monto y referencia.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "feature_item",
+      "bloque": "b3",
+      "valor": "Señala Marca lo que falta, con la fila del extracto al lado.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "feature_item",
+      "bloque": "b3",
+      "valor": "Recuerda Guarda qué cambió, quién lo cambió y en qué orden.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "feature_item",
+      "bloque": "b3",
+      "valor": "Exporta Deja un CSV y un asiento listos para tu sistema.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "feature_item",
+      "bloque": "b3",
+      "valor": "Avisa Avisa al contador cuando algo lleva tres días abierto.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "feature_item",
+      "bloque": "b3",
+      "valor": "Cierra Firma el mes con un resumen de una página.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "metric",
+      "bloque": "b4",
+      "valor": "41 segundos por movimiento en revisión manual",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "metric",
+      "bloque": "b4",
+      "valor": "6 minutos para revisar un día completo",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "metric",
+      "bloque": "b4",
+      "valor": "3 días de margen antes de que un pendiente avise",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "plan",
+      "bloque": "b5",
+      "valor": "Solo 2.000 $ 190.000 Empezar con Solo",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "plan",
+      "bloque": "b5",
+      "valor": "Estudio 10.000 $ 620.000 Empezar con Estudio",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "plan",
+      "bloque": "b5",
+      "valor": "Firma 40.000 $ 1.480.000 Empezar con Firma",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b6",
+      "valor": "¿Con qué bancos funciona? Con los que entregan extracto en CSV o por API.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b6",
+      "valor": "¿Dónde queda la información? Cifrada, en servidores en Estados Unidos. Se exporta cuando quieras.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b6",
+      "valor": "¿Reemplaza al contador? No. Le quita la tarde de cuadrar y le deja la firma.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b6",
+      "valor": "¿Cuánto tarda la primera carga? Una tarde, con tres meses de extractos.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b6",
+      "valor": "¿Hay contrato mínimo? No. Se cancela desde la cuenta y el mes en curso no se cobra.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "product_shot_2",
+      "bloque": "b7",
+      "valor": "Extracto cargado 312 filas Pago 1.084.000 12 mar cuadra Pago 96.400 12 mar cuadra Nota crédito 22 11 mar abierto Uno de tres sigue abierto y tiene su factura al lado.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "bloque",
+      "bloque": "b8",
+      "valor": "hola@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "bloque",
+      "bloque": "b8",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "email",
+      "slot": null,
+      "bloque": "b8",
+      "linea": 198
+    },
+    {
+      "campo": "phone",
+      "slot": null,
+      "bloque": "b8",
+      "linea": 199
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 18,
+      "slots": [
+        "headline",
+        "sub",
+        "cta_primary",
+        "cta_secondary",
+        "product_shot"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "antes-despues",
+      "linea": 54,
+      "slots": []
+    },
+    {
+      "id": "b3",
+      "nombre": "funciones",
+      "linea": 78,
+      "slots": [
+        "feature_item",
+        "feature_item",
+        "feature_item",
+        "feature_item",
+        "feature_item",
+        "feature_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "cifras",
+      "linea": 95,
+      "slots": [
+        "metric",
+        "metric",
+        "metric"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "precios",
+      "linea": 105,
+      "slots": [
+        "plan",
+        "plan",
+        "plan"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "preguntas",
+      "linea": 131,
+      "slots": [
+        "faq_item",
+        "faq_item",
+        "faq_item",
+        "faq_item",
+        "faq_item"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "cierre",
+      "linea": 161,
+      "slots": [
+        "product_shot_2"
+      ]
+    },
+    {
+      "id": "b8",
+      "nombre": "pie",
+      "linea": 183,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 3,
+    "dismissed": 1,
+    "render": true
+  },
+  "version": "0.1.0"
+}

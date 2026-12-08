@@ -1,0 +1,222 @@
+{
+  "slug": "newsprint",
+  "tema": {
+    "slug": "newsprint",
+    "nombre": "Newsprint",
+    "genero": "editorial",
+    "oficio": "subscribe"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "675826",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Letter · genre: editorial · theme: Newsprint (by request · catálogo 29/50, seed 675826) · job: subscribe · draw: 675826 · hero: Index · nav: masthead · footer: statement · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: el número por dentro, pieza por pieza · lead: the claim · axes: light/slab-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Una pieza larga al mes sobre cómo",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "Una pieza larga al mes sobre cómo se construye.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Suscribirse",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "issue_archive",
+      "bloque": "b2",
+      "valor": "Número 12: la obra Con planos y una entrevista.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "issue_archive",
+      "bloque": "b2",
+      "valor": "Número 11: el barrio Seis calles y una plaza.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "issue_archive",
+      "bloque": "b2",
+      "valor": "Número 10: la piedra De la cantera al muro.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "author_item",
+      "bloque": "b3",
+      "valor": "Cuaderno de obra boletín de arquitectura en Buenos Aires.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "author_item",
+      "bloque": "b3",
+      "valor": "Una vez al mes Sin publicidad y sin patrocinio.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "content_item",
+      "bloque": "b4",
+      "valor": "Una pieza larga Un tema, visto desde dentro.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "content_item",
+      "bloque": "b4",
+      "valor": "Una conversación Con quien hace el trabajo.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "content_item",
+      "bloque": "b4",
+      "valor": "Un cierre corto Tres cosas para leer o visitar.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "issue_item",
+      "bloque": "b5",
+      "valor": "Una casa que se cae Lo que se ve cuando se quita el yeso.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "issue_item",
+      "bloque": "b5",
+      "valor": "El oficio de medir Una conversación con quien mide.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "issue_item",
+      "bloque": "b5",
+      "valor": "Tres cosas cortas Lo que se leyó esta semana.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Suscribirse",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Buenos Aires",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 151
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 155
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 159
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 27,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-rail",
+      "linea": 44,
+      "slots": [
+        "issue_archive",
+        "issue_archive",
+        "issue_archive"
+      ]
+    },
+    {
+      "id": "b3",
+      "nombre": "quien-escribe",
+      "linea": 69,
+      "slots": [
+        "author_item",
+        "author_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "contenido",
+      "linea": 90,
+      "slots": [
+        "content_item",
+        "content_item",
+        "content_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "numero",
+      "linea": 115,
+      "slots": [
+        "issue_item",
+        "issue_item",
+        "issue_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 140,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 168,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

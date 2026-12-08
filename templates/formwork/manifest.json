@@ -1,0 +1,228 @@
+{
+  "slug": "formwork",
+  "tema": {
+    "slug": "formwork",
+    "nombre": "Formwork",
+    "genero": "editorial",
+    "oficio": "try"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "954d02",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Conversational FAQ · genre: editorial · theme: Formwork (by request · catálogo 16/50, seed 954d02) · job: try · draw: 954d02 · hero: Banner · nav: edge-aligned · footer: colophon block · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: los tres momentos de uso, en orden · lead: the price · axes: mid/display-condensed/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "cta_nav",
+      "bloque": "",
+      "valor": "Probar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Notas que se encuentran cuando se necesitan",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "Aplicación de notas en Bogotá.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Probar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "opening_item",
+      "bloque": "b2",
+      "valor": "Qué se pide Probar por teléfono o por correo.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "opening_item",
+      "bloque": "b2",
+      "valor": "Cómo se responde Con una propuesta escrita y un plazo.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "opening_item",
+      "bloque": "b2",
+      "valor": "Dónde se atiende Bogotá, con cita previa.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "feature_item",
+      "bloque": "b3",
+      "valor": "Abres y ya está No hay instalación ni cuenta que configurar.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "feature_item",
+      "bloque": "b3",
+      "valor": "Trabajas donde estabas Se abre sobre lo que ya tienes delante.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "feature_item",
+      "bloque": "b3",
+      "valor": "Cierras y queda guardado Cada cambio queda con su hora y su nombre.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "platform_item",
+      "bloque": "b4",
+      "valor": "En el navegador Sin instalar nada, en cualquier equipo.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "platform_item",
+      "bloque": "b4",
+      "valor": "En el móvil La misma cuenta, sin una app aparte.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "platform_item",
+      "bloque": "b4",
+      "valor": "Sin conexión Sigue trabajando y se sincroniza después.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "compare_item",
+      "bloque": "b5",
+      "valor": "Antes Tres sitios abiertos y una nota que nadie encuentra.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "compare_item",
+      "bloque": "b5",
+      "valor": "Después Un solo sitio, con lo de la semana pasada al lado.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Probar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Bogotá",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 158
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 162
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 166
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 28,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-switcher",
+      "linea": 45,
+      "slots": [
+        "opening_item",
+        "opening_item",
+        "opening_item"
+      ]
+    },
+    {
+      "id": "b3",
+      "nombre": "momentos",
+      "linea": 70,
+      "slots": [
+        "feature_item",
+        "feature_item",
+        "feature_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "plataformas",
+      "linea": 101,
+      "slots": [
+        "platform_item",
+        "platform_item",
+        "platform_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "antes-despues",
+      "linea": 126,
+      "slots": [
+        "compare_item",
+        "compare_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 147,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 175,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

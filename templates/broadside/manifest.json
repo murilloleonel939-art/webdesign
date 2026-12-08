@@ -1,0 +1,235 @@
+{
+  "slug": "broadside",
+  "tema": {
+    "slug": "broadside",
+    "nombre": "Broadside",
+    "genero": "editorial",
+    "oficio": "attend"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "57d3c8",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Split Studio · genre: editorial · theme: Broadside (by request · catálogo 6/50, seed 57d3c8) · job: attend · draw: 57d3c8 · hero: Index · nav: floating pill · footer: letter close · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: los días con su programa · lead: the season or the date · axes: light/display-condensed/warm · posture: committed · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "cta_nav",
+      "bloque": "",
+      "valor": "Reservar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Tres días de talleres abiertos al público",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "Feria de artesanos en Oaxaca.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Reservar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "day_item",
+      "bloque": "b2",
+      "valor": "Jueves Apertura y primera mesa",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "day_item",
+      "bloque": "b2",
+      "valor": "Viernes Programa completo, desde el mediodía",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "day_item",
+      "bloque": "b2",
+      "valor": "Sábado Cierre y despedida",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "ticket_item",
+      "bloque": "b3",
+      "valor": "Un día Comprada en la puerta o por adelantado.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "ticket_item",
+      "bloque": "b3",
+      "valor": "Los tres días Con acceso a los talleres.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "ticket_item",
+      "bloque": "b3",
+      "valor": "Estudiantes Con carné, en taquilla.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "place_item",
+      "bloque": "b4",
+      "valor": "En metro La parada más cerca de Oaxaca queda a dos calles.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "place_item",
+      "bloque": "b4",
+      "valor": "En coche Aparcadero del mercado, con dos horas incluidas.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "place_item",
+      "bloque": "b4",
+      "valor": "A pie Desde la plaza, cinco minutos cuesta arriba.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b5",
+      "valor": "¿Hay comida? Sí, en el patio y durante todo el día.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b5",
+      "valor": "¿Se puede entrar con niños? Sí, con entrada reducida.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b5",
+      "valor": "¿Hay sitio cubierto? El patio tiene toldo.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Reservar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Oaxaca",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 156
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 160
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 164
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 28,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-schedule",
+      "linea": 45,
+      "slots": [
+        "day_item",
+        "day_item",
+        "day_item"
+      ]
+    },
+    {
+      "id": "b3",
+      "nombre": "entradas",
+      "linea": 70,
+      "slots": [
+        "ticket_item",
+        "ticket_item",
+        "ticket_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "lugar",
+      "linea": 95,
+      "slots": [
+        "place_item",
+        "place_item",
+        "place_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "preguntas",
+      "linea": 120,
+      "slots": [
+        "faq_item",
+        "faq_item",
+        "faq_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 145,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 173,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

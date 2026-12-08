@@ -1,0 +1,221 @@
+{
+  "slug": "loom",
+  "tema": {
+    "slug": "loom",
+    "nombre": "Loom",
+    "genero": "editorial",
+    "oficio": "buy"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "a007b9",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Bento Grid · genre: editorial · theme: Loom (by request · catálogo 25/50, seed a007b9) · job: buy · draw: a007b9 · hero: Counter · nav: search-led bar · footer: letter close · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: la gama con su medida y su entrega · lead: the making · axes: light/roman-serif/cool · posture: committed · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "cta_nav",
+      "bloque": "",
+      "valor": "Comprar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Piezas de barro para usar todos los",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "Piezas de barro para usar todos los días.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Comprar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "delivery_item",
+      "bloque": "b2",
+      "valor": "Envío A todo el país, en tres o cuatro días.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "delivery_item",
+      "bloque": "b2",
+      "valor": "Cambio Sin preguntas, dentro del mes.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "delivery_item",
+      "bloque": "b2",
+      "valor": "Cuidado Agua tibia y nada más.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "step_item",
+      "bloque": "b3",
+      "valor": "Se elige el material A mano, pieza por pieza.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "step_item",
+      "bloque": "b3",
+      "valor": "Se arma en el taller Sin prisa, por tandas cortas.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "step_item",
+      "bloque": "b3",
+      "valor": "Se revisa y se firma Con la fecha y el nombre de quien la hizo.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "product_item",
+      "bloque": "b4",
+      "valor": "Pieza pequeña La que se usa a diario.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "product_item",
+      "bloque": "b4",
+      "valor": "Pieza media Para la mesa de la casa.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "product_item",
+      "bloque": "b4",
+      "valor": "Pieza grande La que se encarga con medida.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "use_item",
+      "bloque": "b5",
+      "valor": "Se gasta despacio y se puede reparar: por eso se hace así.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Comprar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Ciudad de México",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 154
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 158
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 162
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 30,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-showcase",
+      "linea": 47,
+      "slots": [
+        "delivery_item",
+        "delivery_item",
+        "delivery_item"
+      ]
+    },
+    {
+      "id": "b3",
+      "nombre": "como-se-hace",
+      "linea": 72,
+      "slots": [
+        "step_item",
+        "step_item",
+        "step_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "gama",
+      "linea": 103,
+      "slots": [
+        "product_item",
+        "product_item",
+        "product_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "en-uso",
+      "linea": 128,
+      "slots": [
+        "use_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 143,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 171,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

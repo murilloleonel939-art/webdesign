@@ -1,0 +1,221 @@
+{
+  "slug": "werkstatt",
+  "tema": {
+    "slug": "werkstatt",
+    "nombre": "Werkstatt",
+    "genero": "playful",
+    "oficio": "join"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "f1644a",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Feature Stack · genre: playful · theme: Werkstatt (by request · catálogo 50/50, seed f1644a) · job: join · draw: f1644a · hero: Counter · nav: slab · footer: index columns · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: la sesión explicada en tres pasos · lead: the season or the date · axes: mid/geometric-sans/cool · posture: full-palette · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "cta_nav",
+      "bloque": "",
+      "valor": "Unirse",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Entrenamiento en grupos de doce personas",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "Gimnasio de barrio en Santiago.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Unirse",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "first_item",
+      "bloque": "b2",
+      "valor": "Llega diez minutos antes Hay que apuntarse en la mesa.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "first_item",
+      "bloque": "b2",
+      "valor": "Trae ropa cómoda Hay taquilla y agua.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "first_item",
+      "bloque": "b2",
+      "valor": "Dilo si algo duele Se cambia el ejercicio y ya está.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "session_item",
+      "bloque": "b3",
+      "valor": "Se entra y se calienta Diez minutos, sin prisa.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "session_item",
+      "bloque": "b3",
+      "valor": "Se trabaja por tandas Cortas, con descanso.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "session_item",
+      "bloque": "b3",
+      "valor": "Se cierra con estiramiento En el suelo, todos juntos.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "plan_item",
+      "bloque": "b4",
+      "valor": "Contenido de ejemplo Plan Al mes Incluye Suelta $ 45.000 Una sesión Ocho $ 220.000 Ocho sesiones Libre $ 320.000 Todas las sesiones",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "class_item",
+      "bloque": "b5",
+      "valor": "Mañanas Siete y nueve, de lunes a viernes",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "class_item",
+      "bloque": "b5",
+      "valor": "Tardes Seis y ocho, de lunes a jueves",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "class_item",
+      "bloque": "b5",
+      "valor": "Sábado Una sola sesión, a las diez",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Unirse",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Santiago",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 159
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 163
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 167
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 28,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-showcase",
+      "linea": 45,
+      "slots": [
+        "first_item",
+        "first_item",
+        "first_item"
+      ]
+    },
+    {
+      "id": "b3",
+      "nombre": "sesion",
+      "linea": 70,
+      "slots": [
+        "session_item",
+        "session_item",
+        "session_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "membresias",
+      "linea": 101,
+      "slots": [
+        "plan_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "horario",
+      "linea": 123,
+      "slots": [
+        "class_item",
+        "class_item",
+        "class_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 148,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 176,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

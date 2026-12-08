@@ -1,0 +1,213 @@
+{
+  "slug": "lumen",
+  "tema": {
+    "slug": "lumen",
+    "nombre": "Lumen",
+    "genero": "atmospheric",
+    "oficio": "sign up"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "0932a8",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Bento Grid · genre: atmospheric · theme: Lumen (by request · catálogo 26/50, seed 0932a8) · job: sign up · draw: 0932a8 · hero: Counter · nav: banner over a retracting bar · footer: statement · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: los planes en una tabla con su precio · lead: the price · axes: dark/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "cta_nav",
+      "bloque": "",
+      "valor": "Empezar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "La conciliación del mes, cerrada en una",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "La conciliación del mes.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Empezar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b3",
+      "valor": "¿Se puede cancelar? Sí, desde la cuenta y en cualquier momento.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b3",
+      "valor": "¿Dónde queda la información? Cifrada y exportable cuando la pidas.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b3",
+      "valor": "¿Hace falta instalar algo? No: se trabaja en el navegador.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "step_item",
+      "bloque": "b4",
+      "valor": "Conectas tu cuenta Un permiso de lectura y nada más.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "step_item",
+      "bloque": "b4",
+      "valor": "Importas lo que ya tienes El histórico entra con sus fechas.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "step_item",
+      "bloque": "b4",
+      "valor": "Trabajas como siempre El resto ocurre sin que lo mires.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "integration_item",
+      "bloque": "b5",
+      "valor": "Con tu sistema de facturas Un archivo al día, sin copiar y pegar.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "integration_item",
+      "bloque": "b5",
+      "valor": "Con tu banco Extractos en CSV o por conexión directa.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "integration_item",
+      "bloque": "b5",
+      "valor": "Con tu equipo Avisos donde ya se habla, no un panel aparte.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Empezar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Medellín",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 151
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 155
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 159
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 28,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-pinned",
+      "linea": 45,
+      "slots": []
+    },
+    {
+      "id": "b3",
+      "nombre": "preguntas",
+      "linea": 59,
+      "slots": [
+        "faq_item",
+        "faq_item",
+        "faq_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "producto",
+      "linea": 84,
+      "slots": [
+        "step_item",
+        "step_item",
+        "step_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "integracion",
+      "linea": 115,
+      "slots": [
+        "integration_item",
+        "integration_item",
+        "integration_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 140,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 168,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

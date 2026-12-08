@@ -1,0 +1,213 @@
+{
+  "slug": "bloom",
+  "tema": {
+    "slug": "bloom",
+    "nombre": "Bloom",
+    "genero": "atmospheric",
+    "oficio": "listen"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "9a4ea9",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Split Studio · genre: atmospheric · theme: Bloom (by request · catálogo 4/50, seed 9a4ea9) · job: listen · draw: 9a4ea9 · hero: Ledge · nav: search-led bar · footer: mast · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: el disco canción por canción, con su duración · lead: the thing itself, close · axes: light/grotesk-sans/warm · posture: committed · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "cta_nav",
+      "bloque": "",
+      "valor": "Escuchar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Un disco grabado en una sola toma",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "Grupo de música en Cartagena.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Escuchar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "date_item",
+      "bloque": "b3",
+      "valor": "12 de marzo Sala del puerto",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "date_item",
+      "bloque": "b3",
+      "valor": "26 de marzo Plaza vieja, al aire libre",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "date_item",
+      "bloque": "b3",
+      "valor": "9 de abril Casa de la música",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "track_item",
+      "bloque": "b4",
+      "valor": "Primera luz Grabada en una sola toma. 4:12",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "track_item",
+      "bloque": "b4",
+      "valor": "El desvío Con la banda del pueblo. 3:40",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "track_item",
+      "bloque": "b4",
+      "valor": "Vuelta a casa La que cierra el disco. 5:02",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "release_item",
+      "bloque": "b5",
+      "valor": "Cuaderno de campo Cinco canciones, 2023",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "release_item",
+      "bloque": "b5",
+      "valor": "La espera Sencillo, 2022",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "release_item",
+      "bloque": "b5",
+      "valor": "Ruido de fondo Primer disco, 2021",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Escuchar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Cartagena",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 150
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 154
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 158
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 30,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-schedule",
+      "linea": 47,
+      "slots": []
+    },
+    {
+      "id": "b3",
+      "nombre": "fechas",
+      "linea": 61,
+      "slots": [
+        "date_item",
+        "date_item",
+        "date_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "disco",
+      "linea": 86,
+      "slots": [
+        "track_item",
+        "track_item",
+        "track_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "anterior",
+      "linea": 114,
+      "slots": [
+        "release_item",
+        "release_item",
+        "release_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 139,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 167,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

@@ -1,0 +1,30 @@
+{
+  "name": "webdesign",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Diseñador de páginas con AI sobre el motor de diseño Hallmark",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --experimental-strip-types server/src/dev.ts",
+    "build:server": "tsc -p server/tsconfig.json",
+    "build:web": "npm --prefix web run build",
+    "build": "npm run build:server && npm run build:web",
+    "start": "node dist/server/src/index.js",
+    "templates": "node --experimental-strip-types server/src/build-templates.ts",
+    "test": "node --experimental-strip-types --test server/test/*.test.ts && npm --prefix web test -- --run",
+    "lint:page": "node /root/.agents/skills/hallmark/scripts/sloplint.mjs --render",
+    "referencias": "node --experimental-strip-types server/src/build-referencias.ts",
+    "construir:todo": "node --experimental-strip-types server/src/construir-todo.ts",
+    "construir": "node --experimental-strip-types server/src/construir-todo.ts"
+  },
+  "dependencies": {
+    "fastify": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "typescript": "^5.7.3"
+  }
+}

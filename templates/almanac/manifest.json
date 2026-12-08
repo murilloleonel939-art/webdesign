@@ -1,0 +1,221 @@
+{
+  "slug": "almanac",
+  "tema": {
+    "slug": "almanac",
+    "nombre": "Almanac",
+    "genero": "editorial",
+    "oficio": "sign up"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "acbd84",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Map / Diagram · genre: editorial · theme: Almanac (by request · catálogo 1/50, seed acbd84) · job: sign up · draw: acbd84 · hero: Banner · nav: edge-aligned · footer: index columns · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: los planes en una tabla con su precio · lead: the speed or the limit · axes: mid/grotesk-sans/chromatic-magenta · posture: restrained · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "cta_nav",
+      "bloque": "",
+      "valor": "Empezar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "La conciliación del mes, cerrada en una",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "La conciliación del mes.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Empezar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "step_item",
+      "bloque": "b2",
+      "valor": "Conectas tu cuenta Un permiso de lectura y nada más.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "step_item",
+      "bloque": "b2",
+      "valor": "Importas lo que ya tienes El histórico entra con sus fechas.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "step_item",
+      "bloque": "b2",
+      "valor": "Trabajas como siempre El resto ocurre sin que lo mires.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "plan_item",
+      "bloque": "b3",
+      "valor": "Sin contrato mínimo y sin cobro por asiento. Plan Al mes Para quién Solo $ 90.000 Una persona Equipo $ 320.000 Hasta cinco Firma $ 780.000 Sin tope",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "integration_item",
+      "bloque": "b4",
+      "valor": "Con tu sistema de facturas Un archivo al día, sin copiar y pegar.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "integration_item",
+      "bloque": "b4",
+      "valor": "Con tu banco Extractos en CSV o por conexión directa.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "integration_item",
+      "bloque": "b4",
+      "valor": "Con tu equipo Avisos donde ya se habla, no un panel aparte.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b5",
+      "valor": "¿Se puede cancelar? Sí, desde la cuenta y en cualquier momento.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b5",
+      "valor": "¿Dónde queda la información? Cifrada y exportable cuando la pidas.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "faq_item",
+      "bloque": "b5",
+      "valor": "¿Hace falta instalar algo? No: se trabaja en el navegador.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Empezar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Medellín",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 153
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 157
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 161
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 28,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-bento",
+      "linea": 45,
+      "slots": [
+        "step_item",
+        "step_item",
+        "step_item"
+      ]
+    },
+    {
+      "id": "b3",
+      "nombre": "precios",
+      "linea": 70,
+      "slots": [
+        "plan_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "integracion",
+      "linea": 92,
+      "slots": [
+        "integration_item",
+        "integration_item",
+        "integration_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "preguntas",
+      "linea": 117,
+      "slots": [
+        "faq_item",
+        "faq_item",
+        "faq_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 142,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 170,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

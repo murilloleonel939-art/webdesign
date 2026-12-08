@@ -1,0 +1,254 @@
+{
+  "slug": "pasteup",
+  "tema": {
+    "slug": "pasteup",
+    "nombre": "Paste-up",
+    "arquetipo": "local"
+  },
+  "deal": {
+    "modo": "ancla",
+    "trio": [
+      "editorial",
+      "dusk",
+      "pasteup"
+    ],
+    "seed": null
+  },
+  "stamp": "Hallmark · shape: Marquee Hero · genre: playful · theme: Paste-up (deal 3/3, seed bf43a2) · job: visit · draw: bf43a2 · pasteup: kraft · hero: Ledge · nav: one bar over the board · footer: mast · imagery: three copier photographs on copy sheets, printed multiply · signature: the price list typed on a sheet, tilted on the board · axes: mid/display-condensed/chromatic-yellow · posture: committed · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "business_name",
+      "bloque": "b1",
+      "valor": "Remonta",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "claim",
+      "bloque": "b1",
+      "valor": "Suelas, tacos y costuras al día siguiente.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_whatsapp",
+      "bloque": "b1",
+      "valor": "Escribir por WhatsApp",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_call",
+      "bloque": "b1",
+      "valor": "Llamar al taller",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "hours_today",
+      "bloque": "b1",
+      "valor": "9:00 a 19:00, sin cerrar al mediodía",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b1",
+      "valor": "Carrera 70 # 44-12, Laureles, Medellín",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "photo",
+      "bloque": "b2",
+      "valor": "",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b3",
+      "valor": "Cambio de suela Cuero o goma, pegada y cosida desde 38.000",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b3",
+      "valor": "Taco y tapas Taco nuevo y tapas de goma desde 14.000",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b3",
+      "valor": "Costura de cuero Costura a mano con hilo encerado desde 22.000",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b3",
+      "valor": "Bolsos y correas Cambio de correa, cierres y forro desde 30.000",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b3",
+      "valor": "Limpieza y betún Cuero limpio, hidratado y teñido desde 12.000",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b3",
+      "valor": "Plantillas a medida Molde del pie y plantilla en cuero desde 55.000",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "photo",
+      "bloque": "b5",
+      "valor": "",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "photo",
+      "bloque": "b5",
+      "valor": "",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "photo",
+      "bloque": "b5",
+      "valor": "",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "review",
+      "bloque": "b6",
+      "valor": "Dejé las botas un martes y las tenía el miércoles, con la suela cosida y no pegada. Gloria, Laureles",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "review",
+      "bloque": "b6",
+      "valor": "Me mostraron el bolso abierto y me explicaron qué se podía salvar. Cobraron lo que dijeron. Andrés, Belén",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "review",
+      "bloque": "b6",
+      "valor": "El único taller del barrio que me devolvió el cambio exacto y la ficha del trabajo. Marcela, Florida Nueva",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "legal_name",
+      "bloque": "b8",
+      "valor": "Remonta Zapatería S.A.S.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "tax_id",
+      "bloque": "b8",
+      "valor": "NIT 901.234.567-8",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "hours",
+      "slot": "hours_today",
+      "bloque": "b1",
+      "linea": 39
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b1",
+      "linea": 40
+    },
+    {
+      "campo": "legal",
+      "slot": "legal_name",
+      "bloque": "b8",
+      "linea": 163
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 29,
+      "slots": [
+        "business_name",
+        "claim",
+        "cta_whatsapp",
+        "cta_call",
+        "hours_today",
+        "address"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "taller",
+      "linea": 45,
+      "slots": [
+        "photo"
+      ]
+    },
+    {
+      "id": "b3",
+      "nombre": "precios",
+      "linea": 61,
+      "slots": [
+        "service_item",
+        "service_item",
+        "service_item",
+        "service_item",
+        "service_item",
+        "service_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "voz",
+      "linea": 80,
+      "slots": []
+    },
+    {
+      "id": "b5",
+      "nombre": "oficio",
+      "linea": 86,
+      "slots": [
+        "photo",
+        "photo",
+        "photo"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "vecinos",
+      "linea": 109,
+      "slots": [
+        "review",
+        "review",
+        "review"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "visita",
+      "linea": 129,
+      "slots": [
+        "map"
+      ]
+    },
+    {
+      "id": "b8",
+      "nombre": "pie",
+      "linea": 158,
+      "slots": [
+        "legal_name",
+        "tax_id"
+      ]
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 3,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

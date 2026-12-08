@@ -1,0 +1,229 @@
+{
+  "slug": "midnight",
+  "tema": {
+    "slug": "midnight",
+    "nombre": "Midnight",
+    "genero": "atmospheric",
+    "oficio": "visit"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "4d977f",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Photographic · genre: atmospheric · theme: Midnight (by request · catálogo 28/50, seed 4d977f) · job: visit · draw: 4d977f · hero: Ledge · nav: masthead · footer: colophon block · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: lo que hay ahora, con su fecha · lead: the offer and its price · axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Lo que se hace en el taller,",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "Galería y taller de cerámica en Montevideo.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Visitar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "show_item",
+      "bloque": "b2",
+      "valor": "Piezas de la casa Lo que se hizo este invierno.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "show_item",
+      "bloque": "b2",
+      "valor": "Pared de pruebas Tres intentos y su resultado.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "show_item",
+      "bloque": "b2",
+      "valor": "El banco de trabajo Se puede tocar.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "shelf_item",
+      "bloque": "b3",
+      "valor": "Estante de barro Piezas de uso diario.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "shelf_item",
+      "bloque": "b3",
+      "valor": "Estante de papel Ediciones cortas.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "shelf_item",
+      "bloque": "b3",
+      "valor": "Estante de hierro Herramienta que dura.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "visit_item",
+      "bloque": "b4",
+      "valor": "Dirección Calle del centro, Montevideo.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "visit_item",
+      "bloque": "b4",
+      "valor": "Horario Martes a domingo, once a siete.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "visit_item",
+      "bloque": "b4",
+      "valor": "Entrada Libre, y los talleres se apuntan aquí.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "next_item",
+      "bloque": "b5",
+      "valor": "12 de marzo Apertura de la temporada",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "next_item",
+      "bloque": "b5",
+      "valor": "2 de abril Taller de una tarde",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "next_item",
+      "bloque": "b5",
+      "valor": "9 de mayo Puertas abiertas",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Visitar",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Montevideo",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 155
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 159
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 163
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 27,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-showcase",
+      "linea": 44,
+      "slots": [
+        "show_item",
+        "show_item",
+        "show_item"
+      ]
+    },
+    {
+      "id": "b3",
+      "nombre": "estanterias",
+      "linea": 69,
+      "slots": [
+        "shelf_item",
+        "shelf_item",
+        "shelf_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "llegar",
+      "linea": 94,
+      "slots": [
+        "visit_item",
+        "visit_item",
+        "visit_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "viene",
+      "linea": 119,
+      "slots": [
+        "next_item",
+        "next_item",
+        "next_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 144,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 172,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

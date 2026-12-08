@@ -1,0 +1,8 @@
+node_modules/
+dist/
+web/dist/
+.hallmark/shots/
+data/clientes/*
+!data/clientes/.gitkeep
+npm-debug.log*
+.DS_Store

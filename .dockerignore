@@ -1,0 +1,11 @@
+# Control de versiones y artefactos locales de cada etapa.
+.git
+node_modules
+dist
+web/node_modules
+web/dist
+
+# Estado local del skill y datos de clientes (van como volumen).
+.hallmark
+data/clientes
+docs

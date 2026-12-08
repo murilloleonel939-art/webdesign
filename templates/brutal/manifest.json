@@ -1,0 +1,215 @@
+{
+  "slug": "brutal",
+  "tema": {
+    "slug": "brutal",
+    "nombre": "Brutal",
+    "genero": "editorial",
+    "oficio": "hire"
+  },
+  "deal": {
+    "modo": "catalogo",
+    "seed": "51dc8e",
+    "total": 50
+  },
+  "stamp": "Hallmark · shape: Marquee Hero · genre: editorial · theme: Brutal (by request · catálogo 7/50, seed 51dc8e) · job: hire · draw: 51dc8e · hero: Corridor · nav: masthead · footer: statement · imagery: sin fotografía; el panel lleva los datos del negocio (horario, plazos, planes) · signature: la lista de encargos con su año al lado · lead: the question · axes: light/grotesk-heavy/chromatic-yellow · posture: committed · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Casas que se terminan en el plazo",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "Casas que se terminan en el plazo que se firma.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Pedir presupuesto",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b2",
+      "valor": "Proyecto y medida Se mide el sitio y se entrega un plano firmado.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b2",
+      "valor": "Obra y dirección Un solo responsable desde el primer día hasta la entrega.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b2",
+      "valor": "Entrega y papeles Licencias, garantías y manual de la casa.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "case_item",
+      "bloque": "b3",
+      "valor": "Las decisiones que se tomaron, en orden. Pieza Decisión Plazo Estructura Se dejó la viga vista Semanas 1 a 4 Cocina Una sola pieza de piedra Semana 6 Patio Sin cubrir, con drenaje Semana 9",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "place_item",
+      "bloque": "b4",
+      "valor": "Lunes a jueves Nueve de la mañana a seis de la tarde",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "place_item",
+      "bloque": "b4",
+      "valor": "Viernes Nueve a dos",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "place_item",
+      "bloque": "b4",
+      "valor": "Sábado Solo visitas de obra",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "work_item",
+      "bloque": "b5",
+      "valor": "estudio en Valencia Entrega en marzo 2025",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "work_item",
+      "bloque": "b5",
+      "valor": "Reforma de una casa vieja Sin mover la fachada 2024",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "work_item",
+      "bloque": "b5",
+      "valor": "Local a pie de calle Obra seca en once semanas 2024",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_close",
+      "bloque": "b6",
+      "valor": "Pedir presupuesto",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b6",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b6",
+      "valor": "estudio@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "address",
+      "bloque": "b6",
+      "valor": "Valencia",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b6",
+      "linea": 155
+    },
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b6",
+      "linea": 159
+    },
+    {
+      "campo": "address",
+      "slot": "address",
+      "bloque": "b6",
+      "linea": 163
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 27,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "apertura-rail",
+      "linea": 44,
+      "slots": [
+        "service_item",
+        "service_item",
+        "service_item"
+      ]
+    },
+    {
+      "id": "b3",
+      "nombre": "encargo-abierto",
+      "linea": 69,
+      "slots": [
+        "case_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "donde",
+      "linea": 91,
+      "slots": [
+        "place_item",
+        "place_item",
+        "place_item"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "encargos",
+      "linea": 116,
+      "slots": [
+        "work_item",
+        "work_item",
+        "work_item"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cierre",
+      "linea": 144,
+      "slots": [
+        "cta_close",
+        "phone",
+        "email",
+        "address"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "pie",
+      "linea": 172,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 0,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}

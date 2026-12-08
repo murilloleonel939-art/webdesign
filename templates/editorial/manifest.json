@@ -1,0 +1,240 @@
+{
+  "slug": "editorial",
+  "tema": {
+    "slug": "editorial",
+    "nombre": "Editorial",
+    "arquetipo": "autoridad"
+  },
+  "deal": {
+    "modo": "ancla",
+    "trio": [
+      "editorial",
+      "dusk",
+      "pasteup"
+    ],
+    "seed": null
+  },
+  "stamp": "Hallmark · shape: Letter · genre: editorial · theme: Editorial (deal 1/3, seed cd154d) · job: hire · draw: cd154d · hero: Ledge · el draw repartió Corridor, que se cambia aquí porque el titular del cliente, de largo variable, no llena una pantalla centrada sin dejar un hueco muerto · nav: edgelining bar with a square action (drawn as a pill, the theme squares it) · footer: statement · imagery: none, the page carries words and rules · signature: the case opened as a ruled spec sheet · axes: light/display-condensed/chromatic-green · posture: restrained · contrast: pass · fold: pass · v2.0.0",
+  "demo": [
+    {
+      "slot": "headline",
+      "bloque": "b1",
+      "valor": "Abogados de familia en Medellín",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "standfirst",
+      "bloque": "b1",
+      "valor": "Divorcios, custodia y sucesiones que se resuelven por acuerdo o por sentencia.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "cta_primary",
+      "bloque": "b1",
+      "valor": "Pedir la primera cita",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b3",
+      "valor": "Divorcio De mutuo acuerdo o contencioso, con la liquidación de la sociedad conyugal en la misma mesa.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b3",
+      "valor": "Custodia y visitas Acuerdos que se sostienen en el tiempo, con calendario de vacaciones y de gastos escolares.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b3",
+      "valor": "Sucesiones Liquidación de herencia, inventarios y adjudicación de bienes ante notaría o juzgado.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "service_item",
+      "bloque": "b3",
+      "valor": "Alimentos Fijación, revisión y cobro de la cuota, con seguimiento de cada audiencia.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "case_sheet",
+      "bloque": "b4",
+      "valor": "Expediente de ejemplo, no es un caso real Materia Custodia y cuota de alimentos Juzgado Circuito de familia, Medellín Tiempo Once meses hasta la sentencia Audiencias Cuatro, dos de ellas virtuales Resultado Custodia compartida por semanas",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "figure",
+      "bloque": "b5",
+      "valor": "9 años atendiendo familia",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "figure",
+      "bloque": "b5",
+      "valor": "412 procesos cerrados desde 2017",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "figure",
+      "bloque": "b5",
+      "valor": "3 abogados y una sola firma",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "quote",
+      "bloque": "b6",
+      "valor": "Nos dijeron qué papeles llevar antes de la primera audiencia. Eso cambió el mes entero.",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "byline",
+      "bloque": "b6",
+      "valor": "Marta Ríos, caso de custodia cerrado en 2024",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "email",
+      "bloque": "b7",
+      "valor": "citas@example.com",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "phone",
+      "bloque": "b7",
+      "valor": "300 123 4567",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "bloque",
+      "bloque": "b7",
+      "valor": "Carrera 43A # 16-38, oficina 502, El Poblado",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "bloque",
+      "bloque": "b7",
+      "valor": "Lunes a viernes, 8:00 a 18:00",
+      "motivo": "contenido de ejemplo"
+    },
+    {
+      "slot": "bloque",
+      "bloque": "b8",
+      "valor": "Tarjeta profesional en trámite de verificación.",
+      "motivo": "contenido de ejemplo"
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "email",
+      "slot": "email",
+      "bloque": "b7",
+      "linea": 115
+    },
+    {
+      "campo": "phone",
+      "slot": "phone",
+      "bloque": "b7",
+      "linea": 119
+    },
+    {
+      "campo": "address",
+      "slot": null,
+      "bloque": "b7",
+      "linea": 123
+    },
+    {
+      "campo": "hours",
+      "slot": null,
+      "bloque": "b7",
+      "linea": 127
+    },
+    {
+      "campo": "legal",
+      "slot": null,
+      "bloque": "b8",
+      "linea": 138
+    }
+  ],
+  "bloques": [
+    {
+      "id": "b1",
+      "nombre": "hero",
+      "linea": 30,
+      "slots": [
+        "headline",
+        "standfirst",
+        "cta_primary"
+      ]
+    },
+    {
+      "id": "b2",
+      "nombre": "pregunta",
+      "linea": 41,
+      "slots": []
+    },
+    {
+      "id": "b3",
+      "nombre": "asuntos",
+      "linea": 48,
+      "slots": [
+        "service_item",
+        "service_item",
+        "service_item",
+        "service_item"
+      ]
+    },
+    {
+      "id": "b4",
+      "nombre": "caso",
+      "linea": 72,
+      "slots": [
+        "case_sheet"
+      ]
+    },
+    {
+      "id": "b5",
+      "nombre": "cifras",
+      "linea": 91,
+      "slots": [
+        "figure",
+        "figure",
+        "figure"
+      ]
+    },
+    {
+      "id": "b6",
+      "nombre": "cita-de-cliente",
+      "linea": 99,
+      "slots": [
+        "quote",
+        "byline"
+      ]
+    },
+    {
+      "id": "b7",
+      "nombre": "contacto",
+      "linea": 106,
+      "slots": [
+        "email",
+        "phone"
+      ]
+    },
+    {
+      "id": "b8",
+      "nombre": "pie",
+      "linea": 135,
+      "slots": []
+    }
+  ],
+  "lint": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 0,
+    "waived": 3,
+    "dismissed": 0,
+    "render": true
+  },
+  "version": "0.1.0"
+}
