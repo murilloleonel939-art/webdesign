@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Mecánica general para carro y moto en Medellín</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    /* La trampa que traen las plantillas con scroll propio: el documento mide la
+       ventana y lo que sobra lo mueve un script. Sin scripts, se queda en la
+       primera pantalla. */
+    html, body { height: 100vh; overflow: hidden; margin: 0; }
+    body { font: 16px/1.55 system-ui, -apple-system, sans-serif; color: #16181d; background: #fff; }
+    a { color: #1d4ed8; text-decoration: none; }
+    .pantalla { height: 100vh; overflow: hidden; box-sizing: border-box; padding: 28px 24px; background: #eef1f5; }
+    .franja { max-width: 1080px; margin: 0 auto; }
+    nav { display: flex; gap: 18px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+    h1 { font-size: 44px; line-height: 1.05; margin: 22px 0 14px; }
+    h1 span { color: #1d4ed8; }
+    .intro { max-width: 46rem; color: #48505f; }
+    section { max-width: 1080px; margin: 0 auto; padding: 34px 24px; box-sizing: border-box; }
+    h2 { font-size: 28px; margin: 0 0 14px; }
+    h3 { font-size: 17px; margin: 0 0 6px; }
+    .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .tarjeta { border: 1px solid #d5dbe5; border-radius: 10px; padding: 16px; }
+    .etiquetas { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 16px 0 0; padding: 0; }
+    .etiquetas li { border: 1px solid #c7d0dd; border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+    img { display: block; width: 100%; height: 280px; object-fit: cover; border-radius: 12px; }
+    footer { background: #0f172a; color: #cbd5e1; padding: 30px 24px; margin-top: 20px; }
+    footer a { color: #93c5fd; }
+    .legal { font-size: 13px; color: #94a3b8; }
+    .pie-titulo { font-size: 15px; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 10px; }
+  </style>
+</head>
+<body>
+  <div class="pantalla">
+    <div class="franja">
+      <nav>
+        <a href="/">Inicio</a>
+        <a href="/servicios/">Servicios</a>
+        <a href="/nosotros/">Nosotros</a>
+        <a href="/contacto/">Contacto</a>
+      </nav>
+      <h1>Mecánica general en Medellín, <span>para carro y moto</span></h1>
+      <p class="intro">Atendemos <strong>carro y moto</strong> con diagnóstico previo y precio cerrado antes de tocar una sola pieza del vehículo.</p>
+    </div>
+  </div>
+  <main>
+    <section>
+      <h2>Un taller que explica antes de cobrar</h2>
+      <div class="rejilla">
+        <article class="tarjeta">
+          <h3>Diagnóstico primero</h3>
+          <p>Se revisa el vehículo y se cuenta qué se encontró, con el escáner cuando hace falta.</p>
+        </article>
+        <article class="tarjeta">
+          <h3>Precio antes de empezar</h3>
+          <p>El trabajo se cotiza cerrado: lo que se dice es lo que se cobra al final.</p>
+        </article>
+      </div>
+      <ul class="etiquetas">
+        <li>Motor</li>
+        <li>Transmisión</li>
+        <li>Frenos</li>
+        <li>Suspensión</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Cómo se atiende un vehículo</h2>
+      <img src="fotos/comercial-taller.jpg" alt="Taller de mecánica general atendiendo un vehículo">
+      <div class="rejilla">
+        <article class="tarjeta">
+          <h3>Se recibe y se escucha</h3>
+          <p>Se anota la falla tal como la cuenta el dueño y se prueba el vehículo en el taller.</p>
+        </article>
+        <article class="tarjeta">
+          <h3>Se entrega con prueba</h3>
+          <p>Antes de entregar se prueba de nuevo, en carretera cuando el trabajo lo pide.</p>
+        </article>
+      </div>
+    </section>
+    <section>
+      <h2>Dónde queda el taller</h2>
+      <p>Estamos en Carrera 78 # 34-12, Laureles, Medellín. Se atiende con cita previa de lunes a sábado.</p>
+      <p>Lun - Vie 8 am - 6 pm / Sáb 8 am - 12 pm</p>
+      <p><a href="https://wa.me/3002145566">Escribir por WhatsApp</a></p>
+    </section>
+  </main>
+  <footer>
+    <div class="franja">
+      <h3 class="pie-titulo">Taller mecánico de carros y motos</h3>
+      <p class="legal">Mecánica General Medellín © Todos los derechos reservados 2026</p>
+      <p>Diagnóstico, reparación y mantenimiento con repuestos originales.</p>
+    </div>
+  </footer>
+</body>
+</html>

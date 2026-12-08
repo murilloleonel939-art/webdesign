@@ -87,6 +87,12 @@ export function config(env = process.env) {
       [env.CALIFICADOR_DIR, '/app/calificador', path.join(AQUI, '..', 'calificador')],
       'calificar.mjs'
     ),
+    // El replicador es la fuente de las tres propuestas. Si no está, la obra
+    // sale con plantilla y el informe lo dice; por eso no es un mínimo.
+    replicador: primerDirectorio(
+      [env.REPLICADOR_DIR, '/app/replicador', path.join(AQUI, '..', 'obras', 'replicador')],
+      'replicar.mjs'
+    ),
   };
 }
 
@@ -102,6 +108,7 @@ export function describir(cfg) {
     unsplash: Boolean(cfg.unsplash),
     generador: cfg.generador,
     calificador: cfg.calificador,
+    replicador: cfg.replicador,
   };
 }
 

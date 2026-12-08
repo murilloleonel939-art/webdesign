@@ -21,6 +21,7 @@ import { pedirContenido } from './contenido.mjs';
 import { FORMULA_NOTA_COMERCIAL, capturaDeReferencia, capturarObra, juzgarObra, notaComercialDe } from './juicio.mjs';
 import { llamarModelo } from './modelo.mjs';
 import { paletasDe } from './paletas.mjs';
+import { carpetasDeFotos, dominioDe, replicarPropuesta } from './replica.mjs';
 import { paginaOpciones, propuestasDe, resumenPropuestas, rutaDePropuesta } from './propuestas.mjs';
 import { marcaDeTiempo, texto } from './util.mjs';
 
@@ -142,6 +143,10 @@ export function dependencias(cfg) {
     medirEnSerie: (urls, opciones) => medirEnSerie(urls, { cfg, capturaCarpeta: capturasDeReferencias, ...opciones }),
     conseguirFotos: (args) => conseguirFotos({ cfg, ...args }),
     componerObra: (args) => componerObra({ cfg, ...args }),
+    // Réplica de una página real: captura del esqueleto (una vez, con Chromium)
+    // y aplicación sin navegador. Los tests la inyectan falsa; si no está, la
+    // propuesta sale con plantilla y el informe lo dice.
+    replicarPropuesta: (args) => replicarPropuesta({ cfg, ...args }),
     pedirContenido: (args) => pedirContenido({ cfg, ...args }),
     llamarModelo: (args) => llamarModelo(cfg.modelo, args),
     // La obra se mide con el mismo medidor que las referencias, apuntando a la
@@ -172,6 +177,38 @@ export function dependencias(cfg) {
       });
     },
   };
+}
+
+// Qué referencias se replican y en qué orden. Determinista: las de mejor nota
+// técnica primero, sin repetir dominio, y a igualdad de nota, por URL. Nada de
+// modelo aquí: la nota ya la puso el calificador.
+export function referenciasParaReplicar(mediciones, cuantas = 3) {
+  const validas = (Array.isArray(mediciones) ? mediciones : []).filter(
+    (m) => m && m.ok && typeof m.nota === 'number' && dominioDe(m.url)
+  );
+  const ordenadas = [...validas].sort(
+    (a, b) => b.nota - a.nota || String(a.url).localeCompare(String(b.url))
+  );
+
+  const salida = [];
+  const vistos = new Set();
+  for (const medicion of ordenadas) {
+    const host = dominioDe(medicion.url);
+    if (vistos.has(host)) continue;
+    vistos.add(host);
+    salida.push({ url: medicion.url, dominio: host, nota: medicion.nota });
+    if (salida.length >= cuantas) break;
+  }
+  return salida;
+}
+
+// La frase que dice, con nombres, qué propuesta es réplica y cuál es plantilla.
+export function fraseDeOrigenes(propuestas) {
+  const trozos = (Array.isArray(propuestas) ? propuestas : []).map((p) => {
+    if (p?.origen === 'replica') return `${p.letra} es réplica de ${p.referencia_dominio || p.referencia_url}`;
+    return `${p?.letra || '?'} es plantilla${p?.motivo_origen ? ` porque ${p.motivo_origen}` : ''}`;
+  });
+  return trozos.length ? `${trozos.join('; ')}.` : '';
 }
 
 // Lo que el informe dice de la captura de la propia obra. Va con el juicio para
@@ -492,7 +529,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     // --- e) contenido + generar -------------------------------------------
     const skill = cargarSkill(cfg.calificador);
     const referencias = mediciones.filter((m) => m.ok).map((m) => ({ url: m.url, nota: m.nota }));
-    const { brief, intentos } = await deps.pedirContenido({
+    const { brief, intentos, auditoria } = await deps.pedirContenido({
       encargo,
       sesion,
       estructura,
@@ -502,6 +539,10 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       llamar: (args) => deps.llamarModelo({ sistema: args.sistema, mensajes: args.mensajes }),
     });
     registro.push({ tipo: 'contenido', intentos });
+    // La revisión de contenido ya no veta: lo que encontró se guarda aquí y la
+    // página se publica igual. Es un aviso para quien lea el informe, no una
+    // puerta.
+    const avisosContenido = avisosDeContenido(auditoria);
 
     const briefFinal = unirBrief(brief, { fotos, encargo });
     // El nombre de la carpeta sale del brief final, que es el que se imprime. Si
@@ -539,9 +580,10 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       });
     }
 
-    // Un encargo, tres propuestas: mismo brief, mismas fotos, mismo kit; cambia
-    // la composición y la paleta. La primera es la que recomienda la regla, así
-    // que el cliente ve primero lo que el análisis dice que le sienta mejor.
+    // Un encargo, tres propuestas: mismo brief y mismas fotos. Ahora la
+    // composición no la inventa una plantilla nuestra: cada propuesta replica
+    // una página real del sector que ya se midió. Las referencias se eligen sin
+    // modelo y sin azar: mejor nota técnica primero, sin repetir dominio.
     const directorioObra = path.join(cfg.obras, slugObra);
     fs.mkdirSync(directorioObra, { recursive: true });
     // El tono que pidió el cliente manda sobre la paleta: con "sobrio" el kit se
@@ -549,20 +591,68 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     const tono = encargo?.tono?.valor || null;
     const listaPropuestas = propuestasDe(estructura.nombre, { tono });
     const paletas = paletasDe(kit, { tono });
+    const referenciasReplica = referenciasParaReplicar(medidasBien, listaPropuestas.length);
+    const carpetasFotos = carpetasDeFotos(cfg, directorioObra);
     const compuestas = [];
-    for (const propuesta of listaPropuestas) {
-      const compuesta = await deps.componerObra({
-        brief: briefFinal,
-        estructura: propuesta.estructura,
-        destino: path.join(directorioObra, propuesta.id),
-        kit,
+    for (const [indice, propuesta] of listaPropuestas.entries()) {
+      const referencia = referenciasReplica[indice] || null;
+      const destino = path.join(directorioObra, propuesta.id);
+      let compuesta = null;
+      let origen = 'plantilla';
+      let motivo = null;
+      let esqueleto = null;
+
+      if (referencia && typeof deps.replicarPropuesta === 'function') {
+        try {
+          compuesta = await deps.replicarPropuesta({
+            url: referencia.url,
+            destino,
+            brief: briefFinal,
+            carpetas: carpetasFotos,
+          });
+          origen = 'replica';
+          esqueleto = compuesta.esqueleto || null;
+          registro.push({ tipo: 'propuesta-replicada', propuesta: propuesta.id, url: referencia.url });
+        } catch (error) {
+          // Una réplica que falla no deja al cliente sin propuesta: se cae a la
+          // plantilla y el informe dice por qué, con la URL y el error.
+          compuesta = null;
+          motivo = `la réplica de ${referencia.dominio} falló: ${error?.message || String(error)}`;
+          registro.push({ tipo: 'replica-fallida', propuesta: propuesta.id, url: referencia.url, error: motivo });
+        }
+      } else if (!referencia) {
+        const ordinal = ['primera', 'segunda', 'tercera', 'cuarta'][indice] || `${indice + 1}ª`;
+        motivo = `no hubo una ${ordinal} referencia utilizable`;
+      } else {
+        motivo = `no hay replicador disponible para ${referencia.dominio}`;
+      }
+
+      if (!compuesta) {
+        compuesta = await deps.componerObra({
+          brief: briefFinal,
+          estructura: propuesta.estructura,
+          destino,
+          kit,
+          paleta: paletas[propuesta.id],
+        });
+        origen = 'plantilla';
+      }
+
+      compuestas.push({
+        ...propuesta,
+        obra: compuesta,
         paleta: paletas[propuesta.id],
+        origen,
+        referencia_url: origen === 'replica' ? referencia.url : null,
+        motivo_origen: origen === 'replica' ? null : motivo,
+        esqueleto,
       });
-      compuestas.push({ ...propuesta, obra: compuesta, paleta: paletas[propuesta.id] });
       registro.push({
         tipo: 'propuesta-publicada',
         propuesta: propuesta.id,
         estructura: propuesta.estructura,
+        origen,
+        referencia_url: origen === 'replica' ? referencia.url : null,
         paleta: paletas[propuesta.id]?.rol || null,
         colores: paletas[propuesta.id]?.tokens || {},
       });
@@ -626,6 +716,13 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
         frase_paleta: compuesta.frase_paleta,
         ruta: rutaDePropuesta(slugObra, compuesta.id),
         captura: captura.ok ? `capturas/${compuesta.id}.png` : null,
+        // De dónde sale la composición de esta propuesta: una página real
+        // replicada, o nuestra plantilla como respaldo. El dominio va aparte
+        // para que la página de opciones no tenga que parsear la URL.
+        origen: compuesta.origen || 'plantilla',
+        referencia_url: compuesta.referencia_url || null,
+        referencia_dominio: dominioDe(compuesta.referencia_url),
+        motivo_origen: compuesta.motivo_origen || null,
         paleta: {
           rol: compuesta.paleta?.rol || null,
           notas: compuesta.paleta?.notas || [],
@@ -644,6 +741,8 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       };
     });
     const resumenDePropuestas = resumenPropuestas(propuestasInforme, { umbral: UMBRAL_APTO });
+    // La verdad sobre el origen, dicha con letras y nombres.
+    const fraseOrigenes = fraseDeOrigenes(propuestasInforme);
     // Qué datos puso el estudio porque el cliente no los dio. Es lo que hay que
     // reemplazar antes de publicar, y se dice en el informe y en la página de
     // opciones: dentro de la página publicada no se avisa de nada.
@@ -659,8 +758,18 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
         aplicado: Boolean(tono),
       },
       datos_de_ejemplo: ejemplo,
+      // Lo que la revisión de contenido vio, con su ruta y su texto. No bloquea
+      // nada: la página ya está publicada cuando se escribe esto.
+      avisos_contenido: avisosContenido,
       nombre_provisional: nombreProvisional,
-      estructura: { ...estructura, secciones: obra.secciones, orden: obra.orden, meta: obra.meta },
+      estructura: {
+        ...estructura,
+        // Una réplica no trae nuestras secciones ni nuestro orden: se dejan
+        // vacíos en vez de atribuirle los del molde que no se usó.
+        secciones: obra.secciones || [],
+        orden: obra.orden || [],
+        meta: obra.meta || null,
+      },
       consultas_ejecutadas: sesion.trabajo.consultas || [],
       buscadores_usados: sesion.trabajo.motores || [],
       candidatos_total: conteos.total,
@@ -681,6 +790,12 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       // servir con lo que haya en eleccion.json.
       propuestas: propuestasInforme,
       resumen_propuestas: resumenDePropuestas,
+      replicas: {
+        referencias: referenciasReplica,
+        replicadas: propuestasInforme.filter((p) => p.origen === 'replica').length,
+        plantillas: propuestasInforme.filter((p) => p.origen !== 'replica').length,
+        frase: fraseOrigenes,
+      },
       umbral_apto: UMBRAL_APTO,
       elegida: null,
       kit_diseno: kit
@@ -810,6 +925,8 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       resumen: `La corrida abortó con estado "${estadoInforme}": ${error?.message || 'error inesperado'}`,
       error: error?.message || 'error inesperado',
       motivos,
+      // Sin contenido no hubo revisión que registrar.
+      avisos_contenido: [],
       bitacora: registro,
     };
     const rutaInforme = directorioInforme
@@ -841,6 +958,18 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     return sesion;
   }
 }
+
+// Lo que la revisión de contenido encontró, en la forma que se guarda en el
+// informe: ruta, motivo y texto de cada aviso. Ni filtra ni decide nada.
+const avisosDeContenido = (auditoria) => {
+  const avisos = Array.isArray(auditoria?.avisos) ? auditoria.avisos : [];
+  return avisos.map((aviso) => ({
+    ruta: aviso?.ruta || null,
+    motivo: aviso?.motivo || null,
+    texto: aviso?.texto ?? null,
+    clase: aviso?.clase || 'revision',
+  }));
+};
 
 const promedio = (mediciones) => {
   const notas = mediciones.map((m) => m.nota).filter((n) => typeof n === 'number');

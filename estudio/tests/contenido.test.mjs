@@ -105,10 +105,12 @@ test('si no valida dos veces no se publica nada', async () => {
   assert.equal(capturado.intentos.length, 2);
 });
 
-test('un testimonio inventado se corrige en el reintento', async () => {
+// El revisor informa, no veta: lo que encuentra se publica con aviso y no se
+// vuelve a llamar al modelo para «corregirlo».
+test('un testimonio inventado ya no obliga a reintentar: se publica con el aviso', async () => {
   const conTestimonio = structuredClone(contenidoBueno);
   conTestimonio.areas[0].problema = 'Una clienta dice que el trámite fue rápido.';
-  const respuestas = [JSON.stringify(conTestimonio), JSON.stringify(contenidoBueno)];
+  let llamadas = 0;
   const r = await pedirContenido(
     {
       encargo: {},
@@ -118,12 +120,17 @@ test('un testimonio inventado se corrige en el reintento', async () => {
       referencias: [{ url: 'https://ref.com/', nota: 8.1 }],
       skill: null,
       cfg: {},
-      llamar: async () => ({ texto: respuestas.shift() }),
+      llamar: async () => {
+        llamadas += 1;
+        return { texto: JSON.stringify(conTestimonio) };
+      },
     },
     { validar: validador }
   );
-  assert.equal(r.intentos.length, 2);
-  assert.equal(r.intentos[0].ok, false);
+  assert.equal(llamadas, 1, 'la revisión no manda a corregir nada');
+  assert.equal(r.intentos.length, 1);
+  assert.equal(r.intentos[0].ok, true);
+  assert.ok(r.auditoria.avisos.some((a) => /testimonio/.test(a.motivo)), JSON.stringify(r.auditoria.avisos));
 });
 
 test('el prompt incluye la estructura y las referencias, no los secretos', async () => {

@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "id": "taller-el-progreso-3",
+  "idioma": "es-CO",
+  "negocio": {
+    "nombre": "Taller El Progreso",
+    "tipo": "taller mecánico de carros y motos",
+    "ciudad": "Medellín",
+    "pais": "Colombia",
+    "region": "Antioquia",
+    "codigo_pais": "CO",
+    "alcance": "Laureles y el área metropolitana"
+  },
+  "vende_a": "ambas",
+  "seo": {
+    "titulo": "Taller mecánico en Laureles, Medellín | El Progreso",
+    "descripcion": "Taller mecánico y de motos en Laureles: se revisa primero y se dice qué se encontró antes de tocar nada.",
+    "url": "https://tallerelprogreso.com.co/"
+  },
+  "accion": {
+    "texto": "Pedir cita",
+    "destino": "#consulta"
+  },
+  "propuesta": {
+    "titular": "Carro o moto: primero se revisa, después se arregla",
+    "entradilla": "En El Progreso se atiende igual al vecino de Laureles que a la empresa que llega con camionetas. El vehículo entra, se revisa —con escáner cuando hace falta— y se dice qué se encontró antes de tocar nada. Con eso en la mano, tú decides qué se hace.",
+    "nota": "Carrera 78 # 34-12, Laureles, Medellín."
+  },
+  "pruebas": [
+    {
+      "cifra": "Carro y moto",
+      "etiqueta": "en el mismo taller"
+    },
+    {
+      "cifra": "Escáner",
+      "etiqueta": "para leer la falla"
+    }
+  ],
+  "testimonios": [
+    {
+      "texto": "Me dijeron qué tenía el carro antes de cobrarme nada. Salí sabiendo qué estaba pagando.",
+      "autor": "Marcela R.",
+      "detalle": "Mantenimiento, Laureles",
+      "origen": "ejemplo"
+    },
+    {
+      "texto": "Llamé porque la moto no arrancaba y me explicaron qué revisar antes de mandarla en grúa.",
+      "autor": "Julián O.",
+      "detalle": "Arreglo de motos, Belén",
+      "origen": "ejemplo"
+    },
+    {
+      "texto": "Con la camioneta de la empresa me avisaron qué era urgente y qué podía esperar.",
+      "autor": "Sandra P.",
+      "detalle": "Mantenimiento de flotilla, Laureles",
+      "origen": "ejemplo"
+    }
+  ],
+  "areas": [
+    {
+      "id": "mecanica-general",
+      "rotulo": "Mecánica general",
+      "menu": "Mecánica",
+      "titulo": "Mecánica general de carro y moto",
+      "problema": "Un ruido nuevo, un carro que jalonea, un mantenimiento que se fue aplazando mes tras mes. Nada de eso se resuelve por lo que uno cree: se revisa y se mira qué hay. Aquí se trabaja sobre lo que aparece en la revisión, no sobre la suposición.",
+      "puntos": [
+        {
+          "titulo": "Se revisa antes de cotizar",
+          "texto": "Primero se mira el vehículo y se dice qué se encontró, qué es urgente y qué puede esperar. La decisión de arreglar se toma con esa información a la vista."
+        },
+        {
+          "titulo": "Carro y moto en el mismo taller",
+          "texto": "Se atienden los dos, con el mismo criterio de revisión y con la misma explicación de lo que se va a hacer."
+        }
+      ]
+    },
+    {
+      "id": "diagnostico",
+      "rotulo": "Diagnóstico",
+      "menu": "Escáner",
+      "titulo": "Diagnóstico por escáner, para no cambiar piezas a la adivinanza",
+      "problema": "Se prende una luz en el tablero y el carro sigue andando, así que uno la deja pasar. El escáner lee lo que la computadora del vehículo registró y ayuda a separar el síntoma de la causa.",
+      "puntos": [
+        {
+          "titulo": "El código es la pista, no el arreglo",
+          "texto": "El escáner dice dónde mirar; la revisión dice qué pasa. Se usan las dos cosas juntas para no terminar cambiando una pieza que no era."
+        },
+        {
+          "titulo": "Un diagnóstico sirve para decidir",
+          "texto": "Con lo que se encontró se puede elegir: arreglar ya, esperar con el vehículo vigilado, o no gastar en algo que no lo vale."
+        }
+      ]
+    },
+    {
+      "id": "motos",
+      "rotulo": "Motos",
+      "menu": "Motos",
+      "titulo": "Arreglo de motos",
+      "problema": "Para mucha gente del barrio la moto es el vehículo con el que se trabaja: si se queda quieta, se para el día. Por eso se atiende con el mismo cuidado que un carro, y se explica qué se encontró antes de empezar.",
+      "puntos": [
+        {
+          "titulo": "Se trabaja sobre la falla concreta",
+          "texto": "Lo que no prende, lo que suena, lo que gasta de más. Se identifica la falla y se dice qué hay que hacer con ella."
+        },
+        {
+          "titulo": "La moto no espera sentada",
+          "texto": "Se entiende que el vehículo se usa todos los días, así que se dice con claridad qué se va a hacer y qué se puede dejar para más adelante."
+        }
+      ]
+    }
+  ],
+  "proceso": {
+    "rotulo": "Cómo se atiende",
+    "menu": "Proceso",
+    "titulo": "Cómo se pide la cita y qué pasa después",
+    "pasos": [
+      {
+        "titulo": "Escribes y cuentas qué pasa",
+        "texto": "Cuentas qué vehículo es y qué le notas. Con eso se sabe si es mecánica general, diagnóstico por escáner o arreglo de moto, y se acuerda cuándo lo llevas."
+      },
+      {
+        "titulo": "Se revisa y se diagnostica",
+        "texto": "El vehículo entra al taller y se revisa. Si el caso lo pide, se le conecta el escáner para leer lo que la computadora registró."
+      },
+      {
+        "titulo": "Decides con lo que se encontró",
+        "texto": "Se te dice qué se encontró y qué se propone. Tú decides qué se hace; no se empieza sin que lo sepas."
+      }
+    ]
+  },
+  "alcance": {
+    "rotulo": "A quién se atiende",
+    "menu": "Flotillas",
+    "titulo": "El vecino de Laureles y la empresa con camionetas",
+    "parrafo": "El taller vive del barrio: gente de Laureles que lleva el carro o la moto y vuelve porque aquí se le explica qué tiene. A ese mismo taller llegan empresas de la ciudad con flotillas de camionetas, que necesitan mantenimiento para tener los vehículos andando. Se atienden las dos cosas con el mismo criterio: revisión primero, decisión después."
+  },
+  "consulta": {
+    "rotulo": "Cita",
+    "menu": "Cita",
+    "titulo": "Cuéntanos qué pasa con tu vehículo",
+    "bajada": "Escribe qué vehículo es, qué le notas y cuándo puedes llevarlo. Con eso se sabe qué se revisa y en qué momento.",
+    "boton": "Pedir cita",
+    "pregunta": "¿De qué se trata?",
+    "etiqueta_mensaje": "Qué está pasando",
+    "opciones": [
+      "Mecánica general",
+      "Diagnóstico por escáner",
+      "Arreglo de motos",
+      "Mantenimiento de camionetas de una empresa",
+      "Todavía no sé qué tiene"
+    ]
+  },
+  "aviso": {
+    "rotulo": "Aviso",
+    "titulo": "Tratamiento de los datos",
+    "parrafo": "Los datos que dejas para pedir una cita se usan únicamente para responder tu solicitud y coordinar la revisión del vehículo. No se comparten con terceros ni se usan para publicidad."
+  },
+  "contacto": {
+    "telefono": "300 214 5566",
+    "whatsapp": "3002145566",
+    "email": "contacto@tallerelprogreso.com.co",
+    "direccion": "Carrera 78 # 34-12, Laureles",
+    "ciudad": "Medellín",
+    "origen": {
+      "telefono": "dicho",
+      "whatsapp": "dicho",
+      "email": "inventado",
+      "maps": "inventado",
+      "redes": "inventado"
+    },
+    "redes": [
+      {
+        "red": "instagram",
+        "url": "https://instagram.com/tallerelprogreso",
+        "origen": "inventado"
+      },
+      {
+        "red": "facebook",
+        "url": "https://facebook.com/tallerelprogreso",
+        "origen": "inventado"
+      }
+    ]
+  },
+  "direccion_diseno": {
+    "frase": "Foto a sangre del taller en marcha y bandas de papel con el texto montado encima.",
+    "por_que": "El cliente atiende al vecino y a la empresa: la foto separa los dos públicos y la banda de color deja el texto legible sin cambiar de tono a mitad de página."
+  },
+  "fotos": [
+    {
+      "archivo": "hero-taller.jpg",
+      "alt": "Mechanics working on cars in a bright, spacious automotive repair workshop",
+      "seccion": "hero",
+      "etiquetas": [
+        "hero",
+        "taller",
+        "mecanico"
+      ],
+      "credito": {
+        "fotografo": "Foto de Unsplash",
+        "fotografo_url": "https://unsplash.com/",
+        "origen": "Unsplash",
+        "licencia": "Unsplash License"
+      }
+    },
+    {
+      "archivo": "comercial-taller.jpg",
+      "alt": "Two people shaking hands in front of a car in a showroom",
+      "seccion": "comercial",
+      "etiquetas": [
+        "comercial",
+        "cliente"
+      ],
+      "credito": {
+        "fotografo": "Foto de Unsplash",
+        "fotografo_url": "https://unsplash.com/",
+        "origen": "Unsplash",
+        "licencia": "Unsplash License"
+      }
+    },
+    {
+      "archivo": "proceso-taller.jpg",
+      "alt": "Mechanic using a wrench on a car engine",
+      "seccion": "proceso",
+      "etiquetas": [
+        "proceso",
+        "motor"
+      ],
+      "credito": {
+        "fotografo": "Foto de Unsplash",
+        "fotografo_url": "https://unsplash.com/",
+        "origen": "Unsplash",
+        "licencia": "Unsplash License"
+      }
+    },
+    {
+      "archivo": "detalle-taller.jpg",
+      "alt": "a man standing next to a toolbox in a garage",
+      "seccion": "ciudad",
+      "etiquetas": [
+        "ciudad",
+        "herramientas",
+        "detalle"
+      ],
+      "credito": {
+        "fotografo": "Foto de Unsplash",
+        "fotografo_url": "https://unsplash.com/",
+        "origen": "Unsplash",
+        "licencia": "Unsplash License"
+      }
+    }
+  ]
+}

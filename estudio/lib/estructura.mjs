@@ -48,3 +48,20 @@ export function elegirEstructura(encargo) {
     base: vendeA || null,
   };
 }
+
+// --- Menú o no menú ---------------------------------------------------------
+//
+// El estudio le dice al cliente «una sola página, no una web con menú y secciones
+// sueltas» y luego las tres propuestas salían con barra de navegación. La
+// contradicción se resuelve con lo que pidió el cliente: si dice landing, una
+// sola página o equivalente, la cabecera no lleva menú.
+
+const SIN_MENU =
+  /\b(landing(?: ?page)?|una sola p[aá]gina|solo una p[aá]gina|s[oó]lo una p[aá]gina|[uú]nica p[aá]gina|p[aá]gina [uú]nica|one ?page|sin men[uú]|sin navegaci[oó]n)\b/i;
+
+export function navegacionPedida(mensajes) {
+  const textos = (Array.isArray(mensajes) ? mensajes : [])
+    .map((mensaje) => (typeof mensaje === 'string' ? mensaje : mensaje?.texto))
+    .filter((texto) => typeof texto === 'string');
+  return textos.some((texto) => SIN_MENU.test(texto)) ? 'sin_menu' : 'con_menu';
+}

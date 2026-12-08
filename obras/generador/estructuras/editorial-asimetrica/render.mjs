@@ -338,18 +338,29 @@ export function render(brief, { dimensiones, ancla }) {
     consulta ? { href: '#consulta', texto: consulta.menu || consulta.rotulo || 'Consulta' } : null,
   ].filter(Boolean);
 
+  // Una landing es una sola página: con `sin_menu` la cabecera se queda en la
+  // marca y el botón de contacto, sin lista de enlaces que invite a navegar.
+  const sinMenu = brief.navegacion === 'sin_menu';
+  const accionDeCabecera = `<a class="boton barra__accion" href="${esc(accion.destino || '#consulta')}">${esc(
+    accion.texto || 'Contacto'
+  )}</a>`;
+
   const cabecera = `<header class="cabecera">
     <a class="marca" href="#inicio">
       <span class="marca__nombre">${esc(negocio.nombre)}</span>
       <span class="marca__pie">${esc([negocio.tipo, negocio.ciudad].filter(Boolean).join(' · '))}</span>
     </a>
-    <nav class="menu" aria-label="Secciones del sitio">
+    ${
+      sinMenu
+        ? accionDeCabecera
+        : `<nav class="menu" aria-label="Secciones del sitio">
       <ul>
         ${enlacesMenu
           .map((e) => `<li><a href="${esc(e.href)}">${esc(e.texto)}</a></li>`)
           .join('\n        ')}
       </ul>
-    </nav>
+    </nav>`
+    }
   </header>`;
 
   const direccion = [contacto.direccion, contacto.ciudad].filter(Boolean).join('<br>');

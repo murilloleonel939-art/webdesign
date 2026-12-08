@@ -21,6 +21,8 @@ header.cabecera{display:flex;align-items:baseline;justify-content:space-between;
 .turno--estudio .quien{color:var(--oxblood)}
 .pregunta{margin:14px 0 0;padding:14px 16px;background:#fff;border:1px solid var(--linea);font-weight:500}
 .pregunta::before{content:"Pregunta · ";font-weight:400;color:var(--tinta-suave);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.opciones{margin:0;padding:12px 16px 14px 20px;background:#fff;border:1px solid var(--linea);border-top:0;list-style:none;font-weight:400}
+.opciones li{margin:6px 0}
 details{margin:18px 0 0;border-top:1px solid var(--linea);padding-top:10px}
 summary{cursor:pointer;font-size:13px;color:var(--tinta-suave)}
 pre{margin:12px 0 0;padding:14px;background:#fff;border:1px solid var(--linea);overflow:auto;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:460px}
@@ -58,6 +60,14 @@ const ROTULO_ESTADO = {
   error: 'Detenido',
 };
 
+// Las preguntas del estudio son de opciones cerradas: van con su lista numerada
+// debajo, para que el cliente conteste con un número o con sus palabras.
+const opcionesDe = (opciones) => {
+  const lista = (Array.isArray(opciones) ? opciones : []).filter(Boolean);
+  if (!lista.length) return '';
+  return `<ul class="opciones">${lista.map((opcion) => `<li>${esc(opcion)}</li>`).join('')}</ul>`;
+};
+
 const turno = (mensaje) => {
   const clase = mensaje.rol === 'cliente' ? 'turno--cliente' : 'turno--estudio';
   const quien = mensaje.rol === 'cliente' ? 'Cliente' : 'Estudio';
@@ -69,7 +79,7 @@ const turno = (mensaje) => {
   return `<article class="turno ${clase}">
       <p class="quien">${quien}</p>
       ${parrafos}
-      ${mensaje.pregunta ? `<p class="pregunta">${esc(mensaje.pregunta)}</p>` : ''}
+      ${mensaje.pregunta ? `<p class="pregunta">${esc(mensaje.pregunta)}</p>${opcionesDe(mensaje.opciones)}` : ''}
     </article>`;
 };
 

@@ -80,7 +80,11 @@ export const shaDeArchivo = (ruta) => {
 export function shaDePropuesta(directorio) {
   const hash = crypto.createHash('sha256');
   let algo = false;
-  for (const relativa of ['index.html', path.join('css', 'estilos.css')]) {
+  for (const relativa of [
+    'index.html',
+    path.join('css', 'estilos.css'),
+    path.join('css', 'estilo.css'),
+  ]) {
     try {
       hash.update(fs.readFileSync(path.join(directorio, relativa)));
       algo = true;
@@ -229,22 +233,43 @@ h1{font:600 30px/1.2 "Newsreader",Georgia,serif;margin:0 0 8px}
 
 const notaDe = (valor) => (typeof valor === 'number' ? valor.toFixed(1) : 'sin nota');
 
+// Lo que el cliente lee de una propuesta, sin adjetivos: de qué página real es
+// réplica, o que es plantilla y por qué. Nada de «moderna», «limpia» ni «con
+// fuerza»: eso no se puede comprobar.
+function origenDePropuesta(propuesta) {
+  if (propuesta.origen === 'replica') {
+    const dominio = propuesta.referencia_dominio || propuesta.referencia_url || 'la referencia';
+    return {
+      titulo: `Réplica de ${dominio}`,
+      pie: `réplica de ${dominio}`,
+      lineas: [`Misma composición que ${dominio}, con nuestro texto y nuestras fotos.`],
+    };
+  }
+  const nombre = propuesta.nombre_estructura || propuesta.estructura || 'plantilla';
+  const motivo = propuesta.motivo_origen ? ` porque ${propuesta.motivo_origen}` : '';
+  return {
+    titulo: `Plantilla ${nombre}`,
+    pie: `plantilla ${propuesta.estructura || nombre}`,
+    lineas: [`Plantilla nuestra${motivo}.`],
+  };
+}
+
 function tarjeta(propuesta, { elegida, nombreObra }) {
   const id = propuesta.id;
   const ruta = `${id}/`;
   const esElegida = elegida === id;
   const ejes = propuesta.ejes || {};
   const tieneEjes = Object.values(ejes).some((v) => typeof v === 'number');
+  const origen = origenDePropuesta(propuesta);
   return `<li class="opcion${esElegida ? ' opcion--elegida' : ''}">
       <div class="opcion__cabecera">
-        <p class="letra">${esc(propuesta.letra)}</p><span class="estructura">${esc(propuesta.nombre_estructura || propuesta.estructura)}</span>
+        <p class="letra">${esc(propuesta.letra)}</p><span class="estructura">${esc(origen.titulo)}</span>
       </div>
       <figure>
-        <img src="capturas/${esc(id)}.png" alt="Captura de la propuesta ${esc(propuesta.letra)}, ${esc(propuesta.nombre_estructura || propuesta.estructura)}" loading="lazy">
-        <figcaption>Propuesta ${esc(propuesta.letra)} · ${esc(propuesta.estructura)}</figcaption>
+        <img src="capturas/${esc(id)}.png" alt="Captura de la propuesta ${esc(propuesta.letra)}, ${esc(origen.pie)}" loading="lazy">
+        <figcaption>Propuesta ${esc(propuesta.letra)} · ${esc(origen.pie)}</figcaption>
       </figure>
-      <p class="opcion__texto">${esc(propuesta.frase_estructura || '')}</p>
-      <p class="opcion__texto">Paleta: ${esc(propuesta.frase_paleta || propuesta.rol || 'la del kit')}.</p>
+      ${origen.lineas.map((linea) => `<p class="opcion__texto">${esc(linea)}</p>`).join('\n      ')}
       <p class="notas">Nota comercial <strong>${notaDe(propuesta.nota_comercial)}</strong>/10 · nota técnica <strong>${notaDe(propuesta.nota_tecnica)}</strong>/10${
         tieneEjes
           ? `<br>Impacto ${notaDe(ejes.impacto)} · promesa ${notaDe(ejes.promesa)} · confianza ${notaDe(ejes.confianza)} · contacto ${notaDe(ejes.contacto)}`

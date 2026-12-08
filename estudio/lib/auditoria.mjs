@@ -45,12 +45,13 @@ const EXPERIENCIA = /\b(\d+\s*a[ñn]os de experiencia|a[ñn]os de experiencia|de
 // pasar una cifra inventada en cualquier otro negocio.
 const CIFRA_CON_UNIDAD = /\b\d+\s*(%|por ciento|a[ñn]os?|casos?|clientes?|millones?|mil)\b/i;
 
-// Un testimonio de ejemplo habla de la experiencia —cómo lo atendieron, qué le
-// dijeron, si le explicaron antes de cobrar— y nunca de resultados medibles. Lo
-// que se rechaza aquí es la métrica disfrazada de reseña: cifras, años,
-// porcentajes, precios y superlativos.
+// Un testimonio de ejemplo es prosa de un cliente, no un eslogan. Solo se marca
+// lo que de verdad es una afirmación medible: dígitos (años, porcentajes,
+// precios) y superlativos comerciales explícitos. «Aguantaban mejor esos días»,
+// «lo mejor fue» y «me trataron mejor» son habla normal y no se tocan; tratar
+// «mejor» como superlativo tumbó una landing entera en producción.
 const METRICA_EN_TESTIMONIO =
-  /\d|%|€|\$|\b(mejor(?:es)?|peor(?:es)?|garantizad[oa]s?|n[uú]mero 1|primero en|r[aá]pid[oa]s?|resultados?|premios?|clientes? fieles)\b|a[ñn]os?\b/i;
+  /\d|%|€|\$|\b(el mejor del|n[uú]mero 1|garantizad[oa]s?|resultados asegurados|premios?)\b/i;
 
 // Números que el cliente dio con sus propias palabras: la única fuente legítima
 // de una cifra en la página.
@@ -104,12 +105,12 @@ export function textosDelBrief(brief) {
   return salida;
 }
 
-// Registro de contenido. El cliente decidió que rellenar con datos inventados
-// está permitido: lo inventado no bloquea la publicación, se registra como
-// «relleno» con su ruta y su texto en el informe. Los testimonios de ejemplo
-// también se aceptan, con su marca: hablan de la experiencia y no de resultados.
-// Lo que sigue bloqueando es la promesa de resultado y el testimonio sin marca o
-// con una métrica dentro, que es una afirmación sobre terceros disfrazada.
+// Registro de contenido. Esta función ya NO decide si se publica: informa. El
+// dueño del producto lo dejó claro —la página es un modelo de cómo sería, y los
+// datos inventados se usan para que se vea atractiva—, así que todo lo que se
+// encuentra sale como aviso con su ruta y su texto, y la página se publica igual.
+// «ok» se conserva por compatibilidad con quien lea el resultado, pero ya nadie
+// lo consulta para vetar.
 export function auditarContenido(brief, { mensajesCliente = [], numerosPermitidos = [] } = {}) {
   const permitidos = new Set([...numerosDichos(mensajesCliente), ...numerosPermitidos.map(String)]);
   const motivos = [];
@@ -185,8 +186,14 @@ export function auditarContenido(brief, { mensajesCliente = [], numerosPermitido
     }
   }
 
-  // ok solo falla por testimonios y promesas, nunca por relleno numérico.
-  return { ok: motivos.length === 0, motivos, relleno, numerosPermitidos: [...permitidos] };
+  // Los avisos son la revisión entera —lo que antes vetaba y el relleno—, en una
+  // sola lista con ruta y texto, que es lo que se guarda en informe.json.
+  const avisos = [
+    ...motivos.map((m) => ({ ...m, clase: 'revision' })),
+    ...relleno.map((m) => ({ ...m, clase: 'relleno' })),
+  ];
+
+  return { ok: motivos.length === 0, motivos, relleno, avisos, numerosPermitidos: [...permitidos] };
 }
 
 const sinTildes = (valor) =>
@@ -214,4 +221,4 @@ function coincidencias(patron, texto) {
 
 const cifrasDe = (texto) => String(texto ?? '').match(/\d+/g) || [];
 
-export { CAMPOS_DE_TEXTO };
+export { CAMPOS_DE_TEXTO, METRICA_EN_TESTIMONIO };

@@ -657,3 +657,7 @@ a { color: inherit; }
   .resenas__voz + .resenas__voz { padding-left: 0; }
   .resenas__voz:last-child { border-bottom: 0; }
 }
+
+/* Sin menú, el botón de contacto se va a la derecha: la cabecera de una landing
+   se queda en la marca y la acción. */
+.barra__accion { margin-left: auto; }

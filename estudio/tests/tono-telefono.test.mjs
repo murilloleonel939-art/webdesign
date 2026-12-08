@@ -16,8 +16,9 @@ import {
   normalizarBrief,
   normalizarTono,
   planificarTurno,
+  OPCIONES_TONO,
+  PREGUNTA_NEGOCIO,
   PREGUNTA_TONO,
-  PREGUNTA_WHATSAPP,
   preguntaDelTurno,
   TONOS,
 } from '../lib/conversacion.mjs';
@@ -61,28 +62,35 @@ const conNumero = (extra = {}) => ({
 const conTono = (valor, extra = {}) => conNumero({ tono: { valor, origen: 'dicho' }, ...extra });
 
 // --- A: las dos preguntas ---------------------------------------------------
+//
+// El WhatsApp no se pregunta nunca: se rellena con un número de ejemplo, marcado
+// como tal, y el cliente lo cambia en el editor. Quedan el negocio y el tono.
 
-test('sin teléfono en el brief, el turno pregunta por el número', () => {
+test('sin teléfono en el brief, el turno no pregunta por el número', () => {
   const sesion = { mensajes: [{ rol: 'cliente', texto: NEGOCIO_DICHO }], encargo: { ...ENCARGO } };
-  assert.deepEqual(planificarTurno(sesion), { accion: 'preguntar', pregunta: PREGUNTA_WHATSAPP });
-  assert.match(PREGUNTA_WHATSAPP, /WhatsApp/);
-  // Una frase, en la voz de la casa, con la salida dicha: si no lo tiene a mano,
-  // se deja de ejemplo.
-  assert.match(PREGUNTA_WHATSAPP, /de ejemplo/);
+  const plan = planificarTurno(sesion);
+  assert.equal(plan.accion, 'preguntar');
+  const texto = [plan.pregunta, ...(plan.opciones || [])].join(' ');
+  assert.doesNotMatch(texto, /whats|wsp|celular|tel[eé]fono|n[uú]mero/i, texto);
 });
 
-test('con el número dictado, el turno no pregunta por el teléfono', () => {
+test('con el negocio dicho, el turno pregunta el tono', () => {
   const plan = planificarTurno(conNumero());
-  assert.notEqual(plan.pregunta, PREGUNTA_WHATSAPP);
-  assert.deepEqual(plan, { accion: 'preguntar', pregunta: PREGUNTA_TONO });
+  assert.equal(plan.accion, 'preguntar');
+  assert.equal(plan.pregunta, PREGUNTA_TONO);
+  assert.doesNotMatch(plan.pregunta, /whats/i);
 });
 
 test('sin tono, pregunta el tono con opciones cerradas y opuestas', () => {
   const plan = planificarTurno(conNumero());
   assert.equal(plan.pregunta, PREGUNTA_TONO);
-  // No es una pregunta abierta: ofrece dos extremos concretos.
-  assert.match(PREGUNTA_TONO, /sobria y de barrio/);
-  assert.match(PREGUNTA_TONO, /con fuerza, que grite/);
+  // No es una pregunta abierta: tres caminos numerados y una salida.
+  const opciones = plan.opciones || [];
+  assert.equal(opciones, OPCIONES_TONO);
+  assert.match(opciones[0], /^1\./);
+  assert.match(opciones[1], /^2\./);
+  assert.match(opciones[2], /^3\./);
+  assert.match(opciones[3], /decide t[uú]/i);
   assert.match(PREGUNTA_TONO, /^\¿Cómo quieres que se sienta la página/);
 });
 
@@ -97,23 +105,24 @@ test('las dos preguntas no se hacen a la vez', () => {
   const sesion = { mensajes: [{ rol: 'cliente', texto: NEGOCIO_DICHO }], encargo: { ...ENCARGO } };
   const plan = planificarTurno(sesion);
   const pendiente = preguntaDelTurno(sesion);
-  assert.equal(plan.pregunta, pendiente);
-  assert.equal(pendiente, PREGUNTA_WHATSAPP, 'la primera es una sola pregunta: el número');
-  assert.ok(!pendiente.includes(PREGUNTA_TONO));
+  assert.equal(plan.pregunta, pendiente.pregunta);
+  assert.equal(pendiente.pregunta, PREGUNTA_TONO, 'la pregunta es una sola: el tono');
+  assert.notEqual(pendiente.pregunta, PREGUNTA_NEGOCIO);
 });
 
-test('pedido el número una vez, el turno siguiente no lo vuelve a pedir', () => {
+test('pedida la pregunta una vez, el turno siguiente no la vuelve a pedir', () => {
   const sesion = {
     mensajes: [
       { rol: 'cliente', texto: NEGOCIO_DICHO },
-      { rol: 'estudio', texto: 'Entendido, un taller en Medellín.', pregunta: PREGUNTA_WHATSAPP },
-      { rol: 'cliente', texto: 'no sé, no me lo sé de memoria' },
+      { rol: 'estudio', texto: 'Entendido, un taller en Medellín.', pregunta: PREGUNTA_TONO },
+      { rol: 'cliente', texto: 'no sé, lo que sea' },
     ],
     encargo: { ...ENCARGO },
   };
+  // El tono contestado con «lo que sea» lo resuelve el servidor; aquí basta con
+  // que, con la pregunta hecha, no se repita.
   const plan = planificarTurno(sesion);
-  assert.deepEqual(plan, { accion: 'preguntar', pregunta: PREGUNTA_TONO });
-  assert.notEqual(plan.pregunta, PREGUNTA_WHATSAPP);
+  assert.equal(plan.accion, 'cerrar');
 });
 
 test('normalizarTono acepta los tres valores cerrados y descarta el texto libre', () => {
@@ -142,10 +151,15 @@ async function conversar(mensajes, modelo) {
     let turno = await avanzar({ sesion, mensaje, sistema: 'sys', llamar: modelo, forzarCierre: plan.accion === 'cerrar' });
     if (plan.accion === 'preguntar') {
       const falta = preguntaDelTurno({ ...sesion, encargo: turno.brief });
-      if (falta) turno = { ...turno, pregunta: falta, listo: false };
+      if (falta) turno = { ...turno, pregunta: falta.pregunta, opciones: falta.opciones, listo: false };
     }
     sesion.encargo = turno.brief;
-    sesion.mensajes.push({ rol: 'estudio', texto: turno.respuesta || '', pregunta: turno.pregunta });
+    sesion.mensajes.push({
+      rol: 'estudio',
+      texto: turno.respuesta || '',
+      pregunta: turno.pregunta,
+      opciones: turno.opciones,
+    });
     if (turno.pregunta) preguntas.push(turno.pregunta);
     if (turno.listo) {
       cerrado = true;
@@ -173,7 +187,8 @@ test('un «no sé» no deja el turno colgado: arranca con el dato de ejemplo', a
     modeloQueNoSabe
   );
 
-  assert.deepEqual(preguntas, [PREGUNTA_WHATSAPP, PREGUNTA_TONO], `preguntas: ${JSON.stringify(preguntas)}`);
+  // El cliente ya dijo qué vende y dónde: la única pregunta es el tono.
+  assert.deepEqual(preguntas, [PREGUNTA_TONO], `preguntas: ${JSON.stringify(preguntas)}`);
   assert.equal(cerrado, true, 'el encargo se cerró sin bucle');
   assert.ok(preguntas.length <= MAX_PREGUNTAS);
   // Lo que el cliente no dio no se guarda como si lo hubiera dicho: el brief se

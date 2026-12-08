@@ -17,7 +17,10 @@ import {
   avanzar,
   cargarSkill,
   planificarTurno,
+  datosPreguntados,
+  resolverTono,
   sistemaDe,
+  tonoDeArquetipo,
   preguntaDeRespaldo,
   preguntaDelTurno,
   ErrorDeTurno,
@@ -753,12 +756,30 @@ export function crearServidor({ cfg, deps = null, enTurno = null } = {}) {
         // "cerrar" y esto no se ejecuta.
         if (plan.accion === 'preguntar') {
           const falta = preguntaDelTurno({ ...sesion, encargo: turno.brief });
-          if (falta) turno = { ...turno, pregunta: falta, listo: false };
+          if (falta) turno = { ...turno, pregunta: falta.pregunta, opciones: falta.opciones, listo: false };
+        }
+
+        // El tono se resuelve aquí, no en el modelo: el cliente contestó con un
+        // número o con «decide tú», y el valor cerrado que lee la paleta tiene
+        // que salir de esa respuesta. Si no contestó, se aplica el del arquetipo.
+        if (turno.brief && datosPreguntados(sesion).includes('tono') && turno.brief.tono?.origen !== 'dicho') {
+          turno.brief.tono =
+            resolverTono(mensaje, turno.brief) || {
+              valor: tonoDeArquetipo(turno.brief),
+              origen: 'inferido',
+              decidido_por_el_estudio: true,
+            };
         }
 
         sesion.encargo = turno.brief;
         if (turno.respuesta) {
-          sesion.mensajes.push({ rol: 'estudio', texto: turno.respuesta, pregunta: turno.pregunta, en: marcaDeTiempo() });
+          sesion.mensajes.push({
+            rol: 'estudio',
+            texto: turno.respuesta,
+            pregunta: turno.pregunta,
+            opciones: turno.opciones || null,
+            en: marcaDeTiempo(),
+          });
         }
         sesion.error = null;
 

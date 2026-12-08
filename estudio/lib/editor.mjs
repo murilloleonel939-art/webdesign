@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { componerObra } from './obra.mjs';
+import { aplicarReplica, hayEsqueleto } from './replica.mjs';
 import { paletasDe } from './paletas.mjs';
 import { esc, leerJson, marcaDeTiempo } from './util.mjs';
 
@@ -592,16 +593,23 @@ export async function recomponerObra({ cfg, slugObra, capturar = null }) {
   const compuestas = [];
   for (const propuesta of informe.propuestas) {
     if (!propuesta || !ROLES_VALIDOS.has(propuesta.id)) continue;
-    const compuesta = await componerObra({
-      brief,
-      estructura: propuesta.estructura,
-      destino: path.join(directorio, propuesta.id),
-      cfg,
-      kit,
-      paleta: paletas[propuesta.id] || null,
-      carpetas,
-    });
-    compuestas.push({ id: propuesta.id, ...compuesta });
+    const destino = path.join(directorio, propuesta.id);
+    // Una propuesta replicada se vuelve a rellenar desde su esqueleto: misma
+    // composición, texto y fotos nuevas, sin abrir Chromium. La plantilla sigue
+    // usándose para las propuestas que se publicaron con ella.
+    const esReplica = propuesta.origen === 'replica' && hayEsqueleto(destino) && Boolean(cfg.replicador);
+    const compuesta = esReplica
+      ? await aplicarReplica({ cfg, destino, brief, carpetas })
+      : await componerObra({
+          brief,
+          estructura: propuesta.estructura,
+          destino,
+          cfg,
+          kit,
+          paleta: paletas[propuesta.id] || null,
+          carpetas,
+        });
+    compuestas.push({ id: propuesta.id, ...compuesta, origen: esReplica ? 'replica' : 'plantilla' });
   }
 
   // Las capturas de la página de opciones, si el estudio ya sabe capturarlas. Un

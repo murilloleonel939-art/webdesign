@@ -1,0 +1,89 @@
+{
+  "origen": "Unsplash (https://unsplash.com), descargadas con la API oficial el 2026-12-06",
+  "licencia": "Unsplash License: uso comercial libre, sin atribución obligatoria. Se acredita igual por trazabilidad.",
+  "nota_etiquetas": "Cada foto lleva varias etiquetas a propósito: una sola imagen sirve a más de una sección (una mesa es despacho, reunión y comercial).",
+  "fotos": [
+    {
+      "id": "LZ03UAy1SMc",
+      "archivo": "img/hero-ventana.jpg",
+      "descripcion": "Una mujer sentada en el alféizar de una ventana, de perfil, esperando.",
+      "fotógrafo": "Kelly Sikkema",
+      "url_del_fotógrafo": "https://unsplash.com/@kellysikkema",
+      "url_de_la_foto": "https://unsplash.com/photos/a-woman-sitting-on-a-window-sill-LZ03UAy1SMc",
+      "etiquetas": ["hero", "familia", "espera", "persona", "retrato", "silencio", "interior"],
+      "uso_en_la_pagina": "Hero, a la derecha, a sangre por el borde derecho y hasta el pie del viewport."
+    },
+    {
+      "id": "odIhQypCuUk",
+      "archivo": "img/manos-familia.jpg",
+      "descripcion": "Manos adultas sostienen manos de un bebé; se ve una alianza. Blanco y negro.",
+      "fotógrafo": "Liv Bruce",
+      "url_del_fotógrafo": "https://unsplash.com/@livbruce6",
+      "url_de_la_foto": "https://unsplash.com/photos/babys-hand-on-human-palm-odIhQypCuUk",
+      "etiquetas": ["familia", "hijos", "vínculo", "detalle", "matrimonio", "blanco y negro", "a sangre"],
+      "uso_en_la_pagina": "Banda a sangre entre la sección de familia y la comercial: lo que está en juego cuando hay hijos."
+    },
+    {
+      "id": "HJckKnwCXxQ",
+      "archivo": "img/contrato.jpg",
+      "descripcion": "Dos personas señalan y firman documentos sobre una mesa gris.",
+      "fotógrafo": "Gabrielle Henderson",
+      "url_del_fotógrafo": "https://unsplash.com/@gabriellefaithhenderson",
+      "url_de_la_foto": "https://unsplash.com/photos/woman-signing-on-white-printer-paper-beside-woman-about-to-touch-the-documents-HJckKnwCXxQ",
+      "etiquetas": ["comercial", "contrato", "firma", "reunión", "despacho", "personas", "documentos"],
+      "uso_en_la_pagina": "Sección comercial, en columna estrecha y recortada en vertical."
+    },
+    {
+      "id": "mxndYWsYyjU",
+      "archivo": "img/bogota.jpg",
+      "descripcion": "Vista de Bogotá con la cordillera al fondo.",
+      "fotógrafo": "Victor Rosario",
+      "url_del_fotógrafo": "https://unsplash.com/@victorrosario",
+      "url_de_la_foto": "https://unsplash.com/photos/a-view-of-a-city-with-mountains-in-the-background-mxndYWsYyjU",
+      "etiquetas": ["ciudad", "Bogotá", "Colombia", "nacional", "paisaje", "despacho", "alcance"],
+      "uso_en_la_pagina": "Sección de alcance nacional, a sangre en el tercio inferior."
+    },
+    {
+      "id": "KdeqA3aTnBY",
+      "archivo": "img/reunion.jpg",
+      "descripcion": "Personas alrededor de una mesa de madera tomando notas con bolígrafo.",
+      "fotógrafo": "Dylan Gillis",
+      "url_del_fotógrafo": "https://unsplash.com/@mainermedia",
+      "url_de_la_foto": "https://unsplash.com/photos/people-sitting-on-chair-in-front-of-table-while-holding-pens-during-daytime-KdeqA3aTnBY",
+      "etiquetas": ["reunión", "despacho", "comercial", "personas", "consulta", "cómo trabajamos"],
+      "uso_en_la_pagina": "Sección «Cómo trabajamos»: la primera reunión."
+    },
+    {
+      "archivo": "img/hero-taller.jpg",
+      "descripcion": "Mecánicos trabajando en un taller amplio, con un carro rojo en el elevador.",
+      "fotógrafo": "Mehmet Talha Onuk",
+      "url_del_fotógrafo": "https://unsplash.com/@mtonuk",
+      "licencia": "Unsplash License",
+      "origen": "Unsplash"
+    },
+    {
+      "archivo": "img/comercial-taller.jpg",
+      "descripcion": "Dos personas se dan la mano frente a un carro, entrega de llaves.",
+      "fotógrafo": "Vitaly Gariev",
+      "url_del_fotógrafo": "https://unsplash.com/@silverkblack",
+      "licencia": "Unsplash License",
+      "origen": "Unsplash"
+    },
+    {
+      "archivo": "img/proceso-taller.jpg",
+      "descripcion": "Un mecánico con una llave sobre el motor del carro.",
+      "fotógrafo": "Sasun Bughdaryan",
+      "url_del_fotógrafo": "https://unsplash.com/@sasun1990",
+      "licencia": "Unsplash License",
+      "origen": "Unsplash"
+    },
+    {
+      "archivo": "img/detalle-taller.jpg",
+      "descripcion": "Un mecánico junto a su caja de herramientas en el taller.",
+      "fotógrafo": "Remco Guijs",
+      "url_del_fotógrafo": "https://unsplash.com/@indall",
+      "licencia": "Unsplash License",
+      "origen": "Unsplash"
+    }
+  ]
+}

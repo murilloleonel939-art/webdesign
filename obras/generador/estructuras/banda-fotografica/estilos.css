@@ -717,3 +717,7 @@ a.consulta-b__numero { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 780px) {
   .resenas .banda-b__cuerpo { margin-top: 28px; padding-top: 22px; }
 }
+
+/* Sin menú, el botón de contacto se va a la derecha: la cabecera de una landing
+   se queda en la marca y la acción. */
+.barra__accion { margin-left: auto; }

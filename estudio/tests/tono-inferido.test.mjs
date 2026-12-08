@@ -1,11 +1,11 @@
 // El tono inferido no es una respuesta del cliente.
 //
 // En la corrida real `taller-el-progreso-6` el cliente escribió un mensaje sin
-// teléfono ni tono. El estudio preguntó el WhatsApp —bien— y, al recibir el
-// número, arrancó sin preguntar el tono: el modelo había deducido "con_fuerza"
-// del primer mensaje y, como el campo venía lleno, la comprobación de «si falta
-// el tono, pregunta» no saltó. Las tres propuestas salieron rojas con un tono
-// que el cliente nunca pidió.
+// tono. El modelo dedujo "con_fuerza" del primer mensaje y, como el campo venía
+// lleno, la comprobación de «si falta el tono, pregunta» no saltó: las tres
+// propuestas salieron rojas con un tono que el cliente nunca pidió. El WhatsApp
+// ya no se pregunta —se rellena de ejemplo y se cambia en el editor—, pero el
+// tono inferido sigue sin ser una respuesta del cliente.
 //
 // La regla que fijan estos tests: se pregunta el tono siempre que no conste
 // dicho por el cliente, aunque el modelo lo haya inferido. Un inferido no cuenta
@@ -17,8 +17,8 @@ import test from 'node:test';
 
 import {
   MAX_PREGUNTAS,
+  PREGUNTA_NEGOCIO,
   PREGUNTA_TONO,
-  PREGUNTA_WHATSAPP,
   planificarTurno,
   preguntaDelTurno,
 } from '../lib/conversacion.mjs';
@@ -46,14 +46,15 @@ test('un tono inferido no calla la pregunta: se pregunta igual', () => {
   const s = sesion(
     [
       { rol: 'cliente', texto: NEGOCIO_SIN_DATOS },
-      { rol: 'estudio', texto: 'Entendido, un taller en Medellín.', pregunta: PREGUNTA_WHATSAPP },
-      { rol: 'cliente', texto: 'mi celular es 300 214 5566, escríbanme por ahí' },
+      { rol: 'estudio', texto: 'Entendido, un taller en Medellín.', pregunta: PREGUNTA_NEGOCIO },
+      { rol: 'cliente', texto: 'un taller de carros y motos, en Medellín' },
     ],
     encargoConTonoInferido()
   );
 
-  assert.deepEqual(planificarTurno(s), { accion: 'preguntar', pregunta: PREGUNTA_TONO });
-  assert.equal(preguntaDelTurno(s), PREGUNTA_TONO);
+  assert.equal(planificarTurno(s).accion, 'preguntar');
+  assert.equal(planificarTurno(s).pregunta, PREGUNTA_TONO);
+  assert.equal(preguntaDelTurno(s).pregunta, PREGUNTA_TONO);
 });
 
 test('con el tono dicho por el cliente no se pregunta', () => {
@@ -67,8 +68,8 @@ test('«no sé» arranca con el tono inferido y no lo vuelve a preguntar', () =>
   const s = sesion(
     [
       { rol: 'cliente', texto: NEGOCIO_SIN_DATOS },
-      { rol: 'estudio', texto: 'Entendido, un taller en Medellín.', pregunta: PREGUNTA_WHATSAPP },
-      { rol: 'cliente', texto: 'mi celular es 300 214 5566' },
+      { rol: 'estudio', texto: 'Entendido, un taller en Medellín.', pregunta: PREGUNTA_NEGOCIO },
+      { rol: 'cliente', texto: 'un taller, en Medellín' },
       { rol: 'estudio', texto: '¿Cómo se siente la página?', pregunta: PREGUNTA_TONO },
       { rol: 'cliente', texto: 'no sé, lo que sea' },
     ],
@@ -85,8 +86,8 @@ test('el presupuesto de dos preguntas se respeta: el tono no se pregunta dos vec
   const s = sesion(
     [
       { rol: 'cliente', texto: NEGOCIO_SIN_DATOS },
-      { rol: 'estudio', texto: 'Entendido.', pregunta: PREGUNTA_WHATSAPP },
-      { rol: 'cliente', texto: 'mi celular es 300 214 5566' },
+      { rol: 'estudio', texto: 'Entendido.', pregunta: PREGUNTA_NEGOCIO },
+      { rol: 'cliente', texto: 'un taller, en Medellín' },
       { rol: 'estudio', texto: '¿Y el tono?', pregunta: PREGUNTA_TONO },
       { rol: 'cliente', texto: 'como quieras' },
     ],
@@ -99,18 +100,23 @@ test('el presupuesto de dos preguntas se respeta: el tono no se pregunta dos vec
   assert.ok(MAX_PREGUNTAS === 2, 'el presupuesto sigue siendo de dos preguntas');
 });
 
-test('el orden se mantiene: primero el WhatsApp y después el tono', () => {
-  const s = sesion([{ rol: 'cliente', texto: NEGOCIO_SIN_DATOS }], { ...ENCARGO, tono: { valor: 'con_fuerza', origen: 'inferido' }, contacto: {} });
-  assert.deepEqual(planificarTurno(s), { accion: 'preguntar', pregunta: PREGUNTA_WHATSAPP });
+test('el orden se mantiene: primero el negocio y después el tono', () => {
+  const sinNegocio = sesion([{ rol: 'cliente', texto: NEGOCIO_SIN_DATOS }], { negocio: {}, tono: { valor: 'con_fuerza', origen: 'inferido' }, contacto: {} });
+  const primero = planificarTurno(sinNegocio);
+  assert.equal(primero.accion, 'preguntar');
+  assert.match(primero.pregunta, /qu[eé] vende|ciudad/i);
 
-  // Con el número dictado y el tono todavía inferido, el siguiente es el tono.
-  const conNumero = sesion(
+  // Con el negocio dicho y el tono todavía inferido, el siguiente es el tono.
+  const conNegocio = sesion(
     [
       { rol: 'cliente', texto: NEGOCIO_SIN_DATOS },
-      { rol: 'estudio', texto: 'Entendido.', pregunta: PREGUNTA_WHATSAPP },
-      { rol: 'cliente', texto: 'mi celular es 300 214 5566' },
+      { rol: 'estudio', texto: 'Entendido.', pregunta: PREGUNTA_NEGOCIO },
+      { rol: 'cliente', texto: 'un taller, en Medellín' },
     ],
     encargoConTonoInferido()
   );
-  assert.deepEqual(planificarTurno(conNumero), { accion: 'preguntar', pregunta: PREGUNTA_TONO });
+  assert.equal(planificarTurno(conNegocio).pregunta, PREGUNTA_TONO);
+  // Y el WhatsApp no aparece en ninguna de las dos.
+  assert.doesNotMatch(String(primero.pregunta), /whats/i);
+  assert.doesNotMatch(String(planificarTurno(conNegocio).pregunta), /whats/i);
 });

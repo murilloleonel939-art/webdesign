@@ -7,8 +7,8 @@ import {
   nombreEsProvisional,
   faltanEsenciales,
   MAX_PREGUNTAS,
+  PREGUNTA_NEGOCIO,
   PREGUNTA_TONO,
-  PREGUNTA_WHATSAPP,
   datoRepetido,
   ErrorDeTurno,
   idDe,
@@ -291,14 +291,14 @@ test('faltanEsenciales dice qué falta, sin contar el nombre', () => {
   assert.deepEqual(faltanEsenciales({ ...briefCompleto, negocio: { ciudad: 'x', pais: 'y' } }), ['nombre']);
 });
 
-// Las dos preguntas se hacen una vez cada una (WhatsApp y tono). Agotadas, se
+// Las dos preguntas se hacen una vez cada una (negocio y tono). Agotadas, se
 // cierra aunque falte la ciudad: lo que falte queda en "faltantes" y se marca
-// como ejemplo.
+// como ejemplo. El WhatsApp no se pregunta nunca: se rellena de ejemplo.
 const conLasDosPreguntasHechas = (encargo) => ({
   mensajes: [
     { rol: 'cliente', texto: 'necesito una página' },
-    { rol: 'estudio', texto: '', pregunta: PREGUNTA_WHATSAPP },
-    { rol: 'cliente', texto: 'no sé' },
+    { rol: 'estudio', texto: '', pregunta: PREGUNTA_NEGOCIO },
+    { rol: 'cliente', texto: 'flores, en Bello' },
     { rol: 'estudio', texto: '', pregunta: PREGUNTA_TONO },
     { rol: 'cliente', texto: 'lo que sea' },
   ],
@@ -374,25 +374,34 @@ test('planificarTurno decide cerrar, preguntar o dejar hablar', () => {
   const sinLugar = { mensajes: [], encargo: { negocio: {}, areas: [{ titulo: 'Divorcios' }] } };
   assert.deepEqual(planificarTurno(sinLugar), { accion: 'libre' });
 
-  // Primer mensaje sin número: lo que el estudio pregunta es el WhatsApp, aunque
-  // el brief tenga ya ciudad y país.
-  const sinNumero = {
+  // Primer mensaje sin negocio cerrado: lo que el estudio pregunta es qué vende
+  // y dónde está, aunque el modelo quiera hablar de otra cosa.
+  const sinLugarDicho = {
     mensajes: [{ rol: 'cliente', texto: 'a' }],
     encargo: { negocio: { ciudad: 'Medellín', pais: 'Colombia' }, areas: [{ titulo: 'Mantenimiento' }] },
   };
-  assert.deepEqual(planificarTurno(sinNumero), { accion: 'preguntar', pregunta: PREGUNTA_WHATSAPP });
+  // Con áreas, ciudad y país ya dichos, lo que falta es el tono.
+  const planSinLugar = planificarTurno(sinLugarDicho);
+  assert.equal(planSinLugar.accion, 'preguntar');
+  assert.equal(planSinLugar.pregunta, PREGUNTA_TONO);
 
-  // Con el número dictado, la siguiente es el tono.
-  const conNumero = {
+  // Con el negocio dicho, la siguiente es el tono, con opciones cerradas.
+  const conNegocio = {
     mensajes: [
-      { rol: 'estudio', texto: '', pregunta: PREGUNTA_WHATSAPP },
-      { rol: 'cliente', texto: 'mi celular es 300 214 5566' },
+      { rol: 'estudio', texto: '', pregunta: PREGUNTA_NEGOCIO },
+      { rol: 'cliente', texto: 'un taller, en Medellín' },
     ],
-    encargo: { negocio: { ciudad: 'Medellín', pais: 'Colombia' }, areas: [{ titulo: 'Mantenimiento' }] },
+    encargo: {
+      negocio: { nombre: 'Taller', tipo: 'taller mecánico', ciudad: 'Medellín', pais: 'Colombia' },
+      areas: [{ titulo: 'Mantenimiento' }],
+    },
   };
-  assert.deepEqual(planificarTurno(conNumero), { accion: 'preguntar', pregunta: PREGUNTA_TONO });
+  const planConNegocio = planificarTurno(conNegocio);
+  assert.equal(planConNegocio.accion, 'preguntar');
+  assert.equal(planConNegocio.pregunta, PREGUNTA_TONO);
+  assert.ok(Array.isArray(planConNegocio.opciones) && planConNegocio.opciones.length >= 3);
 
-  // Con número y tono no queda nada que preguntar: el modelo sigue libre.
+  // Con negocio y tono no queda nada que preguntar: el modelo sigue libre.
   const completo = {
     mensajes: [{ rol: 'cliente', texto: 'mi celular es 300 214 5566' }],
     encargo: { ...briefCompleto, tono: { valor: 'sobrio', origen: 'dicho' } },
@@ -404,9 +413,9 @@ test('planificarTurno decide cerrar, preguntar o dejar hablar', () => {
 });
 
 // El bug real: el estudio cerraba sin preguntar nada. Ahora, un mensaje sin
-// número ni tono produce exactamente dos preguntas —el WhatsApp y el tono— y el
+// negocio ni tono produce exactamente dos preguntas —el negocio y el tono— y el
 // encargo se cierra en el tercer mensaje del cliente.
-test('un primer mensaje sin número ni tono no llega a una tercera pregunta', async () => {
+test('un primer mensaje sin negocio ni tono no llega a una tercera pregunta', async () => {
   // Modelo de prueba: siempre pregunta algo y nunca completa lo que falta.
   const llamar = async () => ({
     texto: JSON.stringify({
@@ -428,10 +437,15 @@ test('un primer mensaje sin número ni tono no llega a una tercera pregunta', as
     let turno = await avanzar({ sesion, mensaje, sistema: 'sys', llamar, forzarCierre: plan.accion === 'cerrar' });
     if (plan.accion === 'preguntar') {
       const falta = preguntaDelTurno({ ...sesion, encargo: turno.brief });
-      if (falta) turno = { ...turno, pregunta: falta, listo: false };
+      if (falta) turno = { ...turno, pregunta: falta.pregunta, opciones: falta.opciones, listo: false };
     }
     sesion.encargo = turno.brief;
-    sesion.mensajes.push({ rol: 'estudio', texto: turno.respuesta || '', pregunta: turno.pregunta });
+    sesion.mensajes.push({
+      rol: 'estudio',
+      texto: turno.respuesta || '',
+      pregunta: turno.pregunta,
+      opciones: turno.opciones,
+    });
     if (turno.pregunta) preguntas.push(turno.pregunta);
     if (turno.listo) {
       cierres.push(mensaje);
@@ -441,9 +455,14 @@ test('un primer mensaje sin número ni tono no llega a una tercera pregunta', as
 
   assert.ok(preguntas.length <= MAX_PREGUNTAS, `demasiadas preguntas: ${JSON.stringify(preguntas)}`);
   assert.equal(preguntas.length, 2, JSON.stringify(preguntas));
-  // Las dos las escribe el estudio: primero el número, después el tono.
-  assert.equal(preguntas[0], PREGUNTA_WHATSAPP);
+  // Las dos las escribe el estudio: primero el negocio, después el tono. El
+  // WhatsApp no se pregunta: se rellena de ejemplo y se cambia en el editor.
+  assert.match(preguntas[0], /qu[eé] vende|ciudad/i);
   assert.equal(preguntas[1], PREGUNTA_TONO);
+  assert.ok(
+    preguntas.every((p) => !/whats|wsp|celular|tel[eé]fono/i.test(p)),
+    `alguna pregunta habla del contacto: ${JSON.stringify(preguntas)}`
+  );
   // Y cierra en la tercera respuesta, sin volver a preguntar.
   assert.deepEqual(cierres, ['para familias']);
   assert.ok(sesion.encargo.faltantes.includes('ciudad'));

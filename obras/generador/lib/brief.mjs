@@ -297,6 +297,14 @@ export function validarBrief(datos, nombre = 'brief') {
     fallo('vende_a debe ser personas, empresas o ambas');
   }
 
+  // Si la página lleva menú de navegación o no lo lleva. Una landing es «una sola
+  // página»: con `sin_menu` la cabecera mantiene la marca y el botón de contacto
+  // y no imprime la lista de enlaces. Sin dato, se comporta como siempre.
+  const navegacion = textoOpcional(raiz.navegacion);
+  if (navegacion && !['con_menu', 'sin_menu'].includes(navegacion)) {
+    fallo('navegacion debe ser con_menu o sin_menu');
+  }
+
   const areas = listaSegura(raiz.areas).map(normalizarArea);
   const ids = new Set();
   for (const area of areas) {
@@ -584,6 +592,7 @@ export function validarBrief(datos, nombre = 'brief') {
     },
     areas,
     vende_a: vendeA,
+    navegacion: navegacion || 'con_menu',
     contacto,
     pruebas,
     testimonios,

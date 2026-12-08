@@ -356,13 +356,24 @@ export function render(brief, { dimensiones }) {
     consulta ? { href: '#consulta', texto: consulta.menu || 'Consulta' } : null,
   ].filter(Boolean);
 
+  // Una sola página no lleva menú: con `sin_menu` solo quedan la marca y el
+  // botón de contacto.
+  const sinMenu = brief.navegacion === 'sin_menu';
+  const accionDeCabecera = `<a class="boton-c barra__accion" href="${esc(accion.destino || '#consulta')}">${esc(
+    accion.texto || 'Contacto'
+  )}</a>`;
+
   const cabecera = `<header class="barra-c">
     <a class="marca-c" href="#inicio">${esc(negocio.nombre)}</a>
-    <nav class="menu-c" aria-label="Secciones del sitio">
+    ${
+      sinMenu
+        ? accionDeCabecera
+        : `<nav class="menu-c" aria-label="Secciones del sitio">
       <ul>
         ${enlaces.map((e) => `<li><a href="${esc(e.href)}">${esc(e.texto)}</a></li>`).join('\n        ')}
       </ul>
-    </nav>
+    </nav>`
+    }
   </header>`;
 
   // La atribución que exige la licencia va en un comentario: el visitante no

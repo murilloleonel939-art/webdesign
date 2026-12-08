@@ -11,6 +11,7 @@ import path from 'node:path';
 
 import { auditarContenido } from './auditoria.mjs';
 import { completarContacto, extraerTelefono } from './contacto.mjs';
+import { navegacionPedida } from './estructura.mjs';
 import { primerJson } from './util.mjs';
 
 export const ESQUEMA_CONTENIDO = `La página se construye con este JSON exacto (los campos que no apliques se omiten):
@@ -124,8 +125,13 @@ export async function validadorDe(carpetaGenerador) {
   return (await moduloGenerador(carpetaGenerador)).validarBrief;
 }
 
-// Una llamada, y un reintento con los motivos por delante. Nunca se publica algo
-// que no haya pasado el validador y la auditoría.
+// Una llamada, y un reintento solo si la respuesta no trae un JSON utilizable.
+//
+// La revisión de contenido informa, no veta: cuando el JSON llega y el validador
+// lo acepta, se publica con los avisos anotados. No se vuelve a llamar al modelo
+// para «corregir» lo que la revisión encontró —así se perdían seis minutos de
+// trabajo por dos testimonios— ni se aborta por eso. Lo único que detiene la
+// corrida es que el modelo no conteste un JSON que valide.
 export async function pedirContenido(
   { encargo, sesion, estructura, fotos, referencias, skill, cfg, llamar, maxIntentos = 2 },
   { validar = null } = {}
@@ -186,6 +192,11 @@ export async function pedirContenido(
           });
         }
       }
+      // El menú sale de lo que pidió el cliente, no de lo que decida el modelo:
+      // «landing» o «una sola página» es una página sin menú de navegación.
+      if (typeof datos === 'object' && !Array.isArray(datos)) {
+        datos.navegacion = navegacionPedida(mensajesCliente);
+      }
       let brief = null;
       let errores = [];
       try {
@@ -208,11 +219,10 @@ export async function pedirContenido(
           }
         }
         const auditoria = auditarContenido(brief, { mensajesCliente });
-        if (auditoria.ok) {
-          intentos.push({ intento, ok: true, reemplazos });
-          return { brief, intentos, auditoria: { ...auditoria, reemplazos } };
-        }
-        ultimo = { ok: false, motivos: auditoria.motivos };
+        // Se publica con lo que la revisión haya visto: los avisos viajan al
+        // informe y no bloquean nada.
+        intentos.push({ intento, ok: true, reemplazos, avisos: auditoria.avisos.length });
+        return { brief, intentos, auditoria: { ...auditoria, reemplazos } };
       } else {
         ultimo = { ok: false, motivos: errores };
       }
@@ -228,11 +238,14 @@ export async function pedirContenido(
       mensajes.push({ role: 'assistant', content: crudo });
       mensajes.push({
         role: 'user',
-        content: `Ese contenido no se puede publicar:\n${detalle}\n\nCorrige esos puntos y devuelve solo el JSON completo. Lo que no consta se elimina, no se reformula.`,
+        content: `Lo que devolviste no es un JSON que se pueda publicar:\n${detalle}\n\nDevuelve solo el objeto JSON completo, con el esquema exacto y sin texto alrededor.`,
       });
     }
   }
 
+  // Aquí no se paró una revisión: el modelo no contestó un JSON utilizable. El
+  // mensaje se queda tal cual —es el que ya conoce el cliente—, pero el motivo
+  // guardado dice la verdad: no hay JSON, no hay contenido rechazado.
   const error = new Error('El contenido propuesto no pasó la revisión del estudio.');
   error.motivos = ultimo?.motivos || [];
   error.intentos = intentos;

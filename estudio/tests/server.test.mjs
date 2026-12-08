@@ -139,10 +139,12 @@ test('POST /mensaje guarda el turno y redirige a /', async () => {
 
   const pagina = await s.pedir('/', { cookie });
   assert.match(pagina.cuerpo, /Entendido: un buffet de abogados/);
-  // El brief no trae número: la pregunta del turno la escribe el estudio, no el
-  // modelo, aunque el modelo preguntara por otra cosa.
-  assert.match(pagina.cuerpo, /¿A qué WhatsApp quieres que te escriban\?/);
+  // El brief trae el sector pero no la ciudad: la pregunta del turno la escribe
+  // el estudio, no el modelo, aunque el modelo preguntara por otra cosa. Y el
+  // WhatsApp no se pregunta nunca: se rellena de ejemplo.
+  assert.match(pagina.cuerpo, /¿En qué ciudad está el negocio\?/);
   assert.doesNotMatch(pagina.cuerpo, /¿Qué áreas atiende\?/);
+  assert.doesNotMatch(pagina.cuerpo, /WhatsApp/i);
 
   const estado = JSON.parse((await s.pedir('/estado', { cookie })).cuerpo);
   assert.equal(estado.estado, 'conversando');
@@ -150,8 +152,9 @@ test('POST /mensaje guarda el turno y redirige a /', async () => {
 });
 
 // Preguntar lo mínimo, de punta a punta: aunque el modelo insista en preguntar,
-// el cliente recibe dos preguntas —el WhatsApp y el tono—, las dos escritas por
-// el estudio, y en el turno siguiente el encargo se cierra.
+// el cliente recibe dos preguntas —el negocio y el tono—, las dos escritas por
+// el estudio, y en el turno siguiente el encargo se cierra. El WhatsApp no se
+// pregunta: se pone de ejemplo y se cambia en el editor.
 test('un cliente que no da número ni tono recibe dos preguntas y el encargo se cierra', async () => {
   const turnos = [];
   const s = await arrancar({
@@ -176,18 +179,22 @@ test('un cliente que no da número ni tono recibe dos preguntas y el encargo se 
   await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=necesito una página', cookie });
   const tras1 = await s.pedir('/', { cookie });
   assert.equal(preguntas(tras1.cuerpo), 1);
-  // Sin número en el brief, lo que se pregunta es el WhatsApp: la pregunta la
-  // escribe el estudio y sustituye a la del modelo.
-  assert.match(tras1.cuerpo, /¿A qué WhatsApp quieres que te escriban\?/);
+  // El brief trae el sector pero no la ciudad: la pregunta la escribe el estudio
+  // —qué vende y dónde— y sustituye a la del modelo.
+  assert.match(tras1.cuerpo, /¿En qué ciudad está el negocio\?/);
   assert.doesNotMatch(tras1.cuerpo, /¿A quién le vende\?/);
+  assert.doesNotMatch(tras1.cuerpo, /WhatsApp/i);
 
-  await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=atendemos ortodoncia', cookie });
+  await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=atendemos ortodoncia en Bogotá', cookie });
   const tras2 = await s.pedir('/', { cookie });
-  // El número sigue sin llegar (el cliente no lo dio), pero ya se pidió: no se
-  // repite. La pregunta del turno 2 es el tono.
+  // El negocio ya está dicho: la pregunta del turno 2 es el tono, con sus tres
+  // caminos y la salida «decide tú».
   assert.equal(preguntas(tras2.cuerpo), 2);
-  assert.equal((tras2.cuerpo.match(/¿A qué WhatsApp quieres que te escriban\?/g) || []).length, 1);
-  assert.match(tras2.cuerpo, /¿Cómo quieres que se sienta la página: sobria y de barrio, o con fuerza, que grite\?/);
+  assert.equal((tras2.cuerpo.match(/WhatsApp/gi) || []).length, 0);
+  assert.match(tras2.cuerpo, /¿Cómo quieres que se sienta la página\?/);
+  assert.match(tras2.cuerpo, /1\. Limpio y sobrio/);
+  assert.match(tras2.cuerpo, /3\. Con fuerza/);
+  assert.match(tras2.cuerpo, /Decide t[uú]/i);
 
   await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=para familias', cookie });
   const tras3 = await s.pedir('/', { cookie });
@@ -204,9 +211,10 @@ test('un cliente que no da número ni tono recibe dos preguntas y el encargo se 
 });
 
 // El fallo de la corrida real, de punta a punta: el modelo quiso cerrar sin
-// preguntar nada, y el estudio no arranca la obra hasta preguntar el WhatsApp y
-// el tono. Si el cliente no los da, se construye igual pero el informe dice que
-// son de ejemplo.
+// preguntar nada, y el estudio no arranca la obra hasta preguntar el tono. El
+// WhatsApp no se pregunta: se rellena de ejemplo, se dice en el informe y el
+// cliente lo cambia en el editor. Si contesta «lo que sea», se aplica el tono del
+// arquetipo y queda dicho.
 test('un modelo que cierra sin preguntar no arranca la obra: faltan el número y el tono', async () => {
   const deps = depsFalsas();
   deps.pedirContenido = async () => ({
@@ -256,13 +264,14 @@ test('un modelo que cierra sin preguntar no arranca la obra: faltan el número y
     cookie,
   });
   const tras1 = await s.pedir('/', { cookie });
-  assert.match(tras1.cuerpo, /¿A qué WhatsApp quieres que te escriban\?/);
-  assert.equal(JSON.parse((await s.pedir('/estado', { cookie })).cuerpo).estado, 'conversando', 'no puede empezar la obra sin preguntar');
-
-  await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=no sé, no me lo sé de memoria', cookie });
-  const tras2 = await s.pedir('/', { cookie });
-  assert.match(tras2.cuerpo, /¿Cómo quieres que se sienta la página/);
-  assert.equal(JSON.parse((await s.pedir('/estado', { cookie })).cuerpo).estado, 'conversando');
+  // El cliente ya dijo qué vende y dónde: la única pregunta es el tono.
+  assert.match(tras1.cuerpo, /¿Cómo quieres que se sienta la página\?/);
+  // La única pregunta es el tono: ni una mención al contacto. (El «WhatsApp» que
+  // aparece en la página es el mensaje del propio cliente, no una pregunta.)
+  assert.doesNotMatch(tras1.cuerpo, /class="pregunta">[^<]*(whats|wsp|celular|tel[eé]fono)/i);
+  assert.match(tras1.cuerpo, /1\. Limpio y sobrio/);
+  assert.match(tras1.cuerpo, /Decide t[uú]/i);
+  assert.equal(JSON.parse((await s.pedir('/estado', { cookie })).cuerpo).estado, 'conversando', 'no puede empezar la obra sin preguntar el tono');
 
   await s.pedir('/mensaje', { metodo: 'POST', cuerpo: 'mensaje=lo que sea', cookie });
   let estado = JSON.parse((await s.pedir('/estado', { cookie })).cuerpo);
@@ -276,8 +285,11 @@ test('un modelo que cierra sin preguntar no arranca la obra: faltan el número y
   // página publicada.
   const informe = JSON.parse((await s.pedir(`/obra/${estado.obra}/informe.json`)).cuerpo);
   assert.deepEqual(informe.datos_de_ejemplo.campos, ['teléfono', 'correo', 'dirección', 'testimonios']);
-  assert.equal(informe.tono.valor, 'neutro');
-  assert.equal(informe.tono.aplicado, false);
+  // «Lo que sea» es la salida «decide tú»: se aplica el tono del arquetipo —un
+  // taller mecánico pide fuerza— y queda dicho de dónde salió.
+  assert.equal(informe.tono.valor, 'con_fuerza');
+  assert.equal(informe.tono.aplicado, true);
+  assert.equal(informe.tono.origen, 'inferido');
 
   const opciones = await s.pedir(`/obra/${estado.obra}`);
   assert.match(opciones.cuerpo, /Datos de ejemplo/);
