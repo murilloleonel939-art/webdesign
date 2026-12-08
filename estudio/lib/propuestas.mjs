@@ -60,6 +60,44 @@ export const rutaDePropuesta = (slugObra, id) => `/obra/${encodeURIComponent(slu
 
 export const rutaDeCaptura = (slugObra, id) => `/obra/${encodeURIComponent(slugObra)}/capturas/${id}.png`;
 
+// La captura de la página real que se replicó. El calificador la deja en
+// `/data/mediciones/capturas/<slug>.png` al medir la referencia; el trabajo la
+// copia a la carpeta de la obra con este nombre para poder servirla junto a la
+// de la propuesta. El nombre anterior a la comparación no existía: hasta ahora
+// la página de opciones solo enseñaba la captura de la réplica.
+export const NOMBRE_CAPTURA_REFERENCIA = (id) => `referencia-${id}.png`;
+
+export const rutaDeCapturaDeReferencia = (id) => `capturas/${NOMBRE_CAPTURA_REFERENCIA(id)}`;
+
+// Ancho y alto de un PNG, leídos de su cabecera (firma de 8 bytes + IHDR). Son
+// 24 bytes: no hay que decodificar la imagen ni cargarla en memoria, y la
+// captura del calificador es de página completa, así que su alto ES el alto del
+// documento en píxeles. Devuelve null si el archivo no es un PNG legible.
+export function dimensionesDePng(ruta) {
+  if (!ruta) return null;
+  let fd = null;
+  try {
+    fd = fs.openSync(ruta, 'r');
+    const cabecera = Buffer.alloc(24);
+    if (fs.readSync(fd, cabecera, 0, 24, 0) < 24) return null;
+    if (cabecera.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return null;
+    if (cabecera.subarray(12, 16).toString('ascii') !== 'IHDR') return null;
+    const ancho = cabecera.readUInt32BE(16);
+    const alto = cabecera.readUInt32BE(20);
+    return ancho && alto ? { ancho, alto } : null;
+  } catch {
+    return null;
+  } finally {
+    if (fd !== null) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // Cerrado ya o sin descriptor: nada que hacer.
+      }
+    }
+  }
+}
+
 // --- Elección del cliente --------------------------------------------------
 //
 // `eleccion.json` vive en la carpeta de la obra, al lado de las propuestas. Lleva
@@ -206,19 +244,27 @@ h1{font:600 30px/1.2 "Newsreader",Georgia,serif;margin:0 0 8px}
 .entrada{color:var(--suave);margin:0 0 28px;max-width:70ch}
 .eleccion{margin:0 0 28px;padding:16px 18px;background:#fff;border:1px solid var(--linea);border-left:4px solid var(--verde);font-size:15px}
 .eleccion a{color:var(--verde);font-weight:600}
-.opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0;padding:0;list-style:none}
+.opciones{display:grid;grid-template-columns:1fr;gap:28px;margin:0;padding:0;list-style:none}
 .opcion{display:flex;flex-direction:column;background:#fff;border:1px solid var(--linea)}
 .opcion--elegida{border-color:var(--verde);border-width:2px}
-.opcion__cabecera{padding:16px 16px 0}
+.opcion__cabecera{padding:16px 16px 0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .letra{display:inline-block;margin-right:8px;padding:2px 9px;background:var(--tinta);color:var(--papel);font:600 13px/1.5 "Archivo",sans-serif;letter-spacing:.08em}
 .estructura{font:600 18px/1.3 "Newsreader",Georgia,serif}
-.opcion figure{margin:16px 0 0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);background:#efeadf}
-.opcion img{display:block;width:100%;height:auto;max-height:680px;object-fit:cover;object-position:top center}
-.opcion figcaption{padding:8px 16px;font-size:12px;color:var(--suave)}
+/* La comparación: la referencia a la izquierda, la réplica a la derecha. Las dos
+   capturas se tomaron al mismo ancho (1440), así que a la misma anchura de
+   columna van a la misma escala y su alto crece en proporción: nada de recortar
+   ni de forzar altura, que es lo que falsearía la comparación. Alineadas arriba. */
+.comparacion{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:16px 0 0;padding:16px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);background:#efeadf}
+.comparacion--sola{grid-template-columns:1fr}
+.comparacion figure{margin:0;background:#fff;border:1px solid var(--linea)}
+.comparacion img{display:block;width:100%;height:auto}
+.comparacion figcaption{padding:8px 10px;font-size:12px;color:var(--suave);border-top:1px solid var(--linea);overflow-wrap:anywhere}
+.comparacion__rotulo{display:block;color:var(--tinta);font-weight:600}
+.comparacion__hueco{display:flex;align-items:center;justify-content:center;min-height:220px;padding:16px;background:#fff;border:1px dashed var(--linea);color:var(--suave);font-size:13px;text-align:center}
+.comparacion__hueco p{margin:0}
+.comparacion__datos{margin:0;padding:10px 16px 0;font-size:12px;color:var(--suave)}
 .opcion__texto{padding:14px 16px 0;font-size:14px;margin:0}
 .opcion__texto + .opcion__texto{color:var(--suave)}
-.notas{padding:12px 16px 0;margin:0;font-size:13px;color:var(--suave)}
-.notas strong{color:var(--tinta)}
 .opcion__acciones{margin-top:auto;padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .boton{display:inline-block;padding:11px 18px;background:var(--tinta);color:var(--papel);border:0;font:600 13px/1.2 "Archivo",sans-serif;letter-spacing:.04em;text-decoration:none;cursor:pointer}
 .boton--linea{background:transparent;color:var(--tinta);border:1px solid var(--tinta)}
@@ -229,9 +275,10 @@ h1{font:600 30px/1.2 "Newsreader",Georgia,serif;margin:0 0 8px}
 .pie{margin-top:40px;border-top:1px solid var(--linea);padding-top:14px;font-size:12px;color:var(--suave)}
 .pie + .pie{margin-top:10px;border-top:0;padding-top:0}
 .pie strong{color:var(--tinta)}
-@media (max-width:820px){.opciones{grid-template-columns:1fr}}`;
+@media (max-width:820px){.comparacion{grid-template-columns:1fr}}`;
 
-const notaDe = (valor) => (typeof valor === 'number' ? valor.toFixed(1) : 'sin nota');
+// Un PNG sin cabecera legible se dice, no se inventa un número.
+const altoDe = (dimensiones) => (dimensiones ? `${dimensiones.ancho} × ${dimensiones.alto} px` : 'alto sin medir');
 
 // Lo que el cliente lee de una propuesta, sin adjetivos: de qué página real es
 // réplica, o que es plantilla y por qué. Nada de «moderna», «limpia» ni «con
@@ -254,27 +301,89 @@ function origenDePropuesta(propuesta) {
   };
 }
 
-function tarjeta(propuesta, { elegida, nombreObra }) {
+// La captura que se sirve desde la carpeta de la obra, con su alto leído del
+// archivo. Si el PNG no está, se devuelve null: la página enseña el hueco y
+// sigue entera, que es lo que no puede romperse.
+function capturaEn(directorio, relativa) {
+  // La ruta viene del informe, que es nuestro; aun así no se deja salir de la
+  // carpeta de la obra ni pintar una ruta absoluta en el `src`.
+  if (!relativa || path.isAbsolute(relativa) || relativa.split(/[\\/]/).includes('..')) return null;
+  const ruta = directorio ? path.join(directorio, relativa) : null;
+  let hay = false;
+  try {
+    hay = Boolean(ruta) && fs.statSync(ruta).size > 0;
+  } catch {
+    hay = false;
+  }
+  return hay ? { src: relativa, dimensiones: dimensionesDePng(ruta) } : null;
+}
+
+function tarjeta(propuesta, { elegida, directorio }) {
   const id = propuesta.id;
   const ruta = `${id}/`;
   const esElegida = elegida === id;
-  const ejes = propuesta.ejes || {};
-  const tieneEjes = Object.values(ejes).some((v) => typeof v === 'number');
   const origen = origenDePropuesta(propuesta);
+  const esReplica = propuesta.origen === 'replica';
+  const dominio = propuesta.referencia_dominio || propuesta.referencia_url || null;
+
+  const replica = capturaEn(directorio, propuesta.captura || `capturas/${id}.png`);
+  const referencia = esReplica
+    ? capturaEn(directorio, propuesta.captura_referencia || rutaDeCapturaDeReferencia(id))
+    : null;
+
+  const ladoReplica = replica
+    ? `<figure class="comparacion__lado">
+        <img src="${esc(replica.src)}" alt="Captura de la propuesta ${esc(propuesta.letra)}, ${esc(origen.pie)}" loading="lazy" decoding="async">
+        <figcaption><span class="comparacion__rotulo">Propuesta ${esc(propuesta.letra)}</span>${esc(
+          propuesta.nombre_estructura || propuesta.estructura || ''
+        )}</figcaption>
+      </figure>`
+    : `<div class="comparacion__hueco"><p>No hay captura de la propuesta ${esc(propuesta.letra)}.</p></div>`;
+
+  let comparacion;
+  let datos;
+  if (!esReplica) {
+    // Cayó a plantilla: no hay referencia que enseñar al lado. Se dice con esas
+    // palabras y la captura de la propuesta va sola, sin inventar una pareja.
+    comparacion = `<div class="comparacion comparacion--sola">
+      ${ladoReplica}
+    </div>`;
+    const motivo = propuesta.motivo_origen ? ` porque ${propuesta.motivo_origen}` : '';
+    datos = `<p class="comparacion__datos">Esta propuesta no salió de una referencia${esc(motivo)}.${
+      replica ? ` Alto del documento: ${esc(altoDe(replica.dimensiones))}.` : ''
+    }</p>`;
+  } else if (!referencia) {
+    // Réplica sin captura de la referencia en disco: hueco explicado, no página
+    // rota.
+    comparacion = `<div class="comparacion">
+      <div class="comparacion__hueco"><p>No hay captura de la referencia${dominio ? ` ${esc(dominio)}` : ''}.</p></div>
+      ${ladoReplica}
+    </div>`;
+    datos = `<p class="comparacion__datos">Referencia${dominio ? `: ${esc(dominio)}` : ''} sin captura.${
+      replica ? ` Alto de la propuesta ${esc(propuesta.letra)}: ${esc(altoDe(replica.dimensiones))}.` : ''
+    }</p>`;
+  } else {
+    comparacion = `<div class="comparacion">
+      <figure class="comparacion__lado">
+        <img src="${esc(referencia.src)}" alt="Captura de la página de referencia ${esc(dominio || 'replicada')}" loading="lazy" decoding="async">
+        <figcaption><span class="comparacion__rotulo">Referencia${dominio ? ` · ${esc(dominio)}` : ''}</span>La página real que se replicó</figcaption>
+      </figure>
+      ${ladoReplica}
+    </div>`;
+    datos = `<p class="comparacion__datos">Referencia: ${esc(dominio || 'sin dominio')} · alto de la referencia ${esc(
+      altoDe(referencia.dimensiones)
+    )}${
+      replica ? ` · alto de la propuesta ${esc(propuesta.letra)} ${esc(altoDe(replica.dimensiones))}` : ''
+    }.</p>`;
+  }
+
   return `<li class="opcion${esElegida ? ' opcion--elegida' : ''}">
       <div class="opcion__cabecera">
-        <p class="letra">${esc(propuesta.letra)}</p><span class="estructura">${esc(origen.titulo)}</span>
+        <span class="letra">${esc(propuesta.letra)}</span><span class="estructura">${esc(origen.titulo)}</span>
       </div>
-      <figure>
-        <img src="capturas/${esc(id)}.png" alt="Captura de la propuesta ${esc(propuesta.letra)}, ${esc(origen.pie)}" loading="lazy">
-        <figcaption>Propuesta ${esc(propuesta.letra)} · ${esc(origen.pie)}</figcaption>
-      </figure>
+      ${comparacion}
+      ${datos}
       ${origen.lineas.map((linea) => `<p class="opcion__texto">${esc(linea)}</p>`).join('\n      ')}
-      <p class="notas">Nota comercial <strong>${notaDe(propuesta.nota_comercial)}</strong>/10 · nota técnica <strong>${notaDe(propuesta.nota_tecnica)}</strong>/10${
-        tieneEjes
-          ? `<br>Impacto ${notaDe(ejes.impacto)} · promesa ${notaDe(ejes.promesa)} · confianza ${notaDe(ejes.confianza)} · contacto ${notaDe(ejes.contacto)}`
-          : ''
-      }</p>
       <div class="opcion__acciones">
         <a class="boton boton--linea" href="${esc(ruta)}">Verla entera</a>
         ${
@@ -292,7 +401,16 @@ const ETIQUETA_TONO = {
   neutro: 'neutro',
 };
 
-export function paginaOpciones({ slug, nombre, propuestas = [], eleccion = null, resumen = null, tono = null, datos = null }) {
+export function paginaOpciones({
+  slug,
+  nombre,
+  propuestas = [],
+  eleccion = null,
+  resumen = null,
+  tono = null,
+  datos = null,
+  directorio = null,
+}) {
   const elegida = eleccion?.propuesta || null;
   const aviso = elegida
     ? `<p class="eleccion">Elegiste la propuesta ${esc(elegida.toUpperCase())}${
@@ -326,10 +444,10 @@ export function paginaOpciones({ slug, nombre, propuestas = [], eleccion = null,
     <p class="marca">${esc(nombre || slug)}</p>
   </header>
   <h1>Tres propuestas para ${esc(nombre || slug)}</h1>
-  <p class="entrada">Mismo contenido, mismas fotos, mismo análisis: cambia la composición y el color. Se puede elegir una, verla entera y volver aquí las veces que haga falta; si ninguna convence, se rehace el encargo.</p>
+  <p class="entrada">Cada propuesta va al lado de la página real de la que sale, a la misma escala: a la izquierda la referencia, a la derecha la propuesta. Mismo contenido, mismas fotos, mismo análisis: cambia la composición y el color. Se puede elegir una, verla entera y volver aquí las veces que haga falta; si ninguna convence, se rehace el encargo.</p>
   ${aviso}
   <ul class="opciones">
-    ${propuestas.map((p) => tarjeta(p, { elegida, nombreObra: nombre })).join('\n    ')}
+    ${propuestas.map((p) => tarjeta(p, { elegida, directorio })).join('\n    ')}
   </ul>
   ${lineaTono}
   ${lineaDatos}
@@ -372,5 +490,9 @@ export function paginaDeOpcionesDeObra({ cfg, slugObra }) {
     resumen: informe.resumen_propuestas || null,
     tono: informe.tono?.valor || informe.tono || null,
     datos: informe.datos_de_ejemplo || null,
+    // Las capturas se leen de la carpeta de la obra al componer: así el alto de
+    // cada documento es el del PNG que se sirve, no un número guardado que puede
+    // haber quedado viejo.
+    directorio: path.join(cfg.obras, slugObra),
   });
 }

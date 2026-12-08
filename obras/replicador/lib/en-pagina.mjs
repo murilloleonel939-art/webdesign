@@ -32,6 +32,13 @@ export function transformarEnPagina(cfg) {
     imagenes: [],
     usadas: [],
     scroll: { atrapado: false, soltados: [] },
+    // Lo que se limpió porque no puede estar en la página de otro negocio:
+    // precios y compras. Va aparte del `quitado` para que el recuento no haya
+    // que sacarlo contando strings.
+    limpieza: { precios: 0, carrito: 0 },
+    // Bloques repetidos que se recortaron, y el alto del documento antes y
+    // después. Un catálogo replica 20.000 px de tarjetas iguales; no se entrega.
+    recorte: { cap: 6, tope_alto: 12000, grupos: [], quitados: 0, por_alto: 0, alto_antes: 0, alto_despues: 0 },
   };
 
   const T = (v) => (v == null ? '' : String(v).replace(/\s+/g, ' ').trim());
@@ -120,6 +127,82 @@ export function transformarEnPagina(cfg) {
     }
   }
   if (estrellas) registro.conteo.estrellas = estrellas;
+
+  // ── 1c. Precios y compra ──────────────────────────────────────────────────
+  // Un precio de la referencia en la página de nuestro cliente es inaceptable:
+  // no es suyo y no se hereda. Se va el texto con forma de precio —«$ 179.900»,
+  // «IVA incluido», «Precio:»— y se van los botones de carrito y compra. Todo
+  // queda anotado con su motivo, y los recuentos en `limpieza`.
+  //
+  // Se hace antes de sustituir porque el barrido final no toca lo que no tiene
+  // letras: un `$ 179.900` suelto no es «texto de nadie» y sobrevive tal cual.
+  //
+  // «precio» sola no basta: «Precio antes de empezar» es una promesa del negocio,
+  // no una cifra ajena, y quitarla dejaría una tarjeta sin titular. Lo que se va
+  // es la cifra, la etiqueta que solo es una etiqueta y el «IVA incluido».
+  const RX_PRECIO = /[$€]\s?\d|\d\s?[$€]|\bIVA\s+incluido\b|\bIVA\b\s*:|\bdesde\b[^.]{0,16}[$€]\s?\d/i;
+  const RX_ETIQUETA_PRECIO =
+    /^(?:precio|precios|precio unitario|precio final|precio desde|iva|iva incluido)\s*:?\s*$/i;
+  const RX_SOLO_PRECIO = /^(?:desde\s*)?[$€]\s?\d[\d.,\s]*$|^\d[\d.,\s]*\s?[$€]$|^(?:precio|iva|iva incluido)\s*:?$/i;
+  const RX_CARRITO = new RegExp(
+    [
+      'a[ñn]adir (?:al |a la )?(?:carrito|cesta|bolsa)',
+      'agregar (?:al |a la )?(?:carrito|cesta|bolsa)',
+      'comprar(?: ahora)?',
+      'finalizar (?:la )?compra',
+      'ir a pagar',
+      '\\bcarrito\\b',
+      '\\bmi cesta\\b',
+      '\\bcheckout\\b',
+    ].join('|'),
+    'i'
+  );
+
+  const esTextoDePrecio = (valor) => {
+    if (!valor) return false;
+    if (RX_ETIQUETA_PRECIO.test(valor)) return true;
+    return valor.length <= 120 && RX_PRECIO.test(valor);
+  };
+
+  // 1) El bloque que solo era un precio. Se respeta lo que tenga dentro una
+  //    foto, un titular o una sección: eso es una tarjeta, no un precio.
+  for (const el of Array.from(doc.body.querySelectorAll('*'))) {
+    if (dentroDeSvg(el)) continue;
+    if (el.querySelector('img, h1, h2, h3, section, article, form')) continue;
+    const texto = T(el.textContent);
+    if (!esTextoDePrecio(texto)) continue;
+    if (quitar(el, 'precio de la referencia', texto)) registro.limpieza.precios += 1;
+  }
+
+  // 2) El precio suelto que quedó dentro de una tarjeta (donde el paso anterior
+  //    no puede entrar sin llevarse la foto). Solo el nodo que ES un precio.
+  const caminantePrecio = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, null);
+  const nodosPrecio = [];
+  while (caminantePrecio.nextNode()) nodosPrecio.push(caminantePrecio.currentNode);
+  for (const nodo of nodosPrecio) {
+    if (!nodo.parentElement || dentroDeSvg(nodo.parentElement)) continue;
+    const valor = T(nodo.nodeValue);
+    if (!valor || !RX_SOLO_PRECIO.test(valor)) continue;
+    registro.quitado.push({ motivo: 'precio de la referencia', ejemplo: valor.slice(0, 90) });
+    nodo.remove();
+    registro.limpieza.precios += 1;
+  }
+
+  // 3) Botones y enlaces de compra. El texto nuestro no se toca nunca: si el
+  //    brief pidiera «Comprar» como llamada, es nuestra, no de la referencia.
+  const nuestro = T(cfg.accion && cfg.accion.texto);
+  for (const el of Array.from(doc.querySelectorAll('a, button, [role="button"]'))) {
+    if (dentroDeSvg(el)) continue;
+    const texto = T(el.textContent);
+    if (!texto || texto.length > 60 || texto === nuestro) continue;
+    const href = el.getAttribute('href') || '';
+    if (!RX_CARRITO.test(texto) && !/carrito|cart|checkout|comprar|cart\.php/i.test(href)) continue;
+    const padre = el.parentElement;
+    if (quitar(el, 'botón de carrito o compra', texto)) registro.limpieza.carrito += 1;
+    if (padre && padre !== doc.body && !T(padre.textContent) && !padre.querySelector('img, svg')) {
+      quitar(padre, 'envoltorio vacío de botón de compra', '');
+    }
+  }
 
   // ── 1b. Scroll atrapado ───────────────────────────────────────────────────
   // Una página que mide la ventana y esconde lo que sobra la desplaza su propio
@@ -259,7 +342,10 @@ export function transformarEnPagina(cfg) {
     let iItem = 0;
     for (const h3 of Array.from(zona.querySelectorAll('h3'))) {
       if (h3.closest('header, footer')) continue;
-      const punto = seccion.items.length ? ciclo(seccion.items, iItem) : null;
+      // Las secciones de apoyo del brief —proceso, alcance, consulta, aviso— no
+      // traen puntos: solo párrafos y etiquetas. Sin esta comprobación, una
+      // página con más secciones con h2 que áreas reventaba aquí.
+      const punto = seccion.items && seccion.items.length ? ciclo(seccion.items, iItem) : null;
       iItem += 1;
       if (!punto) continue;
       if (ponerTexto(h3, punto.titulo)) registro.conteo.items += 1;
@@ -550,6 +636,87 @@ export function transformarEnPagina(cfg) {
     }
     registro.conteo.barrido += 1;
   }
+
+  // ── 12. El catálogo interminable ──────────────────────────────────────────
+  // Una referencia de tienda repite la misma tarjeta treinta veces. Replicada
+  // sin productos, eso es una pared de bloques iguales de 20.000 px: la página
+  // del cliente no es una tienda y no puede parecerlo. Se queda con los seis
+  // primeros bloques de cada forma repetida, y si aun así el documento pasa del
+  // tope, se le quitan bloques repetidos hasta bajar. Lo que se quita se anota.
+  //
+  // «Bloque repetido de la misma forma» es medible: hermanos con la misma
+  // etiqueta, la misma clase y los mismos hijos, y cada uno con foto o titular.
+  // Un listado de chips o un menú de enlaces no entra: no tiene ni foto ni
+  // titular, y recortarlo sería perder contenido, no quitar un catálogo.
+  const CAP_REPETIDOS = registro.recorte.cap;
+  const ALTO_MAXIMO = registro.recorte.tope_alto;
+
+  const firmaDeBloque = (el) =>
+    `${etiqueta(el)}|${T(el.className)}|${Array.from(el.children).map(etiqueta).join(',')}`;
+  const esTarjeta = (el) => !!el.querySelector('img, h1, h2, h3, h4, h5, h6');
+
+  const gruposRepetidos = () => {
+    const grupos = [];
+    for (const padre of Array.from(doc.body.querySelectorAll('*'))) {
+      if (dentroDeSvg(padre)) continue;
+      const hijos = Array.from(padre.children);
+      if (hijos.length < 2) continue;
+      const porFirma = new Map();
+      for (const hijo of hijos) {
+        if (dentroDeSvg(hijo) || !esTarjeta(hijo)) continue;
+        const firma = firmaDeBloque(hijo);
+        const lista = porFirma.get(firma);
+        if (lista) lista.push(hijo);
+        else porFirma.set(firma, [hijo]);
+      }
+      for (const [firma, lista] of porFirma) if (lista.length > 1) grupos.push({ padre, firma, lista });
+    }
+    return grupos;
+  };
+
+  const recortar = (grupo, cuantos, motivo) => {
+    const sobran = grupo.lista.slice(cuantos);
+    if (!sobran.length) return 0;
+    for (const el of sobran) {
+      registro.quitado.push({ motivo, ejemplo: T(el.textContent).slice(0, 90) });
+      el.remove();
+    }
+    registro.recorte.grupos.push({
+      firma: grupo.firma,
+      tenia: grupo.lista.length,
+      quedan: cuantos,
+      quitados: sobran.length,
+      motivo,
+    });
+    registro.recorte.quitados += sobran.length;
+    return sobran.length;
+  };
+
+  registro.recorte.alto_antes = Math.round(doc.documentElement.scrollHeight);
+
+  for (const grupo of gruposRepetidos()) {
+    if (grupo.lista.length <= CAP_REPETIDOS) continue;
+    recortar(grupo, CAP_REPETIDOS, `bloques repetidos: se quedan los ${CAP_REPETIDOS} primeros`);
+  }
+
+  let alto = Math.round(doc.documentElement.scrollHeight);
+  let vueltas = 0;
+  while (alto > ALTO_MAXIMO && vueltas < 200) {
+    const grupos = gruposRepetidos()
+      .filter((grupo) => grupo.lista.length > 1)
+      .sort((a, b) => b.lista.length - a.lista.length);
+    if (!grupos.length) break;
+    const grupo = grupos[0];
+    recortar(
+      grupo,
+      grupo.lista.length - 1,
+      `bloques repetidos: el documento mide ${alto} px y el tope es ${ALTO_MAXIMO}`
+    );
+    registro.recorte.por_alto += 1;
+    vueltas += 1;
+    alto = Math.round(doc.documentElement.scrollHeight);
+  }
+  registro.recorte.alto_despues = alto;
 
   // Lo que quedó marcado como sustituido no debe volver a tocarse en otra
   // corrida dentro de la misma página.

@@ -13,16 +13,24 @@ import { buscar } from './busqueda.mjs';
 import { candidatosDe, consultasDe } from './descubrir.mjs';
 import { elegirEstructura } from './estructura.mjs';
 import { conseguirFotos } from './fotos.mjs';
+import { coincidenciaDeTono, inspeccionarUrl, veredictoDeInspeccion } from './inspeccion.mjs';
 import { medirEnSerie, medirUrl } from './medir.mjs';
 import { componerObra, slugDisponible, unirBrief } from './obra.mjs';
 import { cargarSkill, nombreEsProvisional } from './conversacion.mjs';
 import { datosDeEjemplo } from './contacto.mjs';
 import { pedirContenido } from './contenido.mjs';
+import { pedidoDe } from './pedido.mjs';
 import { FORMULA_NOTA_COMERCIAL, capturaDeReferencia, capturarObra, juzgarObra, notaComercialDe } from './juicio.mjs';
 import { llamarModelo } from './modelo.mjs';
 import { paletasDe } from './paletas.mjs';
 import { carpetasDeFotos, dominioDe, replicarPropuesta } from './replica.mjs';
-import { paginaOpciones, propuestasDe, resumenPropuestas, rutaDePropuesta } from './propuestas.mjs';
+import {
+  paginaOpciones,
+  propuestasDe,
+  resumenPropuestas,
+  rutaDeCapturaDeReferencia,
+  rutaDePropuesta,
+} from './propuestas.mjs';
 import { marcaDeTiempo, texto } from './util.mjs';
 
 export const FASES = {
@@ -140,6 +148,9 @@ export function dependencias(cfg) {
 
   return {
     buscar: (args) => buscar({ ...args, claves: cfg.busqueda }),
+    // Lectura de la candidata por HTTP, sin navegador: qué es la página (tienda
+    // o landing), si está al día y qué tono tiene. Una petición por URL.
+    inspeccionarUrl: (args) => inspeccionarUrl(args),
     medirEnSerie: (urls, opciones) => medirEnSerie(urls, { cfg, capturaCarpeta: capturasDeReferencias, ...opciones }),
     conseguirFotos: (args) => conseguirFotos({ cfg, ...args }),
     componerObra: (args) => componerObra({ cfg, ...args }),
@@ -179,15 +190,33 @@ export function dependencias(cfg) {
   };
 }
 
-// Qué referencias se replican y en qué orden. Determinista: las de mejor nota
-// técnica primero, sin repetir dominio, y a igualdad de nota, por URL. Nada de
-// modelo aquí: la nota ya la puso el calificador.
-export function referenciasParaReplicar(mediciones, cuantas = 3) {
+// Cuánto puede pesar el tono frente a la nota técnica. La nota vale de 1 a 10 y
+// la coincidencia de tono de -1 a 1: con 1.5, una página que grita cuando se
+// pidió sobriedad pierde más de lo que gana por tener medio punto más de nota.
+export const PESO_TONO = 1.5;
+
+// Qué referencias se replican y en qué orden. Determinista: la nota técnica más
+// la coincidencia con el tono pedido, sin repetir dominio, y a igualdad, por URL.
+// Nada de modelo aquí: la nota la puso el calificador y el tono lo midió la
+// inspección del HTML.
+export function referenciasParaReplicar(mediciones, cuantas = 3, { tono = null, inspecciones = null } = {}) {
   const validas = (Array.isArray(mediciones) ? mediciones : []).filter(
     (m) => m && m.ok && typeof m.nota === 'number' && dominioDe(m.url)
   );
+
+  const inspeccionDe = (url) => {
+    if (!inspecciones) return null;
+    if (typeof inspecciones.get === 'function') return inspecciones.get(url) || null;
+    return inspecciones[url] || null;
+  };
+
+  // «neutro» no ordena nada: sin tono pedido, manda la nota y solo la nota.
+  const peso = tono && tono !== 'neutro' ? PESO_TONO : 0;
+  const puntos = (medicion) =>
+    medicion.nota + peso * coincidenciaDeTono(inspeccionDe(medicion.url), tono);
+
   const ordenadas = [...validas].sort(
-    (a, b) => b.nota - a.nota || String(a.url).localeCompare(String(b.url))
+    (a, b) => puntos(b) - puntos(a) || String(a.url).localeCompare(String(b.url))
   );
 
   const salida = [];
@@ -196,11 +225,18 @@ export function referenciasParaReplicar(mediciones, cuantas = 3) {
     const host = dominioDe(medicion.url);
     if (vistos.has(host)) continue;
     vistos.add(host);
-    salida.push({ url: medicion.url, dominio: host, nota: medicion.nota });
+    salida.push({
+      url: medicion.url,
+      dominio: host,
+      nota: medicion.nota,
+      tono: redondearTono(coincidenciaDeTono(inspeccionDe(medicion.url), tono)),
+    });
     if (salida.length >= cuantas) break;
   }
   return salida;
 }
+
+const redondearTono = (valor) => (Number.isFinite(valor) ? valor : 0);
 
 // La frase que dice, con nombres, qué propuesta es réplica y cuál es plantilla.
 export function fraseDeOrigenes(propuestas) {
@@ -422,10 +458,17 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
   // Conteos de la corrida para el informe. Son cinco números distintos a
   // propósito: un candidato sin intentar no es una medición fallida.
   let conteos = { total: 0, intentados: 0, no_intentados: 0, ok: 0, fallidas: 0 };
+  // Lo que se tiró antes de medir, con motivo y número. Vive fuera del try para
+  // que el informe parcial también pueda decirlo.
+  let descartesInspeccion = [];
+  let pedido = pedidoDe(encargo, sesion?.mensajes || []);
 
   try {
     // --- a) descubrir ------------------------------------------------------
-    const consultas = consultasDe(encargo);
+    // Lo que pidió el cliente manda sobre la búsqueda: la intención se lee de
+    // sus mensajes, entra en las consultas y decide qué candidatas se tiran.
+    pedido = pedidoDe(encargo, sesion.mensajes);
+    const consultas = consultasDe(encargo, { pedido });
     avanzar(sesion, guardar, 'descubriendo', `${FASES.descubriendo} (${consultas.length} consultas)`, {
       consultas: consultas.map((c) => c.q),
     });
@@ -440,13 +483,58 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
 
     const { candidatos, descartados, total } = candidatosDe(respuestas, { tope: LIMITES.candidatos });
     const motores = [...new Set(respuestas.map((r) => r.motor).filter(Boolean))];
+
+    // --- a2) leer cada candidata y descartar la que no es lo que se pidió ----
+    //
+    // Antes se medía todo y se replicaban las de mejor nota: un catálogo de 30
+    // tarjetas con precio tiene buena nota técnica y arruina una landing. Aquí
+    // se lee el HTML de cada candidata —una petición, sin navegador— y se tira la
+    // que es una tienda cuando el encargo pedía una landing, o la que está
+    // desactualizada. El descarte va con su motivo y su número.
+    const inspecciones = new Map();
+    let candidatosVivos = candidatos;
+    descartesInspeccion = [];
+
+    if (typeof deps.inspeccionarUrl === 'function' && candidatos.length) {
+      const vivos = [];
+      for (const candidato of candidatos) {
+        let inspeccion = null;
+        try {
+          inspeccion = await deps.inspeccionarUrl({ url: candidato.url });
+        } catch (error) {
+          inspeccion = { ok: false, url: candidato.url, error: error?.message || String(error) };
+        }
+        inspecciones.set(candidato.url, inspeccion);
+
+        const veredicto = veredictoDeInspeccion(inspeccion, { pedido });
+        if (veredicto.descartar) {
+          const descarte = {
+            url: candidato.url,
+            dominio: candidato.dominio,
+            motivo: veredicto.motivo,
+            numero: veredicto.numero,
+            senal: veredicto.senal,
+          };
+          descartesInspeccion.push(descarte);
+          registro.push({ tipo: 'descarte', ...descarte });
+          continue;
+        }
+        vivos.push(candidato);
+      }
+      candidatosVivos = vivos;
+    }
+
     avanzar(sesion, guardar, 'midiendo', FASES.midiendo, {
       motores,
-      referencias: candidatos,
-      descartes: [...sesion.trabajo.descartes, ...descartados.slice(0, 20)],
+      referencias: candidatosVivos,
+      descartes: [
+        ...sesion.trabajo.descartes,
+        ...descartados.slice(0, 20),
+        ...descartesInspeccion,
+      ],
     });
 
-    if (!candidatos.length) {
+    if (!candidatosVivos.length) {
       const { frase } = estadoMedicion(0, 0, 0);
       sesion.trabajo.aviso = frase;
       registro.push({ tipo: 'sin-referencias', motores, total });
@@ -454,10 +542,10 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
 
     // --- b) medir ----------------------------------------------------------
     sesion.trabajo.mediciones = [];
-    const mediciones = await deps.medirEnSerie(candidatos.map((c) => c.url), {
+    const mediciones = await deps.medirEnSerie(candidatosVivos.map((c) => c.url), {
       limite: LIMITES.medidos,
       alMedir: (medicion, hechas) => {
-        avanzar(sesion, guardar, 'midiendo', `${FASES.midiendo}: ${hechas}/${Math.min(candidatos.length, LIMITES.medidos)}`, {
+        avanzar(sesion, guardar, 'midiendo', `${FASES.midiendo}: ${hechas}/${Math.min(candidatosVivos.length, LIMITES.medidos)}`, {
           mediciones: [...(sesion.trabajo.mediciones || []), medicion],
         });
       },
@@ -467,7 +555,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
 
     // Enriquecer cada candidato con el resultado de medición.
     // { url, ok, motivo, nota } — motivo es el error real del medidor o "sin_error".
-    const candidatosMedidos = candidatos.slice(0, LIMITES.medidos);
+    const candidatosMedidos = candidatosVivos.slice(0, LIMITES.medidos);
     medicionesParaInforme = candidatosMedidos.map((c) => {
       const m = mediciones.find((x) => x.url === c.url);
       return {
@@ -475,13 +563,15 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
         ok: m ? m.ok : false,
         motivo: m ? (m.error || 'sin_error') : 'no_medido',
         nota: m ? (m.nota ?? null) : null,
+        inspeccion: resumenInspeccion(inspecciones.get(c.url)),
       };
     });
 
     conteos = {
       total: candidatos.length,
       intentados: mediciones.length,
-      no_intentados: Math.max(0, candidatos.length - mediciones.length),
+      no_intentados: Math.max(0, candidatosVivos.length - mediciones.length),
+      descartados: descartesInspeccion.length,
       ok: mediciones.filter((m) => m.ok).length,
       fallidas: mediciones.filter((m) => !m.ok).length,
     };
@@ -491,7 +581,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     // LIMITES.medidos y el resto nunca se llegó a abrir.
     const intentados = mediciones.length;
     const { estado: estParcial, frase: fraseParcial } = estadoMedicion(
-      candidatos.length,
+      candidatosVivos.length,
       intentados,
       medidasBienParcial.length
     );
@@ -557,7 +647,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     // --- f) publicar -------------------------------------------------------
     const medidasBien = mediciones.filter((m) => m.ok);
     const { estado: estadoFinal, frase: fraseFinal } = estadoMedicion(
-      candidatos.length,
+      candidatosVivos.length,
       mediciones.length,
       medidasBien.length
     );
@@ -591,7 +681,10 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
     const tono = encargo?.tono?.valor || null;
     const listaPropuestas = propuestasDe(estructura.nombre, { tono });
     const paletas = paletasDe(kit, { tono });
-    const referenciasReplica = referenciasParaReplicar(medidasBien, listaPropuestas.length);
+    const referenciasReplica = referenciasParaReplicar(medidasBien, listaPropuestas.length, {
+      tono,
+      inspecciones,
+    });
     const carpetasFotos = carpetasDeFotos(cfg, directorioObra);
     const compuestas = [];
     for (const [indice, propuesta] of listaPropuestas.entries()) {
@@ -638,12 +731,21 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
         origen = 'plantilla';
       }
 
+      // La captura de la referencia se copia con la obra: la página de opciones
+      // la sirve desde aquí, al lado de la réplica, para que el cliente compare
+      // las dos y decida él.
+      const capturaReferencia =
+        origen === 'replica'
+          ? copiarCapturaDeReferencia({ cfg, directorioObra, propuesta: propuesta.id, url: referencia.url })
+          : null;
+
       compuestas.push({
         ...propuesta,
         obra: compuesta,
         paleta: paletas[propuesta.id],
         origen,
         referencia_url: origen === 'replica' ? referencia.url : null,
+        captura_referencia: capturaReferencia,
         motivo_origen: origen === 'replica' ? null : motivo,
         esqueleto,
       });
@@ -722,6 +824,10 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
         origen: compuesta.origen || 'plantilla',
         referencia_url: compuesta.referencia_url || null,
         referencia_dominio: dominioDe(compuesta.referencia_url),
+        // La captura de la página real, copiada a `capturas/` de la obra: la
+        // página de opciones la enseña al lado de la réplica. null cuando no hay
+        // (referencia sin captura o propuesta de plantilla).
+        captura_referencia: compuesta.captura_referencia || null,
         motivo_origen: compuesta.motivo_origen || null,
         paleta: {
           rol: compuesta.paleta?.rol || null,
@@ -752,6 +858,10 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       generado_en: marcaDeTiempo(),
       estado: estadoFinal,
       encargo,
+      // Qué entendió la búsqueda de lo que pidió el cliente, y cuántas
+      // candidatas se tiraron por no serlo. Sin esto no se puede auditar por qué
+      // se replicó una página y no otra.
+      pedido: { clase: pedido.clase, señales: pedido.señales, motivos: pedido.motivos },
       tono: {
         valor: tono || 'neutro',
         origen: encargo?.tono?.origen || null,
@@ -775,6 +885,8 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       candidatos_total: conteos.total,
       candidatos_intentados: conteos.intentados,
       candidatos_no_intentados: conteos.no_intentados,
+      // Descartadas antes de medir por no ser lo que pidió el cliente.
+      candidatos_descartados: descartesInspeccion.length,
       candidatos: medicionesParaInforme,
       mediciones_ok: medidasBien.length,
       mediciones_fallidas: conteos.fallidas,
@@ -805,7 +917,11 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
             ...kit,
           }
         : null,
-      descartes: { dominios: descartados.length, fotos: fotosDescartadas },
+      descartes: {
+        dominios: descartados.length,
+        inspeccion: descartesInspeccion,
+        fotos: fotosDescartadas,
+      },
       // Cada foto con la consulta que la ganó: el informe dice de dónde salió, no
       // solo qué archivo es.
       fotos: fotos.map((f) => ({
@@ -849,6 +965,7 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
         resumen: resumenDePropuestas,
         tono: tono || null,
         datos: ejemplo,
+        directorio: directorioObra,
       })
     );
 
@@ -910,12 +1027,14 @@ export async function ejecutarTrabajo({ sesion, almacen, cfg, deps = dependencia
       generado_en: marcaDeTiempo(),
       estado: estadoInforme,
       encargo,
+      pedido: { clase: pedido.clase, señales: pedido.señales, motivos: pedido.motivos },
       consultas_ejecutadas: sesion.trabajo?.consultas || [],
       buscadores_usados: sesion.trabajo?.motores || [],
       candidatos_total: conteos.total,
       candidatos_intentados: conteos.intentados,
       candidatos_no_intentados: conteos.no_intentados,
       candidatos: medicionesParaInforme,
+      descartes: { inspeccion: descartesInspeccion },
       mediciones_ok: medicionesParaInforme.filter((m) => m.ok).length,
       mediciones_fallidas: conteos.fallidas,
       // Sin obra no hay nota técnica ni juicio: se dice, no se deja el hueco.
@@ -971,11 +1090,48 @@ const avisosDeContenido = (auditoria) => {
   }));
 };
 
+// Lo que la inspección vio de una candidata, en corto: el informe no necesita el
+// HTML, necesita los números que justificaron medirla.
+export function resumenInspeccion(inspeccion) {
+  if (!inspeccion) return null;
+  if (inspeccion.ok === false) return { ok: false, error: inspeccion.error || null };
+  return {
+    ok: true,
+    tienda: inspeccion.tienda.esTienda,
+    textos_de_compra: inspeccion.tienda.textosDeCompra,
+    precios: inspeccion.tienda.precios,
+    enlaces_producto: inspeccion.tienda.enlacesProducto,
+    anio_copyright: inspeccion.vigencia.anioCopyright,
+    viewport: inspeccion.vigencia.viewport,
+    desactualizada: inspeccion.vigencia.desactualizada,
+    tono: inspeccion.tono.valor,
+  };
+}
+
 const promedio = (mediciones) => {
   const notas = mediciones.map((m) => m.nota).filter((n) => typeof n === 'number');
   if (!notas.length) return null;
   return Math.round((notas.reduce((a, b) => a + b, 0) / notas.length) * 10) / 10;
 };
+
+// La captura de la página real que se replicó viaja a la carpeta de la obra:
+// el calificador la deja en `/data/mediciones/capturas` y ahí no se sirve, y la
+// comparación de la página de opciones la necesita al lado de la réplica. Se
+// copia tal cual, sin recomprimir. Nunca lanza: sin captura la página enseña el
+// hueco y sigue entera.
+export function copiarCapturaDeReferencia({ cfg, directorioObra, propuesta, url }) {
+  if (!cfg || !directorioObra || !propuesta || !url) return null;
+  const origen = capturaDeReferencia(cfg, { url });
+  if (!origen) return null;
+  const relativa = rutaDeCapturaDeReferencia(propuesta);
+  try {
+    fs.mkdirSync(path.dirname(path.join(directorioObra, relativa)), { recursive: true });
+    fs.copyFileSync(origen, path.join(directorioObra, relativa));
+    return relativa;
+  } catch {
+    return null;
+  }
+}
 
 const minuscula = (frase) => {
   const limpio = String(frase || '').trim();

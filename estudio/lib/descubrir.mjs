@@ -6,6 +6,7 @@
 // arquetipos distintos y el brief solo autoriza lo que el cliente dijo.
 
 import { LIMITES } from './config.mjs';
+import { zonaDe } from './pedido.mjs';
 import { slug } from './util.mjs';
 
 // Criterio, por TIPO DE SITIO y no por sector: se excluye lo que no es la web de
@@ -212,7 +213,37 @@ export function tipoConsultable(tipo) {
   return palabras.join(' ');
 }
 
-export function consultasDe(encargo) {
+// Consultas que salen de la intención dicha: si el cliente pidió una landing, se
+// busca una landing del sector en su ciudad, no «el sector» a secas; si pidió
+// tienda, se busca tienda. La diferencia no es cosmética: el mismo sector
+// devuelve catálogos distintos según lo que se le pida al buscador.
+export function consultasDeIntencion(encargo, pedido, { tipo = '', sufijo = '' } = {}) {
+  if (!pedido || !pedido.clase || pedido.clase === 'sitio') return [];
+
+  const negocio = encargo?.negocio || {};
+  const tipoConsultado = tipo || tipoConsultable(negocio.tipo) || 'servicios profesionales';
+  const lugar = sufijo || [negocio.ciudad || negocio.pais || ''].filter(Boolean).join(' ');
+  const zona = zonaDe(encargo);
+  const con = (...piezas) => piezas.filter(Boolean).join(' ').trim();
+
+  if (pedido.clase === 'tienda') {
+    return [
+      { etiqueta: 'intencion-tienda', q: con(tipoConsultado, lugar, 'tienda online') },
+      { etiqueta: 'intencion-catalogo', q: con(tipoConsultado, lugar, 'catálogo') },
+    ];
+  }
+
+  // Landing. La primera es el negocio con su ciudad y el vocabulario de una web
+  // de presentación; la segunda mete la zona que nombró el cliente; la tercera
+  // busca quien las hace, que es donde aparecen las de una sola página.
+  return [
+    { etiqueta: 'intencion-pagina', q: con(tipoConsultado, lugar, 'página web') },
+    { etiqueta: 'intencion-landing', q: con(tipoConsultado, zona || lugar, 'landing') },
+    { etiqueta: 'intencion-diseno', q: con(tipoConsultado, 'diseño web') },
+  ];
+}
+
+export function consultasDe(encargo, { pedido = null } = {}) {
   const negocio = encargo?.negocio || {};
   const ciudad = negocio.ciudad || '';
   const pais = negocio.pais || '';
@@ -228,12 +259,16 @@ export function consultasDe(encargo) {
 
   const compuesta = (...piezas) => [piezas.filter(Boolean).join(' '), sufijo].filter(Boolean).join(' ').trim();
 
+  const tipoNegocio = tipo || 'servicios profesionales';
+
+  // 0. La intención que dijo el cliente, antes que nada: es la consulta más
+  //    afinada y el tope corta por el final.
+  consultas.push(...consultasDeIntencion(encargo, pedido, { tipo: tipoNegocio, sufijo }));
+
   // 1. Una por área.
   for (const area of areas) {
     consultas.push({ etiqueta: area, q: [area, sufijo].filter(Boolean).join(' ').trim() });
   }
-
-  const tipoNegocio = tipo || 'servicios profesionales';
 
   // 2. El negocio completo.
   consultas.push({ etiqueta: 'general', q: compuesta(tipoNegocio) });

@@ -260,6 +260,10 @@ export async function capturarEsqueleto({
     huella,
     sustituciones: registro?.conteo || {},
     quitado: registro?.quitado || [],
+    // Precios y compras que se quitaron, y bloques repetidos que se recortaron:
+    // el esqueleto dice qué se limpió, no solo qué se sustituyó.
+    limpieza: registro?.limpieza || null,
+    recorte: registro?.recorte || null,
     scroll: registro?.scroll || null,
     css: { hojas: (hojas || []).length, quitado: quitadoCss },
     marcadores: contarMarcadores(plantilla, cssMarcado),

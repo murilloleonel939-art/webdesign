@@ -256,6 +256,8 @@ export async function replicar({
       comparacion,
     },
     sustituciones: registro?.conteo || {},
+    limpieza: registro?.limpieza || null,
+    recorte: registro?.recorte || null,
     imagenes: registro?.imagenes || [],
     scroll: registro?.scroll || null,
     fotos: escrito.fotos,

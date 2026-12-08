@@ -172,9 +172,12 @@ test('la obra es la página de opciones con las tres propuestas y una captura de
   // Sin JavaScript en ninguna de las páginas nuevas.
   assert.ok(!/<script/i.test(r.cuerpo), 'la página de opciones mete script');
 
-  // El resumen del juicio también se lee ahí, con números.
+  // El resumen del juicio se lee al pie, con números; lo que ya no va en la
+  // tarjeta es la nota de cada propuesta: la comparación es para que juzgue el
+  // cliente, no para que el estudio le diga cuál aprobó.
   assert.match(r.cuerpo, /mejor nota comercial/);
-  assert.match(r.cuerpo, /8\.4/);
+  assert.match(r.cuerpo, /8,4\/10/);
+  assert.ok(!/Nota comercial/.test(r.cuerpo), 'la tarjeta vuelve a poner nota');
 });
 
 // --- C: la elección -------------------------------------------------------
