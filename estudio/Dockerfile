@@ -48,6 +48,19 @@ COPY calificador/ /app/calificador/
 COPY obras/generador/ /app/generador/
 COPY estudio/ /app/estudio/
 
+# El replicador es la fuente de las tres propuestas, y sin él la obra sale con
+# plantilla. Se copia solo el código, no `tests/` (1,1 MB de fixtures que la
+# imagen no usa).
+COPY obras/replicador/replicar.mjs obras/replicador/README.md /app/obras/replicador/
+COPY obras/replicador/lib/ /app/obras/replicador/lib/
+
+# `replicar.mjs` y `lib/esqueleto.mjs` importan `calificador/lib/cdp.mjs` por ruta
+# relativa (`../../` y `../../../`). Para que esa ruta siga siendo
+# /app/calificador, el replicador tiene que colgar dos niveles de /app. En
+# /app/replicador `config()` lo encuentra pero el import revienta, así que la
+# ruta va declarada.
+ENV REPLICADOR_DIR=/app/obras/replicador
+
 WORKDIR /app/estudio
 
 # Sin privilegios. /data es el único sitio donde se escribe: sesiones, obras y
@@ -56,7 +69,7 @@ RUN groupadd --system --gid 10001 estudio \
   && useradd --system --uid 10001 --gid estudio --home-dir /app estudio \
   && mkdir -p /data/sesiones /data/obras /data/biblioteca /data/mediciones \
   && chown -R estudio:estudio /data /app/estudio \
-  && chmod -R a-w /app/calificador /app/generador
+  && chmod -R a-w /app/calificador /app/generador /app/obras/replicador
 
 USER estudio
 
