@@ -164,6 +164,11 @@ def correo_de_sesion(sesion):
 
 
 def uso_cacheado(correo):
+    """Uso medido, cacheado 60 s. None si no se pudo medir.
+
+    Devolver None (y no 0) es a proposito: si Dropbox no responde, no sabemos
+    cuanto ocupa la carpeta y no se puede autorizar una subida a ciegas.
+    """
     ahora = time.time()
     guardado = _uso.get(correo)
     if guardado and ahora - guardado[1] < USO_TTL:
@@ -172,7 +177,7 @@ def uso_cacheado(correo):
         entradas = cliente().listar_recursivo(raiz_de(correo))
         usado = uso_de(entradas)
     except ErrorDropbox:
-        usado = 0
+        return None
     _uso[correo] = (usado, ahora)
     return usado
 
@@ -399,9 +404,20 @@ async def subir(request: Request, ruta: str = "", nombre: str = "",
         raise HTTPException(400, str(exc))
     datos = await request.body()
     usado = uso_cacheado(correo)
+    # Si el dato viene de cache y va holgado, sirve; si esta cerca del limite o
+    # no se pudo medir, se mide otra vez antes de aceptar nada.
+    if usado is None or usado + len(datos) > QUOTA * 0.9:
+        try:
+            usado = uso_de(cliente().listar_recursivo(raiz_de(correo)))
+            _uso[correo] = (usado, time.time())
+        except ErrorDropbox:
+            raise HTTPException(503, "no se pudo verificar la cuota; "
+                                     "la subida se rechaza por seguridad")
     if not cabe(usado, len(datos), QUOTA):
-        raise HTTPException(413, "no cabe en la cuota: %s de %s usados"
-                            % (formato_bytes(usado), formato_bytes(QUOTA)))
+        raise HTTPException(413, "cuota completa: %s de %s usados, el archivo "
+                                 "ocupa %s"
+                            % (formato_bytes(usado), formato_bytes(QUOTA),
+                               formato_bytes(len(datos))))
     try:
         cliente().asegurar_carpeta(carpeta)
         cliente().subir(carpeta + "/" + nombre, datos)
@@ -461,6 +477,8 @@ def carpeta(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOK
 def uso(sesion: str | None = Cookie(default=None, alias=COOKIE)):
     correo = correo_de_sesion(sesion)
     usado = uso_cacheado(correo)
+    if usado is None:
+        raise HTTPException(503, "no se pudo medir el uso en Dropbox")
     return {"correo": correo, "usado": usado, "cuota": QUOTA,
             "usado_texto": formato_bytes(usado),
             "cuota_texto": formato_bytes(QUOTA),
@@ -610,7 +628,9 @@ async function pintar(){
   // un segundo clic y el archivo se abre en pestana nueva.
   tb.querySelectorAll("[data-bajar]").forEach(a=>a.onclick=ev=>{
     ev.preventDefault();
-    window.open("/descargar?ruta="+encodeURIComponent(a.dataset.bajar),"_blank");
+    // Se baja con fetch y un blob: asi no hay que abrir ninguna ventana ni
+    // navegar el iframe, que es lo que el navegador bloquea.
+    bajar(a.dataset.bajar);
   });
   tb.querySelectorAll("[data-borrar]").forEach(b=>{
     b.dataset.confirmando="";
@@ -631,13 +651,21 @@ async function pintar(){
 }
 document.getElementById("fichero").onchange=async ev=>{
   for(const f of ev.target.files){
-    document.getElementById("estado").textContent="Subiendo "+f.name+"…";
-    const r=await api("/subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
+    await api("/subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
       {method:"POST",body:f});
-    document.getElementById("estado").textContent=r?("Subido "+f.name):"";
   }
   ev.target.value="";pintar();
 };
+async function bajar(ruta){
+  const r=await fetch("/descargar?ruta="+encodeURIComponent(ruta));
+  if(!r.ok){document.getElementById("estado").textContent="No se pudo descargar";return;}
+  const datos=await r.blob();
+  const url=URL.createObjectURL(datos);
+  const enlace=document.createElement("a");
+  enlace.href=url; enlace.download=ruta.split("/").pop();
+  document.body.appendChild(enlace); enlace.click(); enlace.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
 document.getElementById("nueva").onclick=async()=>{
   const n=prompt("Nombre de la carpeta"); if(!n)return;
   await api("/carpeta?ruta="+encodeURIComponent(ruta?ruta+"/"+n:n),{method:"POST"});pintar();

@@ -92,6 +92,14 @@ class CuotaTest(unittest.TestCase):
         self.assertTrue(cabe(0, 100, 100))
         self.assertFalse(cabe(1, 100, 100))
 
+    def test_cuota_de_5_gb(self):
+        cuota = 5 * 1024 ** 3
+        # Justo en el limite entra; un byte mas, no.
+        self.assertTrue(cabe(cuota - 10, 10, cuota))
+        self.assertFalse(cabe(cuota - 10, 11, cuota))
+        # Un archivo mas grande que la cuota entera, tampoco.
+        self.assertFalse(cabe(0, cuota + 1, cuota))
+
     def test_formato(self):
         self.assertEqual(formato_bytes(0), "0 B")
         self.assertEqual(formato_bytes(512), "512 B")
