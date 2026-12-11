@@ -494,6 +494,7 @@ def indice():
 PAGINA = """<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Archivos</title>
+<base href="./">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
  /* Tokens shadcn (los que usa 21st y los que usa el propio webmail):
@@ -658,21 +659,21 @@ function mostrarLogin(){
 }
 function ocultarLogin(){$("login").classList.add("oculto");$("app").classList.remove("oculto");
   $("bloque-cuota").hidden=false;}
-$("sso").onclick=()=>{location.href="/entrar";};
+$("sso").onclick=()=>{location.href="entrar";};
 $("form").onsubmit=async ev=>{
   ev.preventDefault();
   const d=new FormData(ev.target);
-  const r=await fetch("/login",{method:"POST",headers:{"Content-Type":"application/json"},
+  const r=await fetch("login",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({correo:d.get("correo"),password:d.get("password")})});
   if(!r.ok){$("error").hidden=false;
     $("error").textContent=r.status===401?"Correo o contraseña incorrectos":"No se pudo entrar";return;}
-  const prueba=await fetch("/uso");
+  const prueba=await fetch("uso");
   if(prueba.status===401){$("error").hidden=false;
     $("error").textContent="El navegador no guardó la sesión.";return;}
   ocultarLogin();pintar();
 };
 async function pintar(){
-  const r=await api("/archivos?ruta="+encodeURIComponent(ruta));
+  const r=await api("archivos?ruta="+encodeURIComponent(ruta));
   if(!r)return;
   const d=await r.json();
   const tb=$("lista");tb.innerHTML="";
@@ -706,10 +707,10 @@ async function pintar(){
         b.classList.add("peligro");
         setTimeout(()=>{b.dataset.confirmando="";b.textContent="borrar";b.classList.remove("peligro");},4000);
         return;}
-      b.disabled=true;await api("/borrar?ruta="+encodeURIComponent(b.dataset.borrar),{method:"DELETE"});pintar();
+      b.disabled=true;await api("borrar?ruta="+encodeURIComponent(b.dataset.borrar),{method:"DELETE"});pintar();
     };
   });
-  const u=await api("/uso");
+  const u=await api("uso");
   if(u){const j=await u.json();
     $("cuenta").textContent=j.correo;
     $("usado").textContent=kb(j.usado);
@@ -718,7 +719,7 @@ async function pintar(){
   }
 }
 async function bajar(rutaArchivo){
-  const r=await fetch("/descargar?ruta="+encodeURIComponent(rutaArchivo));
+  const r=await fetch("descargar?ruta="+encodeURIComponent(rutaArchivo));
   if(!r.ok){error("No se pudo descargar");return;}
   const blob=await r.blob();const url=URL.createObjectURL(blob);
   const a=document.createElement("a");a.href=url;a.download=rutaArchivo.split("/").pop();
@@ -727,27 +728,27 @@ async function bajar(rutaArchivo){
 }
 $("fichero").onchange=async ev=>{
   for(const f of ev.target.files)
-    await api("/subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
+    await api("subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
       {method:"POST",body:f});
   ev.target.value="";pintar();
 };
 $("nueva").onclick=async()=>{
   const n=prompt("Nombre de la carpeta");if(!n)return;
-  await api("/carpeta?ruta="+encodeURIComponent(ruta?ruta+"/"+n:n),{method:"POST"});pintar();
+  await api("carpeta?ruta="+encodeURIComponent(ruta?ruta+"/"+n:n),{method:"POST"});pintar();
 };
-$("salir").onclick=async()=>{await fetch("/logout",{method:"POST"});mostrarLogin();};
+$("salir").onclick=async()=>{await fetch("logout",{method:"POST"});mostrarLogin();};
 document.addEventListener("dragover",e=>{e.preventDefault();$("zona").classList.add("activa");});
 document.addEventListener("dragleave",()=>$("zona").classList.remove("activa"));
 document.addEventListener("drop",async e=>{
   e.preventDefault();$("zona").classList.remove("activa");
   for(const f of e.dataTransfer.files)
-    await api("/subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
+    await api("subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
       {method:"POST",body:f});
   pintar();
 });
 async function arrancar(){
   try{
-    const r=await fetch("/archivos?ruta=");
+    const r=await fetch("archivos?ruta=");
     if(r.status===401){mostrarLogin();return;}
     ocultarLogin();pintar();
   }catch(e){mostrarLogin();}
