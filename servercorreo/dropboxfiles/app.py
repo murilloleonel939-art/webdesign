@@ -611,12 +611,14 @@ PAGINA = """<!doctype html>
  .nombre{color:var(--foreground);text-decoration:none;font-size:13.5px;
    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .nombre:hover{text-decoration:underline;text-underline-offset:2px}
- th.acciones,td.acciones{width:170px;white-space:nowrap;text-align:right}
- td.acciones button{font:inherit;font-size:12.5px;color:var(--muted);background:none;border:0;
-   padding:4px 6px;border-radius:6px;cursor:pointer;opacity:.75;transition:opacity .12s,color .12s}
- tr:hover td.acciones button{opacity:1}
- td.acciones button:hover{background:var(--muted-bg);color:var(--foreground)}
- td.acciones button.peligro{color:var(--danger)}
+ th.acciones,td.acciones{width:96px;white-space:nowrap;text-align:right}
+ button.ico{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+   border:0;background:none;border-radius:7px;color:var(--muted);cursor:pointer;opacity:.7;
+   transition:opacity .12s,color .12s,background .12s;vertical-align:middle}
+ button.ico svg{width:16px;height:16px}
+ tr:hover button.ico{opacity:1}
+ button.ico:hover{background:var(--muted-bg);color:var(--foreground)}
+ button.ico.peligro{color:var(--danger);background:#fef2f2;opacity:1}
  .zona{margin:16px 20px 20px;border:1.5px dashed var(--border);border-radius:var(--radius);
    padding:38px 20px;text-align:center;color:var(--muted);background:#fcfcfd}
  .zona.activa{border-color:var(--primary);background:#f5f8ff}
@@ -696,6 +698,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const kb=n=>{if(n<1024)return n+" B";const u=["KB","MB","GB","TB"];let v=n/1024,i=0;
   while(v>=1024&&i<u.length-1){v/=1024;i++;}return v.toFixed(v<10?1:0)+" "+u[i];};
 const ICONO_CARPETA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>';
+const ICONO_BAJAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>';
+const ICONO_BORRAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
 const ICONO_ARCHIVO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/></svg>';
 
 function error(t){const e=$("estado");e.textContent=t;e.hidden=!t;}
@@ -753,9 +757,9 @@ async function pintar(){
                    :`<span class="nombre">${esc(e.nombre)}</span>`}</div></td>
       <td class="num cifras">${e.carpeta?"—":kb(e.tamano)}</td>
       <td class="num cifras">${esc((e.modificado||"").slice(0,10))}</td>
-      <td class="acciones">${e.carpeta?`<a href="#" data-abrir="${esc(e.ruta)}"></a>`:""}
-        ${e.carpeta?"":`<button data-bajar="${esc(e.ruta)}">descargar</button>`}
-        <button data-borrar="${esc(e.ruta)}">borrar</button></td>`;
+      <td class="acciones">${e.carpeta?"":
+        `<button class="ico" data-bajar="${esc(e.ruta)}" title="Descargar" aria-label="Descargar">${ICONO_BAJAR}</button>`}
+        <button class="ico" data-borrar="${esc(e.ruta)}" title="Borrar" aria-label="Borrar">${ICONO_BORRAR}</button></td>`;
     tb.appendChild(tr);
   }
   tb.querySelectorAll("[data-abrir]").forEach(a=>a.onclick=e=>{e.preventDefault();ruta=a.dataset.abrir;pintar();});
@@ -763,9 +767,10 @@ async function pintar(){
   tb.querySelectorAll("[data-borrar]").forEach(b=>{
     b.dataset.confirmando="";
     b.onclick=async()=>{
-      if(!b.dataset.confirmando){b.dataset.confirmando="1";b.textContent="¿borrar?";
-        b.classList.add("peligro");
-        setTimeout(()=>{b.dataset.confirmando="";b.textContent="borrar";b.classList.remove("peligro");},4000);
+      if(!b.dataset.confirmando){b.dataset.confirmando="1";
+        b.classList.add("peligro");b.title="Confirmar borrado";b.setAttribute("aria-label","Confirmar borrado");
+        setTimeout(()=>{b.dataset.confirmando="";b.title="Borrar";b.setAttribute("aria-label","Borrar");
+          b.classList.remove("peligro");},4000);
         return;}
       b.disabled=true;await api("borrar?ruta="+encodeURIComponent(b.dataset.borrar),{method:"DELETE"});pintar();
     };
