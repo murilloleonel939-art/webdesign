@@ -599,15 +599,32 @@ async function pintar(){
     tr.innerHTML=`<td>${e.carpeta?`<a href="#" data-abrir="${esc(e.ruta)}">${esc(nombre)}</a>`:esc(nombre)}</td>
       <td>${e.carpeta?"":(e.tamano/1024).toFixed(1)+" KB"}</td>
       <td>${esc((e.modificado||"").slice(0,16).replace("T"," "))}</td>
-      <td>${e.carpeta?"":`<a href="/descargar?ruta=${encodeURIComponent(e.ruta)}">descargar</a>`}
+      <td>${e.carpeta?"":`<a href="#" data-bajar="${esc(e.ruta)}">descargar</a>`}
           <button class="sec" data-borrar="${esc(e.ruta)}">borrar</button></td>`;
     tb.appendChild(tr);
   }
   tb.querySelectorAll("[data-abrir]").forEach(a=>a.onclick=e=>{e.preventDefault();
     ruta=a.dataset.abrir;pintar();});
-  tb.querySelectorAll("[data-borrar]").forEach(b=>b.onclick=async()=>{
-    if(!confirm("¿Borrar "+b.dataset.borrar+"?"))return;
-    await api("/borrar?ruta="+encodeURIComponent(b.dataset.borrar),{method:"DELETE"});pintar();});
+  // Sin confirm() ni descargas directas: dentro del iframe del webmail el
+  // navegador bloquea los dialogos y las descargas, asi que se confirma con
+  // un segundo clic y el archivo se abre en pestana nueva.
+  tb.querySelectorAll("[data-bajar]").forEach(a=>a.onclick=ev=>{
+    ev.preventDefault();
+    window.open("/descargar?ruta="+encodeURIComponent(a.dataset.bajar),"_blank");
+  });
+  tb.querySelectorAll("[data-borrar]").forEach(b=>{
+    b.dataset.confirmando="";
+    b.onclick=async()=>{
+      if(!b.dataset.confirmando){
+        b.dataset.confirmando="1"; b.textContent="¿seguro?";
+        setTimeout(()=>{b.dataset.confirmando="";b.textContent="borrar";},4000);
+        return;
+      }
+      b.disabled=true;
+      await api("/borrar?ruta="+encodeURIComponent(b.dataset.borrar),{method:"DELETE"});
+      pintar();
+    };
+  });
   const u=await api("/uso"); if(u){const j=await u.json();
     document.getElementById("quien").textContent=
       j.correo+" · "+j.usado_texto+" de "+j.cuota_texto+" ("+j.porcentaje+"%)";}
