@@ -50,6 +50,19 @@ COOKIE = "dropboxfiles"
 
 app = FastAPI(title="Archivos del buzon", version="1.0")
 
+# La app se abre dentro del webmail (iframe), asi que solo ese origen puede
+# incrustarla. Sin esta cabecera, cualquiera podria meterla en su pagina.
+ORIGEN_WEBMAIL = os.environ.get("ORIGEN_WEBMAIL",
+                                "https://webmail.zottaweb.site")
+
+
+@app.middleware("http")
+async def cabeceras_de_incrustacion(peticion, siguiente):
+    respuesta = await siguiente(peticion)
+    respuesta.headers["Content-Security-Policy"] = (
+        "frame-ancestors %s" % ORIGEN_WEBMAIL)
+    return respuesta
+
 
 def ruta_estado():
     return os.path.join(ESTADO, "dropbox.json")
@@ -218,7 +231,9 @@ def login(datos: Alta, respuesta: Response):
     expira = time.time() + SESION_HORAS * 3600
     respuesta.set_cookie(COOKIE, firmar_sesion(SECRETO, correo, expira),
                          max_age=SESION_HORAS * 3600, httponly=True,
-                         samesite="lax", secure=True, path="/")
+                         # none + secure: obligatorio para que la cookie viaje
+                         # dentro del iframe del webmail.
+                         samesite="none", secure=True, path="/")
     return {"correo": correo, "expira": int(expira)}
 
 

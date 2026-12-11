@@ -139,13 +139,6 @@ services:
     restart: unless-stopped
     labels:
       traefik.docker.network: coolify
-      # Router explicito: Coolify no genero las etiquetas del SERVICE_FQDN para
-      # este servicio, y sin ellas Traefik responde 404 al dominio.
-      traefik.http.routers.dropboxfiles.rule: Host(`files.zottaweb.site`)
-      traefik.http.routers.dropboxfiles.tls: "true"
-      traefik.http.routers.dropboxfiles.tls.certresolver: letsencrypt
-      traefik.http.routers.dropboxfiles.service: dropboxfiles
-      traefik.http.services.dropboxfiles.loadbalancer.server.port: "8000"
       # Mismo origen para el webmail: el navegador llama a SU dominio y Traefik
       # reenvia /jmap y /.well-known/jmap al contenedor de Stalwart. Asi no hay
       # peticion cruzada y no depende de que Stalwart emita CORS.
@@ -296,8 +289,14 @@ services:
     restart: unless-stopped
     labels:
       traefik.docker.network: coolify
+      # Router explicito para la app de archivos. Sin SERVICE_FQDN a proposito:
+      # ese atajo hace que Coolify genere su propio router y se coma este.
+      traefik.http.routers.dropboxfiles.rule: Host(`files.zottaweb.site`)
+      traefik.http.routers.dropboxfiles.tls: "true"
+      traefik.http.routers.dropboxfiles.tls.certresolver: letsencrypt
+      traefik.http.routers.dropboxfiles.service: dropboxfiles
+      traefik.http.services.dropboxfiles.loadbalancer.server.port: "80"
     environment:
-      SERVICE_FQDN_DROPBOXFILES_8000: ${DROPBOXFILES_PUBLIC_URL:-https://files.zottaweb.site}
       # Credencial de la app de Dropbox dedicada a archivos (no la de backups).
       DROPBOX_APP_KEY: ${DROPBOX_FILES_APP_KEY}
       DROPBOX_APP_SECRET: ${DROPBOX_FILES_APP_SECRET}
