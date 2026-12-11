@@ -21,9 +21,11 @@ Variables:
 import imaplib
 import json
 import os
+import secrets
 import ssl
 import time
 import urllib.parse
+import hashlib
 
 from fastapi import Cookie, FastAPI, HTTPException, Request, Response
 from fastapi.responses import (HTMLResponse, RedirectResponse,
@@ -31,9 +33,10 @@ from fastapi.responses import (HTMLResponse, RedirectResponse,
 from pydantic import BaseModel
 
 from dropbox_cliente import Dropbox, ErrorDropbox, canjear_codigo
-from logica import (RutaInvalida, cabe, firmar_sesion, formato_bytes,
-                    nombre_archivo_valido, normalizar_correo, raiz_de,
-                    resolver_ruta, uso_de, verificar_sesion)
+from logica import (RutaInvalida, cabe, firmar_dato, firmar_sesion,
+                    formato_bytes, nombre_archivo_valido, normalizar_correo,
+                    raiz_de, resolver_ruta, uso_de, verificar_dato,
+                    verificar_sesion)
 
 APP_KEY = os.environ.get("DROPBOX_APP_KEY", "")
 APP_SECRET = os.environ.get("DROPBOX_APP_SECRET", "")
@@ -42,6 +45,13 @@ SECRETO = os.environ.get("SESSION_SECRET", "")
 CLAVE_OAUTH = os.environ.get("OAUTH_CLAVE", "")
 PUBLICO = (os.environ.get("PUBLIC_URL", "") or "").rstrip("/")
 ESTADO = os.environ.get("ESTADO_DIR", "/state")
+# Proveedor OIDC (Stalwart). Con esto configurado no se pide contrasena: el
+# buzon se identifica con el mismo inicio de sesion del servidor de correo.
+OIDC_ISSUER = (os.environ.get("OIDC_ISSUER", "") or "").rstrip("/")
+OIDC_CLIENT_ID = os.environ.get("OIDC_CLIENT_ID", "")
+OIDC_CLIENT_SECRET = os.environ.get("OIDC_CLIENT_SECRET", "")
+OIDC_LISTO = bool(OIDC_ISSUER and OIDC_CLIENT_ID and OIDC_CLIENT_SECRET
+                  and PUBLICO)
 IMAP_HOST = os.environ.get("STALWART_IMAP_HOST", "stalwart")
 IMAP_PUERTO = int(os.environ.get("STALWART_IMAP_PORT", "993"))
 QUOTA = int(os.environ.get("QUOTA_BYTES", str(5 * 1024 ** 3)))
@@ -175,6 +185,106 @@ class Alta(BaseModel):
 @app.get("/salud")
 def salud():
     return {"ok": True}
+
+
+def _b64(datos):
+    import base64
+    return base64.urlsafe_b64encode(datos).decode().rstrip("=")
+
+
+@app.get("/entrar")
+def entrar():
+    """Manda al proveedor OIDC sin pedir contrasena a la app."""
+    if not OIDC_LISTO:
+        return RedirectResponse("/", status_code=302)
+    estado = _b64(secrets.token_bytes(16))
+    verificador = _b64(secrets.token_bytes(32))
+    reto = _b64(hashlib.sha256(verificador.encode()).digest())
+    # El verificador viaja en una cookie firmada: es lo que cierra el PKCE.
+    valor = firmar_dato(SECRETO, estado + "|" + verificador, time.time() + 600)
+    url = OIDC_ISSUER + "/login?" + urllib.parse.urlencode({
+        "client_id": OIDC_CLIENT_ID,
+        "redirect_uri": PUBLICO + "/sso/callback",
+        "response_type": "code",
+        "scope": "openid",
+        "state": estado,
+        "code_challenge": reto,
+        "code_challenge_method": "S256",
+    })
+    respuesta = RedirectResponse(url, status_code=302)
+    respuesta.set_cookie("sso", valor, max_age=600, httponly=True,
+                         samesite="lax", secure=True, path="/")
+    return respuesta
+
+
+def _identidad(access_token):
+    """Correo del buzon a partir del token, o None.
+
+    Se prueban las dos fuentes del proveedor: userinfo (si expone el correo) y
+    la sesion JMAP, que siempre trae `username`.
+    """
+    for url, campo in ((OIDC_ISSUER + "/auth/userinfo", "userinfo"),
+                       (OIDC_ISSUER + "/jmap/session", "sesion")):
+        peticion = urllib.request.Request(
+            url, headers={"Authorization": "Bearer " + access_token,
+                          "Accept": "application/json"})
+        try:
+            with urllib.request.urlopen(peticion, timeout=20) as r:
+                datos = json.loads(r.read().decode() or "{}")
+        except Exception:
+            continue
+        for clave in ("email", "preferred_username", "username", "sub"):
+            valor = datos.get(clave)
+            if isinstance(valor, str) and normalizar_correo(valor):
+                return normalizar_correo(valor)
+        if campo == "sesion":
+            for cuenta in datos.get("accounts") or {}:
+                if normalizar_correo(cuenta):
+                    return normalizar_correo(cuenta)
+    return None
+
+
+@app.get("/sso/callback")
+def sso_callback(code: str = "", state: str = "", error: str = "",
+                 sesion: str | None = Cookie(default=None, alias="sso")):
+    """Vuelve del proveedor, canjea el codigo y abre sesion."""
+    if error or not code:
+        return HTMLResponse("<p>El proveedor devolvio: %s</p>" % (error or "sin codigo"),
+                            status_code=400)
+    datos = verificar_dato(SECRETO, sesion, time.time()) if sesion else None
+    if not datos or "|" not in datos:
+        return HTMLResponse("<p>La sesion de acceso caduco. Vuelve a entrar.</p>",
+                            status_code=400)
+    guardado, _, verificador = datos.partition("|")
+    if guardado != state:
+        return HTMLResponse("<p>Estado de seguridad invalido.</p>", status_code=400)
+    cuerpo = urllib.parse.urlencode({
+        "grant_type": "authorization_code", "code": code,
+        "redirect_uri": PUBLICO + "/sso/callback",
+        "client_id": OIDC_CLIENT_ID, "client_secret": OIDC_CLIENT_SECRET,
+        "code_verifier": verificador,
+    }).encode()
+    peticion = urllib.request.Request(
+        OIDC_ISSUER + "/auth/token", data=cuerpo,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST")
+    try:
+        with urllib.request.urlopen(peticion, timeout=30) as r:
+            tokens = json.loads(r.read().decode() or "{}")
+    except Exception as exc:
+        return HTMLResponse("<p>No se pudo canjear el codigo: %s</p>" % exc,
+                            status_code=400)
+    correo = _identidad(tokens.get("access_token") or "")
+    if correo is None:
+        return HTMLResponse("<p>El proveedor no devolvio el correo del buzon.</p>",
+                            status_code=400)
+    expira = time.time() + SESION_HORAS * 3600
+    respuesta = RedirectResponse("/", status_code=302)
+    respuesta.set_cookie(COOKIE, firmar_sesion(SECRETO, correo, expira),
+                         max_age=SESION_HORAS * 3600, httponly=True,
+                         samesite="none", secure=True, path="/")
+    respuesta.delete_cookie("sso", path="/")
+    return respuesta
 
 
 @app.get("/oauth/iniciar")
@@ -359,7 +469,7 @@ def uso(sesion: str | None = Cookie(default=None, alias=COOKIE)):
 
 @app.get("/", response_class=HTMLResponse)
 def indice():
-    return HTMLResponse(PAGINA)
+    return HTMLResponse(PAGINA.replace("__OIDC__", "true" if OIDC_LISTO else "false"))
 
 
 # Interfaz minima en una sola pagina, sin build ni dependencias de frontend.
@@ -402,7 +512,9 @@ PAGINA = """<!doctype html>
 </header>
 <main>
   <div id="login" hidden>
-    <h2>Entra con tu correo</h2>
+    <h2>Entrar</h2>
+    <button id="sso" hidden>Entrar con mi cuenta de correo</button>
+    <p id="aviso" class="miga" hidden></p>
     <form id="form">
       <input name="correo" type="email" placeholder="tu@correo.com"
              autocomplete="username" required>
@@ -421,6 +533,7 @@ PAGINA = """<!doctype html>
 </main>
 <script>
 let ruta="";
+const OIDC = __OIDC__;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(url,opciones={}){
   const r=await fetch(url,opciones);
@@ -431,7 +544,20 @@ async function api(url,opciones={}){
 function mostrarLogin(){
   document.getElementById("login").hidden=false;
   document.getElementById("app").hidden=true;
+  // Con OIDC configurado no se pide contrasena aqui: se entra por el
+  // proveedor del servidor de correo.
+  document.getElementById("form").hidden=OIDC;
+  document.getElementById("sso").hidden=!OIDC;
+  if(OIDC){
+    document.getElementById("aviso").hidden=false;
+    document.getElementById("aviso").textContent=
+      "Usa tu cuenta del correo. No hace falta escribir la contrasena aqui.";
+  }
 }
+document.getElementById("sso").onclick=()=>{
+  if(window.self!==window.top){window.open("/entrar","_blank");}
+  else{location.href="/entrar";}
+};
 function ocultarLogin(){
   document.getElementById("login").hidden=true;
   document.getElementById("app").hidden=false;

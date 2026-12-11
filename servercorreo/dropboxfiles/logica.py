@@ -111,13 +111,26 @@ def _firma(secreto, contenido):
 
 def firmar_sesion(secreto, correo, expira):
     """Valor de cookie: correo en base64, caducidad y firma."""
-    crudo = base64.urlsafe_b64encode(correo.encode()).decode().rstrip("=")
+    return firmar_dato(secreto, correo, expira)
+
+
+def firmar_dato(secreto, texto, expira):
+    """Cookie firmada con cualquier texto (correo, estado de OAuth...)."""
+    crudo = base64.urlsafe_b64encode(texto.encode()).decode().rstrip("=")
     contenido = "%s.%d" % (crudo, int(expira))
     return contenido + "." + _firma(secreto, contenido)
 
 
 def verificar_sesion(secreto, valor, ahora):
     """Correo autenticado si la cookie es valida y no ha caducado, o None."""
+    texto = verificar_dato(secreto, valor, ahora)
+    if texto is None:
+        return None
+    return normalizar_correo(texto)
+
+
+def verificar_dato(secreto, valor, ahora):
+    """Texto de una cookie firmada, o None si no vale o caduco."""
     if not valor or not isinstance(valor, str):
         return None
     trozos = valor.split(".")
@@ -135,10 +148,9 @@ def verificar_sesion(secreto, valor, ahora):
         return None
     relleno = "=" * (-len(crudo) % 4)
     try:
-        correo = base64.urlsafe_b64decode(crudo + relleno).decode()
+        return base64.urlsafe_b64decode(crudo + relleno).decode()
     except Exception:
         return None
-    return normalizar_correo(correo)
 
 
 # --- cuota -----------------------------------------------------------------

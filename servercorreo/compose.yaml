@@ -306,6 +306,11 @@ services:
       PUBLIC_URL: ${DROPBOXFILES_PUBLIC_URL:-https://files.zottaweb.site}
       # Clave de un solo uso que protege /oauth/iniciar.
       OAUTH_CLAVE: ${DROPBOXFILES_OAUTH_CLAVE}
+      # Proveedor OIDC (Stalwart): con esto el buzon entra sin escribir la
+      # contrasena en la app, con la misma sesion del servidor de correo.
+      OIDC_ISSUER: ${OIDC_ISSUER:-https://servercorreo.zottaweb.site}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
       ESTADO_DIR: /state
       STALWART_IMAP_HOST: stalwart
       STALWART_IMAP_PORT: "993"
