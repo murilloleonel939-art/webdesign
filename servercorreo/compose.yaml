@@ -139,6 +139,13 @@ services:
     restart: unless-stopped
     labels:
       traefik.docker.network: coolify
+      # Router explicito: Coolify no genero las etiquetas del SERVICE_FQDN para
+      # este servicio, y sin ellas Traefik responde 404 al dominio.
+      traefik.http.routers.dropboxfiles.rule: Host(`files.zottaweb.site`)
+      traefik.http.routers.dropboxfiles.tls: "true"
+      traefik.http.routers.dropboxfiles.tls.certresolver: letsencrypt
+      traefik.http.routers.dropboxfiles.service: dropboxfiles
+      traefik.http.services.dropboxfiles.loadbalancer.server.port: "8000"
       # Mismo origen para el webmail: el navegador llama a SU dominio y Traefik
       # reenvia /jmap y /.well-known/jmap al contenedor de Stalwart. Asi no hay
       # peticion cruzada y no depende de que Stalwart emita CORS.
@@ -271,6 +278,53 @@ services:
       - coolify
       - servercorreo
 
+  # Archivos de cada buzon alojados en Dropbox, no en el servidor.
+  #
+  # Por que existe: la zona de archivos del webmail guarda en el blob store de
+  # Stalwart, que comparte almacen con el correo y no soporta Dropbox. Esta app
+  # se aniade como aplicacion de la barra lateral del webmail y habla directo
+  # con la API de Dropbox: ningun byte toca el disco del VPS.
+  #
+  # Cada buzon entra con SU contrasena de correo (se valida contra el IMAP
+  # interno) y solo ve `/usuarios/<su correo>/` dentro de la app folder. El
+  # aislamiento lo impone la app: Dropbox no tiene permisos por carpeta dentro
+  # de una misma cuenta.
+  dropboxfiles:
+    build:
+      context: ./dropboxfiles
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    labels:
+      traefik.docker.network: coolify
+    environment:
+      SERVICE_FQDN_DROPBOXFILES_8000: ${DROPBOXFILES_PUBLIC_URL:-https://files.zottaweb.site}
+      # Credencial de la app de Dropbox dedicada a archivos (no la de backups).
+      DROPBOX_APP_KEY: ${DROPBOX_FILES_APP_KEY}
+      DROPBOX_APP_SECRET: ${DROPBOX_FILES_APP_SECRET}
+      DROPBOX_REFRESH_TOKEN: ${DROPBOX_FILES_REFRESH_TOKEN}
+      SESSION_SECRET: ${DROPBOXFILES_SESSION_SECRET}
+      # URL publica, para construir el redirect_uri del flujo de Dropbox.
+      PUBLIC_URL: ${DROPBOXFILES_PUBLIC_URL:-https://files.zottaweb.site}
+      # Clave de un solo uso que protege /oauth/iniciar.
+      OAUTH_CLAVE: ${DROPBOXFILES_OAUTH_CLAVE}
+      ESTADO_DIR: /state
+      STALWART_IMAP_HOST: stalwart
+      STALWART_IMAP_PORT: "993"
+      # 5 GB por buzon. La app calcula el uso de la carpeta y no deja pasar de
+      # ahi; Dropbox no tiene cuotas por carpeta.
+      QUOTA_BYTES: ${DROPBOXFILES_QUOTA_BYTES:-5368709120}
+      SESION_HORAS: ${DROPBOXFILES_SESION_HORAS:-12}
+    expose:
+      - "8000"
+    volumes:
+      # Aqui queda el refresh token que guarda /oauth/callback.
+      - dropboxfiles-state:/state
+    depends_on:
+      - stalwart
+    networks:
+      - coolify
+      - servercorreo
+
 volumes:
   certbot-etc:
   dns-config:
@@ -281,6 +335,7 @@ volumes:
   webmail-data:
   janitor-state:
   spamlearn-state:
+  dropboxfiles-state:
   migraciones:
 
 networks:

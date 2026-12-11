@@ -1,0 +1,440 @@
+"""Archivos del buzon, alojados en Dropbox.
+
+Cada buzon del servidor de correo entra con SU contrasena (se valida contra el
+IMAP interno de Stalwart) y ve unicamente `/usuarios/<su correo>/` dentro de la
+app folder de Dropbox. Nada se guarda en el servidor: ni un byte.
+
+Por que existe: la zona de archivos del webmail (Bulwark) guarda en el blob
+store de Stalwart, que no soporta Dropbox y que ademas comparte almacen con el
+correo. Esta app se aniade como aplicacion de la barra lateral del webmail y
+habla directamente con Dropbox.
+
+Variables:
+    DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN
+    SESSION_SECRET       secreto para firmar la cookie de sesion
+    STALWART_IMAP_HOST   host interno (def stalwart)
+    STALWART_IMAP_PORT   puerto (def 993)
+    QUOTA_BYTES          cuota por buzon (def 5 GB)
+    SESION_HORAS         duracion de la sesion (def 12)
+"""
+
+import imaplib
+import json
+import os
+import ssl
+import time
+import urllib.parse
+
+from fastapi import Cookie, FastAPI, HTTPException, Request, Response
+from fastapi.responses import (HTMLResponse, RedirectResponse,
+                               Response as RawResponse)
+from pydantic import BaseModel
+
+from dropbox_cliente import Dropbox, ErrorDropbox, canjear_codigo
+from logica import (RutaInvalida, cabe, firmar_sesion, formato_bytes,
+                    nombre_archivo_valido, normalizar_correo, raiz_de,
+                    resolver_ruta, uso_de, verificar_sesion)
+
+APP_KEY = os.environ.get("DROPBOX_APP_KEY", "")
+APP_SECRET = os.environ.get("DROPBOX_APP_SECRET", "")
+REFRESH = os.environ.get("DROPBOX_REFRESH_TOKEN", "")
+SECRETO = os.environ.get("SESSION_SECRET", "")
+CLAVE_OAUTH = os.environ.get("OAUTH_CLAVE", "")
+PUBLICO = (os.environ.get("PUBLIC_URL", "") or "").rstrip("/")
+ESTADO = os.environ.get("ESTADO_DIR", "/state")
+IMAP_HOST = os.environ.get("STALWART_IMAP_HOST", "stalwart")
+IMAP_PUERTO = int(os.environ.get("STALWART_IMAP_PORT", "993"))
+QUOTA = int(os.environ.get("QUOTA_BYTES", str(5 * 1024 ** 3)))
+SESION_HORAS = int(os.environ.get("SESION_HORAS", "12"))
+COOKIE = "dropboxfiles"
+
+app = FastAPI(title="Archivos del buzon", version="1.0")
+
+
+def ruta_estado():
+    return os.path.join(ESTADO, "dropbox.json")
+
+
+def credencial_guardada():
+    """App key, secreto y refresh token, del entorno o del volumen.
+
+    El refresh token puede venir por variable o quedar guardado en el volumen
+    tras el flujo de autorizacion (/oauth). Lo segundo evita tener que copiar
+    un codigo de un solo uso a mano, que caduca en minutos.
+    """
+    datos = {"app_key": APP_KEY, "app_secret": APP_SECRET,
+             "refresh": REFRESH}
+    try:
+        with open(ruta_estado(), encoding="utf-8") as fh:
+            guardado = json.load(fh)
+        for clave in ("app_key", "app_secret", "refresh"):
+            if guardado.get(clave):
+                datos[clave] = guardado[clave]
+    except (OSError, ValueError):
+        pass
+    return datos
+
+
+def guardar_credencial(app_key, app_secret, refresh):
+    os.makedirs(ESTADO, exist_ok=True)
+    with open(ruta_estado(), "w", encoding="utf-8") as fh:
+        json.dump({"app_key": app_key, "app_secret": app_secret,
+                   "refresh": refresh}, fh)
+    os.chmod(ruta_estado(), 0o600)
+
+
+def nuevo_dropbox():
+    datos = credencial_guardada()
+    if not all(datos.values()):
+        raise HTTPException(503, "Dropbox sin configurar: abre /oauth/iniciar")
+    return Dropbox(datos["app_key"], datos["app_secret"], datos["refresh"])
+
+
+dropbox = nuevo_dropbox() if all(credencial_guardada().values()) else None
+
+
+def cliente():
+    """Cliente de Dropbox, construido al vuelo si aun no estaba configurado."""
+    global dropbox
+    if dropbox is None:
+        dropbox = nuevo_dropbox()
+    return dropbox
+
+# Cache de uso por usuario: listar recursivo es caro en Dropbox.
+_uso = {}
+USO_TTL = 60
+
+
+def validar_credenciales(correo, password):
+    """True si el buzon existe y la contrasena es suya.
+
+    Se valida por IMAP contra Stalwart, en la red interna. Es la misma
+    credencial del correo: no hay una segunda contrasena que mantener.
+    """
+    contexto = ssl.create_default_context()
+    contexto.check_hostname = False
+    contexto.verify_mode = ssl.CERT_NONE
+    try:
+        cliente = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PUERTO,
+                                   ssl_context=contexto, timeout=15)
+    except Exception:
+        return False
+    try:
+        cliente.login(correo, password)
+        return True
+    except Exception:
+        return False
+    finally:
+        try:
+            cliente.logout()
+        except Exception:
+            pass
+
+
+def correo_de_sesion(sesion):
+    if not SECRETO:
+        raise HTTPException(500, "SESSION_SECRET no configurado")
+    correo = verificar_sesion(SECRETO, sesion, time.time())
+    if correo is None:
+        raise HTTPException(401, "sesion no valida")
+    return correo
+
+
+def uso_cacheado(correo):
+    ahora = time.time()
+    guardado = _uso.get(correo)
+    if guardado and ahora - guardado[1] < USO_TTL:
+        return guardado[0]
+    try:
+        entradas = cliente().listar_recursivo(raiz_de(correo))
+        usado = uso_de(entradas)
+    except ErrorDropbox:
+        usado = 0
+    _uso[correo] = (usado, ahora)
+    return usado
+
+
+class Alta(BaseModel):
+    correo: str
+    password: str
+
+
+@app.get("/salud")
+def salud():
+    return {"ok": True}
+
+
+@app.get("/oauth/iniciar")
+def oauth_iniciar(clave: str = ""):
+    """Arranca la autorizacion de Dropbox.
+
+    Protegido con `OAUTH_CLAVE`: si no, cualquiera podria reautorizar la app
+    contra su propia cuenta y quedarse con el token.
+    """
+    if not CLAVE_OAUTH or clave != CLAVE_OAUTH:
+        raise HTTPException(403, "no autorizado")
+    if not (APP_KEY and APP_SECRET):
+        raise HTTPException(500, "faltan DROPBOX_APP_KEY / DROPBOX_APP_SECRET")
+    if not PUBLICO:
+        raise HTTPException(500, "falta PUBLIC_URL")
+    destino = PUBLICO + "/oauth/callback"
+    url = "https://www.dropbox.com/oauth2/authorize?" + urllib.parse.urlencode({
+        "client_id": APP_KEY, "response_type": "code",
+        "token_access_type": "offline", "redirect_uri": destino,
+        "state": "conectar",
+    })
+    return RedirectResponse(url, status_code=302)
+
+
+@app.get("/oauth/callback", response_class=HTMLResponse)
+def oauth_callback(code: str = "", error: str = "",
+                   error_description: str = ""):
+    """Recibe el codigo y lo cambia por el refresh token, que queda guardado."""
+    if error:
+        return HTMLResponse("<p>Dropbox devolvio: %s</p>" % error_description,
+                            status_code=400)
+    if not code:
+        return HTMLResponse("<p>Falta el codigo.</p>", status_code=400)
+    destino = PUBLICO + "/oauth/callback"
+    try:
+        respuesta = canjear_codigo(APP_KEY, APP_SECRET, code, destino)
+    except ErrorDropbox as exc:
+        return HTMLResponse("<p>No se pudo canjear: %s</p>" % exc.mensaje,
+                            status_code=400)
+    guardar_credencial(APP_KEY, APP_SECRET, respuesta["refresh_token"])
+    global dropbox
+    dropbox = Dropbox(APP_KEY, APP_SECRET, respuesta["refresh_token"])
+    return HTMLResponse("<p>Dropbox conectado. Ya puedes usar "
+                        "<a href='/'>Archivos</a>.</p>")
+
+
+@app.post("/login")
+def login(datos: Alta, respuesta: Response):
+    correo = normalizar_correo(datos.correo)
+    if correo is None:
+        raise HTTPException(400, "correo invalido")
+    if not validar_credenciales(correo, datos.password):
+        raise HTTPException(401, "correo o contrasena incorrectos")
+    expira = time.time() + SESION_HORAS * 3600
+    respuesta.set_cookie(COOKIE, firmar_sesion(SECRETO, correo, expira),
+                         max_age=SESION_HORAS * 3600, httponly=True,
+                         samesite="lax", secure=True, path="/")
+    return {"correo": correo, "expira": int(expira)}
+
+
+@app.post("/logout")
+def logout(respuesta: Response):
+    respuesta.delete_cookie(COOKIE, path="/")
+    return {"ok": True}
+
+
+@app.get("/archivos")
+def archivos(ruta: str = "", sesion: str | None = Cookie(default=None)):
+    correo = correo_de_sesion(sesion)
+    raiz = raiz_de(correo)
+    try:
+        destino = resolver_ruta(raiz, ruta)
+    except RutaInvalida as exc:
+        raise HTTPException(400, str(exc))
+    try:
+        entradas = cliente().listar(destino)
+    except ErrorDropbox as exc:
+        # La carpeta del buzon se crea la primera vez que entra.
+        if "not_found" in exc.mensaje and destino == raiz:
+            try:
+                cliente().asegurar_carpeta(raiz)
+                entradas = cliente().listar(raiz)
+            except ErrorDropbox as exc2:
+                raise HTTPException(502, exc2.mensaje)
+        else:
+            raise HTTPException(502, exc.mensaje)
+    salida = []
+    for entrada in entradas:
+        salida.append({
+            "nombre": entrada.get("name"),
+            "ruta": entrada.get("path_display", "")[len(raiz) + 1:],
+            "carpeta": entrada.get(".tag") == "folder",
+            "tamano": entrada.get("size") or 0,
+            "modificado": entrada.get("server_modified"),
+        })
+    salida.sort(key=lambda x: (not x["carpeta"], (x["nombre"] or "").lower()))
+    return {"ruta": destino[len(raiz):].lstrip("/"), "entradas": salida}
+
+
+@app.post("/subir")
+async def subir(request: Request, ruta: str = "", nombre: str = "",
+                sesion: str | None = Cookie(default=None)):
+    correo = correo_de_sesion(sesion)
+    raiz = raiz_de(correo)
+    if not nombre_archivo_valido(nombre):
+        raise HTTPException(400, "nombre de archivo no valido")
+    try:
+        carpeta = resolver_ruta(raiz, ruta)
+    except RutaInvalida as exc:
+        raise HTTPException(400, str(exc))
+    datos = await request.body()
+    usado = uso_cacheado(correo)
+    if not cabe(usado, len(datos), QUOTA):
+        raise HTTPException(413, "no cabe en la cuota: %s de %s usados"
+                            % (formato_bytes(usado), formato_bytes(QUOTA)))
+    try:
+        cliente().asegurar_carpeta(carpeta)
+        cliente().subir(carpeta + "/" + nombre, datos)
+    except ErrorDropbox as exc:
+        raise HTTPException(502, exc.mensaje)
+    _uso.pop(correo, None)
+    return {"subido": nombre, "bytes": len(datos)}
+
+
+@app.get("/descargar")
+def descargar(ruta: str = "", sesion: str | None = Cookie(default=None)):
+    correo = correo_de_sesion(sesion)
+    try:
+        destino = resolver_ruta(raiz_de(correo), ruta)
+        datos = cliente().descargar(destino)
+    except RutaInvalida as exc:
+        raise HTTPException(400, str(exc))
+    except ErrorDropbox as exc:
+        raise HTTPException(502, exc.mensaje)
+    nombre = destino.rsplit("/", 1)[-1]
+    return RawResponse(datos, media_type="application/octet-stream",
+                       headers={"Content-Disposition":
+                                'attachment; filename="%s"' % nombre})
+
+
+@app.delete("/borrar")
+def borrar(ruta: str = "", sesion: str | None = Cookie(default=None)):
+    correo = correo_de_sesion(sesion)
+    try:
+        destino = resolver_ruta(raiz_de(correo), ruta)
+    except RutaInvalida as exc:
+        raise HTTPException(400, str(exc))
+    if destino == raiz_de(correo):
+        raise HTTPException(400, "no se borra la raiz del buzon")
+    try:
+        cliente().borrar(destino)
+    except ErrorDropbox as exc:
+        raise HTTPException(502, exc.mensaje)
+    _uso.pop(correo, None)
+    return {"borrado": True}
+
+
+@app.post("/carpeta")
+def carpeta(ruta: str = "", sesion: str | None = Cookie(default=None)):
+    correo = correo_de_sesion(sesion)
+    try:
+        destino = resolver_ruta(raiz_de(correo), ruta)
+        cliente().asegurar_carpeta(destino)
+    except RutaInvalida as exc:
+        raise HTTPException(400, str(exc))
+    except ErrorDropbox as exc:
+        raise HTTPException(502, exc.mensaje)
+    return {"creada": True}
+
+
+@app.get("/uso")
+def uso(sesion: str | None = Cookie(default=None)):
+    correo = correo_de_sesion(sesion)
+    usado = uso_cacheado(correo)
+    return {"correo": correo, "usado": usado, "cuota": QUOTA,
+            "usado_texto": formato_bytes(usado),
+            "cuota_texto": formato_bytes(QUOTA),
+            "porcentaje": round(100.0 * usado / QUOTA, 1) if QUOTA else 0.0}
+
+
+@app.get("/", response_class=HTMLResponse)
+def indice():
+    return HTMLResponse(PAGINA)
+
+
+# Interfaz minima en una sola pagina, sin build ni dependencias de frontend.
+PAGINA = """<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Archivos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+ body{font:15px system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
+ header{background:#fff;border-bottom:1px solid #e3e6ec;padding:14px 20px;
+        display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+ h1{font-size:16px;margin:0}
+ button,label.boton{background:#2f6fed;color:#fff;border:0;border-radius:8px;
+        padding:8px 12px;font-size:14px;cursor:pointer}
+ button.sec{background:#eef1f6;color:#1d2330}
+ main{padding:20px;max-width:900px;margin:0 auto}
+ table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;
+       overflow:hidden;box-shadow:0 1px 2px #0001}
+ td,th{padding:10px 12px;border-bottom:1px solid #eef1f6;text-align:left;
+       font-size:14px}
+ tr:last-child td{border-bottom:0}
+ a{color:#2f6fed;text-decoration:none}
+ .miga{margin:0 0 14px;font-size:13px;color:#5b6478}
+ #estado{font-size:13px;color:#5b6478}
+</style></head><body>
+<header>
+  <h1>Archivos</h1>
+  <span id="quien"></span>
+  <span style="flex:1"></span>
+  <label class="boton">Subir<input id="fichero" type="file" multiple hidden></label>
+  <button class="sec" id="nueva">Nueva carpeta</button>
+  <button class="sec" id="salir">Salir</button>
+</header>
+<main>
+  <div class="miga" id="miga"></div>
+  <table><thead><tr><th>Nombre</th><th>Tamaño</th><th>Modificado</th><th></th></tr></thead>
+  <tbody id="lista"></tbody></table>
+  <p id="estado"></p>
+</main>
+<script>
+let ruta="";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(url,opciones={}){
+  const r=await fetch(url,opciones);
+  if(r.status===401){location.reload();return null;}
+  if(!r.ok){document.getElementById("estado").textContent="Error: "+(await r.text()).slice(0,200);return null;}
+  return r;
+}
+async function pintar(){
+  const r=await api("/archivos?ruta="+encodeURIComponent(ruta));
+  if(!r)return;
+  const d=await r.json();
+  const tb=document.getElementById("lista"); tb.innerHTML="";
+  document.getElementById("miga").textContent="/"+ (d.ruta||"");
+  if(ruta){const tr=document.createElement("tr");
+    tr.innerHTML='<td colspan="4"><a href="#" id="arriba">.. subir</a></td>';tb.appendChild(tr);
+    tr.querySelector("#arriba").onclick=e=>{e.preventDefault();
+      ruta=ruta.split("/").slice(0,-1).join("/");pintar();};}
+  for(const e of d.entradas){
+    const tr=document.createElement("tr");
+    const nombre=e.carpeta?"📁 "+e.nombre:"📄 "+e.nombre;
+    tr.innerHTML=`<td>${e.carpeta?`<a href="#" data-abrir="${esc(e.ruta)}">${esc(nombre)}</a>`:esc(nombre)}</td>
+      <td>${e.carpeta?"":(e.tamano/1024).toFixed(1)+" KB"}</td>
+      <td>${esc((e.modificado||"").slice(0,16).replace("T"," "))}</td>
+      <td>${e.carpeta?"":`<a href="/descargar?ruta=${encodeURIComponent(e.ruta)}">descargar</a>`}
+          <button class="sec" data-borrar="${esc(e.ruta)}">borrar</button></td>`;
+    tb.appendChild(tr);
+  }
+  tb.querySelectorAll("[data-abrir]").forEach(a=>a.onclick=e=>{e.preventDefault();
+    ruta=a.dataset.abrir;pintar();});
+  tb.querySelectorAll("[data-borrar]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("¿Borrar "+b.dataset.borrar+"?"))return;
+    await api("/borrar?ruta="+encodeURIComponent(b.dataset.borrar),{method:"DELETE"});pintar();});
+  const u=await api("/uso"); if(u){const j=await u.json();
+    document.getElementById("quien").textContent=
+      j.correo+" · "+j.usado_texto+" de "+j.cuota_texto+" ("+j.porcentaje+"%)";}
+}
+document.getElementById("fichero").onchange=async ev=>{
+  for(const f of ev.target.files){
+    document.getElementById("estado").textContent="Subiendo "+f.name+"…";
+    const r=await api("/subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
+      {method:"POST",body:f});
+    document.getElementById("estado").textContent=r?("Subido "+f.name):"";
+  }
+  ev.target.value="";pintar();
+};
+document.getElementById("nueva").onclick=async()=>{
+  const n=prompt("Nombre de la carpeta"); if(!n)return;
+  await api("/carpeta?ruta="+encodeURIComponent(ruta?ruta+"/"+n:n),{method:"POST"});pintar();
+};
+document.getElementById("salir").onclick=async()=>{await fetch("/logout",{method:"POST"});location.reload();};
+pintar();
+</script></body></html>"""
