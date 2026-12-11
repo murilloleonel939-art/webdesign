@@ -149,13 +149,18 @@ Ademas de `stalwart` y `webmail`:
 | `certrenew` | certificado con certbot DNS-01 y lo publica en Stalwart |
 | `dnssync` | asegura MX, SPF, DMARC y DKIM de los dominios de `/config/domains.json` |
 | `janitor` | vacia la carpeta de spam de todas las cuentas una vez al dia a las 03:00 de Colombia |
-| `spamlearn` | aprende del reporte del usuario en el webmail y crea la regla del remitente |
+| `spamlearn` | cada 15 min convierte el spam reportado por una persona en una regla |
 | `migrate` | migracion IMAP→IMAP. Perfil `migrate`: no arranca con el stack |
 | `correo-api` | API interna para la plataforma. Ver `API.md` |
 
 El `janitor` recorre las cuentas con la credencial de administrador y localiza
 la carpeta por su **rol** (`junk`), no por el nombre, asi que funciona igual con
 `Junk`, `Spam` o `Correo no deseado`. Se puede relanzar sin miedo.
+
+El `spamlearn` trabaja sobre esa misma carpeta, pero no la vacía: **nunca borra
+ni modifica nada**, ni mensajes ni reglas ajenas. Su único efecto es crear
+reglas nuevas (`USER_REPORTED_*`) cuando encuentra un reporte de una persona.
+Detalle en [spamlearn](#spamlearn-el-spam-reportado-se-convierte-en-regla).
 
 ## Migracion de un buzon externo
 
@@ -200,10 +205,65 @@ rechazar**. El rebote lo recibe quien envía, así que el dueño del buzón nunc
 entera de que perdió un mensaje. Mejor aceptar, marcar y dejar que la carpeta de
 spam haga su trabajo.
 
+Los puntajes de los tags y del clasificador, tal como están hoy en producción:
+
+| Pieza | Valor | Efecto |
+|---|---|---|
+| `RBL_SPAMHAUS_SBL` | 5.0 | estar en SBL ya llega al umbral de spam |
+| `RBL_SPAMHAUS_XBL` | 5.0 | igual, para la lista de explotados |
+| `DMARC_POLICY_ALLOW` | -4.0 | pasar DMARC con política descuenta |
+| `SPF_ALLOW` | -1.0 | SPF válido descuenta |
+| `DKIM_ALLOW` | -1.0 | DKIM válido descuenta |
+| `minSpamSamples` | 5 | el clasificador necesita 5 ejemplos de spam para opinar |
+| `minHamSamples` | 1 | con un solo ham ya opina |
+
+Sumando los tres descuentos, un mensaje que pase DMARC, SPF y DKIM acumula
+**-6.0** antes de que el filtro mire nada más. Con `scoreSpam` en 5.0, el
+margen son 11 puntos: llegar al Junk exige que algo sume de verdad. Las RBL en
+5.0 son la vía corta, porque una sola lista alcanza el umbral.
+
 Ojo con esto al cambiarlo: `x:SpamSettings/set` guarda el valor pero Stalwart lo
 **mantiene cacheado**. Sin lanzar también
 `x:Action/set {"@type":"ReloadSettings"}` la respuesta `452 Greylisted` sigue
 saliendo aunque el campo ya esté vacío. Se comprobó así, no es teoría.
+
+### La trampa hermana: `ReloadSettings` aplica lo guardado, no lo vivo
+
+`ReloadSettings` no "relee lo que está en marcha": **aplica la configuración
+guardada en la base**, aunque ese valor nunca haya estado en producción. Un
+campo viejo que quedó escrito hace semanas se vuelve real en el instante de
+recargar, y entonces el diagnóstico se vuelve imposible: nadie tocó ese campo,
+y aun así cambió.
+
+Antes de lanzar `ReloadSettings` hay que leer y revisar, como mínimo:
+`x:SenderAuth`, `x:SpamSettings` y los umbrales (`scoreSpam`, `scoreReject`,
+`scoreDiscard`). Recargar a ciegas es publicar lo que haya en la base.
+
+### `x:SenderAuth` en `strict` tumbó el correo
+
+Con `spfEhloVerify`, `dmarcVerify` y `reverseIpVerify` en `strict`, el servidor
+rechaza en el EHLO con:
+
+```
+550 5.7.23 SPF validation failed, status: none
+```
+
+Cualquier servidor cuyo HELO no tenga registro SPF cae ahí, y eso incluye a los
+propios servidores de Gmail (`mail-xx.google.com`): el HELO no coincide con el
+dominio que publica el SPF, así que el resultado es `none` y la conexión se
+corta **antes de enviar el mensaje**. Del lado de Gmail se ve como "mensaje
+bloqueado" y el correo simplemente no entra; no hay rebote útil que leer.
+
+Debe quedarse en **`relaxed`**: evalúa y deja el resultado (para que puntúe
+SPF/DMARC), pero no corta la conexión. Fue la causa real de que no entrara
+correo, no el filtro de spam.
+
+### `DMARC_NA` vale 5.0: desactivar no es "no molestar"
+
+Si se desactiva `dmarcVerify`, DMARC no se evalúa y **cada mensaje suma el tag
+`DMARC_NA` (+5.0)**, que es exactamente el umbral de `scoreSpam`: todo el correo
+acaba en Junk. Lo mismo pasa con `SPF_NA`. Desactivar una verificación no la
+vuelve neutra: la convierte en "no autenticado", que puntúa como sospechoso.
 
 ## spamlearn: el spam reportado se convierte en regla
 
@@ -278,24 +338,22 @@ equivocado se deshace deshabilitando la regla en el panel de Stalwart
 ### 20 puntos: rebote, no carpeta de spam
 
 El tag `USER_REPORTED` vale **20.0**. Los umbrales se comparan en este orden y
-el primero que se alcanza decide:
+el primero que se alcanza decide. Con los valores reales de hoy:
 
-| Umbral | Valor | 20 puntos… |
+| Umbral | Valor real | 20 puntos… |
 |---|---|---|
-| `scoreReject` | 8.0 | **rebota**: el servidor responde `550 5.7.1` al remitente |
-| `scoreSpam` | 5.0 | si no hubiera umbral de rechazo, iría a la carpeta de spam |
+| `scoreReject` | 0.0 | desactivado: **no rebota** |
+| `scoreSpam` | 5.0 | **sí**: el remitente bloqueado cae en la carpeta de spam |
 
-Con `scoreReject` en 8.0 el efecto es **rebote**: el remitente recibe el
-rechazo y el mensaje no llega ni a la carpeta de spam. Un umbral de rechazo en
-`0.0` (o por debajo) lo desactiva, y entonces el correo se queda en la carpeta
-de spam. Este servicio **no cambia los umbrales**: el efecto que se ve depende
-del valor que tenga el servidor. Si la intención es acumular en spam y no
-rebotar, se cambia `scoreReject`, no el puntaje del tag.
+El efecto que se ve es **acumular en Junk, no rebotar**. Es la consecuencia
+directa de tener `scoreReject` en `0.0`, no del puntaje del tag: si ese umbral
+alguna vez sube de 20.0, el mismo tag pasa a rebotar con `550 5.7.1` sin que
+nadie haya tocado `spamlearn`. Y al contrario, mientras siga en `0.0`, un
+reporte equivocado solo esconde correo en Junk, que es reversible: el mensaje
+está ahí.
 
-Ojo: la tabla del apartado anterior documenta `scoreReject` en 0.0, y con ese
-valor 20 puntos **no rebotan**. Antes de dar el rebote por hecho hay que leer el
-valor real en `x:SpamSettings` del servidor: el puntaje del tag es el mismo en
-los dos casos, lo que cambia es qué se hace con él.
+Este servicio **no cambia los umbrales**. Si la intención es rebotar, se sube
+`scoreReject`, no el puntaje del tag.
 
 ### Variables
 
@@ -415,3 +473,19 @@ enviaría en nombre de un dominio ajeno.
    mano.
 10. **Cuenta admin sin selector de remitente**: ver el hallazgo de arriba. Si
     molesta, mover el admin a una cuenta aparte y dejar el buzon en `User`.
+11. **Las reglas `USER_REPORTED` se acumulan y no se borran solas**: cada
+    reporte deja una regla permanente. `spamlearn` no tiene caducidad ni
+    limpieza, por diseño (no borra nada). Si la lista crece hasta molestar, se
+    deshabilitan a mano en `Settings › Spam Filter › Rules`.
+12. **Con `scoreReject` en 0.0 esos dominios caen en Junk, no rebotan**: el
+    correo del remitente bloqueado se sigue aceptando y se archiva en la carpeta
+    de spam de cada buzón. Si se quiere rebote, se sube `scoreReject`; no se
+    toca `spamlearn`.
+13. **`DMARC_NA` y `SPF_NA` siguen en 5.0**: basta con desactivar una
+    verificación para que todo el correo ronde el umbral de spam. Bajarlos a
+    2.0 quitaría ese efecto acantilado. Es opcional: hoy las verificaciones
+    están activas y no suman.
+14. ~~Filtro rechazando correo legítimo~~ — resuelto: era `x:SenderAuth` en
+    `strict`. Queda en `relaxed`.
+15. ~~Trampa de `ReloadSettings` documentada a medias~~ — resuelto: ver el
+    apartado del filtro de spam.
