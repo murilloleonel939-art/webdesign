@@ -196,6 +196,39 @@ services:
       retries: 3
       start_period: 5m
 
+  # Aprende una regla de spam de lo que el usuario reporta en el webmail. Mover
+  # un mensaje a la carpeta de spam le pone la palabra clave `$junk`: de ahi
+  # saca el remitente y crea la regla para que el siguiente correo ya venga
+  # marcado. Cada ciclo solo crea lo que falta: no borra ni modifica nada.
+  spamlearn:
+    build:
+      context: ./spamlearn
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      STALWART_ADMIN: ${STALWART_ADMIN}
+      STALWART_URL: ${STALWART_URL:-http://stalwart:8080}
+      SPAMLEARN_INTERVAL: ${SPAMLEARN_INTERVAL:-900}
+      # Dominios propios: su correo nunca se bloquea.
+      MAIL_OWN_DOMAINS: "${MAIL_OWN_DOMAINS:-zottaweb.site,zottapublicidad.com}"
+      # Proveedores gratuitos: de ellos se bloquea la direccion exacta y no el
+      # dominio, o un solo reporte de Gmail cortaria todo Gmail.
+      SPAMLEARN_FREEMAIL_DOMAINS: "${SPAMLEARN_FREEMAIL_DOMAINS:-gmail.com,googlemail.com,hotmail.com,hotmail.es,outlook.com,outlook.es,live.com,msn.com,yahoo.com,yahoo.es,icloud.com,me.com,aol.com,proton.me,protonmail.com,gmx.com,gmx.net,mail.com,yandex.com,zoho.com}"
+    volumes:
+      - spamlearn-state:/state
+    depends_on:
+      - stalwart
+    networks:
+      - servercorreo
+    healthcheck:
+      # El latido se escribe en cada despertar (cada SPAMLEARN_INTERVAL
+      # segundos), antes de trabajar.
+      test: ["CMD-SHELL", "test $(( $(date +%s) - $(stat -c %Y /state/spamlearn.heartbeat 2>/dev/null || echo 0) )) -lt 1800"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 5m
+
   # Migracion de un buzon externo al nuestro (Zoho, Gmail, cPanel...). NO
   # arranca con el stack: vive en el perfil `migrate` y se levanta a proposito,
   # para que no quede un contenedor ocioso esperando trabajo.
@@ -247,6 +280,7 @@ volumes:
   stalwart-config:
   webmail-data:
   janitor-state:
+  spamlearn-state:
   migraciones:
 
 networks:

@@ -149,6 +149,7 @@ Ademas de `stalwart` y `webmail`:
 | `certrenew` | certificado con certbot DNS-01 y lo publica en Stalwart |
 | `dnssync` | asegura MX, SPF, DMARC y DKIM de los dominios de `/config/domains.json` |
 | `janitor` | vacia la carpeta de spam de todas las cuentas una vez al dia a las 03:00 de Colombia |
+| `spamlearn` | aprende del reporte del usuario en el webmail y crea la regla del remitente |
 | `migrate` | migracion IMAP→IMAP. Perfil `migrate`: no arranca con el stack |
 | `correo-api` | API interna para la plataforma. Ver `API.md` |
 
@@ -203,6 +204,154 @@ Ojo con esto al cambiarlo: `x:SpamSettings/set` guarda el valor pero Stalwart lo
 **mantiene cacheado**. Sin lanzar también
 `x:Action/set {"@type":"ReloadSettings"}` la respuesta `452 Greylisted` sigue
 saliendo aunque el campo ya esté vacío. Se comprobó así, no es teoría.
+
+## spamlearn: el spam reportado se convierte en regla
+
+`spamlearn/` no es una lista de dominios escrita a mano. Toma lo que el usuario
+ya hace en el webmail: **mover un mensaje a la carpeta de spam le pone la palabra
+clave `$junk`**. Cada `SPAMLEARN_INTERVAL` segundos (900 por defecto) mira esa
+carpeta en todas las cuentas, lee el remitente de los mensajes con `$junk` y
+deja creada la regla para que el correo siguiente de ese remitente ya venga
+marcado.
+
+### Qué cuenta como reporte: `$junk` no basta
+
+`$junk` dice **"está en spam"**; `X-Spam-Status` dice **"quién lo puso ahí"**. Hacen
+falta las dos cosas, porque el propio filtro también archiva en Junk y también
+deja `$junk`: si se aprendiera de todo lo que hay en esa carpeta, un falso
+positivo del filtro se convertiría en un **rebote permanente de un dominio
+entero**, y este servicio no borra reglas.
+
+| `X-Spam-Status` | Significado | ¿Se aprende? |
+|---|---|---|
+| `Yes` | lo archivó el filtro; nunca lo tocó una persona | **no** |
+| `No` | no lo entregó el filtro a Junk: lo movió una persona (o el Sieve lo dejó en otra carpeta y luego alguien lo pasó a spam) | **sí** |
+| sin cabecera | correo viejo o migrado sin la cabecera: no hay evidencia | **no** |
+
+Se compara el valor en minúsculas y recortando espacios, y se mira solo lo de
+antes de una coma por si viene un motivo detrás (`No, reason=...`). Cualquier
+otro valor tampoco aprende.
+
+Ejemplos reales de la carpeta Junk del servidor:
+
+| Remitente | `X-Spam-Status` | Puntaje | Qué se hace |
+|---|---|---|---|
+| `fevinservidormail1413@gmx.com` | `Yes` | `spam, score=32.70` | se descarta: lo archivó el filtro |
+| `action@unidosus.org` | `No` | `ham, score=1.40` | se aprende: lo movió una persona |
+| `deals@flipon.net` | `No` | `spam, score=14.89` | se aprende: el Sieve lo dejó en NewsLetter y una persona lo pasó a Junk |
+
+La decisión se toma con la cabecera, **nunca con el puntaje**.
+
+Cada ciclo hace solo tres cosas nuevas: crea el tag global `USER_REPORTED` (20
+puntos) si no existe, crea la regla del remitente si no existe, y pide
+`ReloadSettings` para que el servidor lo aplique. **Nunca borra ni modifica
+reglas ajenas**, no toca umbrales (`scoreSpam`, `scoreReject`, `scoreDiscard`),
+ni tags existentes, ni Sieve, ni las DNSBL. Es idempotente: relanzarlo no
+duplica nada.
+
+### Bloqueo mixto: dominio o direccion exacta
+
+Bloquear el dominio entero de un proveedor gratuito es un error caro: un solo
+spam de `algo@gmail.com` dejaría al cliente sin recibir **todo** Gmail. Por eso
+la regla depende del tipo de dominio:
+
+| Dominio del remitente reportado | Cómo se bloquea | Nombre de la regla |
+|---|---|---|
+| normal o de empresa (`spam.example.com`) | el **dominio** completo | `USER_REPORTED_D_spam.example.com` |
+| proveedor gratuito (`gmail.com`, `outlook.com`…) | solo la **dirección exacta** | `USER_REPORTED_A_algo@gmail.com` |
+| propio (`MAIL_OWN_DOMAINS`) | no se bloquea nunca | — |
+
+La lista de gratuitos es `SPAMLEARN_FREEMAIL_DOMAINS` (20 dominios por defecto:
+Gmail, Outlook/Hotmail, Yahoo, iCloud, AOL, Proton, GMX, mail.com, Yandex y
+Zoho). Los dominios propios mandan siempre: el correo interno no se bloquea
+aunque alguien lo reporte.
+
+### La regla es global: afecta a todos los buzones
+
+`x:SpamRule` y `x:SpamTag` son objetos del servidor, no de la cuenta. Si un
+usuario reporta un remitente, **ese remitente queda bloqueado para todos los
+buzones del servidor**. Es lo que se pidió (una sola lista para el cliente),
+pero conviene tenerlo presente: no hay bloqueo por usuario, y un reporte
+equivocado se deshace deshabilitando la regla en el panel de Stalwart
+(`Settings › Spam Filter › Rules`), no desde el webmail.
+
+### 20 puntos: rebote, no carpeta de spam
+
+El tag `USER_REPORTED` vale **20.0**. Los umbrales se comparan en este orden y
+el primero que se alcanza decide:
+
+| Umbral | Valor | 20 puntos… |
+|---|---|---|
+| `scoreReject` | 8.0 | **rebota**: el servidor responde `550 5.7.1` al remitente |
+| `scoreSpam` | 5.0 | si no hubiera umbral de rechazo, iría a la carpeta de spam |
+
+Con `scoreReject` en 8.0 el efecto es **rebote**: el remitente recibe el
+rechazo y el mensaje no llega ni a la carpeta de spam. Un umbral de rechazo en
+`0.0` (o por debajo) lo desactiva, y entonces el correo se queda en la carpeta
+de spam. Este servicio **no cambia los umbrales**: el efecto que se ve depende
+del valor que tenga el servidor. Si la intención es acumular en spam y no
+rebotar, se cambia `scoreReject`, no el puntaje del tag.
+
+Ojo: la tabla del apartado anterior documenta `scoreReject` en 0.0, y con ese
+valor 20 puntos **no rebotan**. Antes de dar el rebote por hecho hay que leer el
+valor real en `x:SpamSettings` del servidor: el puntaje del tag es el mismo en
+los dos casos, lo que cambia es qué se hace con él.
+
+### Variables
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `STALWART_ADMIN` | — | `usuario:contrasena` del administrador (Basic) |
+| `STALWART_URL` | `http://stalwart:8080` | base de la API JMAP |
+| `SPAMLEARN_INTERVAL` | `900` | segundos entre ciclos |
+| `SPAMLEARN_STATE_DIR` | `/state` | dónde escribe el latido |
+| `MAIL_OWN_DOMAINS` | `zottaweb.site,zottapublicidad.com` | dominios propios: nunca se bloquean |
+| `SPAMLEARN_FREEMAIL_DOMAINS` | 20 proveedores gratuitos | de ellos se bloquea la dirección, no el dominio |
+
+### Qué se ve en los logs
+
+Una línea de resumen por ciclo y una por cada cambio:
+
+```
+spamlearn: regla creada name=USER_REPORTED_D_spam.example.com
+spamlearn: ciclo cuentas=3 reportados=12 del_filtro=4 sin_cabecera=0 sin_senal=0 destinos=4 reglas_nuevas=1 reglas_fallidas=0 tag=existente recarga=si
+```
+
+- `reportados`: los que contaron como reporte de una persona.
+- `del_filtro`: los que llevan `X-Spam-Status: Yes` y por eso se descartan.
+- `sin_cabecera`: los que no traen `X-Spam-Status`. Es esperado en correo viejo o
+  migrado; ese correo nunca va a producir reglas.
+- `sin_senal`: los que están en la carpeta de spam **sin** la palabra clave
+  `$junk`. Si este sube y no se crean reglas, la señal no está llegando: hay que
+  mirarlo antes de tocar el código.
+
+La credencial `STALWART_ADMIN` no se imprime nunca.
+
+Mira como máximo **200 mensajes por cuenta y ciclo** (los más recientes), así que
+un buzón de spam enorme no dispara el trabajo. Si el servidor contestara que no
+acepta el filtro por `$junk` o el orden por fecha, el worker lo dice en el log y
+sigue consultando el buzón entero: la comprobación de `$junk` se hace en el
+cliente de todos modos.
+
+### Cómo se construye la condición (comprobado en el código, no supuesto)
+
+En Stalwart v1.2.2 `condition` es un objeto con `match` y `else`; `match` es un
+mapa con claves `"0"`, `"1"`… y cada valor lleva `if` y `then`, que son
+**expresiones** en texto. No se envía un bloque `if ... { ... }` completo: el
+bloque lo arma el servidor. Lo que se manda es:
+
+```json
+{"match": {"0": {"if": "from_domain == 'spam.example.com'",
+                 "then": "'USER_REPORTED'"}},
+ "else": "false"}
+```
+
+`else: "false"` es la forma que usa el propio conjunto de reglas de Stalwart
+para "no pongo tag". La variante es `@type: "Any"` (una evaluación por
+mensaje) y no `Domain`: la variante `Domain` solo se evalúa por cada dominio
+que el filtro extrae, y esa extracción **se salta los dominios de la lista de
+confianza** que el propio Stalwart descarga (hoy incluye `aol.com`, `mail.com` y
+`gmx.net`), así que una regla `Domain` para ellos no se dispararía nunca.
 
 ## Cuentas Admin y el selector de remitente (hallazgo)
 
