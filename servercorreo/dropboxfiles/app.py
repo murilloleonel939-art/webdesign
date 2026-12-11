@@ -496,185 +496,262 @@ PAGINA = """<!doctype html>
 <title>Archivos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
- body{font:15px system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
- header{background:#fff;border-bottom:1px solid #e3e6ec;padding:14px 20px;
-        display:flex;gap:16px;align-items:center;flex-wrap:wrap}
- h1{font-size:16px;margin:0}
- button,label.boton{background:#2f6fed;color:#fff;border:0;border-radius:8px;
-        padding:8px 12px;font-size:14px;cursor:pointer}
- button.sec{background:#eef1f6;color:#1d2330}
- main{padding:20px;max-width:900px;margin:0 auto}
- table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;
-       overflow:hidden;box-shadow:0 1px 2px #0001}
- td,th{padding:10px 12px;border-bottom:1px solid #eef1f6;text-align:left;
-       font-size:14px}
- tr:last-child td{border-bottom:0}
- a{color:#2f6fed;text-decoration:none}
- .miga{margin:0 0 14px;font-size:13px;color:#5b6478}
- #estado{font-size:13px;color:#5b6478}
- #login{max-width:360px;margin:60px auto;background:#fff;padding:22px;
-        border-radius:10px;box-shadow:0 1px 2px #0001}
- #login h2{font-size:16px;margin:0 0 14px}
- #login input{width:100%;box-sizing:border-box;padding:9px 10px;margin-bottom:10px;
-        border:1px solid #d7dbe3;border-radius:8px;font-size:14px}
+ /* Swiss: blanco, una familia, reglas de 1 px, un acento. Sin sombras ni
+    degradados: la jerarquia la hace el tamano y el espacio, no el adorno. */
+ :root{
+   --tinta:#111214; --tenue:#6B7280; --hair:#E4E5E8; --papel:#FFFFFF;
+   --fondo:#F7F7F8; --acento:#002FA7; --alerta:#C8102E;
+ }
+ *{box-sizing:border-box}
+ html,body{margin:0;background:var(--fondo);color:var(--tinta);
+   font:14px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+   -webkit-font-smoothing:antialiased}
+ body{display:flex;flex-direction:column;min-height:100vh}
+ .cifras{font-variant-numeric:tabular-nums}
+ header{display:flex;align-items:baseline;gap:18px;padding:14px 22px;
+   background:var(--papel);border-bottom:1px solid var(--hair)}
+ .marca{font-size:15px;font-weight:700;letter-spacing:-.01em}
+ .cuenta{font-size:12px;color:var(--tenue)}
+ .cuota{margin-left:auto;text-align:right;line-height:1.15}
+ .cuota b{font-size:19px;font-weight:700;letter-spacing:-.02em}
+ .cuota span{font-size:11px;color:var(--tenue);display:block}
+ .barra{width:100%;min-width:132px;height:2px;background:var(--hair);
+   margin-top:8px;position:relative}
+ .barra i{position:absolute;inset:0 auto 0 0;background:var(--acento);
+   height:2px;display:block}
+ main{padding:22px;flex:1}
+ .herramientas{display:flex;align-items:center;gap:14px;margin-bottom:18px;
+   flex-wrap:wrap}
+ .miga{font-size:12px;color:var(--tenue);min-width:0;overflow:hidden;
+   text-overflow:ellipsis;white-space:nowrap}
+ .miga a{color:var(--tinta);text-decoration:none;border-bottom:1px solid var(--hair)}
+ .herramientas .acciones{margin-left:auto;display:flex;gap:8px;align-items:center}
+ .boton{font:inherit;font-size:12.5px;padding:7px 13px;border:1px solid var(--tinta);
+   background:var(--papel);color:var(--tinta);cursor:pointer;border-radius:0;
+   letter-spacing:.01em}
+ .boton:hover{background:var(--tinta);color:var(--papel)}
+ .boton.primario{background:var(--acento);border-color:var(--acento);color:#fff}
+ .boton.primario:hover{background:#00247d;border-color:#00247d}
+ .boton.texto{border-color:transparent;background:transparent;color:var(--tenue)}
+ .boton.texto:hover{color:var(--tinta);background:transparent}
+ .boton[disabled]{opacity:.45;cursor:default}
+ .boton:focus-visible,a:focus-visible,input:focus-visible{
+   outline:2px solid var(--acento);outline-offset:2px}
+ table{width:100%;border-collapse:collapse;background:var(--papel);
+   border-top:1px solid var(--tinta);table-layout:fixed}
+ th:first-child,td:first-child{width:auto;overflow:hidden;text-overflow:ellipsis;
+   white-space:nowrap}
+ th.num,td.num{width:110px}
+ td.acciones{width:150px}
+ thead th{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;
+   color:var(--tenue);font-weight:500;text-align:left;padding:9px 12px;
+   border-bottom:1px solid var(--hair)}
+ th.num,td.num{text-align:right}
+ tbody td{padding:11px 12px;border-bottom:1px solid var(--hair);vertical-align:middle}
+ tbody tr:hover{background:#FBFAF7}
+ .ext{display:inline-block;min-width:34px;font-size:9.5px;letter-spacing:.08em;
+   color:var(--tenue);border:1px solid var(--hair);padding:2px 5px;
+   text-align:center;margin-right:10px;background:var(--fondo)}
+ .nombre{color:var(--tinta);text-decoration:none}
+ .nombre:hover{border-bottom:1px solid var(--tinta)}
+ .dir{font-weight:600}
+ td.acciones{white-space:nowrap;text-align:right}
+ td.acciones a,td.acciones button{font:inherit;font-size:12px;color:var(--tenue);
+   background:none;border:0;padding:4px 8px;cursor:pointer;text-decoration:none}
+ td.acciones a:hover,td.acciones button:hover{color:var(--tinta)}
+ td.acciones button.peligro{color:var(--alerta)}
+ .vacio{padding:44px 12px;text-align:center;color:var(--tenue);font-size:13px;
+   border-bottom:1px solid var(--hair);background:var(--papel)}
+ .estado{margin:14px 0 0;font-size:12.5px;color:var(--alerta)}
+ #login{max-width:340px;margin:9vh auto;background:var(--papel);
+   border:1px solid var(--hair);padding:26px}
+ #login h2{font-size:15px;margin:0 0 6px}
+ #login p.ayuda{font-size:12px;color:var(--tenue);margin:0 0 18px}
+ #login input{width:100%;padding:9px 10px;border:1px solid var(--hair);
+   background:var(--fondo);font:inherit;font-size:13px;margin-bottom:9px;border-radius:0}
  #login button{width:100%}
- .error{color:#c22;font-size:13px;min-height:18px;margin:0}
+ #aviso{font-size:12px;color:var(--tenue);margin:0 0 16px}
+ .soltando{outline:1px dashed var(--acento);outline-offset:-10px}
 </style></head><body>
+
 <header>
-  <h1>Archivos</h1>
-  <span id="quien"></span>
-  <span style="flex:1"></span>
-  <label class="boton">Subir<input id="fichero" type="file" multiple hidden></label>
-  <button class="sec" id="nueva">Nueva carpeta</button>
-  <button class="sec" id="salir">Salir</button>
+  <span class="marca">Archivos</span>
+  <span class="cuenta" id="cuenta"></span>
+  <div class="cuota cifras" id="bloque-cuota" hidden>
+    <b id="usado">—</b>
+    <span id="total">de 5 GB</span>
+    <div class="barra"><i id="relleno" style="width:0"></i></div>
+  </div>
 </header>
+
 <main>
   <div id="login" hidden>
     <h2>Entrar</h2>
-    <button id="sso" hidden>Entrar con mi cuenta de correo</button>
-    <p id="aviso" class="miga" hidden></p>
+    <p class="ayuda">Usa tu cuenta del correo.</p>
+    <button class="boton primario" id="sso" hidden>Entrar con mi cuenta de correo</button>
+    <p id="aviso" hidden></p>
     <form id="form">
       <input name="correo" type="email" placeholder="tu@correo.com"
              autocomplete="username" required>
-      <input name="password" type="password" placeholder="Contraseña del correo"
+      <input name="password" type="password" placeholder="Contraseña"
              autocomplete="current-password" required>
-      <button type="submit">Entrar</button>
+      <button class="boton primario" type="submit">Entrar</button>
     </form>
-    <p id="error" class="error"></p>
+    <p id="error" class="estado"></p>
   </div>
+
   <div id="app" hidden>
-  <div class="miga" id="miga"></div>
-  <table><thead><tr><th>Nombre</th><th>Tamaño</th><th>Modificado</th><th></th></tr></thead>
-  <tbody id="lista"></tbody></table>
-  <p id="estado"></p>
+    <div class="herramientas">
+      <nav class="miga" id="miga"></nav>
+      <div class="acciones">
+        <label class="boton primario">Subir<input id="fichero" type="file" multiple hidden></label>
+        <button class="boton" id="nueva">Nueva carpeta</button>
+        <button class="boton texto" id="salir">Salir</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Nombre</th><th class="num">Tamaño</th><th class="num">Modificado</th><th></th>
+      </tr></thead>
+      <tbody id="lista"></tbody>
+    </table>
+    <p class="estado" id="estado" hidden></p>
   </div>
 </main>
+
 <script>
 let ruta="";
 const OIDC = __OIDC__;
+const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kb=n=>{if(n<1024)return n+" B";const u=["KB","MB","GB","TB"];let v=n/1024,i=0;
+  while(v>=1024&&i<u.length-1){v/=1024;i++;}return v.toFixed(v<10?1:0)+" "+u[i];};
+const ext=n=>{const i=n.lastIndexOf(".");return i>0?n.slice(i+1,i+4).toUpperCase():"—";};
+
+function error(t){const e=$("estado");e.textContent=t;e.hidden=!t;}
+
 async function api(url,opciones={}){
   const r=await fetch(url,opciones);
   if(r.status===401){mostrarLogin();return null;}
-  if(!r.ok){document.getElementById("estado").textContent="Error: "+(await r.text()).slice(0,200);return null;}
-  return r;
+  if(!r.ok){error((await r.text()).slice(0,180));return null;}
+  error("");return r;
 }
+
 function mostrarLogin(){
-  document.getElementById("login").hidden=false;
-  document.getElementById("app").hidden=true;
-  // Con OIDC configurado no se pide contrasena aqui: se entra por el
-  // proveedor del servidor de correo.
-  document.getElementById("form").hidden=OIDC;
-  document.getElementById("sso").hidden=!OIDC;
-  if(OIDC){
-    document.getElementById("aviso").hidden=false;
-    document.getElementById("aviso").textContent=
-      "Usa tu cuenta del correo. No hace falta escribir la contrasena aqui.";
-  }
+  $("login").hidden=false;$("app").hidden=true;$("bloque-cuota").hidden=true;
+  $("form").hidden=OIDC;$("sso").hidden=!OIDC;
+  if(OIDC){$("aviso").hidden=false;
+    $("aviso").textContent="Se abre el acceso del servidor de correo.";}
 }
-document.getElementById("sso").onclick=()=>{
-  if(window.self!==window.top){window.open("/entrar","_blank");}
-  else{location.href="/entrar";}
-};
-function ocultarLogin(){
-  document.getElementById("login").hidden=true;
-  document.getElementById("app").hidden=false;
-}
-document.getElementById("form").onsubmit=async ev=>{
+function ocultarLogin(){$("login").hidden=true;$("app").hidden=false;$("bloque-cuota").hidden=false;}
+$("sso").onclick=()=>{location.href="/entrar";};
+
+$("form").onsubmit=async ev=>{
   ev.preventDefault();
   const d=new FormData(ev.target);
   const r=await fetch("/login",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({correo:d.get("correo"),password:d.get("password")})});
-  if(!r.ok){
-    document.getElementById("error").textContent=
-      r.status===401?"Correo o contraseña incorrectos":"No se pudo entrar";
-    return;
-  }
-  // Comprobar que la cookie se guardo: en un iframe con cookies de terceros
-  // bloqueadas, el login responde 200 pero la siguiente peticion vuelve a 401.
+  if(!r.ok){$("error").textContent=r.status===401?"Correo o contraseña incorrectos":"No se pudo entrar";return;}
   const prueba=await fetch("/uso");
-  if(prueba.status===401){
-    document.getElementById("error").textContent=
-      "Tu navegador bloquea cookies de terceros. Abre Archivos en una pestaña nueva.";
-    return;
-  }
-  document.getElementById("error").textContent="";
-  ocultarLogin(); pintar();
+  if(prueba.status===401){$("error").textContent="El navegador no guardó la sesión.";return;}
+  $("error").textContent="";ocultarLogin();pintar();
 };
+
 async function pintar(){
   const r=await api("/archivos?ruta="+encodeURIComponent(ruta));
   if(!r)return;
   const d=await r.json();
-  const tb=document.getElementById("lista"); tb.innerHTML="";
-  document.getElementById("miga").textContent="/"+ (d.ruta||"");
-  if(ruta){const tr=document.createElement("tr");
-    tr.innerHTML='<td colspan="4"><a href="#" id="arriba">.. subir</a></td>';tb.appendChild(tr);
-    tr.querySelector("#arriba").onclick=e=>{e.preventDefault();
-      ruta=ruta.split("/").slice(0,-1).join("/");pintar();};}
+  const tb=$("lista");tb.innerHTML="";
+  // Miga: cada tramo enlazado, el ultimo en texto plano.
+  const partes=(d.ruta||"").split("/").filter(Boolean);
+  const miga=$("miga");miga.innerHTML='<a href="#" data-ir="">Mis archivos</a>';
+  let acum="";
+  partes.forEach((p,i)=>{
+    acum=acum?acum+"/"+p:p;
+    miga.insertAdjacentHTML("beforeend",' / <a href="#" data-ir="'+esc(acum)+'">'+esc(p)+"</a>");
+  });
+  miga.querySelectorAll("[data-ir]").forEach(a=>a.onclick=e=>{e.preventDefault();ruta=a.dataset.ir;pintar();});
+
+  if(!d.entradas.length){
+    tb.innerHTML='<tr><td colspan="4" class="vacio">Esta carpeta está vacía.</td></tr>';
+  }
   for(const e of d.entradas){
     const tr=document.createElement("tr");
-    const nombre=e.carpeta?"📁 "+e.nombre:"📄 "+e.nombre;
-    tr.innerHTML=`<td>${e.carpeta?`<a href="#" data-abrir="${esc(e.ruta)}">${esc(nombre)}</a>`:esc(nombre)}</td>
-      <td>${e.carpeta?"":(e.tamano/1024).toFixed(1)+" KB"}</td>
-      <td>${esc((e.modificado||"").slice(0,16).replace("T"," "))}</td>
-      <td>${e.carpeta?"":`<a href="#" data-bajar="${esc(e.ruta)}">descargar</a>`}
-          <button class="sec" data-borrar="${esc(e.ruta)}">borrar</button></td>`;
+    tr.innerHTML=`<td>${e.carpeta
+        ?`<a href="#" class="nombre dir" data-abrir="${esc(e.ruta)}">${esc(e.nombre)}</a>`
+        :`<span class="ext">${esc(ext(e.nombre))}</span><span>${esc(e.nombre)}</span>`}</td>
+      <td class="num cifras">${e.carpeta?"—":kb(e.tamano)}</td>
+      <td class="num cifras">${esc((e.modificado||"").slice(0,10))}</td>
+      <td class="acciones">${e.carpeta
+        ?`<a href="#" data-abrir="${esc(e.ruta)}">abrir</a>`
+        :`<a href="#" data-bajar="${esc(e.ruta)}">descargar</a>`}
+        <button data-borrar="${esc(e.ruta)}">borrar</button></td>`;
     tb.appendChild(tr);
   }
   tb.querySelectorAll("[data-abrir]").forEach(a=>a.onclick=e=>{e.preventDefault();
     ruta=a.dataset.abrir;pintar();});
-  // Sin confirm() ni descargas directas: dentro del iframe del webmail el
-  // navegador bloquea los dialogos y las descargas, asi que se confirma con
-  // un segundo clic y el archivo se abre en pestana nueva.
-  tb.querySelectorAll("[data-bajar]").forEach(a=>a.onclick=ev=>{
-    ev.preventDefault();
-    // Se baja con fetch y un blob: asi no hay que abrir ninguna ventana ni
-    // navegar el iframe, que es lo que el navegador bloquea.
-    bajar(a.dataset.bajar);
-  });
+  tb.querySelectorAll("[data-bajar]").forEach(a=>a.onclick=e=>{e.preventDefault();bajar(a.dataset.bajar);});
   tb.querySelectorAll("[data-borrar]").forEach(b=>{
     b.dataset.confirmando="";
     b.onclick=async()=>{
-      if(!b.dataset.confirmando){
-        b.dataset.confirmando="1"; b.textContent="¿seguro?";
-        setTimeout(()=>{b.dataset.confirmando="";b.textContent="borrar";},4000);
-        return;
-      }
-      b.disabled=true;
-      await api("/borrar?ruta="+encodeURIComponent(b.dataset.borrar),{method:"DELETE"});
-      pintar();
+      if(!b.dataset.confirmando){b.dataset.confirmando="1";b.textContent="¿borrar?";
+        b.classList.add("peligro");
+        setTimeout(()=>{b.dataset.confirmando="";b.textContent="borrar";b.classList.remove("peligro");},4000);
+        return;}
+      b.disabled=true;await api("/borrar?ruta="+encodeURIComponent(b.dataset.borrar),{method:"DELETE"});pintar();
     };
   });
-  const u=await api("/uso"); if(u){const j=await u.json();
-    document.getElementById("quien").textContent=
-      j.correo+" · "+j.usado_texto+" de "+j.cuota_texto+" ("+j.porcentaje+"%)";}
+  const u=await api("/uso");
+  if(u){const j=await u.json();
+    $("cuenta").textContent=j.correo;
+    $("usado").textContent=kb(j.usado);
+    $("total").textContent="de "+kb(j.cuota)+" · "+j.porcentaje+"%";
+    $("relleno").style.width=Math.min(100,j.porcentaje)+"%";
+  }
 }
-document.getElementById("fichero").onchange=async ev=>{
+
+async function bajar(rutaArchivo){
+  const r=await fetch("/descargar?ruta="+encodeURIComponent(rutaArchivo));
+  if(!r.ok){error("No se pudo descargar");return;}
+  const datos=await r.blob();
+  const url=URL.createObjectURL(datos);
+  const enlace=document.createElement("a");
+  enlace.href=url;enlace.download=rutaArchivo.split("/").pop();
+  document.body.appendChild(enlace);enlace.click();enlace.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+
+$("fichero").onchange=async ev=>{
   for(const f of ev.target.files){
     await api("/subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
       {method:"POST",body:f});
   }
   ev.target.value="";pintar();
 };
-async function bajar(ruta){
-  const r=await fetch("/descargar?ruta="+encodeURIComponent(ruta));
-  if(!r.ok){document.getElementById("estado").textContent="No se pudo descargar";return;}
-  const datos=await r.blob();
-  const url=URL.createObjectURL(datos);
-  const enlace=document.createElement("a");
-  enlace.href=url; enlace.download=ruta.split("/").pop();
-  document.body.appendChild(enlace); enlace.click(); enlace.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),5000);
-}
-document.getElementById("nueva").onclick=async()=>{
-  const n=prompt("Nombre de la carpeta"); if(!n)return;
+$("nueva").onclick=async()=>{
+  const n=prompt("Nombre de la carpeta");if(!n)return;
   await api("/carpeta?ruta="+encodeURIComponent(ruta?ruta+"/"+n:n),{method:"POST"});pintar();
 };
-document.getElementById("salir").onclick=async()=>{await fetch("/logout",{method:"POST"});mostrarLogin();};
+$("salir").onclick=async()=>{await fetch("/logout",{method:"POST"});mostrarLogin();};
+
+// Arrastrar y soltar sobre la ventana.
+document.addEventListener("dragover",e=>{e.preventDefault();document.body.classList.add("soltando");});
+document.addEventListener("dragleave",()=>document.body.classList.remove("soltando"));
+document.addEventListener("drop",async e=>{
+  e.preventDefault();document.body.classList.remove("soltando");
+  for(const f of e.dataTransfer.files){
+    await api("/subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
+      {method:"POST",body:f});
+  }
+  pintar();
+});
+
 async function arrancar(){
-  const r=await fetch("/archivos?ruta=");
-  if(r.status===401){mostrarLogin();return;}
-  ocultarLogin();pintar();
+  try{
+    const r=await fetch("/archivos?ruta=");
+    if(r.status===401){mostrarLogin();return;}
+    ocultarLogin();pintar();
+  }catch(e){mostrarLogin();}
 }
 arrancar();
 </script></body></html>"""
