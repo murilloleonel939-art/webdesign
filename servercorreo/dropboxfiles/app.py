@@ -52,6 +52,12 @@ OIDC_CLIENT_ID = os.environ.get("OIDC_CLIENT_ID", "")
 OIDC_CLIENT_SECRET = os.environ.get("OIDC_CLIENT_SECRET", "")
 OIDC_LISTO = bool(OIDC_ISSUER and OIDC_CLIENT_ID and OIDC_CLIENT_SECRET
                   and PUBLICO)
+# Webmail interno: sirve para saber quien es el usuario sin pedirle nada. La
+# app vive bajo el dominio del webmail, asi que el navegador le envia su misma
+# cookie de sesion; se reenvia a este endpoint y el webmail confirma la
+# identidad. Sin redirecciones y sin contrasena.
+WEBMAIL_INTERNO = (os.environ.get("WEBMAIL_INTERNO", "http://webmail:3000")
+                   or "").rstrip("/")
 IMAP_HOST = os.environ.get("STALWART_IMAP_HOST", "stalwart")
 IMAP_PUERTO = int(os.environ.get("STALWART_IMAP_PORT", "993"))
 QUOTA = int(os.environ.get("QUOTA_BYTES", str(5 * 1024 ** 3)))
@@ -154,6 +160,40 @@ def validar_credenciales(correo, password):
             pass
 
 
+def correo_del_webmail(peticion):
+    """Correo del buzon segun la sesion del webmail, o None.
+
+    Se reenvia la cookie del navegador al endpoint interno del webmail. La
+    identidad la dicta el webmail, no el cliente: no se puede falsificar
+    pidiendo otro correo.
+    """
+    if not WEBMAIL_INTERNO:
+        return None
+    cookies = peticion.headers.get("cookie") or ""
+    if not cookies:
+        return None
+    peticion_interna = urllib.request.Request(
+        WEBMAIL_INTERNO + "/api/auth/session",
+        headers={"Cookie": cookies, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(peticion_interna, timeout=8) as r:
+            datos = json.loads(r.read().decode() or "{}")
+    except Exception:
+        return None
+    for clave in ("email", "username", "user", "account"):
+        valor = datos.get(clave)
+        if isinstance(valor, str) and normalizar_correo(valor):
+            return normalizar_correo(valor)
+    for lista in ("accounts", "identities"):
+        for item in datos.get(lista) or []:
+            if isinstance(item, dict):
+                for clave in ("email", "username", "address"):
+                    valor = item.get(clave)
+                    if isinstance(valor, str) and normalizar_correo(valor):
+                        return normalizar_correo(valor)
+    return None
+
+
 def correo_de_sesion(sesion):
     if not SECRETO:
         raise HTTPException(500, "SESSION_SECRET no configurado")
@@ -161,6 +201,19 @@ def correo_de_sesion(sesion):
     if correo is None:
         raise HTTPException(401, "sesion no valida")
     return correo
+
+
+def correo_actual(peticion, sesion):
+    """Quien es el usuario: cookie propia o, si no, la sesion del webmail."""
+    try:
+        if sesion:
+            return correo_de_sesion(sesion)
+    except HTTPException:
+        pass
+    correo = correo_del_webmail(peticion)
+    if correo:
+        return correo
+    raise HTTPException(401, "sesion no valida")
 
 
 def uso_cacheado(correo):
@@ -359,8 +412,8 @@ def logout(respuesta: Response):
 
 
 @app.get("/archivos")
-def archivos(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
-    correo = correo_de_sesion(sesion)
+def archivos(request: Request, ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
+    correo = correo_actual(request, sesion)
     raiz = raiz_de(correo)
     try:
         destino = resolver_ruta(raiz, ruta)
@@ -394,7 +447,7 @@ def archivos(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COO
 @app.post("/subir")
 async def subir(request: Request, ruta: str = "", nombre: str = "",
                 sesion: str | None = Cookie(default=None, alias=COOKIE)):
-    correo = correo_de_sesion(sesion)
+    correo = correo_actual(request, sesion)
     raiz = raiz_de(correo)
     if not nombre_archivo_valido(nombre):
         raise HTTPException(400, "nombre de archivo no valido")
@@ -428,8 +481,8 @@ async def subir(request: Request, ruta: str = "", nombre: str = "",
 
 
 @app.get("/descargar")
-def descargar(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
-    correo = correo_de_sesion(sesion)
+def descargar(request: Request, ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
+    correo = correo_actual(request, sesion)
     try:
         destino = resolver_ruta(raiz_de(correo), ruta)
         datos = cliente().descargar(destino)
@@ -444,8 +497,8 @@ def descargar(ruta: str = "", sesion: str | None = Cookie(default=None, alias=CO
 
 
 @app.delete("/borrar")
-def borrar(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
-    correo = correo_de_sesion(sesion)
+def borrar(request: Request, ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
+    correo = correo_actual(request, sesion)
     try:
         destino = resolver_ruta(raiz_de(correo), ruta)
     except RutaInvalida as exc:
@@ -461,8 +514,8 @@ def borrar(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKI
 
 
 @app.post("/carpeta")
-def carpeta(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
-    correo = correo_de_sesion(sesion)
+def carpeta(request: Request, ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
+    correo = correo_actual(request, sesion)
     try:
         destino = resolver_ruta(raiz_de(correo), ruta)
         cliente().asegurar_carpeta(destino)
@@ -474,8 +527,8 @@ def carpeta(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOK
 
 
 @app.get("/uso")
-def uso(sesion: str | None = Cookie(default=None, alias=COOKIE)):
-    correo = correo_de_sesion(sesion)
+def uso(request: Request, sesion: str | None = Cookie(default=None, alias=COOKIE)):
+    correo = correo_actual(request, sesion)
     usado = uso_cacheado(correo)
     if usado is None:
         raise HTTPException(503, "no se pudo medir el uso en Dropbox")
@@ -655,7 +708,14 @@ async function api(url,opciones={}){
 function mostrarLogin(){
   $("login").classList.remove("oculto");$("app").classList.add("oculto");
   $("bloque-cuota").hidden=true;$("cuenta").textContent="";
-  $("form").hidden=OIDC;$("sso").hidden=!OIDC;$("aviso").hidden=!OIDC;
+  // Dentro del marco del webmail, el SSO por redireccion no sirve: la cookie
+  // del proveedor es de terceros y el navegador la bloquea. Ahi se usa la
+  // contrasena del buzon, que se valida contra el IMAP y deja sesion propia.
+  const enMarco = window.self !== window.top;
+  $("form").hidden = OIDC && !enMarco;
+  $("sso").hidden = !OIDC || enMarco;
+  $("aviso").hidden = !OIDC || enMarco;
+  if(enMarco) $("aviso").textContent="";
 }
 function ocultarLogin(){$("login").classList.add("oculto");$("app").classList.remove("oculto");
   $("bloque-cuota").hidden=false;}
