@@ -244,7 +244,7 @@ def logout(respuesta: Response):
 
 
 @app.get("/archivos")
-def archivos(ruta: str = "", sesion: str | None = Cookie(default=None)):
+def archivos(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
     correo = correo_de_sesion(sesion)
     raiz = raiz_de(correo)
     try:
@@ -278,7 +278,7 @@ def archivos(ruta: str = "", sesion: str | None = Cookie(default=None)):
 
 @app.post("/subir")
 async def subir(request: Request, ruta: str = "", nombre: str = "",
-                sesion: str | None = Cookie(default=None)):
+                sesion: str | None = Cookie(default=None, alias=COOKIE)):
     correo = correo_de_sesion(sesion)
     raiz = raiz_de(correo)
     if not nombre_archivo_valido(nombre):
@@ -302,7 +302,7 @@ async def subir(request: Request, ruta: str = "", nombre: str = "",
 
 
 @app.get("/descargar")
-def descargar(ruta: str = "", sesion: str | None = Cookie(default=None)):
+def descargar(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
     correo = correo_de_sesion(sesion)
     try:
         destino = resolver_ruta(raiz_de(correo), ruta)
@@ -318,7 +318,7 @@ def descargar(ruta: str = "", sesion: str | None = Cookie(default=None)):
 
 
 @app.delete("/borrar")
-def borrar(ruta: str = "", sesion: str | None = Cookie(default=None)):
+def borrar(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
     correo = correo_de_sesion(sesion)
     try:
         destino = resolver_ruta(raiz_de(correo), ruta)
@@ -335,7 +335,7 @@ def borrar(ruta: str = "", sesion: str | None = Cookie(default=None)):
 
 
 @app.post("/carpeta")
-def carpeta(ruta: str = "", sesion: str | None = Cookie(default=None)):
+def carpeta(ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
     correo = correo_de_sesion(sesion)
     try:
         destino = resolver_ruta(raiz_de(correo), ruta)
@@ -348,7 +348,7 @@ def carpeta(ruta: str = "", sesion: str | None = Cookie(default=None)):
 
 
 @app.get("/uso")
-def uso(sesion: str | None = Cookie(default=None)):
+def uso(sesion: str | None = Cookie(default=None, alias=COOKIE)):
     correo = correo_de_sesion(sesion)
     usado = uso_cacheado(correo)
     return {"correo": correo, "usado": usado, "cuota": QUOTA,
