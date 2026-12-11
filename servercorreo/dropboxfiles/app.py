@@ -384,6 +384,13 @@ PAGINA = """<!doctype html>
  a{color:#2f6fed;text-decoration:none}
  .miga{margin:0 0 14px;font-size:13px;color:#5b6478}
  #estado{font-size:13px;color:#5b6478}
+ #login{max-width:360px;margin:60px auto;background:#fff;padding:22px;
+        border-radius:10px;box-shadow:0 1px 2px #0001}
+ #login h2{font-size:16px;margin:0 0 14px}
+ #login input{width:100%;box-sizing:border-box;padding:9px 10px;margin-bottom:10px;
+        border:1px solid #d7dbe3;border-radius:8px;font-size:14px}
+ #login button{width:100%}
+ .error{color:#c22;font-size:13px;min-height:18px;margin:0}
 </style></head><body>
 <header>
   <h1>Archivos</h1>
@@ -394,20 +401,62 @@ PAGINA = """<!doctype html>
   <button class="sec" id="salir">Salir</button>
 </header>
 <main>
+  <div id="login" hidden>
+    <h2>Entra con tu correo</h2>
+    <form id="form">
+      <input name="correo" type="email" placeholder="tu@correo.com"
+             autocomplete="username" required>
+      <input name="password" type="password" placeholder="Contraseña del correo"
+             autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <p id="error" class="error"></p>
+  </div>
+  <div id="app" hidden>
   <div class="miga" id="miga"></div>
   <table><thead><tr><th>Nombre</th><th>Tamaño</th><th>Modificado</th><th></th></tr></thead>
   <tbody id="lista"></tbody></table>
   <p id="estado"></p>
+  </div>
 </main>
 <script>
 let ruta="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(url,opciones={}){
   const r=await fetch(url,opciones);
-  if(r.status===401){location.reload();return null;}
+  if(r.status===401){mostrarLogin();return null;}
   if(!r.ok){document.getElementById("estado").textContent="Error: "+(await r.text()).slice(0,200);return null;}
   return r;
 }
+function mostrarLogin(){
+  document.getElementById("login").hidden=false;
+  document.getElementById("app").hidden=true;
+}
+function ocultarLogin(){
+  document.getElementById("login").hidden=true;
+  document.getElementById("app").hidden=false;
+}
+document.getElementById("form").onsubmit=async ev=>{
+  ev.preventDefault();
+  const d=new FormData(ev.target);
+  const r=await fetch("/login",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({correo:d.get("correo"),password:d.get("password")})});
+  if(!r.ok){
+    document.getElementById("error").textContent=
+      r.status===401?"Correo o contraseña incorrectos":"No se pudo entrar";
+    return;
+  }
+  // Comprobar que la cookie se guardo: en un iframe con cookies de terceros
+  // bloqueadas, el login responde 200 pero la siguiente peticion vuelve a 401.
+  const prueba=await fetch("/uso");
+  if(prueba.status===401){
+    document.getElementById("error").textContent=
+      "Tu navegador bloquea cookies de terceros. Abre Archivos en una pestaña nueva.";
+    return;
+  }
+  document.getElementById("error").textContent="";
+  ocultarLogin(); pintar();
+};
 async function pintar(){
   const r=await api("/archivos?ruta="+encodeURIComponent(ruta));
   if(!r)return;
@@ -450,6 +499,11 @@ document.getElementById("nueva").onclick=async()=>{
   const n=prompt("Nombre de la carpeta"); if(!n)return;
   await api("/carpeta?ruta="+encodeURIComponent(ruta?ruta+"/"+n:n),{method:"POST"});pintar();
 };
-document.getElementById("salir").onclick=async()=>{await fetch("/logout",{method:"POST"});location.reload();};
-pintar();
+document.getElementById("salir").onclick=async()=>{await fetch("/logout",{method:"POST"});mostrarLogin();};
+async function arrancar(){
+  const r=await fetch("/archivos?ruta=");
+  if(r.status===401){mostrarLogin();return;}
+  ocultarLogin();pintar();
+}
+arrancar();
 </script></body></html>"""
