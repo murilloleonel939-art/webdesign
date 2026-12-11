@@ -496,200 +496,208 @@ PAGINA = """<!doctype html>
 <title>Archivos</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
- /* Swiss: blanco, una familia, reglas de 1 px, un acento. Sin sombras ni
-    degradados: la jerarquia la hace el tamano y el espacio, no el adorno. */
+ /* Tokens shadcn (los que usa 21st y los que usa el propio webmail):
+    superficies planas, borde de 1 px, radio medio, sombra casi nula.
+    El color no decora: solo marca accion primaria y estado. */
  :root{
-   --tinta:#111214; --tenue:#6B7280; --hair:#E4E5E8; --papel:#FFFFFF;
-   --fondo:#F7F7F8; --acento:#002FA7; --alerta:#C8102E;
+   --background:#f5f6f8; --card:#ffffff; --foreground:#0b0c0e;
+   --muted:#71717a; --muted-bg:#f4f4f5; --border:#e6e7eb;
+   --primary:#2563eb; --primary-hover:#1d4ed8; --danger:#dc2626;
+   --radius:12px; --radius-sm:8px;
+   --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
  }
  *{box-sizing:border-box}
- html,body{margin:0;background:var(--fondo);color:var(--tinta);
-   font:14px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+ html,body{margin:0;background:var(--background);color:var(--foreground);
+   font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
    -webkit-font-smoothing:antialiased}
- body{display:flex;flex-direction:column;min-height:100vh}
  .cifras{font-variant-numeric:tabular-nums}
- header{display:flex;align-items:baseline;gap:18px;padding:14px 22px;
-   background:var(--papel);border-bottom:1px solid var(--hair)}
- .marca{font-size:15px;font-weight:700;letter-spacing:-.01em}
- .cuenta{font-size:12px;color:var(--tenue)}
- .cuota{margin-left:auto;text-align:right;line-height:1.15}
- .cuota b{font-size:19px;font-weight:700;letter-spacing:-.02em}
- .cuota span{font-size:11px;color:var(--tenue);display:block}
- .barra{width:100%;min-width:132px;height:2px;background:var(--hair);
-   margin-top:8px;position:relative}
- .barra i{position:absolute;inset:0 auto 0 0;background:var(--acento);
-   height:2px;display:block}
- main{padding:22px;flex:1}
- .herramientas{display:flex;align-items:center;gap:14px;margin-bottom:18px;
+ .envoltura{padding:20px;max-width:1200px;margin:0 auto}
+ .tarjeta{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+   box-shadow:var(--shadow);overflow:hidden}
+ .cabecera{display:flex;align-items:center;gap:14px;padding:16px 20px;
+   border-bottom:1px solid var(--border);flex-wrap:wrap}
+ .titulo{font-size:15px;font-weight:600;letter-spacing:-.01em}
+ .cuenta{font-size:12.5px;color:var(--muted)}
+ .cuota{margin-left:auto;display:flex;align-items:center;gap:10px}
+ .cuota .cifra{font-size:12.5px;color:var(--muted)}
+ .cuota .cifra b{color:var(--foreground);font-weight:600}
+ .pista{width:96px;height:6px;border-radius:999px;background:var(--muted-bg);overflow:hidden}
+ .pista i{display:block;height:100%;background:var(--primary);border-radius:999px;width:0}
+ .barra{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);
    flex-wrap:wrap}
- .miga{font-size:12px;color:var(--tenue);min-width:0;overflow:hidden;
-   text-overflow:ellipsis;white-space:nowrap}
- .miga a{color:var(--tinta);text-decoration:none;border-bottom:1px solid var(--hair)}
- .herramientas .acciones{margin-left:auto;display:flex;gap:8px;align-items:center}
- .boton{font:inherit;font-size:12.5px;padding:7px 13px;border:1px solid var(--tinta);
-   background:var(--papel);color:var(--tinta);cursor:pointer;border-radius:0;
-   letter-spacing:.01em}
- .boton:hover{background:var(--tinta);color:var(--papel)}
- .boton.primario{background:var(--acento);border-color:var(--acento);color:#fff}
- .boton.primario:hover{background:#00247d;border-color:#00247d}
- .boton.texto{border-color:transparent;background:transparent;color:var(--tenue)}
- .boton.texto:hover{color:var(--tinta);background:transparent}
- .boton[disabled]{opacity:.45;cursor:default}
- .boton:focus-visible,a:focus-visible,input:focus-visible{
-   outline:2px solid var(--acento);outline-offset:2px}
- table{width:100%;border-collapse:collapse;background:var(--papel);
-   border-top:1px solid var(--tinta);table-layout:fixed}
- th:first-child,td:first-child{width:auto;overflow:hidden;text-overflow:ellipsis;
-   white-space:nowrap}
- th.num,td.num{width:110px}
- td.acciones{width:150px}
- thead th{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;
-   color:var(--tenue);font-weight:500;text-align:left;padding:9px 12px;
-   border-bottom:1px solid var(--hair)}
- th.num,td.num{text-align:right}
- tbody td{padding:11px 12px;border-bottom:1px solid var(--hair);vertical-align:middle}
- tbody tr:hover{background:#FBFAF7}
- .ext{display:inline-block;min-width:34px;font-size:9.5px;letter-spacing:.08em;
-   color:var(--tenue);border:1px solid var(--hair);padding:2px 5px;
-   text-align:center;margin-right:10px;background:var(--fondo)}
- .nombre{color:var(--tinta);text-decoration:none}
- .nombre:hover{border-bottom:1px solid var(--tinta)}
- .dir{font-weight:600}
- td.acciones{white-space:nowrap;text-align:right}
- td.acciones a,td.acciones button{font:inherit;font-size:12px;color:var(--tenue);
-   background:none;border:0;padding:4px 8px;cursor:pointer;text-decoration:none}
- td.acciones a:hover,td.acciones button:hover{color:var(--tinta)}
- td.acciones button.peligro{color:var(--alerta)}
- .vacio{padding:44px 12px;text-align:center;color:var(--tenue);font-size:13px;
-   border-bottom:1px solid var(--hair);background:var(--papel)}
- .estado{margin:14px 0 0;font-size:12.5px;color:var(--alerta)}
- #login{max-width:340px;margin:9vh auto;background:var(--papel);
-   border:1px solid var(--hair);padding:26px}
- #login h2{font-size:15px;margin:0 0 6px}
- #login p.ayuda{font-size:12px;color:var(--tenue);margin:0 0 18px}
- #login input{width:100%;padding:9px 10px;border:1px solid var(--hair);
-   background:var(--fondo);font:inherit;font-size:13px;margin-bottom:9px;border-radius:0}
- #login button{width:100%}
- #aviso{font-size:12px;color:var(--tenue);margin:0 0 16px}
- .soltando{outline:1px dashed var(--acento);outline-offset:-10px}
+ .miga{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .miga a{color:var(--muted);text-decoration:none}
+ .miga a:hover{color:var(--foreground)}
+ .miga b{color:var(--foreground);font-weight:500}
+ .acciones-barra{margin-left:auto;display:flex;gap:8px;align-items:center}
+ .boton{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;
+   font:inherit;font-size:13px;font-weight:500;border:1px solid var(--border);
+   background:var(--card);color:var(--foreground);border-radius:var(--radius-sm);
+   cursor:pointer;transition:background .12s ease,border-color .12s ease;white-space:nowrap}
+ .boton:hover{background:var(--muted-bg)}
+ .boton.primario{background:var(--primary);border-color:var(--primary);color:#fff}
+ .boton.primario:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+ .boton.plano{border-color:transparent;background:transparent;color:var(--muted)}
+ .boton.plano:hover{background:var(--muted-bg);color:var(--foreground)}
+ .boton:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--primary);
+   outline-offset:2px}
+ table{width:100%;border-collapse:collapse;table-layout:fixed}
+ thead th{font-size:11.5px;font-weight:500;color:var(--muted);text-align:left;
+   padding:9px 20px;border-bottom:1px solid var(--border);background:var(--card)}
+ th:first-child,td:first-child{width:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ th.num,td.num{width:120px;text-align:right;white-space:nowrap}
+ td{padding:11px 20px;border-bottom:1px solid var(--border);vertical-align:middle}
+ tbody tr:last-child td{border-bottom:0}
+ tbody tr:hover{background:#fafafb}
+ .fila-nombre{display:flex;align-items:center;gap:10px;min-width:0}
+ .icono{flex:0 0 auto;width:28px;height:28px;border-radius:7px;background:var(--muted-bg);
+   display:flex;align-items:center;justify-content:center;color:var(--muted)}
+ .icono svg{width:15px;height:15px}
+ .icono.carpeta{background:#eff4ff;color:#2563eb}
+ .nombre{color:var(--foreground);text-decoration:none;font-size:13.5px;
+   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .nombre:hover{text-decoration:underline;text-underline-offset:2px}
+ th.acciones,td.acciones{width:170px;white-space:nowrap;text-align:right}
+ td.acciones button{font:inherit;font-size:12.5px;color:var(--muted);background:none;border:0;
+   padding:4px 6px;border-radius:6px;cursor:pointer;opacity:.75;transition:opacity .12s,color .12s}
+ tr:hover td.acciones button{opacity:1}
+ td.acciones button:hover{background:var(--muted-bg);color:var(--foreground)}
+ td.acciones button.peligro{color:var(--danger)}
+ .zona{margin:16px 20px 20px;border:1.5px dashed var(--border);border-radius:var(--radius);
+   padding:38px 20px;text-align:center;color:var(--muted);background:#fcfcfd}
+ .zona.activa{border-color:var(--primary);background:#f5f8ff}
+ .zona p{margin:8px 0 0;font-size:13px}
+ .zona .grande{color:var(--foreground);font-size:14px;font-weight:500;margin:0}
+ .estado{margin:0;padding:10px 20px;font-size:12.5px;color:var(--danger);
+   border-top:1px solid var(--border);background:#fff5f5}
+ #login{max-width:360px;margin:10vh auto;background:var(--card);border:1px solid var(--border);
+   border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+ #login h2{font-size:16px;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+ #login .ayuda{font-size:13px;color:var(--muted);margin:0 0 18px}
+ #login input{width:100%;height:36px;padding:0 11px;border:1px solid var(--border);
+   background:var(--card);font:inherit;font-size:13.5px;margin-bottom:10px;border-radius:var(--radius-sm)}
+ #login input:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px #2563eb1a}
+ #login .boton{width:100%;justify-content:center;height:36px}
+ #login .aviso{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+ .oculto{display:none!important}
 </style></head><body>
+<div class="envoltura">
+  <div class="tarjeta">
 
-<header>
-  <span class="marca">Archivos</span>
-  <span class="cuenta" id="cuenta"></span>
-  <div class="cuota cifras" id="bloque-cuota" hidden>
-    <b id="usado">—</b>
-    <span id="total">de 5 GB</span>
-    <div class="barra"><i id="relleno" style="width:0"></i></div>
-  </div>
-</header>
-
-<main>
-  <div id="login" hidden>
-    <h2>Entrar</h2>
-    <p class="ayuda">Usa tu cuenta del correo.</p>
-    <button class="boton primario" id="sso" hidden>Entrar con mi cuenta de correo</button>
-    <p id="aviso" hidden></p>
-    <form id="form">
-      <input name="correo" type="email" placeholder="tu@correo.com"
-             autocomplete="username" required>
-      <input name="password" type="password" placeholder="Contraseña"
-             autocomplete="current-password" required>
-      <button class="boton primario" type="submit">Entrar</button>
-    </form>
-    <p id="error" class="estado"></p>
-  </div>
-
-  <div id="app" hidden>
-    <div class="herramientas">
-      <nav class="miga" id="miga"></nav>
-      <div class="acciones">
-        <label class="boton primario">Subir<input id="fichero" type="file" multiple hidden></label>
-        <button class="boton" id="nueva">Nueva carpeta</button>
-        <button class="boton texto" id="salir">Salir</button>
+    <div class="cabecera">
+      <span class="titulo">Archivos</span>
+      <span class="cuenta" id="cuenta"></span>
+      <div class="cuota" id="bloque-cuota" hidden>
+        <span class="cifra"><b id="usado">—</b> de <span id="total">5 GB</span></span>
+        <span class="pista"><i id="relleno"></i></span>
       </div>
     </div>
-    <table>
-      <thead><tr>
-        <th>Nombre</th><th class="num">Tamaño</th><th class="num">Modificado</th><th></th>
-      </tr></thead>
-      <tbody id="lista"></tbody>
-    </table>
-    <p class="estado" id="estado" hidden></p>
+
+    <div id="login" class="oculto" style="margin:0;border:0;box-shadow:none;max-width:none">
+      <h2>Entrar</h2>
+      <p class="ayuda">Usa tu cuenta del correo.</p>
+      <button class="boton primario" id="sso" hidden>Entrar con mi cuenta de correo</button>
+      <p class="aviso" id="aviso" hidden>Se abre el acceso del servidor de correo.</p>
+      <form id="form">
+        <input name="correo" type="email" placeholder="tu@correo.com" autocomplete="username" required>
+        <input name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+        <button class="boton primario" type="submit">Entrar</button>
+      </form>
+      <p class="estado oculto" id="error" style="border:0;padding:8px 0 0;background:none"></p>
+    </div>
+
+    <div id="app" class="oculto">
+      <div class="barra">
+        <nav class="miga" id="miga"></nav>
+        <div class="acciones-barra">
+          <label class="boton primario">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Subir<input id="fichero" type="file" multiple hidden>
+          </label>
+          <button class="boton" id="nueva">Nueva carpeta</button>
+          <button class="boton plano" id="salir">Salir</button>
+        </div>
+      </div>
+
+      <table>
+        <thead><tr><th>Nombre</th><th class="num">Tamaño</th><th class="num">Modificado</th><th class="acciones"></th></tr></thead>
+        <tbody id="lista"></tbody>
+      </table>
+
+      <div class="zona" id="zona">
+        <p class="grande">Arrastra archivos aquí</p>
+        <p>o usa el botón Subir. Van directos a tu carpeta de Dropbox.</p>
+      </div>
+
+      <p class="estado oculto" id="estado"></p>
+    </div>
   </div>
-</main>
+</div>
 
 <script>
 let ruta="";
-const OIDC = __OIDC__;
+const OIDC=__OIDC__;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kb=n=>{if(n<1024)return n+" B";const u=["KB","MB","GB","TB"];let v=n/1024,i=0;
   while(v>=1024&&i<u.length-1){v/=1024;i++;}return v.toFixed(v<10?1:0)+" "+u[i];};
-const ext=n=>{const i=n.lastIndexOf(".");return i>0?n.slice(i+1,i+4).toUpperCase():"—";};
+const ICONO_CARPETA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>';
+const ICONO_ARCHIVO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/></svg>';
 
 function error(t){const e=$("estado");e.textContent=t;e.hidden=!t;}
-
 async function api(url,opciones={}){
   const r=await fetch(url,opciones);
   if(r.status===401){mostrarLogin();return null;}
   if(!r.ok){error((await r.text()).slice(0,180));return null;}
   error("");return r;
 }
-
 function mostrarLogin(){
-  $("login").hidden=false;$("app").hidden=true;$("bloque-cuota").hidden=true;
-  $("form").hidden=OIDC;$("sso").hidden=!OIDC;
-  if(OIDC){$("aviso").hidden=false;
-    $("aviso").textContent="Se abre el acceso del servidor de correo.";}
+  $("login").classList.remove("oculto");$("app").classList.add("oculto");
+  $("bloque-cuota").hidden=true;$("cuenta").textContent="";
+  $("form").hidden=OIDC;$("sso").hidden=!OIDC;$("aviso").hidden=!OIDC;
 }
-function ocultarLogin(){$("login").hidden=true;$("app").hidden=false;$("bloque-cuota").hidden=false;}
+function ocultarLogin(){$("login").classList.add("oculto");$("app").classList.remove("oculto");
+  $("bloque-cuota").hidden=false;}
 $("sso").onclick=()=>{location.href="/entrar";};
-
 $("form").onsubmit=async ev=>{
   ev.preventDefault();
   const d=new FormData(ev.target);
   const r=await fetch("/login",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({correo:d.get("correo"),password:d.get("password")})});
-  if(!r.ok){$("error").textContent=r.status===401?"Correo o contraseña incorrectos":"No se pudo entrar";return;}
+  if(!r.ok){$("error").hidden=false;
+    $("error").textContent=r.status===401?"Correo o contraseña incorrectos":"No se pudo entrar";return;}
   const prueba=await fetch("/uso");
-  if(prueba.status===401){$("error").textContent="El navegador no guardó la sesión.";return;}
-  $("error").textContent="";ocultarLogin();pintar();
+  if(prueba.status===401){$("error").hidden=false;
+    $("error").textContent="El navegador no guardó la sesión.";return;}
+  ocultarLogin();pintar();
 };
-
 async function pintar(){
   const r=await api("/archivos?ruta="+encodeURIComponent(ruta));
   if(!r)return;
   const d=await r.json();
   const tb=$("lista");tb.innerHTML="";
-  // Miga: cada tramo enlazado, el ultimo en texto plano.
   const partes=(d.ruta||"").split("/").filter(Boolean);
   const miga=$("miga");miga.innerHTML='<a href="#" data-ir="">Mis archivos</a>';
   let acum="";
-  partes.forEach((p,i)=>{
-    acum=acum?acum+"/"+p:p;
-    miga.insertAdjacentHTML("beforeend",' / <a href="#" data-ir="'+esc(acum)+'">'+esc(p)+"</a>");
-  });
+  partes.forEach(p=>{acum=acum?acum+"/"+p:p;
+    miga.insertAdjacentHTML("beforeend",' / <a href="#" data-ir="'+esc(acum)+'">'+esc(p)+"</a>");});
   miga.querySelectorAll("[data-ir]").forEach(a=>a.onclick=e=>{e.preventDefault();ruta=a.dataset.ir;pintar();});
 
-  if(!d.entradas.length){
-    tb.innerHTML='<tr><td colspan="4" class="vacio">Esta carpeta está vacía.</td></tr>';
-  }
+  $("zona").classList.toggle("oculto", d.entradas.length>0);
   for(const e of d.entradas){
     const tr=document.createElement("tr");
-    tr.innerHTML=`<td>${e.carpeta
-        ?`<a href="#" class="nombre dir" data-abrir="${esc(e.ruta)}">${esc(e.nombre)}</a>`
-        :`<span class="ext">${esc(ext(e.nombre))}</span><span>${esc(e.nombre)}</span>`}</td>
+    tr.innerHTML=`<td><div class="fila-nombre">
+        <span class="icono ${e.carpeta?"carpeta":""}">${e.carpeta?ICONO_CARPETA:ICONO_ARCHIVO}</span>
+        ${e.carpeta?`<a href="#" class="nombre" data-abrir="${esc(e.ruta)}">${esc(e.nombre)}</a>`
+                   :`<span class="nombre">${esc(e.nombre)}</span>`}</div></td>
       <td class="num cifras">${e.carpeta?"—":kb(e.tamano)}</td>
       <td class="num cifras">${esc((e.modificado||"").slice(0,10))}</td>
-      <td class="acciones">${e.carpeta
-        ?`<a href="#" data-abrir="${esc(e.ruta)}">abrir</a>`
-        :`<a href="#" data-bajar="${esc(e.ruta)}">descargar</a>`}
+      <td class="acciones">${e.carpeta?`<a href="#" data-abrir="${esc(e.ruta)}"></a>`:""}
+        ${e.carpeta?"":`<button data-bajar="${esc(e.ruta)}">descargar</button>`}
         <button data-borrar="${esc(e.ruta)}">borrar</button></td>`;
     tb.appendChild(tr);
   }
-  tb.querySelectorAll("[data-abrir]").forEach(a=>a.onclick=e=>{e.preventDefault();
-    ruta=a.dataset.abrir;pintar();});
+  tb.querySelectorAll("[data-abrir]").forEach(a=>a.onclick=e=>{e.preventDefault();ruta=a.dataset.abrir;pintar();});
   tb.querySelectorAll("[data-bajar]").forEach(a=>a.onclick=e=>{e.preventDefault();bajar(a.dataset.bajar);});
   tb.querySelectorAll("[data-borrar]").forEach(b=>{
     b.dataset.confirmando="";
@@ -705,27 +713,22 @@ async function pintar(){
   if(u){const j=await u.json();
     $("cuenta").textContent=j.correo;
     $("usado").textContent=kb(j.usado);
-    $("total").textContent="de "+kb(j.cuota)+" · "+j.porcentaje+"%";
+    $("total").textContent=kb(j.cuota);
     $("relleno").style.width=Math.min(100,j.porcentaje)+"%";
   }
 }
-
 async function bajar(rutaArchivo){
   const r=await fetch("/descargar?ruta="+encodeURIComponent(rutaArchivo));
   if(!r.ok){error("No se pudo descargar");return;}
-  const datos=await r.blob();
-  const url=URL.createObjectURL(datos);
-  const enlace=document.createElement("a");
-  enlace.href=url;enlace.download=rutaArchivo.split("/").pop();
-  document.body.appendChild(enlace);enlace.click();enlace.remove();
+  const blob=await r.blob();const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=rutaArchivo.split("/").pop();
+  document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
-
 $("fichero").onchange=async ev=>{
-  for(const f of ev.target.files){
+  for(const f of ev.target.files)
     await api("/subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
       {method:"POST",body:f});
-  }
   ev.target.value="";pintar();
 };
 $("nueva").onclick=async()=>{
@@ -733,19 +736,15 @@ $("nueva").onclick=async()=>{
   await api("/carpeta?ruta="+encodeURIComponent(ruta?ruta+"/"+n:n),{method:"POST"});pintar();
 };
 $("salir").onclick=async()=>{await fetch("/logout",{method:"POST"});mostrarLogin();};
-
-// Arrastrar y soltar sobre la ventana.
-document.addEventListener("dragover",e=>{e.preventDefault();document.body.classList.add("soltando");});
-document.addEventListener("dragleave",()=>document.body.classList.remove("soltando"));
+document.addEventListener("dragover",e=>{e.preventDefault();$("zona").classList.add("activa");});
+document.addEventListener("dragleave",()=>$("zona").classList.remove("activa"));
 document.addEventListener("drop",async e=>{
-  e.preventDefault();document.body.classList.remove("soltando");
-  for(const f of e.dataTransfer.files){
+  e.preventDefault();$("zona").classList.remove("activa");
+  for(const f of e.dataTransfer.files)
     await api("/subir?ruta="+encodeURIComponent(ruta)+"&nombre="+encodeURIComponent(f.name),
       {method:"POST",body:f});
-  }
   pintar();
 });
-
 async function arrancar(){
   try{
     const r=await fetch("/archivos?ruta=");
