@@ -36,3 +36,7 @@ estudio/informes/
 # en el arbol (prepararPerfil usa el temporal del sistema), pero la regla queda:
 # son 27 MB de cache e historial que nunca deben versionarse.
 **/.perfil-chromium/
+
+# Python: cache de bytecode
+__pycache__/
+*.pyc

@@ -50,9 +50,16 @@ corre, no se adivino): `condition` es un objeto con dos campos, `match` y
 bloque `if ... { ... }` completo: el bloque ya lo arma el servidor con
 `match`/`else`. Por eso se envia:
 
-    {"match": {"0": {"if": "from_domain == 'ejemplo.com'",
+    {"match": {"0": {"if": "from.domain == 'ejemplo.com'",
                      "then": "'USER_REPORTED'"}},
      "else": "false"}
+
+Ojo con las variables (esto costo una tanda con 0 reglas): `from_domain` NO
+existe. Stalwart responde `validationFailed: Error parsing 'if' expression in
+condition #1: Invalid variable or constant "from_domain"` y la regla no se
+crea. Las variables son las del feed oficial (`from.domain`, `from.local`,
+`from.name`): el dominio se casa con `from.domain == 'ejemplo.com'` y la
+direccion exacta, con `from.local == 'usuario' && from.domain == 'gmail.com'`.
 
 `else: "false"` es lo que usa el propio conjunto de reglas de Stalwart para "no
 pongo tag": la condicion devuelve un booleano, el tag no se agrega. Enviar una
@@ -63,7 +70,7 @@ dominio que el filtro extrae del mensaje, y la extraccion **se salta los
 dominios de la lista de confianza** que el propio Stalwart descarga (hoy incluye
 `aol.com`, `mail.com`, `gmx.net`). Una regla `Domain` para uno de esos dominios
 no se dispararia nunca. La variante `Any` se evalua una vez por mensaje y ve
-`from`, `from_local` y `from_domain` sin depender de esa lista.
+`from.domain` y `from.local` sin depender de esa lista.
 
 Nada de esto borra ni modifica lo ajeno. Por ciclo:
 
@@ -93,7 +100,12 @@ Nada de esto borra ni modifica lo ajeno. Por ciclo:
 Variables:
 
     STALWART_ADMIN              usuario:contrasena del administrador (Basic)
-    STALWART_URL                base de la API (por defecto http://stalwart:8080)
+    STALWART_URL                base de la API (por defecto http://stalwart:8080).
+                               `http://` solo vale contra la red interna
+                               (`stalwart`, `localhost`, `127.0.0.1`); cualquier
+                               otro host exige `https://` porque la credencial
+                               Basic viajaria en claro. Si no cumple, el worker
+                               no arranca y lo dice en el log.
     SPAMLEARN_INTERVAL          segundos entre ciclos (por defecto 900)
     SPAMLEARN_STATE_DIR         directorio del latido (/state)
     MAIL_OWN_DOMAINS            dominios propios, separados por comas
@@ -123,6 +135,7 @@ import json
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 USING = ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:mail"]
@@ -152,6 +165,11 @@ DEFAULT_FREEMAIL_DOMAINS = ",".join([
     "me.com", "aol.com", "proton.me", "protonmail.com", "gmx.com", "gmx.net",
     "mail.com", "yandex.com", "zoho.com",
 ])
+
+# Hosts de la red interna de confianza: el unico sitio donde se acepta
+# `http://`. Son los que no salen del host de Docker ni pasan por la red
+# publica; cualquier otro nombre sale fuera y exige `https://`.
+HOSTS_INTERNOS = ("stalwart", "localhost", "127.0.0.1")
 
 
 # --- funciones puras: se prueban en test_spamlearn.py ------------------------
@@ -266,17 +284,78 @@ def nombre_regla(tipo, valor):
     raise ValueError("tipo de regla desconocido: %r" % (tipo,))
 
 
+# Caracteres que pueden ir DENTRO de un literal entre comillas simples en una
+# expresion de Stalwart, sin cerrarlo ni agregar sintaxis. Se listan en positivo
+# y no al contrario: una lista de prohibidos siempre se deja algo, y un caracter
+# que no este aqui nunca llega a la expresion.
+CARACTERES_DOMINIO = "abcdefghijklmnopqrstuvwxyz0123456789.-"
+# La parte local, ademas de eso, lleva guion bajo y `+` (etiquetas de Gmail).
+CARACTERES_LOCAL = CARACTERES_DOMINIO + "_+"
+
+
+def validar_dominio_para_condicion(valor):
+    """El dominio tal cual se va a interpolar, o ValueError.
+
+    No normaliza: lo que se valida es lo mismo que se escribe en la expresion.
+    Una mayuscula, un acento, una comilla o un espacio no son parte del valor,
+    son ruido que ya se quito antes (o sintaxis que no debe llegar aqui).
+    """
+    if not isinstance(valor, str):
+        raise ValueError("dominio no es texto: %r" % (valor,))
+    if not valor:
+        raise ValueError("dominio vacio")
+    for caracter in valor:
+        if caracter not in CARACTERES_DOMINIO:
+            raise ValueError("dominio con caracter no permitido %r: %r"
+                             % (caracter, valor))
+    return valor
+
+
+def validar_direccion_para_condicion(valor):
+    """(local, dominio) de la direccion, o ValueError.
+
+    Se parte por la ULTIMA arroba, igual que `construir_condition`: el local
+    puede traer arrobas en la teoria, asi que la validacion cubre exactamente
+    lo que se interpolara en cada lado.
+    """
+    if not isinstance(valor, str):
+        raise ValueError("direccion no es texto: %r" % (valor,))
+    local, sep, dominio = valor.rpartition("@")
+    if not sep:
+        raise ValueError("direccion sin arroba: %r" % (valor,))
+    if not local:
+        raise ValueError("direccion sin parte local: %r" % (valor,))
+    for caracter in local:
+        if caracter not in CARACTERES_LOCAL:
+            raise ValueError("direccion con caracter no permitido en la parte "
+                             "local %r: %r" % (caracter, valor))
+    validar_dominio_para_condicion(dominio)
+    return local, dominio
+
+
 def construir_condition(tipo, valor):
     """El `condition` codificado que espera Stalwart.
 
-    `if` compara la variable del mensaje (no el valor del elemento) y `then`
-    devuelve el nombre del tag entre comillas simples, que es un literal de
-    texto en el lenguaje de expresiones. `else: "false"` es "ningun tag".
+    `if` compara variables del mensaje (`from.domain`, `from.local`, que son las
+    del feed oficial) y `then` devuelve el nombre del tag entre comillas
+    simples, que es un literal de texto en el lenguaje de expresiones.
+    `else: "false"` es "ningun tag".
+
+    `from_domain` NO existe: el servidor rechaza la regla con
+    `validationFailed: Invalid variable or constant "from_domain"`. El dominio
+    es `from.domain` y la parte de antes de la arroba es `from.local`.
+
+    El valor se interpola, asi que se valida AQUI y no en quien llama: hoy
+    `clasificar` ya lo filtra, pero un valor con una comilla cerraria el literal
+    y agregaria codigo a la expresion del filtro. Un valor que no cumple lanza
+    `ValueError` y no llega al servidor.
     """
     if tipo == TIPO_DOMINIO:
-        condicion = "from_domain == '%s'" % valor
+        condicion = "from.domain == '%s'" % validar_dominio_para_condicion(valor)
     elif tipo == TIPO_DIRECCION:
-        condicion = "from == '%s'" % valor
+        local, dominio = validar_direccion_para_condicion(valor)
+        condicion = "from.local == '%s' && from.domain == '%s'" % (local,
+                                                                   dominio)
     else:
         raise ValueError("tipo de regla desconocido: %r" % (tipo,))
     return {
@@ -356,7 +435,48 @@ def admin():
 
 def base_url():
     crudo = os.environ.get("STALWART_URL", "") or "http://stalwart:8080"
-    return crudo.rstrip("/")
+    return validar_url_stalwart(crudo)
+
+
+def validar_url_stalwart(crudo):
+    """La base de la API ya normalizada, o `ValueError` si es insegura.
+
+    La credencial Basic (`usuario:contrasena`) va en la cabecera `Authorization`
+    de cada peticion. Sobre `http://` viaja sin cifrar: quien pueda leer la red
+    lee la contrasena del administrador y se queda con el servidor de correo
+    entero. Por eso `http://` solo se acepta contra la red interna de confianza
+    (`stalwart`, `localhost`, `127.0.0.1`); cualquier otro host exige `https://`.
+
+    Un esquema que no sea http ni https (`ftp://`, `file://` o una URL sin
+    esquema) tampoco sirve: aqui solo se habla JMAP por HTTP.
+    """
+    valor = str(crudo or "").strip()
+    if not valor:
+        raise ValueError("STALWART_URL esta vacio: hay que indicar la base de "
+                         "la API")
+    try:
+        partes = urllib.parse.urlsplit(valor)
+    except ValueError as exc:
+        raise ValueError("STALWART_URL=%s no es una URL valida: %s"
+                         % (valor, exc))
+    esquema = partes.scheme.lower()
+    if esquema not in ("http", "https"):
+        raise ValueError(
+            "STALWART_URL=%s usa el esquema %r: solo se acepta http:// contra "
+            "la red interna o https://"
+            % (valor, esquema or "(ninguno)"))
+    host = (partes.hostname or "").lower()
+    if not host:
+        raise ValueError("STALWART_URL=%s no dice contra que host hablar"
+                         % valor)
+    if esquema == "http" and host not in HOSTS_INTERNOS:
+        raise ValueError(
+            "STALWART_URL=%s usa http:// contra %r, que no es la red interna: "
+            "la credencial Basic (usuario:contrasena) viajaria en claro y "
+            "cualquiera en la red la leeria. Solo se permite http:// para "
+            "%s; para cualquier otro host hay que usar https://"
+            % (valor, host, ", ".join(HOSTS_INTERNOS)))
+    return valor.rstrip("/")
 
 
 def post_json(url, payload, headers, timeout=60):
@@ -370,8 +490,11 @@ def post_json(url, payload, headers, timeout=60):
 def jmap(metodo, argumentos, auth):
     """Una llamada y su resultado. Los `error` del servidor se lanzan."""
     payload = {"using": USING, "methodCalls": [[metodo, argumentos, "0"]]}
+    # La URL se valida antes de tocar la credencial: si no es segura, el token
+    # no se arma siquiera.
+    destino = base_url()
     token = base64.b64encode(("%s:%s" % auth).encode()).decode()
-    respuesta = post_json(base_url() + "/jmap/", payload, {
+    respuesta = post_json(destino + "/jmap/", payload, {
         "Authorization": "Basic " + token,
         "Content-Type": "application/json",
         "Accept": "application/json",
@@ -524,6 +647,31 @@ def crear_regla(auth, tipo, valor):
     return objeto["name"]
 
 
+def crear_reglas(auth, destinos, existentes):
+    """Crea las reglas que faltan. Devuelve (creadas, fallidas).
+
+    Un destino que no se puede armar (`construir_condition` lanza) o que el
+    servidor niega se cuenta y se anota: se sigue con el resto en vez de cortar
+    el ciclo. El nombre que se valida es el mismo que se interpola, asi que un
+    valor invalido no llega a la expresion ni al servidor.
+    """
+    creadas = 0
+    fallidas = 0
+    for tipo, valor in reglas_faltantes(destinos, existentes):
+        try:
+            nombre_regla_creada = crear_regla(auth, tipo, valor)
+            creadas += 1
+            print("spamlearn: regla creada name=%s" % nombre_regla_creada,
+                  flush=True)
+        except Exception as exc:
+            fallidas += 1
+            print("spamlearn: regla sin crear tipo=%s valor=%s error=%s"
+                  % (tipo, valor,
+                     redact("%s: %s" % (exc.__class__.__name__, exc), auth[1])),
+                  flush=True)
+    return creadas, fallidas
+
+
 def recargar(auth):
     """Pide al servidor que aplique los cambios sin reiniciar."""
     jmap("x:Action/set", {"create": {"a1": {"@type": "ReloadSettings"}}}, auth)
@@ -670,20 +818,7 @@ def run_cycle():
             detalle = redact("%s: %s" % (exc.__class__.__name__, exc), auth[1])
             print("cuenta=%s error=%s" % (nombre, detalle), flush=True)
 
-    creadas = 0
-    fallidas = 0
-    for tipo, valor in reglas_faltantes(destinos, existentes):
-        try:
-            nombre_regla_creada = crear_regla(auth, tipo, valor)
-            creadas += 1
-            print("spamlearn: regla creada name=%s" % nombre_regla_creada,
-                  flush=True)
-        except Exception as exc:
-            fallidas += 1
-            print("spamlearn: regla sin crear tipo=%s valor=%s error=%s"
-                  % (tipo, valor,
-                     redact("%s: %s" % (exc.__class__.__name__, exc), auth[1])),
-                  flush=True)
+    creadas, fallidas = crear_reglas(auth, destinos, existentes)
 
     recarga = "-"
     if tag_creado or creadas:
@@ -728,6 +863,15 @@ def wake():
 
 
 def main():
+    # La configuracion se comprueba antes del bucle: una URL que manda la
+    # credencial en claro no se arregla reintentando cada 15 minutos, y es
+    # mejor no arrancar que arrancar filtrando la contrasena. El mensaje dice
+    # que pasa y con que se corrige.
+    try:
+        base_url()
+    except ValueError as exc:
+        print("spamlearn: no arranca: %s" % exc, flush=True)
+        raise SystemExit(2)
     while True:
         wake()
         time.sleep(intervalo())

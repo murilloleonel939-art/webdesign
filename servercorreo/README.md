@@ -302,7 +302,7 @@ los dos casos, lo que cambia es qué se hace con él.
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `STALWART_ADMIN` | — | `usuario:contrasena` del administrador (Basic) |
-| `STALWART_URL` | `http://stalwart:8080` | base de la API JMAP |
+| `STALWART_URL` | `http://stalwart:8080` | base de la API JMAP. `http://` solo contra la red interna (`stalwart`, `localhost`, `127.0.0.1`); cualquier otro host exige `https://` |
 | `SPAMLEARN_INTERVAL` | `900` | segundos entre ciclos |
 | `SPAMLEARN_STATE_DIR` | `/state` | dónde escribe el latido |
 | `MAIL_OWN_DOMAINS` | `zottaweb.site,zottapublicidad.com` | dominios propios: nunca se bloquean |
@@ -327,6 +327,12 @@ spamlearn: ciclo cuentas=3 reportados=12 del_filtro=4 sin_cabecera=0 sin_senal=0
 
 La credencial `STALWART_ADMIN` no se imprime nunca.
 
+`STALWART_URL` no se acepta a ciegas: la credencial Basic viaja en cada
+petición, y sobre `http://` va en claro. Si la URL apunta con `http://` a un
+host que no es `stalwart`, `localhost` ni `127.0.0.1` (o si el esquema no es
+`http` ni `https`), el worker **no arranca**: escribe en el log el motivo y
+sale con código 2, en vez de quedarse reintentando con la contraseña expuesta.
+
 Mira como máximo **200 mensajes por cuenta y ciclo** (los más recientes), así que
 un buzón de spam enorme no dispara el trabajo. Si el servidor contestara que no
 acepta el filtro por `$junk` o el orden por fecha, el worker lo dice en el log y
@@ -341,10 +347,17 @@ mapa con claves `"0"`, `"1"`… y cada valor lleva `if` y `then`, que son
 bloque lo arma el servidor. Lo que se manda es:
 
 ```json
-{"match": {"0": {"if": "from_domain == 'spam.example.com'",
+{"match": {"0": {"if": "from.domain == 'spam.example.com'",
                  "then": "'USER_REPORTED'"}},
  "else": "false"}
 ```
+
+Las variables son las del feed oficial de Stalwart: `from.domain`, `from.local`
+y `from.name`. `from_domain` **no existe**: el servidor contesta
+`validationFailed: Error parsing 'if' expression in condition #1: Invalid
+variable or constant "from_domain"` y la regla no se crea. Por eso el bloqueo
+de un proveedor gratuito compara dos cosas:
+`from.local == 'usuario' && from.domain == 'gmail.com'`.
 
 `else: "false"` es la forma que usa el propio conjunto de reglas de Stalwart
 para "no pongo tag". La variante es `@type: "Any"` (una evaluación por
