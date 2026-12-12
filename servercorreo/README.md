@@ -549,6 +549,20 @@ El de `webmail` **hoy no se usa**: el webmail sigue entrando con usuario y
 contraseña. Está registrado para el día que se quiera SSO de verdad, y mientras
 tanto no molesta, pero tampoco protege nada.
 
+### Las dos apps de Dropbox, por su nombre
+
+Los nombres de las apps en Dropbox van **al revés de lo que sugiere su
+nombre**, y confundirlos cuesta una tarde:
+
+| App | Key | Para qué |
+|---|---|---|
+| **zottabackups** | `ple4gnju8v97j8q` | **archivos de los buzones**: `/usuarios/<correo>/` |
+| **zottausuarios** | `39erh0c3lb2fd8d` | **copias de correo**: `/backups/<fecha>/<dominio>/<buzon>/` |
+
+Cada una tiene su propia carpeta de aplicación en Dropbox, así que un fallo en
+la de archivos no alcanza a las copias. Las credenciales van en
+`/root/.secrets/dropbox-files.conf` y `/root/.secrets/dropbox-backup.conf`.
+
 ### Variables
 
 | Variable | Por defecto | Para qué |
@@ -569,6 +583,58 @@ tanto no molesta, pero tampoco protege nada.
 | `WEBMAIL_INTERNO` | `http://webmail:3000` | a dónde se reenvía la cookie para saber quién es el usuario |
 | `ORIGEN_WEBMAIL` | `https://webmail.zottaweb.site` | el único origen que puede incrustar la app (`frame-ancestors`) |
 | `ESTADO_DIR` | `/state` | volumen donde queda guardado el refresh token si se conecta por `/oauth` |
+
+## Copia de seguridad del correo en Dropbox
+
+El servicio `mailbackup` (carpeta `mailbackup/`, redes solo `servercorreo`,
+volúmenes `backups-local:/backups` y `mailbackup-state:/state`) guarda una copia
+del correo fuera del servidor. Recorre cada buzón por JMAP con la credencial de
+administrador y baja cada mensaje byte a byte, sin reescribir cabeceras; después
+sube los ficheros nuevos a Dropbox y **borra del disco lo que ya está arriba**,
+para que el volumen no crezca sin freno.
+
+### Qué copia y dónde
+
+```
+disco:   /backups/<día>/<dominio>/<buzón>/<carpeta>/<n>.eml
+Dropbox: /correo-backup/<día>/<dominio>/<buzón>/<carpeta>/<n>.eml
+```
+
+Viajan solo los `.eml` y los `.json` (la ficha de cada buzón, su estado y la del
+dominio). `<día>` es la fecha de Colombia. Nada se marca como leído ni se toca
+en el servidor: JMAP solo lee.
+
+### Incremental y retención
+
+El estado propio vive en `/state/subido.json`: dice qué ruta relativa ya está en
+Dropbox y se escribe **antes** de borrar el original, así un corte entre subir y
+borrar no deja una copia con sufijo en el reintento. Un fallo de subida deja el
+original en su sitio y se reintenta en el siguiente despertar; un fallo de una
+cuenta no tumba la copia de las demás.
+
+**La retención la pone Dropbox, no el contenedor**: el servicio no borra nada en
+la nube, solo el disco local de lo ya subido. La copia de cada día queda en
+`/correo-backup/<día>/` y se conserva hasta que alguien la borre allí.
+
+Horario: al arrancar siempre y después una vez al día a las 03:30 de Colombia
+(UTC-5 fijo, sin tzdata). Despierta cada 10 minutos y escribe el latido en
+`/state/mailbackup.heartbeat` en cada despertar, aunque solo trabaje una vez al
+día; el healthcheck es el mismo patrón que el de `janitor`.
+
+### Variables
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `STALWART_ADMIN` | — | `usuario:contraseña` del administrador; opera sobre los buzones de los demás |
+| `STALWART_URL` | `http://stalwart:8080` | base de la API JMAP |
+| `BACKUP_HORA` | `03:30` | hora de Colombia del trabajo diario |
+| `DROPBOX_BACKUP_APP_KEY` | — | app key de la app de Dropbox **del backup** |
+| `DROPBOX_BACKUP_APP_SECRET` | — | secreto de esa app |
+| `DROPBOX_BACKUP_REFRESH_TOKEN` | — | token de larga duración de esa app |
+
+La app de Dropbox del backup es distinta de la de archivos (`DROPBOX_APP_*`):
+revocar una no toca la otra. Si faltan las tres del backup, el servicio exporta a
+disco pero avisa y no sube ni borra nada.
 
 ## Lo que costó y por qué
 

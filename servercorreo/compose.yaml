@@ -232,6 +232,45 @@ services:
       retries: 3
       start_period: 5m
 
+  # Copia de seguridad del correo a Dropbox. Exporta cada buzon por JMAP con la
+  # credencial de administrador, sube los .eml y los .json nuevos y borra del
+  # disco lo que ya esta arriba, para que el volumen no crezca sin freno.
+  # Al arrancar siempre y despues una vez al dia, a las 03:30 de Colombia.
+  mailbackup:
+    build:
+      context: ./mailbackup
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # usuario:contrasena del administrador. El valor real vive en las
+      # variables del recurso en Coolify, nunca en el repositorio.
+      STALWART_ADMIN: ${STALWART_ADMIN}
+      STALWART_URL: ${STALWART_URL:-http://stalwart:8080}
+      # Hora local de Colombia (UTC-5 fijo).
+      BACKUP_HORA: ${BACKUP_HORA:-03:30}
+      # App de Dropbox PROPIA del backup, no la de archivos: revocar una no
+      # toca la otra.
+      DROPBOX_BACKUP_APP_KEY: ${DROPBOX_BACKUP_APP_KEY}
+      DROPBOX_BACKUP_APP_SECRET: ${DROPBOX_BACKUP_APP_SECRET}
+      DROPBOX_BACKUP_REFRESH_TOKEN: ${DROPBOX_BACKUP_REFRESH_TOKEN}
+    volumes:
+      # El arbol del dia, tal cual sale del exportador, y el estado propio
+      # (subido.json, ultimo, latido).
+      - backups-local:/backups
+      - mailbackup-state:/state
+    depends_on:
+      - stalwart
+    networks:
+      - servercorreo
+    healthcheck:
+      # El latido se escribe en cada despertar (cada 10 minutos), aunque solo
+      # se copie una vez al dia.
+      test: ["CMD-SHELL", "test $(( $(date +%s) - $(stat -c %Y /state/mailbackup.heartbeat 2>/dev/null || echo 0) )) -lt 1800"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 5m
+
   # Migracion de un buzon externo al nuestro (Zoho, Gmail, cPanel...). NO
   # arranca con el stack: vive en el perfil `migrate` y se levanta a proposito,
   # para que no quede un contenedor ocioso esperando trabajo.
@@ -354,6 +393,8 @@ volumes:
   janitor-state:
   spamlearn-state:
   dropboxfiles-state:
+  backups-local:
+  mailbackup-state:
   migraciones:
 
 networks:
