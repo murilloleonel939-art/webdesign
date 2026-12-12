@@ -411,7 +411,9 @@ def firmas_dkim(lista, dominio_id):
 
     Solo las del dominio pedido y solo las que tienen selector y clave: una
     firma a medias no sirve para publicar el registro. El algoritmo de Stalwart
-    puede venir como objeto `{"@type": ...}`, asi que se aplana a texto.
+    **no** viene en un campo `algorithm`: esta en el `@type` del objeto
+    (`Dkim1RsaSha256`, `Dkim1Ed25519Sha256`). Deducirlo mal publicaria una clave
+    ed25519 como `k=rsa`, que no verifica nada.
     """
     salida = []
     for firma in lista or ():
@@ -423,8 +425,14 @@ def firmas_dkim(lista, dominio_id):
         publica = str(firma.get("publicKey") or "").strip()
         if not selector or not publica:
             continue
-        algoritmo = texto_jmap(firma.get("algorithm"))
-        k = "ed25519" if "ed25519" in algoritmo.lower() else "rsa"
+        tipo = texto_jmap(firma.get("@type")).lower()
+        # El selector tambien delata el algoritmo, pero el `@type` es la fuente.
+        if "ed25519" in tipo or "ed25519" in selector.lower():
+            algoritmo, k = "ed25519", "ed25519"
+        elif "rsa" in tipo or "rsa" in selector.lower():
+            algoritmo, k = "rsa", "rsa"
+        else:
+            algoritmo, k = (tipo or None), "rsa"
         salida.append({
             "selector": selector,
             "algoritmo": algoritmo or None,

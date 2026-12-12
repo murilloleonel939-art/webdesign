@@ -479,9 +479,9 @@ class FirmasDkimTest(unittest.TestCase):
          "algorithm": {"@type": "RsaSha256"}, "publicKey": "MIICabc",
          "stage": "Active"},
         {"id": "2", "domainId": "d2", "selector": "v1-rsa-20261203",
-         "algorithm": "RsaSha256", "publicKey": "otro"},
+         "@type": "Dkim1RsaSha256", "publicKey": "otro"},
         {"id": "3", "domainId": "d1", "selector": "v1-ed25519-20261203",
-         "algorithm": "Ed25519Sha256", "publicKey": "xyz"},
+         "@type": "Dkim1Ed25519Sha256", "publicKey": "xyz"},
         {"id": "4", "domainId": "d1", "selector": "sin-clave"},
         None,
     ]
@@ -494,15 +494,22 @@ class FirmasDkimTest(unittest.TestCase):
     def test_guarda_selector_algoritmo_y_clave(self):
         salida = exportar.firmas_dkim(self.FIRMAS, "d1")
         rsa = [f for f in salida if f["selector"] == "v1-rsa-20261203"][0]
-        self.assertEqual(rsa["algoritmo"], "RsaSha256")
+        self.assertEqual(rsa["algoritmo"], "rsa")
         self.assertEqual(rsa["clave_publica"], "MIICabc")
         self.assertEqual(rsa["registro"], "v=DKIM1; k=rsa; p=MIICabc")
 
-    def test_el_algoritmo_puede_venir_como_objeto(self):
+    def test_el_algoritmo_sale_del_type(self):
+        # Stalwart no manda `algorithm`: el algoritmo va en el `@type`.
         salida = exportar.firmas_dkim(
-            [{"domainId": "d1", "selector": "s", "algorithm": {"@type": "x"},
-              "publicKey": "p"}], "d1")
-        self.assertEqual(salida[0]["algoritmo"], "x")
+            [{"domainId": "d1", "selector": "s1",
+              "@type": "Dkim1Ed25519Sha256", "publicKey": "p"},
+             {"domainId": "d1", "selector": "s2",
+              "@type": "Dkim1RsaSha256", "publicKey": "q"}], "d1")
+        por_selector = {f["selector"]: f for f in salida}
+        self.assertEqual(por_selector["s1"]["algoritmo"], "ed25519")
+        self.assertEqual(por_selector["s1"]["registro"], "v=DKIM1; k=ed25519; p=p")
+        self.assertEqual(por_selector["s2"]["algoritmo"], "rsa")
+        self.assertEqual(por_selector["s2"]["registro"], "v=DKIM1; k=rsa; p=q")
 
     def test_sin_clave_no_hay_registro(self):
         salida = exportar.firmas_dkim(self.FIRMAS, "d1")
@@ -642,7 +649,7 @@ class ContenidoNuevoTest(unittest.TestCase):
             self.assertEqual(datos["spf"], "v=spf1 mx -all")
             self.assertEqual(datos["dmarc"], "v=DMARC1; p=quarantine")
             self.assertEqual(datos["dkim"], [{
-                "selector": "v1-rsa-20261203", "algoritmo": "RsaSha256",
+                "selector": "v1-rsa-20261203", "algoritmo": "rsa",
                 "clave_publica": "PUB", "estado": None,
                 "registro": "v=DKIM1; k=rsa; p=PUB"}])
             self.assertTrue(os.path.exists(
