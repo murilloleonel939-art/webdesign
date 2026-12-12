@@ -152,6 +152,7 @@ Ademas de `stalwart` y `webmail`:
 | `spamlearn` | cada 15 min convierte el spam reportado por una persona en una regla |
 | `migrate` | migracion IMAP→IMAP. Perfil `migrate`: no arranca con el stack |
 | `correo-api` | API interna para la plataforma. Ver `API.md` |
+| `dropboxfiles` | archivos de cada buzon en Dropbox. Ver [Archivos de cada buzón en Dropbox](#archivos-de-cada-buzón-en-dropbox) |
 
 El `janitor` recorre las cuentas con la credencial de administrador y localiza
 la carpeta por su **rol** (`junk`), no por el nombre, asi que funciona igual con
@@ -451,6 +452,158 @@ no exista ya en la cuenta, con `E-mail address not configured for this account`.
 Que es lo correcto: si el cliente pudiera inventarse remitentes, cualquiera
 enviaría en nombre de un dominio ajeno.
 
+## Archivos de cada buzón en Dropbox
+
+El servicio `dropboxfiles` (carpeta `dropboxfiles/`, puerto **80** del
+contenedor, redes `coolify` y `servercorreo`, volumen
+`dropboxfiles-state:/state`) da a cada buzón una zona de archivos propios.
+**Los ficheros no se guardan en el servidor**: la app habla con Dropbox y
+escribe en su *app folder*. Del servidor solo ocupa el volumen de estado, que
+guarda el refresh token de la app de Dropbox y no un solo byte del usuario. Se
+hizo así porque la zona de archivos nativa del webmail escribe en el blob store
+de Stalwart, que no soporta Dropbox y además comparte almacén con el correo.
+
+### Dos URL, el mismo contenedor
+
+| URL | Router | Para qué |
+|---|---|---|
+| `https://files.zottaweb.site/` | `dropboxfiles` | la app por su cuenta, en pestaña propia |
+| `https://webmail.zottaweb.site/apps/archivos/` | `archivos` + middleware `stripprefix` | la app dentro de la barra lateral del webmail |
+
+**El motivo del segundo no es estético.** El CSP del webmail es
+`frame-src 'self'`: un origen externo **no se puede incrustar**, salga como
+salga. Para que la app viva dentro de la barra lateral tiene que estar bajo el
+mismo dominio, y de paso la cookie de sesión pasa a ser de primera parte en vez
+de una cookie de terceros que el navegador bloquearía. El middleware quita el
+prefijo `/apps/archivos`, así que la app sigue viendo `/` y no necesita saber
+dónde la han montado.
+
+Por eso la interfaz usa **rutas relativas** y `<base href="./">`: con rutas
+absolutas (`/subir`), dentro del iframe la petición se iría a la raíz del
+webmail en vez de a la app. La raíz del webmail no tiene ese endpoint y la
+llamada fallaría con un 404 sin explicación.
+
+### Nadie sale de su carpeta
+
+La raíz de cada buzón es `/usuarios/<correo>/` en la app folder, y el correo se
+deriva **siempre de la sesión**, nunca de la URL ni de un parámetro. No hay
+ningún endpoint que acepte un correo como entrada para elegir carpeta: si lo
+hubiera, cualquiera con una sesión válida leería los archivos del vecino
+cambiando una cadena.
+
+Las rutas pedidas se validan antes de tocar Dropbox y se **rechazan**, no se
+"arreglan": `..`, rutas absolutas (`/`, `\`), barras invertidas, bytes NUL y
+separadores codificados (`%2e`, `%2f`, `%5c`). Corregir una ruta en silencio es
+peor que negarla: quien la mandó se queda creyendo que escribió donde no
+escribió.
+
+### Entrar sin contraseña
+
+El camino normal no pide nada. La app vive bajo el dominio del webmail, así que
+el navegador le envía **la cookie de sesión del webmail**; la app la reenvía en
+**servidor** a `http://webmail:3000/api/auth/session` y, si el webmail confirma
+el usuario, se abre sesión. La identidad la dicta el webmail, no el cliente: no
+se puede falsificar pidiendo otro correo, porque la app nunca lee un correo de
+la petición.
+
+Respaldo, cuando esa cookie no existe o el webmail no responde: la **contraseña
+del buzón**, validada contra el IMAP interno de Stalwart (`stalwart:993`, TLS).
+La app no guarda contraseñas.
+
+Además hay **OIDC** (`/entrar` y `/sso/callback`, PKCE con `S256`) contra el
+proveedor de Stalwart, con el cliente `dropboxfiles`. Es útil en pestaña propia,
+en `files.zottaweb.site`. **Dentro del iframe no sirve**: la cookie del
+proveedor sería de terceros y el navegador la bloquea, así que ese flujo se
+queda como alternativa y no como camino principal.
+
+### Cuota y límites
+
+| Límite | Valor | Dónde se comprueba |
+|---|---|---|
+| Cuota por buzón | 5 GB (`QUOTA_BYTES`) | en el servidor, sumando el uso real de la carpeta |
+| Tamaño por archivo | 150 MB | límite de la subida simple de Dropbox |
+
+Dropbox no tiene cuotas por carpeta, así que la de 5 GB es de la app: calcula el
+uso recorriendo `/usuarios/<correo>/` y compara antes de aceptar la subida. El
+uso se cachea 60 segundos, pero si no se pudo medir, o el archivo deja el uso
+por encima del 90 %, **se vuelve a medir**.
+
+**Si el uso no se puede medir, la subida se rechaza** (`503`), no se autoriza a
+ciegas. Un `0` por defecto habría dejado pasar archivos sin límite justo cuando
+Dropbox está caído, que es cuando menos se nota.
+
+El corte de 150 MB viene de Dropbox: por encima hay que subir por trozos. La
+subida por trozos está pendiente, así que un archivo mayor se rechaza con un
+mensaje explícito en vez de fallar a medias.
+
+### Clientes OAuth en Stalwart
+
+Quedan dos registrados:
+
+| Cliente | Scopes | Redirecciones |
+|---|---|---|
+| `dropboxfiles` | `files` | `files.zottaweb.site/sso/callback` y `webmail.zottaweb.site/apps/archivos/sso/callback` |
+| `webmail` | mail, contacts, calendars, files | `/auth/callback`, `/es/...`, `/en/...` |
+
+El de `webmail` **hoy no se usa**: el webmail sigue entrando con usuario y
+contraseña. Está registrado para el día que se quiera SSO de verdad, y mientras
+tanto no molesta, pero tampoco protege nada.
+
+### Variables
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `DROPBOX_APP_KEY` | — | credencial de la app de Dropbox dedicada a archivos |
+| `DROPBOX_APP_SECRET` | — | secreto de esa misma app |
+| `DROPBOX_REFRESH_TOKEN` | — | token de larga duración; es lo que deja escribir sin pedir permiso cada vez |
+| `SESSION_SECRET` | — | firma la cookie `dropboxfiles`; sin esto la app no arranca sesión |
+| `SESION_HORAS` | `12` | duración de la sesión propia |
+| `QUOTA_BYTES` | `5368709120` | 5 GB por buzón |
+| `STALWART_IMAP_HOST` | `stalwart` | host del IMAP para validar la contraseña del buzón |
+| `STALWART_IMAP_PORT` | `993` | puerto IMAP con TLS |
+| `PUBLIC_URL` | `https://files.zottaweb.site` | base para construir el `redirect_uri` del flujo de Dropbox y de OIDC |
+| `OAUTH_CLAVE` | — | clave de un solo uso que protege `/oauth/iniciar` |
+| `OIDC_ISSUER` | `https://servercorreo.zottaweb.site` | proveedor OIDC (Stalwart) |
+| `OIDC_CLIENT_ID` | — | cliente `dropboxfiles` |
+| `OIDC_CLIENT_SECRET` | — | secreto de ese cliente |
+| `WEBMAIL_INTERNO` | `http://webmail:3000` | a dónde se reenvía la cookie para saber quién es el usuario |
+| `ORIGEN_WEBMAIL` | `https://webmail.zottaweb.site` | el único origen que puede incrustar la app (`frame-ancestors`) |
+| `ESTADO_DIR` | `/state` | volumen donde queda guardado el refresh token si se conecta por `/oauth` |
+
+## Lo que costó y por qué
+
+Cinco fallos reales, todos vistos en producción. Van aquí para no repetirlos.
+
+1. **Las etiquetas de Traefik acabaron en el servicio `webmail`, no en
+   `dropboxfiles`.** Traefik contestaba **502** en el dominio nuevo: el router
+   existía, pero apuntaba al contenedor equivocado, que no escucha en ese
+   puerto. Un 502 de Traefik no dice "mal puerto", dice "hay un router y su
+   servicio no responde", que es lo que despista.
+
+2. **Coolify da por hecho el puerto 80 del contenedor.** Con la app escuchando
+   en 8000, el router que genera Coolify se comía al explícito: dos routers para
+   el mismo host y gana el que no toca. Por eso el `Dockerfile` arranca uvicorn
+   en el **80** y las etiquetas se escriben a mano, sin `SERVICE_FQDN_*`.
+
+3. **La app leía la cookie con el nombre del parámetro, no con el real.** El
+   parámetro se llama `sesion`; la cookie se llama `dropboxfiles`. Todo daba
+   **401** aunque la sesión existiera y estuviera firmada correctamente. Es un
+   fallo que no deja rastro en el log de la app: la petición llega sin cookie y
+   el código hace lo correcto con lo que ve.
+
+4. **Dentro de un iframe el navegador bloquea `confirm()` y las descargas.** El
+   borrado no hacía nada (la confirmación nunca se resolvía) y la descarga se
+   cancelaba en silencio. Se resolvió sin diálogos del navegador: borrar pide
+   **confirmación de dos clics** en el propio botón (4 segundos para el
+   segundo), y la descarga se pide por `fetch` y se entrega como blob con un
+   enlace temporal. Nada de lo que hace el navegador por su cuenta funciona ahí
+   dentro.
+
+5. **`frame-src 'self'` en el webmail.** Cualquier app de otro origen sale en
+   blanco: el navegador no carga el iframe y no hay error visible en la página,
+   solo en la consola. De ahí que la app se sirva también bajo
+   `/apps/archivos/` en el dominio del webmail.
+
 ## Pendientes
 
 1. **Backup**: no existe copia automatica del volumen.
@@ -489,3 +642,10 @@ enviaría en nombre de un dominio ajeno.
     `strict`. Queda en `relaxed`.
 15. ~~Trampa de `ReloadSettings` documentada a medias~~ — resuelto: ver el
     apartado del filtro de spam.
+16. **El "Archivos" nativo del webmail convive con esta app**: los dos salen en
+    la barra lateral y hacen cosas distintas (el nativo escribe en el blob
+    store de Stalwart, el otro en Dropbox). Se puede ocultar el nativo con un
+    plugin del webmail; mientras no se haga, el usuario ve dos entradas con el
+    mismo nombre.
+17. **El backup de correo por dominio sigue sin hacer**: no hay copia
+    automatica de `stalwart-data`, ni por dominio ni entera.

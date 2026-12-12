@@ -330,7 +330,7 @@ services:
       QUOTA_BYTES: ${DROPBOXFILES_QUOTA_BYTES:-5368709120}
       SESION_HORAS: ${DROPBOXFILES_SESION_HORAS:-12}
     expose:
-      - "8000"
+      - "80"
     volumes:
       # Aqui queda el refresh token que guarda /oauth/callback.
       - dropboxfiles-state:/state
