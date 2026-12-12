@@ -20,12 +20,20 @@ registro se escribe ANTES de borrar el original, asi que un corte entre subir y
 borrar deja el mismo bytes en el mismo sitio en el reintento (`overwrite`) y
 nunca una copia con sufijo.
 
-Horario: al arrancar siempre, y despues una vez al dia a `BACKUP_HORA` (03:30
-por defecto) en hora de Colombia. El proceso despierta cada 10 minutos y escribe
-el latido en /state/mailbackup.heartbeat en cada despertar, para que el
-healthcheck no se queje aunque solo trabaje una vez al dia. Colombia es UTC-5
-fijo y sin horario de verano: la hora local se calcula con el desfase, sin
-tzdata, que no esta en la imagen alpine.
+Horario: dos copias incrementales al dia, a las `BACKUP_HORAS` de Colombia
+(08:00 y 19:00 por defecto, separadas por comas). **No se arranca una copia al
+levantar el servicio**: el primer ciclo es la proxima hora que toque. El proceso
+despierta cada 10 minutos y escribe el latido en /state/mailbackup.heartbeat en
+cada despertar, para que el healthcheck no se queje aunque solo trabaje a esas
+horas. Colombia es UTC-5 fijo y sin horario de verano: la hora local se calcula
+con el desfase, sin tzdata, que no esta en la imagen alpine.
+
+Retencion: solo en Dropbox, `BACKUP_DIAS` dias (7 por defecto). En cada ciclo,
+despues de subir, se borran las carpetas `/backups/<YYYY-MM-DD>` con fecha
+anterior a hoy menos esos dias. El nombre se parsea: lo que no sea una fecha
+`YYYY-MM-DD` valida no se toca, para no borrar una carpeta ajena. En local no se
+guarda nada: cada fichero se borra del disco en cuanto esta arriba y consta en el
+registro, que es lo que mantiene chico el volumen.
 
 Un fallo no tumba el bucle: si la exportacion falla se intenta subir lo que ya
 haya en disco; si falla una subida se anota, se deja el original en su sitio y
@@ -35,7 +43,8 @@ Variables:
     STALWART_ADMIN              usuario:contrasena del administrador (JMAP)
     STALWART_URL                base de la API (def http://stalwart:8080)
     BACKUP_DIR                  raiz de la copia local (def /backups)
-    BACKUP_HORA                 hora local de Colombia (def 03:30)
+    BACKUP_HORAS                horas de Colombia, por comas (def 08:00,19:00)
+    BACKUP_DIAS                 dias que se guardan en Dropbox (def 7)
     DROPBOX_BACKUP_APP_KEY      app key de la app de Dropbox del backup
     DROPBOX_BACKUP_APP_SECRET   secreto de esa app
     DROPBOX_BACKUP_REFRESH_TOKEN  token de larga duracion
@@ -47,6 +56,7 @@ al registro, solo la clase del error.
 import datetime
 import json
 import os
+import re
 import time
 
 import dropbox_subida
@@ -54,12 +64,16 @@ import exportar
 
 SLEEP_SEGUNDOS = 600                            # despertar cada 10 minutos
 COLOMBIA_OFFSET = datetime.timedelta(hours=-5)  # UTC-5 fijo, sin tzdata
-VENTANA = datetime.timedelta(hours=1)           # margen para arrancar el dia
-HORA_DEFECTO = "03:30"
+VENTANA = datetime.timedelta(hours=1)           # margen de cada hora de copia
+HORAS_DEFECTO = "08:00,19:00"
+DIAS_DEFECTO = 7
 DIA_DEFECTO = "/backups"
 ESTADO_DEFECTO = "/state"
 RAIZ_REMOTA = "/backups"
 EXTENSIONES = (".eml", ".json")
+
+# Un nombre de carpeta de dia, y solo eso: ni subrayados, ni sufijos, ni horas.
+NOMBRE_DIA = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
 
 def log(msg):
@@ -144,24 +158,96 @@ def sobrantes(relativas, subidos):
     return sorted({r for r in relativas if es_copia(r) and r in subidos})
 
 
-def parse_hora(raw):
-    """Hora local del trabajo diario. Si no vale, las 03:30."""
-    texto = (raw or HORA_DEFECTO).strip() or HORA_DEFECTO
+def parse_horas(raw):
+    """Horas de Colombia de las copias, ordenadas y sin repetir.
+
+    `BACKUP_HORAS` llega separada por comas. Se descarta lo que no sea `HH:MM`
+    en vez de tumbar el servicio; si nada vale, quedan las 08:00 y las 19:00,
+    que son las horas pedidas.
+    """
+    texto = str(raw if raw is not None else "").strip() or HORAS_DEFECTO
+    horas = []
+    for trozo in texto.split(","):
+        trozo = trozo.strip()
+        if not trozo:
+            continue
+        try:
+            partes, minutos = trozo.split(":")
+            hora = datetime.time(int(partes), int(minutos))
+        except (TypeError, ValueError):
+            continue
+        if hora not in horas:
+            horas.append(hora)
+    if not horas:
+        return (datetime.time(8, 0), datetime.time(19, 0))
+    return tuple(sorted(horas))
+
+
+def clave_hora(dia, hora):
+    """Marca de la copia hecha: dia y hora, para no repetirla el mismo dia."""
+    return "%s %02d:%02d" % (dia.isoformat(), hora.hour, hora.minute)
+
+
+def horas_debidas(ahora, horas, hechas=()):
+    """Claves de las horas que tocan en este despertar, dentro de su hora.
+
+    La ventana es de una hora a partir de la hora exacta: el proceso despierta
+    cada 10 minutos, asi que un despertar cae dentro aunque el anterior se
+    retrasara. Pasada la hora, ya no se corre: si el servicio estaba caido, esa
+    copia se pierde y vale la proxima; al levantar no se copia nada.
+    """
+    hechas = set(hechas or ())
+    salida = []
+    for hora in horas:
+        inicio = datetime.datetime.combine(ahora.date(), hora)
+        if ahora < inicio or ahora - inicio >= VENTANA:
+            continue
+        clave = clave_hora(ahora.date(), hora)
+        if clave in hechas:
+            continue
+        salida.append(clave)
+    return salida
+
+
+def parse_dias(raw):
+    """Dias de retencion en Dropbox. Un valor raro cae en los 7 pedidos."""
     try:
-        horas, minutos = texto.split(":")
-        return datetime.time(int(horas), int(minutos))
+        dias = int(str(raw if raw is not None else "").strip())
     except (TypeError, ValueError):
-        return datetime.time(3, 30)
+        return DIAS_DEFECTO
+    return dias if dias >= 1 else DIAS_DEFECTO
 
 
-def en_ventana(ahora, hora, ultimo):
-    """Toca si ya paso `hora`, dentro de la hora siguiente, y no se hizo hoy."""
-    inicio = datetime.datetime.combine(ahora.date(), hora)
-    if ahora < inicio:
-        return False
-    if ahora - inicio >= VENTANA:
-        return False
-    return ultimo != ahora.date().isoformat()
+def corte_retencion(hoy, dias=DIAS_DEFECTO):
+    """Primera fecha que se conserva: hoy y los `dias`-1 anteriores.
+
+    Con 7 dias quedan exactamente 7 carpetas (hoy-6 .. hoy); la de hoy-7 se
+    borra. Se calcula asi, y no como "hoy menos dias", porque esa cuenta deja 8.
+    """
+    dias = max(1, int(dias))
+    return hoy - datetime.timedelta(days=dias - 1)
+
+
+def fechas_a_borrar(nombres, hoy, dias=DIAS_DEFECTO):
+    """Carpetas de dia (`YYYY-MM-DD`) anteriores a hoy menos `dias`.
+
+    Solo se mira el nombre: lo que no sea exactamente una fecha ISO valida se
+    deja quieto, porque en `/backups` puede haber carpetas que no son nuestras y
+    borrar es lo unico que no se puede deshacer.
+    """
+    corte = corte_retencion(hoy, dias)
+    fuera = set()
+    for nombre in nombres or ():
+        texto = str(nombre if nombre is not None else "").strip()
+        if not NOMBRE_DIA.match(texto):
+            continue
+        try:
+            dia = datetime.date.fromisoformat(texto)
+        except ValueError:
+            continue
+        if dia < corte:
+            fuera.add(texto)
+    return sorted(fuera)
 
 
 def entorno_exportar(entorno, dia):
@@ -245,23 +331,29 @@ def guardar_subidos(subidos):
         log("mailbackup: no se pudo guardar subido.json: %s" % exc)
 
 
-def leer_ultimo():
-    """Fecha ISO del ultimo trabajo diario, o None."""
+def leer_hechas():
+    """Claves de las copias ya hechas, en el orden en que se hicieron."""
     try:
-        with open(state_path("ultimo")) as fh:
-            return fh.read().strip() or None
-    except OSError:
-        return None
+        with open(state_path("hechas.json")) as fh:
+            datos = json.load(fh)
+    except (OSError, ValueError):
+        return []
+    if not isinstance(datos, list):
+        return []
+    return [str(clave) for clave in datos if clave]
 
 
-def escribir_ultimo(dia):
+def guardar_hechas(claves):
+    """Guarda lo hecho de forma atomica y recorta la lista a lo reciente."""
+    ruta = state_path("hechas.json")
     try:
-        ruta = state_path("ultimo")
         os.makedirs(os.path.dirname(ruta), exist_ok=True)
-        with open(ruta, "w") as fh:
-            fh.write(dia + "\n")
+        temporal = ruta + ".tmp"
+        with open(temporal, "w") as fh:
+            json.dump(sorted(set(claves))[-40:], fh, indent=1)
+        os.replace(temporal, ruta)
     except OSError as exc:
-        log("mailbackup: no se pudo guardar ultimo: %s" % exc)
+        log("mailbackup: no se pudo guardar hechas.json: %s" % exc)
 
 
 def latido():
@@ -356,46 +448,81 @@ def subir_nuevos(raiz):
     return hechos, borrados, fallos
 
 
+def purgar(hoy, dias):
+    """Borra en Dropbox las carpetas de dia anteriores a hoy menos `dias`.
+
+    Se listan las carpetas que hay de verdad en `/backups` en vez de suponerlas:
+    en local ya no quedan, porque cada fichero se borra al subirlo. Sin
+    credenciales, o si no se puede listar, no se borra nada: la copia manda
+    sobre la limpieza.
+    """
+    try:
+        cliente = dropbox_subida.desde_entorno()
+    except dropbox_subida.ErrorCredenciales as exc:
+        log("mailbackup: sin credenciales de Dropbox (%s); no se purga" % exc)
+        return 0
+    try:
+        nombres = cliente.listar(RAIZ_REMOTA)
+    except Exception as exc:
+        log("mailbackup: no se pudo listar %s: %s: %s"
+            % (RAIZ_REMOTA, exc.__class__.__name__, exc))
+        return 0
+    borradas = 0
+    for nombre in fechas_a_borrar(nombres, hoy, dias):
+        try:
+            cliente.borrar(RAIZ_REMOTA + "/" + nombre)
+        except Exception as exc:
+            log("mailbackup: carpeta=%s sin borrar: %s: %s"
+                % (nombre, exc.__class__.__name__, exc))
+            continue
+        borradas += 1
+        log("mailbackup: borrada la carpeta /backups/%s (retencion %d dias)"
+            % (nombre, dias))
+    return borradas
+
+
 def ciclo():
-    """Exporta el dia y sube lo nuevo. Devuelve si la exportacion salio bien."""
-    dia = nombre_dia(colombia_now().date())
+    """Exporta el dia, sube lo nuevo y purga Dropbox. True si exporto bien."""
+    hoy = colombia_now().date()
+    dia = nombre_dia(hoy)
     raiz = os.environ.get("BACKUP_DIR") or DIA_DEFECTO
     log("mailbackup: copia del dia %s" % dia)
     ok = exportar_dia(dia)
     subidos, borrados, fallos = subir_nuevos(raiz)
-    log("MAILBACKUP_SUBIDA=export=%s subidos=%d borrados=%d fallos=%d"
-        % ("ok" if ok else "error", subidos, borrados, fallos))
+    purgadas = purgar(hoy, parse_dias(os.environ.get("BACKUP_DIAS")))
+    log("MAILBACKUP_SUBIDA=export=%s subidos=%d borrados=%d fallos=%d "
+        "purgadas=%d" % ("ok" if ok else "error", subidos, borrados, fallos,
+                         purgadas))
     return ok
 
 
-def wake(forzar=False):
-    """Un despertar: trabaja si toca, y latido siempre."""
+def wake():
+    """Un despertar: trabaja si toca la hora, y latido siempre."""
     ahora = colombia_now()
-    hora = parse_hora(os.environ.get("BACKUP_HORA"))
-    ventana = en_ventana(ahora, hora, leer_ultimo())
-    if forzar or ventana:
+    debidas = horas_debidas(ahora, parse_horas(os.environ.get("BACKUP_HORAS")),
+                            leer_hechas())
+    if debidas:
         log("mailbackup: arranque %sZ (Colombia %s -05)"
             % ((ahora - COLOMBIA_OFFSET).strftime("%Y-%m-%dT%H:%M:%S"),
                ahora.strftime("%Y-%m-%d %H:%M")))
         try:
-            if ciclo() and ventana:
-                escribir_ultimo(ahora.date().isoformat())
+            if ciclo():
+                guardar_hechas(leer_hechas() + debidas)
         except Exception as exc:
-            # Nunca se sabe el dia: se reintenta en el siguiente despertar.
+            # Sin marcar la hora: se reintenta en el siguiente despertar, que
+            # cae dentro de la misma ventana de una hora.
             log("mailbackup: ciclo fallido %s: %s"
                 % (exc.__class__.__name__, exc))
     latido()
 
 
 def main():
-    primera = True
     while True:
         try:
-            wake(forzar=primera)
+            wake()
         except Exception as exc:
             log("mailbackup: despertar fallido %s: %s"
                 % (exc.__class__.__name__, exc))
-        primera = False
         time.sleep(SLEEP_SEGUNDOS)
 
 

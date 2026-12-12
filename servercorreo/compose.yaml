@@ -246,8 +246,12 @@ services:
       # variables del recurso en Coolify, nunca en el repositorio.
       STALWART_ADMIN: ${STALWART_ADMIN}
       STALWART_URL: ${STALWART_URL:-http://stalwart:8080}
-      # Hora local de Colombia (UTC-5 fijo).
-      BACKUP_HORA: ${BACKUP_HORA:-03:30}
+      # Dos copias incrementales al dia, hora de Colombia (UTC-5 fijo).
+      # No se copia al arrancar: solo en esas dos horas.
+      BACKUP_HORAS: ${BACKUP_HORAS:-08:00,19:00}
+      # Retencion SOLO en Dropbox: se conservan hoy y los seis dias anteriores.
+      # En local no queda nada: cada fichero se borra despues de subirlo.
+      BACKUP_DIAS: ${BACKUP_DIAS:-7}
       # App de Dropbox PROPIA del backup, no la de archivos: revocar una no
       # toca la otra.
       DROPBOX_BACKUP_APP_KEY: ${DROPBOX_BACKUP_APP_KEY}

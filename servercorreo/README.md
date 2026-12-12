@@ -597,29 +597,46 @@ para que el volumen no crezca sin freno.
 
 ```
 disco:   /backups/<día>/<dominio>/<buzón>/<carpeta>/<n>.eml
-Dropbox: /correo-backup/<día>/<dominio>/<buzón>/<carpeta>/<n>.eml
+Dropbox: /backups/<día>/<dominio>/<buzón>/<carpeta>/<n>.eml
 ```
 
-Viajan solo los `.eml` y los `.json` (la ficha de cada buzón, su estado y la del
-dominio). `<día>` es la fecha de Colombia. Nada se marca como leído ni se toca
-en el servidor: JMAP solo lee.
+Aparte de los mensajes, cada copia diaria lleva:
+
+| Fichero | Qué guarda |
+|---|---|
+| `dominio.json` | DKIM del dominio (selector, algoritmo y clave pública, de `x:DkimSignature`) y los TXT de **SPF y DMARC leídos del DNS real** |
+| `<buzón>/cuenta.json` | correo, cuota, rol, alias y el Sieve activo |
+| `<buzón>/contactos.json` | las libretas y sus tarjetas |
+| `spam.json` | remitentes bloqueados, reglas, tags y los ajustes de spam |
+
+`<día>` es la fecha de Colombia. Nada se marca como leído ni se toca en el
+servidor: JMAP solo lee.
 
 ### Incremental y retención
 
-El estado propio vive en `/state/subido.json`: dice qué ruta relativa ya está en
-Dropbox y se escribe **antes** de borrar el original, así un corte entre subir y
-borrar no deja una copia con sufijo en el reintento. Un fallo de subida deja el
-original en su sitio y se reintenta en el siguiente despertar; un fallo de una
-cuenta no tumba la copia de las demás.
+Hay dos estados, y confundirlos costaba volver a bajar el buzón entero cada vez:
 
-**La retención la pone Dropbox, no el contenedor**: el servicio no borra nada en
-la nube, solo el disco local de lo ya subido. La copia de cada día queda en
-`/correo-backup/<día>/` y se conserva hasta que alguien la borre allí.
+- `/state/estados/<correo>.json`: la huella de lo ya exportado, para no volver a
+  bajarlo. Vive en el volumen, **no** en el árbol que se sube y se borra.
+- `/state/subido.json`: qué ruta relativa ya está en Dropbox. Se escribe
+  **antes** de borrar el original, así un corte entre subir y borrar no deja una
+  copia con sufijo en el reintento.
 
-Horario: al arrancar siempre y después una vez al día a las 03:30 de Colombia
-(UTC-5 fijo, sin tzdata). Despierta cada 10 minutos y escribe el latido en
-`/state/mailbackup.heartbeat` en cada despertar, aunque solo trabaje una vez al
-día; el healthcheck es el mismo patrón que el de `janitor`.
+Un fallo de subida deja el original en su sitio y se reintenta en el siguiente
+despertar; un fallo de una cuenta no tumba la copia de las demás.
+
+**Retención: 7 días, solo en Dropbox.** El servicio borra las carpetas
+`/backups/<día>` anteriores a hoy−6, de modo que quedan siete justos (hoy y los
+seis anteriores). Lo que no tenga nombre `YYYY-MM-DD` no se toca nunca: borrar es
+lo único que no se puede deshacer.
+
+**En local no queda nada.** Cada fichero se borra en cuanto se sube y se apunta
+en el estado; el volumen `backups-local` es solo el paso intermedio.
+
+Horario: **dos copias incrementales al día, 08:00 y 19:00** de Colombia (UTC-5
+fijo, sin tzdata). No se copia al arrancar. Despierta cada 10 minutos, escribe el
+latido en `/state/mailbackup.heartbeat` y trabaja solo en esas dos ventanas; el
+healthcheck es el mismo patrón que el de `janitor`.
 
 ### Variables
 
@@ -627,7 +644,8 @@ día; el healthcheck es el mismo patrón que el de `janitor`.
 |---|---|---|
 | `STALWART_ADMIN` | — | `usuario:contraseña` del administrador; opera sobre los buzones de los demás |
 | `STALWART_URL` | `http://stalwart:8080` | base de la API JMAP |
-| `BACKUP_HORA` | `03:30` | hora de Colombia del trabajo diario |
+| `BACKUP_HORAS` | `08:00,19:00` | horas de Colombia de las dos copias, separadas por comas |
+| `BACKUP_DIAS` | `7` | días que se conservan en Dropbox |
 | `DROPBOX_BACKUP_APP_KEY` | — | app key de la app de Dropbox **del backup** |
 | `DROPBOX_BACKUP_APP_SECRET` | — | secreto de esa app |
 | `DROPBOX_BACKUP_REFRESH_TOKEN` | — | token de larga duración de esa app |

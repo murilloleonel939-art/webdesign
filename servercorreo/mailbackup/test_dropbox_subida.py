@@ -171,5 +171,80 @@ class EntornoTest(unittest.TestCase):
             })
 
 
+class ListarTest(unittest.TestCase):
+    """La retencion borra carpetas de dia: se listan las que hay de verdad."""
+
+    def _cliente(self, respuestas):
+        falso = TransporteFalso()
+        cliente = dropbox_subida.Dropbox("k", "s", "r", transporte=falso)
+        cliente.token()  # el token se pide primero y queda cacheado
+        del falso.peticiones[:]
+        falso.respuestas = list(respuestas)
+        return cliente, falso
+
+    def test_devuelve_solo_carpetas(self):
+        cliente, _falso = self._cliente([(200, json.dumps({
+            "entries": [{".tag": "folder", "name": "2026-12-01"},
+                        {".tag": "file", "name": "2026-12-02"},
+                        {".tag": "folder", "name": "2026-12-03"}],
+            "cursor": "c1", "has_more": False}).encode())])
+        self.assertEqual(cliente.listar("/backups"),
+                         ["2026-12-01", "2026-12-03"])
+
+    def test_pagina_con_list_folder_continue(self):
+        cliente, falso = self._cliente([
+            (200, json.dumps({"entries": [{".tag": "folder", "name": "a"}],
+                              "cursor": "c1", "has_more": True}).encode()),
+            (200, json.dumps({"entries": [{".tag": "folder", "name": "b"}],
+                              "cursor": "c2", "has_more": False}).encode()),
+        ])
+        self.assertEqual(cliente.listar("/backups"), ["a", "b"])
+        self.assertEqual(falso.peticiones[-1]["url"],
+                         dropbox_subida.API + "files/list_folder/continue")
+        self.assertIn(b"c1", falso.peticiones[-1]["cuerpo"])
+
+    def test_carpeta_inexistente_no_es_error(self):
+        cliente, _falso = self._cliente(
+            [(409, b'{"error_summary": "path/not_found/.."}')])
+        self.assertEqual(cliente.listar("/backups"), [])
+
+    def test_un_fallo_de_verdad_se_lanza(self):
+        cliente, _falso = self._cliente([(500, b"sin servicio")])
+        with self.assertRaises(dropbox_subida.ErrorDropbox):
+            cliente.listar("/backups")
+
+
+class BorrarTest(unittest.TestCase):
+    """Borrar una carpeta de dia: si ya no esta, no es un fallo."""
+
+    def _cliente(self, respuestas):
+        falso = TransporteFalso()
+        cliente = dropbox_subida.Dropbox("k", "s", "r", transporte=falso)
+        cliente.token()
+        del falso.peticiones[:]
+        falso.respuestas = list(respuestas)
+        return cliente, falso
+
+    def test_usa_delete_v2_con_la_ruta(self):
+        cliente, falso = self._cliente([(200, b"{}")])
+        cliente.borrar("/backups/2026-12-01")
+        peticion = falso.peticiones[-1]
+        self.assertEqual(peticion["url"],
+                         dropbox_subida.API + "files/delete_v2")
+        self.assertEqual(json.loads(peticion["cuerpo"]),
+                         {"path": "/backups/2026-12-01"})
+
+    def test_borrar_lo_que_ya_no_esta_no_es_fallo(self):
+        cliente, _falso = self._cliente(
+            [(409, b'{"error_summary": "path_lookup/not_found/.."}')])
+        cliente.borrar("/backups/2026-12-01")
+
+    def test_otro_409_si_es_fallo(self):
+        cliente, _falso = self._cliente(
+            [(409, b'{"error_summary": "other/.."}')])
+        with self.assertRaises(dropbox_subida.ErrorDropbox):
+            cliente.borrar("/backups/2026-12-01")
+
+
 if __name__ == "__main__":
     unittest.main()

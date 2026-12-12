@@ -401,5 +401,261 @@ class NormalizarCarpetasTest(unittest.TestCase):
         self.assertEqual(exportar.normalizar_carpetas(None), [])
 
 
+RESPUESTA_SPF = {
+    "Status": 0,
+    "Answer": [
+        {"name": "zottaweb.site.", "type": 5, "data": "mail.zottaweb.site."},
+        {"name": "zottaweb.site.", "type": 16,
+         "data": '"google-site-verification=abc"'},
+        {"name": "zottaweb.site.", "type": 16, "data": '"v=spf1 mx -all"'},
+    ],
+}
+
+RESPUESTA_DMARC = {
+    "Status": 0,
+    "Answer": [
+        {"name": "_dmarc.zottaweb.site.", "type": 16,
+         "data": '"v=DMARC1; p=quarantine; rua=mailto:postmaster@zottaweb.site"'},
+    ],
+}
+
+
+class RegistrosTxtTest(unittest.TestCase):
+    """SPF y DMARC se leen de la respuesta de dns.google, tal cual."""
+
+    def test_saca_el_spf_publicado(self):
+        self.assertEqual(exportar.registros_txt(RESPUESTA_SPF, "v=spf1"),
+                         ["v=spf1 mx -all"])
+
+    def test_saca_el_dmarc_publicado(self):
+        self.assertEqual(
+            exportar.registros_txt(RESPUESTA_DMARC, "v=DMARC1"),
+            ["v=DMARC1; p=quarantine; "
+             "rua=mailto:postmaster@zottaweb.site"])
+
+    def test_ignora_otros_txt_y_otros_tipos(self):
+        # El TXT de verificacion de Google y el CNAME no son SPF ni DMARC.
+        self.assertEqual(exportar.registros_txt(RESPUESTA_SPF, "v=DMARC1"), [])
+        self.assertEqual(exportar.registros_txt(RESPUESTA_DMARC, "v=spf1"), [])
+
+    def test_acepta_un_txt_sin_comillas(self):
+        respuesta = {"Answer": [{"type": 16, "data": "v=spf1 -all"}]}
+        self.assertEqual(exportar.registros_txt(respuesta, "v=spf1"),
+                         ["v=spf1 -all"])
+
+    def test_junta_los_trozos_de_un_txt_largo(self):
+        # Los TXT de mas de 255 bytes llegan partidos en trozos entrecomillados.
+        respuesta = {"Answer": [
+            {"type": 16, "data": '"v=spf1 ip4:1.2.3.4 " "ip4:5.6.7.8 -all"'},
+        ]}
+        self.assertEqual(exportar.registros_txt(respuesta, "v=spf1"),
+                         ["v=spf1 ip4:1.2.3.4 ip4:5.6.7.8 -all"])
+
+    def test_no_distingue_mayusculas_en_el_prefijo(self):
+        self.assertEqual(exportar.registros_txt(RESPUESTA_SPF, "V=SPF1"),
+                         ["v=spf1 mx -all"])
+
+    def test_respuesta_vacia_o_rara(self):
+        self.assertEqual(exportar.registros_txt(None, "v=spf1"), [])
+        self.assertEqual(exportar.registros_txt({}, "v=spf1"), [])
+        self.assertEqual(exportar.registros_txt({"Answer": None}, "v=spf1"), [])
+        self.assertEqual(exportar.registros_txt({"Answer": [None, "x", 1]},
+                                                "v=spf1"), [])
+
+    def test_la_url_es_la_de_dns_google(self):
+        self.assertEqual(exportar.dns_url("zottaweb.site"),
+                         "https://dns.google/resolve?name=zottaweb.site"
+                         "&type=TXT")
+        self.assertEqual(exportar.dns_url("_dmarc.zottaweb.site"),
+                         "https://dns.google/resolve?name=_dmarc.zottaweb.site"
+                         "&type=TXT")
+
+
+class FirmasDkimTest(unittest.TestCase):
+    """Por dominio: selector, algoritmo y clave publica de cada firma."""
+
+    FIRMAS = [
+        {"id": "1", "domainId": "d1", "selector": "v1-rsa-20261203",
+         "algorithm": {"@type": "RsaSha256"}, "publicKey": "MIICabc",
+         "stage": "Active"},
+        {"id": "2", "domainId": "d2", "selector": "v1-rsa-20261203",
+         "algorithm": "RsaSha256", "publicKey": "otro"},
+        {"id": "3", "domainId": "d1", "selector": "v1-ed25519-20261203",
+         "algorithm": "Ed25519Sha256", "publicKey": "xyz"},
+        {"id": "4", "domainId": "d1", "selector": "sin-clave"},
+        None,
+    ]
+
+    def test_solo_las_del_dominio(self):
+        salida = exportar.firmas_dkim(self.FIRMAS, "d1")
+        self.assertEqual([f["selector"] for f in salida],
+                         ["v1-ed25519-20261203", "v1-rsa-20261203"])
+
+    def test_guarda_selector_algoritmo_y_clave(self):
+        salida = exportar.firmas_dkim(self.FIRMAS, "d1")
+        rsa = [f for f in salida if f["selector"] == "v1-rsa-20261203"][0]
+        self.assertEqual(rsa["algoritmo"], "RsaSha256")
+        self.assertEqual(rsa["clave_publica"], "MIICabc")
+        self.assertEqual(rsa["registro"], "v=DKIM1; k=rsa; p=MIICabc")
+
+    def test_el_algoritmo_puede_venir_como_objeto(self):
+        salida = exportar.firmas_dkim(
+            [{"domainId": "d1", "selector": "s", "algorithm": {"@type": "x"},
+              "publicKey": "p"}], "d1")
+        self.assertEqual(salida[0]["algoritmo"], "x")
+
+    def test_sin_clave_no_hay_registro(self):
+        salida = exportar.firmas_dkim(self.FIRMAS, "d1")
+        self.assertEqual([f["selector"] for f in salida].count("sin-clave"), 0)
+
+    def test_sin_dominio_o_sin_firmas(self):
+        self.assertEqual(exportar.firmas_dkim(None, "d1"), [])
+        self.assertEqual(exportar.firmas_dkim(self.FIRMAS, "no-existe"), [])
+
+
+class AjustesSpamTest(unittest.TestCase):
+    """`x:SpamSettings` es singleton: puede venir en `list` o suelto."""
+
+    def test_singleton_en_lista(self):
+        self.assertEqual(
+            exportar.ajustes_spam({"list": [{"scoreSpam": 5.0}]}),
+            {"scoreSpam": 5.0})
+
+    def test_singleton_suelto(self):
+        self.assertEqual(
+            exportar.ajustes_spam({"id": "s1", "scoreSpam": 5.0}),
+            {"id": "s1", "scoreSpam": 5.0})
+
+    def test_lista_vacia_o_respuesta_rara(self):
+        self.assertIsNone(exportar.ajustes_spam({"list": []}))
+        self.assertIsNone(exportar.ajustes_spam(None))
+        self.assertIsNone(exportar.ajustes_spam({}))
+
+
+class ContenidoNuevoTest(unittest.TestCase):
+    """dominio.json, contactos.json y spam.json salen con lo pedido.
+
+    Se sustituye `jmap` por respuestas fijas: aqui se comprueba que se piden y
+    se guardan las cosas correctas, no lo que responda el servidor de verdad.
+    """
+
+    def setUp(self):
+        exportar.CFG.clear()
+        exportar.CFG.update({"admin": "a:b", "url": "http://stalwart:8080",
+                             "backup_dir": "/backups", "fecha": "2026-12-12"})
+
+    def tearDown(self):
+        exportar.CFG.clear()
+
+    def test_contactos_toma_la_libreta_por_defecto_y_sus_tarjetas(self):
+        from unittest import mock
+        respuestas = {
+            "AddressBook/get": {"list": [
+                {"id": "b1", "name": "Otra"},
+                {"id": "b2", "name": "Principal", "isDefault": True}]},
+            "ContactCard/query": {"ids": ["k1", "k2"]},
+            "ContactCard/get": {"list": [{"id": "k1"}, {"id": "k2"}]},
+        }
+        llamadas = []
+
+        def falso(metodo, argumentos, using=None):
+            llamadas.append((metodo, argumentos))
+            return respuestas[metodo]
+
+        with mock.patch.object(exportar, "jmap", falso):
+            datos = exportar.contactos_de("c1")
+        self.assertEqual(datos["libreta"], {"id": "b2", "nombre": "Principal"})
+        self.assertEqual(datos["libretas"], 2)
+        self.assertEqual(datos["total_tarjetas"], 2)
+        self.assertEqual(llamadas[1][1]["filter"], {"inAddressBook": "b2"})
+        self.assertEqual(llamadas[2][1]["ids"], ["k1", "k2"])
+
+    def test_contactos_sin_libreta_no_revienta(self):
+        from unittest import mock
+        with mock.patch.object(exportar, "jmap",
+                               lambda *a, **k: {"list": []}):
+            datos = exportar.contactos_de("c1")
+        self.assertIsNone(datos["libreta"])
+        self.assertEqual(datos["total_tarjetas"], 0)
+
+    def test_contactos_no_disponibles_se_anota(self):
+        from unittest import mock
+
+        def falla(*args, **kwargs):
+            raise RuntimeError("sin extension de contactos")
+
+        with mock.patch.object(exportar, "jmap", falla):
+            datos = exportar.contactos_de("c1")
+        self.assertIn("RuntimeError", datos["error"])
+        self.assertEqual(datos["tarjetas"], [])
+
+    def test_spam_junta_los_cuatro_objetos(self):
+        from unittest import mock
+        metodos = []
+
+        def falso(metodo, argumentos, using=None):
+            metodos.append(metodo)
+            if metodo == "x:SpamSettings/get":
+                return {"list": [{"scoreSpam": 5.0, "scoreReject": 0.0}]}
+            return {"list": [{"nombre": metodo}]}
+
+        with mock.patch.object(exportar, "jmap", falso):
+            datos = exportar.datos_spam()
+        self.assertEqual(metodos, ["x:BlockedSender/get", "x:SpamRule/get",
+                                   "x:SpamTag/get", "x:SpamSettings/get"])
+        self.assertEqual(datos["ajustes"], {"scoreSpam": 5.0,
+                                            "scoreReject": 0.0})
+        for clave in ("bloqueados", "reglas", "etiquetas"):
+            self.assertEqual(len(datos[clave]), 1)
+
+    def test_dominio_json_lleva_dkim_spf_y_dmarc_reales(self):
+        import json
+        import os
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as raiz:
+            exportar.CFG["backup_dir"] = raiz
+            cuenta = {"id": "c1", "correo": "a@d.tld", "dominio": "d.tld",
+                      "cuota_bytes": None, "uso_bytes": 0, "rol": None,
+                      "alias": []}
+            with mock.patch.object(exportar, "listar_dominios",
+                                   lambda: {"d.tld": "d1", "vacio.tld": "d2"}), \
+                    mock.patch.object(exportar, "listar_cuentas",
+                                      lambda dominios: [cuenta]), \
+                    mock.patch.object(exportar, "listar_firmas", lambda: [
+                        {"domainId": "d1", "selector": "v1-rsa-20261203",
+                         "algorithm": "RsaSha256", "publicKey": "PUB"}]), \
+                    mock.patch.object(exportar, "dns_del_dominio", lambda n: {
+                        "spf": "v=spf1 mx -all",
+                        "dmarc": "v=DMARC1; p=quarantine"}), \
+                    mock.patch.object(exportar, "exportar_buzon", lambda c, r: {
+                        "buzon": c["correo"], "carpetas": 0, "nuevos": 0,
+                        "repetidos": 0, "fallos": 0}), \
+                    mock.patch.object(exportar, "datos_spam",
+                                      lambda: {"reglas": []}):
+                exportar.exportar()
+            ruta = os.path.join(raiz, "2026-12-12", "d.tld", "dominio.json")
+            with open(ruta, encoding="utf-8") as fh:
+                datos = json.load(fh)
+            self.assertEqual(datos["dominio"], "d.tld")
+            self.assertEqual(datos["spf"], "v=spf1 mx -all")
+            self.assertEqual(datos["dmarc"], "v=DMARC1; p=quarantine")
+            self.assertEqual(datos["dkim"], [{
+                "selector": "v1-rsa-20261203", "algoritmo": "RsaSha256",
+                "clave_publica": "PUB", "estado": None,
+                "registro": "v=DKIM1; k=rsa; p=PUB"}])
+            self.assertTrue(os.path.exists(
+                os.path.join(raiz, "2026-12-12", "spam.json")))
+            # Un dominio sin buzones tambien deja su ficha.
+            vacio = os.path.join(raiz, "2026-12-12", "vacio.tld",
+                                 "dominio.json")
+            with open(vacio, encoding="utf-8") as fh:
+                datos_vacio = json.load(fh)
+            self.assertEqual(datos_vacio["dominio"], "vacio.tld")
+            self.assertEqual(datos_vacio["total_cuentas"], 0)
+            self.assertEqual(datos_vacio["dkim"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

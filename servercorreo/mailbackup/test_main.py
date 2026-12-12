@@ -110,50 +110,141 @@ class PendientesTest(unittest.TestCase):
         self.assertEqual(main.pendientes([], {}), [])
 
 
-class VentanaTest(unittest.TestCase):
-    """El trabajo diario se dispara una vez, en la hora que toca."""
+class HorarioTest(unittest.TestCase):
+    """Dos copias al dia, a las 08:00 y a las 19:00 de Colombia."""
 
-    def test_antes_de_la_hora_no_toca(self):
-        ahora = datetime.datetime(2026, 12, 12, 3, 29)
-        self.assertFalse(main.en_ventana(ahora, datetime.time(3, 30), None))
+    def test_por_defecto_dos_horas(self):
+        esperado = (datetime.time(8, 0), datetime.time(19, 0))
+        for crudo in (None, "", "   "):
+            self.assertEqual(main.parse_horas(crudo), esperado)
 
-    def test_a_la_hora_toca(self):
-        ahora = datetime.datetime(2026, 12, 12, 3, 30)
-        self.assertTrue(main.en_ventana(ahora, datetime.time(3, 30), None))
+    def test_varias_horas_separadas_por_coma(self):
+        self.assertEqual(main.parse_horas("08:00,19:00"),
+                         (datetime.time(8, 0), datetime.time(19, 0)))
+        self.assertEqual(main.parse_horas(" 19:00 , 08:00 "),
+                         (datetime.time(8, 0), datetime.time(19, 0)))
 
-    def test_dentro_de_la_hora_siguiente_toca(self):
-        ahora = datetime.datetime(2026, 12, 12, 4, 29)
-        self.assertTrue(main.en_ventana(ahora, datetime.time(3, 30), None))
+    def test_quita_las_repetidas(self):
+        self.assertEqual(main.parse_horas("08:00,08:00,08:00"),
+                         (datetime.time(8, 0),))
 
-    def test_pasada_la_hora_siguiente_no_toca(self):
-        ahora = datetime.datetime(2026, 12, 12, 4, 30)
-        self.assertFalse(main.en_ventana(ahora, datetime.time(3, 30), None))
+    def test_las_piezas_invalidas_se_ignoran(self):
+        self.assertEqual(main.parse_horas("08:00,abc,25:00,12,,19:00"),
+                         (datetime.time(8, 0), datetime.time(19, 0)))
 
-    def test_no_se_repite_el_mismo_dia(self):
-        ahora = datetime.datetime(2026, 12, 12, 3, 40)
-        self.assertFalse(main.en_ventana(ahora, datetime.time(3, 30),
-                                         "2026-12-12"))
+    def test_todo_invalido_cae_en_el_defecto(self):
+        self.assertEqual(main.parse_horas("abc,25:00,03:30:00"),
+                         (datetime.time(8, 0), datetime.time(19, 0)))
 
-    def test_el_dia_anterior_no_estorba(self):
-        ahora = datetime.datetime(2026, 12, 12, 3, 40)
-        self.assertTrue(main.en_ventana(ahora, datetime.time(3, 30),
-                                        "2026-12-11"))
+    def test_una_sola_hora(self):
+        self.assertEqual(main.parse_horas("06:15"), (datetime.time(6, 15),))
 
 
-class HoraTest(unittest.TestCase):
-    """BACKUP_HORA mal puesta no puede dejar el servicio sin copia."""
+class HorasDebidasTest(unittest.TestCase):
+    """Solo trabaja dentro de la hora de cada copia; nunca al arrancar."""
 
-    def test_hora_valida(self):
-        self.assertEqual(main.parse_hora("03:30"), datetime.time(3, 30))
-        self.assertEqual(main.parse_hora(" 23:05 "), datetime.time(23, 5))
+    HORAS = (datetime.time(8, 0), datetime.time(19, 0))
 
-    def test_sin_valor_usa_las_tres_y_media(self):
-        self.assertEqual(main.parse_hora(""), datetime.time(3, 30))
-        self.assertEqual(main.parse_hora(None), datetime.time(3, 30))
+    def test_antes_de_la_primera_no_toca(self):
+        self.assertEqual(main.horas_debidas(
+            datetime.datetime(2026, 12, 12, 7, 59), self.HORAS), [])
 
-    def test_valor_invalido_cae_en_el_defecto(self):
-        for malo in ("abc", "25:00", "12", "03:30:00"):
-            self.assertEqual(main.parse_hora(malo), datetime.time(3, 30))
+    def test_al_empezar_la_hora_toca(self):
+        self.assertEqual(main.horas_debidas(
+            datetime.datetime(2026, 12, 12, 8, 0), self.HORAS),
+            ["2026-12-12 08:00"])
+
+    def test_dentro_de_la_hora_sigue_tocando(self):
+        self.assertEqual(main.horas_debidas(
+            datetime.datetime(2026, 12, 12, 8, 59), self.HORAS),
+            ["2026-12-12 08:00"])
+
+    def test_terminada_la_hora_ya_no_toca(self):
+        self.assertEqual(main.horas_debidas(
+            datetime.datetime(2026, 12, 12, 9, 0), self.HORAS), [])
+
+    def test_la_segunda_hora_toca_aparte(self):
+        self.assertEqual(main.horas_debidas(
+            datetime.datetime(2026, 12, 12, 19, 10), self.HORAS),
+            ["2026-12-12 19:00"])
+
+    def test_si_ya_se_hizo_no_se_repite(self):
+        ahora = datetime.datetime(2026, 12, 12, 8, 10)
+        self.assertEqual(main.horas_debidas(ahora, self.HORAS,
+                                            ["2026-12-12 08:00"]), [])
+
+    def test_la_primera_hecha_no_bloquea_la_segunda(self):
+        ahora = datetime.datetime(2026, 12, 12, 19, 5)
+        self.assertEqual(main.horas_debidas(ahora, self.HORAS,
+                                            ["2026-12-12 08:00"]),
+                         ["2026-12-12 19:00"])
+
+    def test_lo_hecho_ayer_no_cuenta(self):
+        ahora = datetime.datetime(2026, 12, 12, 8, 5)
+        self.assertEqual(main.horas_debidas(ahora, self.HORAS,
+                                            ["2026-12-11 08:00"]),
+                         ["2026-12-12 08:00"])
+
+    def test_la_clave_lleva_dia_y_hora(self):
+        self.assertEqual(main.clave_hora(datetime.date(2026, 12, 12),
+                                         datetime.time(8, 0)),
+                         "2026-12-12 08:00")
+
+
+class RetencionTest(unittest.TestCase):
+    """Siete dias en Dropbox: se conservan hoy y los seis anteriores."""
+
+    HOY = datetime.date(2026, 12, 12)
+
+    def test_el_corte_deja_siete_dias(self):
+        # Corte = hoy-6: hoy y los seis anteriores, siete justos.
+        corte = main.corte_retencion(self.HOY, 7)
+        self.assertEqual(corte, datetime.date(2026, 12, 6))
+        dias = [(corte + datetime.timedelta(days=i)).isoformat()
+                for i in range(7)]
+        dias.append("2026-12-06")
+        self.assertEqual(main.fechas_a_borrar(dias, self.HOY, 7), [])
+
+    def test_borra_solo_lo_anterior_al_corte(self):
+        nombres = ["2026-12-12", "2026-12-06", "2026-12-05",
+                   "2026-12-04", "2026-11-01"]
+        self.assertEqual(main.fechas_a_borrar(nombres, self.HOY, 7),
+                         ["2026-11-01", "2026-12-04", "2026-12-05"])
+
+    def test_lo_que_no_es_una_fecha_iso_no_se_toca(self):
+        nombres = ["ayer", "2026-12-4", "20261204", "2026-12-04.bak",
+                   "_huerfano", "", None, "2026-13-01", "2026-02-31"]
+        self.assertEqual(main.fechas_a_borrar(nombres, self.HOY, 7), [])
+
+    def test_sin_nombres(self):
+        self.assertEqual(main.fechas_a_borrar([], self.HOY, 7), [])
+        self.assertEqual(main.fechas_a_borrar(None, self.HOY, 7), [])
+
+    def test_no_repite_el_mismo_nombre(self):
+        self.assertEqual(main.fechas_a_borrar(
+            ["2026-12-01", "2026-12-01"], self.HOY, 7), ["2026-12-01"])
+
+    def test_un_dia_de_retencion(self):
+        # El corte se conserva: solo se va lo estrictamente anterior.
+        self.assertEqual(main.fechas_a_borrar(
+            ["2026-12-12", "2026-12-11", "2026-12-10"], self.HOY, 1),
+            ["2026-12-10", "2026-12-11"])
+
+
+class DiasTest(unittest.TestCase):
+    """BACKUP_DIAS: un valor raro no puede borrar de mas."""
+
+    def test_valor_valido(self):
+        self.assertEqual(main.parse_dias("7"), 7)
+        self.assertEqual(main.parse_dias(" 3 "), 3)
+
+    def test_sin_valor_usa_siete(self):
+        for crudo in (None, "", "  "):
+            self.assertEqual(main.parse_dias(crudo), 7)
+
+    def test_invalido_usa_siete(self):
+        for malo in ("abc", "0", "-1", "7.5"):
+            self.assertEqual(main.parse_dias(malo), 7)
 
 
 class HoraColombiaTest(unittest.TestCase):
@@ -267,6 +358,132 @@ class SobrantesTest(unittest.TestCase):
 
     def test_vacio(self):
         self.assertEqual(main.sobrantes([], {}), [])
+
+
+class WakeTest(unittest.TestCase):
+    """Al arrancar no se copia: solo dentro de la hora de una copia."""
+
+    def _wake(self, ahora, hechas=None):
+        from unittest import mock
+        entorno = {"BACKUP_HORAS": "08:00,19:00"}
+        with mock.patch.dict(main.os.environ, entorno), \
+                mock.patch.object(main, "colombia_now", lambda: ahora), \
+                mock.patch.object(main, "leer_hechas", lambda: list(hechas or [])), \
+                mock.patch.object(main, "ciclo", return_value=True) as ciclo, \
+                mock.patch.object(main, "guardar_hechas") as guardar, \
+                mock.patch.object(main, "latido") as latido:
+            main.wake()
+        self.assertTrue(latido.called)
+        return ciclo, guardar
+
+    def test_al_arrancar_fuera_de_las_horas_no_copia(self):
+        for ahora in (datetime.datetime(2026, 12, 12, 3, 40),
+                      datetime.datetime(2026, 12, 12, 12, 0),
+                      datetime.datetime(2026, 12, 12, 21, 30)):
+            ciclo, guardar = self._wake(ahora)
+            self.assertFalse(ciclo.called, ahora)
+            self.assertFalse(guardar.called, ahora)
+
+    def test_a_las_ocho_trabaja_y_marca_la_hora(self):
+        ciclo, guardar = self._wake(datetime.datetime(2026, 12, 12, 8, 10))
+        self.assertTrue(ciclo.called)
+        guardar.assert_called_once_with(["2026-12-12 08:00"])
+
+    def test_a_las_siete_de_la_tarde_trabaja_otra_vez(self):
+        ciclo, guardar = self._wake(datetime.datetime(2026, 12, 12, 19, 5),
+                                    ["2026-12-12 08:00"])
+        self.assertTrue(ciclo.called)
+        guardar.assert_called_once_with(["2026-12-12 08:00", "2026-12-12 19:00"])
+
+    def test_si_el_ciclo_falla_no_se_marca_la_hora(self):
+        from unittest import mock
+        with mock.patch.dict(main.os.environ, {"BACKUP_HORAS": "08:00,19:00"}), \
+                mock.patch.object(main, "colombia_now",
+                                  lambda: datetime.datetime(2026, 12, 12, 8, 5)), \
+                mock.patch.object(main, "leer_hechas", lambda: []), \
+                mock.patch.object(main, "ciclo", lambda: False), \
+                mock.patch.object(main, "guardar_hechas") as guardar, \
+                mock.patch.object(main, "latido"):
+            main.wake()
+        self.assertFalse(guardar.called)
+
+
+class PurgarTest(unittest.TestCase):
+    """La retencion borra en Dropbox lo anterior al corte, y solo eso."""
+
+    def _correr(self, nombres, hoy=None, dias=7):
+        from unittest import mock
+        hoy = hoy or datetime.date(2026, 12, 12)
+
+        class Cliente:
+            def __init__(self):
+                self.listados = None
+                self.borradas = []
+
+            def listar(self, raiz):
+                self.listados = raiz
+                return nombres
+
+            def borrar(self, ruta):
+                self.borradas.append(ruta)
+
+        cliente = Cliente()
+        with mock.patch.object(main.dropbox_subida, "desde_entorno",
+                               lambda: cliente):
+            borradas = main.purgar(hoy, dias)
+        return cliente, borradas
+
+    def test_borra_lo_viejo_y_respeta_el_corte(self):
+        cliente, borradas = self._correr(
+            ["2026-12-12", "2026-12-05", "2026-12-04", "2026-11-20",
+             "no-es-una-fecha"])
+        self.assertEqual(cliente.listados, "/backups")
+        self.assertEqual(cliente.borradas,
+                         ["/backups/2026-11-20", "/backups/2026-12-04",
+                          "/backups/2026-12-05"])
+        self.assertEqual(borradas, 3)
+
+    def test_sin_credenciales_no_borra_nada(self):
+        from unittest import mock
+        with mock.patch.object(
+                main.dropbox_subida, "desde_entorno",
+                side_effect=main.dropbox_subida.ErrorCredenciales("falta X")):
+            self.assertEqual(main.purgar(datetime.date(2026, 12, 12), 7), 0)
+
+    def test_si_no_se_puede_listar_no_borra_nada(self):
+        from unittest import mock
+
+        class Cliente:
+            def listar(self, raiz):
+                raise main.dropbox_subida.ErrorDropbox(500, "sin servicio")
+
+            def borrar(self, ruta):  # pragma: no cover - no debe llamarse
+                raise AssertionError("no se puede borrar sin listar")
+
+        with mock.patch.object(main.dropbox_subida, "desde_entorno",
+                               lambda: Cliente()):
+            self.assertEqual(main.purgar(datetime.date(2026, 12, 12), 7), 0)
+
+    def test_un_fallo_al_borrar_no_corta_el_resto(self):
+        from unittest import mock
+
+        class Cliente:
+            def __init__(self):
+                self.intentos = []
+
+            def listar(self, raiz):
+                return ["2026-12-01", "2026-11-01"]
+
+            def borrar(self, ruta):
+                self.intentos.append(ruta)
+                if ruta.endswith("2026-11-01"):
+                    raise main.dropbox_subida.ErrorDropbox(500, "sin servicio")
+
+        cliente = Cliente()
+        with mock.patch.object(main.dropbox_subida, "desde_entorno",
+                               lambda: cliente):
+            self.assertEqual(main.purgar(datetime.date(2026, 12, 12), 7), 1)
+        self.assertEqual(len(cliente.intentos), 2)
 
 
 class SubidaTest(unittest.TestCase):

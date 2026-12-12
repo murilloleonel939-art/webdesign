@@ -4,9 +4,9 @@ Es el mismo patron que `dropboxfiles/dropbox_cliente.py`, pero con credenciales
 propias: este servicio usa su **propia app** de Dropbox, no la de archivos, para
 que revocar el backup no toque las carpetas de los buzones (y al reves).
 
-Dos endpoints que no son intercambiables:
+ Tres endpoints que no son intercambiables:
 
-- `api.dropboxapi.com` para metadatos: aqui, crear la carpeta.
+- `api.dropboxapi.com` para metadatos: crear, listar y borrar carpetas.
 - `content.dropboxapi.com` para mover bytes: aqui, subir. Los argumentos van en
   la cabecera `Dropbox-API-Arg`, no en el cuerpo.
 
@@ -34,6 +34,10 @@ OAUTH = "https://api.dropboxapi.com/oauth2/token"
 
 # Dropbox corta la subida simple en 150 MB; por encima hay que usar sesiones.
 LIMITE_SIMPLE = 150 * 1024 * 1024
+
+# Tope de entradas por pagina al listar; la retencion solo mira carpetas de dia.
+LIMITE_LISTA = 2000
+MAX_PAGINAS_LISTA = 50
 
 # Nombres de las variables, en el orden en que se avisa si falta alguna.
 VARIABLES = ("DROPBOX_BACKUP_APP_KEY",
@@ -138,6 +142,54 @@ class Dropbox:
         except ErrorDropbox as exc:
             if "conflict" not in exc.mensaje.lower() and exc.estado != 409:
                 raise
+
+    def listar(self, ruta):
+        """Nombres de las SUBCARPETAS de una carpeta (un solo nivel).
+
+        Solo carpetas: la retencion borra carpetas de dia, y un fichero suelto
+        que se llamara como una fecha no se toca por accidente. Una carpeta que
+        no existe no es un error: devuelve una lista vacia.
+        """
+        nombres = []
+        url = API + "files/list_folder"
+        argumento = {"path": ruta, "recursive": False, "limit": LIMITE_LISTA}
+        for _ in range(MAX_PAGINAS_LISTA):
+            estado, cuerpo = self._transporte(
+                "POST", url,
+                {"Authorization": "Bearer " + self.token(),
+                 "Content-Type": "application/json"},
+                json.dumps(argumento).encode())
+            if estado == 409:
+                # `path/not_found`: aun no hay nada arriba, o ya se borro todo.
+                return nombres
+            if estado != 200:
+                raise ErrorDropbox(estado, cuerpo.decode(errors="ignore")[:300])
+            respuesta = json.loads(cuerpo.decode() or "{}")
+            for entrada in respuesta.get("entries") or []:
+                if isinstance(entrada, dict) and entrada.get(".tag") == "folder":
+                    nombres.append(str(entrada.get("name") or ""))
+            cursor = respuesta.get("cursor")
+            if not respuesta.get("has_more") or not cursor:
+                break
+            url = API + "files/list_folder/continue"
+            argumento = {"cursor": cursor}
+        return [n for n in nombres if n]
+
+    def borrar(self, ruta):
+        """Borra un fichero o una carpeta (y su contenido) por `files/delete_v2`.
+
+        Si ya no esta, no es un fallo: borrar dos veces deja el mismo resultado.
+        """
+        estado, cuerpo = self._transporte(
+            "POST", API + "files/delete_v2",
+            {"Authorization": "Bearer " + self.token(),
+             "Content-Type": "application/json"},
+            json.dumps({"path": ruta}).encode())
+        if estado == 409 and b"not_found" in cuerpo:
+            return cuerpo
+        if estado != 200:
+            raise ErrorDropbox(estado, cuerpo.decode(errors="ignore")[:300])
+        return cuerpo
 
 
 def desde_entorno(entorno=None):
