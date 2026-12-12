@@ -153,6 +153,9 @@ services:
       JMAP_SERVER_URL: ${JMAP_SERVER_URL:-https://servercorreo.zottaweb.site}
       APP_NAME: ${WEBMAIL_APP_NAME:-Correo Zotta}
       SERVICE_FQDN_WEBMAIL_3000: ${WEBMAIL_PUBLIC_URL:-https://webmail.zottaweb.site}
+      # Panel de administracion del webmail: es donde se definen las
+      # aplicaciones de la barra lateral para todos los buzones.
+      ADMIN_PASSWORD: ${WEBMAIL_ADMIN_PASSWORD}
     expose:
       - "3000"
     volumes:
