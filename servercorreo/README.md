@@ -152,10 +152,17 @@ Lo que se comprobó **ejecutando**, no leyendo:
 | Borrar en la app | navegador real (Chromium) en las dos URL | `DELETE 200`, la fila desaparece |
 | La app entra al bucket | subir, listar, borrar carpeta con contenido | `200` en los tres |
 | Rutas públicas | `files` y `/apps/archivos` | `200`, y sirven la app (`<title>Archivos</title>`) |
+| **Primera restauración de verdad** | `restaurar.py` con la copia de `alejozotta@` en una carpeta nueva | **30 de 30** mensajes, 5 carpetas, **0 fallos** |
+| El contenido restaurado es el mismo | SHA-256 del blob restaurado contra el `.eml` del tar | **idénticos** en los 4 mensajes comprobados |
 
 El navegador se condujo con Playwright sobre el Chromium del sistema, con una
 sesión firmada real: es lo único que distingue "el servidor responde" de "el
 usuario puede hacerlo".
+
+En el ensayo de restauración las carpetas originales quedaron intactas
+(`Inbox` 10, `Junk Mail` 1, `NewsLetter` 1, `Notification` 17, `Sent Items` 1) y
+la copia se borró al terminar. Ese ensayo es también el que destapó que las
+marcas no se guardaban: los 30 mensajes volvieron **todos como no leídos**.
 
 ## Servicios del stack
 
@@ -651,6 +658,7 @@ B2: backups/<día>/<buzón>.tar.gz
     └── <dominio>/dominio.json
     └── <dominio>/<buzón>/cuenta.json
     └── <dominio>/<buzón>/contactos.json
+    └── <dominio>/<buzón>/mensajes.json
     └── <dominio>/<buzón>/<carpeta>/<n>.eml
     └── spam.json
 ```
@@ -664,7 +672,14 @@ del servidor.
 | `dominio.json` | DKIM del dominio (selector, algoritmo y clave pública, de `x:DkimSignature`) y los TXT de **SPF y DMARC leídos del DNS real** |
 | `<buzón>/cuenta.json` | correo, cuota, rol, alias y el Sieve activo |
 | `<buzón>/contactos.json` | las libretas y sus tarjetas |
+| `<buzón>/mensajes.json` | una entrada por mensaje: `carpeta`, `n` (el del `.eml`), `messageId`, `keywords` y `receivedAt` |
 | `spam.json` | remitentes bloqueados, reglas, tags y los ajustes de spam |
+
+`mensajes.json` existe porque el `.eml` no lleva las marcas: en JMAP, "leído",
+"destacado" o `$junk` son palabras clave del servidor, no cabeceras del mensaje.
+Sin esa ficha, una restauración devuelve todo el correo **como no leído y sin
+fechas internas**. El emparejamiento con el `.eml` es por `carpeta` + `n`, que es
+literalmente la ruta donde se escribió.
 
 `<día>` es la fecha de Colombia. Nada se marca como leído ni se toca en el
 servidor: JMAP solo lee.
@@ -733,6 +748,38 @@ servicio. El `/state` del contenedor no se entera: es una ejecución aparte.
 La clave de B2 del backup es distinta de la de archivos
 (`B2_FILES_KEY_ID`): revocar una no toca la otra. Y ojo con el reparto de
 buckets: cada clave escribe en el suyo, no en el del vecino.
+
+### Restaurar una cuenta
+
+`mailbackup/restaurar.py`, en la imagen del servicio (`docker compose exec` o
+como contenedor de un solo uso):
+
+```sh
+python3 restaurar.py --cuenta alejozotta@zottaweb.site --dia 2026-12-13
+```
+
+| Argumento | Para qué |
+|---|---|
+| `--cuenta` | buzón destino; las carpetas restauradas cuelgan de `--carpeta` |
+| `--origen` | buzón del `.tar.gz`, si no es el mismo (`--cuenta` por defecto) |
+| `--dia` | día del backup; si se omite, se toma el más reciente |
+| `--carpeta` | carpeta padre, por defecto `RESTAURADO-<día>` |
+| `--roles` | **restauración completa**: mapea `Inbox`/`Junk`/`Sent` por rol de JMAP |
+
+**Por defecto no toca nada del buzón**: todo se crea dentro de
+`RESTAURADO-<día>`, aunque el tar traiga una carpeta llamada `Inbox`. Escribir en
+el INBOX real es lo que duplica el correo y lo que rompe una restauración de
+ensayo, así que eso exige `--roles` de forma explícita.
+
+El `.tar.gz` **se borra siempre**: en el `finally`, y también ante `SIGTERM` o
+`SIGINT`, que es lo que llega cuando alguien para el contenedor. Al arrancar,
+barre los `restaurar-*` que hayan quedado de una ejecución anterior. No queda
+ningún `.eml` en disco en ningún momento: los mensajes se leen del tar en
+memoria.
+
+Es **idempotente**: si se relanza, no duplica. Compara por `messageId` y, cuando
+el mensaje no tiene `Message-ID` (avisos automáticos, por ejemplo), por la
+huella SHA-256 del contenido, que el backup guarda en `mensajes.json`.
 
 ## Lo que costó y por qué
 
@@ -804,9 +851,11 @@ Nueve fallos reales, todos vistos en producción. Van aquí para no repetirlos.
 
 ## Pendientes
 
-1. **Nunca se ha restaurado un backup.** Se sube y se comprueba que está, pero
-   no se ha hecho el ejercicio inverso: bajar un `.tar.gz` y reponer un buzón.
-   Hasta que eso se pruebe, "hay copia" es una creencia razonable, no un hecho.
+1. ~~Nunca se ha restaurado un backup~~ — hecho el 13-dic-2026 con
+   `alejozotta@zottaweb.site`: 30 de 30 mensajes, contenido idéntico por SHA-256.
+   **Lo que sigue sin probarse es restaurar el servidor**: `stalwart-data` y
+   `stalwart-config` no se copian, así que un servidor perdido no se levanta con
+   estos `.tar.gz`.
 2. **Los `.tar.gz` van sin cifrar** al bucket. B2 cifra en reposo, pero la
    aplicación no añade nada: quien tenga la clave del bucket lee el correo.
 3. **Subida simple**: un buzón de más de 150 MB por archivo se rechaza. El
@@ -857,3 +906,13 @@ Nueve fallos reales, todos vistos en producción. Van aquí para no repetirlos.
     dominio. **No** se copia `stalwart-data` (la base de datos del servidor) ni
     `stalwart-config`: una restauración completa del servidor, con sus cuentas y
     su configuración, no sale de estos `.tar.gz`.
+20. **Dos residuos de seguridad, bajos, en `restaurar.py`** (pendientes de la
+    auditoría del 13-dic): al restaurar las señales se hace *antes* del borrado
+    del temporal, dejando una ventana de microsegundos en la que un `SIGTERM`
+    podría dejar el `.tar.gz` (lo cubre el barrido del siguiente arranque); y
+    `limpiar_temporales` filtra solo por prefijo `restaurar-`, así que borraría
+    un ajeno llamado así. Se arreglan invirtiendo el orden y filtrando además
+    por el sufijo real del temporal.
+21. **La restauración no verifica autenticidad**: si alguien planta un objeto en
+    el bucket, `restaurar.py` lo importa tal cual. Falta firmar o al menos
+    comparar el SHA-256 del `.tar.gz` con uno guardado al subirlo.

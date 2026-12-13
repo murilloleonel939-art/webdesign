@@ -767,3 +767,11 @@ es simple (150 MB por archivo) y la cuenta más grande ya pesa 135 MB; no se cop
 **Regla que salió de aquí.** El horario del backup es configuración del dueño: para probarlo se
 ejecuta el ciclo a mano con el mismo código, nunca cambiando la hora ni redesplegando (un despliegue
 reinicia Stalwart y tumba el correo).
+
+**Restauración (13-dic-2026).** Ensayo real con `alejozotta@zottaweb.site`: 30 de 30 mensajes restaurados
+en una carpeta aparte, contenido idéntico por SHA-256, carpetas originales intactas. Destapó que las
+marcas no se guardaban: ahora `mensajes.json` dentro del `.tar.gz` lleva `keywords`, `receivedAt` y
+`messageId`, y `restaurar.py` las repone. La herramienta borra el `.tar.gz` siempre (también con
+SIGTERM), no deja `.eml` en disco, es idempotente por `Message-ID` o por huella SHA-256, y **no escribe
+en el INBOX real salvo con `--roles`**, que es como se duplica el correo cuando se restaura de ensayo.
+Testing 236/236 y Security APRUEBA con tres residuos bajos anotados en el README.
