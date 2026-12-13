@@ -555,7 +555,16 @@ def indice():
 PAGINA = """<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Archivos</title>
-<base href="./">
+<script>
+// La app vive en "/apps/archivos" y tambien en "/apps/archivos/". Con la URL
+// sin barra final, las rutas relativas se resuelven contra "/apps/" y todas
+// las peticiones (subir, borrar, listar) acabarian en el webmail. La base se
+// fija al directorio actual, con barra final siempre, antes de cualquier
+// peticion.
+(function(){var p=location.pathname;
+if(p.charAt(p.length-1)!=="/"){p+="/";}
+document.write('<base href="'+p.replace(/"/g,"")+'">');})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
  /* Tokens shadcn (los que usa 21st y los que usa el propio webmail):
