@@ -326,6 +326,56 @@ class BorrarTest(unittest.TestCase):
             cliente_b2.borrar("a", "1")
 
 
+class DescargarTest(unittest.TestCase):
+    """Descargar pide el fichero al downloadUrl del bucket, con el token."""
+
+    def test_pide_el_fichero_al_download_url(self):
+        cliente_b2, transporte = cliente(
+            {"a.tar.gz": (200, b"datos-del-tar")})
+        self.assertEqual(
+            cliente_b2.descargar("backups/2026-12-12/a.tar.gz"),
+            b"datos-del-tar")
+        peticion = transporte.buscar("/file/")[0]
+        self.assertEqual(peticion["metodo"], "GET")
+        self.assertEqual(
+            peticion["url"],
+            "https://f001.backblazeb2.com/file/correo-backup/"
+            "backups/2026-12-12/a.tar.gz")
+        self.assertEqual(peticion["cabeceras"]["Authorization"], "token-cuenta")
+        self.assertIsNone(peticion["cuerpo"])
+
+    def test_codifica_el_nombre_sin_perder_las_barras(self):
+        cliente_b2, transporte = cliente({"a b.tar.gz": (200, b"x")})
+        cliente_b2.descargar("backups/2026-12-12/a b.tar.gz")
+        url = transporte.buscar("/file/")[0]["url"]
+        self.assertIn("backups/2026-12-12/a%20b.tar.gz", url)
+
+    def test_un_404_se_lanza(self):
+        cliente_b2, _ = cliente({"a.tar.gz": (404, b"no")})
+        with self.assertRaises(b2_subida.ErrorB2):
+            cliente_b2.descargar("backups/2026-12-12/a.tar.gz")
+
+    def test_reautoriza_una_vez_si_el_token_caduco(self):
+        cliente_b2, transporte = cliente({"a.tar.gz": (401, b"{}")})
+        transporte.respuestas["a.tar.gz"] = lambda llamada: (
+            (200, b"datos") if len(transporte.buscar("/file/")) > 1
+            else (401, b"{}"))
+        self.assertEqual(
+            cliente_b2.descargar("backups/2026-12-12/a.tar.gz"), b"datos")
+        self.assertEqual(len(transporte.buscar("b2_authorize_account")), 2)
+
+    def test_sin_nombre_de_bucket_avisa(self):
+        cliente_b2, _ = cliente({}, bucket="")
+        cliente_b2._auth = {
+            "authorizationToken": "t",
+            "apiInfo": {"storageApi": {
+                "apiUrl": "https://api001.backblazeb2.com",
+                "downloadUrl": "https://f001.backblazeb2.com"}},
+        }
+        with self.assertRaises(b2_subida.ErrorCredenciales):
+            cliente_b2.descargar("a.tar.gz")
+
+
 class EntornoTest(unittest.TestCase):
     """Las credenciales salen del entorno, y solo de ahi."""
 

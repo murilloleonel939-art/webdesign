@@ -737,7 +737,7 @@ class ArchivoDeCuentaTest(unittest.TestCase):
                                 {"m1": ["e1"]})
         self.assertEqual(archivo["archivo"], "ana@d.tld.tar.gz")
 
-    def test_lleva_los_eml_y_las_cuatro_fichas(self):
+    def test_lleva_los_eml_y_las_fichas(self):
         archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
                                 {"m1": ["e1", "e2"]})
         nombres = self._nombres(archivo["datos"])
@@ -746,6 +746,7 @@ class ArchivoDeCuentaTest(unittest.TestCase):
             "d.tld/ana@d.tld/Entrada/1.eml",
             "d.tld/ana@d.tld/contactos.json",
             "d.tld/ana@d.tld/cuenta.json",
+            "d.tld/ana@d.tld/mensajes.json",
             "d.tld/dominio.json",
             "spam.json"])
         self.assertEqual(archivo["mensajes"], 2)
@@ -794,6 +795,7 @@ class ArchivoDeCuentaTest(unittest.TestCase):
             "d.tld/ana@d.tld/Entrada/0.eml",
             "d.tld/ana@d.tld/contactos.json",
             "d.tld/ana@d.tld/cuenta.json",
+            "d.tld/ana@d.tld/mensajes.json",
             "d.tld/dominio.json",
             "spam.json"])
 
@@ -804,7 +806,7 @@ class ArchivoDeCuentaTest(unittest.TestCase):
         archivo = self._archivo(carpetas, {"m1": ["e1"], "m2": ["e2"]})
         self.assertEqual(archivo["mensajes"], 2)
         nombres = self._nombres(archivo["datos"])
-        self.assertEqual(len(nombres), 6)
+        self.assertEqual(len(nombres), 7)
         # El segundo mensaje cae en el indice libre: no pisa al primero.
         self.assertIn("d.tld/ana@d.tld/Recibos_2025/0.eml", nombres)
         self.assertIn("d.tld/ana@d.tld/Recibos_2025/1.eml", nombres)
@@ -813,6 +815,238 @@ class ArchivoDeCuentaTest(unittest.TestCase):
         archivo = self._archivo([{"id": "m1", "name": "Entrada"}], {})
         self.assertEqual(archivo["mensajes"], 0)
         self.assertIn("spam.json", self._nombres(archivo["datos"]))
+
+
+class MensajesJsonTest(unittest.TestCase):
+    """`mensajes.json` lleva las marcas de cada mensaje, emparejables por `n`.
+
+    Las marcas (leido, destacado, spam, fecha de recepcion) no viajan en el
+    `.eml` crudo: si no se guardan aparte se pierden al restaurar. Van en un
+    fichero del propio archivo de la cuenta, una entrada por mensaje y en el
+    mismo orden que los `.eml` de su carpeta.
+    """
+
+    # Lo que devuelve el servidor por cada id, aparte del blobId.
+    MARCAS = {
+        "e1": {"keywords": {"$seen": True, "$flagged": True},
+               "receivedAt": "2026-12-01T10:00:00Z",
+               "messageId": "<uno@d.tld>"},
+        "e2": {"keywords": {"$junk": True},
+               "receivedAt": "2026-12-02T11:30:00Z",
+               "messageId": "<dos@d.tld>"},
+    }
+
+    def setUp(self):
+        import os
+        import tempfile
+        exportar.CFG.clear()
+        exportar.CFG.update({"admin": "a:b", "url": "http://stalwart:8080",
+                             "fecha": "2026-12-12"})
+        self.raiz = tempfile.mkdtemp()
+        self._entorno = dict(os.environ)
+        os.environ["BACKUP_DIR"] = self.raiz
+        os.environ["BACKUP_STATE_DIR"] = self.raiz
+        self.cuenta = {"id": "c1", "correo": "ana@d.tld", "dominio": "d.tld",
+                       "cuota_bytes": None, "uso_bytes": 0, "rol": None,
+                       "alias": []}
+        self.contexto = {
+            "fecha": "2026-12-12",
+            "dominios": {"d.tld": "d1"},
+            "cuentas": [self.cuenta],
+            "firmas": [],
+            "spam": {"reglas": []},
+            "dns": {"d.tld": {"spf": None, "dmarc": None}},
+        }
+
+    def tearDown(self):
+        import os
+        import shutil
+        os.environ.clear()
+        os.environ.update(self._entorno)
+        shutil.rmtree(self.raiz, ignore_errors=True)
+        exportar.CFG.clear()
+
+    def _jmap(self, carpetas, correos, sin_marcas=False):
+        def falso(metodo, argumentos, using=None):
+            if metodo == "Mailbox/get":
+                return {"list": carpetas}
+            if metodo == "Email/query":
+                return {"ids": list(correos.get(argumentos["filter"]["inMailbox"],
+                                                []))}
+            if metodo == "Email/get":
+                # El exportador tiene que pedir las marcas en esta llamada: una
+                # consulta de mas por mensaje romperia el ciclo.
+                for pedida in ("keywords", "receivedAt", "messageId"):
+                    self.assertIn(pedida, argumentos["properties"])
+                lista = []
+                for email_id in argumentos["ids"]:
+                    item = {"id": email_id, "blobId": "b-" + email_id,
+                            "mailboxIds": {"m1": True}}
+                    if not sin_marcas:
+                        item.update(self.MARCAS.get(email_id) or {})
+                    lista.append(item)
+                return {"list": lista}
+            if metodo == "SieveScript/get":
+                return {"list": []}
+            if metodo in ("AddressBook/get", "ContactCard/query",
+                          "ContactCard/get"):
+                return {"list": [], "ids": []}
+            raise AssertionError("llamada inesperada: %s" % metodo)
+        return falso
+
+    def _descargar(self, falla=()):
+        def falso(account_id, blob_id, nombre=None, tipo=None):
+            if blob_id in falla:
+                raise RuntimeError("sin blob")
+            return ("crudo:" + blob_id).encode()
+        return falso
+
+    def _archivo(self, carpetas, correos, falla=(), sin_marcas=False):
+        from unittest import mock
+        with mock.patch.object(exportar, "jmap",
+                               self._jmap(carpetas, correos, sin_marcas)), \
+                mock.patch.object(exportar, "descargar",
+                                  self._descargar(falla)):
+            return exportar.archivo_de_cuenta(self.cuenta, self.contexto)
+
+    def _leer(self, datos, ruta):
+        import io
+        import json
+        import tarfile
+        with tarfile.open(fileobj=io.BytesIO(datos), mode="r:gz") as tar:
+            return json.loads(tar.extractfile(ruta).read())
+
+    def _bruto(self, datos, ruta):
+        import io
+        import tarfile
+        with tarfile.open(fileobj=io.BytesIO(datos), mode="r:gz") as tar:
+            return tar.extractfile(ruta).read()
+
+    def _nombres(self, datos):
+        import io
+        import tarfile
+        with tarfile.open(fileobj=io.BytesIO(datos), mode="r:gz") as tar:
+            return tar.getnames()
+
+    def test_mensajes_json_aparece_en_el_archivo(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1"]})
+        self.assertIn("d.tld/ana@d.tld/mensajes.json",
+                      self._nombres(archivo["datos"]))
+
+    def test_una_entrada_por_cada_eml(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1", "e2"]})
+        marcas = self._leer(archivo["datos"], "d.tld/ana@d.tld/mensajes.json")
+        eml = [n for n in self._nombres(archivo["datos"])
+               if n.endswith(".eml")]
+        self.assertEqual(len(marcas), len(eml))
+        self.assertEqual(archivo["mensajes"], len(marcas))
+
+    def test_cada_entrada_empareja_con_su_eml(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1", "e2"]})
+        nombres = self._nombres(archivo["datos"])
+        marcas = self._leer(archivo["datos"], "d.tld/ana@d.tld/mensajes.json")
+        # El `n` de cada entrada es el nombre exacto de su .eml en la carpeta.
+        for marca in marcas:
+            ruta = "d.tld/ana@d.tld/%s/%d.eml" % (marca["carpeta"], marca["n"])
+            self.assertIn(ruta, nombres)
+        self.assertEqual([m["n"] for m in marcas], [0, 1])
+
+    def test_conserva_keywords_received_at_y_message_id(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1", "e2"]})
+        marcas = self._leer(archivo["datos"], "d.tld/ana@d.tld/mensajes.json")
+        self.assertEqual(marcas[0], {
+            "carpeta": "Entrada", "n": 0,
+            "messageId": "<uno@d.tld>",
+            "huella": exportar.huella_eml(b"crudo:b-e1"),
+            "keywords": {"$seen": True, "$flagged": True},
+            "receivedAt": "2026-12-01T10:00:00Z"})
+        self.assertEqual(marcas[1]["keywords"], {"$junk": True})
+        self.assertEqual(marcas[1]["receivedAt"], "2026-12-02T11:30:00Z")
+        self.assertEqual(marcas[1]["messageId"], "<dos@d.tld>")
+
+    def test_cada_carpeta_lleva_su_nombre_y_su_cuenta(self):
+        archivo = self._archivo(
+            [{"id": "m1", "name": "Entrada"}, {"id": "m2", "name": "Enviados"}],
+            {"m1": ["e1"], "m2": ["e2"]})
+        marcas = self._leer(archivo["datos"], "d.tld/ana@d.tld/mensajes.json")
+        por_carpeta = {(m["carpeta"], m["n"]): m["messageId"] for m in marcas}
+        self.assertEqual(por_carpeta, {("Entrada", 0): "<uno@d.tld>",
+                                       ("Enviados", 0): "<dos@d.tld>"})
+
+    def test_un_mensaje_que_falla_no_deja_entrada(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1", "e2"]}, falla=("b-e1",))
+        marcas = self._leer(archivo["datos"], "d.tld/ana@d.tld/mensajes.json")
+        # Sin .eml no hay nada que emparejar: su marca tampoco se guarda.
+        self.assertEqual(len(marcas), 1)
+        self.assertEqual(marcas[0]["messageId"], "<dos@d.tld>")
+        self.assertEqual(marcas[0]["n"], 0)
+
+    def test_sin_marcas_del_servidor_no_se_inventan(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1"]}, sin_marcas=True)
+        marcas = self._leer(archivo["datos"], "d.tld/ana@d.tld/mensajes.json")
+        esperado = {"carpeta": "Entrada", "n": 0, "messageId": None,
+                    "huella": exportar.huella_eml(b"crudo:b-e1"),
+                    "keywords": {}, "receivedAt": None}
+        self.assertEqual(marcas, [esperado])
+
+    def test_la_huella_es_la_del_eml_guardado_en_el_archivo(self):
+        # La huella tiene que ser la del contenido que se escribe en el tar, no
+        # la de una cabecera retocada: es lo unico que reconoce un mensaje sin
+        # `messageId` al restaurarlo.
+        import hashlib
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1"]})
+        marcas = self._leer(archivo["datos"], "d.tld/ana@d.tld/mensajes.json")
+        crudo = self._bruto(archivo["datos"],
+                            "d.tld/ana@d.tld/Entrada/0.eml")
+        self.assertEqual(marcas[0]["huella"],
+                         hashlib.sha256(crudo).hexdigest())
+
+    def test_un_mensaje_sin_message_id_lleva_huella(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1"]}, sin_marcas=True)
+        marcas = self._leer(archivo["datos"], "d.tld/ana@d.tld/mensajes.json")
+        self.assertIsNone(marcas[0]["messageId"])
+        self.assertEqual(marcas[0]["huella"],
+                         exportar.huella_eml(b"crudo:b-e1"))
+
+    def test_la_carpeta_va_como_quedo_en_la_ruta_del_eml(self):
+        # Una carpeta con barra se aplana al sacarla del buzon: la entrada
+        # tiene que llevar ese mismo nombre o no empareja con su `.eml`.
+        archivo = self._archivo([{"id": "m1", "name": "Recibos/2025"}],
+                                {"m1": ["e1"]})
+        nombres = self._nombres(archivo["datos"])
+        marcas = self._leer(archivo["datos"], "d.tld/ana@d.tld/mensajes.json")
+        self.assertEqual(marcas[0]["carpeta"], "Recibos_2025")
+        self.assertIn("d.tld/ana@d.tld/Recibos_2025/0.eml", nombres)
+
+    def test_indice_corrido_tambien_empareja(self):
+        # Dos carpetas que quedan con el mismo nombre: la segunda corre su
+        # indice para no pisar a la primera, y su marca apunta ese indice.
+        carpetas = [{"id": "m1", "name": "2025", "parentId": "p1"},
+                    {"id": "p1", "name": "Recibos"},
+                    {"id": "m2", "name": "Recibos/2025"}]
+        archivo = self._archivo(carpetas, {"m1": ["e1"], "m2": ["e2"]})
+        nombres = self._nombres(archivo["datos"])
+        marcas = self._leer(archivo["datos"], "d.tld/ana@d.tld/mensajes.json")
+        self.assertEqual([(m["carpeta"], m["n"], m["messageId"])
+                          for m in marcas],
+                         [("Recibos_2025", 0, "<uno@d.tld>"),
+                          ("Recibos_2025", 1, "<dos@d.tld>")])
+        for marca in marcas:
+            self.assertIn("d.tld/ana@d.tld/%s/%d.eml"
+                          % (marca["carpeta"], marca["n"]), nombres)
+
+    def test_sigue_sin_escribir_nada_en_disco(self):
+        import os
+        self._archivo([{"id": "m1", "name": "Entrada"}], {"m1": ["e1"]})
+        self.assertEqual(os.listdir(self.raiz), [])
 
 
 if __name__ == "__main__":

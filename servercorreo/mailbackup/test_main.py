@@ -627,6 +627,7 @@ class IntegracionCicloTest(unittest.TestCase):
             "d.tld/ana@d.tld/Entrada/1.eml",
             "d.tld/ana@d.tld/contactos.json",
             "d.tld/ana@d.tld/cuenta.json",
+            "d.tld/ana@d.tld/mensajes.json",
             "d.tld/dominio.json",
             "spam.json"])
         self.assertEqual(crudo, b"crudo be1")

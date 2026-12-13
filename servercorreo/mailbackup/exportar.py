@@ -12,6 +12,7 @@ Dentro del archivo de cada cuenta, con las mismas rutas que tenia el arbol:
     <dominio>/dominio.json
     <dominio>/<buzon>/cuenta.json
     <dominio>/<buzon>/contactos.json
+    <dominio>/<buzon>/mensajes.json
     <dominio>/<buzon>/<carpeta>/<n>.eml
     spam.json
 
@@ -19,6 +20,14 @@ La carpeta del dia NO va dentro: la pone quien sube (`mailbackup/2026-12-12/`).
 `dominio.json` y `spam.json` viajan en el archivo de cada cuenta porque no hay
 ningun fichero suelto donde dejarlos: van identicos en todas las cuentas del
 dominio y en todas las del servidor.
+
+`mensajes.json` guarda, por cada mensaje del buzon, lo que el `.eml` crudo no
+lleva: las marcas de JMAP (`keywords`: leido, destacado, `$junk`...), la fecha
+de recepcion (`receivedAt`) y el `messageId`. Sin ese fichero, restaurar la
+copia devuelve el correo sin ninguna de esas marcas. Cada entrada lleva la
+carpeta y el numero `n` de su `.eml`, que es la clave para emparejarlas, y la
+`huella` del `.eml` (SHA-256 de su contenido), que es lo unico que permite
+reconocer un mensaje sin `Message-ID` al restaurar.
 
 `dominio.json` lleva, ademas de las cuentas, las firmas DKIM reales del dominio
 (`x:DkimSignature`: selector, algoritmo y clave publica) y el SPF y el DMARC que
@@ -169,6 +178,17 @@ def huella(cabecera):
     """
     limpio = (cabecera or b"").strip().lower()
     return hashlib.sha256(limpio).hexdigest()
+
+
+def huella_eml(crudo):
+    """Huella del `.eml` COMPLETO, tal como se escribe en el archivo (SHA-256).
+
+    `huella()` sirve para no volver a bajar un mensaje; esta distingue dos
+    mensajes y sobrevive a la copia, asi que se calcula sobre los bytes crudos
+    sin normalizar nada: si se tocara el contenido, la huella guardada no
+    volveria a coincidir al restaurar.
+    """
+    return hashlib.sha256(crudo or b"").hexdigest()
 
 
 def cabecera_de(crudo):
@@ -828,11 +848,13 @@ def ids_de_carpeta(account_id, mailbox_id):
 
 
 def blobs_de(account_id, ids):
-    """[(id, blobId)] de los correos pedidos, en el orden en que se pidieron.
+    """[{id, blobId, keywords, receivedAt, messageId}] en el orden pedido.
 
-    Se piden solo las propiedades que hacen falta; el crudo no viaja aqui, se
-    baja aparte por `/jmap/download`. Un id que el servidor no devuelve (borrado
-    entre la consulta y la lectura) se salta, no revienta el buzon.
+    Se piden solo las propiedades que hacen falta, y todas en esta misma
+    llamada: el crudo no viaja aqui (se baja aparte por `/jmap/download`) pero
+    las marcas si, para no gastar una consulta por mensaje. Un id que el
+    servidor no devuelve (borrado entre la consulta y la lectura) se salta, no
+    revienta el buzon.
     """
     pedidos = [str(i) for i in ids or []]
     if not pedidos:
@@ -840,7 +862,8 @@ def blobs_de(account_id, ids):
     resultado = jmap("Email/get", {
         "accountId": account_id,
         "ids": pedidos,
-        "properties": ["blobId", "mailboxIds", "keywords"],
+        "properties": ["blobId", "mailboxIds", "keywords", "receivedAt",
+                       "messageId"],
     })
     por_id = {}
     for item in resultado.get("list") or []:
@@ -850,9 +873,41 @@ def blobs_de(account_id, ids):
     for email_id in pedidos:
         item = por_id.get(email_id) or {}
         blob_id = item.get("blobId")
-        if blob_id:
-            salida.append((email_id, str(blob_id)))
+        if not blob_id:
+            continue
+        salida.append({"id": email_id,
+                       "blobId": str(blob_id),
+                       "keywords": item.get("keywords"),
+                       "receivedAt": item.get("receivedAt"),
+                       "messageId": item.get("messageId")})
     return salida
+
+
+def marca_mensaje(carpeta, indice, mensaje, crudo=None):
+    """Entrada de `mensajes.json` para un mensaje ya escrito en el archivo.
+
+    `carpeta` es el nombre saneado con el que quedo la carpeta dentro del
+    archivo e `indice` el numero de su `.eml`: esos dos datos emparejan cada
+    entrada con su fichero sin depender del orden de la lista. Lo que el
+    servidor no devuelva no se inventa: `keywords` vacio y el resto a null.
+
+    `huella` es el SHA-256 del `.eml` tal como quedo escrito: de ahi sale la
+    unica clave que tiene un mensaje sin `messageId`, para que al restaurar no
+    se repita.
+    """
+    mensaje = mensaje or {}
+    keywords = mensaje.get("keywords")
+    recibido = mensaje.get("receivedAt")
+    ident = mensaje.get("messageId")
+    return {
+        "carpeta": str(carpeta if carpeta is not None else ""),
+        "n": int(indice),
+        "messageId": None if ident is None else str(ident),
+        "huella": huella_eml(crudo),
+        "keywords": dict(keywords) if isinstance(keywords, dict) else {},
+        "receivedAt": None if recibido is None else str(recibido),
+    }
+
 
 # --- exportacion ------------------------------------------------------------
 
@@ -914,17 +969,21 @@ def archivo_de_cuenta(cuenta, contexto):
         agregar(tar, base + "/contactos.json",
                 json_bytes(contactos_de(account_id)))
         usadas = set()
+        marcas = []
         for carpeta in carpetas_de(account_id):
             resumen["carpetas"] += 1
             nombre_carpeta = carpeta["ruta"]
+            # Saneado una sola vez: es el nombre que lleva la ruta del `.eml` y
+            # el que se apunta en `mensajes.json`, para que emparejen.
+            carpeta_segura = sanear(nombre_carpeta)
             ids = ids_de_carpeta(account_id, carpeta["id"])
             indice = 0
             for inicio in range(0, len(ids), LOTE):
-                for email_id, blob_id in blobs_de(
-                        account_id, ids[inicio:inicio + LOTE]):
+                for mensaje in blobs_de(account_id, ids[inicio:inicio + LOTE]):
+                    email_id = mensaje["id"]
                     try:
-                        crudo = descargar(account_id, blob_id, NOMBRE_EML,
-                                          TIPO_EML)
+                        crudo = descargar(account_id, mensaje["blobId"],
+                                          NOMBRE_EML, TIPO_EML)
                     except Exception as exc:
                         resumen["fallos"] += 1
                         log("buzon=%s carpeta=%s id=%s sin crudo: %s: %s"
@@ -934,15 +993,20 @@ def archivo_de_cuenta(cuenta, contexto):
                     # Dos carpetas podrian llamarse igual tras sanear: el
                     # indice se corre hasta que la ruta no este usada, en vez
                     # de dejar que un mensaje pise a otro dentro del archivo.
-                    relativa = ruta_de(dominio, correo, nombre_carpeta, indice)
+                    relativa = ruta_de(dominio, correo, carpeta_segura, indice)
                     while relativa in usadas:
                         indice += 1
-                        relativa = ruta_de(dominio, correo, nombre_carpeta,
+                        relativa = ruta_de(dominio, correo, carpeta_segura,
                                            indice)
                     usadas.add(relativa)
                     agregar(tar, relativa, crudo)
+                    # Sin `.eml` no hay nada que emparejar, asi que el mensaje
+                    # que fallo no deja marca: se apunta solo lo ya escrito.
+                    marcas.append(marca_mensaje(carpeta_segura, indice,
+                                                mensaje, crudo))
                     indice += 1
                     resumen["mensajes"] += 1
+        agregar(tar, base + "/mensajes.json", json_bytes(marcas))
         agregar(tar, sanear(dominio) + "/dominio.json",
                 json_bytes(ficha_dominio(dominio, contexto,
                                          resumen["mensajes"])))

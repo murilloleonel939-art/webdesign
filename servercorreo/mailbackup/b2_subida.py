@@ -118,6 +118,7 @@ class B2:
         self._auth = None       # respuesta de b2_authorize_account
         self._subida = None     # respuesta de b2_get_upload_url
         self._bucket_id = None
+        self._bucket_nombre = None
 
     # -- autorizacion ---------------------------------------------------
 
@@ -172,6 +173,32 @@ class B2:
                 return self._bucket_id
         raise ErrorB2(0, "no existe el bucket %r en la cuenta" % nombre)
 
+    def nombre_bucket(self):
+        """Nombre del bucket, para armar la URL de descarga.
+
+        La clave restringida lo trae en la autorizacion; si no viene, vale
+        B2_BUCKET. Sin ninguno de los dos no hay URL que pedir.
+        """
+        if self._bucket_nombre:
+            return self._bucket_nombre
+        datos = self.autorizar()
+        raiz = datos if isinstance(datos, dict) else {}
+        for fuente in (almacen(datos), raiz):
+            permitido = fuente.get("allowed")
+            permitido = permitido if isinstance(permitido, dict) else {}
+            nombre = str(fuente.get("bucketName")
+                         or permitido.get("bucketName") or "").strip()
+            if nombre:
+                self._bucket_nombre = nombre
+                return nombre
+        nombre = str(self.bucket or "").strip()
+        if not nombre:
+            raise ErrorCredenciales(
+                "la autorizacion no trae el nombre del bucket y falta %s"
+                % VARIABLE_BUCKET)
+        self._bucket_nombre = nombre
+        return nombre
+
     # -- peticiones -----------------------------------------------------
 
     def _reintentar(self, funcion):
@@ -219,6 +246,27 @@ class B2:
             if estado != 200:
                 raise ErrorB2(estado, cuerpo.decode(errors="ignore")[:300])
             return json.loads(cuerpo.decode() or "{}")
+        return self._reintentar(una_vez)
+
+    def descargar(self, nombre):
+        """Bytes de un fichero del bucket, por su nombre (sin escribir a disco).
+
+        La descarga va contra el `downloadUrl` de la autorizacion, que es otro
+        host que el de la API: `file/<bucket>/<nombre>`. El nombre no se
+        codifica en las barras, que separan el prefijo del fichero.
+        """
+        url = "%s/file/%s/%s" % (self.download_url(),
+                                 urllib.parse.quote(self.nombre_bucket()),
+                                 urllib.parse.quote(str(nombre)))
+
+        def una_vez():
+            estado, cuerpo = self._transporte(
+                "GET", url,
+                {"Authorization": self.autorizar().get("authorizationToken")},
+                None)
+            if estado != 200:
+                raise ErrorB2(estado, cuerpo.decode(errors="ignore")[:300])
+            return cuerpo
         return self._reintentar(una_vez)
 
     def carpetas(self, prefijo):
