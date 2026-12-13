@@ -276,18 +276,6 @@ services:
       retries: 3
       start_period: 5m
 
-  # TEMPORAL: mide lo que queda en el volumen del backup anterior y lo deja
-  # escrito en /root/medicion del host. Se retira al comprobar.
-  medir-backups:
-    image: alpine:3.22
-    restart: "no"
-    command: ["sh", "-c", "du -sh /backups > /otro/tamano-backups.txt 2>&1; find /backups -type f | wc -l >> /otro/tamano-backups.txt; ls -A /backups | head -5 >> /otro/tamano-backups.txt"]
-    volumes:
-      - backups-local:/backups
-      - /root:/otro
-    networks:
-      - servercorreo
-
   # Migracion de un buzon externo al nuestro (Zoho, Gmail, cPanel...). NO
   # arranca con el stack: vive en el perfil `migrate` y se levanta a proposito,
   # para que no quede un contenedor ocioso esperando trabajo.
@@ -410,7 +398,6 @@ volumes:
   janitor-state:
   spamlearn-state:
   archivos-state:
-  backups-local:
   mailbackup-state:
   migraciones:
 
