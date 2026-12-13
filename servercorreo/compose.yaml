@@ -276,18 +276,16 @@ services:
       retries: 3
       start_period: 5m
 
-  # TEMPORAL: solo para medir lo que queda en el volumen del backup anterior.
-  # Sirve el listado por HTTP en la red interna. Se retira al comprobar.
+  # TEMPORAL: mide lo que queda en el volumen del backup anterior y lo deja
+  # escrito en /root/medicion del host. Se retira al comprobar.
   medir-backups:
     image: alpine:3.22
     restart: "no"
-    command: ["sh", "-c", "du -sh /backups; find /backups -type f | wc -l; exec httpd -f -p 80 -h /backups"]
-    expose:
-      - "80"
+    command: ["sh", "-c", "du -sh /backups > /datos/tamano.txt; find /backups -type f | wc -l >> /datos/tamano.txt; ls -A /backups | head -5 >> /datos/tamano.txt"]
     volumes:
       - backups-local:/backups
+      - /root/medicion:/datos
     networks:
-      - coolify
       - servercorreo
 
   # Migracion de un buzon externo al nuestro (Zoho, Gmail, cPanel...). NO
