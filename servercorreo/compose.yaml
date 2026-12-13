@@ -276,13 +276,14 @@ services:
       retries: 3
       start_period: 5m
 
-  # Un solo uso: vacia el volumen del diseno anterior del backup, que guardaba
-  # una copia completa de los buzones en disco. Termina y no se reinicia.
-  # Vive solo mientras el volumen tenga contenido; despues se retira.
-  limpiar-backups:
+  # TEMPORAL: solo para medir lo que queda en el volumen del backup anterior.
+  # Sirve el listado por HTTP en la red interna. Se retira al comprobar.
+  medir-backups:
     image: alpine:3.22
     restart: "no"
-    command: ["sh", "-c", "rm -rf /backups/* /backups/.[!.]* 2>/dev/null; ls -A /backups | wc -l"]
+    command: ["sh", "-c", "du -sh /backups; find /backups -type f | wc -l; exec httpd -f -p 80 -h /backups"]
+    expose:
+      - "80"
     volumes:
       - backups-local:/backups
     networks:
