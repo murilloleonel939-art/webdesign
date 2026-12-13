@@ -276,6 +276,18 @@ services:
       retries: 3
       start_period: 5m
 
+  # Un solo uso: vacia el volumen del diseno anterior del backup, que guardaba
+  # una copia completa de los buzones en disco. Termina y no se reinicia.
+  # Vive solo mientras el volumen tenga contenido; despues se retira.
+  limpiar-backups:
+    image: alpine:3.22
+    restart: "no"
+    command: ["sh", "-c", "rm -rf /backups/* /backups/.[!.]* 2>/dev/null; ls -A /backups | wc -l"]
+    volumes:
+      - backups-local:/backups
+    networks:
+      - servercorreo
+
   # Migracion de un buzon externo al nuestro (Zoho, Gmail, cPanel...). NO
   # arranca con el stack: vive en el perfil `migrate` y se levanta a proposito,
   # para que no quede un contenedor ocioso esperando trabajo.
