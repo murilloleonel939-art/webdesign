@@ -281,10 +281,10 @@ services:
   medir-backups:
     image: alpine:3.22
     restart: "no"
-    command: ["sh", "-c", "du -sh /backups > /datos/tamano.txt; find /backups -type f | wc -l >> /datos/tamano.txt; ls -A /backups | head -5 >> /datos/tamano.txt"]
+    command: ["sh", "-c", "du -sh /backups > /otro/tamano-backups.txt 2>&1; find /backups -type f | wc -l >> /otro/tamano-backups.txt; ls -A /backups | head -5 >> /otro/tamano-backups.txt"]
     volumes:
       - backups-local:/backups
-      - /root/medicion:/datos
+      - /root:/otro
     networks:
       - servercorreo
 
