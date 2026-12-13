@@ -129,7 +129,8 @@ class B2:
             ("%s:%s" % (self.key_id, self.app_key)).encode()).decode()
         estado, cuerpo = self._transporte(
             "POST", "%s/b2api/%s/b2_authorize_account" % (REINO, VERSION),
-            {"Authorization": "Basic " + credencial}, b"")
+            {"Authorization": "Basic " + credencial,
+             "Content-Type": "application/json"}, b"{}")
         if estado != 200:
             raise ErrorB2(estado, "no se pudo autorizar la app-key")
         datos = json.loads(cuerpo.decode() or "{}")
