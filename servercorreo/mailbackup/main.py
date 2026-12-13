@@ -1,65 +1,57 @@
 #!/usr/bin/env python3
-"""Copia de seguridad del correo a Dropbox, como servicio del stack.
+"""Copia de seguridad del correo a Backblaze B2, como servicio del stack.
 
-FASE 2: encima del exportador (`exportar.py`, que deja el arbol del dia en
-disco), este proceso sube a Dropbox lo nuevo y **borra del disco lo que ya
-esta arriba**, para que el volumen no crezca sin freno.
+Un fichero por cuenta: el exportador (`exportar.py`) baja el buzon COMPLETO por
+JMAP con la credencial de administrador y devuelve UN `.tar.gz` en memoria, con
+los `.eml` y las fichas (cuenta, contactos, dominio y spam) dentro. Aqui se sube
+tal cual:
 
-Que copia, y donde:
+    B2: backups/<dia>/<buzon>.tar.gz
 
-    disco:   /backups/<dia>/<dominio>/<buzon>/<carpeta>/<n>.eml
-    Dropbox: /backups/<dia>/<dominio>/<buzon>/<carpeta>/<n>.eml
+Nada se escribe en disco: no hay arbol que subir ni que vaciar. Si al empezar un
+ciclo queda algo en `/backups` (de la version anterior, o de un contenedor
+viejo), se borra: ese volumen ya no se usa.
 
-Solo viajan los `.eml` y los `.json` (las fichas de cada buzon y de cada
-dominio). Cualquier otro fichero que aparezca se queda quieto y hace ruido en
-el registro, en vez de subirse a ciegas.
+Horario: dos copias al dia, a las `BACKUP_HORAS` de Colombia (08:00 y 19:00 por
+defecto, separadas por comas). **No se arranca una copia al levantar el
+servicio**: el primer ciclo es la proxima hora que toque. El proceso despierta
+cada 10 minutos y escribe el latido en /state/mailbackup.heartbeat en cada
+despertar, para que el healthcheck no se queje aunque solo trabaje a esas horas.
+Colombia es UTC-5 fijo y sin horario de verano: la hora local se calcula con el
+desfase, sin tzdata, que no esta en la imagen alpine.
 
-Incremental por estado propio: `/state/subido.json` guarda que rutas relativas ya
-estan en Dropbox. Un fichero se sube si y solo si no esta en ese registro; el
-registro se escribe ANTES de borrar el original, asi que un corte entre subir y
-borrar deja el mismo bytes en el mismo sitio en el reintento (`overwrite`) y
-nunca una copia con sufijo.
+Retencion: solo en B2, `BACKUP_DIAS` dias (7 por defecto). En cada ciclo,
+despues de subir, se borran los ficheros de los dias `backups/<YYYY-MM-DD>/`
+anteriores a hoy menos esos dias. El nombre se parsea: lo que no sea una fecha
+`YYYY-MM-DD` valida no se toca, para no borrar nada ajeno.
 
-Horario: dos copias incrementales al dia, a las `BACKUP_HORAS` de Colombia
-(08:00 y 19:00 por defecto, separadas por comas). **No se arranca una copia al
-levantar el servicio**: el primer ciclo es la proxima hora que toque. El proceso
-despierta cada 10 minutos y escribe el latido en /state/mailbackup.heartbeat en
-cada despertar, para que el healthcheck no se queje aunque solo trabaje a esas
-horas. Colombia es UTC-5 fijo y sin horario de verano: la hora local se calcula
-con el desfase, sin tzdata, que no esta en la imagen alpine.
-
-Retencion: solo en Dropbox, `BACKUP_DIAS` dias (7 por defecto). En cada ciclo,
-despues de subir, se borran las carpetas `/backups/<YYYY-MM-DD>` con fecha
-anterior a hoy menos esos dias. El nombre se parsea: lo que no sea una fecha
-`YYYY-MM-DD` valida no se toca, para no borrar una carpeta ajena. En local no se
-guarda nada: cada fichero se borra del disco en cuanto esta arriba y consta en el
-registro, que es lo que mantiene chico el volumen.
-
-Un fallo no tumba el bucle: si la exportacion falla se intenta subir lo que ya
-haya en disco; si falla una subida se anota, se deja el original en su sitio y
-se reintenta en el siguiente despertar.
+Un fallo no tumba el bucle: si falla un buzon se anota y los demas siguen; si
+faltan credenciales no se marca la hora y se reintenta en el siguiente
+despertar, que cae dentro de la misma ventana.
 
 Variables:
     STALWART_ADMIN              usuario:contrasena del administrador (JMAP)
     STALWART_URL                base de la API (def http://stalwart:8080)
-    BACKUP_DIR                  raiz de la copia local (def /backups)
     BACKUP_HORAS                horas de Colombia, por comas (def 08:00,19:00)
-    BACKUP_DIAS                 dias que se guardan en Dropbox (def 7)
-    DROPBOX_BACKUP_APP_KEY      app key de la app de Dropbox del backup
-    DROPBOX_BACKUP_APP_SECRET   secreto de esa app
-    DROPBOX_BACKUP_REFRESH_TOKEN  token de larga duracion
+    BACKUP_DIAS                 dias que se guardan en B2 (def 7)
+    BACKUP_DIR                  carpeta que ya no se usa; solo se limpia
+                                (def /backups)
+    B2_BACKUP_KEY_ID            key id de la app-key del backup
+    B2_BACKUP_APP_KEY           app-key de esa clave
+    B2_BUCKET                   bucket, solo si la clave no esta restringida
 
-No imprime credenciales: ni el refresh token ni la contrasena del admin salen
-al registro, solo la clase del error.
+No imprime credenciales: ni la app-key ni la contrasena del admin salen al
+registro, solo la clase del error.
 """
 
 import datetime
 import json
 import os
 import re
+import shutil
 import time
 
-import dropbox_subida
+import b2_subida
 import exportar
 
 SLEEP_SEGUNDOS = 600                            # despertar cada 10 minutos
@@ -69,8 +61,7 @@ HORAS_DEFECTO = "08:00,19:00"
 DIAS_DEFECTO = 7
 DIA_DEFECTO = "/backups"
 ESTADO_DEFECTO = "/state"
-RAIZ_REMOTA = "/backups"
-EXTENSIONES = (".eml", ".json")
+RAIZ_REMOTA = "backups"
 
 # Un nombre de carpeta de dia, y solo eso: ni subrayados, ni sufijos, ni horas.
 NOMBRE_DIA = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
@@ -98,7 +89,7 @@ def nombre_dia(dia):
     """Carpeta del dia, YYYY-MM-DD.
 
     Se valida aqui: una fecha con otro formato crearia una carpeta distinta
-    cada dia y el incremental dejaria de encontrarse.
+    cada dia y la retencion dejaria de encontrarlas.
     """
     if isinstance(dia, datetime.date):
         return dia.isoformat()
@@ -109,53 +100,22 @@ def nombre_dia(dia):
         raise ValueError("el dia no es una fecha YYYY-MM-DD: %r" % dia)
 
 
-def ruta_remota(raiz, relativa):
-    """Ruta de Dropbox a partir de la raiz remota y la ruta relativa local.
+def ruta_remota(raiz, dia, archivo):
+    """Ruta en B2 del archivo de una cuenta: `raiz/dia/archivo`.
 
-    Se normaliza a barras y a una sola barra inicial. Un `..` en la relativa se
-    rechaza: la copia nunca puede escribir fuera de su carpeta.
+    En B2 no hay carpetas: esto es el prefijo del nombre. Se normaliza a una
+    sola barra y sin barra inicial, que B2 no admite. Un `..` se rechaza: la
+    copia nunca puede escribir fuera de su prefijo.
     """
-    partes = [p for p in str(raiz or "").split("/") if p]
-    relativa = str(relativa or "")
-    if ".." in [p for p in relativa.replace("\\", "/").split("/")]:
-        raise ValueError("la ruta relativa se sale de la copia: %r" % relativa)
-    rel = [p for p in relativa.replace("\\", "/").split("/") if p and p != "."]
-    if not rel:
-        raise ValueError("falta la ruta relativa del fichero")
-    return "/" + "/".join(partes + rel)
-
-
-def es_copia(ruta):
-    """Solo el correo crudo y las fichas JSON viajan al backup."""
-    texto = str(ruta or "")
-    if not texto or texto.endswith("/"):
-        return False
-    nombre = texto.rsplit("/", 1)[-1]
-    if nombre.startswith("."):
-        return False
-    return nombre.lower().endswith(EXTENSIONES)
-
-
-def pendientes(relativas, subidos):
-    """Las rutas que hay que subir: copia valida y que no este en el registro."""
-    subidos = subidos or {}
-    vistos = set()
-    nuevos = []
-    for ruta in relativas:
-        if not es_copia(ruta) or ruta in subidos or ruta in vistos:
-            continue
-        vistos.add(ruta)
-        nuevos.append(ruta)
-    return sorted(nuevos)
-
-
-def sobrantes(relativas, subidos):
-    """Lo que ya esta en Dropbox y sigue en disco: solo hay que borrarlo.
-
-    Pasa si el proceso se corta entre guardar el registro y borrar el original.
-    """
-    subidos = subidos or {}
-    return sorted({r for r in relativas if es_copia(r) and r in subidos})
+    partes = [p for p in str(raiz or "").split("/") if p and p != "."]
+    if not partes or ".." in partes:
+        raise ValueError("falta la raiz remota o se sale de ella: %r" % raiz)
+    nombre = str(archivo or "").strip()
+    piezas = [p for p in nombre.replace("\\", "/").split("/") if p and p != "."]
+    if not piezas or any(p == ".." for p in piezas):
+        raise ValueError("el nombre del archivo se sale de la copia: %r"
+                         % archivo)
+    return "/".join(partes + [nombre_dia(dia)] + piezas)
 
 
 def parse_horas(raw):
@@ -210,7 +170,7 @@ def horas_debidas(ahora, horas, hechas=()):
 
 
 def parse_dias(raw):
-    """Dias de retencion en Dropbox. Un valor raro cae en los 7 pedidos."""
+    """Dias de retencion en B2. Un valor raro cae en los 7 pedidos."""
     try:
         dias = int(str(raw if raw is not None else "").strip())
     except (TypeError, ValueError):
@@ -232,7 +192,7 @@ def fechas_a_borrar(nombres, hoy, dias=DIAS_DEFECTO):
     """Carpetas de dia (`YYYY-MM-DD`) anteriores a hoy menos `dias`.
 
     Solo se mira el nombre: lo que no sea exactamente una fecha ISO valida se
-    deja quieto, porque en `/backups` puede haber carpetas que no son nuestras y
+    deja quieto, porque en el bucket puede haber prefijos que no son nuestros y
     borrar es lo unico que no se puede deshacer.
     """
     corte = corte_retencion(hoy, dias)
@@ -250,85 +210,51 @@ def fechas_a_borrar(nombres, hoy, dias=DIAS_DEFECTO):
     return sorted(fuera)
 
 
-def entorno_exportar(entorno, dia):
-    """Lo que necesita `exportar.config`, con la carpeta del dia ya fijada."""
-    fuente = os.environ if entorno is None else entorno
-    return {
-        "STALWART_ADMIN": fuente.get("STALWART_ADMIN") or "",
-        "STALWART_URL": fuente.get("STALWART_URL") or "http://stalwart:8080",
-        "BACKUP_DIR": fuente.get("BACKUP_DIR") or DIA_DEFECTO,
-        "BACKUP_FECHA": nombre_dia(dia),
-    }
-
-
-# --- disco ------------------------------------------------------------------
-
-def recorrer(raiz):
-    """Rutas relativas (barra normal) de todos los ficheros, en orden."""
-    encontrados = []
-    for actual, carpetas, ficheros in os.walk(raiz):
-        carpetas[:] = sorted(c for c in carpetas if not c.startswith("."))
-        for nombre in ficheros:
-            if nombre.startswith("."):
-                continue
-            completo = os.path.join(actual, nombre)
-            relativa = os.path.relpath(completo, raiz)
-            encontrados.append(relativa.replace(os.sep, "/"))
-    return sorted(encontrados)
-
-
-def borrar_local(raiz, relativa):
-    """Borra el original y poda las carpetas que quedan vacias.
-
-    Si la ruta apunta fuera de la raiz no se borra nada: es una copia, no una
-    herramienta de limpieza general.
-    """
-    raiz = os.path.abspath(raiz)
-    completo = os.path.abspath(os.path.join(raiz, str(relativa or "")))
-    if not completo.startswith(raiz + os.sep):
-        return
-    try:
-        os.unlink(completo)
-    except FileNotFoundError:
-        return
-    carpeta = os.path.dirname(completo)
-    while carpeta.startswith(raiz + os.sep):
-        try:
-            os.rmdir(carpeta)
-        except OSError:
-            # Queda algo dentro (o no esta vacia): se para de podar.
-            return
-        carpeta = os.path.dirname(carpeta)
-
+# --- disco (solo para limpiar) ---------------------------------------------
 
 def state_path(nombre):
     return os.path.join(os.environ.get("BACKUP_STATE_DIR") or ESTADO_DEFECTO,
                         nombre)
 
 
-def leer_subidos():
-    """Rutas relativas que ya estan en Dropbox, con su ficha."""
-    try:
-        with open(state_path("subido.json")) as fh:
-            datos = json.load(fh)
-    except (OSError, ValueError):
-        return {}
-    subidos = datos.get("subidos") if isinstance(datos, dict) else None
-    return subidos if isinstance(subidos, dict) else {}
+def limpiar_restos(raiz):
+    """Vacia `/backups`: la copia ya no deja nada en disco.
 
-
-def guardar_subidos(subidos):
-    """Escribe el registro de forma atomica: un corte no lo deja a medias."""
-    ruta = state_path("subido.json")
+    Borra el CONTENIDO, nunca la raiz. Se niega a tocar nada si la ruta no es
+    absoluta, si es `/` o si contiene el directorio de estado: una ruta relativa
+    se resuelve contra el directorio de trabajo y aqui borrar de mas no se puede
+    deshacer. Devuelve cuantas entradas se borraron.
+    """
+    texto = str(raiz if raiz is not None else "").strip()
+    if not texto or not os.path.isabs(texto):
+        return 0
+    ruta = os.path.abspath(texto)
+    if ruta == os.sep:
+        return 0
+    estado = os.path.abspath(state_path(""))
+    if ruta == estado or ruta.startswith(estado + os.sep) \
+            or estado.startswith(ruta + os.sep):
+        return 0
     try:
-        os.makedirs(os.path.dirname(ruta), exist_ok=True)
-        temporal = ruta + ".tmp"
-        with open(temporal, "w") as fh:
-            json.dump({"actualizado": ahora_utc(), "subidos": subidos}, fh,
-                      indent=1, sort_keys=True)
-        os.replace(temporal, ruta)
+        entradas = sorted(os.listdir(ruta))
+    except FileNotFoundError:
+        return 0
     except OSError as exc:
-        log("mailbackup: no se pudo guardar subido.json: %s" % exc)
+        log("mailbackup: no se pudo mirar %s: %s" % (ruta, exc))
+        return 0
+    borrados = 0
+    for entrada in entradas:
+        completo = os.path.join(ruta, entrada)
+        try:
+            if os.path.isdir(completo) and not os.path.islink(completo):
+                shutil.rmtree(completo)
+            else:
+                os.unlink(completo)
+        except OSError as exc:
+            log("mailbackup: resto=%s sin borrar: %s" % (entrada, exc))
+            continue
+        borrados += 1
+    return borrados
 
 
 def leer_hechas():
@@ -373,127 +299,87 @@ def ahora_utc():
 
 # --- ciclo ------------------------------------------------------------------
 
-def exportar_dia(dia):
-    """Deja en disco la copia del dia. Devuelve False si la exportacion fallo."""
-    try:
-        exportar.CFG.clear()
-        exportar.CFG.update(exportar.config(entorno_exportar(os.environ, dia)))
-        exportar.exportar()
-    except Exception as exc:
-        log("mailbackup: exportacion fallida %s: %s"
-            % (exc.__class__.__name__, exc))
-        return False
-    return True
+def copiar_dia(dia, cliente):
+    """Un archivo por cuenta, subido a B2. (subidos, fallos).
 
-
-def subir_nuevos(raiz):
-    """Sube a Dropbox lo nuevo y borra el original. (subidos, borrados, fallos).
-
-    Orden a proposito: primero se sube, despues se guarda el registro y solo
-    entonces se borra. Un corte antes de guardar deja el fichero en disco y el
-    reintento lo reescribe en la misma ruta (`overwrite`), sin duplicar; un
-    corte entre guardar y borrar lo recoge `sobrantes` en el ciclo siguiente.
+    Cada cuenta se empaqueta y se sube por separado: un buzon que falle no deja
+    sin copia a los demas, y su archivo se suelta en cuanto esta arriba.
     """
-    subidos = leer_subidos()
-    todas = recorrer(raiz)
-    # Si alguien apunta el estado dentro de /backups, su propio subido.json se
-    # subiria y se borraria en cada ciclo. Aqui se ignora.
-    estado = os.path.abspath(state_path(""))
-    todas = [r for r in todas
-             if not os.path.abspath(os.path.join(raiz, r)).startswith(
-                 estado + os.sep)]
-    ya_arriba = sobrantes(todas, subidos)
-    nuevos = pendientes(todas, subidos)
-
-    hechos = 0
+    contexto = exportar.contexto_dia(dia)
+    subidos = 0
     fallos = 0
-    if nuevos:
+    for cuenta in contexto.get("cuentas") or []:
         try:
-            cliente = dropbox_subida.desde_entorno()
-        except dropbox_subida.ErrorCredenciales as exc:
-            log("mailbackup: sin credenciales de Dropbox (%s); %d ficheros se "
-                "quedan en disco" % (exc, len(nuevos)))
-            return 0, 0, 0
-
-        carpetas = set()
-        for relativa in nuevos:
-            try:
-                destino = ruta_remota(RAIZ_REMOTA, relativa)
-                padre = destino.rsplit("/", 1)[0]
-                if padre not in carpetas:
-                    cliente.asegurar_carpeta(padre)
-                    carpetas.add(padre)
-                with open(os.path.join(raiz, relativa), "rb") as fh:
-                    datos = fh.read()
-                cliente.subir(destino, datos)
-            except Exception as exc:
-                fallos += 1
-                log("mailbackup: fichero=%s sin subir: %s: %s"
-                    % (relativa, exc.__class__.__name__, exc))
-                continue
-            subidos[relativa] = {"remoto": destino, "bytes": len(datos),
-                                 "subido": ahora_utc()}
-            hechos += 1
-        guardar_subidos(subidos)
-
-    # Solo se borra lo que consta en el registro, nunca lo que fallo.
-    borrados = 0
-    for relativa in sorted(set(nuevos) | set(ya_arriba)):
-        if relativa not in subidos:
+            archivo = exportar.archivo_de_cuenta(cuenta, contexto)
+            remoto = ruta_remota(RAIZ_REMOTA, dia, archivo["archivo"])
+            cliente.subir(remoto, archivo["datos"])
+        except Exception as exc:
+            fallos += 1
+            log("mailbackup: buzon=%s sin copia: %s: %s"
+                % ((cuenta or {}).get("correo"), exc.__class__.__name__, exc))
             continue
-        borrar_local(raiz, relativa)
-        borrados += 1
-    log("mailbackup: subidos=%d borrados=%d fallos=%d"
-        % (hechos, borrados, fallos))
-    return hechos, borrados, fallos
+        subidos += 1
+        log("mailbackup: buzon=%s subido=%s bytes=%d"
+            % (cuenta["correo"], remoto, archivo["bytes"]))
+    return subidos, fallos
 
 
-def purgar(hoy, dias):
-    """Borra en Dropbox las carpetas de dia anteriores a hoy menos `dias`.
+def purgar(cliente, hoy, dias):
+    """Borra en B2 las carpetas de dia anteriores a hoy menos `dias`.
 
-    Se listan las carpetas que hay de verdad en `/backups` en vez de suponerlas:
-    en local ya no quedan, porque cada fichero se borra al subirlo. Sin
-    credenciales, o si no se puede listar, no se borra nada: la copia manda
-    sobre la limpieza.
+    Se listan los prefijos que hay de verdad en el bucket en vez de suponerlos.
+    Un fallo al listar, o al borrar un fichero, se anota y no corta el resto: la
+    copia manda sobre la limpieza.
     """
     try:
-        cliente = dropbox_subida.desde_entorno()
-    except dropbox_subida.ErrorCredenciales as exc:
-        log("mailbackup: sin credenciales de Dropbox (%s); no se purga" % exc)
-        return 0
-    try:
-        nombres = cliente.listar(RAIZ_REMOTA)
+        prefijos = cliente.carpetas(RAIZ_REMOTA + "/")
     except Exception as exc:
         log("mailbackup: no se pudo listar %s: %s: %s"
             % (RAIZ_REMOTA, exc.__class__.__name__, exc))
         return 0
+    nombres = [p.rstrip("/").rsplit("/", 1)[-1] for p in prefijos or []]
     borradas = 0
     for nombre in fechas_a_borrar(nombres, hoy, dias):
+        prefijo = "%s/%s/" % (RAIZ_REMOTA, nombre)
         try:
-            cliente.borrar(RAIZ_REMOTA + "/" + nombre)
+            ficheros = cliente.listar(prefijo)
         except Exception as exc:
-            log("mailbackup: carpeta=%s sin borrar: %s: %s"
-                % (nombre, exc.__class__.__name__, exc))
+            log("mailbackup: no se pudo listar %s: %s: %s"
+                % (prefijo, exc.__class__.__name__, exc))
             continue
+        for fichero in ficheros or []:
+            try:
+                cliente.borrar(fichero["nombre"], fichero["id"])
+            except Exception as exc:
+                log("mailbackup: fichero=%s sin borrar: %s: %s"
+                    % (fichero.get("nombre"), exc.__class__.__name__, exc))
+                continue
         borradas += 1
-        log("mailbackup: borrada la carpeta /backups/%s (retencion %d dias)"
-            % (nombre, dias))
+        log("mailbackup: borrada la carpeta %s (retencion %d dias)"
+            % (prefijo, dias))
     return borradas
 
 
 def ciclo():
-    """Exporta el dia, sube lo nuevo y purga Dropbox. True si exporto bien."""
+    """Borra restos en disco, sube el dia a B2 y purga. False si no se pudo."""
     hoy = colombia_now().date()
     dia = nombre_dia(hoy)
-    raiz = os.environ.get("BACKUP_DIR") or DIA_DEFECTO
     log("mailbackup: copia del dia %s" % dia)
-    ok = exportar_dia(dia)
-    subidos, borrados, fallos = subir_nuevos(raiz)
-    purgadas = purgar(hoy, parse_dias(os.environ.get("BACKUP_DIAS")))
-    log("MAILBACKUP_SUBIDA=export=%s subidos=%d borrados=%d fallos=%d "
-        "purgadas=%d" % ("ok" if ok else "error", subidos, borrados, fallos,
-                         purgadas))
-    return ok
+    restos = limpiar_restos(os.environ.get("BACKUP_DIR") or DIA_DEFECTO)
+    if restos:
+        log("mailbackup: borrados %d restos en /backups" % restos)
+    try:
+        cliente = b2_subida.desde_entorno()
+    except b2_subida.ErrorCredenciales as exc:
+        # Sin credenciales no se marca la hora: se reintenta en el siguiente
+        # despertar, dentro de la misma ventana.
+        log("mailbackup: sin credenciales de B2 (%s); no se copia" % exc)
+        return False
+    subidos, fallos = copiar_dia(dia, cliente)
+    purgadas = purgar(cliente, hoy, parse_dias(os.environ.get("BACKUP_DIAS")))
+    log("MAILBACKUP_SUBIDA=cuentas=%d fallos=%d purgadas=%d"
+        % (subidos, fallos, purgadas))
+    return True
 
 
 def wake():

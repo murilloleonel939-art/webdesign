@@ -1,16 +1,16 @@
-"""Archivos del buzon, alojados en Dropbox.
+"""Archivos del buzon, alojados en Backblaze B2.
 
 Cada buzon del servidor de correo entra con SU contrasena (se valida contra el
-IMAP interno de Stalwart) y ve unicamente `/usuarios/<su correo>/` dentro de la
-app folder de Dropbox. Nada se guarda en el servidor: ni un byte.
+IMAP interno de Stalwart) y ve unicamente `/usuarios/<su correo>/` dentro del
+bucket. Nada se guarda en el servidor: ni un byte.
 
 Por que existe: la zona de archivos del webmail (Bulwark) guarda en el blob
-store de Stalwart, que no soporta Dropbox y que ademas comparte almacen con el
-correo. Esta app se aniade como aplicacion de la barra lateral del webmail y
-habla directamente con Dropbox.
+store de Stalwart, que ademas comparte almacen con el correo. Esta app se
+aniade como aplicacion de la barra lateral del webmail y habla directamente
+con B2.
 
 Variables:
-    DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN
+    B2_FILES_KEY_ID, B2_FILES_APP_KEY, B2_BUCKET (opcional)
     SESSION_SECRET       secreto para firmar la cookie de sesion
     STALWART_IMAP_HOST   host interno (def stalwart)
     STALWART_IMAP_PORT   puerto (def 993)
@@ -32,19 +32,14 @@ from fastapi.responses import (HTMLResponse, RedirectResponse,
                                Response as RawResponse)
 from pydantic import BaseModel
 
-from dropbox_cliente import Dropbox, ErrorDropbox, canjear_codigo
+from b2_cliente import ErrorCredenciales, ErrorB2, desde_entorno
 from logica import (RutaInvalida, cabe, firmar_dato, firmar_sesion,
                     formato_bytes, nombre_archivo_valido, normalizar_correo,
                     raiz_de, resolver_ruta, uso_de, verificar_dato,
                     verificar_sesion)
 
-APP_KEY = os.environ.get("DROPBOX_APP_KEY", "")
-APP_SECRET = os.environ.get("DROPBOX_APP_SECRET", "")
-REFRESH = os.environ.get("DROPBOX_REFRESH_TOKEN", "")
 SECRETO = os.environ.get("SESSION_SECRET", "")
-CLAVE_OAUTH = os.environ.get("OAUTH_CLAVE", "")
 PUBLICO = (os.environ.get("PUBLIC_URL", "") or "").rstrip("/")
-ESTADO = os.environ.get("ESTADO_DIR", "/state")
 # Proveedor OIDC (Stalwart). Con esto configurado no se pide contrasena: el
 # buzon se identifica con el mismo inicio de sesion del servidor de correo.
 OIDC_ISSUER = (os.environ.get("OIDC_ISSUER", "") or "").rstrip("/")
@@ -62,7 +57,7 @@ IMAP_HOST = os.environ.get("STALWART_IMAP_HOST", "stalwart")
 IMAP_PUERTO = int(os.environ.get("STALWART_IMAP_PORT", "993"))
 QUOTA = int(os.environ.get("QUOTA_BYTES", str(5 * 1024 ** 3)))
 SESION_HORAS = int(os.environ.get("SESION_HORAS", "12"))
-COOKIE = "dropboxfiles"
+COOKIE = "archivos"
 
 app = FastAPI(title="Archivos del buzon", version="1.0")
 
@@ -80,56 +75,110 @@ async def cabeceras_de_incrustacion(peticion, siguiente):
     return respuesta
 
 
-def ruta_estado():
-    return os.path.join(ESTADO, "dropbox.json")
+# Puerto por defecto de cada esquema: escrito o no, es el mismo.
+PUERTOS_POR_DEFECTO = {"https": 443, "http": 80}
+# Esquemas que puede traer un Origin legitimo: no hay mas.
+ESQUEMAS_WEB = ("http", "https")
+# El servicio publico es solo HTTPS detras de Traefik: cuando el Host llega sin
+# puerto, el unico Origin que puede pasar es el de ese esquema y ese puerto.
+PUERTO_PUBLICO = 443
 
 
-def credencial_guardada():
-    """App key, secreto y refresh token, del entorno o del volumen.
+def _origen(valor):
+    """(host, esquema, puerto efectivo) de un Origin, o None si no se lee.
 
-    El refresh token puede venir por variable o quedar guardado en el volumen
-    tras el flujo de autorizacion (/oauth). Lo segundo evita tener que copiar
-    un codigo de un solo uso a mano, que caduca en minutos.
+    El puerto que venga escrito manda. Si no viene, sale del esquema del propio
+    Origin (https 443, http 80): no se colapsan 80 y 443 en un mismo valor,
+    porque `https://x:80` y `https://x` son origenes distintos.
+
+    Solo http y https: cualquier otro esquema (ftp, file, data...) no es un
+    origen de este servicio y se rechaza aqui, para que no pueda colarse con el
+    host y el puerto de la app y saltarse la comparacion de mismo_origen().
     """
-    datos = {"app_key": APP_KEY, "app_secret": APP_SECRET,
-             "refresh": REFRESH}
     try:
-        with open(ruta_estado(), encoding="utf-8") as fh:
-            guardado = json.load(fh)
-        for clave in ("app_key", "app_secret", "refresh"):
-            if guardado.get(clave):
-                datos[clave] = guardado[clave]
-    except (OSError, ValueError):
-        pass
-    return datos
+        partes = urllib.parse.urlsplit(valor)
+        puerto = partes.port
+    except ValueError:
+        return None
+    esquema = (partes.scheme or "").lower()
+    if esquema not in ESQUEMAS_WEB:
+        return None
+    if puerto is None:
+        puerto = PUERTOS_POR_DEFECTO.get(esquema)
+        if puerto is None:
+            return None
+    host = partes.hostname
+    if not host:
+        return None
+    return host.lower(), esquema, puerto
 
 
-def guardar_credencial(app_key, app_secret, refresh):
-    os.makedirs(ESTADO, exist_ok=True)
-    with open(ruta_estado(), "w", encoding="utf-8") as fh:
-        json.dump({"app_key": app_key, "app_secret": app_secret,
-                   "refresh": refresh}, fh)
-    os.chmod(ruta_estado(), 0o600)
+def _host_peticion(valor):
+    """(host, puerto explicito o None) de la cabecera Host, o None si no se lee."""
+    try:
+        partes = urllib.parse.urlsplit("//" + (valor or ""))
+        puerto = partes.port
+    except ValueError:
+        return None
+    host = partes.hostname
+    if not host:
+        return None
+    return host.lower(), puerto
 
 
-def nuevo_dropbox():
-    datos = credencial_guardada()
-    if not all(datos.values()):
-        raise HTTPException(503, "Dropbox sin configurar: abre /oauth/iniciar")
-    return Dropbox(datos["app_key"], datos["app_secret"], datos["refresh"])
+def mismo_origen(peticion):
+    """True si la cabecera Origin, cuando viene, es la de esta misma app.
+
+    El navegador manda Origin en todo POST y DELETE, asi que una peticion
+    inducida desde otro sitio se ve aqui antes de tocar nada. Si no hay Origin
+    (clientes que no son navegadores) no hay nada que comparar y se deja pasar.
+    Se comparan host Y puerto efectivo del Origin: el esquema se deja fuera
+    porque detras del proxy cambia, pero el puerto distingue un origen de otro
+    aunque el hostname sea el mismo (https://files.zottaweb.site:8443 no es esta
+    app, y https://files.zottaweb.site:80 tampoco: es HTTP sobre el puerto 80).
+    """
+    origen = peticion.headers.get("origin")
+    if origen is None:
+        return True
+    de_origen = _origen(origen)
+    de_peticion = _host_peticion(peticion.headers.get("host"))
+    if not de_origen or not de_peticion:
+        return False
+    host_origen, esquema_origen, puerto_origen = de_origen
+    host_peticion, puerto_peticion = de_peticion
+    if host_origen != host_peticion:
+        return False
+    if puerto_peticion is None:
+        # El proxy no anade puerto al Host: solo encaja el HTTPS publico.
+        return esquema_origen == "https" and puerto_origen == PUERTO_PUBLICO
+    return puerto_origen == puerto_peticion
 
 
-dropbox = nuevo_dropbox() if all(credencial_guardada().values()) else None
+def exigir_mismo_origen(peticion):
+    """Corta con 403 un POST o DELETE que no venga de nuestro propio origen."""
+    if not mismo_origen(peticion):
+        raise HTTPException(403, "origen no permitido")
+
+
+def nuevo_b2():
+    """Cliente de B2 con las credenciales del entorno (sin valores por defecto)."""
+    try:
+        return desde_entorno()
+    except ErrorCredenciales as exc:
+        raise HTTPException(503, "B2 sin configurar: %s" % exc)
+
+
+_b2 = None
 
 
 def cliente():
-    """Cliente de Dropbox, construido al vuelo si aun no estaba configurado."""
-    global dropbox
-    if dropbox is None:
-        dropbox = nuevo_dropbox()
-    return dropbox
+    """Cliente de B2, construido al vuelo si aun no estaba configurado."""
+    global _b2
+    if _b2 is None:
+        _b2 = nuevo_b2()
+    return _b2
 
-# Cache de uso por usuario: listar recursivo es caro en Dropbox.
+# Cache de uso por usuario: listar recursivo es caro.
 _uso = {}
 USO_TTL = 60
 
@@ -219,7 +268,7 @@ def correo_actual(peticion, sesion):
 def uso_cacheado(correo):
     """Uso medido, cacheado 60 s. None si no se pudo medir.
 
-    Devolver None (y no 0) es a proposito: si Dropbox no responde, no sabemos
+    Devolver None (y no 0) es a proposito: si el almacen no responde, no sabemos
     cuanto ocupa la carpeta y no se puede autorizar una subida a ciegas.
     """
     ahora = time.time()
@@ -229,7 +278,7 @@ def uso_cacheado(correo):
     try:
         entradas = cliente().listar_recursivo(raiz_de(correo))
         usado = uso_de(entradas)
-    except ErrorDropbox:
+    except ErrorB2:
         return None
     _uso[correo] = (usado, ahora)
     return usado
@@ -340,53 +389,9 @@ def sso_callback(code: str = "", state: str = "", error: str = "",
     respuesta = RedirectResponse("/", status_code=302)
     respuesta.set_cookie(COOKIE, firmar_sesion(SECRETO, correo, expira),
                          max_age=SESION_HORAS * 3600, httponly=True,
-                         samesite="none", secure=True, path="/")
+                         samesite="lax", secure=True, path="/")
     respuesta.delete_cookie("sso", path="/")
     return respuesta
-
-
-@app.get("/oauth/iniciar")
-def oauth_iniciar(clave: str = ""):
-    """Arranca la autorizacion de Dropbox.
-
-    Protegido con `OAUTH_CLAVE`: si no, cualquiera podria reautorizar la app
-    contra su propia cuenta y quedarse con el token.
-    """
-    if not CLAVE_OAUTH or clave != CLAVE_OAUTH:
-        raise HTTPException(403, "no autorizado")
-    if not (APP_KEY and APP_SECRET):
-        raise HTTPException(500, "faltan DROPBOX_APP_KEY / DROPBOX_APP_SECRET")
-    if not PUBLICO:
-        raise HTTPException(500, "falta PUBLIC_URL")
-    destino = PUBLICO + "/oauth/callback"
-    url = "https://www.dropbox.com/oauth2/authorize?" + urllib.parse.urlencode({
-        "client_id": APP_KEY, "response_type": "code",
-        "token_access_type": "offline", "redirect_uri": destino,
-        "state": "conectar",
-    })
-    return RedirectResponse(url, status_code=302)
-
-
-@app.get("/oauth/callback", response_class=HTMLResponse)
-def oauth_callback(code: str = "", error: str = "",
-                   error_description: str = ""):
-    """Recibe el codigo y lo cambia por el refresh token, que queda guardado."""
-    if error:
-        return HTMLResponse("<p>Dropbox devolvio: %s</p>" % error_description,
-                            status_code=400)
-    if not code:
-        return HTMLResponse("<p>Falta el codigo.</p>", status_code=400)
-    destino = PUBLICO + "/oauth/callback"
-    try:
-        respuesta = canjear_codigo(APP_KEY, APP_SECRET, code, destino)
-    except ErrorDropbox as exc:
-        return HTMLResponse("<p>No se pudo canjear: %s</p>" % exc.mensaje,
-                            status_code=400)
-    guardar_credencial(APP_KEY, APP_SECRET, respuesta["refresh_token"])
-    global dropbox
-    dropbox = Dropbox(APP_KEY, APP_SECRET, respuesta["refresh_token"])
-    return HTMLResponse("<p>Dropbox conectado. Ya puedes usar "
-                        "<a href='/'>Archivos</a>.</p>")
 
 
 @app.post("/login")
@@ -399,9 +404,10 @@ def login(datos: Alta, respuesta: Response):
     expira = time.time() + SESION_HORAS * 3600
     respuesta.set_cookie(COOKIE, firmar_sesion(SECRETO, correo, expira),
                          max_age=SESION_HORAS * 3600, httponly=True,
-                         # none + secure: obligatorio para que la cookie viaje
-                         # dentro del iframe del webmail.
-                         samesite="none", secure=True, path="/")
+                         # lax + secure: el iframe del webmail esta en el mismo
+                         # sitio (zottaweb.site), asi que la cookie sigue
+                         # viajando y deja de acompanar a los POST de terceros.
+                         samesite="lax", secure=True, path="/")
     return {"correo": correo, "expira": int(expira)}
 
 
@@ -421,24 +427,23 @@ def archivos(request: Request, ruta: str = "", sesion: str | None = Cookie(defau
         raise HTTPException(400, str(exc))
     try:
         entradas = cliente().listar(destino)
-    except ErrorDropbox as exc:
-        # La carpeta del buzon se crea la primera vez que entra.
-        if "not_found" in exc.mensaje and destino == raiz:
-            try:
-                cliente().asegurar_carpeta(raiz)
-                entradas = cliente().listar(raiz)
-            except ErrorDropbox as exc2:
-                raise HTTPException(502, exc2.mensaje)
-        else:
-            raise HTTPException(502, exc.mensaje)
+    except ErrorB2 as exc:
+        raise HTTPException(502, exc.mensaje)
     salida = []
     for entrada in entradas:
+        # El nombre en B2 ya es la ruta completa, sin barra delante. Si algo no
+        # cuelga de la raiz del buzon, no se muestra: no es suyo.
+        completo = "/" + str(entrada.get("nombre") or "").rstrip("/").lstrip("/")
+        if not completo.startswith(raiz + "/"):
+            continue
+        nombre = completo.rsplit("/", 1)[-1]
+        relativa = completo[len(raiz) + 1:]
         salida.append({
-            "nombre": entrada.get("name"),
-            "ruta": entrada.get("path_display", "")[len(raiz) + 1:],
-            "carpeta": entrada.get(".tag") == "folder",
-            "tamano": entrada.get("size") or 0,
-            "modificado": entrada.get("server_modified"),
+            "nombre": nombre,
+            "ruta": relativa,
+            "carpeta": bool(entrada.get("carpeta")),
+            "tamano": entrada.get("tamano") or 0,
+            "modificado": entrada.get("modificado"),
         })
     salida.sort(key=lambda x: (not x["carpeta"], (x["nombre"] or "").lower()))
     return {"ruta": destino[len(raiz):].lstrip("/"), "entradas": salida}
@@ -447,6 +452,7 @@ def archivos(request: Request, ruta: str = "", sesion: str | None = Cookie(defau
 @app.post("/subir")
 async def subir(request: Request, ruta: str = "", nombre: str = "",
                 sesion: str | None = Cookie(default=None, alias=COOKIE)):
+    exigir_mismo_origen(request)
     correo = correo_actual(request, sesion)
     raiz = raiz_de(correo)
     if not nombre_archivo_valido(nombre):
@@ -463,7 +469,7 @@ async def subir(request: Request, ruta: str = "", nombre: str = "",
         try:
             usado = uso_de(cliente().listar_recursivo(raiz_de(correo)))
             _uso[correo] = (usado, time.time())
-        except ErrorDropbox:
+        except ErrorB2:
             raise HTTPException(503, "no se pudo verificar la cuota; "
                                      "la subida se rechaza por seguridad")
     if not cabe(usado, len(datos), QUOTA):
@@ -474,7 +480,7 @@ async def subir(request: Request, ruta: str = "", nombre: str = "",
     try:
         cliente().asegurar_carpeta(carpeta)
         cliente().subir(carpeta + "/" + nombre, datos)
-    except ErrorDropbox as exc:
+    except ErrorB2 as exc:
         raise HTTPException(502, exc.mensaje)
     _uso.pop(correo, None)
     return {"subido": nombre, "bytes": len(datos)}
@@ -488,7 +494,7 @@ def descargar(request: Request, ruta: str = "", sesion: str | None = Cookie(defa
         datos = cliente().descargar(destino)
     except RutaInvalida as exc:
         raise HTTPException(400, str(exc))
-    except ErrorDropbox as exc:
+    except ErrorB2 as exc:
         raise HTTPException(502, exc.mensaje)
     nombre = destino.rsplit("/", 1)[-1]
     return RawResponse(datos, media_type="application/octet-stream",
@@ -498,6 +504,7 @@ def descargar(request: Request, ruta: str = "", sesion: str | None = Cookie(defa
 
 @app.delete("/borrar")
 def borrar(request: Request, ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
+    exigir_mismo_origen(request)
     correo = correo_actual(request, sesion)
     try:
         destino = resolver_ruta(raiz_de(correo), ruta)
@@ -507,7 +514,7 @@ def borrar(request: Request, ruta: str = "", sesion: str | None = Cookie(default
         raise HTTPException(400, "no se borra la raiz del buzon")
     try:
         cliente().borrar(destino)
-    except ErrorDropbox as exc:
+    except ErrorB2 as exc:
         raise HTTPException(502, exc.mensaje)
     _uso.pop(correo, None)
     return {"borrado": True}
@@ -515,13 +522,14 @@ def borrar(request: Request, ruta: str = "", sesion: str | None = Cookie(default
 
 @app.post("/carpeta")
 def carpeta(request: Request, ruta: str = "", sesion: str | None = Cookie(default=None, alias=COOKIE)):
+    exigir_mismo_origen(request)
     correo = correo_actual(request, sesion)
     try:
         destino = resolver_ruta(raiz_de(correo), ruta)
         cliente().asegurar_carpeta(destino)
     except RutaInvalida as exc:
         raise HTTPException(400, str(exc))
-    except ErrorDropbox as exc:
+    except ErrorB2 as exc:
         raise HTTPException(502, exc.mensaje)
     return {"creada": True}
 
@@ -531,7 +539,7 @@ def uso(request: Request, sesion: str | None = Cookie(default=None, alias=COOKIE
     correo = correo_actual(request, sesion)
     usado = uso_cacheado(correo)
     if usado is None:
-        raise HTTPException(503, "no se pudo medir el uso en Dropbox")
+        raise HTTPException(503, "no se pudo medir el uso del almacenamiento")
     return {"correo": correo, "usado": usado, "cuota": QUOTA,
             "usado_texto": formato_bytes(usado),
             "cuota_texto": formato_bytes(QUOTA),
@@ -682,7 +690,7 @@ PAGINA = """<!doctype html>
 
       <div class="zona" id="zona">
         <p class="grande">Arrastra archivos aquí</p>
-        <p>o usa el botón Subir. Van directos a tu carpeta de Dropbox.</p>
+        <p>o usa el botón Subir. Van directos a tu carpeta de archivos.</p>
       </div>
 
       <p class="estado oculto" id="estado"></p>

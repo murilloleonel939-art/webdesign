@@ -152,7 +152,7 @@ Ademas de `stalwart` y `webmail`:
 | `spamlearn` | cada 15 min convierte el spam reportado por una persona en una regla |
 | `migrate` | migracion IMAP→IMAP. Perfil `migrate`: no arranca con el stack |
 | `correo-api` | API interna para la plataforma. Ver `API.md` |
-| `dropboxfiles` | archivos de cada buzon en Dropbox. Ver [Archivos de cada buzón en Dropbox](#archivos-de-cada-buzón-en-dropbox) |
+| `archivos` | archivos de cada buzon en Backblaze B2. Ver [Archivos de cada buzón en Backblaze B2](#archivos-de-cada-buzón-en-backblaze-b2) |
 
 El `janitor` recorre las cuentas con la credencial de administrador y localiza
 la carpeta por su **rol** (`junk`), no por el nombre, asi que funciona igual con
@@ -452,23 +452,22 @@ no exista ya en la cuenta, con `E-mail address not configured for this account`.
 Que es lo correcto: si el cliente pudiera inventarse remitentes, cualquiera
 enviaría en nombre de un dominio ajeno.
 
-## Archivos de cada buzón en Dropbox
+## Archivos de cada buzón en Backblaze B2
 
-El servicio `dropboxfiles` (carpeta `dropboxfiles/`, puerto **80** del
-contenedor, redes `coolify` y `servercorreo`, volumen
-`dropboxfiles-state:/state`) da a cada buzón una zona de archivos propios.
-**Los ficheros no se guardan en el servidor**: la app habla con Dropbox y
-escribe en su *app folder*. Del servidor solo ocupa el volumen de estado, que
-guarda el refresh token de la app de Dropbox y no un solo byte del usuario. Se
-hizo así porque la zona de archivos nativa del webmail escribe en el blob store
-de Stalwart, que no soporta Dropbox y además comparte almacén con el correo.
+El servicio `archivos` (carpeta `archivos/`, puerto **80** del contenedor, redes
+`coolify` y `servercorreo`, volumen `archivos-state:/state`) da a cada buzón una
+zona de archivos propios. **Los ficheros no se guardan en el servidor**: la app
+habla con Backblaze B2 y escribe en el bucket. Del servidor solo ocupa el
+volumen de estado, que no guarda ni un byte del usuario. Se hizo así porque la
+zona de archivos nativa del webmail escribe en el blob store de Stalwart, que
+comparte almacén con el correo y no da almacenamiento aparte.
 
 ### Dos URL, el mismo contenedor
 
 | URL | Router | Para qué |
 |---|---|---|
-| `https://files.zottaweb.site/` | `dropboxfiles` | la app por su cuenta, en pestaña propia |
-| `https://webmail.zottaweb.site/apps/archivos/` | `archivos` + middleware `stripprefix` | la app dentro de la barra lateral del webmail |
+| `https://files.zottaweb.site/` | `archivos` | la app por su cuenta, en pestaña propia |
+| `https://webmail.zottaweb.site/apps/archivos/` | `archivos-webmail` + middleware `archivos-prefix` | la app dentro de la barra lateral del webmail |
 
 **El motivo del segundo no es estético.** El CSP del webmail es
 `frame-src 'self'`: un origen externo **no se puede incrustar**, salga como
@@ -485,17 +484,22 @@ llamada fallaría con un 404 sin explicación.
 
 ### Nadie sale de su carpeta
 
-La raíz de cada buzón es `/usuarios/<correo>/` en la app folder, y el correo se
-deriva **siempre de la sesión**, nunca de la URL ni de un parámetro. No hay
-ningún endpoint que acepte un correo como entrada para elegir carpeta: si lo
-hubiera, cualquiera con una sesión válida leería los archivos del vecino
+La raíz de cada buzón es el prefijo `/usuarios/<correo>/` del bucket, y el
+correo se deriva **siempre de la sesión**, nunca de la URL ni de un parámetro.
+No hay ningún endpoint que acepte un correo como entrada para elegir carpeta: si
+lo hubiera, cualquiera con una sesión válida leería los archivos del vecino
 cambiando una cadena.
 
-Las rutas pedidas se validan antes de tocar Dropbox y se **rechazan**, no se
+Las rutas pedidas se validan antes de tocar B2 y se **rechazan**, no se
 "arreglan": `..`, rutas absolutas (`/`, `\`), barras invertidas, bytes NUL y
 separadores codificados (`%2e`, `%2f`, `%5c`). Corregir una ruta en silencio es
 peor que negarla: quien la mandó se queda creyendo que escribió donde no
 escribió.
+
+Y el aislamiento importa más que antes: **el bucket es uno solo, compartido por
+todos los buzones**. B2 no tiene permisos por carpeta dentro de una misma clave,
+así que el único cerrojo que impide que un buzón vea los archivos de otro es la
+función de rutas de `logica.py`.
 
 ### Entrar sin contraseña
 
@@ -511,7 +515,7 @@ del buzón**, validada contra el IMAP interno de Stalwart (`stalwart:993`, TLS).
 La app no guarda contraseñas.
 
 Además hay **OIDC** (`/entrar` y `/sso/callback`, PKCE con `S256`) contra el
-proveedor de Stalwart, con el cliente `dropboxfiles`. Es útil en pestaña propia,
+proveedor de Stalwart, con el cliente `archivos`. Es útil en pestaña propia,
 en `files.zottaweb.site`. **Dentro del iframe no sirve**: la cookie del
 proveedor sería de terceros y el navegador la bloquea, así que ese flujo se
 queda como alternativa y no como camino principal.
@@ -521,20 +525,20 @@ queda como alternativa y no como camino principal.
 | Límite | Valor | Dónde se comprueba |
 |---|---|---|
 | Cuota por buzón | 5 GB (`QUOTA_BYTES`) | en el servidor, sumando el uso real de la carpeta |
-| Tamaño por archivo | 150 MB | límite de la subida simple de Dropbox |
+| Tamaño por archivo | 150 MB (`LIMITE_FICHERO`) | en el cliente de B2, antes de subir |
 
-Dropbox no tiene cuotas por carpeta, así que la de 5 GB es de la app: calcula el
-uso recorriendo `/usuarios/<correo>/` y compara antes de aceptar la subida. El
-uso se cachea 60 segundos, pero si no se pudo medir, o el archivo deja el uso
-por encima del 90 %, **se vuelve a medir**.
+B2 no tiene cuotas por carpeta, así que la de 5 GB es de la app: calcula el uso
+recorriendo `/usuarios/<correo>/` y compara antes de aceptar la subida. El uso
+se cachea 60 segundos, pero si no se pudo medir, o el archivo deja el uso por
+encima del 90 %, **se vuelve a medir**.
 
 **Si el uso no se puede medir, la subida se rechaza** (`503`), no se autoriza a
 ciegas. Un `0` por defecto habría dejado pasar archivos sin límite justo cuando
-Dropbox está caído, que es cuando menos se nota.
+B2 está caído, que es cuando menos se nota.
 
-El corte de 150 MB viene de Dropbox: por encima hay que subir por trozos. La
-subida por trozos está pendiente, así que un archivo mayor se rechaza con un
-mensaje explícito en vez de fallar a medias.
+El corte de 150 MB viene de la subida simple: el archivo viaja entero en una
+sola petición y en memoria. La subida por trozos está pendiente, así que un
+archivo mayor se rechaza con un mensaje explícito en vez de fallar a medias.
 
 ### Clientes OAuth en Stalwart
 
@@ -542,65 +546,74 @@ Quedan dos registrados:
 
 | Cliente | Scopes | Redirecciones |
 |---|---|---|
-| `dropboxfiles` | `files` | `files.zottaweb.site/sso/callback` y `webmail.zottaweb.site/apps/archivos/sso/callback` |
+| `archivos` | `files` | `files.zottaweb.site/sso/callback` y `webmail.zottaweb.site/apps/archivos/sso/callback` |
 | `webmail` | mail, contacts, calendars, files | `/auth/callback`, `/es/...`, `/en/...` |
 
 El de `webmail` **hoy no se usa**: el webmail sigue entrando con usuario y
 contraseña. Está registrado para el día que se quiera SSO de verdad, y mientras
 tanto no molesta, pero tampoco protege nada.
 
-### Las dos apps de Dropbox, por su nombre
+### Las dos claves de B2, una por API
 
-Los nombres de las apps en Dropbox van **al revés de lo que sugiere su
-nombre**, y confundirlos cuesta una tarde:
+Son **dos claves de aplicación distintas y exclusivas**, cada una restringida a
+su bucket. Confundirlas cuesta una tarde:
 
-| App | Key | Para qué |
+| Variables | Para qué | Dónde escribe |
 |---|---|---|
-| **zottabackups** | `ple4gnju8v97j8q` | **archivos de los buzones**: `/usuarios/<correo>/` |
-| **zottausuarios** | `39erh0c3lb2fd8d` | **copias de correo**: `/backups/<fecha>/<dominio>/<buzon>/` |
+| `B2_FILES_KEY_ID` / `B2_FILES_APP_KEY` | **archivos de los buzones** | `/usuarios/<correo>/` |
+| `B2_BACKUP_KEY_ID` / `B2_BACKUP_APP_KEY` | **copias de correo** | `backups/<fecha>/<buzón>.tar.gz` |
 
-Cada una tiene su propia carpeta de aplicación en Dropbox, así que un fallo en
-la de archivos no alcanza a las copias. Las credenciales van en
-`/root/.secrets/dropbox-files.conf` y `/root/.secrets/dropbox-backup.conf`.
+Si una clave está restringida a un bucket, B2 devuelve su `bucketId` al
+autorizar y `B2_BUCKET` sobra. Si no lo está, **hay que dar el bucket** o la app
+no arranca: sin restricción, la clave alcanzaría cualquier bucket de la cuenta.
+
+Ninguna de las dos escribe en el disco del servidor.
 
 ### Variables
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
-| `DROPBOX_APP_KEY` | — | credencial de la app de Dropbox dedicada a archivos |
-| `DROPBOX_APP_SECRET` | — | secreto de esa misma app |
-| `DROPBOX_REFRESH_TOKEN` | — | token de larga duración; es lo que deja escribir sin pedir permiso cada vez |
-| `SESSION_SECRET` | — | firma la cookie `dropboxfiles`; sin esto la app no arranca sesión |
+| `B2_FILES_KEY_ID` | — | key id de la clave de B2 dedicada a archivos |
+| `B2_FILES_APP_KEY` | — | app-key de esa misma clave |
+| `B2_BUCKET` | — | nombre del bucket; solo si la clave **no** está restringida |
+| `SESSION_SECRET` | — | firma la cookie `archivos`; sin esto la app no arranca sesión |
 | `SESION_HORAS` | `12` | duración de la sesión propia |
 | `QUOTA_BYTES` | `5368709120` | 5 GB por buzón |
 | `STALWART_IMAP_HOST` | `stalwart` | host del IMAP para validar la contraseña del buzón |
 | `STALWART_IMAP_PORT` | `993` | puerto IMAP con TLS |
-| `PUBLIC_URL` | `https://files.zottaweb.site` | base para construir el `redirect_uri` del flujo de Dropbox y de OIDC |
-| `OAUTH_CLAVE` | — | clave de un solo uso que protege `/oauth/iniciar` |
+| `PUBLIC_URL` | `https://files.zottaweb.site` | base para construir el `redirect_uri` de OIDC |
 | `OIDC_ISSUER` | `https://servercorreo.zottaweb.site` | proveedor OIDC (Stalwart) |
-| `OIDC_CLIENT_ID` | — | cliente `dropboxfiles` |
+| `OIDC_CLIENT_ID` | — | cliente `archivos` |
 | `OIDC_CLIENT_SECRET` | — | secreto de ese cliente |
 | `WEBMAIL_INTERNO` | `http://webmail:3000` | a dónde se reenvía la cookie para saber quién es el usuario |
 | `ORIGEN_WEBMAIL` | `https://webmail.zottaweb.site` | el único origen que puede incrustar la app (`frame-ancestors`) |
-| `ESTADO_DIR` | `/state` | volumen donde queda guardado el refresh token si se conecta por `/oauth` |
 
-## Copia de seguridad del correo en Dropbox
+## Copia de seguridad del correo en Backblaze B2
 
 El servicio `mailbackup` (carpeta `mailbackup/`, redes solo `servercorreo`,
-volúmenes `backups-local:/backups` y `mailbackup-state:/state`) guarda una copia
-del correo fuera del servidor. Recorre cada buzón por JMAP con la credencial de
-administrador y baja cada mensaje byte a byte, sin reescribir cabeceras; después
-sube los ficheros nuevos a Dropbox y **borra del disco lo que ya está arriba**,
-para que el volumen no crezca sin freno.
+volumen `mailbackup-state:/state`) guarda una copia del correo fuera del
+servidor. Recorre cada buzón por JMAP con la credencial de administrador, baja
+cada mensaje byte a byte, sin reescribir cabeceras, y **empaqueta el buzón
+completo en un único `.tar.gz` en memoria** que sube a B2 tal cual.
+
+**En el servidor no queda nada**: no hay árbol que subir ni que vaciar, ni un
+solo byte del usuario en disco. Lo único que se guarda es el estado propio del
+servicio.
 
 ### Qué copia y dónde
 
 ```
-disco:   /backups/<día>/<dominio>/<buzón>/<carpeta>/<n>.eml
-Dropbox: /backups/<día>/<dominio>/<buzón>/<carpeta>/<n>.eml
+B2: backups/<día>/<buzón>.tar.gz
+    └── <dominio>/dominio.json
+    └── <dominio>/<buzón>/cuenta.json
+    └── <dominio>/<buzón>/contactos.json
+    └── <dominio>/<buzón>/<carpeta>/<n>.eml
+    └── spam.json
 ```
 
-Aparte de los mensajes, cada copia diaria lleva:
+Un archivo por cuenta. Dentro, las fichas comparten el archivo porque no hay
+fichero suelto donde dejarlas: van idénticas en todas las cuentas del dominio y
+del servidor.
 
 | Fichero | Qué guarda |
 |---|---|
@@ -612,31 +625,30 @@ Aparte de los mensajes, cada copia diaria lleva:
 `<día>` es la fecha de Colombia. Nada se marca como leído ni se toca en el
 servidor: JMAP solo lee.
 
-### Incremental y retención
+### Ciclo, estado y retención
 
-Hay dos estados, y confundirlos costaba volver a bajar el buzón entero cada vez:
+Cada ciclo baja el buzón **entero** y lo empaqueta: no hay incremental por
+fichero ni huella que pueda desincronizarse, ni restos que limpiar. Lo que sí
+se apunta es qué horas ya se hicieron:
 
-- `/state/estados/<correo>.json`: la huella de lo ya exportado, para no volver a
-  bajarlo. Vive en el volumen, **no** en el árbol que se sube y se borra.
-- `/state/subido.json`: qué ruta relativa ya está en Dropbox. Se escribe
-  **antes** de borrar el original, así un corte entre subir y borrar no deja una
-  copia con sufijo en el reintento.
+- `/state/hechas.json`: las claves de las copias ya hechas, para no repetir la
+  de una hora que ya pasó.
+- `/state/mailbackup.heartbeat`: el latido, que es lo que mira el healthcheck.
 
-Un fallo de subida deja el original en su sitio y se reintenta en el siguiente
-despertar; un fallo de una cuenta no tumba la copia de las demás.
+**Retención: 7 días, solo en B2.** Al terminar de subir, se borran los ficheros
+de los días `backups/<YYYY-MM-DD>/` anteriores a hoy−6, de modo que quedan siete
+justos (hoy y los seis anteriores). Lo que no tenga nombre `YYYY-MM-DD` no se
+toca nunca: borrar es lo único que no se puede deshacer.
 
-**Retención: 7 días, solo en Dropbox.** El servicio borra las carpetas
-`/backups/<día>` anteriores a hoy−6, de modo que quedan siete justos (hoy y los
-seis anteriores). Lo que no tenga nombre `YYYY-MM-DD` no se toca nunca: borrar es
-lo único que no se puede deshacer.
+Un fallo de una cuenta se anota y las demás siguen; si faltan credenciales no se
+marca la hora y se reintenta en el siguiente despertar, dentro de la misma
+ventana. Si al empezar un ciclo queda algo en `/backups` (de la versión anterior
+o de un contenedor viejo), **se borra**: ese volumen ya no se usa.
 
-**En local no queda nada.** Cada fichero se borra en cuanto se sube y se apunta
-en el estado; el volumen `backups-local` es solo el paso intermedio.
-
-Horario: **dos copias incrementales al día, 08:00 y 19:00** de Colombia (UTC-5
-fijo, sin tzdata). No se copia al arrancar. Despierta cada 10 minutos, escribe el
-latido en `/state/mailbackup.heartbeat` y trabaja solo en esas dos ventanas; el
-healthcheck es el mismo patrón que el de `janitor`.
+Horario: **dos copias al día, 08:00 y 19:00** de Colombia (UTC-5 fijo, sin
+tzdata). No se copia al arrancar. Despierta cada 10 minutos, escribe el latido y
+trabaja solo en esas dos ventanas; el healthcheck es el mismo patrón que el de
+`janitor`.
 
 ### Variables
 
@@ -645,21 +657,21 @@ healthcheck es el mismo patrón que el de `janitor`.
 | `STALWART_ADMIN` | — | `usuario:contraseña` del administrador; opera sobre los buzones de los demás |
 | `STALWART_URL` | `http://stalwart:8080` | base de la API JMAP |
 | `BACKUP_HORAS` | `08:00,19:00` | horas de Colombia de las dos copias, separadas por comas |
-| `BACKUP_DIAS` | `7` | días que se conservan en Dropbox |
-| `DROPBOX_BACKUP_APP_KEY` | — | app key de la app de Dropbox **del backup** |
-| `DROPBOX_BACKUP_APP_SECRET` | — | secreto de esa app |
-| `DROPBOX_BACKUP_REFRESH_TOKEN` | — | token de larga duración de esa app |
+| `BACKUP_DIAS` | `7` | días que se conservan en B2 |
+| `B2_BACKUP_KEY_ID` | — | key id de la clave de B2 **del backup** |
+| `B2_BACKUP_APP_KEY` | — | app-key de esa clave |
+| `B2_BUCKET` | — | bucket, solo si la clave **no** está restringida |
 
-La app de Dropbox del backup es distinta de la de archivos (`DROPBOX_APP_*`):
-revocar una no toca la otra. Si faltan las tres del backup, el servicio exporta a
-disco pero avisa y no sube ni borra nada.
+La clave de B2 del backup es distinta de la de archivos
+(`B2_FILES_KEY_ID`): revocar una no toca la otra. Y ojo con el reparto de
+buckets: cada clave escribe en el suyo, no en el del vecino.
 
 ## Lo que costó y por qué
 
 Cinco fallos reales, todos vistos en producción. Van aquí para no repetirlos.
 
 1. **Las etiquetas de Traefik acabaron en el servicio `webmail`, no en
-   `dropboxfiles`.** Traefik contestaba **502** en el dominio nuevo: el router
+   `archivos`.** Traefik contestaba **502** en el dominio nuevo: el router
    existía, pero apuntaba al contenedor equivocado, que no escucha en ese
    puerto. Un 502 de Traefik no dice "mal puerto", dice "hay un router y su
    servicio no responde", que es lo que despista.
@@ -670,7 +682,7 @@ Cinco fallos reales, todos vistos en producción. Van aquí para no repetirlos.
    en el **80** y las etiquetas se escriben a mano, sin `SERVICE_FQDN_*`.
 
 3. **La app leía la cookie con el nombre del parámetro, no con el real.** El
-   parámetro se llama `sesion`; la cookie se llama `dropboxfiles`. Todo daba
+   parámetro se llama `sesion`; la cookie se llama `archivos`. Todo daba
    **401** aunque la sesión existiera y estuviera firmada correctamente. Es un
    fallo que no deja rastro en el log de la app: la petición llega sin cookie y
    el código hace lo correcto con lo que ve.
@@ -728,7 +740,7 @@ Cinco fallos reales, todos vistos en producción. Van aquí para no repetirlos.
     apartado del filtro de spam.
 16. **El "Archivos" nativo del webmail convive con esta app**: los dos salen en
     la barra lateral y hacen cosas distintas (el nativo escribe en el blob
-    store de Stalwart, el otro en Dropbox). Se puede ocultar el nativo con un
+    store de Stalwart, el otro en B2). Se puede ocultar el nativo con un
     plugin del webmail; mientras no se haga, el usuario ve dos entradas con el
     mismo nombre.
 17. **El backup de correo por dominio sigue sin hacer**: no hay copia

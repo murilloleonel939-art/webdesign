@@ -79,10 +79,10 @@ class CuotaTest(unittest.TestCase):
 
     def test_suma_solo_archivos(self):
         entradas = [
-            {".tag": "file", "size": 100},
-            {".tag": "folder"},
-            {".tag": "file", "size": 50},
-            {".tag": "file", "size": None},
+            {"nombre": "usuarios/a@b.com/uno", "carpeta": False, "tamano": 100},
+            {"nombre": "usuarios/a@b.com/fotos", "carpeta": True, "tamano": 0},
+            {"nombre": "usuarios/a@b.com/dos", "carpeta": False, "tamano": 50},
+            {"nombre": "usuarios/a@b.com/tres", "carpeta": False, "tamano": None},
         ]
         self.assertEqual(uso_de(entradas), 150)
         self.assertEqual(uso_de([]), 0)

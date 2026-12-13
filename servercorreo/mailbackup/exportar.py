@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
-"""Copia de seguridad del correo, por dominio y por buzon, a disco.
+"""Copia de seguridad del correo, por buzon, empaquetada en memoria.
 
-FASE 1 (esto): el exportador. Recorre cada cuenta de Stalwart, entra en su
-correo por JMAP con la credencial de administrador y baja cada mensaje TAL CUAL
-llega: el byte crudo, sin reescribir una sola cabecera, sin reordenar campos y
-sin tocar el cuerpo. La subida a Dropbox va en otra fase; aqui solo se deja el
-arbol listo para empaquetar.
+El exportador. Recorre cada cuenta de Stalwart, entra en su correo por JMAP con
+la credencial de administrador y baja cada mensaje TAL CUAL llega: el byte
+crudo, sin reescribir una sola cabecera, sin reordenar campos y sin tocar el
+cuerpo. Nada se escribe en disco: cada buzon se empaqueta en UN `.tar.gz`
+(`archivo_de_cuenta`) que se devuelve como bytes y la subida va en `main.py`.
 
-Que deja en disco (BACKUP_DIR, /backups por defecto):
+Dentro del archivo de cada cuenta, con las mismas rutas que tenia el arbol:
 
-    <BACKUP_DIR>/<BACKUP_FECHA>/<dominio>/<buzon>/<carpeta>/<n>.eml
-    <BACKUP_DIR>/<BACKUP_FECHA>/<dominio>/<buzon>/cuenta.json
-    <BACKUP_DIR>/<BACKUP_FECHA>/<dominio>/<buzon>/contactos.json
-    <BACKUP_DIR>/<BACKUP_FECHA>/<dominio>/<buzon>/... (el estado va a /state)
-    <BACKUP_DIR>/<BACKUP_FECHA>/<dominio>/dominio.json
-    <BACKUP_DIR>/<BACKUP_FECHA>/spam.json
+    <dominio>/dominio.json
+    <dominio>/<buzon>/cuenta.json
+    <dominio>/<buzon>/contactos.json
+    <dominio>/<buzon>/<carpeta>/<n>.eml
+    spam.json
+
+La carpeta del dia NO va dentro: la pone quien sube (`mailbackup/2026-12-12/`).
+`dominio.json` y `spam.json` viajan en el archivo de cada cuenta porque no hay
+ningun fichero suelto donde dejarlos: van identicos en todas las cuentas del
+dominio y en todas las del servidor.
 
 `dominio.json` lleva, ademas de las cuentas, las firmas DKIM reales del dominio
 (`x:DkimSignature`: selector, algoritmo y clave publica) y el SPF y el DMARC que
@@ -39,15 +43,12 @@ Configuracion (todo por entorno, sin credenciales en el codigo):
 
     STALWART_ADMIN       usuario:contrasena del administrador (Basic auth JMAP)
     STALWART_URL         base del admin/JMAP   (def http://stalwart:8080)
-    BACKUP_DIR           raiz de la copia      (def /backups)
     BACKUP_FECHA         carpeta del dia, YYYY-MM-DD (def hoy)
 
-Incremental: cada buzon guarda un `estado.json` con la huella SHA-256 del bloque
-de cabeceras crudo de lo ya escrito, junto con su fecha y su asunto. Al relanzar,
-lo que ya tiene su copia no se vuelve a escribir ni se duplica; solo se escriben
-los mensajes nuevos y se les da el siguiente indice libre. Se compara por CONTEO,
-igual que `migrate.py`: dos mensajes distintos que compartan cabeceras suman dos
-copias y no se pierde ninguno.
+Sin estado en disco: cada ciclo baja el buzon COMPLETO y lo empaqueta, asi que
+no hay incremental que pueda desincronizarse ni restos que limpiar. El nombre de
+cada `.eml` lo pone su posicion dentro de la carpeta, en el orden en que el
+servidor devuelve los ids.
 
 Autenticacion: SIEMPRE la credencial de administrador, igual que `janitor.py`,
 pasando el `accountId` del buzon en cada llamada. No se entra con el correo de
@@ -65,8 +66,11 @@ import email.header
 import email.parser
 import email.utils
 import hashlib
+import io
 import json
 import os
+import tarfile
+import time
 import urllib.parse
 import urllib.request
 
@@ -115,8 +119,9 @@ def ahora():
 def config(entorno=None):
     """Configuracion del servicio leida del entorno (o del dict que se pase).
 
-    BACKUP_FECHA se valida aqui: una fecha con otro formato crearia una carpeta
-    silenciosamente distinta cada dia, y el incremental dejaria de encontrarse.
+    BACKUP_FECHA se valida aqui: es la fecha que viaja en todas las fichas y la
+    que pone la carpeta del dia en B2, asi que una fecha con otro formato
+    partiria la copia en dos sitios distintos.
     """
     fuente = os.environ if entorno is None else entorno
     fecha = (fuente.get("BACKUP_FECHA") or "").strip()
@@ -129,7 +134,6 @@ def config(entorno=None):
     return {
         "admin": fuente.get("STALWART_ADMIN") or "",
         "url": (fuente.get("STALWART_URL") or "http://stalwart:8080").rstrip("/"),
-        "backup_dir": fuente.get("BACKUP_DIR") or "/backups",
         "fecha": fecha,
     }
 
@@ -459,51 +463,58 @@ def ajustes_spam(respuesta):
     return respuesta or None
 
 
-# --- ficheros ---------------------------------------------------------------
+# --- empaquetado ------------------------------------------------------------
 
-def escribir(ruta, datos):
-    """Escribe el fichero de una vez: un corte no deja un .eml a medias."""
-    carpeta = os.path.dirname(ruta)
-    if carpeta:
-        os.makedirs(carpeta, exist_ok=True)
-    temporal = ruta + ".part"
-    with open(temporal, "wb") as fh:
-        fh.write(datos)
-    os.replace(temporal, ruta)
-
-
-def escribir_json(ruta, datos):
-    """Escribe un JSON legible, sin escapes raros en acentos y emoji."""
+def json_bytes(datos):
+    """JSON legible, sin escapes raros en acentos y emoji."""
     texto = json.dumps(datos, ensure_ascii=False, indent=2, sort_keys=True)
-    escribir(ruta, (texto + "\n").encode("utf-8"))
+    return (texto + "\n").encode("utf-8")
 
 
-def leer_estado(ruta, correo):
-    """Estado previo del buzon, o uno vacio si no existe o no vale.
+def nombre_archivo(correo):
+    """Nombre del unico fichero de una cuenta: `<correo>.tar.gz`.
 
-    Un estado de otro buzon no se reutiliza: si los nombres saneados de dos
-    cuentas coincidieran, heredar el estado haria que se saltara correo ajeno.
+    El correo entero, no solo la parte local: `ana@uno.tld` y `ana@dos.tld` son
+    dos buzones distintos y cada uno va en su archivo.
     """
-    base = {"buzon": correo, "fecha": cfg("fecha"), "carpetas": {}, "siguiente": 0}
-    try:
-        with open(ruta, encoding="utf-8") as fh:
-            datos = json.load(fh)
-    except FileNotFoundError:
-        return base
-    except (OSError, ValueError) as exc:
-        log("estado ilegible en %s (%s): se empieza de cero" % (ruta, exc))
-        return base
-    if not isinstance(datos, dict) or str(datos.get("buzon")) != correo:
-        log("estado de otro buzon en %s: se empieza de cero" % ruta)
-        return base
-    datos["carpetas"] = datos.get("carpetas") if isinstance(
-        datos.get("carpetas"), dict) else {}
-    try:
-        datos["siguiente"] = int(datos.get("siguiente") or 0)
-    except (TypeError, ValueError):
-        datos["siguiente"] = 0
-    datos["fecha"] = cfg("fecha")
-    return datos
+    return sanear(correo) + ".tar.gz"
+
+
+def agregar(tar, ruta, datos):
+    """Un fichero dentro del archivo, con su tamano y su hora."""
+    info = tarfile.TarInfo(name=str(ruta))
+    info.size = len(datos)
+    info.mtime = int(time.time())
+    info.mode = 0o644
+    tar.addfile(info, io.BytesIO(datos))
+
+
+def ficha_dominio(dominio, contexto, mensajes=0):
+    """`dominio.json`: cuentas, firmas DKIM reales y SPF/DMARC publicados.
+
+    Se arma con lo que el ciclo ya pidio una sola vez (dominios, cuentas,
+    firmas y DNS), sin volver a preguntar al servidor por cada buzon.
+    """
+    contexto = contexto or {}
+    cuentas = [c for c in contexto.get("cuentas") or []
+               if str(c.get("dominio")) == str(dominio)]
+    dominios = contexto.get("dominios") or {}
+    dns = (contexto.get("dns") or {}).get(dominio) or {}
+    return {
+        "dominio": dominio,
+        "id": dominios.get(dominio),
+        "cuentas": [c["correo"] for c in cuentas],
+        "total_cuentas": len(cuentas),
+        # Mensajes de ESTE archivo: con un fichero por cuenta no se puede saber
+        # el total del dominio antes de haberlas exportado todas.
+        "mensajes": int(mensajes or 0),
+        "dkim": firmas_dkim(contexto.get("firmas") or [],
+                            dominios.get(dominio)),
+        "spf": dns.get("spf"),
+        "dmarc": dns.get("dmarc"),
+        "fecha": contexto.get("fecha") or cfg("fecha"),
+        "generado": ahora(),
+    }
 
 
 # --- JMAP (administracion) ---------------------------------------------------
@@ -843,137 +854,101 @@ def blobs_de(account_id, ids):
             salida.append((email_id, str(blob_id)))
     return salida
 
-
 # --- exportacion ------------------------------------------------------------
 
-def exportar_buzon(cuenta, raiz):
-    """Baja lo que falte de un buzon y deja cuenta, contactos y estado.
+def contexto_dia(dia, entorno=None):
+    """Lo que se pide UNA vez por ciclo: dominios, cuentas, firmas, spam y DNS.
 
-    El estado se escribe tambien si la descarga se corta a medias: lo que ya
-    estaba bajado no se vuelve a pedir en la siguiente pasada.
+    `dia` es la fecha de la copia y va en todas las fichas. El DNS de cada
+    dominio se consulta aqui, una sola vez: es el mismo registro para todos sus
+    buzones. Lo que tarda (listar cuentas y firmas) tambien se hace una vez y se
+    pasa en el contexto a `archivo_de_cuenta`.
     """
-    correo = cuenta["correo"]
-    account_id = str(cuenta["id"])
-    destino = os.path.join(raiz, sanear(cuenta["dominio"]), sanear(correo))
-    os.makedirs(destino, exist_ok=True)
-    escribir_json(os.path.join(destino, "cuenta.json"), datos_cuenta(cuenta))
-    escribir_json(os.path.join(destino, "contactos.json"),
-                  contactos_de(account_id))
-    # El estado va al volumen persistente, NO al arbol que se sube y se borra:
-    # si viajara con la copia, cada ciclo perderia las huellas y volveria a
-    # bajar el buzon entero.
-    carpeta_estado = os.path.join(os.environ.get("BACKUP_STATE_DIR") or "/state",
-                                  "estados")
-    os.makedirs(carpeta_estado, exist_ok=True)
-    ruta_estado = os.path.join(carpeta_estado, sanear(correo) + ".json")
-    estado = leer_estado(ruta_estado, correo)
-    resumen = {"buzon": correo, "carpetas": 0, "nuevos": 0,
-               "repetidos": 0, "fallos": 0}
-    try:
+    fuente = dict(os.environ if entorno is None else entorno)
+    fuente["BACKUP_FECHA"] = str(dia if dia is not None else "").strip()
+    CFG.clear()
+    CFG.update(config(fuente))
+    dominios = listar_dominios()
+    cuentas = listar_cuentas(dominios)
+    contexto = {
+        "fecha": CFG["fecha"],
+        "dominios": dominios,
+        "cuentas": cuentas,
+        "firmas": listar_firmas(),
+        "spam": datos_spam(),
+        "dns": {},
+    }
+    for dominio in sorted(set(dominios) | {c["dominio"] for c in cuentas}):
+        contexto["dns"][dominio] = dns_del_dominio(dominio)
+    log("backup=%s dominios=%d cuentas=%d"
+        % (CFG["fecha"], len(contexto["dns"]), len(cuentas)))
+    return contexto
+
+
+def archivo_de_cuenta(cuenta, contexto):
+    """UN `.tar.gz` con el buzon completo y sus fichas, en memoria.
+
+    Nada toca el disco: cada mensaje se mete en el archivo segun se baja y se
+    suelta, asi que solo hace falta memoria para el archivo comprimido y el
+    mensaje que se esta metiendo. Las rutas de dentro son las mismas que dejaba
+    el exportador a disco, sin la carpeta del dia (esa la pone quien sube).
+
+    Devuelve {"archivo", "datos", "bytes", "cuenta", "carpetas", "mensajes",
+    "fallos"}: los fallos de un mensaje se anotan y no cortan el buzon.
+    """
+    cuenta = cuenta or {}
+    contexto = contexto or {}
+    correo = cuenta.get("correo") or ""
+    account_id = str(cuenta.get("id") or "")
+    dominio = str(cuenta.get("dominio") or "")
+    base = "%s/%s" % (sanear(dominio), sanear(correo))
+    resumen = {"archivo": nombre_archivo(correo), "datos": b"", "bytes": 0,
+               "cuenta": correo, "carpetas": 0, "mensajes": 0, "fallos": 0}
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz",
+                      format=tarfile.PAX_FORMAT) as tar:
+        spam = contexto.get("spam")
+        agregar(tar, "spam.json",
+                json_bytes(spam if spam is not None else datos_spam()))
+        agregar(tar, base + "/cuenta.json", json_bytes(datos_cuenta(cuenta)))
+        agregar(tar, base + "/contactos.json",
+                json_bytes(contactos_de(account_id)))
+        usadas = set()
         for carpeta in carpetas_de(account_id):
             resumen["carpetas"] += 1
             nombre_carpeta = carpeta["ruta"]
-            conocidas = estado["carpetas"].setdefault(nombre_carpeta, {})
-            vistos = {}
             ids = ids_de_carpeta(account_id, carpeta["id"])
+            indice = 0
             for inicio in range(0, len(ids), LOTE):
                 for email_id, blob_id in blobs_de(
                         account_id, ids[inicio:inicio + LOTE]):
                     try:
-                        crudo = descargar(account_id, blob_id, NOMBRE_EML, TIPO_EML)
+                        crudo = descargar(account_id, blob_id, NOMBRE_EML,
+                                          TIPO_EML)
                     except Exception as exc:
                         resumen["fallos"] += 1
                         log("buzon=%s carpeta=%s id=%s sin crudo: %s: %s"
                             % (correo, nombre_carpeta, email_id,
                                exc.__class__.__name__, exc))
                         continue
-                    # La huella se saca del bloque de cabeceras del crudo, que
-                    # es lo unico que viaja tal cual desde el servidor.
-                    cabecera = cabecera_de(crudo)
-                    h = huella(cabecera)
-                    vistos[h] = vistos.get(h, 0) + 1
-                    entrada = conocidas.get(h) or {}
-                    if vistos[h] <= len(entrada.get("copias") or []):
-                        resumen["repetidos"] += 1
-                        continue
-                    indice = int(estado.get("siguiente") or 0)
-                    relativa = ruta_de(cuenta["dominio"], correo,
-                                       nombre_carpeta, indice)
-                    escribir(os.path.join(raiz, relativa), crudo)
-                    estado["siguiente"] = indice + 1
-                    fecha, asunto = fecha_y_asunto(cabecera)
-                    entrada.setdefault("copias", []).append(relativa)
-                    entrada["fecha"] = fecha
-                    entrada["asunto"] = asunto
-                    conocidas[h] = entrada
-                    resumen["nuevos"] += 1
-    finally:
-        estado["actualizado"] = ahora()
-        escribir_json(ruta_estado, estado)
+                    # Dos carpetas podrian llamarse igual tras sanear: el
+                    # indice se corre hasta que la ruta no este usada, en vez
+                    # de dejar que un mensaje pise a otro dentro del archivo.
+                    relativa = ruta_de(dominio, correo, nombre_carpeta, indice)
+                    while relativa in usadas:
+                        indice += 1
+                        relativa = ruta_de(dominio, correo, nombre_carpeta,
+                                           indice)
+                    usadas.add(relativa)
+                    agregar(tar, relativa, crudo)
+                    indice += 1
+                    resumen["mensajes"] += 1
+        agregar(tar, sanear(dominio) + "/dominio.json",
+                json_bytes(ficha_dominio(dominio, contexto,
+                                         resumen["mensajes"])))
+    resumen["datos"] = buffer.getvalue()
+    resumen["bytes"] = len(resumen["datos"])
+    log("buzon=%s archivo=%s bytes=%d carpetas=%d mensajes=%d fallos=%d"
+        % (correo, resumen["archivo"], resumen["bytes"], resumen["carpetas"],
+           resumen["mensajes"], resumen["fallos"]))
     return resumen
-
-
-def exportar():
-    """Recorre dominios y buzones y deja la copia del dia en disco.
-
-    El `dominio.json` se escribe para CADA dominio del servidor, tenga buzones o
-    no: sus firmas DKIM y su SPF/DMARC publicados son parte de la copia.
-    """
-    raiz = os.path.join(cfg("backup_dir"), cfg("fecha"))
-    dominios = listar_dominios()
-    cuentas = listar_cuentas(dominios)
-    firmas = listar_firmas()
-    grupos = agrupar_por_dominio(cuentas)
-    log("backup=%s dominios=%d cuentas=%d" % (raiz, len(grupos), len(cuentas)))
-    total = {"cuentas": 0, "nuevos": 0, "repetidos": 0, "fallos": 0}
-    for dominio in sorted(set(dominios) | set(grupos)):
-        lista = grupos.get(dominio) or []
-        mensajes = 0
-        for cuenta in lista:
-            try:
-                resumen = exportar_buzon(cuenta, raiz)
-            except Exception as exc:
-                # Una cuenta caida no puede tumbar la copia de las demas.
-                total["fallos"] += 1
-                log("buzon=%s FALLO %s: %s"
-                    % (cuenta["correo"], exc.__class__.__name__, exc))
-                continue
-            total["cuentas"] += 1
-            total["nuevos"] += resumen["nuevos"]
-            total["repetidos"] += resumen["repetidos"]
-            total["fallos"] += resumen["fallos"]
-            mensajes += resumen["nuevos"]
-            log("buzon=%s carpetas=%d nuevos=%d ya_estaban=%d fallos=%d"
-                % (cuenta["correo"], resumen["carpetas"], resumen["nuevos"],
-                   resumen["repetidos"], resumen["fallos"]))
-        dns = dns_del_dominio(dominio)
-        escribir_json(os.path.join(raiz, sanear(dominio), "dominio.json"), {
-            "dominio": dominio,
-            "id": dominios.get(dominio),
-            "cuentas": [c["correo"] for c in lista],
-            "total_cuentas": len(lista),
-            "mensajes_nuevos": mensajes,
-            "dkim": firmas_dkim(firmas, dominios.get(dominio)),
-            "spf": dns.get("spf"),
-            "dmarc": dns.get("dmarc"),
-            "fecha": cfg("fecha"),
-            "generado": ahora(),
-        })
-        log("dominio=%s cuentas=%d mensajes_nuevos=%d"
-            % (dominio, len(lista), mensajes))
-    escribir_json(os.path.join(raiz, "spam.json"), datos_spam())
-    log("MAILBACKUP_RESULT=ok cuentas=%d nuevos=%d repetidos=%d fallos=%d"
-        % (total["cuentas"], total["nuevos"], total["repetidos"], total["fallos"]))
-
-
-def main():
-    CFG.update(config())
-    try:
-        exportar()
-    except Exception as exc:
-        log("MAILBACKUP_RESULT=error %s: %s" % (exc.__class__.__name__, exc))
-        raise
-
-
-if __name__ == "__main__":
-    main()

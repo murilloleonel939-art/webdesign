@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
-"""Pruebas de las decisiones del servicio de backup, sin red ni Dropbox.
+"""Pruebas de las decisiones del servicio de backup, sin red ni B2.
 
-Solo se prueba lo puro: que se sube, con que ruta remota, como se llama el dia
-y cuando toca el trabajo diario. Lo que necesita Stalwart o Dropbox no se
-prueba aqui ni se da por bueno desde aqui.
+Solo se prueba lo puro y lo que se puede falsear: que se sube, con que nombre
+remoto, como se llama el dia, cuando toca el trabajo diario, que se limpia en
+/backups y que se borra por retencion. Lo que necesita Stalwart o Backblaze no
+se prueba aqui ni se da por bueno desde aqui.
 
     python3 -m unittest -v
 """
 
 import datetime
+import os
+import shutil
+import tempfile
 import unittest
+from unittest import mock
 
 import main
 
 
 class NombreDiaTest(unittest.TestCase):
-    """La carpeta del dia tiene que ser la misma en disco y en Dropbox."""
+    """La carpeta del dia tiene que ser la misma en B2 y en las fichas."""
 
     def test_fecha_iso_se_conserva(self):
         self.assertEqual(main.nombre_dia("2026-12-12"), "2026-12-12")
@@ -29,7 +34,7 @@ class NombreDiaTest(unittest.TestCase):
 
     def test_otro_formato_no_vale(self):
         # Si se colara "12/12/2026" se crearia una carpeta distinta cada dia y
-        # el incremental dejaria de encontrarse.
+        # la retencion dejaria de encontrarlas.
         for malo in ("12/12/2026", "2026-13-01", "ayer", ""):
             with self.assertRaises(ValueError):
                 main.nombre_dia(malo)
@@ -40,74 +45,33 @@ class NombreDiaTest(unittest.TestCase):
 
 
 class RutaRemotaTest(unittest.TestCase):
-    """La ruta de Dropbox es absoluta y no se sale de su raiz."""
+    """En B2 la ruta es el prefijo del nombre: sin barra inicial."""
 
-    def test_une_la_raiz_y_lo_relativo(self):
+    def test_une_raiz_dia_y_archivo(self):
         self.assertEqual(
-            main.ruta_remota("/backups",
-                             "2026-12-12/zottaweb.site/a@b/Entrada/0.eml"),
-            "/backups/2026-12-12/zottaweb.site/a@b/Entrada/0.eml")
-
-    def test_raiz_sin_barra_inicial(self):
-        self.assertEqual(main.ruta_remota("backups", "2026-12-12/x.json"),
-                         "/backups/2026-12-12/x.json")
+            main.ruta_remota("backups", "2026-12-12", "a@d.tld.tar.gz"),
+            "backups/2026-12-12/a@d.tld.tar.gz")
 
     def test_no_duplica_barras(self):
-        self.assertEqual(main.ruta_remota("/backups/",
-                                          "/2026-12-12//x.json"),
-                         "/backups/2026-12-12/x.json")
+        self.assertEqual(main.ruta_remota("/backups/", "2026-12-12",
+                                          "/a.tar.gz"),
+                         "backups/2026-12-12/a.tar.gz")
 
     def test_no_permite_escapar(self):
         with self.assertRaises(ValueError):
-            main.ruta_remota("/backups", "../../etc/passwd")
+            main.ruta_remota("backups", "2026-12-12", "../../etc/passwd")
         with self.assertRaises(ValueError):
-            main.ruta_remota("/backups", "2026-12-12/../x.eml")
+            main.ruta_remota("../backups", "2026-12-12", "a.tar.gz")
 
-    def test_sin_relativa_no_hay_ruta(self):
+    def test_sin_archivo_no_hay_ruta(self):
         with self.assertRaises(ValueError):
-            main.ruta_remota("/backups", "")
+            main.ruta_remota("backups", "2026-12-12", "")
+        with self.assertRaises(ValueError):
+            main.ruta_remota("", "2026-12-12", "a.tar.gz")
 
-
-class PendientesTest(unittest.TestCase):
-    """Solo es nuevo lo que no esta en subido.json y es copia de correo."""
-
-    def test_lo_ya_subido_no_se_repite(self):
-        subidos = {"2026-12-12/a@b/Entrada/0.eml": {}}
-        self.assertEqual(main.pendientes(
-            ["2026-12-12/a@b/Entrada/0.eml",
-             "2026-12-12/a@b/Entrada/1.eml"], subidos),
-            ["2026-12-12/a@b/Entrada/1.eml"])
-
-    def test_solo_eml_y_json(self):
-        self.assertEqual(main.pendientes(
-            ["2026-12-12/a@b/Entrada/0.eml",
-             "2026-12-12/a@b/Entrada/nota.txt",
-             "2026-12-12/a@b/cuenta.json",
-             "2026-12-12/a@b/estado.json"], {}),
-            ["2026-12-12/a@b/Entrada/0.eml",
-             "2026-12-12/a@b/cuenta.json",
-             "2026-12-12/a@b/estado.json"])
-
-    def test_la_extension_no_distingue_mayusculas(self):
-        self.assertEqual(main.pendientes(["2026-12-12/a@b/0.EML"], {}),
-                         ["2026-12-12/a@b/0.EML"])
-
-    def test_ordena_para_que_el_arbol_suba_en_orden(self):
-        self.assertEqual(main.pendientes(
-            ["2026-12-12/b/1.eml", "2026-12-12/a/2.eml"], {}),
-            ["2026-12-12/a/2.eml", "2026-12-12/b/1.eml"])
-
-    def test_no_duplica_la_misma_ruta(self):
-        self.assertEqual(main.pendientes(
-            ["2026-12-12/a/0.eml", "2026-12-12/a/0.eml"], {}),
-            ["2026-12-12/a/0.eml"])
-
-    def test_marca_lo_oculto_y_las_carpetas(self):
-        self.assertEqual(main.pendientes(
-            ["2026-12-12/a/.oculto.eml", "2026-12-12/a/Entrada/"], {}), [])
-
-    def test_vacio(self):
-        self.assertEqual(main.pendientes([], {}), [])
+    def test_un_dia_invalido_no_crea_carpeta(self):
+        with self.assertRaises(ValueError):
+            main.ruta_remota("backups", "12/12/2026", "a.tar.gz")
 
 
 class HorarioTest(unittest.TestCase):
@@ -192,7 +156,7 @@ class HorasDebidasTest(unittest.TestCase):
 
 
 class RetencionTest(unittest.TestCase):
-    """Siete dias en Dropbox: se conservan hoy y los seis anteriores."""
+    """Siete dias en B2: se conservan hoy y los seis anteriores."""
 
     HOY = datetime.date(2026, 12, 12)
 
@@ -259,112 +223,218 @@ class HoraColombiaTest(unittest.TestCase):
         self.assertEqual(local, datetime.datetime(2026, 12, 11, 21, 0))
 
 
-class AjusteExportarTest(unittest.TestCase):
-    """El exportador tiene que escribir en la carpeta del dia de hoy."""
+class LimpiarRestosTest(unittest.TestCase):
+    """/backups ya no se usa: lo que quede dentro se borra, la raiz no."""
 
-    def test_fija_la_fecha_y_la_raiz(self):
-        entorno = main.entorno_exportar(
-            {"STALWART_ADMIN": "admin:pw", "BACKUP_DIR": "/backups"},
-            "2026-12-12")
-        self.assertEqual(entorno["BACKUP_FECHA"], "2026-12-12")
-        self.assertEqual(entorno["BACKUP_DIR"], "/backups")
-        self.assertEqual(entorno["STALWART_ADMIN"], "admin:pw")
-
-    def test_raiz_por_defecto(self):
-        entorno = main.entorno_exportar({"STALWART_ADMIN": "admin:pw"},
-                                        "2026-12-12")
-        self.assertEqual(entorno["BACKUP_DIR"], "/backups")
-
-
-class PodarTest(unittest.TestCase):
-    """Borrar el original solo tiene sentido si ya esta arriba."""
-
-    def test_borra_el_fichero_y_las_carpetas_que_quedan_vacias(self):
-        import os
-        import tempfile
+    def test_borra_ficheros_y_carpetas(self):
         with tempfile.TemporaryDirectory() as raiz:
-            hondo = os.path.join(raiz, "2026-12-12", "d", "a@b", "Entrada")
-            os.makedirs(hondo)
-            fichero = os.path.join(hondo, "0.eml")
-            with open(fichero, "wb") as fh:
+            with open(os.path.join(raiz, "suelto.txt"), "w") as fh:
+                fh.write("x")
+            dentro = os.path.join(raiz, "2026-12-11", "dominio", "buzon")
+            os.makedirs(dentro)
+            with open(os.path.join(dentro, "0.eml"), "wb") as fh:
                 fh.write(b"crudo")
-            main.borrar_local(raiz, "2026-12-12/d/a@b/Entrada/0.eml")
-            self.assertFalse(os.path.exists(fichero))
-            self.assertFalse(os.path.exists(hondo))
-            self.assertFalse(os.path.exists(os.path.join(raiz, "2026-12-12")))
+            self.assertEqual(main.limpiar_restos(raiz), 2)
             self.assertTrue(os.path.isdir(raiz))
+            self.assertEqual(os.listdir(raiz), [])
 
-    def test_no_toca_lo_que_quede_al_lado(self):
-        import os
-        import tempfile
+    def test_una_raiz_que_no_existe_no_es_error(self):
         with tempfile.TemporaryDirectory() as raiz:
-            carpeta = os.path.join(raiz, "2026-12-12")
-            os.makedirs(carpeta)
-            for nombre in ("0.eml", "1.eml"):
-                with open(os.path.join(carpeta, nombre), "wb") as fh:
-                    fh.write(b"x")
-            main.borrar_local(raiz, "2026-12-12/0.eml")
-            self.assertTrue(os.path.exists(os.path.join(carpeta, "1.eml")))
-            self.assertTrue(os.path.isdir(carpeta))
+            self.assertEqual(main.limpiar_restos(os.path.join(raiz, "no")), 0)
 
-    def test_ruta_que_se_escapa_no_se_borra(self):
-        import os
-        import tempfile
+    def test_una_raiz_ya_vacia_devuelve_cero(self):
         with tempfile.TemporaryDirectory() as raiz:
-            fuera = os.path.join(os.path.dirname(raiz), "no-borrar.eml")
-            with open(fuera, "wb") as fh:
-                fh.write(b"x")
+            self.assertEqual(main.limpiar_restos(raiz), 0)
+
+    def test_nunca_borra_la_raiz_del_sistema(self):
+        self.assertEqual(main.limpiar_restos("/"), 0)
+        self.assertEqual(main.limpiar_restos(""), 0)
+        self.assertEqual(main.limpiar_restos(None), 0)
+
+    def test_una_ruta_relativa_no_se_toca(self):
+        # Una relativa se resuelve contra el directorio de trabajo: borraria el
+        # codigo o el estado, asi que no se toca nada.
+        with tempfile.TemporaryDirectory() as raiz:
+            with open(os.path.join(raiz, "vivo.txt"), "w") as fh:
+                fh.write("x")
+            anterior = os.getcwd()
+            os.chdir(raiz)
             try:
-                main.borrar_local(raiz, "../no-borrar.eml")
-                self.assertTrue(os.path.exists(fuera))
+                self.assertEqual(main.limpiar_restos("."), 0)
+                self.assertEqual(main.limpiar_restos(""), 0)
             finally:
-                os.unlink(fuera)
+                os.chdir(anterior)
+            self.assertTrue(os.path.exists(os.path.join(raiz, "vivo.txt")))
 
-
-class RecorrerTest(unittest.TestCase):
-    """Se recorre el arbol del dia, no la raiz entera sin orden."""
-
-    def test_lista_los_ficheros_relativos_con_barra_normal(self):
-        import os
-        import tempfile
+    def test_no_borra_el_directorio_de_estado(self):
         with tempfile.TemporaryDirectory() as raiz:
-            carpeta = os.path.join(raiz, "2026-12-12", "a@b")
-            os.makedirs(carpeta)
-            with open(os.path.join(carpeta, "cuenta.json"), "wb") as fh:
-                fh.write(b"{}")
-            with open(os.path.join(carpeta, "0.eml"), "wb") as fh:
-                fh.write(b"crudo")
-            self.assertEqual(main.recorrer(raiz),
-                             ["2026-12-12/a@b/0.eml",
-                              "2026-12-12/a@b/cuenta.json"])
-
-    def test_raiz_inexistente_no_revienta(self):
-        self.assertEqual(main.recorrer("/no/existe/mailbackup"), [])
+            estado = os.path.join(raiz, "estado")
+            os.makedirs(estado)
+            with open(os.path.join(estado, "hechas.json"), "w") as fh:
+                fh.write("[]")
+            with mock.patch.dict(main.os.environ, {"BACKUP_STATE_DIR": estado}):
+                self.assertEqual(main.limpiar_restos(raiz), 0)
+            self.assertTrue(os.path.exists(
+                os.path.join(estado, "hechas.json")))
 
 
-class SobrantesTest(unittest.TestCase):
-    """Lo que ya esta arriba y sigue en disco solo se borra."""
+class CopiarDiaTest(unittest.TestCase):
+    """Un archivo por cuenta, subido a B2; un buzon roto no corta el resto."""
 
-    def test_devuelve_solo_lo_registrado(self):
-        subidos = {"2026-12-12/a/0.eml": {}, "2026-12-12/a/1.eml": {}}
-        self.assertEqual(main.sobrantes(
-            ["2026-12-12/a/0.eml", "2026-12-12/a/1.eml",
-             "2026-12-12/a/2.eml"], subidos),
-            ["2026-12-12/a/0.eml", "2026-12-12/a/1.eml"])
+    def _correr(self, cuentas, falla=None):
+        contexto = {"fecha": "2026-12-12", "cuentas": cuentas}
+        subido = []
 
-    def test_no_cuenta_lo_que_no_es_copia(self):
-        subidos = {"2026-12-12/a/nota.txt": {}}
-        self.assertEqual(main.sobrantes(["2026-12-12/a/nota.txt"], subidos), [])
+        class Cliente:
+            def subir(self, nombre, datos):
+                if falla and falla in nombre:
+                    raise RuntimeError("sin servicio")
+                subido.append((nombre, datos))
 
-    def test_vacio(self):
-        self.assertEqual(main.sobrantes([], {}), [])
+        def archivo(cuenta, contexto_recibido):
+            nombre = cuenta["correo"] + ".tar.gz"
+            return {"archivo": nombre, "datos": ("datos:" + nombre).encode(),
+                    "bytes": 3, "cuenta": cuenta["correo"], "carpetas": 1,
+                    "mensajes": 1, "fallos": 0}
+
+        with mock.patch.object(main.exportar, "contexto_dia",
+                               lambda dia: contexto), \
+                mock.patch.object(main.exportar, "archivo_de_cuenta", archivo):
+            resultado = main.copiar_dia("2026-12-12", Cliente())
+        return resultado, subido
+
+    def test_sube_una_ruta_por_cuenta(self):
+        cuentas = [{"correo": "ana@d.tld", "id": "c1"},
+                   {"correo": "luis@d.tld", "id": "c2"}]
+        (subidos, fallos), subido = self._correr(cuentas)
+        self.assertEqual((subidos, fallos), (2, 0))
+        self.assertEqual([n for n, _ in subido], [
+            "backups/2026-12-12/ana@d.tld.tar.gz",
+            "backups/2026-12-12/luis@d.tld.tar.gz"])
+        self.assertEqual(subido[0][1], b"datos:ana@d.tld.tar.gz")
+
+    def test_un_buzon_que_falla_no_corta_los_demas(self):
+        cuentas = [{"correo": "ana@d.tld", "id": "c1"},
+                   {"correo": "luis@d.tld", "id": "c2"}]
+        (subidos, fallos), subido = self._correr(cuentas, falla="ana@")
+        self.assertEqual((subidos, fallos), (1, 1))
+        self.assertEqual([n for n, _ in subido],
+                         ["backups/2026-12-12/luis@d.tld.tar.gz"])
+
+    def test_sin_cuentas_no_sube_nada(self):
+        self.assertEqual(self._correr([])[0], (0, 0))
+
+
+class PurgarTest(unittest.TestCase):
+    """La retencion borra en B2 lo anterior al corte, y solo eso."""
+
+    def _cliente(self, prefijos, ficheros=None, falla_listar=False,
+                 falla_borrar=()):
+        class Cliente:
+            def __init__(self):
+                self.borrados = []
+
+            def carpetas(self, prefijo):
+                if falla_listar:
+                    raise RuntimeError("sin servicio")
+                return list(prefijos)
+
+            def listar(self, prefijo):
+                return (ficheros or {}).get(prefijo, [])
+
+            def borrar(self, nombre, file_id):
+                if nombre in falla_borrar:
+                    raise RuntimeError("sin permiso")
+                self.borrados.append((nombre, file_id))
+                return True
+
+        return Cliente()
+
+    def _correr(self, cliente, hoy=None, dias=7):
+        hoy = hoy or datetime.date(2026, 12, 12)
+        return main.purgar(cliente, hoy, dias)
+
+    def test_borra_los_dias_fuera_de_retencion(self):
+        ficheros = {
+            "backups/2026-12-05/": [
+                {"nombre": "backups/2026-12-05/a.tar.gz", "id": "f1"},
+                {"nombre": "backups/2026-12-05/b.tar.gz", "id": "f2"}],
+        }
+        cliente = self._cliente(["backups/2026-12-12/", "backups/2026-12-06/",
+                                 "backups/2026-12-05/"], ficheros=ficheros)
+        self.assertEqual(self._correr(cliente), 1)
+        self.assertEqual(cliente.borrados, [
+            ("backups/2026-12-05/a.tar.gz", "f1"),
+            ("backups/2026-12-05/b.tar.gz", "f2")])
+
+    def test_lo_que_no_es_un_dia_no_se_toca(self):
+        cliente = self._cliente(["backups/manual/", "backups/2026-12-12/"])
+        self.assertEqual(self._correr(cliente), 0)
+        self.assertEqual(cliente.borrados, [])
+
+    def test_si_no_se_puede_listar_no_borra_nada(self):
+        cliente = self._cliente([], falla_listar=True)
+        self.assertEqual(self._correr(cliente), 0)
+        self.assertEqual(cliente.borrados, [])
+
+    def test_un_fallo_al_borrar_no_corta_el_resto(self):
+        ficheros = {
+            "backups/2026-12-01/": [
+                {"nombre": "backups/2026-12-01/a.tar.gz", "id": "f1"},
+                {"nombre": "backups/2026-12-01/b.tar.gz", "id": "f2"}],
+        }
+        cliente = self._cliente(["backups/2026-12-01/"], ficheros=ficheros,
+                                falla_borrar=("backups/2026-12-01/a.tar.gz",))
+        self.assertEqual(self._correr(cliente), 1)
+        self.assertEqual(cliente.borrados,
+                         [("backups/2026-12-01/b.tar.gz", "f2")])
+
+
+class CicloTest(unittest.TestCase):
+    """El ciclo limpia /backups, sube y purga; sin credenciales no marca."""
+
+    def _correr(self, error_credenciales=False):
+        raiz = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, raiz, True)
+        os.makedirs(os.path.join(raiz, "2026-12-11"))
+        with open(os.path.join(raiz, "2026-12-11", "x.eml"), "wb") as fh:
+            fh.write(b"viejo")
+        entorno = {"BACKUP_DIR": raiz, "BACKUP_DIAS": "7"}
+        cliente = mock.Mock()
+        if error_credenciales:
+            desde_entorno = mock.Mock(
+                side_effect=main.b2_subida.ErrorCredenciales("falta X"))
+        else:
+            desde_entorno = mock.Mock(return_value=cliente)
+        with mock.patch.dict(main.os.environ, entorno), \
+                mock.patch.object(main, "colombia_now",
+                                  lambda: datetime.datetime(2026, 12, 12, 8, 5)), \
+                mock.patch.object(main.b2_subida, "desde_entorno",
+                                  desde_entorno), \
+                mock.patch.object(main, "copiar_dia",
+                                  return_value=(2, 0)) as copiar, \
+                mock.patch.object(main, "purgar", return_value=1) as purgar:
+            resultado = main.ciclo()
+        return resultado, copiar, purgar, cliente, os.listdir(raiz)
+
+    def test_limpia_sube_y_purga(self):
+        resultado, copiar, purgar, cliente, restos = self._correr()
+        self.assertTrue(resultado)
+        copiar.assert_called_once_with("2026-12-12", cliente)
+        purgar.assert_called_once()
+        self.assertEqual(restos, [])
+
+    def test_sin_credenciales_no_copia_ni_purga(self):
+        resultado, copiar, purgar, _, _ = self._correr(error_credenciales=True)
+        self.assertFalse(resultado)
+        self.assertFalse(copiar.called)
+        self.assertFalse(purgar.called)
 
 
 class WakeTest(unittest.TestCase):
     """Al arrancar no se copia: solo dentro de la hora de una copia."""
 
     def _wake(self, ahora, hechas=None):
-        from unittest import mock
         entorno = {"BACKUP_HORAS": "08:00,19:00"}
         with mock.patch.dict(main.os.environ, entorno), \
                 mock.patch.object(main, "colombia_now", lambda: ahora), \
@@ -396,7 +466,6 @@ class WakeTest(unittest.TestCase):
         guardar.assert_called_once_with(["2026-12-12 08:00", "2026-12-12 19:00"])
 
     def test_si_el_ciclo_falla_no_se_marca_la_hora(self):
-        from unittest import mock
         with mock.patch.dict(main.os.environ, {"BACKUP_HORAS": "08:00,19:00"}), \
                 mock.patch.object(main, "colombia_now",
                                   lambda: datetime.datetime(2026, 12, 12, 8, 5)), \
@@ -408,190 +477,159 @@ class WakeTest(unittest.TestCase):
         self.assertFalse(guardar.called)
 
 
-class PurgarTest(unittest.TestCase):
-    """La retencion borra en Dropbox lo anterior al corte, y solo eso."""
+class IntegracionCicloTest(unittest.TestCase):
+    """Ciclo completo sin red: dos buzones, dos ficheros en B2, cero en disco.
 
-    def _correr(self, nombres, hoy=None, dias=7):
-        from unittest import mock
-        hoy = hoy or datetime.date(2026, 12, 12)
-
-        class Cliente:
-            def __init__(self):
-                self.listados = None
-                self.borradas = []
-
-            def listar(self, raiz):
-                self.listados = raiz
-                return nombres
-
-            def borrar(self, ruta):
-                self.borradas.append(ruta)
-
-        cliente = Cliente()
-        with mock.patch.object(main.dropbox_subida, "desde_entorno",
-                               lambda: cliente):
-            borradas = main.purgar(hoy, dias)
-        return cliente, borradas
-
-    def test_borra_lo_viejo_y_respeta_el_corte(self):
-        cliente, borradas = self._correr(
-            ["2026-12-12", "2026-12-05", "2026-12-04", "2026-11-20",
-             "no-es-una-fecha"])
-        self.assertEqual(cliente.listados, "/backups")
-        self.assertEqual(cliente.borradas,
-                         ["/backups/2026-11-20", "/backups/2026-12-04",
-                          "/backups/2026-12-05"])
-        self.assertEqual(borradas, 3)
-
-    def test_sin_credenciales_no_borra_nada(self):
-        from unittest import mock
-        with mock.patch.object(
-                main.dropbox_subida, "desde_entorno",
-                side_effect=main.dropbox_subida.ErrorCredenciales("falta X")):
-            self.assertEqual(main.purgar(datetime.date(2026, 12, 12), 7), 0)
-
-    def test_si_no_se_puede_listar_no_borra_nada(self):
-        from unittest import mock
-
-        class Cliente:
-            def listar(self, raiz):
-                raise main.dropbox_subida.ErrorDropbox(500, "sin servicio")
-
-            def borrar(self, ruta):  # pragma: no cover - no debe llamarse
-                raise AssertionError("no se puede borrar sin listar")
-
-        with mock.patch.object(main.dropbox_subida, "desde_entorno",
-                               lambda: Cliente()):
-            self.assertEqual(main.purgar(datetime.date(2026, 12, 12), 7), 0)
-
-    def test_un_fallo_al_borrar_no_corta_el_resto(self):
-        from unittest import mock
-
-        class Cliente:
-            def __init__(self):
-                self.intentos = []
-
-            def listar(self, raiz):
-                return ["2026-12-01", "2026-11-01"]
-
-            def borrar(self, ruta):
-                self.intentos.append(ruta)
-                if ruta.endswith("2026-11-01"):
-                    raise main.dropbox_subida.ErrorDropbox(500, "sin servicio")
-
-        cliente = Cliente()
-        with mock.patch.object(main.dropbox_subida, "desde_entorno",
-                               lambda: cliente):
-            self.assertEqual(main.purgar(datetime.date(2026, 12, 12), 7), 1)
-        self.assertEqual(len(cliente.intentos), 2)
-
-
-class SubidaTest(unittest.TestCase):
-    """Subir, guardar y solo despues borrar: el orden es la garantia."""
+    Se falsean JMAP y el transporte de B2, pero no el empaquetado ni la subida:
+    lo que se comprueba es justo el camino que se pide (un archivo por cuenta y
+    nada escrito en /backups).
+    """
 
     def setUp(self):
-        import os
-        import tempfile
-        self.temporal = tempfile.TemporaryDirectory()
-        self.raiz = self.temporal.name
-        # El estado vive FUERA de /backups, como en el stack: si estuviera
-        # dentro, su propio subido.json se subiria y se borraria solo.
-        self.estado = tempfile.TemporaryDirectory()
-        self.anterior = os.environ.get("BACKUP_STATE_DIR")
-        os.environ["BACKUP_STATE_DIR"] = self.estado.name
-        self.hondo = os.path.join(self.raiz, "2026-12-12", "a@b", "Entrada")
-        os.makedirs(self.hondo)
-        self.local = os.path.join(self.hondo, "0.eml")
-        with open(self.local, "wb") as fh:
-            fh.write(b"crudo")
+        import json as _json
+        self.json = _json
+        self.raiz = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.raiz, True)
+        self.entorno = mock.patch.dict(main.os.environ, {
+            "BACKUP_DIR": self.raiz, "BACKUP_DIAS": "7",
+            "BACKUP_STATE_DIR": os.path.join(self.raiz, "..", "estado")})
+        self.entorno.start()
+        self.addCleanup(self.entorno.stop)
+        self.addCleanup(main.exportar.CFG.clear)
 
-    def tearDown(self):
-        import os
-        if self.anterior is None:
-            os.environ.pop("BACKUP_STATE_DIR", None)
-        else:
-            os.environ["BACKUP_STATE_DIR"] = self.anterior
-        self.temporal.cleanup()
-        self.estado.cleanup()
+    def test_dos_buzones_dos_ficheros_y_cero_restos(self):
+        def jmap(metodo, argumentos, using=None):
+            if metodo == "x:Domain/get":
+                return {"list": [{"id": "d1", "name": "d.tld"}]}
+            if metodo == "x:Account/get":
+                return {"list": [
+                    {"id": "c1", "name": "ana", "domainId": "d1",
+                     "emailAddress": "ana@d.tld"},
+                    {"id": "c2", "name": "luis", "domainId": "d1",
+                     "emailAddress": "luis@d.tld"}]}
+            if metodo == "x:DkimSignature/get":
+                return {"list": []}
+            if metodo in ("x:BlockedSender/get", "x:SpamRule/get",
+                          "x:SpamTag/get"):
+                return {"list": []}
+            if metodo == "x:SpamSettings/get":
+                return {"list": []}
+            if metodo == "Mailbox/get":
+                return {"list": [{"id": "m1", "name": "Entrada"}]}
+            if metodo == "Email/query":
+                return {"ids": [argumentos["accountId"] + "-e1"]}
+            if metodo == "Email/get":
+                return {"list": [{"id": i, "blobId": "b" + i}
+                                 for i in argumentos["ids"]]}
+            if metodo == "SieveScript/get":
+                return {"list": []}
+            if metodo in ("AddressBook/get", "ContactCard/query",
+                          "ContactCard/get"):
+                return {"list": [], "ids": []}
+            raise AssertionError("llamada inesperada: %s" % metodo)
 
-    def _cliente(self, falla=False):
-        class Cliente:
-            def __init__(self):
-                self.subidas = []
-                self.carpetas = []
+        def descargar(account_id, blob_id, nombre=None, tipo=None):
+            return ("Asunto: %s\r\n\r\ncuerpo" % blob_id).encode()
 
-            def asegurar_carpeta(self, ruta):
-                self.carpetas.append(ruta)
+        subidas = []
 
-            def subir(self, ruta, datos):
-                if falla:
-                    raise main.dropbox_subida.ErrorDropbox(500, "sin servicio")
-                self.subidas.append((ruta, datos))
-        return Cliente()
+        def transporte(metodo, url, cabeceras, cuerpo, timeout=120):
+            endpoint = url.split("?")[0].rstrip("/").rsplit("/", 1)[-1]
+            if endpoint == "b2_authorize_account":
+                return 200, self.json.dumps({
+                    "accountId": "cuenta1",
+                    "authorizationToken": "token-cuenta",
+                    "apiInfo": {"storageApi": {
+                        "apiUrl": "https://api001.backblazeb2.com",
+                        "downloadUrl": "https://f001.backblazeb2.com",
+                        "bucketId": "b1"}}}).encode()
+            if endpoint == "b2_get_upload_url":
+                return 200, self.json.dumps({
+                    "uploadUrl": "https://pod001/upload",
+                    "authorizationToken": "token-subida"}).encode()
+            if endpoint == "upload":
+                subidas.append((cabeceras["X-Bz-File-Name"], len(cuerpo)))
+                return 200, self.json.dumps({"fileId": "f1"}).encode()
+            if endpoint == "b2_list_file_names":
+                return 200, self.json.dumps({"files": [],
+                                             "folders": []}).encode()
+            raise AssertionError("endpoint inesperado: %s" % endpoint)
 
-    def _correr(self, cliente):
-        from unittest import mock
-        with mock.patch.object(main.dropbox_subida, "desde_entorno",
-                               lambda: cliente):
-            return main.subir_nuevos(self.raiz)
+        cliente = main.b2_subida.B2("k", "s", "", transporte=transporte)
+        with mock.patch.object(main.exportar, "jmap", jmap), \
+                mock.patch.object(main.exportar, "descargar", descargar), \
+                mock.patch.object(main.exportar, "dns_del_dominio",
+                                  lambda nombre: {"spf": None, "dmarc": None}):
+            subidos, fallos = main.copiar_dia("2026-12-12", cliente)
 
-    def test_sube_con_ruta_remota_y_borra_el_original(self):
-        import os
-        cliente = self._cliente()
-        subidos, borrados, fallos = self._correr(cliente)
-        self.assertEqual(subidos, 1)
-        self.assertEqual(borrados, 1)
-        self.assertEqual(fallos, 0)
-        self.assertEqual(cliente.subidas,
-                         [("/backups/2026-12-12/a@b/Entrada/0.eml",
-                           b"crudo")])
-        self.assertEqual(cliente.carpetas, ["/backups/2026-12-12/a@b/Entrada"])
-        self.assertFalse(os.path.exists(self.local))
-        self.assertIn("2026-12-12/a@b/Entrada/0.eml", main.leer_subidos())
+        self.assertEqual((subidos, fallos), (2, 0))
+        import urllib.parse
+        self.assertEqual(sorted(urllib.parse.unquote(n) for n, _ in subidas), [
+            "backups/2026-12-12/ana@d.tld.tar.gz",
+            "backups/2026-12-12/luis@d.tld.tar.gz"])
+        self.assertTrue(all(bytes_ > 100 for _, bytes_ in subidas))
+        self.assertEqual(os.listdir(self.raiz), [])
 
-    def test_si_la_subida_falla_no_se_borra(self):
-        import os
-        cliente = self._cliente(falla=True)
-        subidos, borrados, fallos = self._correr(cliente)
-        self.assertEqual((subidos, borrados, fallos), (0, 0, 1))
-        self.assertTrue(os.path.exists(self.local))
-        self.assertEqual(main.leer_subidos(), {})
+    def test_el_archivo_subido_se_abre_y_trae_el_correo(self):
+        import io
+        import tarfile
+        # Un solo buzon, para mirar dentro de lo que se sube.
+        datos = {}
 
-    def test_lo_ya_subido_se_borra_sin_volver_a_subir(self):
-        import os
-        cliente = self._cliente()
-        self.assertEqual(self._correr(cliente)[0], 1)
-        # El proceso se corta justo antes de borrar: el fichero sigue abajo.
-        os.makedirs(self.hondo, exist_ok=True)
-        with open(self.local, "wb") as fh:
-            fh.write(b"crudo")
-        cliente = self._cliente()
-        subidos, borrados, fallos = self._correr(cliente)
-        self.assertEqual((subidos, borrados, fallos), (0, 1, 0))
-        self.assertEqual(cliente.subidas, [])
-        self.assertFalse(os.path.exists(self.local))
+        def transporte(metodo, url, cabeceras, cuerpo, timeout=120):
+            endpoint = url.split("?")[0].rstrip("/").rsplit("/", 1)[-1]
+            if endpoint == "b2_authorize_account":
+                return 200, self.json.dumps({
+                    "authorizationToken": "t",
+                    "apiInfo": {"storageApi": {
+                        "apiUrl": "https://api001.backblazeb2.com",
+                        "downloadUrl": "https://f001.backblazeb2.com",
+                        "bucketId": "b1"}}}).encode()
+            if endpoint == "b2_get_upload_url":
+                return 200, self.json.dumps({
+                    "uploadUrl": "https://pod001/upload",
+                    "authorizationToken": "t2"}).encode()
+            if endpoint == "upload":
+                datos["crudo"] = cuerpo
+                return 200, b'{"fileId": "f1"}'
+            raise AssertionError("endpoint inesperado: %s" % endpoint)
 
-    def test_el_estado_dentro_de_la_raiz_no_se_sube(self):
-        import os
-        viejo = os.environ["BACKUP_STATE_DIR"]
-        os.environ["BACKUP_STATE_DIR"] = os.path.join(self.raiz, "state")
-        os.makedirs(os.environ["BACKUP_STATE_DIR"], exist_ok=True)
-        try:
-            cliente = self._cliente()
-            self.assertEqual(self._correr(cliente)[0], 1)
-            self.assertEqual([r for r, _ in cliente.subidas],
-                             ["/backups/2026-12-12/a@b/Entrada/0.eml"])
-        finally:
-            os.environ["BACKUP_STATE_DIR"] = viejo
+        contexto = {
+            "fecha": "2026-12-12", "dominios": {"d.tld": "d1"},
+            "cuentas": [{"id": "c1", "correo": "ana@d.tld",
+                         "dominio": "d.tld", "cuota_bytes": None,
+                         "uso_bytes": 0, "rol": None, "alias": []}],
+            "firmas": [], "spam": {}, "dns": {"d.tld": {}}}
 
-    def test_sin_credenciales_no_sube_ni_borra(self):
-        import os
-        from unittest import mock
-        with mock.patch.object(main.dropbox_subida, "desde_entorno",
-                               side_effect=main.dropbox_subida.ErrorCredenciales(
-                                   "falta la variable DROPBOX_BACKUP_APP_KEY")):
-            self.assertEqual(main.subir_nuevos(self.raiz), (0, 0, 0))
-        self.assertTrue(os.path.exists(self.local))
+        def jmap(metodo, argumentos, using=None):
+            if metodo == "Mailbox/get":
+                return {"list": [{"id": "m1", "name": "Entrada"}]}
+            if metodo == "Email/query":
+                return {"ids": ["e1", "e2"]}
+            if metodo == "Email/get":
+                return {"list": [{"id": i, "blobId": "b" + i}
+                                 for i in argumentos["ids"]]}
+            return {"list": []}
+
+        cliente = main.b2_subida.B2("k", "s", "", transporte=transporte)
+        with mock.patch.object(main.exportar, "jmap", jmap), \
+                mock.patch.object(main.exportar, "descargar",
+                                  lambda a, b, n=None, t=None: b"crudo " + b.encode()), \
+                mock.patch.object(main.exportar, "contexto_dia",
+                                  lambda dia: contexto):
+            main.copiar_dia("2026-12-12", cliente)
+
+        with tarfile.open(fileobj=io.BytesIO(datos["crudo"]), mode="r:gz") as tar:
+            nombres = sorted(tar.getnames())
+            crudo = tar.extractfile("d.tld/ana@d.tld/Entrada/0.eml").read()
+        self.assertEqual(nombres, [
+            "d.tld/ana@d.tld/Entrada/0.eml",
+            "d.tld/ana@d.tld/Entrada/1.eml",
+            "d.tld/ana@d.tld/contactos.json",
+            "d.tld/ana@d.tld/cuenta.json",
+            "d.tld/dominio.json",
+            "spam.json"])
+        self.assertEqual(crudo, b"crudo be1")
 
 
 if __name__ == "__main__":

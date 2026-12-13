@@ -538,7 +538,6 @@ class AjustesSpamTest(unittest.TestCase):
         self.assertIsNone(exportar.ajustes_spam(None))
         self.assertIsNone(exportar.ajustes_spam({}))
 
-
 class ContenidoNuevoTest(unittest.TestCase):
     """dominio.json, contactos.json y spam.json salen con lo pedido.
 
@@ -549,7 +548,7 @@ class ContenidoNuevoTest(unittest.TestCase):
     def setUp(self):
         exportar.CFG.clear()
         exportar.CFG.update({"admin": "a:b", "url": "http://stalwart:8080",
-                             "backup_dir": "/backups", "fecha": "2026-12-12"})
+                             "fecha": "2026-12-12"})
 
     def tearDown(self):
         exportar.CFG.clear()
@@ -615,53 +614,205 @@ class ContenidoNuevoTest(unittest.TestCase):
         for clave in ("bloqueados", "reglas", "etiquetas"):
             self.assertEqual(len(datos[clave]), 1)
 
-    def test_dominio_json_lleva_dkim_spf_y_dmarc_reales(self):
-        import json
+    def test_ficha_dominio_lleva_dkim_spf_y_dmarc_reales(self):
+        contexto = {
+            "fecha": "2026-12-12",
+            "dominios": {"d.tld": "d1", "vacio.tld": "d2"},
+            "cuentas": [{"correo": "a@d.tld", "dominio": "d.tld"}],
+            "firmas": [{"domainId": "d1", "selector": "v1-rsa-20261203",
+                        "algorithm": "RsaSha256", "publicKey": "PUB"}],
+            "dns": {"d.tld": {"spf": "v=spf1 mx -all",
+                              "dmarc": "v=DMARC1; p=quarantine"}},
+        }
+        datos = exportar.ficha_dominio("d.tld", contexto, 4)
+        self.assertEqual(datos["dominio"], "d.tld")
+        self.assertEqual(datos["id"], "d1")
+        self.assertEqual(datos["cuentas"], ["a@d.tld"])
+        self.assertEqual(datos["spf"], "v=spf1 mx -all")
+        self.assertEqual(datos["dmarc"], "v=DMARC1; p=quarantine")
+        self.assertEqual(datos["mensajes"], 4)
+        self.assertEqual(datos["fecha"], "2026-12-12")
+        self.assertEqual(datos["dkim"], [{
+            "selector": "v1-rsa-20261203", "algoritmo": "rsa",
+            "clave_publica": "PUB", "estado": None,
+            "registro": "v=DKIM1; k=rsa; p=PUB"}])
+        # Un dominio sin buzones tambien tiene ficha, y sin DKIM inventado.
+        vacio = exportar.ficha_dominio("vacio.tld", contexto)
+        self.assertEqual(vacio["dominio"], "vacio.tld")
+        self.assertEqual(vacio["total_cuentas"], 0)
+        self.assertEqual(vacio["dkim"], [])
+        self.assertIsNone(vacio["spf"])
+
+
+class NombreArchivoTest(unittest.TestCase):
+    """Un fichero por cuenta, con el correo entero en el nombre."""
+
+    def test_lleva_el_correo_y_la_extension(self):
+        self.assertEqual(exportar.nombre_archivo("ana@d.tld"),
+                         "ana@d.tld.tar.gz")
+
+    def test_cada_dominio_tiene_su_archivo(self):
+        self.assertNotEqual(exportar.nombre_archivo("ana@uno.tld"),
+                            exportar.nombre_archivo("ana@dos.tld"))
+
+    def test_un_correo_con_barras_no_abre_carpetas(self):
+        self.assertNotIn("/", exportar.nombre_archivo("a/b@d.tld"))
+        self.assertNotIn("/", exportar.nombre_archivo("../a@d.tld"))
+
+
+class ArchivoDeCuentaTest(unittest.TestCase):
+    """El .tar.gz lleva el buzon completo y las fichas, y no toca el disco."""
+
+    def setUp(self):
         import os
         import tempfile
-        from unittest import mock
+        exportar.CFG.clear()
+        exportar.CFG.update({"admin": "a:b", "url": "http://stalwart:8080",
+                             "fecha": "2026-12-12"})
+        self.raiz = tempfile.mkdtemp()
+        self._entorno = dict(os.environ)
+        os.environ["BACKUP_DIR"] = self.raiz
+        os.environ["BACKUP_STATE_DIR"] = self.raiz
+        self.cuenta = {"id": "c1", "correo": "ana@d.tld", "dominio": "d.tld",
+                       "cuota_bytes": None, "uso_bytes": 0, "rol": None,
+                       "alias": []}
+        self.contexto = {
+            "fecha": "2026-12-12",
+            "dominios": {"d.tld": "d1"},
+            "cuentas": [self.cuenta],
+            "firmas": [],
+            "spam": {"reglas": []},
+            "dns": {"d.tld": {"spf": "v=spf1 mx -all", "dmarc": None}},
+        }
 
-        with tempfile.TemporaryDirectory() as raiz:
-            exportar.CFG["backup_dir"] = raiz
-            cuenta = {"id": "c1", "correo": "a@d.tld", "dominio": "d.tld",
-                      "cuota_bytes": None, "uso_bytes": 0, "rol": None,
-                      "alias": []}
-            with mock.patch.object(exportar, "listar_dominios",
-                                   lambda: {"d.tld": "d1", "vacio.tld": "d2"}), \
-                    mock.patch.object(exportar, "listar_cuentas",
-                                      lambda dominios: [cuenta]), \
-                    mock.patch.object(exportar, "listar_firmas", lambda: [
-                        {"domainId": "d1", "selector": "v1-rsa-20261203",
-                         "algorithm": "RsaSha256", "publicKey": "PUB"}]), \
-                    mock.patch.object(exportar, "dns_del_dominio", lambda n: {
-                        "spf": "v=spf1 mx -all",
-                        "dmarc": "v=DMARC1; p=quarantine"}), \
-                    mock.patch.object(exportar, "exportar_buzon", lambda c, r: {
-                        "buzon": c["correo"], "carpetas": 0, "nuevos": 0,
-                        "repetidos": 0, "fallos": 0}), \
-                    mock.patch.object(exportar, "datos_spam",
-                                      lambda: {"reglas": []}):
-                exportar.exportar()
-            ruta = os.path.join(raiz, "2026-12-12", "d.tld", "dominio.json")
-            with open(ruta, encoding="utf-8") as fh:
-                datos = json.load(fh)
-            self.assertEqual(datos["dominio"], "d.tld")
-            self.assertEqual(datos["spf"], "v=spf1 mx -all")
-            self.assertEqual(datos["dmarc"], "v=DMARC1; p=quarantine")
-            self.assertEqual(datos["dkim"], [{
-                "selector": "v1-rsa-20261203", "algoritmo": "rsa",
-                "clave_publica": "PUB", "estado": None,
-                "registro": "v=DKIM1; k=rsa; p=PUB"}])
-            self.assertTrue(os.path.exists(
-                os.path.join(raiz, "2026-12-12", "spam.json")))
-            # Un dominio sin buzones tambien deja su ficha.
-            vacio = os.path.join(raiz, "2026-12-12", "vacio.tld",
-                                 "dominio.json")
-            with open(vacio, encoding="utf-8") as fh:
-                datos_vacio = json.load(fh)
-            self.assertEqual(datos_vacio["dominio"], "vacio.tld")
-            self.assertEqual(datos_vacio["total_cuentas"], 0)
-            self.assertEqual(datos_vacio["dkim"], [])
+    def tearDown(self):
+        import os
+        import shutil
+        os.environ.clear()
+        os.environ.update(self._entorno)
+        shutil.rmtree(self.raiz, ignore_errors=True)
+        exportar.CFG.clear()
+
+    def _jmap(self, carpetas, correos, falla=None):
+        def falso(metodo, argumentos, using=None):
+            if metodo == "Mailbox/get":
+                return {"list": carpetas}
+            if metodo == "Email/query":
+                return {"ids": list(correos.get(argumentos["filter"]["inMailbox"],
+                                                []))}
+            if metodo == "Email/get":
+                return {"list": [{"id": i, "blobId": "b-" + i}
+                                 for i in argumentos["ids"]]}
+            if metodo == "SieveScript/get":
+                return {"list": []}
+            if metodo in ("AddressBook/get", "ContactCard/query",
+                          "ContactCard/get"):
+                return {"list": [], "ids": []}
+            raise AssertionError("llamada inesperada: %s" % metodo)
+        return falso
+
+    def _descargar(self, falla=()):
+        def falso(account_id, blob_id, nombre=None, tipo=None):
+            if blob_id in falla:
+                raise RuntimeError("sin blob")
+            return ("crudo:" + blob_id).encode()
+        return falso
+
+    def _archivo(self, carpetas, correos, falla=None, bloques=()):
+        from unittest import mock
+        with mock.patch.object(exportar, "jmap",
+                               self._jmap(carpetas, correos)), \
+                mock.patch.object(exportar, "descargar",
+                                  self._descargar(falla or bloques)):
+            return exportar.archivo_de_cuenta(self.cuenta, self.contexto)
+
+    def _nombres(self, datos):
+        import io
+        import tarfile
+        with tarfile.open(fileobj=io.BytesIO(datos), mode="r:gz") as tar:
+            return sorted(tar.getnames())
+
+    def test_nombre_y_extension(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1"]})
+        self.assertEqual(archivo["archivo"], "ana@d.tld.tar.gz")
+
+    def test_lleva_los_eml_y_las_cuatro_fichas(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1", "e2"]})
+        nombres = self._nombres(archivo["datos"])
+        self.assertEqual(nombres, [
+            "d.tld/ana@d.tld/Entrada/0.eml",
+            "d.tld/ana@d.tld/Entrada/1.eml",
+            "d.tld/ana@d.tld/contactos.json",
+            "d.tld/ana@d.tld/cuenta.json",
+            "d.tld/dominio.json",
+            "spam.json"])
+        self.assertEqual(archivo["mensajes"], 2)
+        self.assertEqual(archivo["carpetas"], 1)
+        self.assertEqual(archivo["fallos"], 0)
+
+    def test_el_eml_va_byte_a_byte(self):
+        import io
+        import tarfile
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1"]})
+        with tarfile.open(fileobj=io.BytesIO(archivo["datos"]),
+                          mode="r:gz") as tar:
+            crudo = tar.extractfile("d.tld/ana@d.tld/Entrada/0.eml").read()
+        self.assertEqual(crudo, b"crudo:b-e1")
+
+    def test_dentro_las_fichas_son_json_legible(self):
+        import io
+        import json
+        import tarfile
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1"]})
+        with tarfile.open(fileobj=io.BytesIO(archivo["datos"]),
+                          mode="r:gz") as tar:
+            cuenta = json.loads(
+                tar.extractfile("d.tld/ana@d.tld/cuenta.json").read())
+            dominio = json.loads(
+                tar.extractfile("d.tld/dominio.json").read())
+            spam = json.loads(tar.extractfile("spam.json").read())
+        self.assertEqual(cuenta["correo"], "ana@d.tld")
+        self.assertEqual(dominio["spf"], "v=spf1 mx -all")
+        self.assertEqual(dominio["mensajes"], 1)
+        self.assertEqual(spam, {"reglas": []})
+
+    def test_no_escribe_nada_en_disco(self):
+        import os
+        self._archivo([{"id": "m1", "name": "Entrada"}], {"m1": ["e1"]})
+        self.assertEqual(os.listdir(self.raiz), [])
+
+    def test_un_mensaje_que_falla_no_corta_el_buzon(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}],
+                                {"m1": ["e1", "e2"]}, falla=("b-e1",))
+        self.assertEqual(archivo["fallos"], 1)
+        self.assertEqual(archivo["mensajes"], 1)
+        self.assertEqual(self._nombres(archivo["datos"]), [
+            "d.tld/ana@d.tld/Entrada/0.eml",
+            "d.tld/ana@d.tld/contactos.json",
+            "d.tld/ana@d.tld/cuenta.json",
+            "d.tld/dominio.json",
+            "spam.json"])
+
+    def test_dos_carpetas_que_se_llaman_igual_no_se_pisan(self):
+        carpetas = [{"id": "m1", "name": "2025", "parentId": "p1"},
+                    {"id": "p1", "name": "Recibos"},
+                    {"id": "m2", "name": "Recibos/2025"}]
+        archivo = self._archivo(carpetas, {"m1": ["e1"], "m2": ["e2"]})
+        self.assertEqual(archivo["mensajes"], 2)
+        nombres = self._nombres(archivo["datos"])
+        self.assertEqual(len(nombres), 6)
+        # El segundo mensaje cae en el indice libre: no pisa al primero.
+        self.assertIn("d.tld/ana@d.tld/Recibos_2025/0.eml", nombres)
+        self.assertIn("d.tld/ana@d.tld/Recibos_2025/1.eml", nombres)
+
+    def test_el_spam_del_contexto_se_reutiliza(self):
+        archivo = self._archivo([{"id": "m1", "name": "Entrada"}], {})
+        self.assertEqual(archivo["mensajes"], 0)
+        self.assertIn("spam.json", self._nombres(archivo["datos"]))
 
 
 if __name__ == "__main__":

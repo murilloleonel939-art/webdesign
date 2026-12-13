@@ -2,8 +2,8 @@
 
 Todo lo que decide *que puede hacer un usuario* vive aqui, sin FastAPI y sin
 red, para poder probarlo sin levantar nada. Es la parte que mas cuidado
-necesita: Dropbox no tiene permisos por carpeta dentro de una cuenta, asi que
-el unico cerrojo que impide que un buzon vea los archivos de otro es esta
+necesita: el almacen es un solo bucket compartido por todos los buzones, asi
+que el unico cerrojo que impide que un buzon vea los archivos de otro es esta
 funcion de rutas.
 
 Regla de oro: la raiz sale SIEMPRE de la sesion (el correo autenticado) y la
@@ -43,7 +43,7 @@ def normalizar_correo(correo):
 
 
 def raiz_de(correo):
-    """Raiz de Dropbox del buzon. Sin barra final."""
+    """Raiz del buzon dentro del bucket. Sin barra final."""
     normalizado = normalizar_correo(correo)
     if normalizado is None:
         raise RutaInvalida("correo invalido: %r" % (correo,))
@@ -156,13 +156,13 @@ def verificar_dato(secreto, valor, ahora):
 # --- cuota -----------------------------------------------------------------
 
 def uso_de(entradas):
-    """Suma de tamanos de una lista de entradas de Dropbox."""
+    """Suma de tamanos de una lista de entradas del almacen."""
     total = 0
     for entrada in entradas or []:
-        if entrada.get("is_folder") or entrada.get("".join([".", "tag"])) == "folder":
+        if not isinstance(entrada, dict) or entrada.get("carpeta"):
             continue
         try:
-            total += int(entrada.get("size") or 0)
+            total += int(entrada.get("tamano") or 0)
         except (TypeError, ValueError):
             continue
     return total

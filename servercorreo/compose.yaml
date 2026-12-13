@@ -232,10 +232,10 @@ services:
       retries: 3
       start_period: 5m
 
-  # Copia de seguridad del correo a Dropbox. Exporta cada buzon por JMAP con la
-  # credencial de administrador, sube los .eml y los .json nuevos y borra del
-  # disco lo que ya esta arriba, para que el volumen no crezca sin freno.
-  # Al arrancar siempre y despues una vez al dia, a las 03:30 de Colombia.
+  # Copia de seguridad del correo a Backblaze B2. Exporta cada buzon COMPLETO
+  # por JMAP con la credencial de administrador y lo sube como un unico
+  # `.tar.gz` en memoria: nada se escribe en el disco del servidor.
+  # Dos copias al dia, a las horas de Colombia que diga BACKUP_HORAS.
   mailbackup:
     build:
       context: ./mailbackup
@@ -246,21 +246,22 @@ services:
       # variables del recurso en Coolify, nunca en el repositorio.
       STALWART_ADMIN: ${STALWART_ADMIN}
       STALWART_URL: ${STALWART_URL:-http://stalwart:8080}
-      # Dos copias incrementales al dia, hora de Colombia (UTC-5 fijo).
-      # No se copia al arrancar: solo en esas dos horas.
+      # Dos copias al dia, hora de Colombia (UTC-5 fijo). No se copia al
+      # arrancar: solo en esas dos horas.
       BACKUP_HORAS: ${BACKUP_HORAS:-08:00,19:00}
-      # Retencion SOLO en Dropbox: se conservan hoy y los seis dias anteriores.
-      # En local no queda nada: cada fichero se borra despues de subirlo.
+      # Retencion SOLO en B2: se conservan hoy y los seis dias anteriores.
+      # En local no queda nada: cada buzon viaja como un unico .tar.gz en
+      # memoria y no se escribe en disco.
       BACKUP_DIAS: ${BACKUP_DIAS:-7}
-      # App de Dropbox PROPIA del backup, no la de archivos: revocar una no
-      # toca la otra.
-      DROPBOX_BACKUP_APP_KEY: ${DROPBOX_BACKUP_APP_KEY}
-      DROPBOX_BACKUP_APP_SECRET: ${DROPBOX_BACKUP_APP_SECRET}
-      DROPBOX_BACKUP_REFRESH_TOKEN: ${DROPBOX_BACKUP_REFRESH_TOKEN}
+      # app-key de Backblaze B2 PROPIA del backup. Los valores reales viven en
+      # las variables del recurso en Coolify, nunca en el repositorio.
+      B2_BACKUP_KEY_ID: ${B2_BACKUP_KEY_ID}
+      B2_BACKUP_APP_KEY: ${B2_BACKUP_APP_KEY}
+      # Solo hace falta si la clave NO esta restringida a un bucket.
+      B2_BUCKET: ${B2_BUCKET:-}
     volumes:
-      # El arbol del dia, tal cual sale del exportador, y el estado propio
-      # (subido.json, ultimo, latido).
-      - backups-local:/backups
+      # Solo el estado propio (hechas.json y el latido). No hay volumen de
+      # copia: /backups deja de usarse y, si queda algo de antes, se borra.
       - mailbackup-state:/state
     depends_on:
       - stalwart
@@ -317,69 +318,69 @@ services:
       - coolify
       - servercorreo
 
-  # Archivos de cada buzon alojados en Dropbox, no en el servidor.
+  # Archivos de cada buzon alojados en Backblaze B2, no en el servidor.
   #
   # Por que existe: la zona de archivos del webmail guarda en el blob store de
-  # Stalwart, que comparte almacen con el correo y no soporta Dropbox. Esta app
-  # se aniade como aplicacion de la barra lateral del webmail y habla directo
-  # con la API de Dropbox: ningun byte toca el disco del VPS.
+  # Stalwart, que comparte almacen con el correo y no da almacenamiento aparte.
+  # Esta app se aniade como aplicacion de la barra lateral del webmail y habla
+  # directo con la API de B2: ningun byte toca el disco del VPS.
   #
   # Cada buzon entra con SU contrasena de correo (se valida contra el IMAP
   # interno) y solo ve `/usuarios/<su correo>/` dentro de la app folder. El
-  # aislamiento lo impone la app: Dropbox no tiene permisos por carpeta dentro
-  # de una misma cuenta.
-  dropboxfiles:
+  # aislamiento lo impone la app: B2 no tiene permisos por carpeta dentro de una
+  # misma cuenta.
+  archivos:
     build:
-      context: ./dropboxfiles
+      context: ./archivos
       dockerfile: Dockerfile
     restart: unless-stopped
     labels:
       traefik.docker.network: coolify
       # Router explicito para la app de archivos. Sin SERVICE_FQDN a proposito:
       # ese atajo hace que Coolify genere su propio router y se coma este.
-      traefik.http.routers.dropboxfiles.rule: Host(`files.zottaweb.site`)
-      traefik.http.routers.dropboxfiles.tls: "true"
-      traefik.http.routers.dropboxfiles.tls.certresolver: letsencrypt
-      traefik.http.routers.dropboxfiles.service: dropboxfiles
-      traefik.http.services.dropboxfiles.loadbalancer.server.port: "80"
+      traefik.http.routers.archivos.rule: Host(`files.zottaweb.site`)
+      traefik.http.routers.archivos.tls: "true"
+      traefik.http.routers.archivos.tls.certresolver: letsencrypt
+      traefik.http.routers.archivos.service: archivos
+      traefik.http.services.archivos.loadbalancer.server.port: "80"
       # Servida tambien BAJO el dominio del webmail. El CSP de Bulwark es
       # `frame-src 'self'`, asi que un origen externo no se puede incrustar:
       # para que la app viva dentro de la barra lateral tiene que ser mismo
       # origen. StripPrefix quita el prefijo y la app sigue viendo "/".
-      traefik.http.routers.archivos.rule: Host(`webmail.zottaweb.site`) && PathPrefix(`/apps/archivos`)
-      traefik.http.routers.archivos.priority: "300"
-      traefik.http.routers.archivos.tls: "true"
-      traefik.http.routers.archivos.tls.certresolver: letsencrypt
-      traefik.http.routers.archivos.middlewares: archivos-prefix
-      traefik.http.routers.archivos.service: dropboxfiles
+      traefik.http.routers.archivos-webmail.rule: Host(`webmail.zottaweb.site`) && PathPrefix(`/apps/archivos`)
+      traefik.http.routers.archivos-webmail.priority: "300"
+      traefik.http.routers.archivos-webmail.tls: "true"
+      traefik.http.routers.archivos-webmail.tls.certresolver: letsencrypt
+      traefik.http.routers.archivos-webmail.middlewares: archivos-prefix
+      traefik.http.routers.archivos-webmail.service: archivos
       traefik.http.middlewares.archivos-prefix.stripprefix.prefixes: /apps/archivos
     environment:
-      # Credencial de la app de Dropbox dedicada a archivos (no la de backups).
-      DROPBOX_APP_KEY: ${DROPBOX_FILES_APP_KEY}
-      DROPBOX_APP_SECRET: ${DROPBOX_FILES_APP_SECRET}
-      DROPBOX_REFRESH_TOKEN: ${DROPBOX_FILES_REFRESH_TOKEN}
-      SESSION_SECRET: ${DROPBOXFILES_SESSION_SECRET}
-      # URL publica, para construir el redirect_uri del flujo de Dropbox.
-      PUBLIC_URL: ${DROPBOXFILES_PUBLIC_URL:-https://files.zottaweb.site}
-      # Clave de un solo uso que protege /oauth/iniciar.
-      OAUTH_CLAVE: ${DROPBOXFILES_OAUTH_CLAVE}
+      # app-key de Backblaze B2 PROPIA de los archivos (no la del backup). Los
+      # valores reales viven en las variables del recurso en Coolify, nunca en
+      # el repositorio.
+      B2_FILES_KEY_ID: ${B2_FILES_KEY_ID}
+      B2_FILES_APP_KEY: ${B2_FILES_APP_KEY}
+      # Solo hace falta si la clave NO esta restringida a un bucket.
+      B2_BUCKET: ${B2_BUCKET:-}
+      SESSION_SECRET: ${ARCHIVOS_SESSION_SECRET}
+      # URL publica, para construir el redirect_uri del SSO del webmail.
+      PUBLIC_URL: ${ARCHIVOS_PUBLIC_URL:-https://files.zottaweb.site}
       # Proveedor OIDC (Stalwart): con esto el buzon entra sin escribir la
       # contrasena en la app, con la misma sesion del servidor de correo.
       OIDC_ISSUER: ${OIDC_ISSUER:-https://servercorreo.zottaweb.site}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
-      ESTADO_DIR: /state
       STALWART_IMAP_HOST: stalwart
       STALWART_IMAP_PORT: "993"
       # 5 GB por buzon. La app calcula el uso de la carpeta y no deja pasar de
-      # ahi; Dropbox no tiene cuotas por carpeta.
-      QUOTA_BYTES: ${DROPBOXFILES_QUOTA_BYTES:-5368709120}
-      SESION_HORAS: ${DROPBOXFILES_SESION_HORAS:-12}
+      # ahi; el bucket no tiene cuotas por carpeta.
+      QUOTA_BYTES: ${ARCHIVOS_QUOTA_BYTES:-5368709120}
+      SESION_HORAS: ${ARCHIVOS_SESION_HORAS:-12}
     expose:
       - "80"
     volumes:
-      # Aqui queda el refresh token que guarda /oauth/callback.
-      - dropboxfiles-state:/state
+      # Aqui queda el estado propio de la app: nada del usuario.
+      - archivos-state:/state
     depends_on:
       - stalwart
     networks:
@@ -396,7 +397,7 @@ volumes:
   webmail-data:
   janitor-state:
   spamlearn-state:
-  dropboxfiles-state:
+  archivos-state:
   backups-local:
   mailbackup-state:
   migraciones:

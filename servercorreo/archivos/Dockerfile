@@ -2,7 +2,7 @@ FROM python:3.12-slim
 
 RUN pip install --no-cache-dir fastapi "uvicorn[standard]"
 
-COPY logica.py dropbox_cliente.py app.py /app/
+COPY logica.py b2_cliente.py app.py /app/
 WORKDIR /app
 
 EXPOSE 80
