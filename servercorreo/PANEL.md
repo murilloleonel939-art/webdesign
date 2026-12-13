@@ -127,7 +127,10 @@ dig +short TXT v1-rsa-20261203._domainkey.zottaweb.site
 
 ## Pendientes
 
-1. **Backup**: no existe copia automática. Es el riesgo mayor.
+1. **Backup**: hay copia automática de los buzones en Backblaze B2 (08:00 y
+   19:00 de Colombia, 7 días). Lo que **no** hay es copia de `stalwart-data` ni
+   de `stalwart-config`, y nunca se ha probado una restauración. Ver
+   [Copia de seguridad](README.md#copia-de-seguridad-del-correo-en-backblaze-b2).
 2. **Pull de 587**: eliminado a propósito, no publicado.
 3. **PTR en OVH**: registrado en el panel, los resolvers siguen viendo
    `vps-6deac839.vps.ovh.ca`.

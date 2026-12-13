@@ -733,3 +733,37 @@ Resultados conocidos: typecheck limpio; agent-design 40/40; workers 15/15; globa
 Despliegue: primero `platform`, después `workers`; workers necesita `DATABASE_URL=app_platform`,
 `PEXELS_API_KEY` y `MEDIA_LIBRARY_ROOT`. Pendientes comerciales bloqueantes: E2E, dominios,
 pagos, backups, seguridad, legal, observabilidad y operador.
+
+## Stack de correo — migración de Dropbox a Backblaze B2 (13-dic-2026)
+
+**Qué se hizo.** El backup de correo y la app de archivos de los buzones dejaron de usar Dropbox y
+pasan a Backblaze B2, con **dos claves de aplicación exclusivas**, una por API: `zottawebbackups`
+para las copias y `zottawebusuarios` para los archivos de los usuarios.
+
+- **Backup** (`servercorreo/mailbackup/`): un `.tar.gz` **por cuenta** en `backups/<día>/`, armado en
+  memoria; en el servidor no queda ni un byte. Horario del dueño intacto: 08:00 y 19:00 de Colombia,
+  retención 7 días solo en B2. El volumen local `backups-local` se retiró del compose.
+- **Archivos** (`servercorreo/archivos/`, antes `dropboxfiles`): misma app, mismo comportamiento,
+  mismo aislamiento por buzón y misma cuota de 5 GB; solo cambia el proveedor. El cliente OIDC de
+  Stalwart se renombró a `archivos` en el sitio (mismo id y mismo secreto).
+- **Producción**: 0 variables de Dropbox en Coolify, 0 menciones en el repo.
+
+**Fallos reales encontrados y corregidos** (detalle en `servercorreo/README.md`):
+
+1. `b2_authorize_account` v3 exige cuerpo JSON; el POST con cuerpo vacío daba 400 y **el backup no
+   subía nada**. Lo tapaba un transporte falso en las pruebas.
+2. Quitar el dominio de un servicio en Coolify le quita el `traefik.enable` inyectado: el contenedor
+   queda invisible para Traefik aunque tenga etiquetas escritas a mano.
+3. `<base href="./">` se rompe cuando la app se abre como `/apps/archivos` sin barra final: todas las
+   peticiones se iban al webmail y el borrado "no hacía nada". Ahora la base se calcula con barra.
+
+**Comprobado ejecutando, no leyendo.** Ciclo real de backup contra producción: 3 objetos en B2
+(135 MB, 72 KB, 138 KB) y disco local vacío. Borrado y subida verificados en Chromium con sesión
+firmada, en las dos URL de la app. Rutas públicas 200.
+
+**Lo que no está hecho.** Nunca se ha restaurado un backup; los `.tar.gz` van sin cifrar; la subida
+es simple (150 MB por archivo) y la cuenta más grande ya pesa 135 MB; no se copia `stalwart-data`.
+
+**Regla que salió de aquí.** El horario del backup es configuración del dueño: para probarlo se
+ejecuta el ciclo a mano con el mismo código, nunca cambiando la hora ni redesplegando (un despliegue
+reinicia Stalwart y tumba el correo).

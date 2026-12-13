@@ -139,6 +139,24 @@ Un redespliegue real del recurso recreó los contenedores y:
 
 Esa es la prueba que vale: mientras los contenedores se reemplazan, los datos no.
 
+### La migración a Backblaze B2 (13-dic-2026)
+
+Lo que se comprobó **ejecutando**, no leyendo:
+
+| Comprobación | Cómo | Resultado |
+|---|---|---|
+| Las dos claves de B2 autorizan | `b2_authorize_account` con cada clave | `200`; buckets `zottawebbackups` y `zottawebusuarios` |
+| El código resuelve el bucket | `bucket_de_la_clave()` con la respuesta real | los dos `bucketId` correctos |
+| El backup sube de verdad | ciclo real contra producción con el código desplegado | **3 objetos** en `backups/2026-12-13/` (135 MB, 72 KB y 138 KB) |
+| El backup no deja nada en disco | carpeta local del ciclo tras terminar | vacía (solo el directorio) |
+| Borrar en la app | navegador real (Chromium) en las dos URL | `DELETE 200`, la fila desaparece |
+| La app entra al bucket | subir, listar, borrar carpeta con contenido | `200` en los tres |
+| Rutas públicas | `files` y `/apps/archivos` | `200`, y sirven la app (`<title>Archivos</title>`) |
+
+El navegador se condujo con Playwright sobre el Chromium del sistema, con una
+sesión firmada real: es lo único que distingue "el servidor responde" de "el
+usuario puede hacerlo".
+
 ## Servicios del stack
 
 Ademas de `stalwart` y `webmail`:
@@ -477,10 +495,24 @@ de una cookie de terceros que el navegador bloquearía. El middleware quita el
 prefijo `/apps/archivos`, así que la app sigue viendo `/` y no necesita saber
 dónde la han montado.
 
-Por eso la interfaz usa **rutas relativas** y `<base href="./">`: con rutas
-absolutas (`/subir`), dentro del iframe la petición se iría a la raíz del
-webmail en vez de a la app. La raíz del webmail no tiene ese endpoint y la
-llamada fallaría con un 404 sin explicación.
+Por eso la interfaz usa **rutas relativas** y calcula su base en el navegador:
+con rutas absolutas (`/subir`), dentro del iframe la petición se iría a la raíz
+del webmail en vez de a la app, y esa raíz no tiene el endpoint.
+
+La base **no** puede ser un `<base href="./">` fijo. Cuando la app se abre como
+`/apps/archivos` **sin barra final**, `./` se resuelve contra `/apps/` y todas
+las peticiones acaban en el webmail devolviendo HTML; el JavaScript revienta al
+intentar leerlo como JSON y el usuario ve que "no hace nada". Por eso la página
+fija la base al directorio actual con barra final siempre:
+
+```js
+var p = location.pathname;
+if (p.charAt(p.length - 1) !== "/") { p += "/"; }
+document.write('<base href="' + p + '">');
+```
+
+Así funciona igual con `…/apps/archivos`, con `…/apps/archivos/` y en
+`files.zottaweb.site`.
 
 ### Nadie sale de su carpeta
 
@@ -553,6 +585,18 @@ El de `webmail` **hoy no se usa**: el webmail sigue entrando con usuario y
 contraseña. Está registrado para el día que se quiera SSO de verdad, y mientras
 tanto no molesta, pero tampoco protege nada.
 
+`archivos` nació llamándose `dropboxfiles`, del proveedor anterior. Se renombró
+**en el sitio**, con `x:OAuthClient/set`, cambiando solo el campo `clientId`: el
+`id` interno y el `secret` no se tocan. Crear un cliente nuevo habría obligado a
+rotar el secreto, porque la API **devuelve el secreto enmascarado** (`****`) y
+no hay forma de leerlo para volver a usarlo.
+
+El API de administración de Stalwart no se documenta en el portal: la capacidad
+JMAP que lo abre es `urn:stalwart:jmap` y los métodos van con prefijo `x:`
+(`x:OAuthClient/get`, `x:OAuthClient/set`). Sin esa capacidad, el mismo método
+responde `unknownMethod` y el diagnóstico se va detrás de un 400 que no explica
+nada.
+
 ### Las dos claves de B2, una por API
 
 Son **dos claves de aplicación distintas y exclusivas**, cada una restringida a
@@ -576,12 +620,12 @@ Ninguna de las dos escribe en el disco del servidor.
 | `B2_FILES_KEY_ID` | — | key id de la clave de B2 dedicada a archivos |
 | `B2_FILES_APP_KEY` | — | app-key de esa misma clave |
 | `B2_BUCKET` | — | nombre del bucket; solo si la clave **no** está restringida |
-| `SESSION_SECRET` | — | firma la cookie `archivos`; sin esto la app no arranca sesión |
-| `SESION_HORAS` | `12` | duración de la sesión propia |
-| `QUOTA_BYTES` | `5368709120` | 5 GB por buzón |
+| `ARCHIVOS_SESSION_SECRET` → `SESSION_SECRET` | — | firma la cookie `archivos`; sin esto la app no arranca sesión |
+| `ARCHIVOS_SESION_HORAS` → `SESION_HORAS` | `12` | duración de la sesión propia |
+| `ARCHIVOS_QUOTA_BYTES` → `QUOTA_BYTES` | `5368709120` | 5 GB por buzón |
+| `ARCHIVOS_PUBLIC_URL` → `PUBLIC_URL` | `https://files.zottaweb.site` | base para el `redirect_uri` de OIDC |
 | `STALWART_IMAP_HOST` | `stalwart` | host del IMAP para validar la contraseña del buzón |
 | `STALWART_IMAP_PORT` | `993` | puerto IMAP con TLS |
-| `PUBLIC_URL` | `https://files.zottaweb.site` | base para construir el `redirect_uri` de OIDC |
 | `OIDC_ISSUER` | `https://servercorreo.zottaweb.site` | proveedor OIDC (Stalwart) |
 | `OIDC_CLIENT_ID` | — | cliente `archivos` |
 | `OIDC_CLIENT_SECRET` | — | secreto de ese cliente |
@@ -645,10 +689,34 @@ marca la hora y se reintenta en el siguiente despertar, dentro de la misma
 ventana. Si al empezar un ciclo queda algo en `/backups` (de la versión anterior
 o de un contenedor viejo), **se borra**: ese volumen ya no se usa.
 
+El volumen `backups-local`, que guardaba el árbol completo antes de subirlo, se
+**retiró del `compose.yaml`** el 13-dic-2026: ningún servicio lo monta. Su
+contenido se vació con un contenedor de un solo uso; un volumen vacío y sin uso
+lo recoge el `delete_unused_volumes` de Coolify.
+
 Horario: **dos copias al día, 08:00 y 19:00** de Colombia (UTC-5 fijo, sin
 tzdata). No se copia al arrancar. Despierta cada 10 minutos, escribe el latido y
 trabaja solo en esas dos ventanas; el healthcheck es el mismo patrón que el de
 `janitor`.
+
+**El horario es del dueño.** Para comprobar que el backup funciona no se cambia
+ni se redespliega: se ejecuta el ciclo a mano con el mismo código, desde una
+máquina con acceso a la API JMAP y a las credenciales de B2:
+
+```sh
+export STALWART_ADMIN='usuario:clave' STALWART_URL=https://servercorreo.zottaweb.site
+export B2_BACKUP_KEY_ID=... B2_BACKUP_APP_KEY=...
+export BACKUP_STATE_DIR=/tmp/estado BACKUP_DIR=/tmp/backups
+python3 - <<'PY'
+import main as m, b2_subida
+cliente = b2_subida.desde_entorno()
+dia = m.nombre_dia(m.colombia_now().date())
+print(m.copiar_dia(dia, cliente))
+PY
+```
+
+Eso sube los `.tar.gz` de verdad y no toca ni el horario ni el estado del
+servicio. El `/state` del contenedor no se entera: es una ejecución aparte.
 
 ### Variables
 
@@ -668,7 +736,7 @@ buckets: cada clave escribe en el suyo, no en el del vecino.
 
 ## Lo que costó y por qué
 
-Cinco fallos reales, todos vistos en producción. Van aquí para no repetirlos.
+Nueve fallos reales, todos vistos en producción. Van aquí para no repetirlos.
 
 1. **Las etiquetas de Traefik acabaron en el servicio `webmail`, no en
    `archivos`.** Traefik contestaba **502** en el dominio nuevo: el router
@@ -700,48 +768,92 @@ Cinco fallos reales, todos vistos en producción. Van aquí para no repetirlos.
    solo en la consola. De ahí que la app se sirva también bajo
    `/apps/archivos/` en el dominio del webmail.
 
+6. **La API v3 de B2 exige cuerpo JSON al autorizar.** `b2_authorize_account`
+   respondía **400 `object should start with brace`** porque el cliente mandaba
+   el POST con cuerpo vacío. Las pruebas no lo vieron porque usaban un
+   transporte falso que devolvía una respuesta ya hecha: el cliente nunca se
+   enfrentó al servidor. Se corrigió mandando `{}` con
+   `Content-Type: application/json`, en los dos clientes.
+
+   Y la lección de método: **un transporte falso prueba la lógica, no el
+   protocolo**. Antes de dar por bueno un cliente HTTP hay que hablar una vez
+   con el servidor de verdad.
+
+7. **Quitar el dominio de un servicio en Coolify lo deja invisible para
+   Traefik.** Al renombrar `dropboxfiles` a `archivos` se quitó su entrada de
+   `docker_compose_domains`, y con ella el `traefik.enable` que Coolify inyecta:
+   el contenedor seguía arriba y sus etiquetas escritas a mano se ignoraban. El
+   síntoma no era un 502 sino un **404 del proxy**, y dentro del webmail una
+   página del propio webmail en lugar de la app. Un servicio de compose que
+   publique por Traefik tiene que estar en el mapa de dominios de Coolify.
+
+8. **`if (!b.dataset.x)` con el atributo vacío.** La confirmación de borrado en
+   dos clics se guarda en un atributo del botón. Funciona, pero el primer clic
+   solo cambia el color y no dice nada: quien no ve el cambio concluye que el
+   botón no hace nada y vuelve a pulsar **fuera de los 4 segundos**, con lo que
+   el contador se reinicia y nunca se borra. Se mantiene el doble clic (dentro
+   de un iframe `confirm()` no sirve), pero el icono se pinta en rojo para que
+   se vea que pide confirmación.
+
+9. **Cambiar el horario para "probar antes" tumbó el correo.** Para verificar
+   el backup se puso `BACKUP_HORAS` a la hora en curso y se redesplegó: el
+   despliegue **reinicia todo el stack**, Stalwart incluido, y el correo se cayó
+   un par de minutos. El horario es configuración del dueño (08:00 y 19:00) y no
+   se toca para probar: el ciclo se ejecuta a mano con el mismo código, sin
+   desplegar y sin reiniciar nada.
+
 ## Pendientes
 
-1. **Backup**: no existe copia automatica del volumen.
-2. ~~PTR en OVH~~ — resuelto: `158.69.213.190` resuelve a
+1. **Nunca se ha restaurado un backup.** Se sube y se comprueba que está, pero
+   no se ha hecho el ejercicio inverso: bajar un `.tar.gz` y reponer un buzón.
+   Hasta que eso se pruebe, "hay copia" es una creencia razonable, no un hecho.
+2. **Los `.tar.gz` van sin cifrar** al bucket. B2 cifra en reposo, pero la
+   aplicación no añade nada: quien tenga la clave del bucket lee el correo.
+3. **Subida simple**: un buzón de más de 150 MB por archivo se rechaza. El
+   archivo de `alejandro@zottapublicidad.com` ya pesa 135 MB, así que el margen
+   se va a acabar y habrá que pasar a subida por trozos.
+4. ~~PTR en OVH~~ — resuelto: `158.69.213.190` resuelve a
    `servercorreo.zottaweb.site`.
-3. **Puerto 587**: eliminado a propósito, no publicado. Usar 465.
-4. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.
-5. **Credenciales de administracion**: se han usado en claro durante la puesta
+5. **Puerto 587**: eliminado a propósito, no publicado. Usar 465.
+6. **`delete_unused_volumes`** sigue activo en el servidor de Coolify.
+7. **Credenciales de administracion**: se han usado en claro durante la puesta
    en marcha. Conviene rotarlas (`STALWART_ADMIN`, `API_TOKEN`, `CF_TOKEN`).
-6. ~~2 copias sobrantes en INBOX~~ — resuelto: eran dos mensajes duplicados
+8. ~~2 copias sobrantes en INBOX~~ — resuelto: eran dos mensajes duplicados
    (`PSE - Transaccion Aprobada` y `Rapicredit - Su pago`) que dejaron las
    tandas cortadas de la migracion. El INBOX de
    `alejandro@zottapublicidad.com` quedo sin duplicados.
-7. **`sieve-sync`**: escrito y sin subir. Con la API aplicando el Sieve al
+9. **`sieve-sync`**: escrito y sin subir. Con la API aplicando el Sieve al
    crear la cuenta, el barrido periodico pasa a ser red de seguridad, no la
    via principal.
-8. **Publicacion DNS de la API**: probada con token real de Cloudflare pero no
+10. **Publicacion DNS de la API**: probada con token real de Cloudflare pero no
    con un dominio recien comprado de punta a punta.
-9. **Borrar un dominio por API no borra sus registros DNS**: hoy se quitan a
+11. **Borrar un dominio por API no borra sus registros DNS**: hoy se quitan a
    mano.
-10. **Cuenta admin sin selector de remitente**: ver el hallazgo de arriba. Si
+12. **Cuenta admin sin selector de remitente**: ver el hallazgo de arriba. Si
     molesta, mover el admin a una cuenta aparte y dejar el buzon en `User`.
-11. **Las reglas `USER_REPORTED` se acumulan y no se borran solas**: cada
+13. **Las reglas `USER_REPORTED` se acumulan y no se borran solas**: cada
     reporte deja una regla permanente. `spamlearn` no tiene caducidad ni
     limpieza, por diseño (no borra nada). Si la lista crece hasta molestar, se
     deshabilitan a mano en `Settings › Spam Filter › Rules`.
-12. **Con `scoreReject` en 0.0 esos dominios caen en Junk, no rebotan**: el
+14. **Con `scoreReject` en 0.0 esos dominios caen en Junk, no rebotan**: el
     correo del remitente bloqueado se sigue aceptando y se archiva en la carpeta
     de spam de cada buzón. Si se quiere rebote, se sube `scoreReject`; no se
     toca `spamlearn`.
-13. **`DMARC_NA` y `SPF_NA` siguen en 5.0**: basta con desactivar una
+15. **`DMARC_NA` y `SPF_NA` siguen en 5.0**: basta con desactivar una
     verificación para que todo el correo ronde el umbral de spam. Bajarlos a
     2.0 quitaría ese efecto acantilado. Es opcional: hoy las verificaciones
     están activas y no suman.
-14. ~~Filtro rechazando correo legítimo~~ — resuelto: era `x:SenderAuth` en
+16. ~~Filtro rechazando correo legítimo~~ — resuelto: era `x:SenderAuth` en
     `strict`. Queda en `relaxed`.
-15. ~~Trampa de `ReloadSettings` documentada a medias~~ — resuelto: ver el
+17. ~~Trampa de `ReloadSettings` documentada a medias~~ — resuelto: ver el
     apartado del filtro de spam.
-16. **El "Archivos" nativo del webmail convive con esta app**: los dos salen en
+18. **El "Archivos" nativo del webmail convive con esta app**: los dos salen en
     la barra lateral y hacen cosas distintas (el nativo escribe en el blob
     store de Stalwart, el otro en B2). Se puede ocultar el nativo con un
     plugin del webmail; mientras no se haga, el usuario ve dos entradas con el
     mismo nombre.
-17. **El backup de correo por dominio sigue sin hacer**: no hay copia
-    automatica de `stalwart-data`, ni por dominio ni entera.
+19. **El backup copia los buzones, no el servidor.** Se salvan los mensajes, las
+    fichas de cuenta, los contactos, el spam y el DKIM/SPF/DMARC de cada
+    dominio. **No** se copia `stalwart-data` (la base de datos del servidor) ni
+    `stalwart-config`: una restauración completa del servidor, con sus cuentas y
+    su configuración, no sale de estos `.tar.gz`.
