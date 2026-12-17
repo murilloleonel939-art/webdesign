@@ -207,8 +207,96 @@ curl -s -X POST http://correo-api:8000/v1/dominios \
 
 **No hay endpoint para cambiar SPF ni DMARC.** Si el cliente necesita otro
 remitente en su SPF (`include:...`) o una política DMARC distinta (`p=reject`,
-`ruf=`), se edita el registro en su DNS. El servicio `dnssync` reconcilia cada
-15 minutos lo que falta, pero **no pisa** un TXT que ya exista con otro valor.
+`ruf=`), se edita el registro en su DNS **y** hay que tener en cuenta lo del
+apartado siguiente: `dnssync` lo vuelve a poner como estaba en menos de 15
+minutos.
+
+### Cómo se conecta con Cloudflare
+
+Hay **dos caminos** hacia Cloudflare y hacen cosas distintas. Conviene saber
+cuál actúa, porque el segundo manda.
+
+#### Camino A — al crear el dominio, con `cf_token` en la petición
+
+Lo hace `correo-api`. El token viaja en el cuerpo, se usa **solo en esa
+petición** y no se guarda en ningún sitio.
+
+```sh
+curl -s -X POST http://correo-api:8000/v1/dominios \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"nombre":"midominio.com","cf_token":"TOKEN_DE_CLOUDFLARE"}'
+```
+
+Llamadas contra `https://api.cloudflare.com/client/v4`:
+
+| Paso | Llamada | Para qué |
+|---|---|---|
+| 1 | `GET /zones?name=<dominio>` | saca el id de la zona; si no la encuentra, `400` |
+| 2 | `GET /zones/<zona>/dns_records?name=<registro>` | comprueba si ese registro ya existe |
+| 3a | `PUT /zones/<zona>/dns_records/<id>` | si existe uno del mismo tipo: **lo sobrescribe** |
+| 3b | `POST /zones/<zona>/dns_records` | si no existe: lo crea |
+
+- Cabecera `Authorization: Bearer <token>`.
+- `ttl: 60`, `proxiable: false` (el correo no va por proxy).
+- Si Cloudflare rechaza un registro, responde `400` con `{"error": "...", "registros": [...]}`: ahí van los que hay que crear a mano.
+- Sin `cf_zona`, busca la zona por nombre **exacto**: no sube al dominio padre,
+  así que con `mail.midominio.com` hay que pasarla.
+
+#### Camino B — el servicio `dnssync`, cada 15 minutos
+
+Es lo que mantiene la zona al día, y **funciona sin que nadie llame a la API**.
+
+| Paso | Llamada | Para qué |
+|---|---|---|
+| 1 | `GET /zones?name=<dominio>` y, si no hay, prueba con el padre | encuentra la zona aunque el dominio sea un subdominio |
+| 2 | `GET /zones/<zona>/dns_records?per_page=200&type=<TIPO>&name=<NOMBRE>` | mira qué hay |
+| 3a | `POST /zones/<zona>/dns_records` | si no existe, lo crea |
+| 3b | `PATCH /zones/<zona>/dns_records/<id>` | si existe y **el contenido no coincide**, lo corrige |
+
+**Aquí está el detalle que importa:** `dnssync` **sí pisa** lo que no coincida
+con sus valores. Si alguien edita el SPF a mano para añadir un `include:` y
+`dnssync` sigue corriendo, en menos de 15 minutos lo devuelve a
+`v=spf1 mx -all`. Para que un SPF propio sobreviva hay que cambiar la lista de
+dominios que gestiona (`/config/domains.json` o `MAIL_DOMAINS`) o quitarle el
+token; editar el registro no sirve.
+
+Más detalles de este camino:
+
+- Lee los dominios de `/config/domains.json`; si no existe, de `MAIL_DOMAINS`
+  (separados por comas).
+- El token es el `token` de cada dominio en ese fichero o, si no, el `CF_TOKEN`
+  del entorno.
+- `ttl: 1` (automático de Cloudflare), al contrario que el camino A.
+- Solo publica DKIM de firmas con `stage == "active"`, y ahí sí distingue el
+  algoritmo: `k=rsa` o `k=ed25519` según el tipo real de la firma.
+- **Sin token no falla**: escribe la lista que habría publicado en
+  `/config/records/<dominio>.json` y sigue con el siguiente dominio.
+
+#### Qué token de Cloudflare hace falta
+
+Un **API Token** (no la Global API Key) con:
+
+| Permiso | Ámbito |
+|---|---|
+| `Zone → Zone → Read` | la zona del dominio |
+| `Zone → DNS → Edit` | la zona del dominio |
+
+Con la Global API Key no funciona: el código manda `Authorization: Bearer`, que
+es el formato de los API Token.
+
+#### Comprobarlo
+
+```sh
+# el id de la zona
+curl -s -H "Authorization: Bearer $CF_TOKEN" \
+  'https://api.cloudflare.com/client/v4/zones?name=midominio.com' |
+  python3 -c "import json,sys;d=json.load(sys.stdin);print(d['result'][0]['id'])"
+
+# los TXT de correo que hay ahora
+curl -s -H "Authorization: Bearer $CF_TOKEN" \
+  "https://api.cloudflare.com/client/v4/zones/$ZONA/dns_records?type=TXT" |
+  python3 -c "import json,sys;[print(r['name'],'=',r['content'][:60]) for r in json.load(sys.stdin)['result']]"
+```
 
 ### Leer y comprobar
 

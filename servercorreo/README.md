@@ -8,6 +8,10 @@ proyecto. Dos contenedores:
   propósito y no se publica.
 - `webmail` — Bulwark, cliente webmail que habla JMAP contra Stalwart.
 
+Documentos: `REFERENCIA-APIS.md` (todas las APIs: cuentas, alias, cuotas,
+contraseñas, SPF/DKIM/DMARC, archivos y JMAP admin), `API.md` (solo la API
+interna de gestión) y `PANEL.md` (guía para construir el panel).
+
 ## Por qué no cuelga de Traefik
 
 Traefik solo enruta HTTP. El SMTP y el IMAP entran por sus propios puertos, así
@@ -172,7 +176,7 @@ Ademas de `stalwart` y `webmail`:
 |---|---|
 | `stalwart-permissions` | deja los volumenes escribibles al arrancar |
 | `certrenew` | certificado con certbot DNS-01 y lo publica en Stalwart |
-| `dnssync` | asegura MX, SPF, DMARC y DKIM de los dominios de `/config/domains.json` |
+| `dnssync` | asegura MX, SPF, DMARC y DKIM de `/config/domains.json` cada 15 min; **corrige** lo que no coincida, así que un SPF editado a mano no dura |
 | `janitor` | vacia la carpeta de spam de todas las cuentas una vez al dia a las 03:00 de Colombia |
 | `spamlearn` | cada 15 min convierte el spam reportado por una persona en una regla |
 | `migrate` | migracion IMAP→IMAP. Perfil `migrate`: no arranca con el stack |
