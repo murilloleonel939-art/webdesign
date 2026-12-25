@@ -270,8 +270,14 @@ class B2:
         return self._reintentar(una_vez)
 
     def carpetas(self, prefijo):
-        """Prefijos inmediatos (las "carpetas") de un prefijo, con su barra final."""
+        """Prefijos inmediatos (las "carpetas") de un prefijo, con su barra final.
+
+        En v3 los prefijos pueden venir en `files` como entradas terminadas en
+        `/`, no solo en `folders`: se miran los dos y nunca se devuelve un
+        fichero normal.
+        """
         nombres = []
+        vistos = set()
         siguiente = None
         for _ in range(MAX_PAGINAS):
             peticion = {"bucketId": self.bucket_id(),
@@ -282,14 +288,54 @@ class B2:
                 peticion["startFileName"] = siguiente
             respuesta = self._reintentar(
                 lambda: self._peticion("b2_list_file_names", peticion))
-            for carpeta in respuesta.get("folders") or []:
-                nombre = str((carpeta or {}).get("fileName") or "")
-                if nombre:
-                    nombres.append(nombre)
+            entradas = list(respuesta.get("folders") or []) \
+                + list(respuesta.get("files") or [])
+            for entrada in entradas:
+                nombre = str((entrada or {}).get("fileName") or "")
+                if not nombre or not nombre.endswith("/"):
+                    continue
+                if nombre in vistos:
+                    continue
+                vistos.add(nombre)
+                nombres.append(nombre)
             siguiente = respuesta.get("nextFileName") or None
             if not siguiente:
                 break
         return nombres
+
+    def listar_versiones(self, prefijo):
+        """[{nombre, id, uploadTimestamp}] de TODAS las versiones bajo un prefijo.
+
+        `b2_list_file_names` solo da la ultima version; las versiones antiguas
+        se piden con `b2_list_file_versions`, que pagina con nombre e id.
+        """
+        salida = []
+        siguiente_nombre = None
+        siguiente_id = None
+        for _ in range(MAX_PAGINAS):
+            peticion = {"bucketId": self.bucket_id(),
+                        "prefix": str(prefijo or ""),
+                        "maxFileCount": LIMITE_LISTA}
+            if siguiente_nombre:
+                peticion["startFileName"] = siguiente_nombre
+            if siguiente_id:
+                peticion["startFileId"] = siguiente_id
+            respuesta = self._reintentar(
+                lambda: self._peticion("b2_list_file_versions", peticion))
+            for fichero in respuesta.get("files") or []:
+                nombre = str((fichero or {}).get("fileName") or "")
+                if not nombre:
+                    continue
+                salida.append({
+                    "nombre": nombre,
+                    "id": fichero.get("fileId"),
+                    "uploadTimestamp": fichero.get("uploadTimestamp"),
+                })
+            siguiente_nombre = respuesta.get("nextFileName") or None
+            siguiente_id = respuesta.get("nextFileId") or None
+            if not siguiente_nombre and not siguiente_id:
+                break
+        return salida
 
     def listar(self, prefijo):
         """[{nombre, id}] de los ficheros bajo un prefijo, paginando."""

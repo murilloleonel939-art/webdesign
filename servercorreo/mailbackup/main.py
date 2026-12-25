@@ -324,12 +324,34 @@ def copiar_dia(dia, cliente):
     return subidos, fallos
 
 
-def purgar(cliente, hoy, dias):
-    """Borra en B2 las carpetas de dia anteriores a hoy menos `dias`.
+def _fecha_de_dia(nombre):
+    """Fecha valida de un nombre de carpeta de dia, o None."""
+    texto = str(nombre if nombre is not None else "").strip()
+    if not NOMBRE_DIA.match(texto):
+        return None
+    try:
+        return datetime.date.fromisoformat(texto)
+    except ValueError:
+        return None
 
-    Se listan los prefijos que hay de verdad en el bucket en vez de suponerlos.
-    Un fallo al listar, o al borrar un fichero, se anota y no corta el resto: la
-    copia manda sobre la limpieza.
+
+def _clave_version(version):
+    """Orden de versiones: mas reciente primero, con el id como desempate."""
+    try:
+        sello = int((version or {}).get("uploadTimestamp") or 0)
+    except (TypeError, ValueError):
+        sello = 0
+    return (sello, str((version or {}).get("id") or ""))
+
+
+def purgar(cliente, hoy, dias):
+    """Borra en B2 por retencion, version a version.
+
+    Fuera de retencion se borran TODAS las versiones de cada fichero del dia;
+    en los dias retenidos se conserva solo la version mas reciente de cada
+    nombre y se borran las antiguas. Solo se toca `backups/YYYY-MM-DD/` con una
+    fecha valida. Un fallo al listar o al borrar se anota y no corta el resto:
+    la copia manda sobre la limpieza.
     """
     try:
         prefijos = cliente.carpetas(RAIZ_REMOTA + "/")
@@ -337,26 +359,59 @@ def purgar(cliente, hoy, dias):
         log("mailbackup: no se pudo listar %s: %s: %s"
             % (RAIZ_REMOTA, exc.__class__.__name__, exc))
         return 0
-    nombres = [p.rstrip("/").rsplit("/", 1)[-1] for p in prefijos or []]
+    corte = corte_retencion(hoy, dias)
+    dias_validos = {}
+    for prefijo in prefijos or []:
+        texto = str(prefijo or "").strip()
+        if not texto.startswith(RAIZ_REMOTA + "/"):
+            continue
+        nombre = texto[len(RAIZ_REMOTA) + 1:].rstrip("/")
+        if not nombre or "/" in nombre:
+            continue
+        dia = _fecha_de_dia(nombre)
+        if dia is not None:
+            dias_validos[nombre] = dia
     borradas = 0
-    for nombre in fechas_a_borrar(nombres, hoy, dias):
+    for nombre in sorted(dias_validos):
+        dia = dias_validos[nombre]
         prefijo = "%s/%s/" % (RAIZ_REMOTA, nombre)
         try:
-            ficheros = cliente.listar(prefijo)
+            versiones = cliente.listar_versiones(prefijo)
         except Exception as exc:
             log("mailbackup: no se pudo listar %s: %s: %s"
                 % (prefijo, exc.__class__.__name__, exc))
             continue
-        for fichero in ficheros or []:
-            try:
-                cliente.borrar(fichero["nombre"], fichero["id"])
-            except Exception as exc:
-                log("mailbackup: fichero=%s sin borrar: %s: %s"
-                    % (fichero.get("nombre"), exc.__class__.__name__, exc))
+        por_fichero = {}
+        for version in versiones or []:
+            fichero = version or {}
+            ruta = str(fichero.get("nombre") or "")
+            if not ruta.startswith(prefijo):
                 continue
-        borradas += 1
-        log("mailbackup: borrada la carpeta %s (retencion %d dias)"
-            % (prefijo, dias))
+            resto = ruta[len(prefijo):]
+            if not resto or ".." in resto.split("/"):
+                continue
+            por_fichero.setdefault(ruta, []).append(fichero)
+        if dia < corte:
+            for ruta in sorted(por_fichero):
+                for version in por_fichero[ruta]:
+                    try:
+                        cliente.borrar(ruta, version.get("id"))
+                    except Exception as exc:
+                        log("mailbackup: fichero=%s sin borrar: %s: %s"
+                            % (ruta, exc.__class__.__name__, exc))
+            borradas += 1
+            log("mailbackup: borrada la carpeta %s (retencion %d dias)"
+                % (prefijo, dias))
+            continue
+        for ruta in sorted(por_fichero):
+            antiguas = sorted(por_fichero[ruta], key=_clave_version,
+                              reverse=True)[1:]
+            for version in antiguas:
+                try:
+                    cliente.borrar(ruta, version.get("id"))
+                except Exception as exc:
+                    log("mailbackup: fichero=%s sin borrar: %s: %s"
+                        % (ruta, exc.__class__.__name__, exc))
     return borradas
 
 

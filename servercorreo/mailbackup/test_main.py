@@ -326,9 +326,9 @@ class CopiarDiaTest(unittest.TestCase):
 
 
 class PurgarTest(unittest.TestCase):
-    """La retencion borra en B2 lo anterior al corte, y solo eso."""
+    """La retencion borra por versiones, y solo dentro de dias con fecha."""
 
-    def _cliente(self, prefijos, ficheros=None, falla_listar=False,
+    def _cliente(self, prefijos, versiones=None, falla_listar=False,
                  falla_borrar=()):
         class Cliente:
             def __init__(self):
@@ -339,8 +339,8 @@ class PurgarTest(unittest.TestCase):
                     raise RuntimeError("sin servicio")
                 return list(prefijos)
 
-            def listar(self, prefijo):
-                return (ficheros or {}).get(prefijo, [])
+            def listar_versiones(self, prefijo):
+                return (versiones or {}).get(prefijo, [])
 
             def borrar(self, nombre, file_id):
                 if nombre in falla_borrar:
@@ -355,20 +355,77 @@ class PurgarTest(unittest.TestCase):
         return main.purgar(cliente, hoy, dias)
 
     def test_borra_los_dias_fuera_de_retencion(self):
-        ficheros = {
+        versiones = {
             "backups/2026-12-05/": [
-                {"nombre": "backups/2026-12-05/a.tar.gz", "id": "f1"},
-                {"nombre": "backups/2026-12-05/b.tar.gz", "id": "f2"}],
+                {"nombre": "backups/2026-12-05/a.tar.gz", "id": "f1",
+                 "uploadTimestamp": 100},
+                {"nombre": "backups/2026-12-05/b.tar.gz", "id": "f2",
+                 "uploadTimestamp": 100}],
         }
         cliente = self._cliente(["backups/2026-12-12/", "backups/2026-12-06/",
-                                 "backups/2026-12-05/"], ficheros=ficheros)
+                                 "backups/2026-12-05/"], versiones=versiones)
         self.assertEqual(self._correr(cliente), 1)
         self.assertEqual(cliente.borrados, [
             ("backups/2026-12-05/a.tar.gz", "f1"),
             ("backups/2026-12-05/b.tar.gz", "f2")])
 
+    def test_un_dia_viejo_con_dos_versiones_borra_las_dos(self):
+        versiones = {
+            "backups/2026-12-05/": [
+                {"nombre": "backups/2026-12-05/a.tar.gz", "id": "f1",
+                 "uploadTimestamp": 100},
+                {"nombre": "backups/2026-12-05/a.tar.gz", "id": "f2",
+                 "uploadTimestamp": 200}],
+        }
+        cliente = self._cliente(["backups/2026-12-05/"], versiones=versiones)
+        self.assertEqual(self._correr(cliente), 1)
+        self.assertEqual(cliente.borrados, [
+            ("backups/2026-12-05/a.tar.gz", "f1"),
+            ("backups/2026-12-05/a.tar.gz", "f2")])
+
+    def test_un_dia_retenido_conserva_solo_la_version_mas_reciente(self):
+        versiones = {
+            "backups/2026-12-12/": [
+                {"nombre": "backups/2026-12-12/a.tar.gz", "id": "vieja",
+                 "uploadTimestamp": 100},
+                {"nombre": "backups/2026-12-12/a.tar.gz", "id": "nueva",
+                 "uploadTimestamp": 300},
+                {"nombre": "backups/2026-12-12/a.tar.gz", "id": "media",
+                 "uploadTimestamp": 200},
+                {"nombre": "backups/2026-12-12/b.tar.gz", "id": "b1",
+                 "uploadTimestamp": 100},
+                {"nombre": "backups/2026-12-12/b.tar.gz", "id": "b2",
+                 "uploadTimestamp": 150}],
+        }
+        cliente = self._cliente(["backups/2026-12-12/"], versiones=versiones)
+        self.assertEqual(self._correr(cliente), 0)
+        self.assertEqual(cliente.borrados, [
+            ("backups/2026-12-12/a.tar.gz", "media"),
+            ("backups/2026-12-12/a.tar.gz", "vieja"),
+            ("backups/2026-12-12/b.tar.gz", "b1")])
+
     def test_lo_que_no_es_un_dia_no_se_toca(self):
         cliente = self._cliente(["backups/manual/", "backups/2026-12-12/"])
+        self.assertEqual(self._correr(cliente), 0)
+        self.assertEqual(cliente.borrados, [])
+
+    def test_un_fichero_fuera_del_prefijo_no_se_toca(self):
+        versiones = {
+            "backups/2026-12-05/": [
+                {"nombre": "backups/2026-12-05/a.tar.gz", "id": "f1",
+                 "uploadTimestamp": 100},
+                {"nombre": "backups/2026-12-06/ajeno.tar.gz", "id": "ajeno",
+                 "uploadTimestamp": 100},
+                {"nombre": "backups/2026-12-05/../ajeno2", "id": "ajeno2",
+                 "uploadTimestamp": 100}],
+        }
+        cliente = self._cliente(["backups/2026-12-05/"], versiones=versiones)
+        self.assertEqual(self._correr(cliente), 1)
+        self.assertEqual(cliente.borrados,
+                         [("backups/2026-12-05/a.tar.gz", "f1")])
+
+    def test_sin_carpetas_no_se_rompe(self):
+        cliente = self._cliente([])
         self.assertEqual(self._correr(cliente), 0)
         self.assertEqual(cliente.borrados, [])
 
@@ -378,12 +435,14 @@ class PurgarTest(unittest.TestCase):
         self.assertEqual(cliente.borrados, [])
 
     def test_un_fallo_al_borrar_no_corta_el_resto(self):
-        ficheros = {
+        versiones = {
             "backups/2026-12-01/": [
-                {"nombre": "backups/2026-12-01/a.tar.gz", "id": "f1"},
-                {"nombre": "backups/2026-12-01/b.tar.gz", "id": "f2"}],
+                {"nombre": "backups/2026-12-01/a.tar.gz", "id": "f1",
+                 "uploadTimestamp": 100},
+                {"nombre": "backups/2026-12-01/b.tar.gz", "id": "f2",
+                 "uploadTimestamp": 100}],
         }
-        cliente = self._cliente(["backups/2026-12-01/"], ficheros=ficheros,
+        cliente = self._cliente(["backups/2026-12-01/"], versiones=versiones,
                                 falla_borrar=("backups/2026-12-01/a.tar.gz",))
         self.assertEqual(self._correr(cliente), 1)
         self.assertEqual(cliente.borrados,

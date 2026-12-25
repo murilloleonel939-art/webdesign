@@ -254,7 +254,7 @@ class SubirTest(unittest.TestCase):
 
 
 class ListarTest(unittest.TestCase):
-    """En B2 no hay carpetas: `delimiter` devuelve los prefijos como folders."""
+    """En B2 no hay carpetas: los prefijos pueden venir en `files` o `folders`."""
 
     def test_devuelve_los_prefijos_de_dia(self):
         cliente_b2, transporte = cliente({
@@ -267,6 +267,45 @@ class ListarTest(unittest.TestCase):
         peticion = transporte.buscar("b2_list_file_names")[0]
         self.assertEqual(peticion["json"]["delimiter"], "/")
         self.assertEqual(peticion["json"]["prefix"], "backups/")
+
+    def test_v3_devuelve_los_prefijos_que_vienen_en_files(self):
+        cliente_b2, _ = cliente({
+            "b2_list_file_names": (200, {"files": [
+                {"fileName": "backups/2026-12-11/", "fileId": "f1"},
+                {"fileName": "backups/2026-12-12/", "fileId": "f2"},
+                {"fileName": "backups/suelto.tar.gz", "fileId": "f3"}],
+                "folders": []}),
+        })
+        self.assertEqual(cliente_b2.carpetas("backups/"),
+                         ["backups/2026-12-11/", "backups/2026-12-12/"])
+
+    def test_no_devuelve_ficheros_normales_ni_duplicados(self):
+        cliente_b2, _ = cliente({
+            "b2_list_file_names": (200, {"files": [
+                {"fileName": "backups/2026-12-11/"},
+                {"fileName": "backups/2026-12-11/a.tar.gz", "fileId": "f1"}],
+                "folders": [{"fileName": "backups/2026-12-11/"},
+                            {"fileName": "backups/2026-12-12/"}]}),
+        })
+        self.assertEqual(cliente_b2.carpetas("backups/"),
+                         ["backups/2026-12-11/", "backups/2026-12-12/"])
+
+    def test_carpetas_pagina_con_next_file_name(self):
+        paginas = []
+
+        def pagina(llamada):
+            paginas.append(llamada)
+            if len(paginas) == 1:
+                return {"files": [{"fileName": "backups/2026-12-11/"}],
+                        "nextFileName": "backups/2026-12-11/"}
+            return {"files": [{"fileName": "backups/2026-12-12/"}]}
+
+        cliente_b2, transporte = cliente({"b2_list_file_names": (200, pagina)})
+        self.assertEqual(cliente_b2.carpetas("backups/"), [
+            "backups/2026-12-11/", "backups/2026-12-12/"])
+        segunda = transporte.buscar("b2_list_file_names")[1]
+        self.assertEqual(segunda["json"]["startFileName"],
+                         "backups/2026-12-11/")
 
     def test_lista_ficheros_con_su_id(self):
         cliente_b2, transporte = cliente({
@@ -300,6 +339,47 @@ class ListarTest(unittest.TestCase):
         cliente_b2, _ = cliente({"b2_list_file_names": (500, b"boom")})
         with self.assertRaises(b2_subida.ErrorB2):
             cliente_b2.listar("backups/")
+
+    def test_lista_versiones_con_nombre_id_y_sello(self):
+        cliente_b2, transporte = cliente({
+            "b2_list_file_versions": (200, {"files": [
+                {"fileName": "backups/2026-12-12/a.tar.gz", "fileId": "f1",
+                 "uploadTimestamp": 100},
+                {"fileName": "backups/2026-12-12/a.tar.gz", "fileId": "f2",
+                 "uploadTimestamp": 200}]}),
+        })
+        self.assertEqual(cliente_b2.listar_versiones("backups/2026-12-12/"), [
+            {"nombre": "backups/2026-12-12/a.tar.gz", "id": "f1",
+             "uploadTimestamp": 100},
+            {"nombre": "backups/2026-12-12/a.tar.gz", "id": "f2",
+             "uploadTimestamp": 200}])
+        peticion = transporte.buscar("b2_list_file_versions")[0]
+        self.assertEqual(peticion["json"]["prefix"], "backups/2026-12-12/")
+
+    def test_versiones_pagina_con_nombre_e_id(self):
+        paginas = []
+
+        def pagina(llamada):
+            paginas.append(llamada)
+            if len(paginas) == 1:
+                return {"files": [{"fileName": "a", "fileId": "1",
+                                   "uploadTimestamp": 10}],
+                        "nextFileName": "a", "nextFileId": "1"}
+            return {"files": [{"fileName": "b", "fileId": "2",
+                               "uploadTimestamp": 20}]}
+
+        cliente_b2, transporte = cliente({
+            "b2_list_file_versions": (200, pagina)})
+        self.assertEqual([v["id"] for v in cliente_b2.listar_versiones("p/")],
+                         ["1", "2"])
+        segunda = transporte.buscar("b2_list_file_versions")[1]
+        self.assertEqual(segunda["json"]["startFileName"], "a")
+        self.assertEqual(segunda["json"]["startFileId"], "1")
+
+    def test_versiones_sin_ficheros_devuelve_vacio(self):
+        cliente_b2, _ = cliente({
+            "b2_list_file_versions": (200, {"files": []})})
+        self.assertEqual(cliente_b2.listar_versiones("p/"), [])
 
 
 class BorrarTest(unittest.TestCase):
