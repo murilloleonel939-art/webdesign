@@ -288,6 +288,72 @@ class ListarTest(unittest.TestCase):
         self.assertNotIn("delimiter",
                          transporte.buscar("b2_list_file_names")[0]["json"])
 
+    def test_v3_carpetas_en_files_sin_folders(self):
+        # La v3 devuelve el prefijo de carpeta dentro de `files`, sin `folders`.
+        b2, _ = cliente({
+            "b2_list_file_names": (200, {"files": [
+                {"fileName": CLAVE + "/fotos/"},
+                {"fileName": CLAVE + "/nota.txt", "contentLength": 12,
+                 "fileId": "id-1"},
+            ]}),
+        })
+        entradas = b2.listar(CLAVE + "/")
+        self.assertEqual([(e["nombre"], e["carpeta"]) for e in entradas],
+                         [(CLAVE + "/fotos", True), (CLAVE + "/nota.txt", False)])
+        self.assertNotIn(CLAVE + "/fotos/",
+                         [e["nombre"] for e in entradas])
+
+    def test_carpeta_en_files_y_folders_no_se_duplica(self):
+        b2, _ = cliente({
+            "b2_list_file_names": (200, {
+                "files": [
+                    {"fileName": CLAVE + "/fotos/"},
+                    {"fileName": CLAVE + "/nota.txt"},
+                ],
+                "folders": [{"fileName": CLAVE + "/fotos/"}],
+            }),
+        })
+        entradas = b2.listar(CLAVE + "/")
+        self.assertEqual([e["nombre"] for e in entradas],
+                         [CLAVE + "/fotos", CLAVE + "/nota.txt"])
+        self.assertEqual(sum(1 for e in entradas if e["carpeta"]), 1)
+
+    def test_recursivo_no_devuelve_marcadores_como_fichero(self):
+        b2, _ = cliente({
+            "b2_list_file_names": (200, {"files": [
+                {"fileName": CLAVE + "/fotos/", "fileId": "marcador"},
+                {"fileName": CLAVE + "/fotos/uno", "contentLength": 10},
+                {"fileName": CLAVE + "/fotos/dos", "contentLength": 32},
+            ]}),
+        })
+        entradas = b2.listar_recursivo(CLAVE + "/")
+        self.assertEqual(
+            [e["nombre"] for e in entradas if not e["carpeta"]],
+            [CLAVE + "/fotos/uno", CLAVE + "/fotos/dos"])
+        self.assertTrue(all(not e["nombre"].endswith("/")
+                            for e in entradas if not e["carpeta"]))
+        carpetas = [e for e in entradas if e["carpeta"]]
+        self.assertEqual([e["nombre"] for e in carpetas], [CLAVE + "/fotos/"])
+        self.assertEqual(carpetas[0]["id"], "marcador")
+
+    def test_pagina_carpetas_en_files(self):
+        paginas = iter([
+            {"files": [{"fileName": CLAVE + "/fotos/"}],
+             "nextFileName": "siguiente"},
+            {"files": [{"fileName": CLAVE + "/nota.txt"}],
+             "folders": [{"fileName": CLAVE + "/docs/"}]},
+        ])
+        b2, transporte = cliente({
+            "b2_list_file_names": lambda _llamada: (200, next(paginas)),
+        })
+        entradas = b2.listar(CLAVE + "/")
+        self.assertEqual([(e["nombre"], e["carpeta"]) for e in entradas],
+                         [(CLAVE + "/fotos", True), (CLAVE + "/docs", True),
+                          (CLAVE + "/nota.txt", False)])
+        self.assertEqual(
+            transporte.buscar("b2_list_file_names")[1]["json"]["startFileName"],
+            "siguiente")
+
     def test_limpia_la_barra_inicial(self):
         b2, transporte = cliente({
             "b2_list_file_names": (200, {"files": []}),

@@ -143,6 +143,16 @@ def _tamano(fichero):
         return 0
 
 
+def _anadir_carpeta(carpetas, vistas, entrada):
+    """Apunta una carpeta una sola vez, venga de `files` o de `folders`."""
+    nombre = str((entrada or {}).get("fileName") or "")
+    clave = nombre.rstrip("/")
+    if not clave or clave in vistas:
+        return
+    vistas.add(clave)
+    carpetas.append(entrada)
+
+
 class B2:
     """Lista, sube, descarga, borra y crea carpetas dentro de un bucket."""
 
@@ -303,6 +313,7 @@ class B2:
             clave += "/"
         ficheros = []
         carpetas = []
+        vistas = set()
         siguiente = None
         for _ in range(MAX_PAGINAS):
             peticion = {"bucketId": self.bucket_id(), "prefix": clave,
@@ -313,8 +324,23 @@ class B2:
                 peticion["startFileName"] = siguiente
             respuesta = self._reintentar(
                 lambda: self._peticion("b2_list_file_names", peticion))
-            ficheros.extend(respuesta.get("files") or [])
-            carpetas.extend(respuesta.get("folders") or [])
+            for entrada in respuesta.get("files") or []:
+                entrada = entrada if isinstance(entrada, dict) else {}
+                nombre = str(entrada.get("fileName") or "")
+                if not nombre:
+                    continue
+                # La v3 devuelve los prefijos de carpeta dentro de `files`,
+                # terminados en barra, y sin `folders`. Nunca son ficheros.
+                if nombre.endswith("/"):
+                    _anadir_carpeta(carpetas, vistas, entrada)
+                else:
+                    ficheros.append(entrada)
+            # Compatibilidad: versiones que si traen `folders` aparte.
+            for carpeta in respuesta.get("folders") or []:
+                carpeta = carpeta if isinstance(carpeta, dict) else {}
+                nombre = str(carpeta.get("fileName") or "")
+                if nombre:
+                    _anadir_carpeta(carpetas, vistas, carpeta)
             siguiente = respuesta.get("nextFileName") or None
             if not siguiente:
                 break
@@ -335,7 +361,7 @@ class B2:
                                "modificado": None, "id": None})
         for fichero in ficheros:
             nombre = str((fichero or {}).get("fileName") or "")
-            if not nombre:
+            if not nombre or nombre.endswith("/"):
                 continue
             salida.append({"nombre": nombre, "carpeta": False,
                            "tamano": _tamano(fichero),
@@ -344,17 +370,28 @@ class B2:
         return salida
 
     def listar_recursivo(self, prefijo):
-        """Todo el arbol bajo un prefijo, para calcular el uso."""
-        ficheros, _ = self._listar(prefijo, None)
+        """Todo el arbol bajo un prefijo, para calcular el uso.
+
+        Los marcadores de carpeta (nombre acabado en `/`) salen como carpeta,
+        nunca como fichero: el borrado los necesita para borrar la carpeta.
+        """
+        ficheros, carpetas = self._listar(prefijo, None)
         salida = []
         for fichero in ficheros:
             nombre = str((fichero or {}).get("fileName") or "")
-            if not nombre:
+            if not nombre or nombre.endswith("/"):
                 continue
             salida.append({"nombre": nombre, "carpeta": False,
                            "tamano": _tamano(fichero),
                            "modificado": _fecha(fichero.get("uploadTimestamp")),
                            "id": fichero.get("fileId")})
+        for carpeta in carpetas:
+            nombre = str((carpeta or {}).get("fileName") or "")
+            if not nombre:
+                continue
+            salida.append({"nombre": nombre, "carpeta": True,
+                           "tamano": 0, "modificado": None,
+                           "id": carpeta.get("fileId")})
         return salida
 
     def _id_de(self, nombre):
