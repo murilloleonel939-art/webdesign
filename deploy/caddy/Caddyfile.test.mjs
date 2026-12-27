@@ -151,3 +151,35 @@ test("El compose monta el volumen de publicaciones en solo lectura y une la red 
   const permissions = compose.slice(0, compose.indexOf("  caddy:"));
   assert.doesNotMatch(permissions, /paginas-publicadas|zottaweb_interna/);
 });
+
+test("El router catch-all de dominios propios no pide certificado y queda por debajo", () => {
+  const caddyService = compose.slice(compose.indexOf("  caddy:"), compose.indexOf("\nvolumes:"));
+  // Catch-all: cualquier Host que no haya reclamado otro router.
+  assert.match(
+    caddyService,
+    /"traefik\.http\.routers\.sites-custom\.rule=HostRegexp\(`\^\.\+\$`\)"/,
+  );
+  // Prioridad 1 explicita (0 se interpreta como no asignada): pierde frente a
+  // sites-wildcard (2) y a los routers exactos de Coolify.
+  assert.match(caddyService, /"traefik\.http\.routers\.sites-custom\.priority=1"/);
+  // TLS activado sin certresolver: usa el certificado por defecto de Traefik
+  // (Cloudflare en modo Full lo acepta). No debe pedir letsencrypt.
+  assert.match(caddyService, /"traefik\.http\.routers\.sites-custom\.tls=true"/);
+  assert.doesNotMatch(caddyService, /sites-custom\.tls\.certresolver/);
+  // Reutiliza el service existente (puerto 80) y no lo redefine.
+  assert.match(
+    caddyService,
+    /"traefik\.http\.routers\.sites-custom\.service=sites-wildcard"/,
+  );
+  assert.equal((caddyService.match(/sites-wildcard\.loadbalancer\.server\.port=/g) ?? []).length, 1);
+  assert.match(caddyService, /"traefik\.http\.services\.sites-wildcard\.loadbalancer\.server\.port=80"/);
+  // sites-wildcard: prioridad 2 y certificado letsencrypt.
+  assert.match(caddyService, /"traefik\.http\.routers\.sites-wildcard\.priority=2"/);
+  assert.match(
+    caddyService,
+    /"traefik\.http\.routers\.sites-wildcard\.tls\.certresolver=letsencrypt"/,
+  );
+  // El catch-all no cambia la red ni los entrypoints.
+  assert.match(caddyService, /"traefik\.docker\.network=coolify"/);
+  assert.doesNotMatch(caddyService, /sites-custom\.entrypoints/);
+});

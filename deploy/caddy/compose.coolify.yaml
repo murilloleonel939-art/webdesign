@@ -55,9 +55,12 @@ services:
     # los hosts del pool son `<etiqueta>.zottaweb.site`. Un regex con dos
     # etiquetas no recogeria ninguno.
     #
-    # Prioridad 1: los routers de Coolify usan la prioridad por longitud de
-    # regla, asi que cualquier dominio exacto gana y el comodin solo recoge lo
-    # que nadie mas reclama.
+    # Prioridad 2 explicita: en Traefik una prioridad 0 se interpreta como «no
+    # asignada» y se calcula por longitud de regla, por eso no se usa 0. Un
+    # router exacto de Coolify tiene una prioridad (longitud de su regla)
+    # bastante mayor y por tanto gana a ambos comodines; entre los dos,
+    # sites-wildcard (2) gana a sites-custom (1) y solo queda lo que nadie
+    # mas reclama.
     #
     # Sin `entrypoints` a proposito: se ata a los que tenga Traefik sin tener
     # que acertar su nombre. `tls=true` deja que Coolify emita el certificado.
@@ -65,10 +68,31 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.network=coolify"
       - "traefik.http.routers.sites-wildcard.rule=HostRegexp(`^[a-zA-Z0-9-]+\\.zottaweb\\.site$`)"
-      - "traefik.http.routers.sites-wildcard.priority=1"
+      - "traefik.http.routers.sites-wildcard.priority=2"
       - "traefik.http.routers.sites-wildcard.tls=true"
       - "traefik.http.routers.sites-wildcard.tls.certresolver=letsencrypt"
       - "traefik.http.services.sites-wildcard.loadbalancer.server.port=80"
+      #
+      # Router catch-all para dominios propios de clientes (p. ej.
+      # www.cliente.com). ZottaWeb crea un CNAME proxied hacia
+      # builder.zottaweb.site: Cloudflare termina el TLS en el borde con su
+      # certificado Universal SSL y conecta al origen en modo SSL "Full", asi
+      # que el trafico llega a Traefik con Host = dominio del cliente.
+      #
+      # Sin `tls.certresolver` a proposito: no se pide certificado letsencrypt
+      # para dominios desconocidos. Traefik sirve su certificado por defecto y
+      # Cloudflare en modo Full lo acepta. Caddy decide despues si hay
+      # publicacion en el volumen o responde 404.
+      #
+      # Prioridad 1 explicita (no 0, que Traefik interpreta como no asignada y
+      # calcularia por longitud de regla): pierde frente a sites-wildcard (2) y
+      # frente a cualquier router exacto de Coolify, cuya prioridad es la
+      # longitud de su regla y bastante mayor. Solo recoge lo que nadie mas
+      # reclama. Reutiliza el service de sites-wildcard (puerto 80).
+      - "traefik.http.routers.sites-custom.rule=HostRegexp(`^.+$`)"
+      - "traefik.http.routers.sites-custom.priority=1"
+      - "traefik.http.routers.sites-custom.tls=true"
+      - "traefik.http.routers.sites-custom.service=sites-wildcard"
 
 volumes:
   caddy-data:
