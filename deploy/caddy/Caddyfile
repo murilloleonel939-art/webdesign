@@ -7,20 +7,16 @@
   }
 }
 
-:80 {
-  @badhost not header_regexp Host ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$
-  respond @badhost 404
-
+# Cabeceras que solo valen para el pool y la plataforma. Se importan dentro de
+# cada handle de esa via: las webs publicadas por ZottaWeb son HTML de cliente
+# con scripts en linea y no pueden recibir este CSP.
+(pool_headers) {
   header {
-    Strict-Transport-Security "max-age=31536000"
-    X-Content-Type-Options "nosniff"
-    Referrer-Policy "strict-origin-when-cross-origin"
     Permissions-Policy "camera=(), microphone=(), geolocation=()"
     # Se suma al <meta> del renderer y el navegador aplica la interseccion: si
     # aqui falta 'unsafe-inline', bloquea el <style> del tema; si falta data:,
     # bloquea las imagenes incrustadas. Ambas cosas rompieron sitios.
     Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
-    -Server
   }
 
   # El HTML no lleva cache-control, asi que el navegador lo guarda por su cuenta
@@ -29,14 +25,51 @@
   header @html Cache-Control "no-cache"
   @assets path /assets/*
   header @assets Cache-Control "public, max-age=31536000"
+}
+
+:80 {
+  @badhost not header_regexp Host ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$
+  handle @badhost {
+    respond 404
+  }
+
+  # Cabeceras comunes al pool, a la plataforma y a las webs publicadas.
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    -Server
+  }
+
+  # Una publicacion existe si el nginx de ZottaWeb dejo su portada en el
+  # volumen `paginas-publicadas`. El Host ya paso el filtro de @badhost.
+  @published file {
+    root /zottaweb-paginas/publicados
+    try_files {host}/index.html
+  }
+
+  # Las webs publicadas van primero: si el host tiene portada, todo su trafico
+  # (HTML, fuentes y fotos) lo sirve el nginx `paginas-publicadas` con la
+  # cabecera Host original. Caddy solo lee el volumen para el matcher: nunca
+  # sirve archivos de /zottaweb-paginas con file_server.
+  handle @published {
+    reverse_proxy paginas-publicadas:8080 {
+      header_up Host {host}
+      # Quita el `Server` que anade nginx; Caddy ya quita el suyo arriba.
+      header_down -Server
+    }
+  }
 
   handle /_f/* {
+    import pool_headers
     reverse_proxy platform:3000
   }
   handle /_c/* {
+    import pool_headers
     reverse_proxy platform:3000
   }
   handle {
+    import pool_headers
     root * /data/hosts/{host}
     file_server
     encode zstd gzip

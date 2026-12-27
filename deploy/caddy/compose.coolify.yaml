@@ -31,9 +31,22 @@ services:
         read_only: true
         volume:
           nocopy: true
+      # Volumen del contenedor nginx `paginas-publicadas` de ZottaWeb: las webs
+      # publicadas se escriben en publicados/<host>/index.html. Caddy solo lee
+      # /zottaweb-paginas para comprobar si el host tiene portada; el contenido
+      # se sirve siempre a traves de nginx, nunca con file_server.
+      - type: volume
+        source: paginas-publicadas
+        target: /zottaweb-paginas
+        read_only: true
+        volume:
+          nocopy: true
       - caddy-data:/caddy-data
     networks:
       - coolify
+      # Red compartida con el nginx `paginas-publicadas` (servicio
+      # `paginas-publicadas`, puerto 8080, red `zottaweb_interna`).
+      - zottaweb_interna
     # Router comodin de sitios (spec 5.3). Coolify no acepta `*.dominio` en su
     # campo de dominio porque lo valida como URL, asi que el comodin se declara
     # aqui.
@@ -63,8 +76,17 @@ volumes:
   sites-data:
     external: true
     name: ${SITES_VOLUME_NAME}
+  # Volumen creado por el despliegue de ZottaWeb; no lo crea este compose.
+  # El valor por defecto es el nombre exacto del volumen en Docker.
+  paginas-publicadas:
+    external: true
+    name: ${PAGINAS_PUBLICADAS_VOLUME_NAME:-bv89asivsqbkgzomd6m6al4d_paginas-publicadas}
 
 networks:
   coolify:
     external: true
     name: coolify
+  # Red interna existente de ZottaWeb; no la crea este compose.
+  zottaweb_interna:
+    external: true
+    name: zottaweb_interna
